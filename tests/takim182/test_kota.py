@@ -112,6 +112,38 @@ class Kaynak(unittest.TestCase):
                 self.assertEqual(kullanilan(havuz), (0, TOPLAM))
 
     @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux ölçüm kabuğu')
+    def test_duz_kip_alt_kapi(self):
+        # [D-1703] Havuz tek paylık. Alt kapı ikinci pay isterse sonsuza dek bekler.
+        from make_tarifleri import make_programi
+        with TemporaryDirectory(dir='build') as td:
+            kok = Path(td).resolve()
+            havuz = havuz_kur(kok / 'havuz', 1024)
+            env = {k: v for k, v in os.environ.items()
+                   if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKEOVERRIDES', 'MAKELEVEL',
+                                'KEMGU_BELLEK_AYRILAN_HEDEF')}
+            env.update(KEMGU_BELLEK_HAVUZU=str(havuz), KEMGU_ZAMAN_DOSYASI=str(kok / 'zaman'),
+                       KABUK=str(KOK / 'test/zaman_kabuk.sh'))
+            (kok / 'Makefile').write_text('''SHELL := $(KABUK)
+.SHELLFLAGS = $@ -c
+calistir_x86_usb_cok_uc:
+	+@$(MAKE) calistir_kem_os_arm
+calistir_kem_os_arm:
+	@test "$$KEMGU_BELLEK_AYRILAN_HEDEF" = calistir_x86_usb_cok_uc && ls "$$KEMGU_BELLEK_HAVUZU"/*.pay
+''', encoding='utf-8', newline='')
+            with subprocess.Popen([make_programi(), '-s', 'calistir_x86_usb_cok_uc'], cwd=kok, env=env,
+                                  start_new_session=True, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, text=True) as p:
+                try:
+                    cikti, _ = p.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    import signal
+                    os.killpg(p.pid, signal.SIGKILL)
+                    raise
+            self.assertEqual(p.returncode, 0, cikti)
+            self.assertEqual(cikti.count('.pay'), 1, cikti)
+            self.assertEqual(kullanilan(havuz), (0, 0))
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux ölçüm kabuğu')
     def test_alt_yapim(self):
         # Gerçek iş sunucusunda iki kök. Seri çocuk payını kendisi alır.
         # Hassas kapının çocuğu ise üstteki tek payı miras almalı.

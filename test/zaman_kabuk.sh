@@ -20,7 +20,9 @@ if [[ -n ${KEMGU_BELLEK_HAVUZU:-} ]]; then
               && $2 != '#'* && $hedef != _kemgu_tarama_* ]]; then
             exec python3 "$araclar/kabul.py" "$KEMGU_BELLEK_HAVUZU" "$hedef" "$0" "$hedef" "$@"
         fi
-    elif [[ $hedef == calistir_* && $hedef != "${KEMGU_BELLEK_AYRILAN_HEDEF:-}" ]] \
+    # [D-1703] Düz kipte de aynı kural: iki üst kapı payını tutup alt kapı için
+    # yeni pay beklerse takım sonsuza dek durur (G6'da 7,5 saat).
+    elif [[ $hedef == calistir_* && -z ${KEMGU_BELLEK_AYRILAN_HEDEF:-} && $hedef != calistir_x86_surucu_seri ]] \
             && grep -q "^$hedef"$'\t' "$araclar/bellek.tsv"; then
         exec python3 "$araclar/kabul.py" "$KEMGU_BELLEK_HAVUZU" "$hedef" "$0" "$hedef" "$@"
     fi
