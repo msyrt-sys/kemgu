@@ -1,9 +1,8 @@
 """Kitaplık bildirimlerini ve modül sonundaki /// belge yorumlarını oku."""
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 import re
-
-from dataclasses import dataclass
 
 from stdlib import imzalar, oku, temizle
 

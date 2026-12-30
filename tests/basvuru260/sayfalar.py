@@ -1,6 +1,5 @@
 """Tarayıcıya giden program, çıktı, bağlantı ve çapaları üreticiden bağımsız oku."""
 from html.parser import HTMLParser
-from pathlib import Path
 
 import sayfa260
 

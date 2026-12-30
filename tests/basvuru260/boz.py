@@ -5,6 +5,7 @@ import tempfile
 
 from kosum import belge, calistir, derle, dogrula, ir_kontrol
 import sayfalar
+import iz
 
 
 def kirmizi(neden, f, *args):
@@ -59,7 +60,13 @@ def dene(ms, tum):
     kirmizi("dizinde eksik", sayfalar.dogrula, ms, tum)
     kirmizi("Çift çapa", sayfalar.Sayfa, '<p id="a"></p><p id="a"></p>')
     kirmizi("Bayat başvuru", sayfalar.sayfa260.denetle, ms[:-1])
-    print("15 bozma kırmızı")
+    # Değer kolu bu girdide çalışmıyor. Çıktı ve yazılı çağrı tek başına geçer.
+    metin = next(m for m in ms if m.ad == "stdlib::metin")
+    bos = next(o for o in metin.ornekler if o.baslik == "Boş metni seçimliğe çevirme")
+    olu = bos.kod.replace("yazdir_metin(s);", "yazdir_tam(uzunluk(s));")
+    with tempfile.TemporaryDirectory(dir="build", prefix="olu260-") as td:
+        kirmizi("çalışmayan çağrı ['uzunluk']", iz.izle, metin, replace(bos, kod=olu), Path(td))
+    print("16 bozma kırmızı")
 
 
 if __name__ == "__main__":

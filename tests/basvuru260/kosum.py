@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import signal
+import shutil
 import socket
 import subprocess
 import sys
@@ -57,9 +58,14 @@ def sunucu(s):
             raise ValueError("TCP isteği uzun")
 
 
-def calistir(ikili, ag):
+def calistir(ikili, ag, panik=False):
+    # test/panik182.sh ile aynı biçimde yalnız bu sürecin dökümünü sınırla.
+    komut = [ikili]
+    if panik and sys.platform == "linux" and shutil.which("prlimit"):
+        komut = ["prlimit", "--core=1:1", "--", ikili]
+
     def kos(*arg):
-        return subprocess.run([ikili, *arg], cwd=ikili.parent, capture_output=True,
+        return subprocess.run([*komut, *arg], cwd=ikili.parent, capture_output=True,
                               stdin=subprocess.DEVNULL, timeout=6)
 
     if not ag:
@@ -100,7 +106,7 @@ def dene(moduller):
                 dizin = kok / str(adet)
                 dizin.mkdir()
                 program = derle(dizin, o.kod)
-                dogrula(o, calistir(program, m.ad == "stdlib::ag"))
+                dogrula(o, calistir(program, m.ad == "stdlib::ag", o.panik))
                 adet += 1
                 panik += o.panik
     print(f"{ir} IR eşit, {adet} program, {panik} beklenen panik")

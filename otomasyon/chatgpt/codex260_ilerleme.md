@@ -84,3 +84,13 @@ codex260_adlar.tsv dosyasına ayırdım. Yeniden koşumda belge bağları
 (163 belge), Belge154 (421 örnek, 169 ret, 176 imza) ve Başvuru260
 geçti. İlk koşumda Kit246 ile stdlib tip, davranış ve 37/37 içe
 aktarma denetimleri de geçti. Üç ortak türev yenileme bekliyor.
+
+## Çalışan çağrıların doğrulanması
+
+21.17 TSİ. Her örneğin ikinci koşumunda geçici modül kopyasına işlev
+giriş izi eklendi. Boş metin örneğinde değer kolundaki uzunluk çağrısı
+çalışmıyordu. İlk programda zaten doğrulanan bu çağrıyı boş metin
+örneğinden çıkardım. Aynı değişikliği geri koymak 16. kırmızıyı verdi.
+52 program, 410 ayrı işlevin girişi, 3332 bağ ve 37 IR denetimi 14,92 sn.
+Seçim yalnız tam takım. Arama betiğinde 509 satırdan “dizi ilk” 2,
+“her_iki_var” 1 ve bilinmeyen ad 0 sonuç verdi (Node, örnek DOM).

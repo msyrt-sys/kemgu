@@ -80,7 +80,7 @@
 <article id="uzunluk"><h3><a href="#uzunluk">uzunluk</a></h3>
 <p>s’nin UTF-8 bayt sayısını verir.</p><pre>genel işlev uzunluk(s: metin) -&gt; tam32</pre>
 <p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
-<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#ornek-4">Örnek 4 · Boş metni seçimliğe çevirme</a> <a href="dizi.html#uzunluk">dizi::uzunluk</a> <a href="#icerik">İçindekiler</a></div></article>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="dizi.html#uzunluk">dizi::uzunluk</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="birlestir"><h3><a href="#birlestir">birlestir</a></h3>
 <p>a ve b’yi sırayla birleştirir.</p><pre>genel işlev birlestir(a: metin, b: metin) -&gt; metin</pre>
 <p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
@@ -349,11 +349,11 @@ su-çay
 çay
 </pre></section>
 <section id="ornek-4"><h2>Örnek 4 · Boş metni seçimliğe çevirme</h2>
-<div class="baglar"><a href="#sarmala">sarmala</a> <a href="#uzunluk">uzunluk</a></div>
+<div class="baglar"><a href="#sarmala">sarmala</a></div>
 <pre class="program"><code>kullan stdlib::metin::*;
 işlev main() -&gt; tam32 {
     eşleş sarmala(&quot;&quot;) {
-        değer(s) =&gt; { yazdir_tam(uzunluk(s)); }
+        değer(s) =&gt; { yazdir_metin(s); }
         hiç =&gt; { yazdir_metin(&quot;boş&quot;); }
     }
     ver 0;

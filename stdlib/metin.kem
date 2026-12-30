@@ -1262,7 +1262,7 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
 /// @örnek Boş metni seçimliğe çevirme
 /// işlev main() -> tam32 {
 ///     eşleş sarmala("") {
-///         değer(s) => { yazdir_tam(uzunluk(s)); }
+///         değer(s) => { yazdir_metin(s); }
 ///         hiç => { yazdir_metin("boş"); }
 ///     }
 ///     ver 0;
