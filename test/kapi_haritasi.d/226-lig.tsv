@@ -1,0 +1,4 @@
+tests/lig226/*	calistir_surucu_konak calistir_stdlib_check
+docs/drivers/codex226*	calistir_belge_baglari calistir_surucu_konak
+otomasyon/chatgpt/codex226*	calistir_belge_baglari
++belgeler/paralel_programlama.md	calistir_belge_baglari calistir_surucu_konak
