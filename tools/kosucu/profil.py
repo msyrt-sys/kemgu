@@ -86,7 +86,9 @@ def izle(komut, aralik=0.05):
     son = resource.getrusage(resource.RUSAGE_CHILDREN)
     yazim = (son.ru_oublock - ilk.ru_oublock) * 512
     rc = surec.returncode
-    return dict(rc=rc, sure=time.monotonic() - bas, duvar=duvar, cpu=cpu,
+    # Kısa süreçleri de say. Örnekleme yalnız sınıflara dağıtmak içindir.
+    cpu_sn = (son.ru_utime - ilk.ru_utime) + (son.ru_stime - ilk.ru_stime)
+    return dict(rc=rc, cpu_sn=cpu_sn, sure=time.monotonic() - bas, duvar=duvar, cpu=cpu,
                 adet=adet, yazilan=yazim, aralik=aralik)
 
 
@@ -118,6 +120,8 @@ def birlestir(dizin):
         for ad in ("duvar", "cpu"):
             hedef[ad].update(kayit[ad])
         hedef["yazilan"] += kayit["yazilan"]
+        if "cpu_sn" in kayit:
+            hedef["cpu_sn"] = hedef.get("cpu_sn", 0) + kayit["cpu_sn"]
         hedef["tarif"] += 1
     return toplam
 

@@ -1,0 +1,93 @@
+"""Ölçüm dökümünden kapı, kaynak, bağımlılık ve tekrar haritası çıkar."""
+import argparse
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import re
+
+from bellek import tablo_oku
+from kabul import agirliklar, istek
+from make_tarifleri import onkosul_agaci, tarifleri_oku
+from rapor import bagimlilik_zinciri
+from siniflar import KOK
+from sureler import tohum_sureleri
+from takim182 import ARM, oku
+
+
+def sureleri_topla(kayitlar):
+    toplam = Counter()
+    for k in kayitlar:
+        toplam[k.ad] += k.sure
+    # 182 öncesi üç üretimden ikisi zaten alt make sürelerinin içinde.
+    if sum(k.ad == ARM for k in kayitlar) == 3 * 192 and 'calistir_masa141' in toplam:
+        toplam[ARM] /= 3
+    return toplam
+
+
+def harita(tarifler, dokum, profil):
+    plan, bellek = agirliklar(), tablo_oku()
+    tohum = tohum_sureleri()['yerel']
+    agirlik = {ad: sn for ad, (_, _, sn) in plan.items() if sn}
+    sureler = {**tohum, **agirlik, **dokum}
+    kapilar = {ad for ad in onkosul_agaci(tarifler, 'test_tumu')
+               if ad.startswith('calistir_') or (tarifler[ad].komut and
+               not ad.startswith('build') and ad != 'test_tumu')}
+    for ad in sorted(kapilar):
+        pay, mib = istek(ad, plan, bellek)
+        on = sorted(set(tarifler[ad].onkosullar) & kapilar)
+        if not tarifler[ad].komut:
+            kaynak, sn = 'şemsiye', 0
+        else:
+            sn = sureler.get(ad)
+            kaynak = ('kayıt' if ad in dokum else '182' if ad in agirlik else
+                      'tohum' if ad in tohum else 'eksik')
+        cpu = profil.get(ad, {}).get('cpu_sn')
+        yield ad, sn, pay, mib, kaynak, cpu, ' '.join(on)
+
+
+def tekrarlar(yol):
+    say = defaultdict(Counter)
+    for satir in yol.read_text(encoding='utf-8', errors='replace').splitlines():
+        m = re.search(r'(CEKIRDEK|KULLANICI_ELF)_ONBELLEK (isabet|derlendi) ([0-9a-f]+)', satir)
+        if m:
+            say[m[1], m[2]][m[3]] += 1
+        if m := re.search(r'Süreç OVMF (\S+) #\d+: tek açılış', satir):
+            say['OVMF', 'senaryo'][m[1]] += 1
+    for (tur, islem), adet in sorted(say.items()):
+        print(tur, islem, sum(adet.values()), 'tekil', len(adet), 'tekrar',
+              sum(adet.values()) - len(adet), 'en sık', adet.most_common(3))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('dokum', type=Path, nargs='*')
+    p.add_argument('--profil', type=Path)
+    p.add_argument('--gunluk', type=Path)
+    p.add_argument('--tsv', type=Path)
+    a = p.parse_args()
+    t = tarifleri_oku(KOK)
+    veri = {}
+    for yol in a.dokum:
+        satirlar = oku(yol)
+        veri.update(sureleri_topla(satirlar))
+        print(yol.name, len(satirlar), 'tarif, hata', sum(k.kod != 0 for k in satirlar),
+              'duvar', round(max(k.son for k in satirlar)-min(k.bas for k in satirlar), 3))
+    profil = json.loads(a.profil.read_text(encoding='utf-8')) if a.profil else {}
+    tablo = sorted(harita(t, veri, profil), key=lambda s: -(s[1] or 0))
+    sure = {ad: sn for ad, sn, *_ in tablo if sn is not None}
+    print(len(tablo), 'hedef, eksik', [s[0] for s in tablo if s[1] is None])
+    print('Kritik yol', bagimlilik_zinciri(t, sure))
+    for satir in tablo[:30]:
+        print(*satir, sep='\t')
+    if a.tsv:
+        with a.tsv.open('w', encoding='utf-8', newline='') as f:
+            print('hedef\tsn\tpay\tMiB\tkaynak\tCPU_sn\tönkoşullar', file=f)
+            for ad, sn, *satir in tablo:
+                print(ad, '-' if sn is None else f'{sn:.6f}',
+                      *('-' if x is None else x for x in satir), sep='\t', file=f)
+    if a.gunluk:
+        tekrarlar(a.gunluk)
+
+
+if __name__ == '__main__':
+    main()
