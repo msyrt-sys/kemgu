@@ -69,3 +69,9 @@ Sekiz davranış bozması ilk on rete kalici ekledi. Geçmişte yazıyı
 boş sayınca tavan (106,132), seçimde eski satırı boyamayınca saat
 (120,160) ilk farkları yakalandı. 47 senaryo ve 48 satırda yinelenen
 tek ad da ayrı ayrı reddedildi. Bozmalar geçici ELF'e uygulandı.
+
+21.22 · Son kâhinle --olc 28,72 sn, 48 iş 417138312 komut. İlk
+ölçüme göre %23,29 azalma. Ön denetimde 158 yalnız bayat tabloyu
+bildirdi. Belge aracı kök ve belgeler/ altındaki Markdown dosyalarını
+kapsıyor, bu nedenle codex261_belgeler.tsv yalnız başlık içeriyor.
+[Bulgular](../../docs/drivers/codex261_bulgular.md) üç örneğe bağlanır.
