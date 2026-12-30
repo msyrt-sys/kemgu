@@ -1,0 +1,4 @@
+tests/uygunluk239/*	calistir_surucu_konak calistir_dil_tanimi
+otomasyon/chatgpt/codex239*	calistir_belge_baglari
+docs/drivers/codex239*	calistir_belge_baglari
++tests/drivers/mk/239-uygunluk.mk	calistir_surucu_konak calistir_kapi_kayit
