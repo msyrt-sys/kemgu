@@ -20,3 +20,7 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
   ekle, eski adı yaz, anahtar sözcüğü kabul et, yerel çözümü kaldır, modülü
   yok say ve tanım konumunu sıfırla bozmalarının her biri 1 (anahtar
   sözcükte beklenen hata alanı yoktu).
+- [x] 4 · 19.26–19.28 · bicim_eslik.py --depo, 5.750 girdi, 2.262
+  değişiklik, 3.456 IR, 2.294 ret, sıfır fark. Var olan bicim_test.py 3/3.
+  Her geçişte satır eklemek üç sabit nokta, a + a → a + 3 hem modül hem
+  tüketicisinde iki LLVM karşılaştırmasını düşürdü (1). Ürün değişmedi.
