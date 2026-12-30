@@ -1,0 +1,7 @@
+tests/yazma229/*	calistir_arm_surucu_ssh
+docs/drivers/codex229*	calistir_belge_baglari
+otomasyon/chatgpt/codex229*	calistir_belge_baglari
++tests/drivers/mk/229-yazma.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++drivers/fs/fat32_sektor_yaz.*	calistir_arm_surucu_ssh
++drivers/fs/fat32_sektor.*	calistir_arm_surucu_ssh
++drivers/ortak/bayt.*	calistir_arm_surucu_ssh

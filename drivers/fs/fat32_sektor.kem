@@ -26,10 +26,14 @@ genel yapı FatSektor {
     genel on_surumu: tam64; genel on_bas: tam64; genel on_veri: Dizi<dtam8>; genel on_son: tam64;
     genel imlec_etkin: mantıksal; genel imlec_surumu: tam64; genel imlec_ilk: tam64;
     genel imlec_adim: tam64; genel imlec_kume: tam64; genel imlec_yavas: tam64;
+    // Yalnız bu planın değişmez sektörleri için eski dosya zinciri.
+    // 2048 konum (16 KiB) ve üç sayaç. Dizin yürüyüşü bu alanı kullanmaz.
+    genel yaz_zinciri: Dizi<tam64>; genel yaz_surumu: tam64; genel yaz_sonraki: tam64; genel yaz_en_buyuk: tam64;
     genel tarama: FatTarama; genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
-    ver tamam(FatSektor { toplu:yanlış, bitisik:1, istekler:[], arama:0, on_surumu:-1, on_bas:0, on_veri:[], on_son:-2, imlec_etkin:yanlış, imlec_surumu:-1, imlec_ilk:0, imlec_adim:0,
+    ver tamam(FatSektor { yaz_zinciri:[], yaz_surumu:-1, yaz_sonraki:0, yaz_en_buyuk:0,
+        toplu:yanlış, bitisik:1, istekler:[], arama:0, on_surumu:-1, on_bas:0, on_veri:[], on_son:-2, imlec_etkin:yanlış, imlec_surumu:-1, imlec_ilk:0, imlec_adim:0,
         imlec_kume:0, imlec_yavas:0, tarama:fat_tarama_yeni(), bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
 }
 // FAT kopyalarına ek olarak dizin, veri ve FSInfo sektörlerine yer ayır.

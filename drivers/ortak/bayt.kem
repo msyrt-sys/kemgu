@@ -165,7 +165,12 @@ genel çıplak işlev bayt_adres(b: Dizi<dtam8>,bas: tam32,n: tam32) -> tam64 {
     ver *v+(bas olarak tam64);
 }
 // İki dizinin boyu ve bütün baytları eşit mi.
-genel çıplak işlev bayt_esit(x: Dizi<dtam8>,y: Dizi<dtam8>) -> mantıksal {
+// C229-001: yerel adaşın gizli bölge parametresini korumak için
+// çıplak gövdeye yalnız modül içinden, ayrı bir adla ulaş.
+genel işlev bayt_esit(x: Dizi<dtam8>,y: Dizi<dtam8>) -> mantıksal {
+    ver bayt_hizali_esit(x,y);
+}
+çıplak işlev bayt_hizali_esit(x: Dizi<dtam8>,y: Dizi<dtam8>) -> mantıksal {
     değişken n: tam32=dizi_boyut(x);
     eğer dizi_boyut(y)!=n { ver yanlış; }
     değişken i: tam32=0;
@@ -195,7 +200,15 @@ genel çıplak işlev bayt_ekle(hedef: Dizi<dtam8>,kaynak: Dizi<dtam8>,bas: tam3
             değişken dst: tam64=bayt_sonu(hedef);
             değişken k: tam64=0;
             eğer (src&7)==0 {
-                k=bayt_kopya8(dst,src,n olarak tam64);
+                // Uzun aralıkta dört tam tur, ardından kalan sözcükler.
+                iken k+128<=(n olarak tam64) {
+                    bayt_kopya8(dst+k,src+k,32);
+                    bayt_kopya8(dst+k+32,src+k+32,32);
+                    bayt_kopya8(dst+k+64,src+k+64,32);
+                    bayt_kopya8(dst+k+96,src+k+96,32);
+                    k=k+128;
+                }
+                eğer k<(n olarak tam64) { k=k+bayt_kopya8(dst+k,src+k,(n olarak tam64)-k); }
             }
             iken k<(n olarak tam64) {
                 değişken p: *tam8=(src+k) olarak *tam8;
@@ -221,7 +234,15 @@ genel çıplak işlev bayt_ustune(hedef: Dizi<dtam8>,yer: tam32,kaynak: Dizi<dta
             değişken src: tam64=*sv+(bas olarak tam64);
             değişken dst: tam64=*hv+(yer olarak tam64);
             eğer ((src|dst)&7)==0 {
-                i=bayt_kopya8(dst,src,n olarak tam64) olarak tam32;
+                değişken k: tam64=0;
+                iken k+128<=(n olarak tam64) {
+                    bayt_kopya8(dst+k,src+k,32);
+                    bayt_kopya8(dst+k+32,src+k+32,32);
+                    bayt_kopya8(dst+k+64,src+k+64,32);
+                    bayt_kopya8(dst+k+96,src+k+96,32);
+                    k=k+128;
+                }
+                i=(k+bayt_kopya8(dst+k,src+k,(n olarak tam64)-k)) olarak tam32;
             }
         }
     }

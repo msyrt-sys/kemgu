@@ -564,10 +564,12 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>,eski: Dizi<FatSe
         eğer sinir<1 { ver hata("FAT32 aktarim siniri"); }
         eğer sinir>1 { fat_aynalari_grupla(k.bpb,p); }
     }
+    // İlk aşamada işlenmiş öneki sonraki aşamalarda yeniden tarama.
+    değişken bas: tam32=0;
     değişken asama: tam32 = 0;
     iken asama<4 {
         değişken yazildi: mantıksal = yanlış;
-        değişken i: tam32=0;
+        değişken i: tam32=bas;
         iken i<dizi_boyut(p) {
             değişken s: FatDegisiklik=dizi_al(p,i);
             değişken n: tam32=1;
@@ -580,6 +582,7 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>,eski: Dizi<FatSe
                 }
                 yazildi=doğru;
             }
+            eğer i==bas ve s.asama==asama { bas=bas+n; }
             i=i+n;
         }
         eğer yazildi ve vblk_flush(base)!=0 { ver hata("FAT32 flush"); }
@@ -662,9 +665,15 @@ işlev av_fat_mutasyon(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: F
 işlev av_onbellek_tasi(o: AbOkuma,bas: tam64,p: Dizi<FatDegisiklik>,bs: Dizi<FatDegisiklik>,once: AbNesil,son: AbNesil) {
     eğer once.nesil!=son.nesil veya once.bag!=son.bag { ver; }
     değişken asama: tam32=0;
+    // Araya daha geç bir aşama girerse önek orada biter.
+    değişken baslangic: tam32=0;
     iken asama<4 {
-        için s: p {
+        değişken j: tam32=baslangic;
+        iken j<dizi_boyut(p) {
+            değişken s: FatDegisiklik=p[j];
+            j=j+1;
             eğer s.asama==asama {
+                eğer baslangic==j-1 { baslangic=j; }
                 eğer s.yeni_veri {
                     değişken et: tam32=ab_yuva(bas+s.lba)*4;
                     eğer o.etiket[et]==bas+s.lba { o.etiket[et]= -1; }
@@ -688,6 +697,7 @@ işlev av_fat_planla(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: Fat
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
         değişken f: FatSektor = fat;
         değişken i: tam32=0;
+        kv_bag_guncelle(&değişken f,k);
         kv_iz_isit(d,k,&değişken f);
         iken i<=fat_sektor_butcesi(k.bpb) {
             eşleş fat_akis_plan(&değişken f,y.yol,islem,akis) {
