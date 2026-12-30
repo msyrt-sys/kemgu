@@ -6387,6 +6387,7 @@ yapı MasaSurukleYolu { dizin: metin; ad: metin; yol: metin; }
 yapı MasaDosyaIslem {
     dizin: metin; ad: metin; hedef: metin; is: tam64; kip: tam64;
     dizin_mi: mantıksal; cop: mantıksal; toplu: mantıksal; denetle: mantıksal; sonuc: tam64;
+    biten: tam32; adet: tam32;
 }
 yapı MasaBelgeIslem {
     terminal: tam64; is: tam64; yol: metin; kod: tam64; mod: tam64; unicode: tam64; ac: mantıksal; birak: mantıksal;
@@ -7671,7 +7672,7 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
     } değilse eğer d.islem==67 { kutu_ac(t,KUTU_ONAY,"Çöp boşaltılsın mı? E/H","Bu işlem geri alınamaz."); }
     değilse eğer d.islem==0 ve metin_uzunluk(alt)>0 ve değil kag_esit(alt,"İşlem tamamlandı") ve değil kag_esit(alt,"Dosya panoda") ve
         değil kag_esit(alt,"Çöpe taşındı") ve değil kag_esit(alt,"Geri alındı") ve değil kag_esit(alt,"Çöp boşaltıldı") ve
-        değil kag_esit(alt,"İşlem iptal edildi") ve değil kag_esit(alt,"Kopyalama iptal edildi") ve
+        değil (metin_uzunluk(alt)>=metin_uzunluk("İşlem iptal edildi") ve term_ad_mi(alt,0,metin_uzunluk("İşlem iptal edildi"),"İşlem iptal edildi")) ve değil kag_esit(alt,"Kopyalama iptal edildi") ve
         değil kag_esit(alt,"USB çıkarıldı") ve değil kag_esit(alt,"Güvenle çıkarıldı") ve değil kag_esit(alt,"Ekran görüntüsü yapıştırıldı") ve değil kag_esit(alt,"ZIP oluşturuldu") {
         kutu_ac(t,KUTU_HATA,alt,"Adı ve hedefi denetleyin."); alt="";
     }
@@ -7802,6 +7803,15 @@ işlev dosya_kopyala(kaynak: metin,hedef: metin,is: tam64) -> tam64 {
 // Her adım kendi geçici bölgesinde. Toplu işlemde yalnız normal
 // dosyaları kabul et, ilk yazımdan önce tüm hedefleri denetle.
 işlev dosya_toplu_denetle(a: MasaDosyaIslem,kaynak: metin,hedef: metin) -> tam64 {
+    // Sayaç dizgileri yalnız bu adımın bölgesinde yaşar. Ön denetim
+    // boyunca sıfır tamamlandı. Esc ilk yazmadan önce de geçerli.
+    eğer değil a.denetle veya a.biten==0 {
+        değişken sayi: metin=metin_birlestir(tam_metin((a.biten) olarak tam64),"/");
+        sayi=metin_birlestir(sayi,tam_metin((a.adet) olarak tam64));
+        masa_hucre(0,0,metin_birlestir(sayi,"  Esc İptal"),BEYAZ olarak tam64,SECIM olarak tam64);
+    }
+    eğer sis_terminal_olay(a.is,0)<0 { ver -5; }
+    eğer sis_alan(a.is,0)==1 ve sis_alan(a.is,1)==1 ve sis_alan(a.is,3)==1 { ver -125; }
     eğer a.dizin_mi { ver -21; }
     değişken r: tam64=sis_bilgi(kaynak,a.is);
     eğer r!=0 { ver r; }
@@ -7836,13 +7846,13 @@ işlev dosya_uygula(t: &değişken MasaTerminal,kaynak_ad: metin,ad: metin,kip: 
     // F4 ve pano, seçili aralıktan bağımsızdır.
     değişken toplu: mantıksal=ilk<son ve kip!=62 ve t.dosya.islem!=0;
     değişken a: MasaDosyaIslem=MasaDosyaIslem {dizin:t.dosya.yol,ad:kaynak_ad,hedef:ad,is:is,
-        kip:kip,dizin_mi:dizin_mi,cop:cop,toplu:toplu,denetle:toplu,sonuc:-12};
+        kip:kip,dizin_mi:dizin_mi,cop:cop,toplu:toplu,denetle:toplu,sonuc:-12,biten:0,adet:son-ilk+1};
     değişken i: tam32=ilk;
     değişken bitti: mantıksal=yanlış;
     iken değil bitti {
         eğer toplu {
             değişken g: MasaDosyaGirdi=dizi_al(t.dosya.girdiler,i);
-            a.ad=g.ad; a.dizin_mi=g.dizin;
+            a.ad=g.ad; a.dizin_mi=g.dizin; a.biten=i-ilk;
         }
         a.sonuc= -12;
         güvensiz { masa_gecici_islem((&değişken a) olarak *MasaDosyaIslem olarak tam64,MASA_BOLGE_DOSYA); }
@@ -7854,6 +7864,13 @@ işlev dosya_uygula(t: &değişken MasaTerminal,kaynak_ad: metin,ad: metin,kip: 
     // Liste yenilendiğinde eski adların bölgesi bırakılır.
     eğer a.sonuc==0 veya (değil a.denetle ve i>ilk) {
         dosya_ac(&değişken t.dosya,t.dosya.yol,is);
+    }
+    eğer a.sonuc== -125 ve toplu {
+        t.dosya.ileti="İşlem iptal edildi";
+        eğer değil a.denetle ve i>ilk {
+            t.dosya.ileti=metin_birlestir(t.dosya.ileti,metin_birlestir(". Biten ",tam_metin((i-ilk) olarak tam64)));
+        }
+        ver;
     }
     eğer a.sonuc== -21 ve toplu { t.dosya.ileti="Yalnız dosya seçin"; }
     değilse eğer a.sonuc== -20 { t.dosya.ileti="Hedef klasör bulunamadı"; }
@@ -12030,6 +12047,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer fark ve değil istem_vardi { belge_hucreleri_al(&değişken h,&t.konsol); }
                 değişken yol: metin="";
                 değişken eski_arac: tam32=dizi_boyut(masa_eylemler(&t));
+                // Bileştiricinin dışında çizilen sayacı işlemden sonra temizle.
+                eğer (kod==28 veya kod==18) ve t.dosya.islem!=0 ve dosya_ilk(&t.dosya)<dosya_son(&t.dosya) {
+                    masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,192,16));
+                }
                 değişken yapistir: mantıksal=mod==2 ve kod==47 ve t.dosya.islem==0 ve değil t.dosya.cop;
                 değişken secilebilir: mantıksal=t.dosya.islem==0 ve değil t.dosya.cop;
                 eğer secilebilir ve mod==2 ve kod==31 { dosya_sirala(&değişken t.dosya); }

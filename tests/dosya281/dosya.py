@@ -18,7 +18,7 @@ SET = {'z.txt': b'z', 'a.txt': b'Ankara', 'aa.txt': bytes(range(256)), AD: 'gün
 ADET = 2000
 BUYUK = {f'F{i:04}.TXT': b'' for i in range(ADET)}
 VERI = {'liste': BUYUK, 'set': SET, 'out': {}, 'dup': {'aa.txt': b'eski'}, 'cop': {'iki.txt': b'iki', 'bir.txt': b'bir'},
-        'bos': {}, 'hedef': {}, 'al': {}, 'gel': {}}
+        'bos': {}, 'hedef': {}, 'al': {}, 'gel': {}, 'dur': {}}
 ALT, UST, SIL = 336, 328, 339  # Set 1, Dalga 254
 TUM = ctrl('a')
 TAM = 'kag_esit(d.ileti,"İşlem tamamlandı") ve t.kutu.tur==0'
@@ -90,6 +90,11 @@ def senaryolar():
     yield 'd2000_bas', [HOME], 'd.sec==0 ve d.ust==0 ve kag_esit(dizi_al(d.girdiler,0).ad,"F0000.TXT")'
 
 
+    yield 'baslamadan', [ALT_F4, '@/ev/set', TUM, 64, '/ev/dur', ENTER], 't.kutu.tur==0 ve kag_esit(d.ileti,"İşlem iptal edildi") ve dizi_boyut(d.girdiler)==4'
+    yield 'ilerleme', [TUM, 63, '/ev/dur', ENTER], 't.kutu.tur==0 ve kag_esit(d.ileti,"İşlem iptal edildi. Biten 1") ve dizi_boyut(d.girdiler)==4'
+    yield 'devam', [HOME, ALT, 63, '/ev/dur/b.txt', ENTER], TAM
+
+
 RET_SALT = 't.kutu.tur==KUTU_HATA ve kag_esit(d.ileti,"Bölüm salt okunur")'
 RET_DOLU = 't.kutu.tur==KUTU_HATA ve kag_esit(d.ileti,"Disk dolu")'
 
@@ -143,6 +148,22 @@ def ext_denetle(w, bolum):
 
 
 def kaynak(s, dizi):
+    # Yalnız beklemeyi uzat. Esc olayının kodu ve basma durumu
+    # konaktan gelen gerçek virtio klavye paketinden okunur.
+    s = degis(s, 'sis_terminal_olay(a.is,0)', 'bekle281(a)')
+    s += """
+işlev bekle281(a: MasaDosyaIslem) -> tam64 {
+    eğer kag_esit(a.hedef,"/ev/dur") ve ((a.kip==64 ve a.denetle ve a.biten==0) veya
+            (a.kip==63 ve değil a.denetle ve a.biten==1)) {
+        kag_satir(metin_birlestir("SAY281 ",tam_metin(a.biten olarak tam64)));
+        iken doğru {
+            değişken r: tam64=sis_terminal_olay(a.is,500);
+            eğer r<0 veya (sis_alan(a.is,0)==1 ve sis_alan(a.is,3)==1) { ver r; }
+        }
+    }
+    ver sis_terminal_olay(a.is,0);
+}
+"""
     olay, kontrol = [], []
     for ad, adimlar, kosul in dizi:
         ilk = len(olay)
@@ -162,6 +183,8 @@ def kaynak(s, dizi):
     ac = degis(ac[ac.index('            eğer ac135!=0'):], 'ac135,"/ev/is"', 'ac135,cwd281')
     giris = '''
         değilse {
+            // İlk otomatik açılıştan kabuğa dön. Bağlar hazırken yeniden başlat.
+            eğer sira135==0 ve sis_bilgi("/mnt/y/al",is)!=0 { kag_satir("BAGLA281"); ver 0; }
             değişken t: MasaTerminal=dizi_al(oturumlar,m.odak-1);
             değişken d: MasaDosya=t.dosya;
             eşleş sira135 { KONTROL _=>{} }
@@ -200,7 +223,8 @@ def kisa_adlar(fat):
 
 def denetle(fat):
     fat.verify_info()
-    for dizin, dosyalar in {**VERI, 'bos': {'çığ.txt': SET['z.txt']}, 'al': DIS, 'gel': DIS, '.cop': {}}.items():
+    for dizin, dosyalar in {**VERI, 'bos': {'çığ.txt': SET['z.txt']}, 'al': DIS, 'gel': DIS, '.cop': {},
+                            'dur': {'z.txt': SET['z.txt'], 'b.txt': SET['a.txt']}}.items():
         kok = '/'+(dizin.upper() if dizin in VERI else dizin)
         adlar = set(fat.get(kok)) - {'.', '..'}
         assert adlar == dosyalar.keys(), (kok, adlar, dosyalar.keys())
@@ -214,12 +238,12 @@ def denetle(fat):
 def kos(w, s, olc=False):
     dizi = list(senaryolar())
     adlar = [a for a, _, _ in dizi]
-    assert len(set(adlar)) == len(dizi) == 55
+    assert len(set(adlar)) == len(dizi) == 58
     p = w/'masaustu.kem'
     p.write_text(kaynak(s, dizi), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
-    veri = {**VERI, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}, 'bin': {'d281.elf': elf.read_bytes()}}
+    veri = {**VERI, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}, 'bin': {'masaustu.elf': elf.read_bytes()}}
     # Dalga 104 kurulumuyla aynı ESP, boş FAT tabanında ek dizinlere yer var.
     disk = m.disk_kur(w, {}, yonetici=True)
     fat = w/'veri.fat'
@@ -239,11 +263,20 @@ def kos(w, s, olc=False):
         assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
         try:
             m.yonetici_giris(c)
-            c.bekle(kur.ISTEM)
+            assert b'BAGLA281' in c.bekle(kur.ISTEM)
             c.komut('bagla ext2-rw virtio0p3 /mnt/y', b'')
             c.komut('bagla ext2 virtio0p4 /mnt/r', b'')
             c.komut('bagla ext2-rw virtio0p5 /mnt/d', b'')
-            b = c.komut('baslat d281 oturum', sure=30)
+            c.yaz(b'baslat masaustu oturum\n')
+            tablet = m.Tablet(w, c, q, Path('build/kem_os.img'))
+            for i in (0, 1):
+                isaret = f'SAY281 {i}'.encode()+b'\n'
+                bekle(str(i), c.seri.read_bytes, lambda x: isaret in x or b'BITTI281' in x,
+                      sure=25, surec=c.surec)
+                assert isaret in c.seri.read_bytes(), isaret
+                m.hucre(tablet, 0, 0, f'{i}/4  Esc İptal', on=m.gorunum139.BEYAZ, arka=m.gorunum139.SECIM, sure=3)
+                tablet.vurus('esc')
+            b = c.bekle(kur.ISTEM)
         finally:
             print(c.seri.read_bytes()[-2200:].decode('utf-8', errors='replace'))
     assert b.count(b'BITTI281\n') == 1
