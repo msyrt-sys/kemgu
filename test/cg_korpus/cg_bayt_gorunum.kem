@@ -90,6 +90,8 @@ işlev evet_bos() -> tam32 { değişken d = metin_baytlari(""); değişken t: ta
 işlev yaz0(d: Dizi<tam8>) -> tam32 { d[0] = 90; ver 0; }
 işlev yaz_dolayli(d: Dizi<tam8>, n: tam32) -> tam32 { eğer n > 0 { ver yaz_dolayli2(d, n - 1); } ver 0; }
 işlev yaz_dolayli2(d: Dizi<tam8>, n: tam32) -> tam32 { eğer n == 0 { dizi_yaz(d, 0, 90); } ver yaz_dolayli(d, n); }
+işlev cevrim_a(d: Dizi<tam8>, n: tam32) -> tam32 { eğer n > 0 { ver cevrim_b(d, n - 1); } d[0] = 90; ver 0; }
+işlev cevrim_b(d: Dizi<tam8>, n: tam32) -> tam32 { eğer n > 0 { ver cevrim_a(d, n - 1); } ver 0; }
 işlev sakla(k: Dizi<Dizi<tam8>>, d: Dizi<tam8>) -> tam32 { dizi_ekle(k, d); ver 0; }
 işlev kendisi(d: Dizi<tam8>) -> Dizi<tam8> { ver d; }
 işlev yaz_ref(d: &değişken Dizi<tam8>) -> tam32 { d[0] = 90; ver 0; }
@@ -122,6 +124,7 @@ işlev hayir_kapanis(s: metin) -> tam32 {
     değişken f = || topla(d, 0);
     ver f() % 200;
 }
+işlev hayir_kapanis_olu(s: metin) -> tam32 { değişken d = metin_baytlari(s); değişken f = || topla(d, 0); ver d[0] olarak tam32; }
 işlev hayir_cagri(s: metin) -> tam32 { değişken d = metin_baytlari(s); yaz0(d); ver d[0] olarak tam32; }
 işlev hayir_gecici(s: metin) -> tam32 { ver yaz0(metin_baytlari(s)); }
 işlev hayir_dolayli(s: metin) -> tam32 { değişken d = metin_baytlari(s); yaz_dolayli(d, 3); ver d[0] olarak tam32; }
@@ -134,6 +137,28 @@ işlev hayir_ham_dolayli(s: metin) -> tam32 { değişken d = metin_baytlari(s); 
 işlev hayir_ham_kardes(s: metin) -> tam32 { ver topla2(metin_baytlari(s), ham_yaz(s)); }
 işlev topla2(d: Dizi<tam8>, n: tam32) -> tam32 { ver (d[0] olarak tam32) + n; }
 işlev hayir_bilinmeyen(s: metin, f: işlev(metin) -> tam32) -> tam32 { değişken d = metin_baytlari(s); f(s); ver d[0] olarak tam32; }
+işlev hayir_gorev(s: metin) -> tam32 {
+    değişken d = metin_baytlari(s);
+    eşleş görev_başlat(|| ham_yaz(s)) {
+        tamam(g) => { değişken x = görev_birleştir(g); ver x + (d[0] olarak tam32); }
+        hata(e) => { ver 97; }
+    }
+}
+işlev ham_isaret(p: *tam32) -> tam32 { güvensiz { p[0] = 90; } ver 0; }
+işlev hayir_isaret(s: metin, p: *tam32) -> tam32 { değişken d = metin_baytlari(s); ham_isaret(p); ver d[0] olarak tam32; }
+işlev isaretle() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken p: *tam32 = bölge_al(y, 4);
+    değişken r: tam32 = 0;
+    güvensiz {
+        bellek_kopyala(p olarak metin, "abc", 4 olarak tam64);
+        r = hayir_isaret(p olarak metin, p);
+    }
+    geri_al(y);
+    ver r;
+}
+işlev hayir_cevrim_a(s: metin) -> tam32 { değişken d = metin_baytlari(s); ver cevrim_a(d, 2) + (d[0] olarak tam32); }
+işlev hayir_cevrim_b(s: metin) -> tam32 { değişken d = metin_baytlari(s); ver cevrim_b(d, 3) + (d[0] olarak tam32); }   // `cevrim_a` önce soruldu
 işlev hayir_yeniden(s: metin) -> tam32 { değişken d = metin_baytlari(s); değişken a: tam32 = d[0] olarak tam32; d = [1, 2]; d[0] = 90; ver a + dizi_boyut(d); }
 
 işlev bekle(ad: metin, a: tam32, b: tam32) -> tam32 {
@@ -169,12 +194,16 @@ işlev main() -> tam32 {
     h = h + bekle("takma", hayir_takma(s) + hayir_atama(s) + hayir_alan(s) + hayir_kap(s), 360);
     h = h + bekle("cagri", hayir_cagri(s) + hayir_gecici(s) + hayir_dolayli(s) + hayir_kendisi(s) + hayir_ref(s) + hayir_yontem(s), 450);
     h = h + bekle("kapanis", hayir_kapanis(s), t % 200);
+    h = h + bekle("kapanis olu", hayir_kapanis_olu(s), 97);
     h = h + bekle("yeniden", hayir_yeniden(s), 99);
     eğer metin_esit(s, uret(20)) == yanlış { h = h + 1; yazdir_metin("metin degisti"); }
     h = h + bekle("ham", hayir_ham(uret(1)), 97);
     h = h + bekle("ham dolayli", hayir_ham_dolayli(uret(1)), 97);
     h = h + bekle("ham kardes", hayir_ham_kardes(uret(1)), 97);
     h = h + bekle("bilinmeyen", hayir_bilinmeyen(uret(1), ham_yaz), 97);
+    h = h + bekle("gorev", hayir_gorev(uret(1)), 97);
+    h = h + bekle("cevrim", hayir_cevrim_a(s) + hayir_cevrim_b(s), 180);
+    h = h + bekle("isaret", isaretle(), 97);
     eğer h == 0 { ver 42; }
     ver h;
 }

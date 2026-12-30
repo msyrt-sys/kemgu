@@ -7499,3 +7499,86 @@
 - Ölçüm (ARM64, -O2): 64 baytlık dört karşılaştırmalı arama gövdesinde 65 → 9 vektör komutu, x86-64'te 22 → 13. Tek ve iki
   karşılaştırmalı gövdeler aynı. `test/cg_korpus/cg_vektor_maske_agaci.kem` rastgele ağaçları bayt bayt başvuruyla karşılaştırır;
   eski ve yeni derleyicide, -O0 ve -O2'de sonuç aynı.
+
+### [D-1650] Bayt görünümü: yalnız okunan `metin_baytlari` kopyalamaz (30.12, `h0/bayt-gorunum`)
+- `metin_baytlari(s)` sonucu yalnız okunuyorsa konakta kopya çıkarılmaz: 32 baytlık dizi başlığı çerçevede durur, verisi metnin kendisidir
+  (`@kdl.gorunum`). Programcı bir şey yazmaz; kanıt tutmazsa eski kopya aynen kalır. Boy, sınır denetimi, NULL ve 2^31 davranışı aynıdır.
+- Kanıt (`gr_*`, `selfhost/codegen.kem`; tanınmayan her şey ret): **G1** dizi yalnız `d[i]`, `dizi_al`, `dizi_boyut`, `vektor_yukle`,
+  `metin_baytlardan`, `için x: d` ile okunur ya da aynı koşulu sağlayan `Dizi<tam8>`/`&Dizi<tam8>` parametresine geçer (özyinelemede
+  çevrimin bütünü birlikte karara bağlanır). **G2** görünüm yaşarken koşan her çağrı bilinir; hiçbiri `güvensiz`, asm, `çıplak`, görev,
+  kanal, `bellek_*` ya da gövdesi bilinmeyen çağrı içermez. **G3** ad kendi bloğundan çıkmaz; bölgeler (tur işareti, tahliye R'si,
+  `rho_iter`) yalnız kendi döngülerinin içinde ayrılanı bıraktığı için metin görünümden önce ölmez. `sabitsüre<metin>` zaten tanıdır (CT006).
+- Ayrı derlemede (`birim`) başka modülün gövdesine güvenilmez. `vektor_maske`, `vektor_alt` gibi adı ayrılmamış vektör yerleşikleri bellek
+  kanıtlarında artık "bilinmeyen çağrı" değil.
+- Kitaplık (`stdlib/`): 35 çağrının 29'u görünüm. `regex.kem`: `rx_tara`da `ara` adlı yerel, işlevle aynı adı taşıdığı için kanıtı kesiyordu; `degistir`
+  ve `derle` yalnız yazan ya da saklayan yolda kopya alır.
+- Kapı `calistir_bayt_gorunum`: `cg_bayt_gorunum.kem`de `evet_*`/`hayir_*` işlevlerinin IR sayımı, rastgele programlarda görünüm açık ve kapalı
+  eşit çıktı, ASan ve `KEMGU_TAHLIYE_ESIK=0`. Elle 600 program (9.637 görünüm) temiz. `test/bayt_gorunum_boz.py` 12 kuralı tek tek
+  kaldırır; hepsi kırmızı. Bozması olmayanlar: ayrı birim, generic ve `çıplak` reddi; `&değişken` parametre reddi (gövde kuralı da yakalar).
+
+### [D-1651] Görünüm açan işlevde metin bir kez ölçülür (30.12)
+- `metin_uzunluk(s)` ile görünümün `strlen`i aynı yazılır, LLVM ikisini birleştirir (`@kdl.uzunluk`); döngüde okunan adın sayacı (D-1051)
+  doluysa görünüm boyu oradan alır (`@kdl.gorunum_g`). `sadece_rakam_mi` 8 KiB 473 → 373 ns, `kirp_sag` 605 → 507 ns.
+
+  ARM64, `tests/lig206` saati, ns; eski = taban derleyici ve kitaplık, aynı koşum. Makine yüklüydü (yük 12-25). 1 MiB'ta eski süre koşumdan koşuma
+  oynar (`metin.indeks` 63-264 µs): büyük kopyanın belleği her seferinde işletim sisteminden gelebiliyor. `tools/hiz` işlerinin 22'sinde IR aynı.
+
+  | iş | bayt | C | eski | yeni | C/eski | C/yeni |
+  |---|---|---|---|---|---|---|
+  | dosya.uzanti | 64 | 208 | 208 | 224 | %100 | %93 |
+  | dosya.uzanti | 8192 | 352 | 448 | 448 | %79 | %79 |
+  | dosya.uzanti | 1048576 | 19.120 | 30.720 | 30.512 | %62 | %63 |
+  | metin.bol | 64 | 37 | 44 | 33 | %85 | %113 |
+  | metin.bol | 8192 | 3.762 | 2.663 | 2.407 | %141 | %156 |
+  | metin.bol | 1048576 | 710.752 | 818.704 | 456.864 | %87 | %156 |
+  | metin.indeks | 64 | 2 | 16 | 10 | %15 | %23 |
+  | metin.indeks | 8192 | 150 | 268 | 184 | %56 | %82 |
+  | metin.indeks | 1048576 | 27.104 | 63.152 | 34.992 | %43 | %78 |
+  | metin.say | 64 | 3 | 12 | 9 | %26 | %36 |
+  | metin.say | 8192 | 162 | 282 | 211 | %57 | %77 |
+  | metin.say | 1048576 | 34.096 | 58.640 | 38.240 | %58 | %89 |
+  | metin.bul_tum | 64 | 10 | 25 | 18 | %41 | %56 |
+  | metin.bul_tum | 8192 | 152 | 289 | 196 | %53 | %78 |
+  | metin.bul_tum | 1048576 | 27.456 | 58.688 | 34.384 | %47 | %80 |
+  | metin.kes_arasi | 64 | 8 | 63 | 45 | %13 | %18 |
+  | metin.kes_arasi | 8192 | 239 | 978 | 802 | %24 | %30 |
+  | metin.kes_arasi | 1048576 | 54.640 | 417.376 | 146.320 | %13 | %37 |
+  | metin.sadece_rakam_mi | 64 | 18 | 34 | 25 | %52 | %70 |
+  | metin.sadece_rakam_mi | 8192 | 2.202 | 542 | 369 | %406 | %597 |
+  | metin.sadece_rakam_mi | 1048576 | 308.352 | 89.520 | 58.912 | %344 | %523 |
+  | metin.kirp_sol | 64 | 30 | 53 | 51 | %57 | %59 |
+  | metin.kirp_sol | 8192 | 3.628 | 856 | 650 | %424 | %558 |
+  | metin.kirp_sol | 1048576 | 460.064 | 127.024 | 90.112 | %362 | %510 |
+  | metin.kirp_sag | 64 | 31 | 51 | 54 | %60 | %57 |
+  | metin.kirp_sag | 8192 | 3.302 | 674 | 496 | %490 | %666 |
+  | metin.kirp_sag | 1048576 | 445.552 | 101.888 | 71.504 | %437 | %623 |
+  | metin.kod_noktalari | 64 | 12 | 23 | 13 | %53 | %90 |
+  | metin.kod_noktalari | 8192 | 462 | 725 | 582 | %64 | %79 |
+  | metin.kod_noktalari | 1048576 | 875.168 | 935.888 | 903.968 | %94 | %97 |
+  | json.yaz | 64 | 8 | 24 | 24 | %33 | %33 |
+  | json.yaz | 8192 | 384 | 631 | 640 | %61 | %60 |
+  | json.yaz | 1048576 | 77.440 | 537.920 | 134.416 | %14 | %58 |
+  | json.json_ayristir | 64 | 14 | 31 | 32 | %44 | %43 |
+  | json.json_ayristir | 8192 | 335 | 593 | 587 | %56 | %57 |
+  | json.json_ayristir | 1048576 | 64.320 | 119.120 | 116.928 | %54 | %55 |
+  | regex.ara | 64 | 1.087 | 266 | 276 | %409 | %394 |
+  | regex.ara | 8192 | 3.386 | 512 | 412 | %661 | %823 |
+  | regex.ara | 1048576 | 322.736 | 66.912 | 39.328 | %482 | %821 |
+  | regex.tum_bul | 64 | 1.109 | 306 | 332 | %363 | %334 |
+  | regex.tum_bul | 8192 | 3.458 | 546 | 438 | %633 | %790 |
+  | regex.tum_bul | 1048576 | 321.776 | 66.592 | 40.288 | %483 | %799 |
+  | regex.derle | 64 | 92 | 146 | 135 | %62 | %68 |
+  | regex.derle | 8192 | 7.510 | 6.778 | 6.409 | %111 | %117 |
+  | regex.derle | 1048576 | 524.512 | 441.856 | 425.344 | %119 | %123 |
+  | metin.cift | 64 | 5 | 25 | 20 | %20 | %25 |
+  | metin.cift | 8192 | 146 | 280 | 192 | %52 | %76 |
+  | metin.cift | 1048576 | 25.920 | 64.688 | 36.288 | %40 | %71 |
+
+- [ ] G650 [M]: bayt görünümü çıplak hedefte kapalı (`ici_konak`). Çekirdekte metin belleğine `güvensiz` yazan yollar (`ksv_metin`) çağıran
+  tarafta kalabilir; G2'nin orada yetip yetmediği ayrıca kanıtlanmalı.
+- [ ] G651 [M] (hız): bayt dizisini yapı alanında taşıyan ayrıştırıcılar (`json_ayristir`, `regex.derle`nin genel yolu, `oku_satirlar`) kopyalar;
+  yalnız okunan, kaçmayan yapı alanı kanıtı gerekir.
+- [ ] G652 [M] (hız): `ver metin_baytlardan(d, 0, dizi_boyut(d))` ölü `d`yi yeniden kopyalar (`json.yaz`, `degistir_ilk`, `regex.degistir`). Depo aynı
+  bölgedeyse ve bir bayt boş kapasite varsa sonuna NUL yazılıp verilebilir; `dizi_olustur(boy)` tam boy ayırdığı için yer payı da ister.
+- [ ] G653 [S]: taban derleyicide de kırmızı üç kapı: `calistir_esdeger` (`cg_dongu_kacis.kem:83`), `calistir_llvm_test` [139] (gömülü kaynak artık
+  M001 alıyor), `calistir_uretken` (üreteç T022 alan program yazıyor, 120'de 36).
