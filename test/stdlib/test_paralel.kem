@@ -32,6 +32,7 @@ işlev dene216(n: tam32, p: tam32) -> tam32 {
 }
 
 işlev main() -> tam32 {
+    eğer dizi_boyut(sirala([], 2)) != 0 { ver 8; }
     değişken a: Dizi<tam32> = [3, -1, 3, -5];
     değişken b = parcala(a, -1, 7);
     eğer dizi_boyut(b) != 4 veya dizi_boyut(parcala(a, 3, 2)) != 0 { ver 4; }

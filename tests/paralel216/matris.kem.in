@@ -1,0 +1,10 @@
+// Kesirli panel boyları, işareti karışık değerler ve satır artığı.
+kullan stdlib::paralel::{ mat_carp_paralel };
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [];
+    değişken b: Dizi<tam32> = [];
+    iken dizi_boyut(a) < 257*259 { dizi_ekle(a, dizi_boyut(a)%23-11); }
+    iken dizi_boyut(b) < 259*131 { dizi_ekle(b, dizi_boyut(b)%31-15); }
+    için x: mat_carp_paralel(a, b, 257, 259, 131) { yazdir_tam(x); }
+    ver 0;
+}

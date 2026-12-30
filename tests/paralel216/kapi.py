@@ -38,7 +38,26 @@ işlev main() -> tam32 {
     for p in (1, 2, 4, 8, 16):
         if list(map(int, kos(exe, p).stdout.split())) != bekle:
             raise ValueError(("sıralama", p))
-    print("PARALEL216 OK · gruplu, 48 dizi, L002, 5 sıralama")
+    # Gerçek görev eşiğinde dışarı milyonlarca satır taşımadan her öğeyi sına.
+    buyuk = """kullan stdlib::paralel::{ sirala };
+işlev main() -> tam32 {
+    değişken n = 16777216;
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n { dizi_ekle(a, n-i); i = i+1; }
+    değişken b = sirala(a, 4);
+    i = 0;
+    iken i < n {
+        eğer b[i] != i+1 { ver 1; }
+        i = i+1;
+    }
+    ver 0;
+}
+"""
+    exe = derle(td, "buyuk", buyuk, False, sayac, [DIZIN / "havuz.c"])
+    if kos(exe).stderr.split() != [b"1", b"1", b"0"]:
+        raise ValueError("Sıralama görevi")
+    print("PARALEL216 OK · gruplu, 48 dizi, L002, 6 sıralama")
 
 
 def sayac(ir):
@@ -68,6 +87,20 @@ def havuz(td):
     print("HAVUZ216 OK · eşik, açma, birleştirme, tam ve kısmi ret")
 
 
+def matris(td):
+    exe = derle(td, "matris", oku("matris.kem.in"), False, sayac, [DIZIN / "havuz.c"])
+    # Satırlar 23, sütunlar 31 konumda tekrarlanır.
+    tablo = [[sum(((i*259+k)%23-11)*((k*131+j)%31-15) for k in range(259))
+              for j in range(31)] for i in range(23)]
+    bekle = [tablo[i%23][j%31] for i in range(257) for j in range(131)]
+    for acilan in (0, 1):
+        p = kos(exe, env=dict(os.environ, RED216=str(acilan)))
+        if (list(map(int, p.stdout.split())) != bekle
+                or list(map(int, p.stderr.split())) != [acilan, acilan, 0]):
+            raise ValueError(("Matris paneli veya başlatma reddi", p.stderr))
+    print("MATRİS216 OK · 2 ×", len(bekle))
+
+
 def ornekler(td):
     md = oku("../../docs/drivers/codex216_kullanim.md")
     bloklar = re.findall(r"```kemgu\n(.*?)```\n```cikti\n(.*?)```", md, re.S)
@@ -84,4 +117,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir="build") as d:
         dene(Path(d))
         havuz(Path(d))
+        matris(Path(d))
         ornekler(Path(d))

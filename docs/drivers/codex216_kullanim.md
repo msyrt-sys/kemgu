@@ -27,7 +27,7 @@ işlev main() -> tam32 {
 
 Son parametre ana görev dahil en çok kaç koşucunun çalışabileceğini
 belirtir. 1 sıralı çalışır, üst sınır 16'dır. Bu küçük örnek görev açmaz.
-Eşleme, tarama ve indirgeme 8192 öğeden, sıralama 131072 öğeden önce
+Eşleme, tarama ve indirgeme 8192 öğeden, sıralama 16777216 öğeden önce
 sıralı çalışır. Hafif işlerde kopyalar daha pahalı olabilir. Önce 1 ile ölçün.
 
 Geri çağrı aynı girdi için aynı sonucu vermeli ve yan etkisiz olmalıdır.
@@ -40,7 +40,8 @@ sırada biriktirir. Bu işlem sıralıdır.
 Her eşleme çağrısı kendi havuzunu kurar. Bir işçi, girdi kanalından
 aldığı parçayı değiştirip sonuç kanalına taşır. Bitiş işaretinden sonra
 ana görev tüm işçileri birleştirir. İşçi açılamazsa kalanlar işleri tamamlar.
-Panikin tüm süreci sonlandırdığını unutmayın. Dizi yakalayan kapanış
+Uzun ömürlü süreçlerde [işçi ve kanal belleği sınırını](codex216_yamalar/README.md) dikkate alın.
+Paniğin tüm süreci sonlandırdığını unutmayın. Dizi yakalayan kapanış
 yerine bağımsız değerler aktarın. Ayrıntılar için
 [görev ve kanal kuralına](../../belgeler/dil/KEMGU_Dil_Tanimi_1.0.md#dt-es-001) bakın.
 

@@ -28,7 +28,8 @@ if __name__ == "__main__":
             ("sirala_dort(v));", "v);", 5),
             ("k < 1024", "k < 1026", 7),
             ("dizi_ekle(b, f(x));", "dizi_ekle(b, x);", 2),
+            ("dizi_ekle(b, parca[i]);", "dizi_ekle(b, parca[1]);", 2),
             ("ver f(sol, son);", "ver f(son, sol);", 3),
-            ("f(ek, y)", "f(y, ek)", 2),
+            ("f(sol, y)", "f(y, sol)", 2),
         ]:
             boz(Path(d), "paralel", eski, yeni, kod)

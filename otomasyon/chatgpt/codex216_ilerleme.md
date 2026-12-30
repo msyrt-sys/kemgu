@@ -43,3 +43,11 @@ Seçici önce çalıştırmasız denetleniyor. Tam takımı seçtiğinde yalnız
    JSON 6,07 → 5,52 ve 6,03 → 5,16 ms. Diğer iki işte tutarlı
    ek kazanç yok. Aynı parçanın hep ilk öğesini yazma bozması 2
    ile kırmızı. Kapı yeşil. Seçim `test_tumu`.
+9. 09.16 · Ek bellek denetimi büyük işçi tahsislerini açığa çıkardı.
+   Ana görevde ayırmaya geçildi. 262144 öğede tarama ve indirgeme
+   sırasıyla 2228776 ve 655656 bayttan 168'er bayta indi. 512 kare
+   matris 589944 → 56 bayt. Kalan sızıntı C216-003, bağımsız
+   `bellek.py` çıkışı 1. Panelin son satırını üçüncüyle değiştirince
+   Python kâhini kırmızı. 2 × 33667 sonuç, eşik üstü sıralama ve
+   sekiz derlenir bozma yeniden denetlendi. Kâhin kaydı önerisi
+   2 × 2004 girdiyle iki kipte geçti (C216-004). Seçim `test_tumu`.
