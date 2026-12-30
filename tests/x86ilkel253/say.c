@@ -32,15 +32,22 @@ static void cevir(uint64_t id, TB *tb) {
 int qemu_plugin_install(uint64_t id, const void *bilgi, int argc, char **argv) {
     (void)bilgi;
     if (argc != 5) return -1;
+    for (int i=0; i<5; ++i)
+        if (argv[i][0] != "pauin"[i] || argv[i][1] != '=') return -1;
     FILE *f = fopen(argv[0]+2, "r+b");
     if (!f) return -1;
     alt = strtoull(argv[1]+2, NULL, 10);
     ust = strtoull(argv[2]+2, NULL, 10);
     isaret = strtoull(argv[3]+2, NULL, 10);
     adet = strtoull(argv[4]+2, NULL, 10);
+    if (alt >= ust || !adet || adet > 4096 || fseek(f, 0, SEEK_END) ||
+        ftell(f) != (long)((adet+1)*8)) {
+        fclose(f);
+        return -1;
+    }
     say = mmap(NULL, (adet+1)*8, PROT_READ|PROT_WRITE, MAP_SHARED, fileno(f), 0);
     fclose(f);
-    if (say == MAP_FAILED || alt >= ust || !adet) return -1;
+    if (say == MAP_FAILED) return -1;
     qemu_plugin_register_vcpu_tb_trans_cb(id, cevir);
     return 0;
 }

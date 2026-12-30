@@ -50,6 +50,15 @@ kdl_apic_timer_irq:
     addq $8,%rsp
     ret
 
+// Bekleme kaydını SYS koçanı tüketir. Dağıtıcı RAX'ı değiştirmez.
+.global kdl_syscall_isle
+kdl_syscall_isle:
+    ret
+.global bekle253
+bekle253:
+    int $128
+    ud2
+
 // AP çerçevesini aynı ayrıcalıkta aç. Yazmaçları değiştirmeden kaydet,
 // sonra AP'nin sakladığı gerçek yığın ve dönüş adresiyle geri dön.
 .global dilim253
@@ -68,7 +77,7 @@ ap253:
     pushq %r14
     pushq %r15
     subq $8,%rsp
-    movl $31,%ebx
+    movabsq $0x10000001f,%rbx
     movl $32,%ebp
     movl $33,%r12d
     movl $34,%r13d
@@ -76,7 +85,8 @@ ap253:
     movl $36,%r15d
     call kxs_smp_gir
     xorl %eax,%eax
-    cmpl $31,%ebx
+    movabsq $0x10000001f,%rcx
+    cmpq %rcx,%rbx
     jne 1f
     cmpl $32,%ebp
     jne 1f

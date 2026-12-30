@@ -2,7 +2,7 @@
 #include <stdint.h>
 typedef unsigned char bayt;
 typedef uint64_t boy;
-#ifdef __x86_64__
+#if defined(__x86_64__) && !defined(TABAN)
 extern void kxm_tasi(void *, const void *, boy);
 extern void kxm_doldur(void *, int, boy);
 #define memcpy kxm_tasi
@@ -74,9 +74,7 @@ static void temel(void) {
         if (kdl_metin_esit(a,b) || kdl_metin_esit(b,a)) sonuc("nul ust bit");
     }
 }
-#endif
 
-#ifdef __x86_64__
 extern void kxs_tablo_kopya(void *, const void *);
 extern void uefi_sayfa_sifirla(void *, int);
 extern void kdl_mmu_kur_x86(void);
@@ -141,6 +139,12 @@ int main(void) {
 #ifdef __x86_64__
     sayfa();
     dilim();
+    surec();
+#else
+    extern void kap_sifir(void *, boy);
+    isaret(); kap_sifir(b,4096);
+    for (boy i=0; i<4096; ++i) if (b[i]) sonuc("sifir");
+    if (b[4096]!=37) sonuc("sifir sonu");
 #endif
     sonuc("OLC253");
 }
