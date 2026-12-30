@@ -35,3 +35,14 @@ paralel koşum eki gereği bu seçimi yürütmedim.
   doğrulandı. x86_64 için yerli hız veya yürütme ölçümü yok.
 - 22.42 · Bölüm 6. lig265 kısa kapı 0,90 sn. Dalga 217 gibi
   sürücü konak şemsiyesi ve derleyici sınıfı üzerinden bağlandı.
+- 22.43–22.46 · Ek havuz. Üç işten oluşan ilk ve son kümelerin
+  birleşiminde iki tur, ardından 12 işte dönüşümlü tekrar.
+  Bütün geri kenarları dörtlü açan ilk denemede sayaçlı ARM64
+  kopyasında tbnz menzili aşıldı. Yalnız içteki 116 kenarı
+  işaretleyerek ikinci turu yeniden koştum. Eski 15 işin tümünde
+  de iki açma isteğini ölçtüm. LLVM kimi döngüyü açamadığını
+  bildirdi. Floyd'da iki istek de komutları dört kattan fazla
+  artırdı. Üründe ek değişiklik yok. C265-001 taban ve son IR aynı.
+- 22.45–22.46 · -O2 ve LTO ile kurulan ürünün 34 işte IR'ı
+  ölçülen kopyayla aynı. İki kuşakta 374334 satır aynı, 754
+  tanı eşit. 748 kaynakta 4101 eşdeğer varyant, 20609 yer, 0 hata.
