@@ -6,7 +6,7 @@ kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy }
 kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, fat_yaz_plan, fat_aynalari_grupla };
 kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, bayt_ustune, yaz_le32, yaz_u8 };
 
-işlev plani_isle(b: Fat32Bpb,disk: Dizi<dtam8>,iz: DosyaTutamacı,ad: metin,is: FatYazIslem) -> tam32 {
+işlev plani_isle(b: Fat32Bpb,disk: Dizi<dtam8>,iz: DosyaTutamacı,ad: metin,is: FatYazIslem,t: tam64) -> tam32 {
     eşleş fat_sektor_yeni(b) { hata(e)=>{ver 1;} tamam(v)=>{
         değişken s: FatSektor=v;
         değişken i: tam32=0;
@@ -20,6 +20,7 @@ işlev plani_isle(b: Fat32Bpb,disk: Dizi<dtam8>,iz: DosyaTutamacı,ad: metin,is:
                 }
                 tamam(p)=>{
                     fat_aynalari_grupla(b,p);
+                    eğer değil pc_yaz(iz,b,p,t) { ver 11; }
                     değişken h: Dizi<dtam8> = bayt_sifir(8);
                     yaz_le32(h,0,dizi_boyut(p) olarak tam64);
                     eğer dosya_parca_yaz(iz,h,0,4)!=4 { ver 4; }
@@ -77,7 +78,7 @@ işlev main() -> tam32 {
             eğer varlik[x]==(0 olarak dtam8) { yaz_u8(varlik,x,1); }
             değilse eğer t%5==0 { is=FatYazIslem::DosyaSil; yaz_u8(varlik,x,0); }
             değilse { is=FatYazIslem::Degistir(veri); }
-            değişken r: tam32=plani_isle(b,disk,iz,ad,is);
+            değişken r: tam32=plani_isle(b,disk,iz,ad,is,t);
             eğer r!=0 { yazdir_tam(i); ver r; }
             i=i+1;
         }

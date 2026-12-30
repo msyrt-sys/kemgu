@@ -18,7 +18,12 @@ def hazirla(w, taban=None):
         for dosya in ('fs/fat32_sektor_yaz.kem', 'fs/fat32_sektor.kem', 'ortak/bayt.kem'):
             yol = Path('drivers')/dosya
             (w/yol).write_bytes(subprocess.check_output(['git', 'show', f'{taban}:{yol}']))
-    shutil.copy(D/'imaj.kem.in', w/'imaj.kem')
+    pc = Path('test/ornekler/kem_os_x86_kabuk.kem')
+    s = (subprocess.check_output(['git', 'show', f'{taban}:{pc}']).decode('utf-8') if taban
+         else pc.read_text(encoding='utf-8'))
+    yazar = s[s.index('işlev kd_yaz_adimlari('):s.index('işlev kd_yaz(')]
+    kaynak = ''.join((D/ad).read_text(encoding='utf-8') for ad in ('imaj.kem.in', 'gunluk.kem.in'))
+    (w/'imaj.kem').write_text(kaynak+yazar, encoding='utf-8', newline='')
     return derle(w, 'imaj.kem', 'imaj')
 
 

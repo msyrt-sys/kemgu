@@ -1274,11 +1274,12 @@ işlev kd_toplu_izin(a: &değişken BlokDonanim) -> mantıksal {
     eşleş a.kurulum { değer(v)=>{ver yanlış;} hiç=>{} }
     ver onbellek_kirli(&değişken a.onbellek)==0;
 }
-işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,veri: mantıksal,meta: mantıksal,tani: mantıksal) -> sonuç<mantıksal,metin> {
+işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,ilk_meta: tam32,veri: mantıksal,meta: mantıksal,tani: mantıksal) -> sonuç<mantıksal,metin> {
     değişken asama: tam32 = 0;
     iken asama < 4 {
         değişken yazildi: mantıksal = yanlış;
-        değişken i: tam32=0;
+        değişken i: tam32=ilk_meta;
+        eğer veri ve asama==0 { i=0; }
         iken i<dizi_boyut(p) {
             değişken s: FatDegisiklik=dizi_al(p,i);
             i=i+1;
@@ -1326,7 +1327,7 @@ işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Diz
     }
     ver tamam(doğru);
 }
-işlev kd_gunluk_hazirla(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,adet: tam32,tani: mantıksal) -> sonuç<mantıksal,metin> {
+işlev kd_gunluk_hazirla(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,ilk_meta: tam32,adet: tam32,tani: mantıksal) -> sonuç<mantıksal,metin> {
     değişken h: Dizi<dtam8> = fat_gunluk_baslik(k.kayit.bolum.seri,FAT_GUNLUK_ETKIN,adet);
     değişken asama: tam32 = 0;
     değişken i: tam32 = 0;
@@ -1334,7 +1335,10 @@ işlev kd_gunluk_hazirla(a: &değişken BlokDonanim,k: &değişken KabukBag,p: D
     değişken kayitlar: Dizi<dtam8> = [];
     eğer tani { kayitlar=dizi_olustur(adet*512); }
     iken asama<4 {
-        için s: p {
+        değişken j: tam32=ilk_meta;
+        iken j<dizi_boyut(p) {
+            değişken s: FatDegisiklik=p[j];
+            j=j+1;
             eğer s.asama==asama ve değil s.yeni_veri {
                 fat_gunluk_kayit(h,i,s.lba,s.veri);
                 eğer tani {
@@ -1363,6 +1367,10 @@ işlev kd_gunluk_hazirla(a: &değişken BlokDonanim,k: &değişken KabukBag,p: D
 işlev kd_yaz_uygula(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,tani: mantıksal) -> sonuç<mantıksal,metin> {
     değişken adet: tam32 = 0;
     değişken gunluk: mantıksal = k.gunluk;
+    // Yalnız baştaki aşama 0 verisini atla. Sonraki karma kayıtlar
+    // özgün sıra ve aşama denetiminden geçer.
+    değişken ilk_meta: tam32=0;
+    iken ilk_meta<dizi_boyut(p) ve p[ilk_meta].yeni_veri ve p[ilk_meta].asama==0 { ilk_meta=ilk_meta+1; }
     için s: p {
         eğer s.lba<1 veya s.lba>=k.bpb.toplam_sektor { ver hata("bolum disi yazma"); }
         eğer değil s.yeni_veri {
@@ -1381,10 +1389,10 @@ işlev kd_yaz_uygula(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<
     }
     eğer gunluk {
         // Bu sektörler eski dizin zincirinden erişilemez. Meta veri hazır başlığı bekler.
-        eşleş kd_yaz_adimlari(a,k,p,doğru,yanlış,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
-        eşleş kd_gunluk_hazirla(a,k,p,adet,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        eşleş kd_yaz_adimlari(a,k,p,ilk_meta,doğru,yanlış,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        eşleş kd_gunluk_hazirla(a,k,p,ilk_meta,adet,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }
-    eşleş kd_yaz_adimlari(a,k,p,değil gunluk,doğru,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eşleş kd_yaz_adimlari(a,k,p,ilk_meta,değil gunluk,doğru,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ver kd_gunluk_isaret_izinli(a,k,FAT_GUNLUK_ACIK,tani);
 }
 
@@ -7864,7 +7872,7 @@ işlev kd_gunluk_donus(a: &değişken BlokDonanim,k: &değişken KabukBag,h: Diz
         } }
         i=i+1;
     }
-    eşleş kd_yaz_adimlari(a,k,p,yanlış,doğru,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eşleş kd_yaz_adimlari(a,k,p,0,yanlış,doğru,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ver kd_gunluk_isaret_izinli(a,k,FAT_GUNLUK_ACIK,tani);
 }
 çıplak işlev kd_gunluk_bos(s: Dizi<dtam8>) -> mantıksal {

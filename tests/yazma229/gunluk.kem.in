@@ -1,0 +1,41 @@
+// PC yazıcısının sınırı. Bitişik isteklerin boyunu, günlük başlığı ile
+// kayıtlarını ve sıfır boylu boşaltmaları da aynı karşılaştırmaya kat.
+kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_BAS, FAT_GUNLUK_ADET, FAT_GUNLUK_ETKIN, FAT_GUNLUK_DIS, FAT_GUNLUK_ACIK, fat_gunluk_hedef, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_imzala };
+kullan drivers::fs::fat32_sektor_yaz::{ FatDegisiklik, fat_yaz_grubu };
+kullan drivers::ortak::bayt::{ bayt_ekle } olarak bd_bayt;
+
+yapı BlokDonanim { iz: DosyaTutamacı; toplu: mantıksal; }
+yapı Bolum { bas: tam64; seri: tam64; }
+yapı Kayit { bolum: Bolum; }
+yapı KabukBag { bpb: Fat32Bpb; bolum: Bolum; kayit: Kayit; gunluk: mantıksal; kirli: mantıksal; }
+
+işlev kd_toplu_izin(a: &değişken BlokDonanim) -> mantıksal { ver a.toplu; }
+işlev kd_tani_koy(a: &değişken BlokDonanim,l: tam64,b: Dizi<dtam8>,tani: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken h: Dizi<dtam8> = bayt_sifir(9);
+    değişken n: tam32=dizi_boyut(b);
+    yaz_le32(h,0,l); yaz_le32(h,4,n olarak tam64);
+    eğer tani { yaz_u8(h,8,1); }
+    eğer dosya_parca_yaz(a.iz,h,0,9)!=9 veya (n>0 ve dosya_parca_yaz(a.iz,b,0,n)!=n) { ver hata("iz"); }
+    ver tamam(doğru);
+}
+işlev kd_tani_flush(a: &değişken BlokDonanim,tani: mantıksal) -> sonuç<mantıksal,metin> {
+    ver kd_tani_koy(a,0,[],tani);
+}
+işlev kd_gunluk_yayinla(a: &değişken BlokDonanim,k: &değişken KabukBag,h: Dizi<dtam8>,tani: mantıksal) -> sonuç<mantıksal,metin> {
+    fat_gunluk_imzala(h);
+    eşleş kd_tani_koy(a,k.bolum.bas+FAT_GUNLUK_BAS,h,tani) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver kd_tani_flush(a,tani);
+}
+işlev kd_gunluk_isaret_izinli(a: &değişken BlokDonanim,k: &değişken KabukBag,durum: tam32,tani: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer değil k.gunluk { ver tamam(doğru); }
+    ver kd_gunluk_yayinla(a,k,fat_gunluk_baslik(k.kayit.bolum.seri,durum,0),tani);
+}
+işlev kd_durum_izinli(a: &değişken BlokDonanim,k: &değişken KabukBag,kirli: mantıksal,tani: mantıksal) -> sonuç<mantıksal,metin> {
+    ver kd_tani_koy(a,k.bolum.bas,[],tani);
+}
+işlev pc_yaz(iz: DosyaTutamacı,b: Fat32Bpb,p: Dizi<FatDegisiklik>,t: tam64) -> mantıksal {
+    değişken bol: Bolum=Bolum {bas:2048,seri:t};
+    değişken k: KabukBag=KabukBag {bpb:b,bolum:bol,kayit:Kayit {bolum:bol},gunluk:t%5!=0,kirli:t%2==0};
+    değişken a: BlokDonanim=BlokDonanim {iz:iz,toplu:t%3!=0};
+    eşleş kd_yaz_uygula(&değişken a,&değişken k,p,t%7==0) { hata(e)=>{ver yanlış;} tamam(v)=>{ver v;} }
+}
