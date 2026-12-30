@@ -1,0 +1,7 @@
+yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
+docs/drivers/codex229_bulgular.md	sürücü geliştiricisi	Dört yük, dört aygıt, üçer tekrar, eşlik ve kalan maliyet	kalsın	Dalga 209, 212, 220
+docs/drivers/codex229_komut.tsv	ölçüm yapan geliştirici	Ortanca penceredeki tüm işlevler, bekleme dahil	kalsın	QEMU TCG
+docs/drivers/codex229_ilk10.tsv	ölçüm yapan geliştirici	Her aygıt ve yükte ilk on işlevin iki sıralaması	kalsın	QEMU TCG
+docs/drivers/codex229_yamalar/C229-001.md	derleyici geliştiricisi	Eksik bölge parametresi, IR kanıtı ve yama önerisi	kalsın	LLVM
+docs/drivers/codex229_yamalar/c229_001.kem.in	derleyici geliştiricisi	Seçmeli içe alma ve yerel adaş örneği	kalsın	C229-001
+otomasyon/chatgpt/codex229_ilerleme.md	entegrasyonu yapan geliştirici	Deneyler ve kapı sonuçları	kalsın	-
