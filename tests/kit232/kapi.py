@@ -1,10 +1,12 @@
 """Döngü süreleri makineye bağlıdır. ARM64 gövde boyları ve eşlik zorunlu."""
+from decimal import Decimal
 from pathlib import Path
 import subprocess as sp
 import tempfile
 import time
 
 from eslik import Fark, KOD, dene, hazirla, kaynak, lig
+from kiyas import BOYLAR, yuk
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lig215"))
 from denetle import denetle as lig_denetle
@@ -101,12 +103,28 @@ def siralama(metin):
             raise Fark("sıra")
 
 
+def kucuk_girdi(metin):
+    # Süreyi kapıda yeniden ölçme. Kaydedilen ham değerlerle %3 sınırını denetle.
+    lig_denetle(metin)
+    for s in metin.splitlines()[1:]:
+        ad, n, _, once, son, _, _ = s.split("\t")
+        if int(n) == yuk(ad, BOYLAR[0]) and 100 * Decimal(son) > 103 * Decimal(once):
+            raise Fark("küçük girdi", ad, n, once, son)
+
+
 def kapi(d):
     s = lig.oku("docs/drivers/codex232_sira.tsv")
     siralama(s)
     kirmizi("sıra", siralama, s.rsplit("\n", 2)[0])
-    for ad in ("ilk", "lig"):
-        lig_denetle(lig.oku(f"docs/drivers/codex232_{ad}.tsv"))
+    lig_denetle(lig.oku("docs/drivers/codex232_ilk.tsv"))
+    son = lig.oku("docs/drivers/codex232_lig.tsv")
+    kucuk_girdi(son)
+    # Oranları da güncelle. Ret gerekçesi yalnız küçük girdinin gerilemesi olsun.
+    ornek = next(s for s in son.splitlines() if s.startswith("json.tam_oku\t3\t"))
+    sinirda = "json.tam_oku\t3\t103\t100\t103\t100.00\t0.971"
+    asim = "json.tam_oku\t3\t104\t100\t104\t100.00\t0.962"
+    kucuk_girdi(son.replace(ornek, sinirda))
+    kirmizi("küçük girdi", kucuk_girdi, son.replace(ornek, asim))
     hazirla(d)
     for ad in KOD:
         kod = kaynak(ad)
