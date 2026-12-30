@@ -5550,7 +5550,9 @@ işlev web_planla(w: &değişken MasaWeb,gen: tam32) {
     }
 }
 işlev web_son_satir(t: &MasaTerminal) -> tam32 {
-    ver masa_ust(0,dizi_boyut(t.web.satirlar)-masa_ust(1,t.konsol.satirlar-3));
+    değişken adet: tam32=dizi_boyut(t.web.satirlar);
+    eğer t.web.govde_boy>BAYT ve adet>0 { adet=t.web.satirlar[adet-1].son; }
+    ver masa_ust(0,adet-masa_ust(1,t.konsol.satirlar-3));
 }
 işlev web_harf_rengi(h: HtmlHarf) -> tam32 {
     eğer h.bag>=0 { ver WEB_LINK_ON; }
@@ -5658,25 +5660,13 @@ işlev web_ciz_icerik(t: &değişken MasaTerminal) {
     değişken yuk: tam32=t.konsol.satirlar-3;
     değişken cubuk: tam32=0;
     eğer son>0 { cubuk=t.web.kaydir*(yuk-1)/son; }
+    eğer t.web.govde_boy>BAYT { web_buyuk_ciz(t,gen,yuk); }
     değişken y: tam32=0;
     iken y<yuk {
         değişken n: tam32=t.web.kaydir+y;
-        eğer n<dizi_boyut(t.web.satirlar) {
+        eğer t.web.govde_boy<=BAYT ve n<dizi_boyut(t.web.satirlar) {
             değişken sat: HtmlSatir=dizi_al(t.web.satirlar,n);
             değişken i: tam32=sat.bas;
-            eğer t.web.govde_boy>BAYT {
-                değişken x: tam32=0;
-                t.konsol.on=TERM_ON;
-                için kod: utf8_bayt_coz(t.web.kaynak,i,sat.son-i) {
-                    t.konsol.arka=PNC_IC;
-                    eğer i>=t.web.eslesme_bas ve i<t.web.eslesme_son { t.konsol.arka=PANEL; }
-                    konsol_imlec(&değişken t.konsol,x,y+3);
-                    konsol_imlece_yaz(&değişken t.konsol,kod);
-                    x=x+1; i=i+1;
-                    iken i<sat.son ve (t.web.kaynak[i] olarak tam32 & 192)==128 { i=i+1; }
-                }
-                i=sat.son;
-            }
             iken i<sat.son ve i-sat.bas<gen {
                 değişken harf: HtmlHarf=dizi_al(t.web.belge.harfler,i);
                 t.konsol.on=web_harf_rengi(harf);
@@ -5839,7 +5829,9 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64) -> Dizi<dtam8> {
             eğer gizli!="" {
                 eğer kapat ve ad==gizli { gizli=""; }
             } değilse eğer değil kapat ve (ad=="script" veya ad=="style" veya ad=="title") {
-                gizli=metin_kes(ad,0,j olarak tam32);
+                gizli="title";
+                eğer ad=="script" { gizli="script"; }
+                eğer ad=="style" { gizli="style"; }
             } değilse {
                 eğer ad=="pre" { pre=değil kapat; }
                 eğer ad=="p" veya ad=="br" veya ad=="li" veya ad=="tr" veya ad=="div" veya ad=="pre" veya
@@ -5866,22 +5858,66 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64) -> Dizi<dtam8> {
     ver v;
 }
 
+// Her 32 satırın ilk baytını ve grup sonundaki toplam satır sayısını
+// tut. Bir MiB yalnız LF olsa bile dizin en çok 256 KiB yer tutar.
+sabit WEB_GRUP: tam32=32;
+işlev web_satir_sonu(v: Dizi<dtam8>,bas: tam32,gen: tam32) -> tam32 {
+    değişken i: tam32=bas;
+    değişken x: tam32=0;
+    iken i<dizi_boyut(v) ve i-bas<4*gen {
+        değişken c: tam32=v[i] olarak tam32;
+        eğer c==10 { ver i+1; }
+        eğer (c&192)!=128 {
+            eğer x==gen { ver i; }
+            x=x+1;
+        }
+        i=i+1;
+    }
+    ver i;
+}
 işlev web_buyuk_satirlar(v: Dizi<dtam8>,gen: tam32) -> Dizi<HtmlSatir> {
-    değişken t: DuTampon=du_bos();
-    t.veri=v; t.boy=dizi_boyut(v);
-    değişken adet: tam32=1+t.boy/gen;
-    için c: v { eğer c==10 { adet=adet+1; } }
-    değişken sat: Dizi<HtmlSatir> = dizi_olustur(adet);
+    değişken sat: Dizi<HtmlSatir> = dizi_olustur(dizi_boyut(v)/WEB_GRUP+1);
     değişken i: tam32=0;
-    iken i<t.boy {
-        değişken son: tam32=du_atla(&değişken t,i,gen);
-        dizi_ekle(sat,HtmlSatir {bas:i,son:son});
-        i=son;
-        eğer i<t.boy ve v[i]==10 { i=i+1; }
+    değişken adet: tam32=0;
+    iken i<dizi_boyut(v) {
+        değişken bas: tam32=i;
+        değişken son: tam32=adet+WEB_GRUP;
+        iken adet<son ve i<dizi_boyut(v) {
+            i=web_satir_sonu(v,i,gen);
+            adet=adet+1;
+        }
+        dizi_ekle(sat,HtmlSatir {bas:bas,son:adet});
     }
     ver sat;
 }
 
+işlev web_buyuk_ciz(t: &değişken MasaTerminal,gen: tam32,yuk: tam32) {
+    değişken sat: Dizi<HtmlSatir> = t.web.satirlar;
+    eğer dizi_boyut(sat)==0 { ver; }
+    değişken v: Dizi<dtam8> = t.web.kaynak;
+    değişken i: tam32=sat[t.web.kaydir/WEB_GRUP].bas;
+    değişken y: tam32=0-t.web.kaydir%WEB_GRUP;
+    t.konsol.on=TERM_ON;
+    iken i<dizi_boyut(v) ve y<yuk {
+        değişken son: tam32=web_satir_sonu(v,i,gen);
+        eğer y>=0 {
+            değişken n: tam32=son-i;
+            eğer v[son-1]==10 { n=n-1; }
+            değişken x: tam32=0;
+            için kod: utf8_bayt_coz(v,i,n) {
+                eğer x<gen {
+                    t.konsol.arka=PNC_IC;
+                    eğer i>=t.web.eslesme_bas ve i<t.web.eslesme_son { t.konsol.arka=PANEL; }
+                    konsol_imlec(&değişken t.konsol,x,y+3);
+                    konsol_imlece_yaz(&değişken t.konsol,kod);
+                }
+                x=x+1; i=i+1;
+                iken i<son ve ((v[i] olarak tam32)&192)==128 { i=i+1; }
+            }
+        }
+        i=son; y=y+1;
+    }
+}
 işlev web_konum_yaz(w: &değişken MasaWeb) {
     eğer w.tuval==0 ve w.adet>0 { dizi_yaz(w.konumlar,(w.bas+w.konum)%WEB_GECMIS,w.kaydir); }
 }
@@ -5976,6 +6012,8 @@ işlev web_sayfa_oku(ham: tam64,bolge: tam64) {
             (*w).ham_html=b; (*w).govde_boy=t.boy;
             eğer t.boy>BAYT {
                 (*w).kaynak=belge_html(b,(*w).govde);
+                (*w).belge.baslik="Büyük sayfa · Metin görünümü";
+                eğer metin_uzunluk(parca(url))>0 { (*w).belge.baslik="Metin görünümünde çapa açılamıyor"; }
                 (*w).bolge=bolge;
                 ver;
             }
@@ -6312,7 +6350,19 @@ işlev web_eslesme(w: &MasaWeb,bas: tam32,aranan: Dizi<tam32>) -> mantıksal {
 }
 işlev web_satir(w: &MasaWeb,i: tam32) -> tam32 {
     değişken sira: tam32=0;
-    iken sira+1<dizi_boyut(w.satirlar) ve dizi_al(w.satirlar,sira+1).bas<=i { sira=sira+1; }
+    değişken ust: tam32=dizi_boyut(w.satirlar);
+    iken ust-sira>1 {
+        değişken orta: tam32=(ust+sira)/2;
+        eğer w.satirlar[orta].bas<=i { sira=orta; } değilse { ust=orta; }
+    }
+    eğer w.govde_boy>BAYT ve ust>0 {
+        değişken p: tam32=w.satirlar[sira].bas;
+        sira=sira*WEB_GRUP;
+        iken p<i ve p<dizi_boyut(w.kaynak) {
+            p=web_satir_sonu(w.kaynak,p,w.plan_gen);
+            eğer p<=i { sira=sira+1; }
+        }
+    }
     ver sira;
 }
 işlev web_bul(t: &değişken MasaTerminal,s: metin) {

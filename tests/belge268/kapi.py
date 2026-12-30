@@ -16,11 +16,15 @@ assert len(SATIR) == 64
 SON = 'çiğdem'.encode()
 METIN = (SATIR * (4*MIB//len(SATIR)))[:-len(SON)-1]+SON+b'\n'
 ILK = b'<p>' + b'a' * (16383-3) + 'ş'.encode() + b'</p>'
+GIZLI = b'<script>deneme</script><!-- ' + SON + b' --><style>stil</style><title>ad</title>'
+KISA = """<p title="a>b">Işık &amp; yol</p>""".encode()
+GORUNEN = 'Işık & yol\n'.encode()
 PARCA = b'<p>Deneme ' + b'b'*50 + b'</p>'
 SON_HTML = b'<p>'+SON+b'</p>'
-ADET, ARTAN = divmod(MIB-len(ILK)-len(SON_HTML), len(PARCA))
-HTML = ILK + PARCA*ADET + b' '*ARTAN + SON_HTML
-assert len(HTML) == MIB and len(METIN) == 4*MIB
+ADET, ARTAN = divmod(MIB-len(ILK+GIZLI+KISA+SON_HTML), len(PARCA))
+HTML = ILK + GIZLI + KISA + PARCA*ADET + b' '*ARTAN + SON_HTML
+SIK = b'<pre>'+b'\n'*(MIB-len(b'<pre>son</pre>'))+b'son</pre>'
+assert len(SIK) == len(HTML) == MIB and len(METIN) == 4*MIB
 
 
 def ac(ad, tur):
@@ -55,11 +59,20 @@ def adimlar():
     yield 'html', [ac('kitap.html', 'TARAYICI')], f't.web.bolge!=0 ve t.web.govde_boy=={MIB} ve web_son_satir(&t)>{ADET-50}'
     # İlk 16 KiB sınırı iki baytlık ş harfinin ortasından geçiyor.
     yield 'html_utf8', [ctrl('f'), 'ş', ENTER], f't.web.eslesme_bas=={ILK.index("ş".encode())-3} ve t.web.eslesme_son==t.web.eslesme_bas+2'
+    yield 'html_katla', [ctrl('f'), 'ışık', ENTER], (
+        f't.web.eslesme_bas=={len(ILK)-6} ve t.web.eslesme_son==t.web.eslesme_bas+{len("Işık".encode())} ve '
+        't.web.kaynak[t.web.eslesme_son+1]==38')
     yield 'html_son', [END], 't.web.kaydir>0 ve t.web.kaydir==web_son_satir(&t)'
     yield 'html_bas', [HOME], 't.web.kaydir==0'
-    yield 'html_ara', [ctrl('f'), SON.decode(), ENTER], f't.web.eslesme_bas=={len(ILK)-7+1+ADET*(len(PARCA)-7+1)} ve t.web.kaydir==web_son_satir(&t)'
+    yield 'html_ara', [ctrl('f'), SON.decode(), ENTER], f't.web.eslesme_bas=={len(ILK)-7+1+len(GORUNEN)+ADET*(len(PARCA)-7+1)} ve t.web.kaydir==web_son_satir(&t)'
+    yield 'html_yine', [61], f't.web.eslesme_son==dizi_boyut(t.web.kaynak)-1 ve t.web.kaydir==web_son_satir(&t)'
+    yield 'html_kaydet', [ctrl('s'), 'asli.htm', ENTER], 'kag_esit(t.web.ileti,"Sayfa /ev altına kaydedildi")'
     yield 'html_kapat', [ALT_F4], 'm.odak==1'
 
+    yield 'sik', [ac('sik.htm', 'TARAYICI'), END], (
+        f't.web.kaydir=={SIK.count(bytes([10]))+1}-(t.konsol.satirlar-3) ve '
+        f't.konsol.kodlar[(t.konsol.satirlar-1)*t.konsol.sutunlar]=={ord("s")}')
+    yield 'sik_kapat', [ALT_F4], 'm.odak==1'
     for dosya, ileti in HATALAR.items():
         ad, tur = dosya.split('.')
         kip = {'log': 'GORUNTULEYICI', 'txt': 'DUZENLE', 'html': 'TARAYICI'}[tur]
@@ -75,8 +88,9 @@ def kesintiler(s):
     bas, s = s.split('işlev belge_veri_oku(')
     s, son = s.split('işlev belge_baytlar(')
     yer = 'değişken n: tam64=sis_oku(fd,is,adet);'
-    s = degis(s, yer, '''eğer t.boy==0 ve yol=="/ev/is/kisa.log" { adet=7; }
-        değişken n: tam64=sis_oku(fd,is,adet);
+    s = degis(s, yer, '''değişken istek268: tam64=adet;
+        eğer t.boy==0 ve yol=="/ev/is/kisa.log" { istek268=7; }
+        değişken n: tam64=sis_oku(fd,is,istek268);
         eğer t.boy==16384 {
             eğer yol=="/ev/is/yarim.log" { n=0; }
             eğer yol=="/ev/is/aygit.html" { n= -19; }
@@ -109,7 +123,7 @@ def kos(w, s, olc=True):
     p.write_text(program(s, dizi), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
-    veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR, 'ekle.txt': METIN[:-2]},
+    veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR, 'ekle.txt': METIN[:-2], 'sik.htm': SIK},
             'bin': {elf.name: elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'}}
     for ad in HATALAR:
@@ -123,9 +137,10 @@ def kos(w, s, olc=True):
         try:
             b = bekle('son', k.seri.read_bytes, lambda x: b'BITTI261\n' in x or b'\nkemgu> ' in x.split(b'GIRIS yon', 1)[-1] and b'GIRIS yon' in x, sure=35, surec=k.surec)
         finally:
-            print(k.seri.read_bytes()[-1600:].decode('utf-8', errors='replace'))
+            print(k.seri.read_bytes()[-3000:].decode('utf-8', errors='replace'))
     fat = m.veri_fat(disk)
     fat.verify_info()
+    assert fat.get('/asli.htm') == HTML
     assert fat.get('/IS/gun.log') == METIN
     assert fat.get('/IS/ekle.txt') == METIN[:-2]
     for ad in ('degis.log', 'oncesi.txt'):

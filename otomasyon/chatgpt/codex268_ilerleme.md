@@ -90,3 +90,14 @@ masaüstü komutu. Kıyaslar ARM64 TCG, giriş tuşları ve sunum dahil.
 Yarım UTF-8 kodu ve eşleşen ön ek yokken ASCII ilk harf elemesiyle
 199.343.714, 169.031.056 ve 65.687.717 komut. Aynı 32 olay ve üç
 bellek bozması 35 sn, atlama yok. İlk tura göre üç düşüş de %60 üstü.
+
+## Yoğun HTML ve kayıt · 00.29
+
+VARSAYIM · MB için ikili sınır, masaüstündeki yerel tarayıcı ve metin
+düzenleyici esas. 64 KiB üstündeki HTML metin görünümünde açılıyor.
+Her 32 satır için tek aralıkla normal HTML açılışı aynı örnekte
+168.424.841 → 124.405.137 komut. Satır sonlarıyla dolu bir MiB pre
+örneğinde End son hücrede s harfine ulaştı. 35/35 geçti (28 sn).
+İlk istekte 7/64 bayt, Türkçe I/ı, gizli bölüm ve &amp; denetimi,
+Ctrl+S ile kaydedilen bir MiB özgün HTML'nin FAT'tan birebir
+karşılaştırması dahil 37/37 geçti (29 sn).
