@@ -1,0 +1,19 @@
+// Python: "ü".encode().decode("latin1") ve "\r\n".join(satirlar+["",""]).
+işlev main() -> tam32 {
+    değişken h: HttpBaslik=http_yeni();
+    eğer http_ilk(&değişken h,"GET /a b HTTP/1.1",yanlış) { ver 11; }
+    eğer değil http_ilk(&değişken h,"PUT / HTTP/1.1",yanlış) veya h.hedef!="/" veya değil h.put { ver 12; }
+    değişken t: metin=kod_metin(9);
+    eğer değil http_alan(&değişken h,metin_birlestir("HoST:  a b ",t)) veya h.sunucu!="a b" { ver 13; }
+    eğer http_alan(&değişken h,"Host: tekrar") { ver 14; }
+    eğer değil http_alan(&değişken h,"Location: ü") veya h.konum!="Ã¼" { ver 15; }
+    eğer http_alan(&değişken h,metin_birlestir("X: a",kod_metin(127))) { ver 16; }
+    eğer değil http_alan(&değişken h,"Content-Length: 17") veya h.boy!=17 { ver 17; }
+    değişken s: metin="";
+    değişken son: metin=metin_birlestir(kod_metin(13),kod_metin(10));
+    için satir: ["GET /abc HTTP/1.1","Host: ornek","Connection: keep-alive","Accept-Encoding: identity","Range: bytes=23-",""] {
+        s=metin_birlestir(metin_birlestir(s,satir),son);
+    }
+    eğer http_indirme_istegi("/abc","ornek",23)!=s { ver 18; }
+    ver 0;
+}

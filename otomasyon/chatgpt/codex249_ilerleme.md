@@ -12,3 +12,7 @@ tam, geniş ve dayanıklılık takımları kapalı. Seçicinin çıktısı önce
   memcpy girişleri 127, 923, 126,25 ve 34. QMP 32, eş 32. Durum,
   uzunluk, kapanış ve gövde bozmalarının dördü de kırmızı. Sekiz mikro
   pencere geçti. Seçici test_tumu önerdi, çalıştırılmadı.
+- 17.53 · 2. İlk satır 11022 → 4117, üç alan 37073 → 13401. Üretimde
+  iç içe gruplama 3953 → 3933 ile elendi, tek biriktirici 3533.
+  Mikro 7 sn, QEMU 14 sn, istemci 46968 ve 17 kopya. http_test geçti.
+  Bozmalar sırayla 11–18, sağlam 0. Seçici test_tumu.
