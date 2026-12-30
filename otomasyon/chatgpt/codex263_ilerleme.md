@@ -40,3 +40,10 @@ rc=0 sn=1194 atlama=0
 - [x] Mevcut sürüm ve kurulum belgeleri güncellendi. Kaynaklar,
   QEMU donanım tarifi, araç gereksinimleri, kapsam ve sınırlar eklendi.
   Belge envanterinde 85 ve 92 kayıtları yinelenmedi.
+
+## 5 · Arşiv denetimi
+
+- [x] 22.56 · Dış liste ve arşiv içindeki liste ayrı sınandı.
+  Eksik arşiv, bozuk dış özet, kesik gzip, eksik üye, simgesel bağ
+  ve bozuk iç özet reddedildi. Altı ek örneğin ilk ölçümü 0/6.
+  İki turda yeniden sınanacak.

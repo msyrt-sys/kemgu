@@ -10,6 +10,8 @@ sys.path[:0] = [str(KOK / "tools/kurulum"), str(KOK / "tests/paket263")]
 from imaj import ARSIV, hazirla
 from linux import dene
 from acilis import acilis
+from boz import bozmalar
+from denetle import denetle
 
 
 def kapi():
@@ -18,6 +20,8 @@ def kapi():
         dizin = Path(td)
         hazirla(dizin)
         subprocess.run(["sha256sum", "--strict", "-c", "SHA256SUMS"], cwd=dizin, check=True)
+        denetle(dizin)
+        bozmalar(dizin)
         dene(dizin / ARSIV, dizin)
         acilis(dizin)
     print(f"PAKET263 OK · {monotonic() - bas:.1f} sn")
