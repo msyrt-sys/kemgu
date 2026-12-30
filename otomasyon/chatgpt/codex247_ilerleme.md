@@ -1,7 +1,8 @@
 # Dalga 247 · yerel çalışma
 
 Taban 3bddef794 (h0/k119-onar 3043b446a üzerinde görev kaydı).
-Tüm koşumlar sinirli.sh altında, make -j1, aynı anda tek QEMU. Paralel
+Üretilmiş programlar sinirli.sh altında, make -j1. Disk kapısındaki
+işçi sınırı düzeltmesini aşağıda kaydettim. Paralel
 koşum ekine göre seçicinin tam veya ortak geniş kapsamlı önerilerini
 çalıştırmadan yalnız kendi kapılarımı ve kapanış listesini çalıştırıyorum.
 Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
@@ -58,3 +59,29 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   bozması kırmızı. Tek parça sonuçlarını boşaltınca NVMe çok parçalı
   testinin göremediği hata dahil üç aygıtın QEMU ölçümü de kırmızı.
   Seçici 226 hedef önerdi.
+- [x] Son denetim · 18.04–18.11. calistir_kem_os_arm 43 sn geçti.
+  QEMU RAM seçimi nedeniyle isteğe bağlı 1 GiB üstü bellek adımı atlandı.
+  İlk calistir_bm_x86_disk koşusunda güç kesme alt testi -j1 altında
+  üç QEMU başlattı. Yalnız bu koşuyu ve ona ait süreçleri durdurdum
+  (make exit 2). Tekrarında KEMGU_208_IS=1 hem kâhinde hem tek QEMU'da
+  doğrulandı. Günlük sarmalayıcısını çalışırken güncelleyince ilk kabuk
+  tahliye kaydı silindi (sarmalayıcı exit 127). Bu iki sonuç sayılmadı.
+- [x] Virtio'da yazma ve FLUSH öncesi boşluk, okuma sonrası dizi boyu
+  denetlendi. Kurulum, platform DMA tabanını bağlayan şablonda.
+  Önceki .kem parçasını kök kaynak grafiği göremedi. CAT şablonunu
+  alt make hedefi açıkça okur. Adresi halka.py yerleştirir. Seçici
+  ve kapı kayıt satırlarını güncelledim. Ayraca yeni niteleyici
+  eklemeden mevcut saat işlevini geçici ölçüm biriminde adlandırdım.
+  Son halka kıyası 4.587 → 3.229 ve 12 → 6, iki FLUSH. Kopya geri
+  gelirse veya yazma %3 düşmezse denetim kırmızıya döner.
+- [x] calistir_chatgpt_kopru kart + 323 test 50 sn. calistir_kapi_kayit,
+  calistir_kapi178, calistir_kapi_kapsam ve calistir_tarif_tasinabilir
+  birlikte 6 sn. Kayıt denetimi 1.052 kapı, 94 gerekçeli istisna.
+  İlk salt okunur türev denetiminde envanter ve yüzey haritası bayat.
+- [x] 18.09–18.16. calistir_bm_x86_disk tek işçiyle 383 sn geçti.
+  GPT, MBR, iki BOT, kesintiden dönüş, 21 güç kesme (208 sn), üç
+  aygıtta 64 MiB yazma ve yeniden okuma, SHA-256 ve fsck doğrulandı.
+  mdir kurulu olmadığı için LFN denetiminde fsck.fat kullanıldı.
+- [x] 18.16. Aynı sayaçla taban ve son sürümde beşer açılış. 80 aktarım
+  ve 20 FAT32 satırı. Okuma 107.119 → 102.648, liste 47.196 → 44.199
+  komut ortancası. Eşit turlarda dört ayrı karşılaştırma da %3'ü geçti.
