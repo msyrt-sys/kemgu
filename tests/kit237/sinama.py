@@ -136,8 +136,8 @@ def uc_boy(libler, dosya):
 
 GRUP = {
     "json": (sayilar, [
-        ("rakam", "vektor_min(v) < 48 veya vektor_max(v) > 57", "vektor_min(v) < 47 veya vektor_max(v) > 57"),
-        ("rakam", "vektor_min(v) < 48 veya vektor_max(v) > 57", "vektor_min(v) < 48 veya vektor_max(v) > 58"),
+        ("rakam", "vektor_min(blok) < 48 veya vektor_max(blok) > 57", "vektor_min(blok) < 47 veya vektor_max(blok) > 57"),
+        ("rakam", "vektor_min(blok) < 48 veya vektor_max(blok) > 57", "vektor_min(blok) < 48 veya vektor_max(blok) > 58"),
         ("tam", "m = m * 100000000 + sekiz;", "m = m * 10000000 + sekiz;"),
         ("tam", "ja_sekiz(b, ilk + 8)", "ja_sekiz(b, ilk + 7)"),
         ("sınır", "son > 7 + (ilk olarak tam64)", "son > 8 + (ilk olarak tam64)"),

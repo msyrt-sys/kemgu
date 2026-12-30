@@ -971,10 +971,10 @@ işlev ja_yalin_kesir(b: Dizi<tam8>, n: tam32, ilk: tam32, nokta: tam32, tam: ta
 // Sekiz ASCII basamağı birlikte doğrula. İlk beş ve son üç
 // basamak bağımsız hesaplanır. Geçersiz blokta -1 dön.
 işlev ja_sekiz(b: Dizi<tam8>, i: tam32) -> tam64 {
-    değişken v: vektör<tam8, 8> = vektor_yukle(b, i);
-    eğer vektor_min(v) < 48 veya vektor_max(v) > 57 { ver -1; }
+    değişken blok: vektör<tam8, 8> = vektor_yukle(b, i);
+    eğer vektor_min(blok) < 48 veya vektor_max(blok) > 57 { ver -1; }
     değişken sıfır: vektör<tam8, 8> = vektor_doldur(48);
-    değişken x = v - sıfır;
+    değişken x = blok - sıfır;
     değişken a = (vektor_eleman(x, 0) olarak tam32) * 10 + (vektor_eleman(x, 1) olarak tam32);
     değişken c = (vektor_eleman(x, 2) olarak tam32) * 10 + (vektor_eleman(x, 3) olarak tam32);
     değişken d = vektor_eleman(x, 4) olarak tam32;
