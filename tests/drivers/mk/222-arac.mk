@@ -1,0 +1,12 @@
+ifndef ARAC222_DAHIL
+ARAC222_DAHIL := 1
+.PHONY: calistir_arac222
+calistir_mmio_mock_test kapi_sinifi_derleyici: calistir_arac222
+ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
+calistir_arac222: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
+	@python3 -B -X utf8 tests/arac222/kapi.py
+else
+calistir_arac222:
+	+$(MAKE) -f Makefile -f tests/drivers/mk/222-arac.mk $@
+endif
+endif
