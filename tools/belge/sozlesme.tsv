@@ -442,3 +442,7 @@ paralel.indirge	Soldan sağa birleştirir	Saf birleşmeli işlem ve iki yanlı b
 paralel.satir_esle	Metin satırlarını sırayla tam32 sonuçlarına eşler · [Örnekler](../paralel_programlama.md)	Saf işlem, pay 1–16 aralığına kırpılır	O(n) ve işlem maliyeti
 paralel.tara	Her öğe dahil önek değerlerini verir	Saf birleşmeli işlem ve iki yanlı birim	O(n)
 paralel.kesirli_topla	1024 öğelik parça toplamlarını sırayla toplar	Boşta 0.0	O(n)
+seyrek.mat_blok_carp	Önbellek bütçeli yoğun çarpım, paralel kip satırları böler	Pozitif m,n,p ve en az 128 bayt, biçim hatası 1, sonlu olmayan sonuç 2	O(mnp)
+seyrek.mat_lu	Kısmi pivotlu LU, her bloğun sonunda n takas indisi	k tane n×n blok, biçim hatası 1, tekil veya sonlu olmayan 2	O(kn³)
+seyrek.mat_cholesky	Alt üçgen Cholesky çarpanı	k tane n×n blok, biçim hatası 1, simetrik pozitif tanımlı ve sonlu olmayan girdi 2	O(kn³)
+seyrek.mat_coz	LU ile her sisteme bir sağ taraf çözer	k tane n×n blok ve kn değer, biçim hatası 1, tekil veya sonlu olmayan 2	O(kn³)

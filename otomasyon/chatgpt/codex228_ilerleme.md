@@ -1,0 +1,12 @@
+# Dalga 228 ilerlemesi
+
+Taban e8e6b8111, görev 98905428f. 30 Aralık 2026, İstanbul. Başlangıç 10.56.
+Son paralel koşum eki gereği tam, geniş ve dayanıklılık takımları kapalı.
+Seçim önce çalıştırmasız okunur. Üretilmiş dosyalar sonda tek commit alır.
+
+1. 11.00 · Kesirli yoğun matrisler ve işçi yolu. 50 örnek geçti.
+   Vektör toplamını çıkarma, küçük pivot, kök yerine köşegen ve bölme
+   yerine çarpma ayrı ayrı derlendi, dördünde de kâhin kırmızı.
+   Belge aracı sadece test_<modül>.kem çağrılarını tanıyor. Mevcut
+   test_matris.kem değiştirilemediği için yeni kesirli matris ailesi
+   seyrek modülünde. Tamsayı ailesi değişmedi.
