@@ -70,3 +70,9 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
     163 belgeyle yeşil, tarif_tasinabilir 238 dosya. Üretici beş
     eski kılavuz ve harita çıktısı, sabotaj158 kendi envanterini
     bildirdi. Bunlar son adımda kendi araçlarıyla yenilenecek.
+12. 00.41 · python3 -B -u tests/arac271/kos.py --uzun --olc
+    63,00 sn, rc=0. İki gerçek zaman aşımı, aynı -110, eski içerik,
+    yeni 128 bayt, SSH yardımı ve bozuk Location ile FAT 20/20.
+    ARM64 979 ve 976, PC 1004 ve 1006 tık. Uzun koşu elle çağrılıyor.
+    Kısa kapıdan bağımsız. Yardım verileri hâlâ eski olduğundan ilk
+    calistir_kilavuz beklendiği gibi kılavuz uyuşmazlığında durdu.

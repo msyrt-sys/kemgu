@@ -40,8 +40,8 @@ class Kabuk:
         b = self.seri.bekle(b'\n', 8)
         assert b.rstrip(b'\r\n').endswith(satir.encode()), (satir, b)
 
-    def bitir(self):
-        b = self.seri.bekle(self.istem, 15)
+    def bitir(self, sure=15):
+        b = self.seri.bekle(self.istem, sure)
         return b[:-len(self.istem)].replace(b'\r\n', b'\n').decode()
 
     def komut(self, satir):
@@ -102,6 +102,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--pc', type=Path)
     parser.add_argument('--olc', action='store_true')
+    parser.add_argument('--uzun', action='store_true')
     parser.add_argument('--tek', choices=['arm64', 'x86_64'])
     a = parser.parse_args()
     if a.pc and not a.pc.resolve().is_relative_to(Path('build').resolve()):
@@ -118,6 +119,9 @@ if __name__ == '__main__':
             with konuk(Path(td).resolve(), ad == 'arm64', a.pc, es.getsockname()[1], a.olc) as c:
                 print('hazır', round(monotonic()-bas, 2))
                 sonuclar[ad], c.dosya = dene(c, es)
+                if a.uzun:
+                    from ek import ek
+                    ek(c, es, c.dosya)
     if not a.tek:
         arm, pc = sonuclar['arm64'], sonuclar['x86_64']
         assert arm == pc, ('mimari farkı', [k for k in arm.keys() | pc.keys() if arm.get(k) != pc.get(k)])

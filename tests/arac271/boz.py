@@ -32,6 +32,8 @@ BOZMALAR = [
     ("senaryo", "URL+'/sayfa\\n'+TAM.decode()", "URL+'/yanlis\\n'+TAM.decode()", "AssertionError: ('sayfa'"),
     ("indir", "değişken n: tam64=kh_indir_kip(&değişken o,url,dosya,azami,devam);", "değişken n: tam64= -105;", "ARAC271 OK"),
     ("indir", "n== -105 ve o.ag<0", "n== -104 ve o.ag<0", "AssertionError: ('indir', 'indir hata -105"),
+    ("senaryo", "adet = c.say()-once\n        b = sonuc", "adet = 0\n        b = sonuc", "AssertionError: ('adres', 0)"),
+    ("ek", "tik >= 950", "tik >= 2000", "AssertionError: ('/baslik'"),
 ]
 
 
@@ -61,6 +63,10 @@ def boz(ad, eski, yeni, iz):
                 s = s.replace(eski, yeni)
             (Path(td)/p.name).write_text(s, encoding='utf-8', newline='')
         kip = sys.argv[1:] if ad == 'kos' else ['--tek', 'arm64']
+        if ad == 'ek':
+            kip.append('--uzun')
+        if eski.startswith('adet ='):
+            kip.append('--olc')
         r = subprocess.run([sys.executable, '-B', str(Path(td)/'kos.py'), *kip],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=150)
         son = r.stdout.decode().splitlines()[-1]

@@ -88,6 +88,7 @@ Son tampon düzeltmesinin farkı %3 altında. Süre kazancı iddiası yok.
 unset PYTHONPATH
 export KEMGU_HIZLANDIRICI=tcg KEMGU_208_IS=1 KEMGU_ELF_ONBELLEK=1
 /home/msyrt/sinirli.sh make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_arac271
+/home/msyrt/sinirli.sh python3 -B tests/arac271/kos.py --uzun --olc
 /home/msyrt/sinirli.sh python3 -B tests/arac271/boz.py
 ```
 
@@ -97,6 +98,14 @@ dahil. [Bozma koşucusu](../../tests/arac271/boz.py) ayrı çalışır.
 Dosya, Range, tanı, ilerleme, çıkış, kablo, eşlik, sunucu ve yeniden
 deneme bozmalarını geçici kopyalarda sınar. Süreler ve diğer kapılar
 [ilerleme kaydında](../../otomasyon/chatgpt/codex271_ilerleme.md).
+
+[Uzun koşuda](../../tests/arac271/ek.py) ilk yanıt satırını hiç vermeyen
+eş ve beş bayt sonra duran eş aynı -110 tanısını ve 1 çıkışını verdi.
+İstekten sonra ARM64’te 979 ve 976, PC’de 1004 ve 1006 saat kesmesi
+sayıldı. En az 950 tık aranıyor. Önceki hedef değişmedi. Sonraki
+128 baytlık bildirim başarıyla yazıldı. İki imajda 20 dosya doğrulandı.
+Ayrıca SSH yardımındaki dört kullanım ve geçersiz yönlendirmede
+çıkış 1 denetlendi. Bu koşu 63 saniye sürdü ve kısa kapıya dahil değil.
 
 [ARM64 akış sınırı](codex271_yamalar/C271-002.md) açık. Boyu gelmeyen
 18 baytlık parçalı gövde varsayılan 16 MiB tavanıyla -12 verdi.
