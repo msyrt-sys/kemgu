@@ -1,0 +1,5 @@
+# Dalga 234 — on küçük proje
+
+Başlangıç 30 Aralık 12.39, ARM64 Linux, dal `codex/dalga234`. Taban `h0/k119-onar` (699d706f7), görev d8b6f7409. Seçici için dalın ilk commit'i d8b6f7409 kullanıldı. Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları çalıştırılmadı. Seçim yasak takım veya ağ kapısı içeriyorsa bunun yerine bölüm kapısı koşuldu. Üretilen ikililer sinirli.sh kapsamında.
+
+1. 12.42. Satır numaralı arama, yazımı koruyan JSON biçimi ve son sütun CSV özeti. dogrula.sh ve calistir_ornek234 geçti. 6 birim, 15 Python eşliği, 19 ret ve özgün yazım sınaması. Bozma kopyalarında sıra, girinti ve işaret değişiklikleri 11, 21, 31 verdi. Seçici test_tumu istedi.

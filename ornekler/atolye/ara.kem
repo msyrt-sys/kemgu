@@ -1,0 +1,19 @@
+kullan test::ornekler::programlar::ortak::*;
+
+// İlk satır sabit arama metni. Sonraki satırların kaynak numarasını koru.
+genel işlev ara(s: metin) -> sonuç<metin, metin> {
+    değişken satirlar = ayir(s, 10);
+    değişken n = dizi_boyut(satirlar);
+    eğer n < 2 veya satirlar[0] == "" { ver hata("boş desen veya eksik LF"); }
+    değişken i = 1;
+    değişken cikti = "";
+    iken i < n {
+        değişken t = satirlar[i];
+        eğer metin_icerir(t, satirlar[0]) {
+            eğer cikti != "" { cikti = metin_birlestir(cikti, satir()); }
+            cikti = metin_birlestir(cikti, uc(say(i), ":", t));
+        }
+        i = i + 1;
+    }
+    ver tamam(cikti);
+}

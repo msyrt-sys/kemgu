@@ -1,0 +1,73 @@
+"""Her koşumda yeni ikili ve özel çalışma dizini kullan."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+from kahin import ARACLAR
+
+
+def derle(dizin, kaynak, ad):
+    uzanti = ".exe" if os.name == "nt" else ""
+    arac = "build/kemgu" + uzanti
+    ll = dizin / (ad + ".ll")
+    hedef = dizin / (ad + uzanti)
+    subprocess.run([arac, "--check", kaynak], check=True)
+    with ll.open("wb") as cikti:
+        subprocess.run([arac, "--llvm", kaynak], stdout=cikti, check=True)
+    subprocess.run(["clang", "-O2", ll, "build/kdl_runtime.o", "-pthread", "-lm",
+                    "-o", hedef], check=True)
+    return hedef
+
+
+def dene(ikili, ad, girdi, cevap=None, kod=0):
+    if cevap is None and kod == 0:
+        cevap = ARACLAR[ad](girdi)
+    p = subprocess.run([ikili, ad, girdi], capture_output=True, timeout=5)
+    veri = p.stdout.replace(b"\r\n", b"\n") if os.name == "nt" else p.stdout
+    if p.returncode != kod or not veri.strip() and kod or (
+            not kod and veri != (cevap + "\n").encode()):
+        raise AssertionError((ad, girdi[:100], kod, str(cevap)[:150],
+                              p.returncode, veri[:150], p.stderr[:200]))
+    return veri
+
+
+def sinamalar(ikili):
+    iyi = {
+        "ara": ["ç\nağaç", "a\na\nba\n\naa\n", ".*\na.b\n.*", "k\n", "x\nY"],
+        "json": [json.dumps(x, ensure_ascii=False) for x in
+                 ([1], [], {}, True, None, {"ç": [True, {}, [], 4.5, '",:]\\']})],
+        "csv": ["a,b\nç,-3", 'ad,n\r\n"a,b",1\r\n"ç""x\ny","-22"\r\n',
+                "n\n" + "1000000000\n" * 4, "a,b,c\n,,0\nx,y,2"],
+    }
+    kotu = {
+        "ara": ["", "\n", "x"],
+        "json": ["", "[1,]", "[}", "true false", '"a', "01", "[" * 150 + "]" * 150],
+        "csv": ["", "a,b", "a,b\nç,3x", "a,b\n1", 'a,b\n"x,1',
+                'a,b\n"x"z,1', "a,b\na,", "n\n1000000001", "n\n-"],
+    }
+    if iyi.keys() != kotu.keys() or iyi.keys() != ARACLAR.keys():
+        raise AssertionError("korpus eksik")
+    for ad, ornekler in iyi.items():
+        for s in ornekler:
+            dene(ikili, ad, s)
+        for s in kotu[ad]:
+            dene(ikili, ad, s, kod=1)
+        print(ad, len(ornekler), "eşlik", len(kotu[ad]), "ret")
+    # Python yeniden serileştirirken özgün sayı ve kaçış yazımını değiştirebilir.
+    dene(ikili, "json", r'[1.00,"\u00e7"]', '[\n  1.00,\n  "\\u00e7"\n]')
+
+
+def main():
+    with tempfile.TemporaryDirectory(dir="build", prefix="atolye-") as yol:
+        d = Path(yol).resolve()
+        birim = derle(d, "tests/ornek234/birim.kem", "birim")
+        subprocess.run([birim], timeout=5, check=True)
+        ikili = derle(d, "ornekler/atolye/ana.kem", "atolye")
+        sinamalar(ikili)
+        print("ORNEK234 OK", len(ARACLAR), "proje")
+
+
+if __name__ == "__main__":
+    main()

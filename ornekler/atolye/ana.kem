@@ -1,0 +1,22 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan ornekler::atolye::ara::{ara};
+kullan ornekler::atolye::bicim::{bicim};
+kullan ornekler::atolye::tablo::{tablo};
+
+işlev calistir(ad: metin, s: metin) -> sonuç<metin, metin> {
+    eğer ad == "ara" { ver ara(s); }
+    eğer ad == "json" { ver bicim(s); }
+    eğer ad == "csv" { ver tablo(s); }
+    ver hata("bilinmeyen araç");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 3 { ver bildir(calistir(arg_al(1), arg_al(2))); }
+    eğer arg_sayi() == 4 ve arg_al(2) == "--dosya" {
+        eşleş dosyadan(arg_al(3)) {
+            tamam(s) => { ver bildir(calistir(arg_al(1), s)); }
+            hata(m) => { ver bildir(hata(m)); }
+        }
+    }
+    ver bildir(hata("araç metin | araç --dosya YOL"));
+}

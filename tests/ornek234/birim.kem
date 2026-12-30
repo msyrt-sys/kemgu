@@ -1,0 +1,32 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan ornekler::atolye::ara::{ara};
+kullan ornekler::atolye::bicim::{bicim};
+kullan ornekler::atolye::tablo::{tablo};
+
+işlev esit(r: sonuç<metin, metin>, beklenen: metin) -> mantıksal {
+    eşleş r {
+        tamam(t) => { ver t == beklenen; }
+        hata(m) => { ver yanlış; }
+    }
+    ver yanlış;
+}
+
+işlev red(r: sonuç<metin, metin>) -> mantıksal {
+    eşleş r {
+        tamam(t) => { ver yanlış; }
+        hata(m) => { ver m != ""; }
+    }
+    ver yanlış;
+}
+
+// Beklenenleri ayrıca python3 -B tests/ornek234/kapi.py ile karşılaştır.
+işlev main() -> tam32 {
+    değişken lf = satir();
+    eğer değil esit(ara(uc("ç", lf, "ağaç")), "1:ağaç") { ver 11; }
+    eğer değil red(ara(lf)) { ver 12; }
+    eğer değil esit(bicim("[1]"), uc(uc("[", lf, "  1"), lf, "]")) { ver 21; }
+    eğer değil red(bicim("[1,]")) { ver 22; }
+    eğer değil esit(tablo(uc("a,b", lf, "ç,-3")), "1,-3,-3,-3") { ver 31; }
+    eğer değil red(tablo(uc("a,b", lf, "ç,3x"))) { ver 32; }
+    ver 0;
+}
