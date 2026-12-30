@@ -27,3 +27,9 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   ayırmadan karşılaştırma, D5000 oluşturma 53.318.825 → 35.695.658.
   24 pencere, iki fsck ve boz251 7–9 bozuk UTF8, cakisma, katlama.
   Seçici test_tumu önerdi.
+- [x] 5 · 19.29–19.38. İz konuğunda 48 MiB yetmedi. 336 MiB yığınla
+  50 ayrı tohum × 1000 adım geçti. Her dilimde üç imaj ve ham iz cmp
+  eşit, altı fsck temiz. ext2 212.330 yazma ve 77.662 boşaltma,
+  FAT sektör 137.887 yazma ve 84.092 boşaltma. Tekrar oynatma geçti.
+  Bağımsız modelle 100 adım (38 oluştur, 40 oku, 22 sil) ve iki sürümde
+  24 pencere, karma FAT ve seyrek önek geçti. Seçici test_tumu önerdi.

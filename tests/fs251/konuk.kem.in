@@ -161,6 +161,7 @@ işlev main() -> tam32 {
             i=i+1;
         }
     } }
+    eğer sinir251()!=0 { ver 5; }
     atls_kopyala(FA,bayt_adres(b,0,dizi_boyut(b)),dizi_boyut(b) olarak tam64);
     bildir("OK251");
     ver 0;
