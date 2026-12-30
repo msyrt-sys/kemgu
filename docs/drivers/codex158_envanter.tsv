@@ -999,16 +999,15 @@ tools/derleme/bozma138.py	23	selfhost/codegen.kem	kontrol_program	eğer yol_sayi
 tools/derleme/bozma138.py	24	selfhost/codegen.kem	kontrol_program	yol_sayisi: tam32 = dizi_boyut(p.ith.yaz)	yol_sayisi: tam32 = dizi_boyut(p.ku_yol)	1	elle	dışarıda	evet	-
 tools/derleme/deney112.py	16	?	aday	return s.replace(once, sonra)	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
 tools/derleme/deney112.py	39	?	aday	return (ll[:bas] + degistir(ll[bas:son], cagri[0], yeni) + ll[son:]	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	49	?	aday	s = degistir(s, bas, ek + bas + f\"\\n    int64_t v; if (kisa112(s, &v)) return {don};\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	60	?	aday	ll = degistir(ll, \"define ptr @stdlib.metin.bol_metin\", \"declare ptr @bol112(ptr, ptr, ptr)\\ndefine ptr @stdlib.metin.bol_metin\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	61	?	aday	ll = ll.replace(\"call ptr @stdlib.metin.bol_metin(\", \"call ptr @bol112(\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	78	?	aday	govde = degistir(govde, \"entry:\", \"\"\"entry:	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	89	?	aday	%puanlar = load ptr, ptr %z\"\"\".replace(\"{SJF}\", no[\"SJF\"]).replace(\"{PRI}\", no[\"PRI\"]).replace(\"{EDF}\", no[\"EDF\"]))	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	90	?	aday	ll = ll[:a] + degistir(govde, \"call i32 @puan(ptr %rho, ptr %34, ptr %35, ptr %36, i32 %37)\",	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	100	?	aday	kaynak = degistir(kaynak, \"if (fread(d, 1, n, f) != n)\", \"\"\"for (size_t i = 0; i < n; i++) {	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	106	?	aday	kaynak = degistir(kaynak, \"if (fwrite(y, 1, m, f) != m || fclose(f))\", \"\"\"for (size_t i = 0; i < m; i++)	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	110	?	aday	kaynak = degistir(kaynak, '#include \"ortak.h\"', '#include \"satir112.h\"')	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
-tools/derleme/deney112.py	112	?	aday	kaynak = degistir(kaynak, \"!= 4)\", \"\"\"!= 4 ||	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	51	?	aday	s = degistir(s, bas, ek + bas + f\"\\n    int64_t v; if (kisa112(s, &v)) return {don};\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	62	?	aday	ll = degistir(ll, \"define ptr @stdlib.metin.bol_metin\", \"declare ptr @bol112(ptr, ptr, ptr)\\ndefine ptr @stdlib.metin.bol_metin\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	63	?	aday	ll = ll.replace(\"call ptr @stdlib.metin.bol_metin(\", \"call ptr @bol112(\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	80	?	aday	govde = degistir(govde, \"entry:\", \"\"\"entry:	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	91	?	aday	%puanlar = load ptr, ptr %z\"\"\".replace(\"{SJF}\", no[\"SJF\"]).replace(\"{PRI}\", no[\"PRI\"]).replace(\"{EDF}\", no[\"EDF\"]))	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	106	?	aday	kaynak = degistir(kaynak, \"if (fread(d, 1, n, f) != n)\", \"\"\"for (size_t i = 0; i < n; i++) {	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	112	?	aday	kaynak = degistir(kaynak, \"if (fwrite(y, 1, m, f) != m || fclose(f))\", \"\"\"for (size_t i = 0; i < m; i++)	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	116	?	aday	kaynak = degistir(kaynak, '#include \"ortak.h\"', '#include \"satir112.h\"')	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	118	?	aday	kaynak = degistir(kaynak, \"!= 4)\", \"\"\"!= 4 ||	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
 tools/derleme/deney121.py	79	docs/drivers/codex121/ses.kem	-	a[tur * 61]	b[tur * 61]	1	elle	dışarıda	hayır	-
 tools/derleme/dilsinama110.py	363	tools/derleme/dilsinama110.py	hazırlanmış	 y = 15;		1	calistir_dilsinama110	tam	evet	-
 tools/derleme/dilsinama110.py	364	tools/derleme/dilsinama110.py	hazırlanmış	17179869196	12	1	calistir_dilsinama110	tam	evet	-
