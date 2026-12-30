@@ -18,9 +18,13 @@ DILIM = -(3*60+30)
 SUTUN = (1280*5//64*8-16)//8
 KALICI = f'erisim.sistem.saat_dakika=={DILIM} ve erisim.sistem.us ve erisim.tema==3 ve m.tema==3'
 COCUK = '''
-    term_sayi_koy(is,0,sis_metin_adres("bekle261")); term_sayi_koy(is,1,0);
-    pid261=sis_baslat("/bin/masaustu.elf",is);
-    eğer pid261<=0 { ver 82; }
+    j261=sis_surec_listesi(is,8);
+    eğer j261<1 veya j261>=8 { ver 82; }
+    iken j261<8 {
+        pid261=sis_baslat("/bin/bekle.elf",0);
+        eğer pid261<=0 { ver 82; }
+        j261=j261+1;
+    }
     ac135=MENU_IZLEYICI;
 '''
 GECMIS = '''
@@ -55,7 +59,7 @@ def senaryolar():
     yield 'tema', [UST, UST, ENTER], KALICI
     yield 'yeniden', [ALT_F4, 'ac135=MENU_AYARLAR;'], 't.tur==MENU_AYARLAR ve '+KALICI
 
-    yield 'izle', [ALT_F4, COCUK], 't.tur==MENU_IZLEYICI ve t.gorev.onay==0'
+    yield 'izle', [ALT_F4, COCUK], 't.tur==MENU_IZLEYICI ve t.gorev.onay==0 ve dizi_al(t.gorev.pidler,7)==pid261'
     yield 'son', [END], 't.gorev.sec==pid261'
     yield 'pid', [ctrl('c')], 'kag_esit(pano,tam_metin(pid261)) ve t.kutu.tur==0'
     yield 'onay', ['eğer t.kutu.tur==KUTU_HATA { masa_tus_yolla(olay,1,0,0); }', END, 339], 't.gorev.onay==pid261 ve t.kutu.tur==KUTU_ONAY'
@@ -64,8 +68,8 @@ def senaryolar():
     yield 'bitir', [END, 339, 'eğer t.gorev.onay!=pid261 { ver 83; } masa_tus_yolla(olay,28,0,0);'], (
         f't.gorev.onay==0 ve kag_esit(t.gorev.ileti,"Sonlandırma istendi") ve '
         f'sis_bekle(pid261,is)==0 ve sis_alan(is,0)==0 ve sis_alan(is,1)=={128+15}')
-    yield 'yenile', [60], 't.gorev.on_dakika ve masa_son_pid(&t)!=pid261'
-    yield 'kendisi', [END, 339], 't.gorev.sec==sis_pid() ve t.gorev.onay==0 ve t.kutu.tur==KUTU_HATA'
+    yield 'yenile', [60], 't.gorev.on_dakika ve masa_son_pid(&t)!=pid261 ve sis_surec_listesi(is,8)==7'
+    yield 'kendisi', [HOME, 339], 't.gorev.sec==sis_pid() ve t.gorev.onay==0 ve t.kutu.tur==KUTU_HATA'
 
     yield 'resim', [ESC, ALT_F4, 'ac135=MENU_GORUNTULEYICI; yol135="/ev/is/r000.png";'], 't.galeri.bolge!=0 ve t.kutu.tur==0'
     yield 'yakin', ['+'], 't.galeri.yakin==2'
@@ -131,9 +135,6 @@ def kaynak(s, dizi, kare):
     s = degis(s, yer, yer+' değişken sira135: tam64=0; değişken pid261: tam64=0; bildirimler=0;')
     s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')
     s = degis(s, 'eğer sis_tik()>=sonraki {', 'eğer yanlış {')
-    yer = 'işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {'
-    s = degis(s, yer, yer+'''
-    eğer argc==2 ve kag_esit(sis_argv(argv,1),"bekle261") { sis_uyu(30000); ver 17; }''')
     s += """
 işlev bekle261(olay: tam64) {
     iken doğru {
@@ -176,11 +177,13 @@ def kos(w, s, olc=False):
     p.write_text(kaynak(s, dizi, not olc), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
+    cocuk = w/'bekle.elf'
+    m.derle('build/codegen', Path('tests/masa261/bekle.kem.in'), cocuk, arm=True)
     resimler = {f'r{i:03}.png': m.PNG[1] for i in range(ADET)}
     resimler['r998.png'] = m.PNG[1][:12]
     resimler['oku.txt'] = b'ayikla'
     veri = {'is': resimler, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'},
-            'bin': {elf.name: elf.read_bytes()}}
+            'bin': {elf.name: elf.read_bytes(), cocuk.name: cocuk.read_bytes()}}
     disk = m.disk_kur(w, veri, yonetici=True)
     ek, say = eklenti(w, adlar) if olc else ([], None)
 

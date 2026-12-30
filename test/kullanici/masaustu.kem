@@ -8477,7 +8477,8 @@ işlev masa_izleme_ciz_icerik(t: &değişken MasaTerminal,is: tam64) {
         değişken soru: metin=metin_birlestir(metin_birlestir("PID ",tam_metin(t.gorev.onay))," sonlandırılsın mı?");
         kutu_ac(t,KUTU_ONAY,soru,"Önce işinizi kaydedin.");
         ileti="";
-    } değilse eğer metin_uzunluk(ileti)>0 ve değil kag_esit(ileti,"Sonlandırma istendi") ve değil kag_esit(ileti,"Sonlandırma iptal edildi") {
+    } değilse eğer metin_uzunluk(ileti)>0 ve değil kag_esit(ileti,"Sonlandırma istendi") ve
+        değil kag_esit(ileti,"Sonlandırma iptal edildi") ve değil kag_esit(ileti,"Süreç numarası panoda") {
         kutu_ac(t,KUTU_HATA,ileti,"Başka bir süreç seçin."); ileti="";
     }
     eğer metin_uzunluk(ileti)==0 {

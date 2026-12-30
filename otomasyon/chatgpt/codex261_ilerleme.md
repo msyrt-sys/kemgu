@@ -21,3 +21,9 @@ Elle deneylerde `/home/msyrt/sinirli.sh`, TCG ve ELF önbelleği açık.
    FAT üzerinde sistem ve kullanıcı kaydı ayrı doğrulandı. Yedi kare
    yeniden çizimle eşit, UTC girişi PSF ile aynı. 43/45, 27,79 sn.
    Seçici test_tumu. Kalıcılıkta ürün yaması gerekmedi.
+
+4. 21.03 · 44/45, 30,40 sn. Seçici test_tumu. Başarılı PID kopyası
+   artık durum satırında. Sekiz dolu yuva, onayda Home, Esc, tekrar
+   Delete ve Enter, bekleme sonucu 143 ve yedi kalan süreç geçti.
+   Kendi PID'si korundu. Bin resim ve bir metin dosyasında End,
+   kesik PNG, Esc ile dönüş ve Home geçti. Açık tek madde ters geçiş.
