@@ -9,3 +9,5 @@ Taban `h0/k118-onar` = `644a6c0e1`, görev `24457c38c`. Yerel dal `codex/dalga22
 3. 09.34 · Yerel, bağımsız ESP oturumunda ilk olay isteğinden önce ag_kur ve ks_ses_kesfet çağrısı yok. PSF ve sonrasında QMP üzerinden e1000 + HDA bağlanması geçti. Eski sırayı bekleyen kâhin değişiklikte kırmızıydı. Tanı, yapılandırılmış kurulum ve betik bağımlılıkları eşzamanlı kalıyor. Seçici tam takım. Köprü kart + 323 geçti.
 
 4. 09.39 · Küçük profil iki mimaride PSF ve ilk olaydan geçti. -Os çekirdek denemesi komutları artırdı, elendi. -O2 ve bölüm ayıklama ile x86_64 çekirdek 2.916.632 bayt. ARM çekirdek 2.092.912. EFI menüsünü ayırma x64 34.304 → 31.744, ARM EFI derlemesi 18.432 bayt. HDA tanı kapısı da geçti. Seçici tam takım.
+
+5. 09.41 · --kayit ile iki gerçek konukta birer süre satırı, --ayrinti ve --simgeler geçti. Seçeneksiz biçimleyici sessiz. Taban x86_64 çekirdeğini yeni denetimle açınca ag_kur, ag_pci_kur, ks_ses_kesfet ve hda_kesfet erken görüldü ve ölçüm reddedildi. Seçici tam takım.

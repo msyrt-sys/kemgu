@@ -34,7 +34,8 @@ static void blok(unsigned cpu, void *veri) {
     uintptr_t kod = (uintptr_t)veri;
     Simge *s = tablo + (kod & 65535);
     size_t n = kod >> 17;
-    int sinir = (kod & 65536) && s->adim;
+    int sinir = (kod & 65536) && s->adim && (basladi || s->adim == 1);
+    if (!basladi && !sinir) s = tablo;
     if (sinir || s->bekle != (bas != 0)) {
         unsigned long long t = saat();
         if (bas) sure += t - bas;

@@ -1,8 +1,11 @@
 """Tek vCPU TCG üzerinde gerçek FAT masaüstünün ilk olay isteğine kadar say."""
+from argparse import ArgumentParser
 from pathlib import Path
+import os
 import subprocess
 from tempfile import TemporaryDirectory
 
+from boyut import rapor
 from bekle import bekle
 from arm_ramfb_kahin import kabuk_ac
 from dalga43_arm import EK
@@ -21,7 +24,7 @@ PC = ('uefi_entry main uefi_bellek_kur_ic uefi_acpi_dok ps2_kesme_kur ke_kur bd_
       'bd_baglanti_bekle bd_usb_diskleri kd_bagla_bas kabuk kd_acilis_kaydi '
       'kd_esp_donanim ke_kabuk_hazir ks_masa_baslat kxs_hazirla')
 MASA = 'elf._start elf.kullanici_main elf.masa_yurut'
-BEKLE = {'kem_bekle_us', 'bm_gc_olay_bekle', 'dma_soluklan', 'kap_pit_bekle',
+BEKLE = {'bm_pit_olc', 'kem_bekle_us', 'bm_gc_olay_bekle', 'dma_soluklan', 'kap_pit_bekle',
          'bd_zil_bekle', 'smp_gecik_us', 'ag_i219_bekle', 'kbk_bekle', 'ps2_kesme_bekle'}
 SES = ('-audiodev', 'none,id=s', '-device', 'intel-hda', '-device', 'hda-duplex,audiodev=s')
 AG = ('-nic', 'user,model=e1000,restrict=on,ipv6=off')
@@ -70,13 +73,23 @@ def oku(w, adim, liste):
         n, ns, b, bs = (s-t for s, t in zip(son, bas))
         assert 0 <= b <= n and n > 0 and 0 <= bs <= ns, (ad, n, ns, b, bs)
         sonuc[ad] = (n, ns/1e6, b, bs/1e6)
-        print(f'{ad:24} {n:12} {ns/1e6:9.3f} ms  bekleme {b:10} {bs/1e6:8.3f} ms')
-    print('sıcak', sorted(sicak, reverse=True)[:20])
+    return sonuc, sorted(sicak, reverse=True)[:20]
+
+
+def goster(mimari, sonuc, sicak, *, kayit=False, ayrinti=False):
+    if kayit:
+        print('ACILIS223', mimari, 'ms', *(f'{k}={v[1]:.2f}' for k, v in sonuc.items()))
+    if not ayrinti:
+        return
+    for ad, (n, ms, b, bekle_ms) in sonuc.items():
+        print(f'{ad:24} {n:12} {ms:9.3f} ms  bekleme {b:10} {bekle_ms:8.3f} ms')
+    print('sıcak', sicak)
     print('aygıt yazılımı hariç', sum(v[0] for k, v in sonuc.items() if k != 'firmware'))
-    return sonuc
+    print('bekleme hariç', sum(v[0]-v[2] for k, v in sonuc.items() if k != 'firmware'))
 
 
-def olc(w, arm, cekirdek, masa, aygit=AG+SES):
+def olc(w, arm, cekirdek, masa, aygit=AG+SES, *, kayit=False, ayrinti=False):
+    os.environ.update(KEMGU_HIZLANDIRICI='tcg', KEMGU_ARM_HIZ='tcg')
     adim, liste = tablo(w, arm, cekirdek, masa)
     ek = ('-plugin', f'{w}/say.so,sim={w}/sim,iz={w}/iz')
     if arm:
@@ -106,7 +119,9 @@ def olc(w, arm, cekirdek, masa, aygit=AG+SES):
             heap, bos = c.heap(), c.bos_cerceve()
     print('ARM64' if arm else 'x86_64', 'heap', heap, 'boş çerçeve', bos)
     assert heap > 0 and bos > 0
-    return oku(w, adim, liste)
+    sonuc, sicak = oku(w, adim, liste)
+    goster('ARM64' if arm else 'x86_64', sonuc, sicak, kayit=kayit, ayrinti=ayrinti)
+    return sonuc
 
 
 def hazirla(w, arm):
@@ -121,8 +136,19 @@ def hazirla(w, arm):
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
+    p = ArgumentParser(description=__doc__)
+    p.add_argument('--kayit', action='store_true', help='Tek satırda adım süreleri')
+    p.add_argument('--ayrinti', action='store_true', help='Komut, bekleme ve sıcak simgeler')
+    p.add_argument('--simgeler', action='store_true', help='ELF boyutları ve en büyük 20 simge')
+    a = p.parse_args()
     for arm in (True, False):
         with TemporaryDirectory(dir='build', prefix='a223-') as td:
             w = Path(td).resolve()
             eklenti(w)
-            olc(w, arm, *hazirla(w, arm))
+            c, m = hazirla(w, arm)
+            if a.simgeler:
+                rapor(c)
+                rapor(m)
+            olc(w, arm, c, m, kayit=a.kayit, ayrinti=a.ayrinti)

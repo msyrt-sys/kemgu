@@ -21,7 +21,7 @@ def kucult(w, arm):
     for yol in (cekirdek, masa):
         rapor(yol)
     eklenti(w)
-    olc(w, arm, cekirdek, masa)
+    olc(w, arm, cekirdek, masa, ayrinti=True)
 
 
 if __name__ == '__main__':
