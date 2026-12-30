@@ -1,5 +1,6 @@
 """Dalga 214. Kapı yalnız konak derleyicisini kullanır."""
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -56,6 +57,36 @@ class Kapi(unittest.TestCase):
         self.p.write_text(kod, encoding="utf-8", newline="")
         bek = "".join(f"T024\t{i+1}\t1\n" for i in range(len(adlar)))
         self.assertEqual(self.kos("--checkdump", 0)[0], bek.encode())
+
+    def govde(self, ir, ad):
+        m = re.search(rb"^define [^\n]*@" + ad.encode() + rb"\([^\n]*\{\n(.*?)^}", ir, re.M | re.S)
+        self.assertIsNotNone(m, ad)
+        return m[1]
+
+    def calistir(self, ir, bek):
+        x = self.d / "program"
+        subprocess.run(["clang", "-O2", "-x", "ir", "-", "-x", "none", "build/kdl_runtime.o",
+                        "-o", x], input=ir, check=True, timeout=60)
+        r = subprocess.run([x], capture_output=True, timeout=10)
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (42, bek, b""))
+
+    def test_tablo(self):
+        p = Path("test/cg_korpus/cg_dalga214_tablo.kem")
+        for ek in ([], ["--tahliye"]):
+            ir, _ = self.kos("--llvm", 0, p, ek)
+            self.assertEqual(ir.count(b"@.kdl.veri."), 4)
+            for ad in ("oku214", "genis214"):
+                f = self.govde(ir, ad)
+                self.assertIn(b"@.kdl.tablo.", f)
+                self.assertNotIn(b"@kdl_dizi_olustur", f)
+                self.assertNotIn(b"@kdl_dizi_ekle", f)
+            for ad in ("yaz", "buyut", "ver", "alan", "takma", "kapanis", "is", "hesap"):
+                f = self.govde(ir, ad + "214")
+                self.assertIn(b"@kdl_dizi_olustur", f, ad)
+                self.assertNotIn(b"@.kdl.tablo.", f, ad)
+            self.calistir(ir, b"21\n8589934592\n5\n6\n1\n7\n8\n2\n23\n")
+        ir, _ = self.kos("--llvm", 0, p, ["--mimari", "x86_64-none"])
+        self.assertNotIn(b"@.kdl.tablo.", ir)
 
 
 if __name__ == "__main__":

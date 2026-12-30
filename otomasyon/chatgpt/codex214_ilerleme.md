@@ -23,3 +23,8 @@ başlatacağından yalnız bölüm kapılarını çalıştırıyorum.
    çıkarıldı. 41 ad için geçici listeyi kaldırmak, tabanın aynı IR'da
    sayılan 61.505 liste kuruluşunu ortadan kaldırıyor. Üç kapı testi
    geçti. Bir ayrılmış adı değiştirince T024 dizisi kırmızı oldu.
+
+4. 09.08 · Seçim tam takım. Dört test geçti. İki olumlu ve sekiz olumsuz
+   gövde, iki kip, çıplak hedefte eski yol. Kanıtı kaldırmak sabit veri
+   başvurularını 4'ten 18'e çıkardı, kapı reddetti. 768 öğede 15000 çağrı
+   6,983 → 0,375 ms (7 koşunun en küçüğü).
