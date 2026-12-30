@@ -4061,6 +4061,11 @@ işlev sk_gelen_ayir(ip: tam64,es: tam64,port: tam32,ep: tam32,lo: mantıksal) -
         ver k;
     }
 }
+// Ham göstericiden alan okumak tam yapıyı yükler. Başvuru yalnız
+// karşılaştırma boyunca geçerli, yuva adresi saklanmaz.
+çıplak işlev sk_tcp_bagli(t: &TcpBag) -> mantıksal {
+    ver t.durum==TCP_BAGLI veya t.durum==TCP_KAPAT_BEKLE;
+}
 işlev sk_siradaki(k: tam64) -> tam64 {
     güvensiz {
         değişken i: tam32 = 0; iken i<SK_ADET {
@@ -4068,7 +4073,7 @@ işlev sk_siradaki(k: tam64) -> tam64 {
             değişken p: *SkKayit = a olarak *SkKayit;
             eğer (*p).ref>0 ve (*p).dinleyen==k ve (*p).tcp!=0 {
                 değişken t: *TcpBag = (*p).tcp olarak *TcpBag;
-                eğer (*t).durum==TCP_BAGLI veya (*t).durum==TCP_KAPAT_BEKLE { ver a; }
+                eğer sk_tcp_bagli(&(*t)) { ver a; }
             }
         } ver 0;
     }
@@ -4081,7 +4086,7 @@ işlev sk_ayar(k: tam64,ad: tam64,v: tam64) -> tam64 {
         değilse eğer ad==3 veya ad==4 {
             eğer v<0 veya v>60000 { ver -22; } eğer ad==3 { s.canli=v; } değilse { s.oku_ms=v; }
         } değilse { ver -22; }
-        *p=s; eğer s.tcp!=0 { değişken t: *TcpBag = s.tcp olarak *TcpBag; değişken bag: TcpBag = *t; bag.nagle=s.nagle; bag.canli_ms=s.canli; *t=bag; } ver 0;
+        *p=s; eğer s.tcp!=0 { değişken t: *TcpBag = s.tcp olarak *TcpBag; (*t).nagle=s.nagle; (*t).canli_ms=s.canli; } ver 0;
     }
 }
 

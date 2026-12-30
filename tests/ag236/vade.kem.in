@@ -1,0 +1,27 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+// Saatler ms. Python: min(130,120,110)=110, 90+15=105, 130+1000=1130.
+işlev main() -> tam32 {
+    değişken b: TcpBag=tcp_yeni(1,2,3,4,5,bayt_sifir(256),bayt_sifir(256));
+    değişken tel: Dizi<dtam8> =bayt_sifir(128);
+    eğer tcp_cikis_zamani(&b)!=0 { ver 40; }
+    b.durum=TCP_BAGLI;
+    eğer tcp_cikis_zamani(&b)!= -1 { ver 41; }
+    b.son_ms=130; b.alarm=120; b.sonraki=6; b.ack_ms=110;
+    eğer tcp_cikis_zamani(&b)!=110 { ver 42; }
+    b.canli_ms=15; b.canli_son=90;
+    eğer tcp_cikis_zamani(&b)!=105 { ver 43; }
+    b.canli_ms=0; b.ack_ms=0;
+    eğer tcp_cikis_zamani(&b)!=120 { ver 44; }
+    b.hizli=doğru;
+    eğer tcp_cikis_zamani(&b)!=0 { ver 45; }
+    b.hizli=yanlış; b.una=6; b.tx_boy=1; b.yokla_ms=115;
+    eğer tcp_cikis_zamani(&b)!=115 { ver 46; }
+    b.pencere=1;
+    eğer tcp_cikis_zamani(&b)!=0 { ver 47; }
+    b.tx_boy=0; b.durum=TCP_SURE_BEKLE;
+    eğer tcp_cikis_zamani(&b)!=130 veya tcp_cikar(&değişken b,tel,0,129)!=0 veya b.durum!=TCP_SURE_BEKLE { ver 48; }
+    b.onay=doğru;
+    eğer tcp_cikis_zamani(&b)!=0 veya tcp_cikar(&değişken b,tel,0,129)!=20 { ver 49; }
+    eğer tcp_cikar(&değişken b,tel,0,130)!=0 veya b.durum!=TCP_KAPALI { ver 50; }
+    ver 0;
+}

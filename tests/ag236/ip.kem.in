@@ -1,0 +1,15 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+// Python: sum(struct.unpack('!10H', bytes.fromhex('45000033fedc000040060000c0000201c0000202')))
+// Taşımayı katlayıp tümle. Protokolü değiştirip eski toplamın reddedildiğini doğrula.
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> =bayt_sifir(80);
+    ip4_yaz(b,0xc0000201,0xc0000202,6,31,0xfedc);
+    eğer ag_be16(b,14)!=0x4500 veya ag_be16(b,16)!=51 veya ag_be16(b,18)!=0xfedc { ver 71; }
+    eğer ag_be16(b,20)!=0 veya ag_be16(b,22)!=0x4006 veya ag_be16(b,24)!=0xf7e4 { ver 72; }
+    eğer ip4_baslik(b,80)!=34 veya ip4_baslik(b,64)>=0 { ver 73; }
+    ip4_yaz(b,0xc0000201,0xc0000202,17,31,0xfedc);
+    eğer ag_be16(b,24)!=0xf7d9 veya ip4_baslik(b,65)!=34 { ver 77; }
+    ag_y16(b,22,0x4006);
+    eğer ip4_baslik(b,65)!= -2 { ver 78; }
+    ver 0;
+}

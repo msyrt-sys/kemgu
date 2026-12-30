@@ -109,8 +109,10 @@ genel işlev tcp_yaz(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -
     tcp_halkaya(s.tx,s.tx_ilk+s.tx_boy,b,ofs,adet);
     s.tx_boy=s.tx_boy+adet; ver adet;
 }
-genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
-    eğer n<=0 veya n>s.rx_boy { ver; }
+// Geçerli tüketim için pencere kararı. Halkayı doğrudan okuyan soket
+// de aynı eşikleri kullanır, kullanıcı kopyası bitmeden durumu yayımlamaz.
+genel çıplak işlev tcp_rx_ilan(s: &TcpBag,n: tam32) -> mantıksal {
+    eğer n<=0 veya n>s.rx_boy { ver yanlış; }
     değişken kap: tam32 = dizi_boyut(s.rx);
     değişken bos: tam32 = kap-s.rx_boy;
     değişken esik: tam32 = s.mss;
@@ -120,8 +122,12 @@ genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
     eğer s.biz_olcek>0 { adim=1<<s.biz_olcek; }
     eğer esik<adim { esik=adim; }
     // Alım FIN'inden sonra uygulamanın okuması yeni pencere ilanı üretmez.
-    eğer s.durum>=TCP_BAGLI ve s.durum<=TCP_FIN_2 ve ((bos<adim ve bos+n>=adim) veya (bos<esik ve bos+n>=esik)) { s.onay=doğru; }
-    s.rx_ilk=(s.rx_ilk+n)%kap; s.rx_boy=s.rx_boy-n;
+    ver s.durum>=TCP_BAGLI ve s.durum<=TCP_FIN_2 ve ((bos<adim ve bos+n>=adim) veya (bos<esik ve bos+n>=esik));
+}
+genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
+    eğer n<=0 veya n>s.rx_boy { ver; }
+    eğer tcp_rx_ilan(&(*s),n) { s.onay=doğru; }
+    s.rx_ilk=(s.rx_ilk+n)%dizi_boyut(s.rx); s.rx_boy=s.rx_boy-n;
 }
 genel işlev tcp_oku(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -> tam32 {
     eğer ofs<0 veya n<0 veya n>dizi_boyut(b)-ofs { ver -22; }
@@ -140,6 +146,30 @@ işlev tcp_zaman_bekle(s: &değişken TcpBag,ms: tam64) { s.durum=TCP_SURE_BEKLE
 genel işlev tcp_bosaltma_vadesi(s: &TcpBag) -> tam64 {
     eğer s.durum!=TCP_SURE_BEKLE veya s.onay veya s.rx_boy!=0 veya s.tx_boy!=0 veya s.tx_ucus!=0 { ver 0; }
     ver s.son_ms;
+}
+// Bir paket veya uygulama işlemi gelmezse çıkışı etkileyebilecek ilk an.
+// 0 hemen, -1 yalnız dış olay. Sıkışmış gönderim de yeniden denenir.
+genel çıplak işlev tcp_cikis_zamani(s: &TcpBag) -> tam64 {
+    eğer s.durum==TCP_KAPALI veya s.syn!=0 veya s.onay veya s.hizli { ver 0; }
+    değişken t: tam64=s.son_ms;
+    eğer s.ack_ms!=0 ve (t==0 veya s.ack_ms<t) { t=s.ack_ms; }
+    eğer s.una!=s.sonraki ve s.alarm!=0 ve (t==0 veya s.alarm<t) { t=s.alarm; }
+    eğer s.durum==TCP_BAGLI veya s.durum==TCP_KAPAT_BEKLE {
+        eğer s.tx_boy>0 {
+            eğer s.pencere==0 {
+                eğer s.yokla_ms==0 { ver 0; }
+                eğer t==0 veya s.yokla_ms<t { t=s.yokla_ms; }
+            } değilse eğer s.tx_boy>s.tx_ucus { ver 0; }
+        } değilse {
+            eğer s.kapat { ver 0; }
+            eğer s.canli_ms>0 ve s.durum==TCP_BAGLI {
+                değişken son: tam64=s.canli_son+s.canli_ms;
+                eğer t==0 veya son<t { t=son; }
+            }
+        }
+    }
+    eğer t==0 { ver -1; }
+    ver t;
 }
 genel işlev tcp_sure(s: &değişken TcpBag,ms: tam64) {
     eğer s.son_ms!=0 ve ms>=s.son_ms {

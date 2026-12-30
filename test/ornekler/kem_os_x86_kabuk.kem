@@ -85,7 +85,7 @@ kullan drivers::fs::ext3_gunluk::{ ext3_oynat, ext3_yamali_oku, ext3_yama_bul, e
 kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi, p9_nitelik_oku, p9_nitelik_yaz };
 kullan drivers::fs::gzip::{ deflate_coz, gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz } olarak deflate;
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz, zip_ac };
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_bosaltma_vadesi, tcp_sure, tcp_cikar, tcp_ayrik_cikar, tcp_baslik, tcp_baslik_toplamli, tcp_odunc_al, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_bosaltma_vadesi, tcp_cikis_zamani, tcp_sure, tcp_cikar, tcp_ayrik_cikar, tcp_baslik, tcp_baslik_toplamli, tcp_odunc_al, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_rx_ilan, tcp_kapat_iste };
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
 kullan drivers::ekran::font_tr16::{ font_tr16 } olarak ft;
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
@@ -2318,7 +2318,7 @@ rep movsb"#
     eğer kxm_o64(a+608)!=k veya kem_mmio_oku32(a+576)!=4 veya
         kxm_o64(a+512)!=a+1024 veya kem_mmio_oku32(a+528)!=1 { ver -1; }
     değişken p: *TcpBag=a olarak *TcpBag;
-    değişken t: TcpBag=*p;
+    değişken t: &TcpBag = &(*p);
     eğer t.rx_boy<=0 veya dizi_boyut(t.rx)!=131072 veya t.durum<TCP_BAGLI { ver -1; }
     eğer değil kxs_aralik(adres,n,doğru) { ver -14; }
     eğer n>((74+PARCA_SINIR) olarak tam64) { n=(74+PARCA_SINIR) olarak tam64; }
@@ -2328,7 +2328,10 @@ rep movsb"#
     eğer ilk>131072-bas { ilk=131072-bas; }
     ks_bayt_kopyala(adres,a+1024+bas,ilk);
     eğer ilk<n { ks_bayt_kopyala(adres+ilk,a+1024,n-ilk); }
-    tcp_rx_tuket(&değişken t,n olarak tam32); *p=t;
+    değişken adet: tam32=n olarak tam32;
+    eğer tcp_rx_ilan(t,adet) { (*p).onay=doğru; ag_tcp_uyandir(a); }
+    (*p).rx_ilk=(t.rx_ilk+adet)&131071;
+    (*p).rx_boy=t.rx_boy-adet;
     ver n;
 }
 çıplak işlev ks_tcp_doldur(t: &TcpBag,a: tam64,adres: tam64,n: tam64) -> tam64 {
@@ -2347,7 +2350,7 @@ rep movsb"#
     ks_bayt_kopyala(a+525312+(bas olarak tam64),adres,ilk olarak tam64);
     eğer ilk<adet { ks_bayt_kopyala(a+525312,adres+(ilk olarak tam64),(adet-ilk) olarak tam64); }
     değişken p: *TcpBag=a olarak *TcpBag;
-    (*p).tx_boy=eski+adet;
+    (*p).tx_boy=eski+adet; ag_tcp_uyandir(a);
     ver adet olarak tam64;
 }
 
@@ -4153,10 +4156,10 @@ işlev ag_dis_tcp_kapat() {
             değişken k: tam64=ag_tcp_yuva(i);
             eğer kem_mmio_oku32(k+576)!=0 {
                 değişken t: *TcpBag=k olarak *TcpBag;
-                değişken b: TcpBag=*t;
+                değişken b: &TcpBag = &(*t);
                 // 127/8 bağlantısı fiziksel taşıyıcıyı kullanmaz.
                 eğer (b.es>>24)!=127 {
-                    b.durum=TCP_KAPALI; b.hata_kodu= -100; *t=b;
+                    (*t).durum=TCP_KAPALI; (*t).hata_kodu= -100; ag_tcp_uyandir(k);
                 }
             }
             i=i+1;
@@ -5317,6 +5320,7 @@ işlev ag_dns_tcp_cevap(bag: *TcpBag,veri: Dizi<dtam8>,son: tam64) -> sonuç<tam
             değişken tcp: TcpBag = *bag;
             değişken n: tam32 = tcp_oku(&değişken tcp,veri,okunan,hedef-okunan);
             *bag=tcp;
+            eğer n>0 { ag_tcp_uyandir(bag olarak tam64); }
             eğer n==0 veya (n<0 ve n!= -11) { ver hata("DNS TCP eksik yanit"); }
             eğer n>0 {
                 okunan=okunan+n;
@@ -5344,15 +5348,14 @@ işlev ag_dns_tcp_isle(yerel: tam64,hedef: tam64,kimlik: tam32,ad: Dizi<dtam8>,b
         değişken bag: *TcpBag = adres olarak *TcpBag;
         değişken son: tam64 = ag_us()+2000000;
         iken (*bag).durum>0 ve (*bag).durum<TCP_BAGLI ve ag_us()<son { ag_al(); }
+        ag_tcp_uyandir(adres);
         eğer (*bag).durum!=TCP_BAGLI { (*bag).durum=TCP_KAPALI; ver hata("DNS TCP baglanti zaman asimi"); }
         değişken tcp: TcpBag = *bag;
         değişken yazilan: tam32 = tcp_yaz(&değişken tcp,veri,0,2+soru);
         *bag=tcp;
         eğer yazilan!=soru+2 { (*bag).durum=TCP_KAPALI; ver hata("DNS TCP sorgu yazilamadi"); }
         değişken yanit: sonuç<tam32,metin> = ag_dns_tcp_cevap(bag,veri,ag_us()+2000000);
-        tcp=*bag;
-        tcp_kapat_iste(&değişken tcp);
-        *bag=tcp;
+        (*bag).kapat=doğru; ag_tcp_uyandir(adres);
         ver yanit;
     }
 }
@@ -5468,7 +5471,7 @@ işlev sk_gelen_tcp(ip: tam64,es: tam64,port: tam32,ep: tam32,lo: mantıksal) ->
         eğer bag==0 { kxm_y64(k,0); ver 0; }
         değişken p: *SkKayit = k olarak *SkKayit; değişken s: SkKayit = *p;
         s.tcp=bag; *p=s;
-        değişken t: *TcpBag = bag olarak *TcpBag; değişken bb: TcpBag = *t; bb.nagle=s.nagle; bb.canli_ms=s.canli; *t=bb;
+        değişken t: *TcpBag = bag olarak *TcpBag; (*t).nagle=s.nagle; (*t).canli_ms=s.canli;
         kxm_y64(bag+608,k); ver bag;
     }
 }
@@ -5484,9 +5487,10 @@ işlev sk_birak(k: tam64) {
             }
         }
         eğer s.tcp!=0 {
-            değişken t: *TcpBag = s.tcp olarak *TcpBag; değişken bag: TcpBag = *t;
-            eğer bag.durum<4 { bag.durum=0; } değilse { tcp_kapat_iste(&değişken bag); }
-            *t=bag; kem_mmio_yaz32(s.tcp+576,5); kxm_y64(s.tcp+608,0);
+            değişken t: *TcpBag = s.tcp olarak *TcpBag;
+            değişken bag: &TcpBag = &(*t);
+            eğer bag.durum<TCP_BAGLI { (*t).durum=TCP_KAPALI; } değilse { (*t).kapat=doğru; }
+            kem_mmio_yaz32(s.tcp+576,5); kxm_y64(s.tcp+608,0); ag_tcp_uyandir(s.tcp);
         }
     }
 }
@@ -5559,7 +5563,57 @@ küresel değişken ag_tcp_hedef_boy: tam64 = 65536;
     eğer i<AG_TCP_TEMEL { ver ag_tcp_alan+AG_TCP_YUVA_BAYT*(i olarak tam64); }
     ver ag_tcp_ek_alan+AG_TCP_YUVA_BAYT*((i-AG_TCP_TEMEL) olarak tam64);
 }
-çıplak işlev ag_tcp_halka_kur(k: tam64) {
+// 672..687 yuva biti ve kova adresi. İlk yuvada 688..703 hazır
+// kümesi ve en erken saat, 704..959 otuz iki aday kümesi. Hepsi
+// sıfır ayrılan mevcut başlıkta, halkalar 1024'te başlar.
+çıplak işlev ag_tcp_uyandir(k: tam64) {
+    değişken a: tam64=ag_tcp_alan+688;
+    kxm_y64(a,kxm_o64(a)|kxm_o64(k+672));
+}
+çıplak işlev ag_tcp_plan(k: tam64,t: tam64) {
+    eğer t==0 { ag_tcp_uyandir(k); }
+    değilse eğer t>0 {
+        değişken a: tam64=ag_tcp_alan+696;
+        değişken ilk: tam64=kxm_o64(a);
+        eğer ilk==0 veya t<ilk { kxm_y64(a,t); }
+    }
+}
+// Maske sıfır değil. En düşük bitin sırasını en çok beş adımda bul.
+çıplak işlev ag_tcp_indis(m: tam64) -> tam32 {
+    değişken i: tam32=0;
+    eğer (m&65535)==0 { i=16; m=m>>16; }
+    eğer (m&255)==0 { i=i+8; m=m>>8; }
+    eğer (m&15)==0 { i=i+4; m=m>>4; }
+    eğer (m&3)==0 { i=i+2; m=m>>2; }
+    eğer (m&1)==0 { i=i+1; }
+    ver i;
+}
+çıplak işlev ag_tcp_kova(ip: tam64,es: tam64,port: tam32,ep: tam32) -> tam64 {
+    değişken h: tam64=ip^es^(port olarak tam64)^(ep olarak tam64);
+    ver ag_tcp_alan+704+8*((h^(h>>8)^(h>>16)^(h>>24))&31);
+}
+çıplak işlev ag_tcp_sil(k: tam64) {
+    değişken a: tam64=kxm_o64(k+680);
+    kxm_y64(a,kxm_o64(a)&(4294967295^kxm_o64(k+672)));
+}
+çıplak işlev ag_tcp_ekle(k: tam64,a: tam64) {
+    kxm_y64(k+680,a);
+    kxm_y64(a,kxm_o64(a)|kxm_o64(k+672));
+    ag_tcp_uyandir(k);
+}
+çıplak işlev ag_tcp_bul(ip: tam64,es: tam64,port: tam32,ep: tam32) -> tam64 {
+    değişken m: tam64=kxm_o64(ag_tcp_kova(ip,es,port,ep));
+    iken m!=0 {
+        değişken a: tam64=ag_tcp_yuva(ag_tcp_indis(m));
+        değişken p: *TcpBag = a olarak *TcpBag;
+        değişken aday: &TcpBag = &(*p);
+        eğer aday.ip==ip ve aday.es==es ve aday.port==port ve aday.es_port==ep ve kxm_o64(a+616)!=6 { ver a; }
+        m=m&(m-1);
+    }
+    ver 0;
+}
+çıplak işlev ag_tcp_halka_kur(k: tam64,i: tam32) {
+    kxm_y64(k+672,(1 olarak tam64)<<i);
     ag_dizi_baslik(k+512,k+1024,131072,4);
     ag_dizi_baslik(k+544,k+525312,131072,4);
 }
@@ -5570,7 +5624,7 @@ işlev ag_tcp_genislet() -> mantıksal {
         değişken a: tam64 = uefi_surec_sifir_ayir(adet*((AG_TCP_YUVA_BAYT/4096) olarak tam32));
         eğer a==0 { ver yanlış; }
         değişken i: tam32 = 0;
-        iken i<adet { ag_tcp_halka_kur(a+AG_TCP_YUVA_BAYT*(i olarak tam64)); i=i+1; }
+        iken i<adet { ag_tcp_halka_kur(a+AG_TCP_YUVA_BAYT*(i olarak tam64),AG_TCP_TEMEL+i); i=i+1; }
         ag_tcp_ek_alan=a;
         ag_tcp_yuva_sayisi=AG_TCP_COKLU;
         ver doğru;
@@ -5580,7 +5634,7 @@ işlev ag_tcp_kur() -> mantıksal {
     güvensiz {
         değişken a: tam64 = uefi_surec_sifir_ayir(2060); eğer a==0 { ver yanlış; }
         değişken i: tam32 = 0;
-        iken i<AG_TCP_TEMEL { ag_tcp_halka_kur(a+AG_TCP_YUVA_BAYT*(i olarak tam64)); i=i+1; }
+        iken i<AG_TCP_TEMEL { ag_tcp_halka_kur(a+AG_TCP_YUVA_BAYT*(i olarak tam64),i); i=i+1; }
         ag_dizi_baslik(a+8421376,a+8421888,1536,4); ag_dizi_baslik(a+8421408,a+8429568,1536,4);
         // Aynı geçici çerçevenin sıkışık görünümü, yalnız IPv4 kullanıcı TX.
         ag_dizi_baslik(a+8421440,a+8421888,1536,1);
@@ -5601,7 +5655,7 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
             değişken tur: tam64=kem_mmio_oku32(k+576);
             değişken p: *TcpBag = k olarak *TcpBag;
             eğer tur==0 veya i>ag_tcp_yuva_sayisi {
-                eğer tur!=0 { ag_tcp_etkin=ag_tcp_etkin-1; ag_tcp_bitti=ag_tcp_bitti+1; }
+                eğer tur!=0 { ag_tcp_sil(k); ag_tcp_etkin=ag_tcp_etkin-1; ag_tcp_bitti=ag_tcp_bitti+1; }
                 // Küçük E1000 halkasında yankının her MSS'si için bir veri ve bir
                 // onay tanımlayıcısı gerekir. İki yuva denetim trafiğine ayrılır.
                 değişken al_boyu:tam32=131072;
@@ -5619,7 +5673,8 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                 b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.sack_iste=doğru; b.gecikmeli=ag_tcp_gecikmeli; b.nagle=ag_tcp_nagle; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
                 eğer aktif { tcp_aktif(&değişken b,ag_us()/1000); } değilse { b.durum=TCP_DINLE; }
                 *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
-                kxm_y64(k+608,0); kxm_y64(k+616,0); ag_tcp_etkin=ag_tcp_etkin+1; ver k;
+                kxm_y64(k+608,0); kxm_y64(k+616,0); ag_tcp_etkin=ag_tcp_etkin+1;
+                ag_tcp_ekle(k,ag_tcp_kova(ip,es,port,ep)); ver k;
             }
             eğer (aktif veya ag_tcp_etkin==AG_TCP_COKLU) ve tur==5 ve kxm_o64(k+608)==0 {
                 değişken son: tam64=tcp_bosaltma_vadesi(&(*p));
@@ -5659,7 +5714,7 @@ işlev ag_tcp6_komsu(kaynak: Ip6Adres, alici: Ip6Adres, mac: tam64) {
             i=i+1;
             eğer kem_mmio_oku32(k+576)>0 ve kxm_o64(k+616)==6 ve kxm_o64(k+656)==0 ve
                 ip6_esit(ag_tcp6_adres(k+624),alici) ve ip6_esit(ag_tcp6_adres(k+640),kaynak) {
-                kxm_y64(k+656,mac);
+                kxm_y64(k+656,mac); ag_tcp_uyandir(k);
             }
         }
     }
@@ -5679,7 +5734,7 @@ işlev ag_tcp6_girdi(rx: Dizi<dtam8>, n: tam32, kaynak: Ip6Adres, alici: Ip6Adre
                 değişken p: *TcpBag=k olarak *TcpBag;
                 değişken t: TcpBag=*p;
                 eğer t.port==v.dp ve t.es_port==v.sp {
-                    tcp_al(&değişken t,&v,rx,54,ag_us()/1000); *p=t;
+                    tcp_al(&değişken t,&v,rx,54,ag_us()/1000); *p=t; ag_tcp_uyandir(k);
                     ver;
                 }
             }
@@ -5710,7 +5765,8 @@ işlev ag_tcp_paket(b: Dizi<dtam8>,n: tam32,ip: tam64,es: tam64) -> tam32 {
             ag_tcp_girdi(b,34+n,doğru,-1); ver 0;
         }
         değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
-        değişken hop: tam64 = ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,es);
+        değişken yerel: &AgL3 = &(*l);
+        değişken hop: tam64 = ag_rota_sonraki(yerel.ip,yerel.onek,yerel.gecit,es);
         eğer hop<=0 { ver -113; } ver ag_ip_cik(b,34+n,hop,1000);
     }
 }
@@ -5725,14 +5781,7 @@ işlev ag_tcp_girdi(b: Dizi<dtam8>,n: tam32,lo: mantıksal,toplam: tam64) -> man
         eğer v.h<0 {
             değişken y: AgL3 = *l; eğer v.h== -2 { y.saglama_hatasi=y.saglama_hatasi+1; } değilse { y.kisa=y.kisa+1; } *l=y; ver doğru;
         }
-        değişken k: tam64 = 0; değişken i: tam32 = 0;
-        iken i<ag_tcp_yuva_sayisi ve k==0 {
-            değişken a: tam64 = ag_tcp_yuva(i); i=i+1;
-            eğer kem_mmio_oku32(a+576)>0 ve kxm_o64(a+616)!=6 {
-                değişken p: *TcpBag = a olarak *TcpBag;
-                eğer (*p).ip==ip ve (*p).es==es ve (*p).port==v.dp ve (*p).es_port==v.sp { k=a; }
-            }
-        }
+        değişken k: tam64=ag_tcp_bul(ip,es,v.dp,v.sp);
         eğer k==0 ve (v.bayrak&23)==2 { k=sk_gelen_tcp(ip,es,v.dp,v.sp,lo); }
         eğer k==0 ve v.dp==ag_tcp_dinle ve (v.bayrak&23)==2 { k=ag_tcp_ac(ip,es,v.dp,v.sp,ag_tcp_dinleyen_uyg,yanlış); }
         eğer k==0 {
@@ -5754,7 +5803,7 @@ işlev ag_tcp_girdi(b: Dizi<dtam8>,n: tam32,lo: mantıksal,toplam: tam64) -> man
                 eğer ilk<al { ks_bayt_kopyala(k+1024,src+(ilk olarak tam64),(al-ilk) olarak tam64); }
             }
         } değilse { tcp_al(&değişken s,&v,b,h,ag_us()/1000); }
-        *p=s; ver doğru;
+        *p=s; ag_tcp_uyandir(k); ver doğru;
     }
 }
 // [bas, bas+adet) aktarım desenini gönderim halkasının bitişik bölümüne yaz.
@@ -5850,7 +5899,8 @@ işlev sk_tcp_sonlandi(sahip: tam64,hata_kodu: tam32) {
     // RFC 1071: 64 bitlik taşıma en düşük bite döner. Son ADC'nin
     // taşıması da taşabilir. Sonra sözcükleri ağ sırasına çevir.
     değişken birikim: tam64=0;
-    iken i+32<=n {
+    değişken son: tam32=n&(-32);
+    iken i<son {
         değişken oku: tam64=src+(i olarak tam64);
         değişken yaz: tam64=dst+(i olarak tam64);
         satıriçi_asm { mimari:x86_64 şablon:r#"movq ($2),%rax
@@ -5916,23 +5966,47 @@ işlev ag_tcp_yeni_veri(s: &değişken TcpBag,tx: Dizi<dtam8>,ms: tam64) -> tam3
     ag_y16(tx,50,65535^t);
     ver h+n;
 }
+çıplak işlev ag_tcp_vade(b: &TcpBag,uyg: tam32,k: tam64) -> tam64 {
+    // Komşu arayan IPv6 ve veri üreten uygulama kendi saatini işletir.
+    eğer kxm_o64(k+616)==6 ve kxm_o64(k+656)==0 { ver 0; }
+    eğer b.durum==TCP_BAGLI veya b.durum==TCP_KAPAT_BEKLE {
+        eğer uyg==2 veya (uyg==1 ve (b.rx_boy>0 veya b.durum==TCP_KAPAT_BEKLE)) { ver 0; }
+    }
+    ver tcp_cikis_zamani(b);
+}
 işlev ag_tcp_adim() {
     güvensiz {
         ag_tcp_yeniden_yokla=yanlış;
         eğer ag_tcp_etkin==0 { ver; }
+        değişken ms: tam64=ag_us()/1000;
+        değişken isler: tam64=kxm_o64(ag_tcp_alan+688);
+        değişken saat: tam64=kxm_o64(ag_tcp_alan+696);
+        // Erken kalmış bir vade yalnız bir ek tarama yapar. Tüm canlı
+        // bağların kesin vadeleri aşağıda tekrar hesaplanır.
+        eğer saat!=0 ve saat<=ms {
+            isler=((1 olarak tam64)<<ag_tcp_yuva_sayisi)-1;
+            kxm_y64(ag_tcp_alan+696,0);
+        }
+        eğer isler==0 { ver; }
+        kxm_y64(ag_tcp_alan+688,0);
         değişken yollanan: tam64=ag_tx_sayi;
         ag_tx_bagli=ag_bar!=0 ve ag_link()!=0;
         ag_tx_toplu=doğru;
-        değişken ms: tam64 = ag_us()/1000;
         değişken buf: Dizi<dtam8> = ag_dizi8(ag_tcp_alan+8421408); değişken tx: Dizi<dtam8> = ag_dizi8(ag_tcp_alan+8421376);
-        değişken i: tam32 = 0;
         değişken bas: tam32 = ag_tcp_sira;
         eğer ag_tcp_yuva_sayisi>AG_TCP_TEMEL { ag_tcp_sira=(bas+1)%ag_tcp_yuva_sayisi; }
-        iken i<ag_tcp_yuva_sayisi {
-            değişken k: tam64 = ag_tcp_yuva((bas+i)%ag_tcp_yuva_sayisi); i=i+1;
+        iken isler!=0 {
+            değişken kalanlar: tam64=isler&((4294967295 olarak tam64)<<bas);
+            eğer kalanlar==0 { kalanlar=isler; }
+            değişken i: tam32=ag_tcp_indis(kalanlar);
+            isler=isler^((1 olarak tam64)<<i);
+            değişken k: tam64=ag_tcp_yuva(i);
             değişken uyg: tam32 = kem_mmio_oku32(k+576) olarak tam32;
-            eğer uyg>0 {
-                değişken p: *TcpBag = k olarak *TcpBag; değişken s: TcpBag = *p;
+            değişken p: *TcpBag = k olarak *TcpBag;
+            değişken vade: tam64= -1;
+            eğer uyg>0 { vade=ag_tcp_vade(&(*p),uyg,k); }
+            eğer vade>=0 ve vade<=ms {
+                değişken s: TcpBag = *p;
                 // Bir aygıt yoklamasında hazır veriyi gönder; dolu NIC veya TCP penceresi işi sonraki tura bırakır.
                 değişken sikisik: mantıksal=uyg==4 ve kem_mmio_oku32(k+560)==1;
                 eğer sikisik { tx=ag_dizi8(ag_tcp_alan+8421440); }
@@ -5940,25 +6014,35 @@ işlev ag_tcp_adim() {
                 değişken kalan:tam32=32;
                 eğer ag_tcp_etkin>AG_TCP_TEMEL { kalan=4; }
                 iken kalan>0 {
-                    ag_tcp_uygulama(&değişken s,uyg,buf);
-                    değişken once:TcpBag=s;
+                    // Uygulamanın halka işlemi gönderimden bağımsızdır.
+                    // Aygıt reddederse tabloda son başarılı durum kalır.
+                    eğer uyg==1 veya uyg==2 {
+                        ag_tcp_uygulama(&değişken s,uyg,buf);
+                        (*p).tx_boy=s.tx_boy; (*p).rx_ilk=s.rx_ilk; (*p).rx_boy=s.rx_boy;
+                        (*p).onay=s.onay; (*p).kapat=s.kapat;
+                    }
+                    değişken tekrar: tam64=s.yeniden;
+                    değişken yoklama: tam64=s.yoklama_adet;
                     değişken ipv6: mantıksal=kxm_o64(k+616)==6;
                     değişken n:tam32=0;
                     eğer ipv6 { n=ag_tcp6_cik(k,&değişken s,tx,ms); }
                     değilse eğer sikisik ve s.tx_boy>s.tx_ucus ve dizi_boyut(s.tx)==131072 {
                         n=ag_tcp_yeni_veri(&değişken s,tx,ms);
                     } değilse { n=tcp_cikar(&değişken s,tx,34,ms); }
-                    *p=s;
+                    // Yerel döngü geri çağırır ve daima başarılıdır. Diğer
+                    // taşıyıcılarda sıra ve sayaçlar kabulden sonra yayımlanır.
+                    değişken yerel: mantıksal=değil ipv6 ve s.es>>24==127;
+                    eğer yerel { *p=s; }
                     değişken gonderim: tam32=0;
                     eğer n>0 {
                         eğer ipv6 { gonderim=ag_dizi_gonder(tx,n); }
                         değilse { gonderim=ag_tcp_paket(tx,n,s.ip,s.es); }
                     }
-                    eğer n<=0 { kalan=0; }
-                    değilse eğer gonderim<0 { s=once; *p=s; kalan=0; }
+                    eğer gonderim>=0 ve değil yerel { *p=s; }
+                    eğer n<=0 veya gonderim<0 { kalan=0; }
                     değilse {
-                        ag_tcp_tekrar=ag_tcp_tekrar+s.yeniden-once.yeniden;
-                        ag_tcp_yoklama=ag_tcp_yoklama+s.yoklama_adet-once.yoklama_adet;
+                        ag_tcp_tekrar=ag_tcp_tekrar+s.yeniden-tekrar;
+                        ag_tcp_yoklama=ag_tcp_yoklama+s.yoklama_adet-yoklama;
                         kalan=kalan-1;
                         değişken uret: mantıksal=uyg==2 ve ag_tcp_tek_yon ve ag_tcp_yazilan<ag_tcp_hedef_boy;
                         // Kullanıcı TX halkası da aynı kesit bütçesine ve geri alma kuralına bağlıdır.
@@ -5972,9 +6056,10 @@ işlev ag_tcp_adim() {
                         sk_tcp_sonlandi(sahip,s.hata_kodu); kxm_y64(k+608,0);
                     }
                     eğer s.hata_kodu!=0 { ag_tcp_rst=ag_tcp_rst+1; } değilse { ag_tcp_bitti=ag_tcp_bitti+1; }
+                    ag_tcp_sil(k);
                     kem_mmio_yaz32(k+576,0); ag_tcp_etkin=ag_tcp_etkin-1;
-                }
-            }
+                } değilse { ag_tcp_plan(k,ag_tcp_vade(&(*p),uyg,k)); }
+            } değilse { ag_tcp_plan(k,vade); }
         }
         ag_tx_yayim(); ag_tx_toplu=yanlış;
         ag_tcp_yeniden_yokla=ag_tx_sayi!=yollanan;
@@ -6099,7 +6184,7 @@ işlev ag_tcp_baglanti_yaz(i: tam32) -> mantıksal {
         değişken k: tam64=ag_tcp_yuva(i);
         eğer kem_mmio_oku32(k+576)==0 { ver yanlış; }
         değişken p: *TcpBag=k olarak *TcpBag;
-        değişken s: TcpBag=*p;
+        değişken s: &TcpBag = &(*p);
         değişken satir: metin=kd_tamsayi("TCP yuva yerel uzak cwnd esik ucus tekrar",(i+1) olarak tam64);
         satir=kd_tamsayi(kd_tamsayi(satir,s.port olarak tam64),s.es_port olarak tam64);
         satir=kd_tamsayi(kd_tamsayi(satir,s.cwnd olarak tam64),s.esik olarak tam64);

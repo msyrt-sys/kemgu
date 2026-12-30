@@ -1,0 +1,49 @@
+kullan drivers::ag::tcp::{ TcpBag, tcp_yeni };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+// İki yuvanın başlık sözcükleri. Python: 4 ^ 36 == 32, alt beş bit aynı.
+küresel değişken ag_tcp_alan: tam64=0;
+küresel değişken ikinci: tam64=0;
+küresel değişken kova: tam64=0;
+küresel değişken adaylar: tam64=0;
+küresel değişken uyandi: tam64=0;
+çıplak işlev ag_tcp_yuva(i: tam32) -> tam64 {
+    eğer i==0 { ver ag_tcp_alan; }
+    ver ikinci;
+}
+çıplak işlev kxm_o64(k: tam64) -> tam64 {
+    eğer k==ag_tcp_alan+672 { ver 1; }
+    eğer k==ikinci+672 { ver 2147483648; }
+    eğer k==ag_tcp_alan+688 { ver uyandi; }
+    eğer k==kova { ver adaylar; }
+    eğer k==ag_tcp_alan+680 veya k==ikinci+680 { ver kova; }
+    ver 0;
+}
+çıplak işlev kxm_y64(k: tam64,v: tam64) {
+    eğer k==kova { adaylar=v; }
+    eğer k==ag_tcp_alan+688 { uyandi=v; }
+}
+işlev main() -> tam32 {
+    değişken a: TcpBag=tcp_yeni(1,2,3,4,5,bayt_sifir(8),bayt_sifir(8));
+    değişken b: TcpBag=tcp_yeni(1,2,3,36,5,bayt_sifir(8),bayt_sifir(8));
+    güvensiz {
+        ag_tcp_alan=((&değişken a) olarak *TcpBag) olarak tam64;
+        ikinci=((&değişken b) olarak *TcpBag) olarak tam64;
+        değişken i: tam32=0;
+        iken i<32 {
+            eğer ag_tcp_indis((1 olarak tam64)<<i)!=i { ver 60; }
+            i=i+1;
+        }
+        kova=ag_tcp_kova(1,2,3,4);
+        eğer kova!=ag_tcp_kova(1,2,3,36) veya kova<ag_tcp_alan+704 veya kova>ag_tcp_alan+952 { ver 61; }
+        ag_tcp_ekle(ag_tcp_alan,kova); ag_tcp_ekle(ikinci,kova);
+        eğer uyandi!=2147483649 veya adaylar!=2147483649 { ver 62; }
+        eğer ag_tcp_bul(1,2,3,36)!=ikinci veya ag_tcp_bul(1,2,3,68)!=0 { ver 63; }
+        eğer ag_tcp_bul(33,2,3,4)!=0 veya ag_tcp_bul(1,34,3,4)!=0 veya ag_tcp_bul(1,2,35,4)!=0 { ver 64; }
+        ag_tcp_sil(ag_tcp_alan);
+        eğer ag_tcp_bul(1,2,3,4)!=0 veya ag_tcp_bul(1,2,3,36)!=ikinci { ver 65; }
+        ag_tcp_sil(ikinci);
+        eğer adaylar!=0 { ver 66; }
+    }
+    ver 0;
+}
