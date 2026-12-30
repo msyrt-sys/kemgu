@@ -284,6 +284,8 @@ static U64 bellek_sina(Servis *bs){
  bs->birak(tampon);
  return sonuc;
 }
+/* İsteğe bağlı menüyü normal açılışın çağrılarına açma. */
+__attribute__((cold,noinline))
 static U64 acilis_menu(U64 *bellek,Dosya *kok,U64 kara){
 #if !defined(__aarch64__)
  U8 once=konsol;
