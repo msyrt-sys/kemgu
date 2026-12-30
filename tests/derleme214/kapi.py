@@ -24,9 +24,11 @@ class Kapi(unittest.TestCase):
     def test_satir(self):
         # Birden çok satır sonu, aynı kovaya düşen konumlar ve aynı satırda iki sütun.
         satir = ["işlev main() -> tam32 {"] + [f"  yok{i};" for i in range(260)]
+        # 65599 % 2048 = 63. İlk iki T002 aynı yuvadan başlar.
+        satir[1] = " " * 63 + satir[1]
         satir += ["  ilk; son;", "  ver 0;", "}"]
         self.p.write_bytes("".join(s + ("\r", "\n", "\r\n")[i % 3] for i, s in enumerate(satir)).encode())
-        yer = [(i + 2, 3, f"yok{i}") for i in range(260)] + [(262, 3, "ilk"), (262, 8, "son")]
+        yer = [(i + 2, 66 if i == 0 else 3, f"yok{i}") for i in range(260)] + [(262, 3, "ilk"), (262, 8, "son")]
         bek = "".join(f"T002\t{s}\t{u}\n" for s, u, _ in yer)
         self.assertEqual(self.kos("--checkdump", 0), (bek.encode(), b""))
         hata = ""
@@ -88,6 +90,18 @@ class Kapi(unittest.TestCase):
         ir, _ = self.kos("--llvm", 0, p, ["--mimari", "x86_64-none"])
         self.assertNotIn(b"@.kdl.tablo.", ir)
 
+    def test_sinir(self):
+        self.p.write_text("işlev main() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; ver d[2]; }",
+                          encoding="utf-8", newline="")
+        ir, _ = self.kos("--llvm", 0)
+        self.assertIn(b"@.kdl.tablo.", ir)
+        x = (self.d / "sinir").resolve()
+        subprocess.run(["clang", "-O2", "-x", "ir", "-", "-x", "none", "build/kdl_runtime.o",
+                        "-o", x], input=ir, check=True, timeout=60)
+        r = subprocess.run([x], capture_output=True, timeout=10, cwd=self.d)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(b"PANIK", r.stderr)
+
     def test_metin(self):
         p = Path("test/cg_korpus/cg_dalga214_metin.kem")
         for ek in ([], ["--tahliye"]):
@@ -106,9 +120,17 @@ class Kapi(unittest.TestCase):
             self.assertIn(b"store i8 0, ptr %p", f)
             self.assertIn(b"@kdl_metin_baytlardan", f)
             self.calistir(ir, b"\nABCD\nABCD\nABCDE\nABCDEFGH\nA\nA\nB\nB\nAB\n")
+            # Yalnız doğrudan dönen dalda işaret bas. Tam dolan ikinci tampon kopyaya düşmeli.
+            iz = b"store i8 0, ptr %p"
+            self.assertEqual(ir.count(iz), 1)
+            izle = ir.replace(iz, b"call void @kdl_yazdir_tam(i32 214)\n  " + iz)
+            self.calistir(izle, b"\n214\nABCD\nABCD\n214\nABCDE\nABCDEFGH\n214\nA\nA\nB\nB\nAB\n")
         ir, _ = self.kos("--llvm", 0, p, ["--mimari", "x86_64-none"])
         self.assertNotIn(b"@kdl.son_metin", ir)
 
 
 if __name__ == "__main__":
+    if os.name == "posix":
+        import resource
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     unittest.main(verbosity=2)

@@ -40,3 +40,11 @@ başlatacağından yalnız bölüm kapılarını çalıştırıyorum.
    eşdeğer 745 kaynak, 4102 varyant, 20446 yer, 0 hata. G610 için
    C214-001 örneği hem denetimde hem nesne üretiminde kabul edildi.
    Tanı değişikliği yapılmadı.
+
+7. 09.12 · Ek havuz ikinci ve üçüncü tur. Aynı kurucu ve -O0 ile
+   dört tekrar, üç işlevde altı ayrı deney. En iyi karşılık 1318,120 ms,
+   denetim 1316,779 ms. Tam IR eşit, deneyler çıkarıldı. G632 sınır
+   paniği ve G652 dal izi dahil altı test geçti. Dolu büyüme tamponunu
+   paylı sayma, NUL yerine 1 yazma, konum çakışmasını aynı tanı sayma,
+   takma adı kabul etme ayrı ayrı kırmızı. 754 tanı kaynağı ve iki
+   mimaride 579'ar programın çıkışı tabanla aynı. Seçim tam takım.

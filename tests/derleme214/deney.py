@@ -61,10 +61,9 @@ def ana(ikili):
                             f.seek(0)
                             if r.returncode or f.read() != f"{bek}\n".encode():
                                 raise ValueError((deney.__name__, n, x, r.returncode, bek))
-                            olcum[x].append((1000 * (guc.ru_utime + guc.ru_stime), guc.ru_maxrss))
+                            olcum[x].append(1000 * (guc.ru_utime + guc.ru_stime))
                 for der, sonuc in zip(ikili, olcum.values()):
-                    print(deney.__name__, n, tekrar, der, min(t for t, _ in sonuc),
-                          max(b for _, b in sonuc), flush=True)
+                    print(deney.__name__, n, tekrar, der, f"{min(sonuc):.3f} ms", flush=True)
 
 
 if __name__ == "__main__":

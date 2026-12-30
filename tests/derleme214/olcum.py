@@ -60,17 +60,19 @@ def ana():
         d = Path(tmp)
         for ad, ek, n in girdiler(d, o.kaynak):
             sure = {x: [] for x in o.ikili}
-            ilk = None
+            izler = {}
             for i in range(o.tur):
                 for x in o.ikili[::(-1)**i]:
                     ms, rss, ozet = olc([x, *ek], n, d)
-                    if ilk is not None and ilk != ozet:
+                    # G632 kendi kaynağındaki sabit tabloyu da dönüştürür.
+                    # İkililer arasında kullanıcı IR'ı ve tanıların iki akışı birebir kalmalı.
+                    anahtar = x if ad == "codegen" else ad
+                    if izler.setdefault(anahtar, ozet) != ozet:
                         raise ValueError((ad, x, "çıktı farkı"))
-                    ilk = ozet
                     sure[x].append((ms, rss))
             for x, s in sure.items():
                 print(ad, x, f"{min(t for t, _ in s):.3f}", max(r for _, r in s),
-                      ilk[int(n > 0)], flush=True)
+                      izler[x if ad == "codegen" else ad][int(n > 0)], flush=True)
 
 
 if __name__ == "__main__":
