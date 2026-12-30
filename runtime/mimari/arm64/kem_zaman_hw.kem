@@ -73,6 +73,11 @@ isb"# bozulan("~{x9}") bozulan("~{memory}") } }
     eğer irq >= 1020 { ver sp; }
     değişken p: tam64 = kas_yerel();
     eğer p != 0 ve irq <= 3 { kas_sgi_isle(p, irq, iar); ver sp; }
+    eğer irq>=32 ve irq==arm_seri_irq {
+        arm_seri_kesme(kmmu_uart_taban());
+        kgic_eoi(iar);
+        ver sp;
+    }
     eğer irq == KZ_TIMER_IRQ {
         kas_ppi_ornek(p);
         eğer p == 0 {

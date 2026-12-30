@@ -2408,6 +2408,10 @@ işlev av_metin(d: &değişken KabukDisk,args: Dizi<metin>,girdi: Dizi<dtam8>) -
 // Ham olay isteyen uygulama (x86 maskesi 4) baytı kendisi okur. r bittiyse doğru döner.
 işlev av_kesme(p: &değişken AvKabuk,r: tam64,ham: tam64) -> mantıksal {
     eğer p.arka { ver yanlış; }
+    // Kesme yalnız BSP'ye gelir. Boş son ekte ön plan zincirini tarama.
+    güvensiz {
+        eğer arm_seri_irq!=0 ve kas_edin(((&arm_seri_yeni) olarak *tam64) olarak tam64)==0 ve arm_seri_durdu==0 { ver yanlış; }
+    }
     değişken y: tam64=ael_onplan(r);
     değişken s: tam32=arm_seri_topla(kmmu_uart_taban(),ham!=0 ve ham==kg_oku64(y+64),kgic_sayac(),2*kz_cntfrq());
     eğer (s&2)!=0 { ekran_cift_yaz("HATA seri girdi dolu"); }

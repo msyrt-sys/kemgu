@@ -1,0 +1,7 @@
+runtime/mimari/arm64/kem_zaman_hw.kem	calistir_kem_os_arm calistir_arm_kesme111 calistir_arm_bosta106
+tests/cekirdek203/*	calistir_arm_surucu_ssh
+docs/drivers/codex203*	calistir_belge_baglari
+otomasyon/chatgpt/codex203*	calistir_belge_baglari
++tests/drivers/mk/203-kesme.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
+runtime/mimari/x86_64/kem_apic_hw*.kem	calistir_bm_x86_apic calistir_bm_x86_uefi_pc
+runtime/mimari/x86_64/kem_pci_hw.kem	calistir_bm_x86_pci16 calistir_bm_x86_apic
