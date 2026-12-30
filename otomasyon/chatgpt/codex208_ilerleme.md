@@ -19,3 +19,7 @@ Eski sırayı ve yeni tek pay önceliğini aynı önkoşul grafında karşılaş
 ## 4. Parçalar
 
 Boru 4+5, PS/2 1+4+5 tur, ARM ağ 2+3×imaj, temiz klonun sanal imajları ve grafik sınamaları iki mimari, akış184 bağımsız ELF'ler. Seri QMP ve konak şemsiyesi alt make ile zaten parçalı. Başarılı komut, eksik, çift ve fazladan sonuç, ikinci işçi istisnası ve 17 dönüşü sınandı. 208 8/8, 152 5/5, kurulum birimleri 4/4. Kayıt (437 kısa kapı) ve 178 tarif dosyası geçti. İlk boru çağrısındaki Python anahtar sözcüğü hatası düzeltildi. Soğuk ARM koşumundan sonra oturum104'te kilit açma hücresi 15 sn içinde gelmedi. Gerçek QEMU tekrarları aşağıda.
+
+## 5. Olaylar ve ölçüm kuyruğu
+
+PS/2 iki işçiyle 182,62 sn, 10 ayrı tur ve 3 parça geçti. MCS artık UART veya süreç çıkışını bekliyor. Oturum104 her maske hücresini bekliyor. ARM zaman oranı, bilet kilidi ve paralel asal ölçümleri tam pay istiyor. 208 9/9, 182 22/22, bütçe 58 (bir atlama), toplam 8,25 sn. Alt make takibi haritayı 485 hedefe çıkardı. 13 yeni tekil ölçüm geçti. Benzetimde eski kaynak ve sıralama kuralları ayrıldı. Yeni örnekler yalnız yerel medyan yokken kullanılıyor.

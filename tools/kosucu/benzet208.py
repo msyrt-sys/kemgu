@@ -1,6 +1,5 @@
 """Aynı bağımlılık grafını eski ve yeni emir sırasıyla, takım başlatmadan karşılaştır."""
 import argparse
-import csv
 from pathlib import Path
 
 from bellek import tablo_oku
@@ -11,13 +10,7 @@ from siniflar import KOK
 from takim182 import benzet
 from uzun_once import sirali_hedefler
 
-TABAN = KOK/'test/olcum/takim208.tsv'
-
-
-def sure_oku(yol):
-    with yol.open(encoding='utf-8', newline='') as f:
-        return {s['hedef']: float(s['sn']) for s in csv.DictReader(f, delimiter='\t')
-                if s['sn'] != '-'}
+from sureler import TAKIM_TABANI, takim_tohumu
 
 
 def tarama(t, kokler):
@@ -40,25 +33,25 @@ def tarama(t, kokler):
 def karsilastir(t, sure, yuva, yeni):
     # Şemsiyenin kapsadığı alt make, kendi duvar süresiyle tek iş.
     # Alt tarifleri ikinci kez ekleme. Yuva bekleyen kabuk da iş tutar.
-    kokler, sirali = sirali_hedefler(t, None, sure=sure, yuva=yuva, yeni=yeni)
+    kokler, sirali = sirali_hedefler(t, None, sure=sure if yeni else None, yuva=yuva, yeni=yeni)
     if sorted(kokler) != sorted(sirali):
         raise ValueError('Hedef çokluğu değişti')
     sira = tarama(t, sirali)
     bellek, plan = tablo_oku(), agirliklar()
     on = {k: (onkosul_agaci(t, k) & sure.keys()) - {k} for k in sure}
-    kaynak = {k: istek(k, plan, bellek) for k in sure}
+    kaynak = {k: istek(k, plan, bellek, yeni=yeni) for k in sure}
     return benzet(sure, on, kaynak, yuva, agirlikli_kapasite(BELLEK_TAVANI),
                   yuva_tut=True, oncelik=sira)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('taban', nargs='?', type=Path, default=TABAN)
+    p.add_argument('taban', nargs='?', type=Path, default=TAKIM_TABANI)
     p.add_argument('--eski-is', type=int, default=3)
     p.add_argument('--dakika', type=float, default=74)
     a = p.parse_args()
     t = tarifleri_oku(KOK)
-    tablo = list(harita(t, sure_oku(a.taban), {}))
+    tablo = list(harita(t, takim_tohumu(a.taban), {}))
     if eksik := [ad for ad, sn, *_ in tablo if sn is None]:
         p.error('Ölçülmemiş kapılar: ' + ' '.join(eksik))
     sure = {ad: sn for ad, sn, *_ in tablo if sn}

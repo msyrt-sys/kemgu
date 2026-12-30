@@ -7,9 +7,18 @@ from pathlib import Path
 from statistics import median
 
 TOHUM = Path(__file__).with_name("sureler.tsv")
+TAKIM_TABANI = TOHUM.parents[2] / "test/olcum/takim208.tsv"
 ORNEK_SAYISI = 7
 # Seri açılış ve NVMe'nin WSL2 ölçümlerinde tutarlı KVM kazancı görülmedi.
 WSL_TCG_KAPILARI = {"calistir_kem_os_x86", "calistir_bm_x86_nvme"}
+
+
+def takim_tohumu(yol=TAKIM_TABANI):
+    if not yol.exists():
+        return {}
+    with yol.open(encoding="utf-8", newline="") as f:
+        return {s["hedef"]: float(s["sn"]) for s in csv.DictReader(f, delimiter="\t")
+                if s["sn"] != "-" and s["katman"] == "kök"}
 
 
 def profil(adres, *, wsl=False, tcg=False):

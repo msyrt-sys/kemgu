@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 def sirali_hedefler(tarifler, gecmis_yolu, *, sure=None, yuva=None, yeni=True):
     from bellek import tablo_oku
-    from kabul import (BELLEK_TAVANI, TOPLAM, agirliklar, agirlikli_kapasite,
+    from kabul import (BELLEK_TAVANI, SESSIZ, TOPLAM, agirliklar, agirlikli_kapasite,
                        istek, oncelik_suresi)
     from make_tarifleri import onkosul_agaci
     from olcum import make_is_sayisi
@@ -35,13 +35,18 @@ def sirali_hedefler(tarifler, gecmis_yolu, *, sure=None, yuva=None, yeni=True):
     for ad, (_, _, sn) in plan.items():
         if sn and not gecmis.get("yerel", {}).get(ad):
             sureler[ad] = sn
+    if yeni:
+        from sureler import takim_tohumu
+        for ad, sn in takim_tohumu().items():
+            if not gecmis.get("yerel", {}).get(ad):
+                sureler[ad] = sn
     if sure is not None:
         sureler.update(sure)
     yuva = yuva or make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
     bellek = tablo_oku()
     tavan = agirlikli_kapasite(BELLEK_TAVANI)
     def puan(ad, sn):
-        kaynak = istek(ad, plan, bellek)
+        kaynak = istek(ad, plan, bellek, yeni=yeni)
         agir = oncelik_suresi(sn, kaynak, yuva, tavan)
         # Tek paylı uzun bir tarifi çok işçili komşusunun ardına
         # itme. Tam paylı ölçümler ayrıca en sona ayrılır.
@@ -52,7 +57,14 @@ def sirali_hedefler(tarifler, gecmis_yolu, *, sure=None, yuva=None, yeni=True):
     # Tam pay bekleyen kabuk, başka işe verilebilecek make yuvasını
     # tutmasın. Hassas tarifi erken başlatacak üst hedefi de sona al.
     tek = {ad for ad, (pay, _, _) in plan.items() if pay == TOPLAM}
-    return hedefler, tuple(sorted(sira, key=lambda ad: bool(tek & onkosul_agaci(tarifler, ad))))
+
+    def kuyruk(ad):
+        alt = onkosul_agaci(tarifler, ad)
+        if tek & alt:
+            return 2
+        return int(yeni and bool(SESSIZ & alt))
+
+    return hedefler, tuple(sorted(sira, key=kuyruk))
 
 
 def tarama_sirasi(tarifler, hedefler, yuva):

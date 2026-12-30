@@ -7,6 +7,7 @@ import re
 
 from bellek import tablo_oku
 from kabul import agirliklar, istek
+from kayit_denetimi import alt_make_ulasimi
 from make_tarifleri import onkosul_agaci, tarifleri_oku
 from rapor import bagimlilik_zinciri
 from siniflar import KOK
@@ -24,25 +25,28 @@ def sureleri_topla(kayitlar):
     return toplam
 
 
-def harita(tarifler, dokum, profil):
+def harita(tarifler, dokum, profil, *, alt=None):
     plan, bellek = agirliklar(), tablo_oku()
     tohum = tohum_sureleri()['yerel']
     agirlik = {ad: sn for ad, (_, _, sn) in plan.items() if sn}
     sureler = {**tohum, **agirlik, **dokum}
-    kapilar = {ad for ad in onkosul_agaci(tarifler, 'test_tumu')
-               if ad.startswith('calistir_') or (tarifler[ad].komut and
-               not ad.startswith('build') and ad != 'test_tumu')}
+    kok = onkosul_agaci(tarifler, 'test_tumu')
+    agac = alt_make_ulasimi(tarifler, alt) if alt else kok
+    def tarif(ad):
+        return tarifler[ad] if ad in kok else alt[ad]
+    kapilar = {ad for ad in agac if ad.startswith('calistir_') or
+               (tarif(ad).komut and not ad.startswith('build') and ad != 'test_tumu')}
     for ad in sorted(kapilar):
         pay, mib = istek(ad, plan, bellek)
-        on = sorted(set(tarifler[ad].onkosullar) & kapilar)
-        if not tarifler[ad].komut:
+        on = sorted(set(tarif(ad).onkosullar) & kapilar)
+        if not tarif(ad).komut:
             kaynak, sn = 'şemsiye', 0
         else:
             sn = sureler.get(ad)
             kaynak = ('kayıt' if ad in dokum else '182' if ad in agirlik else
                       'tohum' if ad in tohum else 'eksik')
         cpu = profil.get(ad, {}).get('cpu_sn')
-        yield ad, sn, pay, mib, kaynak, cpu, ' '.join(on)
+        yield ad, sn, pay, mib, kaynak, cpu, 'kök' if ad in kok else 'alt', ' '.join(on)
 
 
 def tekrarlar(yol):
@@ -73,15 +77,16 @@ def main():
         print(yol.name, len(satirlar), 'tarif, hata', sum(k.kod != 0 for k in satirlar),
               'duvar', round(max(k.son for k in satirlar)-min(k.bas for k in satirlar), 3))
     profil = json.loads(a.profil.read_text(encoding='utf-8')) if a.profil else {}
-    tablo = sorted(harita(t, veri, profil), key=lambda s: -(s[1] or 0))
+    alt = tarifleri_oku(KOK, 'Makefile', 'tests/drivers/Makefile.drivers')
+    tablo = sorted(harita(t, veri, profil, alt=alt), key=lambda s: -(s[1] or 0))
     sure = {ad: sn for ad, sn, *_ in tablo if sn is not None}
     print(len(tablo), 'hedef, eksik', [s[0] for s in tablo if s[1] is None])
-    print('Kritik yol', bagimlilik_zinciri(t, sure))
+    print('Kritik yol', bagimlilik_zinciri(t, {k: v for k, v in sure.items() if k in t}))
     for satir in tablo[:30]:
         print(*satir, sep='\t')
     if a.tsv:
         with a.tsv.open('w', encoding='utf-8', newline='') as f:
-            print('hedef\tsn\tpay\tMiB\tkaynak\tCPU_sn\tönkoşullar', file=f)
+            print('hedef\tsn\tpay\tMiB\tkaynak\tCPU_sn\tkatman\tönkoşullar', file=f)
             for ad, sn, *satir in tablo:
                 print(ad, '-' if sn is None else f'{sn:.6f}',
                       *('-' if x is None else x for x in satir), sep='\t', file=f)

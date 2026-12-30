@@ -28,3 +28,16 @@ class Sira(unittest.TestCase):
         once, sonra = sirali_hedefler(t, None, yuva=10)
         self.assertCountEqual(once, sonra)
         self.assertEqual(set(tarama(t, once)), set(tarama(t, sonra)))
+
+    def test_olcum_tek_basina(self):
+        from kabul import istek, TOPLAM, SESSIZ
+        from bellek import tablo_oku
+        t = tarifleri_oku(KOK)
+        _, sonra = sirali_hedefler(t, None, yuva=10)
+        for ad in ('calistir_arm_zaman_orani', 'calistir_arm_smp_paralel', 'calistir_arm_smp_kilit'):
+            self.assertIn(ad, SESSIZ)
+            self.assertGreater(sonra.index(ad), sonra.index('calistir_bm_x86_boru'))
+            pay = istek(ad, {}, tablo_oku())
+            self.assertEqual(pay[0], TOPLAM)
+            self.assertEqual(benzet({ad: 2, 'komsu': 3}, {ad: set(), 'komsu': set()},
+                                    {ad: pay, 'komsu': (1, 1)}, 2, 8192), 5)
