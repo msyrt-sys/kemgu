@@ -94,6 +94,26 @@ genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     değişken sonuc: Dizi<T> = dizi_olustur(boy);
     değişken i: tam32 = 0;
     değişken j: tam32 = 0;
+    // Sabit tur sayısı sonuç dizisinin tek geçişte doldurulmasını sağlar.
+    // Eşitlikte sol, sırasız karşılaştırmada sağ seçilir.
+    eğer boy > 0 ve na > 0 ve nb > 0 {
+        değişken k = 0;
+        değişken başlangıç = a[0];
+        iken k < boy {
+            değişken x = başlangıç;
+            eğer j == nb { x = a[i]; i = i + 1; }
+            değilse eğer i == na { x = b[j]; j = j + 1; }
+            değilse {
+                değişken sol = a[i];
+                değişken sağ = b[j];
+                eğer sol <= sağ { x = sol; i = i + 1; }
+                değilse { x = sağ; j = j + 1; }
+            }
+            dizi_ekle(sonuc, x);
+            k = k + 1;
+        }
+        ver sonuc;
+    }
     iken i < na ve j < nb {
         eğer a[i] <= b[j] {
             dizi_ekle(sonuc, a[i]);

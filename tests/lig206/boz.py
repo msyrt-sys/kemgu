@@ -3,13 +3,21 @@ from pathlib import Path
 import subprocess as sp
 import tempfile
 
-from eslik import kur, lig
+from esle import kur, lig
+from olcum import olc
 
 BOZ = [
     ('json','dizgi206','vektor_sakla(b, i + 49, f);','vektor_sakla(b, i + 49, a);'),
     ('json','agac206','(0 - v % 10) olarak tam32','0'),
     ('json','dizgi206','vektor_esit(v & maske, sıfır)','vektor_esit(v, sıfır)'),
 ]
+
+
+LIG = {
+    'sirali.birlestir_sirali': ('eğer sol <= sağ { x = sol;', 'eğer sol <= sağ { x = başlangıç;'),
+    'obek.obek_kur': ('o[i] = x; o[en] = kök;', 'o[i] = x; o[en] = x;'),
+    'metin.cift': ('d[i + 1] == orta', 'd[i + 1] == a'),
+}
 
 
 def dene(d):
@@ -19,6 +27,14 @@ def dene(d):
         if p.returncode != 3 or not p.stderr.startswith('FARK '+ad+' tur='):
             raise ValueError((a,p.returncode,p.stdout,p.stderr))
         print('KIRMIZI',a,p.stderr.strip(),flush=True)
+
+    for ad,boz in LIG.items():
+        grup, = [g for g in lig.GRUP if ad in lig.sec(g,'.')]
+        exe = olc.kur(d,grup,[ad],boz=boz)
+        p = sp.run([exe.resolve(),'prova'],cwd=d,capture_output=True,encoding='utf-8',timeout=10)
+        if p.returncode != 3 or not p.stderr.startswith(f'FARK {ad} 8192 kol=1 '):
+            raise ValueError((ad,p.returncode,p.stdout,p.stderr))
+        print('KIRMIZI',ad,flush=True)
 
 
 if __name__ == '__main__':

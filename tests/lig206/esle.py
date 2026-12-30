@@ -5,6 +5,9 @@ import sys
 import tempfile
 
 from olcum import KOK, lig
+# lig198 ve lig202 aynı adlı dosyayı içerir. Tabanı olcum belirledi.
+sys.path.insert(0, str(KOK.parent / 'lig202'))
+import eslik as once
 
 KOD = {
     'json': '''
@@ -37,12 +40,18 @@ def kur(d, grup, boz=None):
     return lig.bagla(*ek, '-D'+grup.upper(), KOK/'eslik.c').resolve()
 
 
-def dene(d, adet, gruplar=KOD):
+GRUPLAR = ['json', 'metin', 'dizi', 'sayi']
+
+
+def dene(d, adet, gruplar=GRUPLAR):
     for grup in gruplar:
-        sp.run([kur(d, grup), str(adet)], cwd=d, timeout=240, check=True)
+        if grup in KOD:
+            sp.run([kur(d, grup), str(adet)], cwd=d, timeout=240, check=True)
+        else:
+            once.dene(d, adet, [grup])
 
 
 if __name__ == '__main__':
     lig.sinirla()
     with tempfile.TemporaryDirectory(dir='build', prefix='eslik206-') as td:
-        dene(Path(td), 100000, sys.argv[1:] or KOD)
+        dene(Path(td), 100000, sys.argv[1:] or GRUPLAR)

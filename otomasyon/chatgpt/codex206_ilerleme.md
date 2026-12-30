@@ -20,3 +20,17 @@ Temiz soneki yeniden kullanınca 796475 oldu. hiz187 ve hiz175 geçti.
 Tekil sayıda sonuç zaten metin. İç sayıların tam kısmı doğrudan yazılıyor.
 Genel ondalık biçimi için 32 bayt üst sınır ve eski yuvarlama korunuyor.
 hiz195 de 502500 girdi ve dokuz bozmayla geçti.
+
+## 2. Birleştirme, öbek ve iki uçlu arama
+
+03.07 · Seçici tam takım önerdi. hiz175 ve lig202 (30 sınır, 20 bozma)
+geçti. Dizi ve metin gruplarında 100000'er tur, 1 MiB ve dört panik
+karşılaştırması geçti. Sonuç yuvasını, öbek kökünü ve orta baytı
+bozan üç ayrı ikili kod 3 verdi. Birleştirmede ön doldurma büyük boyda
+0,93× oldu, atıldı. İki adayın geçerli olduğu turlarda seçim yapan tek
+ekleme döngüsü 8 KiB'de 2,51×, 1 MiB'de 1,73× oldu. Öbek zaten aşağıdan
+yukarı kuruluyordu. Tek adımlık son düzeyi ayırmak 1,12× kazandırdı.
+Z31 için 8 KiB'de 34696 komut 11701'e indi. Yalnız kısa desen dalı
+0,77× idi, ilk bayt elemesiyle 1,47× oldu. Tek baytlı indeks süresi
+aynı ölçümde uzadı, üçüncü bölümde yeniden ölçülecek. G004 örneği
+ve iki derleyici girişinin sonucu C206-001'de.

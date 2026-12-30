@@ -1,0 +1,11 @@
+işlev ilk<T>(d: Dizi<T>) -> T { ver d[0]; }
+işlev dene<T>(d: Dizi<T>) -> T {
+    değişken ilk = d[0];
+    değişken x = ilk;
+    x = d[1];
+    ver x;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    ver dene(d);
+}

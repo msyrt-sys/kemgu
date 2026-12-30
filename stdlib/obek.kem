@@ -114,6 +114,26 @@ genel işlev obek_kur<T>(xs: Dizi<T>) -> Dizi<T> {
         iken i >= 0 { o = obek_asagi_ele(o, i); i = i - 1; }
         ver o;
     }
+    // Yaprakların ebeveynlerinde aşağı iniş tek adımdır.
+    // Tek çocuklu son düğümü, ardından iki çocuklu olanları işle.
+    eğer i >= 0 ve n % 2 == 0 {
+        değişken kök = o[i];
+        değişken sol = o[n - 1];
+        eğer sol < kök { o[i] = sol; o[n - 1] = kök; }
+        i = i - 1;
+    }
+    iken i >= n / 4 {
+        değişken kök = o[i];
+        değişken sol = 2 * i + 1;
+        değişken a = o[sol];
+        değişken b = o[sol + 1];
+        değişken x = kök;
+        değişken en = i;
+        eğer a < kök { x = a; en = sol; }
+        eğer b < x { x = b; en = sol + 1; }
+        eğer en != i { o[i] = x; o[en] = kök; }
+        i = i - 1;
+    }
     iken i >= 0 {
         // Kökü elde tut. Her düzeyde yalnız seçilen çocuğu yukarı taşı.
         değişken kök = o[i];

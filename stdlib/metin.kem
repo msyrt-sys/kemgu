@@ -201,15 +201,16 @@ genel işlev yansit(s: metin) -> metin {
 // Bayt konumlarıyla bölme, birleştirme ve arama
 // =============================================================================
 
-işlev metin_ilk_aday(d: Dizi<tam8>, p: Dizi<tam8>) -> tam32 {
+işlev metin_ilk_aday(d: Dizi<tam8>, ilk_bayt: tam8, son_bayt: tam8, m: tam32) -> tam32 {
     // Her şerit bir başlangıçtır. İki ucu tutmayan aday kesin elenir.
     // İlk aday bloktan itibaren KMP, yoğun ve örtüşen girdide de doğrusal.
     değişken baş = 0;
-    değişken m = dizi_boyut(p);
     değişken sınır = dizi_boyut(d) - m;
+    // Uzunda ilk baytın olmadığı 64'lü gruplar ikinci yükü gerektirmez.
+    eğer sınır >= 512 { baş = metin_atla(d, 0, ilk_bayt); }
     eğer sınır >= 15 {
-        değişken a: vektör<tam8, 16> = vektor_doldur(p[0]);
-        değişken b: vektör<tam8, 16> = vektor_doldur(p[m - 1]);
+        değişken a: vektör<tam8, 16> = vektor_doldur(ilk_bayt);
+        değişken b: vektör<tam8, 16> = vektor_doldur(son_bayt);
         iken baş <= sınır - 15 {
             değişken x: vektör<tam8, 16> = vektor_yukle(d, baş);
             değişken y: vektör<tam8, 16> = vektor_yukle(d, baş + m - 1);
@@ -227,7 +228,7 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
     değişken m = metin_uzunluk(alt);
     eğer m == 0 veya m > dizi_boyut(d) { ver yerler; }
     değişken p = metin_baytlari(alt);
-    değişken baş = metin_ilk_aday(d, p);
+    değişken baş = metin_ilk_aday(d, p[0], p[m - 1], m);
     eğer baş > dizi_boyut(d) - m { ver yerler; }
     değişken önek: Dizi<tam32> = dizi_olustur(m);
     dizi_ekle(önek, 0);
@@ -356,10 +357,33 @@ işlev metin_parca_ekle(d: Dizi<tam8>, s: metin) {
     }
 }
 
+işlev metin_coklu_indeks(s: metin, alt: metin, m: tam32) -> seçimlik<tam32> {
+    eğer m == 0 { ver değer(0); }
+    // İki ve üç baytta aday başına sabit iş yeter. KMP öneki,
+    // desen kopyası ve sonuç dizisi ayırmadan ilk eşleşmeyi döndür.
+    eğer m <= 3 {
+        değişken d = metin_baytlari(s);
+        değişken a = metin_bayt(alt, 0);
+        değişken b = metin_bayt(alt, m - 1);
+        değişken i = metin_ilk_aday(d, a, b, m);
+        değişken son = dizi_boyut(d) - m;
+        değişken orta = metin_bayt(alt, 1);
+        iken i <= son {
+            eğer d[i] == a ve d[i + 1] == orta ve d[i + m - 1] == b { ver değer(i); }
+            i = i + 1;
+        }
+        ver hiç;
+    }
+    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, doğru, yanlış);
+    eğer dizi_boyut(yerler) == 0 { ver hiç; }
+    ver değer(yerler[0]);
+}
+
 // İndeks — `alt` alt metninin `s` içindeki ilk BYTE konumu (yoksa hiç).
 // Boş alt -> değer(0). Byte-indeksli (codepoint değil).
 genel işlev indeks(s: metin, alt: metin) -> seçimlik<tam32> {
-    eğer metin_uzunluk(alt) == 1 {
+    değişken m = metin_uzunluk(alt);
+    eğer m == 1 {
         değişken aranan = metin_bayt(alt, 0);
         değişken d = metin_baytlari(s);
         değişken i = metin_atla(d, 0, aranan);
@@ -369,10 +393,7 @@ genel işlev indeks(s: metin, alt: metin) -> seçimlik<tam32> {
         }
         ver hiç;
     }
-    eğer bos_mu(alt) { ver değer(0); }
-    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, doğru, yanlış);
-    eğer dizi_boyut(yerler) == 0 { ver hiç; }
-    ver değer(yerler[0]);
+    ver metin_coklu_indeks(s, alt, m);
 }
 
 // Say — `alt` alt metninin örtüşmeyen geçiş sayısı. Boş alt -> 0.
