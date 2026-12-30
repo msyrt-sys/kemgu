@@ -26,3 +26,16 @@ seçtiğinde paralel koşum eki gereği test_secili çalıştırılmıyor.
 - [x] 5 · 02.48. 20 satırda --check, 100 dönüşümlü çiftin en kısası
   380.165 → 368.965 ns. %2,95 eşik altında. CPU 19'da üç ek seri.
   tani269 ve altin_cikti geçti. Seçici test_tumu.
+- [x] 6 · 02.50. calistir_derhiz277 3 sn, sınır 60 sn. Beş gerçek
+  bozma ve altı tek komut aşımı yakalandı. Tüm tavanlarda eşitlik
+  geçti. İlk ölçümde LTO henüz bağladığı dosyayı çalıştırmaya izin
+  vermedi. Ayrı geçici dizinde tabanla ölçtüm. Yapım bitince asıl
+  kapı da geçti. Seçici test_tumu.
+- [x] Ek havuz · Sobel, kümeleme ve Sudoku. İkinci tur ikili,
+  üçüncü tur sekizli. Üç iş ve birleşik ligde 12 eşlik geçti.
+  Komut sayısı hiçbirinde dörtlü sürümün altına inmedi. İki aday elendi.
+  Kısa adlardaki artışı ayırmak için yalnız d uygulanmış ikiliyle 38
+  girdi tekrar ölçüldü. Son yapımın evre ve işlev dökümleri ilk son
+  ölçümle birebir eşleşti. Seçici test_tumu.
+
+[Ölçümler ve tekrarlama komutları](../../docs/drivers/codex277_bulgular.md).
