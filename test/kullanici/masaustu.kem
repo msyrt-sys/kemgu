@@ -11135,7 +11135,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 // Belge, giriş istemi ve durum satırı aynı hücre ızgarasındadır.
                 değişken istem_vardi: mantıksal=masa_istem(&t);
                 değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve t.geri==0 ve t.konsol.y==0 ve h.taban!=0;
-                eğer sayfa { belge_hucreleri_al(&değişken h,&t.konsol); }
+                eğer sayfa ve değil istem_vardi { belge_hucreleri_al(&değişken h,&t.konsol); }
                 eğer t.tur==MENU_DUZENLE ve t.belge.girdi==0 ve mod==2 ve kod==46 {
                     pano=belge_kopyala(&değişken t.belge,pano,pano_taban);
                     kopyalandi=t.belge.sec>=0 ve t.belge.sec!=t.belge.t.yer;
@@ -11156,7 +11156,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
                 }
-                eğer sayfa ve değil istem_vardi ve değil masa_istem(&t) ve t.kutu.tur==0 {
+                eğer sayfa ve istem_vardi ve masa_istem(&t) ve t.kutu.tur==0 {
+                    eğer değil masa_istem_ciz(&değişken h,&m,&t,olay+64,baglam) { ver 3; }
+                } değilse eğer sayfa ve değil istem_vardi ve değil masa_istem(&t) ve t.kutu.tur==0 {
                     belge_hucre_farki(&değişken h,&m,&t);
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
                 } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }

@@ -48,3 +48,8 @@ paralel koşum eki uyarınca yalnız istenen kapılar çalıştırılıyor.
 Dosyalar'da açık istemin çubuğunu tazeleme ile taşıma 113537408 →
 22752609, çoklu taşıma 76898009 → 30498688, ad değiştirme 62022001 →
 21582179 kullanıcı komutu. calistir_masa254 27 sn, 42/42 ve FAT.
+
+Ek tur 3. 19.36 · Düzenleyici istemi için aynı yöntem. Tümünü
+değiştir 47628023 → 14514361, tek değiştir 47535186 → 14421524,
+8192. satıra git 33396979 → 14037326. calistir_masa254 28 sn, 42/42,
+6 piksel bölgesi ve FAT. Aynı 13 hedef seçildi.
