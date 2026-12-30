@@ -39,3 +39,11 @@ Ağ kapısı 271,84 sn, bunun 249,386 saniyesi LLVM. ARM56'daki 123 programın h
 ## Önbellek sınırı
 
 Tarihsel ARM imajında bilinmeyen gömülü dosyayı ve kapalı önbellek kipini doğruladım. Bu durumda imaj özel dizinde üretilir. 208 19/19, 1,47 sn. 104'te yıldızlar tam göründü ama terminal 42,713 sn konak, 15,000 sn etkin süre sonunda gelmedi. Son görüntüden kök neden aranıyor.
+
+## Olay tekrarı ve model denetimi
+
+`git show 4ede3f827:tests/qemu/oturum104.py` ile alınan sınama, önbellek kapalıyken de giris bölümünde 114. satırda aynı başlığı beklerken kırmızı. İki ayrı tanıda (42,828 ve 43,706 konak saniyesi) görev çubuğu çizildi, sekiz yıldız ekranda kaldı. QMP'de ksv_kilit_deneme sıfır ve konuk kbk_bekle içinde. C208-001 olarak bildirildi. Ürün kodu kapsam dışı, kabul koşulu korunuyor.
+
+`calistir_arm_masa_eslik calistir_arm_mcs_ilerleme calistir_arm_zaman_orani calistir_arm_smp_kilit calistir_arm_smp_paralel` birlikte -k ile 291,81 sn. Yalnız 104 önkoşulu kırmızı. MCS 4×100/100. Paralel asal 2,853 kat, CPU 0,79 nedeniyle kâhin ÖLÇÜLEMEDİ kaydetti. İkinci bir bağımsız ölçüm planlandı.
+
+Model eski ve yeni süreleri ayırıyor. Eski koşucuya da kesinti93'ün erken başlatılması eklendi. Kurulumun iki 512 MiB konuğu için mevcut ek pay korunuyor. 208 21/21, 182 22/22, 3,16 sn.

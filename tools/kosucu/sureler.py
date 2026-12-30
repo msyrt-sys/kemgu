@@ -13,12 +13,19 @@ ORNEK_SAYISI = 7
 WSL_TCG_KAPILARI = {"calistir_kem_os_x86", "calistir_bm_x86_nvme"}
 
 
-def takim_tohumu(yol=TAKIM_TABANI):
+def takim_tohumu(yol=TAKIM_TABANI, *, yeni=True):
     if not yol.exists():
         return {}
     with yol.open(encoding="utf-8", newline="") as f:
-        return {s["hedef"]: float(s["sn"]) for s in csv.DictReader(f, delimiter="\t")
-                if s["sn"] != "-" and s["katman"] == "kök"}
+        sonuc = {}
+        for s in csv.DictReader(f, delimiter="\t"):
+            if s["katman"] != "kök" or s["sn"] == "-":
+                continue
+            sn = float(s["sonra_sn"] if yeni and s["sonra_sn"] != "-" else s["sn"])
+            if not math.isfinite(sn) or sn < 0 or s["hedef"] in sonuc:
+                raise ValueError(f"Geçersiz takım süresi: {s['hedef']}")
+            sonuc[s["hedef"]] = sn
+        return sonuc
 
 
 def profil(adres, *, wsl=False, tcg=False):

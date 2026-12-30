@@ -41,3 +41,24 @@ class Sira(unittest.TestCase):
             self.assertEqual(pay[0], TOPLAM)
             self.assertEqual(benzet({ad: 2, 'komsu': 3}, {ad: set(), 'komsu': set()},
                                     {ad: pay, 'komsu': (1, 1)}, 2, 8192), 5)
+
+    def test_bellek(self):
+        from kabul import agirliklar, istek
+        from bellek import tablo_oku
+        for ad in ('kurulum_komutlari', 'calistir_bm_x86_ekran_fare_bolum_ps2',
+                   'calistir_kem_os_arm_ag', 'calistir_bm_x86_boru'):
+            self.assertEqual(istek(ad, agirliklar(), tablo_oku()), (2, 2048))
+
+    def test_olcumler(self):
+        from tempfile import TemporaryDirectory
+        from sureler import takim_tohumu
+        with TemporaryDirectory(dir=KOK/'build') as td:
+            yol = Path(td)/'sure.tsv'
+            ornek = ('hedef\tsn\tkatman\tsonra_sn\n'
+                     'a\t4\tkök\t2\nb\t3\talt\t-\nc\t1\tkök\t-\n')
+            yol.write_text(ornek, encoding='utf-8')
+            self.assertEqual(takim_tohumu(yol, yeni=False), dict(a=4, c=1))
+            self.assertEqual(takim_tohumu(yol), dict(a=2, c=1))
+            yol.write_text(ornek+'c\t1\tkök\t-\n', encoding='utf-8')
+            with self.assertRaises(ValueError):
+                takim_tohumu(yol)

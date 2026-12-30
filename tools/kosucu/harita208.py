@@ -67,6 +67,7 @@ def main():
     p.add_argument('dokum', type=Path, nargs='*')
     p.add_argument('--profil', type=Path)
     p.add_argument('--gunluk', type=Path)
+    p.add_argument('--sonra', type=Path, help='Yeni sürümün tekil ölçümleri (zaman.tsv)')
     p.add_argument('--tsv', type=Path)
     a = p.parse_args()
     t = tarifleri_oku(KOK)
@@ -76,6 +77,12 @@ def main():
         veri.update(sureleri_topla(satirlar))
         print(yol.name, len(satirlar), 'tarif, hata', sum(k.kod != 0 for k in satirlar),
               'duvar', round(max(k.son for k in satirlar)-min(k.bas for k in satirlar), 3))
+    sonra = {}
+    if a.sonra:
+        yeni = oku(a.sonra)
+        if any(k.kod for k in yeni):
+            p.error('Başarısız tarif yeni süre olamaz')
+        sonra = sureleri_topla(yeni)
     profil = json.loads(a.profil.read_text(encoding='utf-8')) if a.profil else {}
     alt = tarifleri_oku(KOK, 'Makefile', 'tests/drivers/Makefile.drivers')
     tablo = sorted(harita(t, veri, profil, alt=alt), key=lambda s: -(s[1] or 0))
@@ -86,10 +93,11 @@ def main():
         print(*satir, sep='\t')
     if a.tsv:
         with a.tsv.open('w', encoding='utf-8', newline='') as f:
-            print('hedef\tsn\tpay\tMiB\tkaynak\tCPU_sn\tkatman\tönkoşullar', file=f)
+            print('hedef\tsn\tpay\tMiB\tkaynak\tCPU_sn\tkatman\tönkoşullar\tsonra_sn', file=f)
             for ad, sn, *satir in tablo:
                 print(ad, '-' if sn is None else f'{sn:.6f}',
-                      *('-' if x is None else x for x in satir), sep='\t', file=f)
+                      *('-' if x is None else x for x in satir),
+                      f'{sonra[ad]:.6f}' if ad in sonra else '-', sep='\t', file=f)
     if a.gunluk:
         tekrarlar(a.gunluk)
 

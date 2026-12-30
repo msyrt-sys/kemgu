@@ -21,7 +21,8 @@ BELLEK_TAVANI = 16384
 # 182'nin dört tam paylı kapısına ek olarak süre oranı, ilerleme
 # penceresi ve paralel hızlanma da bağımsız ölçülür.
 SESSIZ = {'calistir_arm_zaman_orani', 'calistir_arm_smp_kilit', 'calistir_arm_smp_paralel'}
-CIFT = {'calistir_bm_x86_ekran_fare_bolum_ps2', 'calistir_kem_os_arm_ag', 'kurulum_komutlari'}
+# Kurulumun iki 512 MiB konuğu için 182 tablosunda zaten ek 1024 MiB var.
+CIFT = {'calistir_bm_x86_ekran_fare_bolum_ps2', 'calistir_kem_os_arm_ag'}
 
 # bellek.tsv iki derleyicinin eşzamanlı çalışabileceği eski koşucunun
 # üst sınırını korur. Yerel tek derleyici bu dört matriste tek tur açar.
@@ -67,6 +68,8 @@ def istek(ad, plan, bellek, *, yeni=True):
         # ayrılmışsa bunları ikinci defa ekleme.
         pay = max(pay, 2)
         konuk = max(konuk, 1024)
+    if yeni and ad in ('akis184_arm', 'akis184_x86'):
+        konuk = max(konuk, 512)
     return pay, IS_YEDEK + konuk + ek
 
 
