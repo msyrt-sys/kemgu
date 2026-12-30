@@ -26484,7 +26484,7 @@ işlev tani_yakin_ad(p: &değişken Ayr, nm: metin, cagri: mantıksal) -> tam32 
     iken i < p.et_n {
         değişken j: tam32 = dizi_al(p.etkin_bag, i);
         değişken ad: metin = dizi_al(p.yerel, j);
-        eğer (etkin_bag_bul(p, ad) == j) ve tani_yakin(nm, ad) {
+        eğer (etkin_bag_bul(p, ad) == j) ve tani_bir_fark(a, tani_sade(ad)) {
             eğer (metin_uzunluk(aday) > 0) veya cagri { ver 0; }
             aday = ad;
         }
@@ -26496,7 +26496,7 @@ işlev tani_yakin_ad(p: &değişken Ayr, nm: metin, cagri: mantıksal) -> tam32 
         değişken tk: tam32 = dizi_al(p.a_tk, n);
         eğer (tk == TK_ISLEV) veya (tk == TK_SABIT) {
             değişken ad: metin = dizi_al(p.a_deg, n);
-            eğer (etkin_bag_bul(p, ad) < 0) ve tani_yakin(nm, ad) {
+            eğer (etkin_bag_bul(p, ad) < 0) ve tani_bir_fark(a, tani_sade(ad)) {
                 eğer (metin_uzunluk(aday) > 0) veya (cagri ve (tk != TK_ISLEV)) { ver 0; }
                 aday = ad;
             }
@@ -27854,7 +27854,13 @@ işlev lin_gecici(p: &değişken Ayr, n: tam32) -> tam32 {
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer ((k == TK_CAGRI) veya (k == TK_YAPI_OLUSTUR) veya (k == TK_KULLAN_IFADE)) == yanlış { ver 0; }
     değişken t: metin = tam_ifade(p, n);
-    eğer (p.tuk_kapali == 0) ve tam_lin(p, t) { sekil_hata(p, n, lin_kod_t(p, t, "L001")); }
+    eğer (p.tuk_kapali == 0) ve tam_lin(p, t) {
+        değişken kod = lin_kod_t(p, t, "L001");
+        eğer metin_esit(kod, "L001") ve (metin_uzunluk(t) <= 50) ve (metin_icerir(t, "#") == yanlış) {
+            tani_ek(p, metin_agac_birlestir(["Geçici '", tani_tip_adi(t), "' değeri tüketilmedi. Değeri bir ada bağlayıp tüketin."]));
+        }
+        sekil_hata(p, n, kod);
+    }
     ver 0;
 }
 işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
@@ -32762,7 +32768,13 @@ işlev t003_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer bilinen_sayisal_degil(st) veya bilinen_sayisal_degil(gt)
       veya (metin_esit(st, "?") ve sayisal_olamaz(p, dizi_al(p.cocuk, cb))) veya (metin_esit(gt, "?") ve sayisal_olamaz(p, dizi_al(p.cocuk, cb + 1))) {   // [D-998]/[D-1005]
         eğer bilinen_skaler_mi(st) ve bilinen_skaler_mi(gt) {
-            tani_ek(p, metin_agac_birlestir(["İşleç '", op, "', sol tip ", st, ", sağ tip ", gt, "."]));
+            değişken ipucu: metin = "";
+            eğer metin_esit(st, "karakter") ve metin_esit(gt, "karakter") ve sirali_kars_mi(op) {
+                ipucu = " İki karakteri de tam32 olarak karşılaştırın.";
+            } değilse eğer metin_esit(st, "metin") veya metin_esit(gt, "metin") {
+                ipucu = " Sayı yazarken tırnakları kaldırın.";
+            }
+            tani_ek(p, metin_agac_birlestir(["İşleç '", op, "', sol tip ", st, ", sağ tip ", gt, ".", ipucu]));
         }
         dizi_ekle(p.th_kod, "T003");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
@@ -33182,7 +33194,13 @@ işlev cast_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer (kw > 0 ve kw <= 64) ve (hw > 0 ve hw <= 64) {
         eğer kw >= 64 ve hw < 32 {
             eğer p.cast_sessiz == 0 {
-                tani_ek(p, metin_agac_birlestir(["'", ks, "' değeri '", hs, "' tipine sığmayabilir. Kaynak genişliğini koruyun."]));
+                değişken hedef = tam_tip(p, dizi_al(p.cocuk, cb + 1));
+                değişken kaynak = ks;
+                eğer vek_mi(hedef) { kaynak = vek_tip_kur(ks, tvek_lane(hedef)); }
+                eğer metin_baslar(hedef, "sabitsüre<") ve sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb)) {
+                    kaynak = metin_agac_birlestir(["sabitsüre<", ks, ">"]);
+                }
+                tani_ek(p, metin_agac_birlestir(["'", kaynak, "' değeri '", hedef, "' tipine sığmayabilir. Genişliği koruyun."]));
             }
             ver cast_hata(p, idx, "E004");
         }    // tam64 → tam8/tam16
@@ -37445,7 +37463,9 @@ işlev lin_desen(p: &değişken Ayr, des: tam32, t: metin) -> tam32 {
                     eğer tam_lin(p, yt) {
                         değişken lk: metin = "L001";
                         eğer metin_baslar(yt, "yetki<") { lk = "CP005"; }
-                        tani_ek(p, "Desen varyantın lineer yükünü atıyor. Yükü parantez içinde bir ada bağlayıp tüketin.");
+                        eğer metin_uzunluk(yad) <= 60 {
+                            tani_ek(p, metin_agac_birlestir(["'", yad, "' varyantının lineer yükü atılıyor. Yükü parantez içinde bir ada bağlayıp tüketin."]));
+                        } değilse { tani_ek(p, "Desen varyantın lineer yükünü atıyor. Yükü parantez içinde bir ada bağlayıp tüketin."); }
                         ver sekil_hata(p, des, lk);
                     }
                     j = j + 1;
@@ -41044,7 +41064,11 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer ie >= 0 {   // [D-1027] sarılı yük, metot, kapanış ve modül çağrısı da
             eğer (dizi_al(p.a_tk, ie) == TK_ERISIM) ve (p.tuk_kapali == 0) ve (dizi_boyut(p.ly_ad) > 0) {   // [D-1374] `k.x;`: taşınan alan atılıyor
                 değişken it: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, ie));   // başvurunun ve iç alanın taşınması LR002'dir
-                eğer dizi_al(p.a_tk, it) == TK_TANIMLAYICI { eğer (lin_idx(p, dizi_al(p.a_deg, it)) >= 0) ve tam_lin(p, tam_ifade(p, ie)) { sekil_hata(p, ie, "L001"); } }
+                eğer dizi_al(p.a_tk, it) == TK_TANIMLAYICI { eğer (lin_idx(p, dizi_al(p.a_deg, it)) >= 0) ve tam_lin(p, tam_ifade(p, ie)) {
+                    değişken alan = dizi_al(p.a_deg, ie);
+                    eğer metin_uzunluk(alan) <= 60 { tani_ek(p, metin_agac_birlestir(["Lineer '", alan, "' alanı atılıyor. Alanı bir ada bağlayıp tüketin."])); }
+                    sekil_hata(p, ie, "L001");
+                } }
             }
             lin_gecici(p, ie);
         }

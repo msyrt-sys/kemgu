@@ -16,3 +16,5 @@ Paralel koşum eki gereği bölüm kapıları doğrudan çalıştırıldı. Seç
 6. 00.14 · 60 saniye sınırındaki kapı tabanda B32 ile kırmızı (rc 1). Geçici derleyicideki ilk T041 bozması çağrı aritesini bozdu, sayılmadı. İki argümanla yeniden kuruldu. 26 ayrı kaynak noktası bozuldu ve ilgili tanıklarda yakalandı.
 
 Ek tur 2 · 00.15 · En çok eksik ayrıntı L001 (9), E004 (5), T003 (3). Altı tüketilmemiş bağlama, beş daraltma ve üç ikili işlem ayrıntı kazandı. 239 → 253 tam puan. Tani136 ve İlkGün159'un 80 çifti geçti.
+
+Ek tur 3 · 00.16 · L001'de üç ek ayrıntı, E004'te vektör ve sabitsüre sarmalının üç örneği, T003'te üç somut düzenleme. 256 tam puan. Köprü ön denemesinde T123_4_sifir yerel adı için gereksiz öneriyi yakaladı. Yerelde sadeleştirmeden sonra sıfır fark yeniden dışarıda. TANI123 57 örnek ve 591 dosya geçti.
