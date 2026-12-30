@@ -87,8 +87,9 @@ def imaj(w):
 
     # Aynanın üst bitini, dizin kesimini ve PC günlüğünün ilk kaydını boz.
     for yol, eski, yeni, kod in [
-        ('drivers/fs/fat32_sektor_yaz.kem', 'oku_u8(b,o+3)&240', 'oku_u8(a,o+3)&240', 0),
-        ('drivers/fs/fat32_sektor_yaz.kem', 'i<n ve i!=kesim', 'i<n', 2),
+        ('drivers/fs/fat32_sektor_yaz.kem', 'oku_u8(b,o+3)&240', '0', 0),
+        ('drivers/fs/fat32_sektor_yaz.kem', 'iken i < s.bpb.fat_sayisi {', 'iken i < 1 {', 0),
+        ('drivers/fs/fat32_sektor_yaz.kem', 'j<n ve j!=kesim', 'j<n', 2),
         ('imaj.kem', 'j: tam32=ilk_meta;', 'j: tam32=ilk_meta+1;', 11),
         ('imaj.kem', 'eğer veri ve asama==0 { i=0; }', 'eğer veri ve asama==0 { i=1; }', 0),
     ]:

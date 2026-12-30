@@ -50,25 +50,29 @@ işlev fsy_fat_oku(s: &değişken FatSektor,k: tam64) -> sonuç<tam64,metin> {
 // kaldıkça planı ve kaynak sektörleri tekrar arama. Sektöre geri dönüşte
 // fsy_duzenle son görüntüyü seçer. Kesim, dizin uzantısı ile veriyi ayırır.
 işlev fsy_baglar(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,xs: Dizi<tam64>,kesim: tam32,serbest: mantıksal,asama: tam32) -> sonuç<mantıksal,metin> {
-    değişken i: tam32=0;
+    değişken j: tam32=0;
     değişken n: tam32=dizi_boyut(xs);
-    iken i<n {
-        değişken sektor: tam64=xs[i]/128;
-        değişken l: tam64=(s.bpb.ayrilmis olarak tam64)+sektor;
-        eşleş fsy_duzenle(s,p,l,asama) { hata(e)=>{ver hata(e);} tamam(a)=>{
-        eşleş fsy_duzenle(s,p,l+s.bpb.fat_sektor,asama) { hata(e)=>{ver hata(e);} tamam(b)=>{
-            iken i<n ve xs[i]/128==sektor {
-                değişken o: tam32=((xs[i]%128)*4) olarak tam32;
-                i=i+1;
-                değişken v: tam64=0;
-                eğer değil serbest {
-                    v=268435455;
-                    eğer i<n ve i!=kesim { v=xs[i]; }
+    iken j<n {
+        değişken bas: tam32=j;
+        değişken sektor: tam64=xs[bas]/128;
+        değişken i: tam32=0;
+        iken i < s.bpb.fat_sayisi {
+            değişken l: tam64=(s.bpb.ayrilmis olarak tam64)+(i olarak tam64)*s.bpb.fat_sektor+sektor;
+            eşleş fsy_duzenle(s,p,l,asama) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                j=bas;
+                iken j<n ve xs[j]/128==sektor {
+                    değişken o: tam32=((xs[j]%128)*4) olarak tam32;
+                    j=j+1;
+                    değişken v: tam64=0;
+                    eğer değil serbest {
+                        v=268435455;
+                        eğer j<n ve j!=kesim { v=xs[j]; }
+                    }
+                    yaz_le32(b,o,(((oku_u8(b,o+3)&240) olarak tam64)<<24)|v);
                 }
-                yaz_le32(a,o,(((oku_u8(a,o+3)&240) olarak tam64)<<24)|v);
-                yaz_le32(b,o,(((oku_u8(b,o+3)&240) olarak tam64)<<24)|v);
-            }
-        } } } }
+            } }
+            i=i+1;
+        }
     }
     ver tamam(doğru);
 }
