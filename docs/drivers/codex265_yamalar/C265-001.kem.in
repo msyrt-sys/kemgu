@@ -1,0 +1,10 @@
+işlev satir(x: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken t = 0;
+    iken i < n {
+        değişken j = x[i];
+        iken j < x[i+1] { t = t+j; j = j+1; }
+        i = i+1;
+    }
+    ver t;
+}

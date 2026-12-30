@@ -1,0 +1,5 @@
+tests/lig265/*	calistir_surucu_konak
++tests/drivers/mk/265-lig.mk	calistir_surucu_konak calistir_kapi_kayit
+test/cg_korpus/cg_lig265.kem	calistir_surucu_konak calistir_altin_cikti calistir_altin_sonuc calistir_esdeger
+docs/drivers/codex265*	calistir_belge_baglari
+otomasyon/chatgpt/codex265*	calistir_belge_baglari
