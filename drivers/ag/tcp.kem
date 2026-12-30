@@ -109,8 +109,10 @@ genel işlev tcp_yaz(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -
     tcp_halkaya(s.tx,s.tx_ilk+s.tx_boy,b,ofs,adet);
     s.tx_boy=s.tx_boy+adet; ver adet;
 }
-genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
-    eğer n<=0 veya n>s.rx_boy { ver; }
+// Geçerli tüketim için pencere kararı. Halkayı doğrudan okuyan soket
+// de aynı eşikleri kullanır, kullanıcı kopyası bitmeden durumu yayımlamaz.
+genel çıplak işlev tcp_rx_ilan(s: &TcpBag,n: tam32) -> mantıksal {
+    eğer n<=0 veya n>s.rx_boy { ver yanlış; }
     değişken kap: tam32 = dizi_boyut(s.rx);
     değişken bos: tam32 = kap-s.rx_boy;
     değişken esik: tam32 = s.mss;
@@ -120,8 +122,12 @@ genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
     eğer s.biz_olcek>0 { adim=1<<s.biz_olcek; }
     eğer esik<adim { esik=adim; }
     // Alım FIN'inden sonra uygulamanın okuması yeni pencere ilanı üretmez.
-    eğer s.durum>=TCP_BAGLI ve s.durum<=TCP_FIN_2 ve ((bos<adim ve bos+n>=adim) veya (bos<esik ve bos+n>=esik)) { s.onay=doğru; }
-    s.rx_ilk=(s.rx_ilk+n)%kap; s.rx_boy=s.rx_boy-n;
+    ver s.durum>=TCP_BAGLI ve s.durum<=TCP_FIN_2 ve ((bos<adim ve bos+n>=adim) veya (bos<esik ve bos+n>=esik));
+}
+genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
+    eğer n<=0 veya n>s.rx_boy { ver; }
+    eğer tcp_rx_ilan(&(*s),n) { s.onay=doğru; }
+    s.rx_ilk=(s.rx_ilk+n)%dizi_boyut(s.rx); s.rx_boy=s.rx_boy-n;
 }
 genel işlev tcp_oku(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -> tam32 {
     eğer ofs<0 veya n<0 veya n>dizi_boyut(b)-ofs { ver -22; }

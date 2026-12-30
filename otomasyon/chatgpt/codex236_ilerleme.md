@@ -9,3 +9,9 @@ takımları yok. Elle koşulan programlar sinirli.sh altında.
   LLVM ve llvm-objdump dökümü x86_64'te 20, ARM64'te 24 işlev gösterdi.
   İlk ARM denemesi yalnız x86 simgesi aradığı için durdu. İki giriş adıyla
   denetlendi. Seçici 3f2ab6808 için test_tumu önerdi, çalıştırılmadı.
+- 14.38 · 2. Yerinde soket alanları ve salt okuma. x86 dökümünde 20 → 8
+  işlev. VirtIO 4,0070 / 7,0870 komut/bayt, kısa 55157, 30 sn, rc=0.
+  E1000 kayıp, tekrar, sırasızlık ve 50000 sağlama örneği 9 sn, rc=0.
+  Oku gövdesi 0, yanlış sahip 30, hatada erken yazma 32, sarma 33,
+  tüketim 34, pencere 35. İlk test adres dönüşümü E002 verdi, geçerli
+  gösterici dönüşümüyle yeniden derlendi. Seçici test_tumu, koşulmadı.
