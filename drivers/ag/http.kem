@@ -1,5 +1,5 @@
 kullan drivers::zaman::rtc::{ RtcAn };
-kullan drivers::zaman::takvim::{ takvim_unix, tarih_bicim };
+kullan drivers::zaman::takvim::{ takvim_unix };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku };
 // HTTP/1.1 satırları CRLF çözüldükten sonra verilir. Tek mesaj başı en çok 8 KiB'dır.
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
@@ -60,10 +60,9 @@ genel işlev http_parca_boyu(s: metin,kalan: tam64) -> tam64 {
 }
 işlev http_sozcuk(c: tam32) -> mantıksal {
     eğer (c>=48 ve c<=57) veya (http_harf(c)>=97 ve http_harf(c)<=122) { ver doğru; }
-    eğer c==58 veya c==44 veya c==32 veya c==9 { ver yanlış; }
-    değişken izin: metin="!#$%&'*+-.^_`|~";
-    değişken i: tam32=0; iken i<metin_uzunluk(izin) { eğer c==http_bayt(izin,i) { ver doğru; } i=i+1; }
-    ver yanlış;
+    // RFC tchar noktalaması: ! # $ % & ' * + - . ^ _ ` | ~
+    ver c==33 veya (c>=35 ve c<=39) veya c==42 veya c==43 veya c==45 veya c==46
+        veya (c>=94 ve c<=96) veya c==124 veya c==126;
 }
 // Kesitler düz metin olarak saklanır. Yalnız uygulamanın kullanacağı alanlar kopyalanır.
 // ASCII alanları dengeli birleştirmek uzun bir yolda karesel kopyalamayı önler.
@@ -328,15 +327,24 @@ genel işlev http_tarih_oku(s: metin) -> tam64 {
     eğer t<0 veya değil http_es(s,0,3,http_hafta(t),yanlış) { ver -1; }
     ver t;
 }
+işlev http_iki(n: tam32) -> metin {
+    değişken s: metin=tam_metin(n olarak tam64);
+    eğer n<10 { ver metin_birlestir("0",s); }
+    ver s;
+}
 genel işlev http_tarih(a: RtcAn) -> metin {
     değişken t: tam64=takvim_unix(a);
     eğer t<0 { ver ""; }
-    değişken aylar: Dizi<metin> = http_aylar();
-    eşleş tarih_bicim(a,"%d %Y %H:%M:%S") { hata(e)=>{ver "";} tamam(s)=>{
-        değişken h: metin=metin_birlestir(http_hafta(t),", ");
-        h=metin_birlestir(metin_birlestir(h,metin_kes(s,0,3)),dizi_al(aylar,a.ay-1));
-        ver metin_birlestir(metin_birlestir(h,metin_kes(s,2,metin_uzunluk(s)-2))," GMT");
-    } }
+    // Doğrulanmış yıl 1970..9999 aralığında, biçim her zaman GMT.
+    değişken s: metin=http_hafta(t);
+    s=metin_birlestir(s,", "); s=metin_birlestir(s,http_iki(a.gun));
+    s=metin_birlestir(s," "); s=metin_birlestir(s,dizi_al(http_aylar(),a.ay-1));
+    s=metin_birlestir(s," "); s=metin_birlestir(s,tam_metin(a.yil olarak tam64));
+    s=metin_birlestir(s," "); s=metin_birlestir(s,http_iki(a.saat));
+    s=metin_birlestir(s,":"); s=metin_birlestir(s,http_iki(a.dakika));
+    s=metin_birlestir(s,":"); s=metin_birlestir(s,http_iki(a.saniye));
+    s=metin_birlestir(s," GMT");
+    ver s;
 }
 genel işlev http_crlf() -> metin { ver metin_birlestir(kod_metin(13),kod_metin(10)); }
 genel işlev http_istek(yol: metin,yetkili: metin) -> metin {
@@ -460,13 +468,17 @@ işlev http_url_kip(s: metin, tls_izin: mantıksal) -> sonuç<HttpUrl,metin> {
         }
         i=i+1;
     } değilse {
-        iken i<n ve http_bayt(s,i)!=47 ve http_bayt(s,i)!=63 ve http_bayt(s,i)!=35 ve http_bayt(s,i)!=58 {
+        değişken ayir: mantıksal=yanlış;
+        iken i<n ve değil ayir {
             değişken c: tam32=http_harf(http_bayt(s,i));
-            eğer değil ((c>=97 ve c<=122) veya (c>=48 ve c<=57) veya c==45 veya c==46) { ver hata("sunucu adi"); }
-            i=i+1;
+            ayir=c==47 veya c==63 veya c==35 veya c==58;
+            eğer değil ayir {
+                eğer değil ((c>=97 ve c<=122) veya (c>=48 ve c<=57) veya c==45 veya c==46) { ver hata("sunucu adi"); }
+                i=i+1;
+            }
         }
         eğer i==baslik veya i>baslik+253 { ver hata("sunucu adi"); }
-        ad=http_kes(s,baslik,i);
+        ad=metin_kes(s,baslik,i-baslik);
     }
     değişken port: tam64=80;
     eğer tls { port=443; }
@@ -475,15 +487,19 @@ işlev http_url_kip(s: metin, tls_izin: mantıksal) -> sonuç<HttpUrl,metin> {
         iken i<n ve http_bayt(s,i)>=48 ve http_bayt(s,i)<=57 { i=i+1; }
         port=http_sayi(s,bas,i,10,65535); eğer port<1 { ver hata("sunucu portu"); }
     }
-    değişken yetkili: metin=http_kes(s,baslik,i); değişken yol: metin="/";
+    değişken yetkili: metin=ad;
+    eğer i-baslik!=metin_uzunluk(ad) { yetkili=metin_kes(s,baslik,i-baslik); }
+    değişken yol: metin="/";
     değişken son: tam32=i;
-    iken son<n ve http_bayt(s,son)!=35 {
-        eğer http_bayt(s,son)<=32 veya http_bayt(s,son)>=127 { ver hata("istek hedefi"); }
-        son=son+1;
+    değişken parca: mantıksal=yanlış;
+    iken son<n ve değil parca {
+        değişken c: tam32=http_bayt(s,son);
+        eğer c<=32 veya c>=127 { ver hata("istek hedefi"); }
+        eğer c==35 { parca=doğru; } değilse { son=son+1; }
     }
     eğer son>i {
-        eğer http_bayt(s,i)==63 { yol=metin_birlestir("/",http_kes(s,i,son)); }
-        değilse eğer http_bayt(s,i)==47 { yol=http_kes(s,i,son); }
+        eğer http_bayt(s,i)==63 { yol=metin_birlestir("/",metin_kes(s,i,son-i)); }
+        değilse eğer http_bayt(s,i)==47 { yol=metin_kes(s,i,son-i); }
         değilse { ver hata("istek hedefi"); }
     }
     ver tamam(HttpUrl {yetkili:yetkili,ad:ad,port:port,yol:yol,tls:tls});

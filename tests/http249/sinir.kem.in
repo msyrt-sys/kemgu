@@ -31,5 +31,21 @@ işlev main() -> tam32 {
     eğer http_alan(&değişken h,"Connection: keep alive") { ver 29; }
     h=http_yeni();
     eğer http_alan(&değişken h,metin_birlestir("Connection: close,",kod_metin(1))) veya h.kapat veya h.bayt!=0 { ver 30; }
+    // datetime.datetime(2024,2,29,7,8,9).strftime("%a, %d %b %Y %H:%M:%S GMT")
+    eğer http_tarih(RtcAn {yil:2024,ay:2,gun:29,saat:7,dakika:8,saniye:9})!="Thu, 29 Feb 2024 07:08:09 GMT" { ver 31; }
+    eşleş http_url("http://Ad-1:81?x#son") {
+        hata(e)=>{ver 32;}
+        tamam(u)=>{eğer u.yetkili!="Ad-1:81" veya u.ad!="Ad-1" veya u.yol!="/?x" veya u.port!=81 { ver 32; }}
+    }
+    eşleş http_url("http://Ad-1/a b") { hata(e)=>{} tamam(u)=>{ver 33;} }
+    değişken izin: metin="!#$%&'*+-.^_`|~";
+    k=0;
+    iken k<256 {
+        değişken iyi: mantıksal=(k>=48 ve k<=57) veya (k>=65 ve k<=90) veya (k>=97 ve k<=122);
+        değişken j: tam32=0;
+        iken j<metin_uzunluk(izin) { eğer http_bayt(izin,j)==k { iyi=doğru; } j=j+1; }
+        eğer http_sozcuk(k)!=iyi { ver 34; }
+        k=k+1;
+    }
     ver 0;
 }

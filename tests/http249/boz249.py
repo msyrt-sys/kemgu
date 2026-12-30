@@ -33,6 +33,10 @@ def denetle(w):
         ('virgul', 'iyi=bitti;', 'iyi=doğru;', 28),
         ('arada', 'eğer bitti { iyi=yanlış; }', 'eğer bitti { iyi=doğru; }', 29),
         ('butce', 've c!=9) veya c==127 { ver yanlış;', 've c!=9) veya c==127 { h.bayt=n; ver yanlış;', 30),
+        ('tarih', 'http_iki(a.dakika)', 'http_iki(a.saat)', 31),
+        ('yetkili', 'yetkili=metin_kes(s,baslik,i-baslik)', 'yetkili=ad', 32),
+        ('hedef_bayt', 'c<=32 veya c>=127 { ver hata("istek hedefi")', 'c<32 veya c>=127 { ver hata("istek hedefi")', 33),
+        ('noktalama', 'c>=94 ve c<=96', 'c>=94 ve c<=95', 34),
     ])
 
 

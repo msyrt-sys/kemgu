@@ -33,3 +33,8 @@ tam, geniş ve dayanıklılık takımları kapalı. Seçicinin çıktısı önce
   verildi. İlk yanıt 200, çift Host 400 ve EOF. Genişletilen kapı
   18,81 sn. 28 sayaç bozması ve üç taban ölçümü reddedildi.
   Seçici test_tumu. Kayıt ve harita kontrolü dosya commitlerinden sonra.
+- 17.59 · Ek tur 2. URL 23707 → 4946, üç alan 13206 → 11444, tarih
+  7695 → 4097. Desteklenmeyen desen ve döngü çıkışı ilk denemede
+  P220/T002 verdi. Aralık koşulları ve döngü bayrağıyla http_test,
+  sekiz pencere (8 sn), 100000 karşılaştırma ve 24 bozma geçti.
+  Seçici test_tumu.
