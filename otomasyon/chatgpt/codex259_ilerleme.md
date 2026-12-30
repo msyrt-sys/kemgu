@@ -38,3 +38,13 @@ Paralel koşum eki tam, geniş ve dayanıklılık takımlarını yasaklıyor.
    UTF-8 geri silme farkı doğrudan ölçüldü. En yüksek üç ELF
    sayımı iki kez aynı, ARM 23183/23487/24557, PC 26043/26415/27827.
    Seçim test_tumu.
+
+6. 21.06 · calistir_kabuk259 12,40 sn, toplam 14 sn. Geçici konuk
+   girdisinde wc -c, iki Ankara araması, geçerli DNS, iç betik $2
+   ve ek x ile iki tarafta 14/20/21/39, betik 1, tuş 1 kırmızı,
+   make rc=2. Geri alındı. İlk kayıt ve 178 denemesi henüz izlenmeyen
+   docs/drivers/codex259* satırını reddetti. C259-001…004 kaydından
+   sonra 1318 canlı satır ve 1064 kapı, 178'de 10 test ve 4 bozma
+   geçti. Kapsam 631/631, taşınabilir tarif 227 dosya. Seçim 15
+   hedefe çıktı. Paralel ek uyarınca şemsiyeler yerine kendi kapıları
+   ve ekin belirttiği hedefler koşuluyor.
