@@ -14,7 +14,30 @@ def dogrula(beklenen, biten):
         raise ValueError(f'Parçalar uyuşmuyor: {beklenen!r}, biten {biten!r}')
 
 
-def birlikte(kapi, isler):
+def beklenen(kapi, secim=()):
+    if kapi in ('kurulum', 'kurulum_imaj'):
+        return ('arm', 'x86')
+    if kapi == 'boru':
+        temel = ('ortak', 'abi', 'betik', 'metin')
+        ek = ('elf54', 'korpus55', 'korpus56', 'kesir57', 'derle57')
+        return temel + (ek if os.environ.get('KEMGU_QEMU_SMP', '1') == '1' else ())
+    if kapi == 'ps2':
+        return ('1', '2', '6')
+    if kapi == 'arm_ag':
+        return ('token', 'llvm', *(tur+'-'+ad for ad in secim for tur in ('ag', 'kabuk', 'masa')))
+    if kapi == 'akis184':
+        return ('masaustu', *(ad for kod, ad in (('b', 'yer'), ('c', 'kemgu'), ('c', 'ir'),
+                ('c', 'y'), ('e', 'indir')) if kod in secim))
+    raise ValueError(f'Bilinmeyen parça grubu {kapi}')
+
+
+def ps2_turlari():
+    parcalar = ((1, 1), (2, 4), (6, 5))
+    dogrula(range(1, 11), [i for bas, n in parcalar for i in range(bas, bas+n)])
+    return parcalar
+
+
+def birlikte(kapi, isler, secim=()):
     """İstisna ve eksik sonuç üst kapıyı düşürür. Tek işte de aynı parçalar koşar."""
     adet = int(os.environ.get('KEMGU_208_IS', '1'))
     if adet not in (1, 2):
@@ -29,6 +52,8 @@ def birlikte(kapi, isler):
         return ad
 
     adlar = tuple(isler)
+    # İş dağıtıcısının kendisinde unutulan parçayı da yakala.
+    dogrula(beklenen(kapi, secim), adlar)
     if adet == 1:
         biten = list(map(kos, adlar))
     else:

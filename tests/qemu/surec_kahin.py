@@ -579,12 +579,12 @@ if __name__ == "__main__":
     args = p.parse_args()
     if args.senaryo == "ekran-ps2" and (args.ilk, args.tekrar) == (1, 10):
         from functools import partial
-        from parca208 import ayri_disk, birlikte
+        from parca208 import ayri_disk, birlikte, ps2_turlari
 
         # SCI ve dört ek masaüstü açılışı yalnız ilk parçaya aittir.
         birlikte('ps2', {str(ilk): partial(ayri_disk, args.dizin.resolve(),
                          partial(kos, tekrar=adet, senaryo=args.senaryo, ilk=ilk, ps2_tam=ilk == 1))
-                         for ilk, adet in ((1, 1), (2, 4), (6, 5))})
+                         for ilk, adet in ps2_turlari()})
     elif os.environ.get("SUREC_ORTAK_IMAJ") == "1" and args.tekrar > 1:
         from surec_turlari import turlari_kos
         turlari_kos(kos, args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk,

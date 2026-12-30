@@ -23,3 +23,7 @@ Boru 4+5, PS/2 1+4+5 tur, ARM ağ 2+3×imaj, temiz klonun sanal imajları ve gra
 ## 5. Olaylar ve ölçüm kuyruğu
 
 PS/2 iki işçiyle 182,62 sn, 10 ayrı tur ve 3 parça geçti. MCS artık UART veya süreç çıkışını bekliyor. Oturum104 her maske hücresini bekliyor. ARM zaman oranı, bilet kilidi ve paralel asal ölçümleri tam pay istiyor. 208 9/9, 182 22/22, bütçe 58 (bir atlama), toplam 8,25 sn. Alt make takibi haritayı 485 hedefe çıkardı. 13 yeni tekil ölçüm geçti. Benzetimde eski kaynak ve sıralama kuralları ayrıldı. Yeni örnekler yalnız yerel medyan yokken kullanılıyor.
+
+## 6. Adların korunması
+
+Boru 9/9, 251,17 sn. `kanit208.py --taban 4ede3f827` 436 önceki kapı + yalnız 208, 238 senaryo çağrısı (228 tekil), 239 tam takım bozması (235 tekil) buldu. Değişen satır numaraları kimlikten çıkarıldı. Bu karşılaştırma tarif ve envanter üzerindedir. Gerçek günlükte borunun altı senaryosu, dokuz parçası ve PS/2'nin on turu karşılaştırıldı. Eksik, fazla ve aynı sayıda farklı ad kopyaları reddedildi. 208 + kayıt geçti (3,70 sn).

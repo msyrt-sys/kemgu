@@ -73,7 +73,7 @@ def hazirla(w, arm, isler):
 
     # Bağımsız ELF'ler erken başlar. FAT girdilerinin sırası değişmez.
     sira = sorted(uygulamalar, key=lambda ad: ad != 'kemgu')
-    birlikte('akis184', {ad: partial(uret, ad) for ad in sira})
+    birlikte('akis184', {ad: partial(uret, ad) for ad in sira}, isler)
     for ad in uygulamalar:
         elf = w/(ad+'.elf')
         dizin = '' if ad == 'masaustu' and not arm else 'bin'

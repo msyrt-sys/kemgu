@@ -97,7 +97,7 @@ def takim(w):
             isler['masa-'+ad] = partial(masa, ad)
             isler['kabuk-'+ad] = partial(kabuk_kos, w/('kabuk-'+ad), cekirdek)
             isler['ag-'+ad] = partial(kos, w/ad, cekirdek)
-        birlikte('arm_ag', isler)
+        birlikte('arm_ag', isler, [ad for ad, _ in turlar])
     print(f'ARM ağ, kabuk ve masaüstü, {len(turlar)} farklı imaj')
 
 

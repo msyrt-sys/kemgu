@@ -19,7 +19,7 @@ class Parca(unittest.TestCase):
             bulus.wait()
 
         with patch.dict(os.environ, KEMGU_208_IS='2'):
-            birlikte('deney', dict(sol=bekle, sag=bekle))
+            birlikte('kurulum', dict(arm=bekle, x86=bekle))
 
     def test_eksik(self):
         dogrula(('a', 'b'), ['b', 'a'])
@@ -34,8 +34,16 @@ class Parca(unittest.TestCase):
         for n in ('1', '2'):
             with patch.dict(os.environ, KEMGU_208_IS=n):
                 with self.assertRaisesRegex(RuntimeError, 'alt deney'):
-                    birlikte('deney', dict(sol=lambda: None, sag=kirmizi))
+                    birlikte('kurulum', dict(arm=lambda: None, x86=kirmizi))
                 with self.assertRaisesRegex(ValueError, '17'):
-                    birlikte('deney', dict(sol=lambda: None, sag=lambda: 17))
+                    birlikte('kurulum', dict(arm=lambda: None, x86=lambda: 17))
                 with self.assertRaisesRegex(ValueError, 'Parçalar'):
-                    birlikte('deney', {})
+                    birlikte('kurulum', {})
+
+    def test_atlanan(self):
+        from parca208 import beklenen, ps2_turlari
+        self.assertEqual(sum(n for _, n in ps2_turlari()), 10)
+        self.assertEqual(len(beklenen('arm_ag', ('c', 'self'))), 8)
+        self.assertEqual(len(beklenen('akis184', 'abcde')), 6)
+        with self.assertRaisesRegex(ValueError, 'Parçalar'):
+            birlikte('ps2', {'1': lambda: None, '6': lambda: None})
