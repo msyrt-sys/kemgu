@@ -14,7 +14,7 @@ KURALLAR = [
     (arama, "n >= 1024", "n < 0"),
     (arama, "kalan < m", "kalan < 0 - n"),
     (arama, "iken n - i >= 64", "iken n - i < 0"),
-    (regex, "t.sabit_boy > 0", "t.sabit_boy < 0"),
+    (regex, "boy == n { t.sabit_boy = n;", "boy == n { t.sabit_boy = 0;"),
     (regex, "dizi_boyut(t.gecis) > 0", "dizi_boyut(t.gecis) < 0"),
     (kesir, "son > 5", "son > 6"),
     (kesir, "f == esik ve e > en_alt", "yanlış"),
