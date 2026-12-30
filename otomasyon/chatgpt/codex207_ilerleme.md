@@ -13,3 +13,9 @@ Seçici tam takıma genişlerse yalnız adı verilen hedefler çalıştırılır
 2. 03.13 · İlk beş simge ve mimari farklar belgelendi. Bölüm 1 ve 2'de
    seçici ccfc445e2 için eşlenmeyen yeni yollardan test_tumu seçti.
    Paralel koşum eki nedeniyle çalıştırılmadı.
+
+3a. 03.18 · PC ölçümünde yalnız boru ve PID yolu, ardından bağlam
+   kopyalarını azaltan sürüm geçti. 4 KiB tur 318107 → 16595 → 7064,
+   1 bayt 15012 → 14346 → 4848 komut. Geçersiz değiştirilebilir
+   başvuru T022 verdi. Kayıt okumada mevcut başvuru şekli kullanıldı.
+   Genel boş çağrı ve UDP ara sürümde geriledi, ağ adımında ele alınıyor.
