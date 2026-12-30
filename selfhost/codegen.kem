@@ -1096,7 +1096,8 @@ işlev harf_mi(b: tam32) -> mantıksal {
 // [D-1063] C98-005: LF, CRLF'nin LF'si ya da yalnız CR. Yalnız CR'li dosyada her tanı 1. satırda çıkıyor, `//` dosyanın
 // sonuna kadar yutuyordu.
 işlev satir_sonu_mu(b: Dizi<tam8>, i: tam32) -> mantıksal {
-    ver (kb(b, i) == 10) veya ((kb(b, i) == 13) ve (kb(b, i + 1) != 10));
+    değişken c: tam32 = kb(b, i);
+    ver (c == 10) veya ((c == 13) ve (kb(b, i + 1) != 10));
 }
 işlev bosluk_mu(b: tam32) -> mantıksal {
     ver (b == 32) veya (b == 9) veya (b == 13) veya (b == 10);
@@ -1569,17 +1570,20 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
     değişken gd: tam32 = 0;   // [D-987] 0 dışarıda · 1 `işlev` görüldü · 2 adlı işlevin imzasında (sonraki `{` gövdedir)
     iken doğru {
         değişken trivia: mantıksal = doğru;
-        iken trivia {
-            eğer (pos < uz) ve bosluk_mu(kb(kaynak, pos)) {
-                eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
+        // Boşluk ve yorum atlanmadıysa okunan bayt sıradaki belirtecin başıdır.
+        değişken tb: tam32 = 0;
+        iken trivia ve (pos < uz) {
+            tb = kb(kaynak, pos);
+            eğer bosluk_mu(tb) {
+                eğer (tb == 10) veya ((tb == 13) ve (kb(kaynak, pos + 1) != 10)) { satir = satir + 1; sutun = 1; }
                 değilse { sutun = sutun + 1; }
                 pos = pos + 1;
             } değilse {
-                eğer (pos < uz) ve (kb(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 47) {
+                eğer (tb == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 47) {
                     pos = pos + 2; sutun = sutun + 2;
                     iken (pos < uz) ve (satir_sonu_mu(kaynak, pos) == yanlış) { pos = pos + 1; sutun = sutun + 1; }
                 } değilse {
-                    eğer (pos < uz) ve (kb(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 42) {
+                    eğer (tb == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 42) {
                         değişken yp: tam32 = pos; değişken ys: tam32 = satir; değişken yk: tam32 = sutun;
                         pos = pos + 2; sutun = sutun + 2;
                         değişken derinlik: tam32 = 1;
@@ -1605,7 +1609,6 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
         }
         eğer pos >= uz { tok_ekle(p, "DOSYA_SONU", satir, sutun, pos, 0); ver 0; }
 
-        değişken tb: tam32 = kb(kaynak, pos);
         değişken t_off: tam32 = pos;
         değişken t_sat: tam32 = satir;
         değişken t_sut: tam32 = sutun;
