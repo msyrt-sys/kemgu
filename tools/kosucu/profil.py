@@ -25,7 +25,7 @@ def sinif(ad):
     return "sleep" if ad == "sleep" else "diger"
 
 
-def ornekle(kok):
+def ornekle(kok, *, yapraklar=None):
     bekleyen = [str(kok)]
     gorulen = set()
     while bekleyen:
@@ -41,6 +41,9 @@ def ornekle(kok):
             s = alan.split()
             if s[0] != "Z":
                 yield (pid, s[19]), ad, int(s[11]) + int(s[12])
+            # Çağıran, gördüğü sürecin yardımcılarını ayrı iş saymayabilir.
+            if yapraklar is not None and (pid, s[19]) in yapraklar:
+                continue
             for gorev in (dizin / "task").iterdir():
                 try:
                     bekleyen.extend((gorev / "children").read_text(encoding="ascii").split())

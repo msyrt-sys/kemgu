@@ -31,6 +31,11 @@ class Bozma(unittest.TestCase):
     def test_kapanis(self):
         self.reddet(test_evre, 'paylastir', 'i > son:', 'i >= son:', test_evre.Evre('test_iki_konuk'))
 
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux süreç ağacı')
+    def test_yardimci(self):
+        self.reddet(test_evre, 'izle', 'yapraklar=konuklar', 'yapraklar=None',
+                    test_evre.Evre('test_yardimci'))
+
     def test_kirmizi_cift(self):
         self.reddet(test_rapor, 'esli', "g['önce'][1] == g['sonra'][1] == '0'",
                     "g['sonra'][1] == '0'", test_rapor.Rapor('test_ikili'))

@@ -33,7 +33,9 @@ def izle(komut):
         while p.poll() is None:
             qemu = set()
             imaj = False
-            for kimlik, ad, _ in ornekle(p.pid):
+            # guestfwd, nc çalıştırmadan önce QEMU'yu çatallar. Geçici
+            # çocuğun exe ve seri yolu ebeveyniyle aynı, ayrı konuk değil.
+            for kimlik, ad, _ in ornekle(p.pid, yapraklar=konuklar):
                 tur = sinif(ad)
                 if tur == 'imaj':
                     imaj = True

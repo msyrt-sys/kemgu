@@ -8,3 +8,4 @@ tests/qemu/imaj243.py	calistir_takim243 calistir_kem_os_pc_matris_gpt calistir_k
 +tests/qemu/surec_kahin*.py	calistir_takim243
 tests/qemu/deney_nesne.py	calistir_takim243 calistir_kem_os_arm_ag
 tools/kosucu/rapor243.py	calistir_takim243
++tools/kosucu/profil*.py	calistir_takim243
