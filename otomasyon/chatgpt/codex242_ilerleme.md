@@ -19,3 +19,6 @@ Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları çalışt�
    kb_* + bm_esit + kem_nul_ara toplamı 13858513 → 8120571.
    PC süreç penceresi 401016, boru ve boş çağrı sınandı. Seçici
    test_tumu istedi, koşulmadı.
+5. 16.15 · 40 FAT betiği × 250 rastgele dizi. f88e6c9c5 ve yeni
+   çekirdek, Python beklentileri ve ham UART cmp eşit, 177858 bayt.
+   Açılış dahil 23,23 ve 19,12 sn. Seçim test_tumu, koşulmadı.
