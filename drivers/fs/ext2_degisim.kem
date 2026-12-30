@@ -38,6 +38,19 @@ genel işlev ext2_kopyala(hedef: Dizi<dtam8>,ilk: tam32,b: Dizi<dtam8>) {
     iken i<dizi_boyut(b) { dizi_yaz(hedef,ilk+i,dizi_al(b,i)); i=i+1; }
 }
 
+// Taşıma sırasında daha önce silinen kaydı gör, salt taranan blokları yayımlama.
+genel işlev ext2_gorunum(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,blok: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    eğer blok<1 veya blok>=t.s.blok_sayisi { ver hata("ext2 blok aralik disi"); }
+    için y: t.yamalar {
+        eğer y.blok==blok { ver tamam(y.yeni); }
+    }
+    değişken boy: tam32 = t.s.blok_boyu;
+    eşleş oku(t.alan,blok*(boy olarak tam64),boy) { hata(e)=>{ ver hata(e); } tamam(b)=>{
+        eğer dizi_boyut(b)!=boy { ver hata("ext2 kisa okuma"); }
+        ver tamam(b);
+    } }
+}
+
 genel işlev ext2_yama(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,blok: tam64) -> sonuç<Dizi<dtam8>,metin> {
     eğer blok<t.s.ilk_blok veya blok>=t.s.blok_sayisi { ver hata("ext2 blok aralik disi"); }
     için y: t.yamalar {

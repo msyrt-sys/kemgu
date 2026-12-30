@@ -40,8 +40,9 @@ işlev ext2_dolayli(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<d
     } }
 }
 
-işlev ext2_blok_no(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
+genel işlev ext2_blok_no(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                        s: Ext2Super,i: Ext2Inode,sira: tam64) -> sonuç<tam64,metin> {
+    eğer sira<0 veya dizi_boyut(i.veri)!=60 { ver hata("ext2 blok sirasi"); }
     eğer s.ext4 ve (i.bayraklar&0x80000)!=0 { ver ext4_extent_blok(aygit,oku,s,i.veri,sira); }
     eğer sira < 12 { ver tamam(oku_le32(i.veri,(sira*4) olarak tam32)); }
     değişken kapasite: tam64 = (s.blok_boyu olarak tam64)/4;

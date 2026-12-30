@@ -6,7 +6,7 @@ from iz251 import olaylar
 from kahin import icerik
 
 # Taban ölçümüne göre, kazanımların bir kısmını koruyan komut sınırları.
-# 5000 girdili ext2 yazıcısı tabanda desteklenmiyor. Reddi konuk denetler.
+# 5000 girdili ext2 yazıcısının başarısını ve son adı konuk denetler.
 TAVAN = {
     'ext2-1-ac': 31000,
     'ext2-100-ac': 125000,

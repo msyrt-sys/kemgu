@@ -10,3 +10,17 @@ D5000 oluşturma ve silmede seri çıkışta iki kez
 Dosya yazma ve değiştirme, dosya ve dizin silme, dizin ve sembolik bağ
 oluşturma, taşımanın iki ucu ve taşınan dizinin üst kaydı etkileniyor.
 Her taranan bloğun yama olması ayrıca gereksiz yazma getiriyor.
+
+İlk `make -j1 test_secili TABAN=h0/k120` iki kapı seçti ve geçti
+(belge, BELGE15 8 kaynak ve 178 komut). Sürücü dosyalarında seçici
+215 hedefe, G6 provasına ve geniş bağımlılıklara açılıyor. Paralel
+koşum eki uyarınca bundan sonra yalnız yerel görev kapıları kullanıldı.
+
+## 2. Büyüme
+
+ARM64 QEMU, 1 KiB blok, 12 → 13, 268 → 269, 524 → 525.
+Üç ekleme, üç okuma, üç bozuk imaj reddi, 35 yazma kesiti
+onarılabilir (4,85 sn). Yanlış tek ve çift tablo ofsetleri ve 12 blok
+sınırının dönüşü ayrı ayrı kırmızı. D5000 oluşturma 7.409.425, silme
+7.199.934 TCG komutu. FS251 7,62 sn, 24 pencere ve eski 100 işlemin
+sırası aynı. Tarihî 251 sürümleri için eski ret beklentisi ayrı tutuldu.

@@ -24,7 +24,7 @@ IS = ('ac', 'liste', 'olustur', 'sil')
 SATIR = [f'{fs}-{n}-{islem}' for n in ADET for fs in ('ext2', 'fat32') for islem in IS]
 
 
-def derle(w, eski=False, boz=None, yuk='konuk'):
+def derle(w, eski=False, boz=None, yuk='konuk', is_yuku=None):
     for ad in ('fs', 'ortak', 'disk'):
         shutil.copytree(Path('drivers')/ad, w/'drivers'/ad)
     (w/'runtime').symlink_to(KOK/'runtime', target_is_directory=True)
@@ -44,12 +44,16 @@ def derle(w, eski=False, boz=None, yuk='konuk'):
     for ad in ('kdl_panik', 'atls_kopyala'):
         s += '\n'+re.search(r'çıplak işlev '+ad+r'\([^}]+}', yardim)[0]
     s += '\n'+sayac238.oku(D/'konuk.kem.in')
+    if eski:
+        s = sayac238.tek(s, 'ESKI251: mantıksal=yanlış', 'ESKI251: mantıksal=doğru')
     if yuk == 'konuk':
         s += '\n'+sayac238.oku(D/'sinir.kem.in')
     else:
         ayni = vfs[vfs.index('işlev av_fat_ayni('):vfs.index('işlev av_fat_toplu_yaz(')]
         esitle = vfs[vfs.index('işlev av_esitle('):vfs.index('işlev kv_ext2_yazici(')]
         s = s[:s.index('işlev main()')]+sayac238.oku(D/(yuk+'.kem.in'))
+        if is_yuku:
+            s = s[:s.index('işlev main()')]+sayac238.oku(is_yuku)
         s += sayac238.tek(ayni, 'ab_bayt::bayt_esit', 'bayt_esit')+esitle
     sayac238.yaz(w/'k.kem', s)
     ir = sp.check_output([KOK/'build/kemgu', '--llvm', '--tahliye', '--mimari', 'arm64', 'k.kem'], cwd=w)
@@ -89,7 +93,7 @@ def derle(w, eski=False, boz=None, yuk='konuk'):
     return dict(sorted(tablo.items()))
 
 
-def kos(w, ex, fa, tablo, tohum=251, adet=0):
+def kos(w, ex, fa, tablo, tohum=251, adet=0, eski=False):
     seri = w/'seri'
     ek = []
     if tablo:
@@ -113,7 +117,7 @@ def kos(w, ex, fa, tablo, tohum=251, adet=0):
                   sure=180 if adet else 25, surec=p, bildirim=seri)
         assert b.count(b'BAS251') == 1 and b'OK251' in b and b'HATA' not in b, seri.read_bytes()
         if tablo:
-            assert b.count(b"ext2 dizin yazma siniri")==2, b
+            assert b.count(b"ext2 dizin yazma siniri")== (2 if eski else 0), b
         alan = [('ext2', 0x44000000, EXT), ('fat', 0x49000000, FAT)]
         if adet:
             sayi, boy = map(int, b.splitlines()[-3:-1])
@@ -143,5 +147,6 @@ if __name__ == '__main__':
         sec = argparse.ArgumentParser()
         sec.add_argument('--surum', choices=SURUM, default='uc')
         sec.add_argument('--taban', action='store_const', const='taban', dest='surum')
-        t = derle(w, SURUM[sec.parse_args().surum])
-        kos(w, ext2(w), fat32(w), t)
+        eski = SURUM[sec.parse_args().surum]
+        t = derle(w, eski)
+        kos(w, ext2(w), fat32(w), t, eski=eski)
