@@ -3284,6 +3284,17 @@ işlev masa_kutu_ciz(h: &değişken MasaHasar,m: &PencereMasa,baglam: tam64,ac: 
     }
     ver masa_arka_ciz(h,m,baglam);
 }
+// Çerçeve iki başlık düğmesi arasında taşınır. Pencerenin
+// içeriği de değiştiyse çağıran tam çizimi seçer.
+işlev masa_baslik_ciz(h: &değişken MasaHasar,m: &PencereMasa,baglam: tam64) -> mantıksal {
+    için p: m.pencereler {
+        eğer p.kimlik==m.odak {
+            değişken dx: tam32=2*(DENETIM+DENETIM_ARA);
+            masa_hasar_ekle(h,m,masa_dikdortgen(p.x+p.gen-dx,p.y+DENETIM_UST,dx,DENETIM));
+        }
+    }
+    ver masa_arka_ciz(h,m,baglam);
+}
 işlev masa_odak_ciz(h: &değişken MasaHasar, m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {
     eğer h.taban==0 { ver masa_ciz(m,taban,baglam); }
     için p: m.pencereler {
@@ -11197,10 +11208,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         ham_kod!=56 ve ham_kod!=29 ve ham_mod<4 {
                         // İçeriğe yazıldığında eski düğme bir sonraki Enter'ı alamaz.
                         m.sekme=0;
-                        eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+                        eğer değil masa_baslik_ciz(&değişken h,&m,baglam) { ver 3; }
                     }
                 }
-                eğer menu_tusu ve değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+                eğer menu_tusu ve değil masa_baslik_ciz(&değişken h,&m,baglam) { ver 3; }
             }
             değişken son_dosya_tusu: mantıksal=yanlış;
             eğer ham_kod==24 ve ham_mod==3 ve m.odak>0 ve m.odak<=dizi_boyut(oturumlar) ve
@@ -11965,8 +11976,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         masa_gorev_tus(&değişken t,15); masa_izleme_ciz_yazi(&değişken t,is);
                         dizi_yaz(oturumlar,no,t);
                     }
-                }
-                eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+                    eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+                } değilse eğer değil masa_baslik_ciz(&değişken h,&m,baglam) { ver 3; }
             } değilse eğer kod==28 ve m.sekme==1 {
                 m.sekme=0;
                 masa_hasar_izle(&değişken h,&m);

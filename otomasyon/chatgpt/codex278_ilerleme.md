@@ -43,3 +43,8 @@ dayanıklılık takımı yok. Şemsiye seçilirse bölüm kapıları kullanılı
 Ek tur 2 · 02.57 · 13/13, 30 sn. En yüksek üç işten soru
 6.072.195 → 1.539.848, Sol 5.846.279 → 37.078, Tab
 5.846.275 → 37.074 komut. calistir_klavye278 5/5, 34 sn.
+
+Ek tur 3 · 02.59 · 13/13, 30 sn. İleri 5.565.748 → 238.080,
+geri 5.565.744 → 238.076, başlık 5.553.728 → 234.807 komut.
+calistir_klavye278 5/5, 31 sn. Ek menü sınaması 15/15, 4 sn.
+İki web penceresi de başlık odaklıyken 8 piksel sağa taşındı.
