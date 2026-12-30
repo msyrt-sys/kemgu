@@ -117,7 +117,16 @@ def duzenleyici(giris, dizin, ortam):
         ozellik = bilgi["configuration"]["properties"]["kemgu.serverPath"]
         dogrula(ozellik["scope"] == "machine" and
                 ayar["kemgu.serverPath"] == ozellik["default"] == "", "Sunucu ayarı")
+        istemci = dizin / "istemci.js"
+        istemci.write_bytes(z.read("extension/istemci.js"))
     lsp([giris, "--lsp"], dizin, ortam)
+    node = shutil.which("node")
+    if node:
+        tani = kos(dizin, ortam, node, Path(__file__).with_name("editor.js"), istemci, giris)
+        dogrula(tani == b"T002\n", "VSIX istemcisi tanı vermedi")
+        print("VSIX istemcisi OK · boş sunucu yolu, UTF-16 konumu ve T002")
+    else:
+        print("ATLANDI: VSIX istemci deneyi için Node.js gerekli")
     print("Düzenleyici OK · VSIX, söz dizimi, kullanıcı ayarı ve gerçek LSP")
 
 
@@ -131,6 +140,13 @@ def araclar(kok, dizin, ortam):
     program = dizin / "program"
     program.write_bytes(b"eski")
     dogrula(kos(dizin, dar, kemgu, "denetle", kaynak).startswith(b"OK:"), "Clang olmadan denetim")
+    bozuk = dizin / "giriş.kem"
+    bozuk.write_bytes("işlev main()->tam32{\nyazdir_tam(3 * 7);\nver 0;\n}\n".encode())
+    beklenen = "işlev main() -> tam32 {\n    yazdir_tam(3 * 7);\n    ver 0;\n}\n".encode()
+    dogrula(kos(dizin, dar, kemgu, "bicim", bozuk) == beklenen, "Biçim değişmedi")
+    kos(dizin, dar, kemgu, "bicim", bozuk, "--yaz")
+    dogrula(bozuk.read_bytes() == beklenen, "Biçim yazılmadı")
+    dogrula(kos(dizin, ortam, kemgu, "calistir", bozuk) == b"21\n", "Biçim sonrası çıktı")
     clang = yol / "clang"
     for surum, hata in [(None, "clang bulunamadı"), ("14.0", "Clang 14 eski"),
                         ("?", "clang sürümü okunamadı")]:
@@ -140,8 +156,11 @@ def araclar(kok, dizin, ortam):
         for komut in [("derle", kaynak, "-o", program), ("--gelistir", "calistir", kaynak)]:
             kos(dizin, dar, kemgu, *komut, hata=hata + ". Clang 15 veya yenisini")
             dogrula(program.read_bytes() == b"eski", "Önceki çıktı değişti")
+    # Eşikteki sürüm denetimi geçip eksik bağlayıcıya erişmeli.
+    clang.write_bytes(b"#!/bin/sh\necho 'clang version 15.0.7'\n")
+    kos(dizin, dar, kemgu, "calistir", kaynak, hata="ld.lld bulunamadı")
     clang.unlink()
-    clang.symlink_to("/usr/bin/clang")
+    clang.symlink_to(shutil.which("clang"))
     kos(dizin, dar, kemgu, "calistir", kaynak, hata="ld.lld bulunamadı")
     print("Araçlar OK · eksik, eski, okunamayan Clang ve eksik LLD")
 
