@@ -35,3 +35,11 @@ Seçim: test_tumu
 kes.py (2,13 sn) tohum 264 ile 5000 kesme, 2500 ek bayt bozması ve 50 × 10 sabit tanık. 6072209 harf, takılma yok. İlk tanık koşumunda hidden input sonrası 3 yerine 0, düzeltmede 3 (C264-002). Eksik ve tümü sıfır çıktı reddedildi.
 
 Seçim: test_tumu
+
+### 6. Birleşik kapı · 22.43
+
+`make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1 calistir_html264`
+35,88 sn, 66/66, üç 1 MiB, 5000 kesme, PSF ve ARM 23/23.
+gazete.html adını tabloda bozunca aynı make rc 2 ve Beklenen düzen değişti.
+Tablo geri alındı, git farkı yok. 13a81b14a sonrasında seçici 13 hedef
+verdi. ARM ve x86 şemsiyeleri nedeniyle paralel ek listesini kullandım.
