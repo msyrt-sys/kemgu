@@ -50,7 +50,7 @@ kullan drivers::ekran::pencere::{
     AYAR_DEGER, DISK_GEN, MENU_GEN, MENU_YUK, MENU_PAY, MENU_ARA, MASA_SIMGE_X,
     MASA_SIMGE_Y, MASA_SIMGE_ADIM, MASA_SIMGE_GEN, MASA_SIMGE_YUK, NUMARA_GEN,
     KUTU_SUTUN, KUTU_GEN, KUTU_YUK, KUTU_DUGME, KUTU_HATA, KUTU_ONAY,
-    ARAC_IPUCU, pnc_dugme_sol, Pencere, PencereAlan, PencereMasa, PNC_ARKA, PNC_KENAR, PNC_IC, PNC_BASLIK, PNC_ODAK, PNC_YUVA, PNC_MASA_ADEDI, PNC_GOLGE, pnc_adim, pnc_masa, pnc_masa_boyutla, pnc_ac, pnc_fare, pnc_fare_zaman, pnc_satir, pnc_satir_bilesik, pnc_uste, PencereGecis, pnc_gecis_yaz, pnc_kimlik_kucult, pnc_acik_mi, pnc_konum_kimlik, pnc_kapatma_kimligi, pnc_tema_renk, pnc_kimlik_kapat, pnc_dose_yon, pnc_masa_sec, pnc_masa_tasi, pnc_tumunu_kucult };
+    ARAC_IPUCU, pnc_dugme_sol, Pencere, PencereAlan, PencereMasa, PNC_ARKA, PNC_KENAR, PNC_IC, PNC_BASLIK, PNC_ODAK, PNC_YUVA, PNC_MASA_ADEDI, PNC_GOLGE, pnc_adim, pnc_masa, pnc_masa_boyutla, pnc_ac, pnc_fare, pnc_fare_zaman, pnc_tutuluyor, pnc_satir, pnc_satir_bilesik, pnc_uste, PencereGecis, pnc_gecis_yaz, pnc_kimlik_kucult, pnc_acik_mi, pnc_konum_kimlik, pnc_kapatma_kimligi, pnc_tema_renk, pnc_kimlik_kapat, pnc_dose_yon, pnc_masa_sec, pnc_masa_tasi, pnc_tumunu_kucult };
 kullan drivers::ekran::konsol::{ Konsol, KonsolHucre, konsol_yeni, konsol_gecmis_ac, konsol_gecmis_kur, konsol_gecmis_hucre, konsol_alan_sil, konsol_boyutla, konsol_imlec, konsol_imlece_yaz };
 kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_oturum_bitir, vt_fare_rapor, vt_yapistir, vt_boyutla };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
@@ -1811,6 +1811,24 @@ işlev masa_hasar_izle(h: &değişken MasaHasar, m: &PencereMasa) {
     }
     h.once_adet=i;
 }
+// Eski alanın yeni pencere dışında kalan kısmı en çok dört ayrık şerit.
+// Kesişim yeni alanla birlikte yalnız bir kez bileştirilir.
+işlev masa_acilan_seritler(h: &değişken MasaHasar,m: &PencereMasa,o: Pencere,p: Pencere) {
+    değişken ek: tam32=0;
+    eğer m.golge { ek=PNC_GOLGE; }
+    değişken sag: tam32=o.x+o.gen+ek;
+    değişken alt: tam32=o.y+o.yuk+ek;
+    değişken ust: tam32=masa_ust(o.y,p.y);
+    değişken son: tam32=masa_alt(alt,p.y+p.yuk+ek);
+    eğer son<=ust veya p.x>=sag veya p.x+p.gen+ek<=o.x {
+        masa_hasar_pencere(h,m,o); ver;
+    }
+    masa_hasar_ekle(h,m,masa_dikdortgen(o.x,o.y,sag-o.x,ust-o.y));
+    masa_hasar_ekle(h,m,masa_dikdortgen(o.x,son,sag-o.x,alt-son));
+    masa_hasar_ekle(h,m,masa_dikdortgen(o.x,ust,p.x-o.x,son-ust));
+    değişken x: tam32=p.x+p.gen+ek;
+    masa_hasar_ekle(h,m,masa_dikdortgen(x,ust,sag-x,son-ust));
+}
 işlev masa_hasar_fark(h: &değişken MasaHasar, m: &PencereMasa) {
     eğer m.fare_x!=h.fare_x veya m.fare_y!=h.fare_y {
         // Artı biçimli imlecin yalnız iki kolunu sil ve yeniden çiz.
@@ -1829,7 +1847,9 @@ işlev masa_hasar_fark(h: &değişken MasaHasar, m: &PencereMasa) {
                 eğer o.kimlik!=p.kimlik veya o.kucuk!=p.kucuk veya o.masa_no!=p.masa_no veya
                     o.x!=p.x veya o.y!=p.y veya o.gen!=p.gen veya o.yuk!=p.yuk veya
                     (m.odak!=h.odak ve (p.kimlik==m.odak veya p.kimlik==h.odak)) {
-                    masa_hasar_pencere(h,m,o);
+                    eğer o.kimlik==p.kimlik ve değil o.kucuk ve değil p.kucuk ve o.masa_no==m.masa_no ve p.masa_no==m.masa_no {
+                        masa_acilan_seritler(h,m,o,p);
+                    } değilse { masa_hasar_pencere(h,m,o); }
                     masa_hasar_pencere(h,m,p);
                 }
             } değilse { masa_hasar_pencere(h,m,p); }
@@ -2618,6 +2638,7 @@ işlev masa_kayma_kur(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerminal,
     ver doğru;
 }
 işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -> mantıksal {
+    eğer h.adet==0 { h.kayma=0; ver doğru; }
     değişken i: tam32=0;
     değişken iz: tam64=masa_iz_al(h,m.gen,m.yuk);
     değişken arka: Yuzey=yuzey_bagla(h.taban,h.kapasite,m.gen,MASA_SUNUM_SATIR,m.gen);
@@ -2638,6 +2659,8 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
             değişken n: tam32=masa_alt(kalan,MASA_SUNUM_SATIR);
             değişken ilk: tam32=a.y+a.yuk-kalan;
             eğer tasi ve h.kayma>0 { ilk=a.y+kalan-n; }
+            // Ara şerit sınırı 8×8 izi ikiye bölmesin.
+            eğer değil tasi ve kalan>n { n=n-(ilk+n)%8; }
             değişken son: tam32=ilk+n;
             değişken baslangic: tam64=0;
             eğer MASA_PROFIL { baslangic=masa_profil_saat(); }
@@ -10429,7 +10452,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         }
                     }
                 } değilse eğer değil masa_ciz(&m,olay+64,baglam) { ver 3; }
-                eğer (odak!=m.odak veya tiklandi) ve değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                eğer (odak!=m.odak veya (tiklandi ve değil pnc_tutuluyor(&m))) ve değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
             }
         } değilse eğer tur==1 ve değil menu_tusu ve değil gecis_tusu ve değil dose_tusu ve sis_alan(olay,3)==1 ve baglam!=0 ve m.odak>=1 {
             değişken no: tam32=m.odak-1;

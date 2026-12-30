@@ -83,6 +83,18 @@ def kaynak(s, rgb):
     ac = kalip[kalip.index('            eğer ac135!=0'):]
     ac = degis(ac, 'ac135,"/ev/is"', 'ac135,cwd218')
     bekleme = kalip[kalip.index('değişken bekle135'):kalip.index('\n                }\n            }')]
+    if rgb:
+        # İkinci sunum bütün gövdeyi izsiz çizer. Ölçüm penceresi kapalıdır.
+        bekleme += """
+                değişken iz218: tam64=h.iz;
+                h.iz=0;
+                masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+                eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
+                    değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 77; }
+                h.iz=iz218;
+                sis_metin("TAM218 "); kag_satir(masa_izleme_sayi(sira135,yazi218));
+                """ + bekleme.replace('bekle135', 'tam218')
+        ac = degis(ac, 'masa_hasar_fark(', 'm.giris=0; masa_hasar_fark(')
     olaylar = []
     for i, o in enumerate(OLAY.values()):
         kod = o if isinstance(o, str) else ' '.join(f'term_sayi_koy(olay,{j},{v});' for j, v in enumerate(o) if v)
@@ -144,6 +156,13 @@ def eklenti(w):
     return ['-plugin', f'{so},yol={yol}'], say
 
 
+def eslik(ad, ham, tam):
+    assert len(ham) == len(tam) == 1280*800*3
+    if ham != tam:
+        i = next(i for i, (a, b) in enumerate(zip(ham, tam)) if a != b)//3
+        raise AssertionError((ad, 'ilk fark', i%1280, i//1280))
+
+
 def kos(w, arm, s, rgb=False):
     p = w/'masaustu.kem'
     p.write_text(kaynak(s, rgb), encoding='utf-8', newline='')
@@ -191,6 +210,11 @@ def kos(w, arm, s, rgb=False):
                     g, h, ham = screendump(q.f, w/'alan.ppm', q.response)
                     assert (g, h, len(ham)) == (1280, 800, 1280*800*3)
                     kare[ad] = ham
+                    c.vurus('ret')
+                    bekle(ad, oku_seri, lambda b: f'TAM218 {i}\n'.encode() in b, sure=45, surec=proc)
+                    _, _, tam = screendump(q.f, w/'tam.ppm', q.response)
+                    eslik(ad, ham, tam)
+                    print('RGB', ad, 'eşit')
                     c.vurus('ret')
             b = bekle('SON218', oku_seri, lambda b: b'SON218\n' in b, sure=75, surec=proc)
         except Exception:

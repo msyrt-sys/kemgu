@@ -13,3 +13,13 @@ nesneleri hazırlandı. İlk açılışta PANIK sözcüğü kabuk öncesindeki s
 izinde de var. Denetim kabuk işaretinden başlatıldı. İki mimaride aynı alanlar
 ve aynı sunum boyları çıktı. Boşta sıfır, listede 1000 girdiden yalnız 512'si.
 Seçici henüz eşlenmeyen ölçüm dosyası yüzünden test_tumu önerdi, başlatılmadı.
+
+## 2 • Hasar
+
+09.03 • Eski alanın açılan şeritleri, değişmeyen görev düğmelerini atlama,
+ara şeritleri 8 satıra hizalama. Başlığı tutma 122968 → 88 bayt. Sürükleme
+hasarı 2275872 → 2197856 bayt (%3,43). İlk bölme aktarımı büyüttü, hizalama
+sonrası 1191776 bayt. Bu aşamada sürükleme komut kazancı yok.
+Önceki bileştirici üstten alta görünür aralık seçiyor. ARM64 üzerinde
+12 RGB eşliği geçti. Açılan şeritleri silen derlenebilir bozma sürüklemede
+(96,64) pikselinde kırmızı. Seçici test_tumu önerdi, koşulmadı.
