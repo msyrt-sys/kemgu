@@ -27,3 +27,14 @@ için standart kitaplığı kullanıyor.
 102 satır, dört kol, bir ısınma ve 11 sayaçsız tekrar, ayrı blok sayımı.
 Çıktı her tekrarda doğrulandı. Üç büyük süre oranı seyrek 2,61,
 fark 2,58, fft 1,59. Seçim test_tumu.
+
+## 4. Kök ve IR deneyleri
+
+09.11 · olc.py çıktısından profil.py ile K ve C komut dökümleri çıkarıldı.
+deney.py aynı üç boyda önce 9 değişkeni (11 tekrar), sonra 10 değişkeni
+(15 tekrar) ve 17 iş için 8 ek değişkeni (31 tekrar) sınadı. Her koşumda
+K yeniden ölçüldü. İlk ek koşumda nonnull yanlışlıkla store üzerinde de
+üretildi. Clang reddetti. Parametreyle sınırlandırıp baştan koştum.
+tablo.py 102 taban, 102+102+51 deney ve 102 profil satırını doğruladı.
+Her değişkenin her tekrarı ve ayrı sayaçlı kopyası tam çıktıyı denetledi.
+Seçim test_tumu. Ürüne dönüşüm uygulanmadı.
