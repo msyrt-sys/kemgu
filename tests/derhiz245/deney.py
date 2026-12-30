@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 
+from agac import agac
 from olc import girdiler, kur, metin, olc, topla, yaz
 
 
@@ -85,7 +86,7 @@ entry:
 def aday(ir):
     ir = sayi(ir, "tam64_str", "", 64)
     ir = sayi(ir, "reg_str", "%", 32)
-    return cocuklar(mangle(ir))
+    return agac(cocuklar(mangle(ir)), govde)
 
 
 def incele(d, ir):
