@@ -117,7 +117,8 @@ genel işlev bayt_sifir(n: tam32) -> Dizi<dtam8> {
 // yavaş yolda dizi_al'ın kendisinde denetlenir (taşma yine panik).
 genel çıplak işlev bayt_ekle(hedef: Dizi<dtam8>,kaynak: Dizi<dtam8>,bas: tam32,n: tam32) {
     değişken i: tam32=0;
-    eğer bayt_sinirda(kaynak,bas,n) ve bayt_yer(hedef,n)==n {
+    // Sıfır baytlık istekte kaynağın başlığı boş olabilir, okunmaz.
+    eğer n>0 ve bayt_sinirda(kaynak,bas,n) ve bayt_yer(hedef,n)==n {
         değişken s: tam64=bayt_baslik(kaynak);
         eğer bayt_alan(s+16)==1 {
             değişken v: *tam64=s olarak *tam64;
