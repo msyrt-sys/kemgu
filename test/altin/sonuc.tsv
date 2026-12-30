@@ -504,6 +504,12 @@ test/cg_korpus/cg_ciplak_islev_degeri.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_cok_parametre.kem	559441ae8d5016656f0bf6cff0a50315513966acaa489323fd67cdb57a230609	bölge	-	-	-	{"dizi":"GYG","ortam":"B"}
 test/cg_korpus/cg_cok_parametre.kem	=	yapı	-	-	-	{"imza":["N.al:i64","N.iki:i64","bak:void","dene:i64","ec:void","ek:i64","es:void","gonder:void","lambda_0:i64","main:i32","sonra:void"],"volatile":0}
 test/cg_korpus/cg_cok_parametre.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_dalga214_metin.kem	0cf3ebcc990cbf3500650004f913c57b2a228cc373a65df9f57b06b9bb50753b	bölge	-	-	-	{"dizi":"CCCCCG","ortam":""}
+test/cg_korpus/cg_dalga214_metin.kem	=	yapı	-	-	-	{"imza":["adas214:ptr","canli214:ptr","dilim214:ptr","main:i32","ortak214:ptr","sifir214:ptr","uret214:ptr"],"volatile":0}
+test/cg_korpus/cg_dalga214_metin.kem	=	çalışma	42	021373b1f0078284659906f155297b6058b6fdbf902dcb6f86ba39dcc59d153e	["","ABCD","ABCD"]	-
+test/cg_korpus/cg_dalga214_tablo.kem	5666ddade9c3abc9fd8d18be680d95ac2c4e3d4b547a6e6e1cf9d698dff1f315	bölge	-	-	-	{"dizi":"YYYYCYYCCY","ortam":"BH"}
+test/cg_korpus/cg_dalga214_tablo.kem	=	yapı	-	-	-	{"imza":["alan214:i32","buyut214:i32","genis214:i64","hesap214:i32","is214:i32","kapanis214:i32","lambda_0:i32","lambda_1:i64","main:i32","oku214:i32","takma214:i32","ver214:ptr","yaz214:i32"],"volatile":0}
+test/cg_korpus/cg_dalga214_tablo.kem	=	çalışma	42	c0c9c598128fe8af549ee2b73f2544d33a8081a512be1532973926aea2b0975f	["21","8589934592","5"]	-
 test/cg_korpus/cg_dar_eleman_kapasite.kem	6281d2edd3ecaf5fdcaf6f50cc6c1499b56817d74eaff22811a1bd988d0fff98	bölge	-	-	-	{"dizi":"YYYYY","ortam":""}
 test/cg_korpus/cg_dar_eleman_kapasite.kem	=	yapı	-	-	-	{"imza":["bayt_kontrol:i32","genis_kontrol:i32","main:i32","yarim_kontrol:i32"],"volatile":0}
 test/cg_korpus/cg_dar_eleman_kapasite.kem	=	çalışma	42	boş	[]	-

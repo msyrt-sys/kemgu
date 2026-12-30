@@ -1,0 +1,43 @@
+// G652. İlk tampon, boş, büyüyüp dolan ve NUL içeren çıktılar.
+işlev uret214(k: tam32, n: tam32) -> metin {
+    değişken d: Dizi<tam8> = dizi_olustur(k);
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(d, (65 + i) olarak tam8); i = i + 1; }
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
+}
+işlev sifir214() -> metin {
+    değişken d: Dizi<tam8> = dizi_olustur(3);
+    dizi_ekle(d, 65); dizi_ekle(d, 0); dizi_ekle(d, 66);
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
+}
+işlev canli214() -> metin {
+    değişken d: Dizi<tam8> = dizi_olustur(2);
+    dizi_ekle(d, 65);
+    değişken s = metin_baytlardan(d, 0, dizi_boyut(d));
+    d[0] = 90;
+    ver s;
+}
+işlev ortak214(d: Dizi<tam8>) -> metin {
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
+}
+işlev dilim214() -> metin {
+    değişken d: Dizi<tam8> = dizi_olustur(2);
+    dizi_ekle(d, 65); dizi_ekle(d, 66);
+    ver metin_baytlardan(d, 1, dizi_boyut(d));
+}
+işlev adas214() -> metin {
+    değişken d: Dizi<tam8> = dizi_olustur(2);
+    değişken e = d;
+    dizi_ekle(e, 66);
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
+}
+işlev main() -> tam32 {
+    yazdir(uret214(0, 0)); yazdir(uret214(4, 4)); yazdir(uret214(2, 4));
+    yazdir(uret214(3, 5)); yazdir(uret214(0, 8)); yazdir(sifir214());
+    yazdir(canli214()); yazdir(dilim214()); yazdir(adas214());
+    değişken a: Dizi<tam8> = [65, 66];
+    değişken s = ortak214(a);
+    a[0] = 90;
+    yazdir(s);
+    ver 42;
+}

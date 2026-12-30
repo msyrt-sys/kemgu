@@ -1,0 +1,55 @@
+// G632. İlk iki gövdede durağan başlık, kalanlarda taze dizi gerekir.
+yapı Kutu214 { a: Dizi<tam32>; }
+işlev oku214(i: tam32) -> tam32 {
+    değişken d: Dizi<tam32> = [11, 13, 17, 19];
+    ver d[i] + dizi_boyut(d);
+}
+işlev genis214(i: tam32) -> tam64 {
+    değişken d: Dizi<tam64> = [8589934592, 7];
+    ver dizi_al(d, i);
+}
+işlev yaz214() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    d[0] = 5; ver d[0];
+}
+işlev buyut214() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    dizi_ekle(d, 6); ver d[2];
+}
+işlev ver214() -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = [1, 2];
+    ver d;
+}
+işlev alan214() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken k = Kutu214 { a: d };
+    k.a[0] = 7; ver d[0];
+}
+işlev takma214() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken e = d; dizi_yaz(e, 0, 8); ver d[0];
+}
+işlev kapanis214() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken f = || d[1]; ver f();
+}
+işlev is214() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| d[0]) {
+        tamam(g) => { ver görev_birleştir(g); }
+        hata(h) => { ver 0; }
+    }
+}
+işlev hesap214(n: tam32) -> tam32 {
+    değişken d: Dizi<tam32> = [1, n]; ver d[1];
+}
+işlev main() -> tam32 {
+    değişken a = ver214();
+    a[0] = 9;
+    değişken b = ver214();
+    yazdir_tam(oku214(2)); yazdir_tam64(genis214(0));
+    yazdir_tam(yaz214()); yazdir_tam(buyut214()); yazdir_tam(b[0]);
+    yazdir_tam(alan214()); yazdir_tam(takma214()); yazdir_tam(kapanis214());
+    yazdir_tam(hesap214(23));
+    ver 42;
+}
