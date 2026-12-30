@@ -27,6 +27,26 @@ işlev calistir(ad: metin, s: metin) -> sonuç<metin, metin> {
     ver hata("bilinmeyen araç");
 }
 
+// Sıkıştırma ile HTTP'de bir fazla LF bile veriyi değiştirir.
+işlev yaz(ad: metin, s: metin) -> tam32 {
+    değişken r = calistir(ad, s);
+    eğer ad == "sik" veya ad == "coz" veya ad == "sun" veya ad == "yanit" veya ad == "istek" {
+        eşleş r {
+            hata(m) => { ver bildir(hata(m)); }
+            tamam(t) => {
+                değişken h = dosya_ac("-", "yazma");
+                eğer değil dosya_gecerli(h) { ver 3; }
+                değişken n = dosya_yaz(h, t);
+                değişken durum = dosya_yaz(h, "");
+                dosya_kapat(h);
+                eğer n != metin_uzunluk(t) veya durum < 0 { ver 3; }
+                ver 0;
+            }
+        }
+    }
+    ver bildir(r);
+}
+
 işlev main() -> tam32 {
     eğer arg_sayi() == 4 ve arg_al(1) == "gunluk" ve arg_al(2) != "" {
         ver bildir(gunluk(arg_al(2), arg_al(3)));
@@ -43,10 +63,10 @@ işlev main() -> tam32 {
             }
         }
     }
-    eğer arg_sayi() == 3 { ver bildir(calistir(arg_al(1), arg_al(2))); }
+    eğer arg_sayi() == 3 { ver yaz(arg_al(1), arg_al(2)); }
     eğer arg_sayi() == 4 ve arg_al(2) == "--dosya" {
         eşleş dosyadan(arg_al(3)) {
-            tamam(s) => { ver bildir(calistir(arg_al(1), s)); }
+            tamam(s) => { ver yaz(arg_al(1), s); }
             hata(m) => { ver bildir(hata(m)); }
         }
     }

@@ -10,8 +10,7 @@ ADRES = "127.0.0.1"
 def ilet(ikili, kip, veri):
     p = subprocess.run([ikili, kip, "--dosya", "-"], input=veri,
                        stdout=subprocess.PIPE, check=True, timeout=4)
-    # Komut satırı aracının eklediği tek LF'yi ayır, gövdeye dokunma.
-    return p.stdout.removesuffix(b"\n")
+    return p.stdout
 
 
 def oku(bag, istek):

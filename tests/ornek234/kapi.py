@@ -26,9 +26,11 @@ def dene(ikili, ad, girdi, cevap=None, kod=0):
     if cevap is None and kod == 0:
         cevap = ARACLAR[ad](girdi)
     p = subprocess.run([ikili, ad, girdi], capture_output=True, timeout=5)
-    veri = p.stdout.replace(b"\r\n", b"\n") if os.name == "nt" else p.stdout
+    ham = ad in ("sik", "coz", "sun", "yanit", "istek")
+    son = "" if ham else "\n"
+    veri = p.stdout.replace(b"\r\n", b"\n") if os.name == "nt" and not ham else p.stdout
     if p.returncode != kod or not veri.strip() and kod or (
-            not kod and veri != (cevap + "\n").encode()):
+            not kod and veri != (cevap + son).encode()):
         raise AssertionError((ad, girdi[:100], kod, str(cevap)[:150],
                               p.returncode, veri[:150], p.stderr[:200]))
     return veri
@@ -133,6 +135,12 @@ def main():
         kalicilik(ikili, d)
         for s in ("", "çç:", "😃😃x", "a" * 103, "42::\n\nş"):
             dene(ikili, "coz", ARACLAR["sik"](s), s)
+            veri = s.encode()
+            for kip in ("sik", "coz"):
+                veri = subprocess.run([ikili, kip, "--dosya", "-"], input=veri,
+                                      capture_output=True, check=True, timeout=5).stdout
+            if veri != s.encode():
+                raise AssertionError("boru baytları")
         for s in ("0:x", "1", "x:y", "1:", "1048577:a", "1:z524288:ş"):
             dene(ikili, "coz", s, kod=1)
         print("ORNEK234 OK", len(ARACLAR), "proje")
