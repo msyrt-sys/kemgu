@@ -92,3 +92,12 @@ geçti. calistir_kem_os_arm beş açılış, calistir_seri262 125/125 × 2,
 Geçici KEMGU modüllerinde ortak öneki kısaltma, kapasite korumasını
 etkisizleştirme ve 15 sütunu kabul etme sırasıyla 3, 5 ve 8 ile
 reddedildi. Üç derleme de başarılı.
+
+## Teslim denetimleri · 22.53
+
+CRLF, ardından tek komut, üç baytlı silme ve taşma durumu eklendi.
+calistir_seri262 129/129 × 2, 10 hücre ve imleç denetimi × 2,
+iki ayrı oturum × 2, ortak konak testi, kapı içi 22,25 sn. Kabuk259
+her mimaride 40/40, betik 8/8, arama 15/15, DNS A ve NXDOMAIN,
+ARM 25/25 ve PC 26/26 tuş. Süre 15,03 sn.
+[Ölçümler ve bulgular](../../docs/drivers/codex262_bulgular.md).
