@@ -17,7 +17,7 @@ TAVAN = {"json": 95000, "denetim": 90000, "kacis": 920000, "tam": 7500,
 # Her satır bağımsız bir kaynak kopyasında. Yalnız belirtilen çıktının
 # değişmesi kanıt sayılır. Derleme ve süreç hataları doğrudan kapıyı düşürür.
 BOZ = [
-    ("denetim", "json_ozel(v, oku)", "yanlış"),
+    ("denetim", "vektor_min(x) < 32 { ver yanlış; }", "yanlış { ver yanlış; }"),
     ("kacis", "ilk < a.poz { json_aralik", "ilk > a.poz { json_aralik"),
     ("tam", "a.poz - ilk < 18", "a.poz - ilk < 17"),
     ("regex", "vektor_alt(m) | vektor_ust(m)", "vektor_alt(m)"),
