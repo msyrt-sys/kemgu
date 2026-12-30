@@ -6,7 +6,7 @@ ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
 calistir_basvuru260: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o \
         $(wildcard tools/belge/*260.py tests/basvuru260/*.py belgeler/kitaplik/*) \
         $(wildcard stdlib/*.kem stdlib/*/*.kem stdlib/*/*/*.kem) \
-        tools/belge/sozlesme.tsv docs/drivers/codex260_belgeler.tsv
+        tools/belge/sozlesme.tsv docs/drivers/codex260_adlar.tsv
 	@timeout 60 python3 -B -X utf8 tests/basvuru260/kapi.py
 else
 calistir_basvuru260:

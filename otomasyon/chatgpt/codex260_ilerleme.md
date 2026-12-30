@@ -73,3 +73,14 @@ Başvuru 49 program ve 3324 bağla 8,34 sn. Seçim yalnız tam takım.
 ve sayisal seçildi. Olmayan hedef, boş metin ve boş dizinin ortalaması
 ile sonuç 12/12. Aynı son kaynak üzerinden turlar 3, 9, 12. Başvuru
 52 program, 3334 bağ, 15 bozma ve 37 IR ile 8,47 sn. Seçim yalnız tam takım.
+
+## Envanter denetimi
+
+İlk kapanışta belge bağları, HTML kayıtlarını ortak Markdown şemasında
+reddetti. Bu envanter tam olarak kökteki ve belgeler altındaki Markdown
+dosyalarını kapsıyor. Dalga 246’daki gibi codex260_belgeler.tsv yalnız
+başlıktan oluşuyor. Örnek, imza ve sayfa bağlantılarını 464 satırlık
+codex260_adlar.tsv dosyasına ayırdım. Yeniden koşumda belge bağları
+(163 belge), Belge154 (421 örnek, 169 ret, 176 imza) ve Başvuru260
+geçti. İlk koşumda Kit246 ile stdlib tip, davranış ve 37/37 içe
+aktarma denetimleri de geçti. Üç ortak türev yenileme bekliyor.

@@ -9,7 +9,7 @@ from basvuru260 import moduller
 from stdlib import oku
 
 DIZIN = Path("belgeler/kitaplik")
-ENVANTER = Path("docs/drivers/codex260_belgeler.tsv")
+ENVANTER = Path("docs/drivers/codex260_adlar.tsv")
 
 
 def yol(m):
@@ -115,15 +115,17 @@ def uret(ms):
         for _, ad, _ in m.bildirim:
             adlar[ad].append(m)
     sayfalar = {DIZIN / "index.html": sayfa("Kitaplık başvurusu", dizin(ms, adlar))}
-    kayit = ["yol\tmodül\tgenel ad\tişlev\ttip\törnekli ad\tprogram\tkaynak"]
+    kayit = ["modül\tad\ttür\tkaynak\tbelge kaynağı\tbaşvuru\törnekler"]
     for m in ms:
         p = DIZIN / yol(m)
         if p in sayfalar:
             raise ValueError(f"Yinelenen çıktı {p}")
         sayfalar[p] = sayfa(m.ad, bolum(m, adlar))
-        n = len(m.bildirim)
-        f = sum(t == "işlev" for t, _, _ in m.bildirim)
-        kayit.append(f"{p}\t{m.ad}\t{n}\t{f}\t{n-f}\t{0 if m.kripto else n}\t{len(m.ornekler)}\t{m.yol}")
+        kaynak = "sözleşme" if m.kripto else "belge yorumu"
+        for tur, ad, _ in m.bildirim:
+            ornekler = " ".join(f"{p}#ornek-{i}" for i, o in enumerate(m.ornekler, 1)
+                                if o.kullanim(tur, ad)) or "yalnız başvuru"
+            kayit.append(f"{m.ad}\t{ad}\t{tur}\t{m.yol}\t{kaynak}\t{p}#{ad}\t{ornekler}")
     sayfalar[ENVANTER] = "\n".join(kayit) + "\n"
     return sayfalar
 
