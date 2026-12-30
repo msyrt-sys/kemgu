@@ -16,3 +16,10 @@ paralel koşum eki gereği bu seçimi yürütmedim.
   kanıtlı iç sayaç artışına nsw, M lig217/deney.py kırpma deneyi.
   H çağrıyı kaldırmadı. F'nin büyük öncelik kuyruğu süresinde
   kazancı yok. Sabitleri taşıyan çağrı yerini ayrı sınayacağım.
+- 22.35–22.41 · Bölüm 3. Eski tohumla ilk derleme ve 81 tekrar.
+  Koşullu yazan LCS küçük/orta boyda 1328 → 1472 ve 21360 → 23121 ns
+  verdi. Üst döngü gövdesinde dizi ataması arayarak eledim. Kırpma
+  içseli için bildirim listesi daha önce yazılmıştı. Aynı makine
+  kodunu veren karşılaştırma ve seçimi kullandım. Son kaynakla
+  tohum IR'ından -O0 kurulan derleyici, lig265 kısa kapı 0,85 sn.
+  102 satırın tamamında T/K/C eşit. Yalnız üç işte komut değişti.
