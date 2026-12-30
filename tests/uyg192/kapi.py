@@ -101,6 +101,8 @@ def girdi(elf):
             'kisa': b'hedef\n', 'bos': b'hedef\n', 'hatali': b'abc\0d', 'tr': 'İş\nIŞIK'.encode(),
             'sinir': b'z' * 4093 + b'\nhedef\n', 'nul': b'abc\0d', 'a.tar': b.getvalue(),
             'onar': b'abaaba\xffc', 'uzun': b'a' * 4097, 'tam': b'a' * 4096,
+            # k.txt'yi acilis okur. Tek sektör önbellekte kaldığı için regex ayrı dosya ister.
+            'regex': b'hedef\n',
         },
         'bin': {**elf, 'dolgu': bytes((768 - kullanilan) * 512)},
     }
