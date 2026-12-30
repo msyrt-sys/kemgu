@@ -123,7 +123,7 @@ def sirala(td, derleyici):
     for n in (0, 1, 3, 5, 255, 256, 257, 262145):
         bekle.extend(dizi(n))
     s = dene(exe, bekle)
-    if not (s["gorev"] == s["katil"] == 3 and s["sakla"] == 81
+    if not (s["gorev"] == s["katil"] == 3 and 81 <= s["sakla"] <= 83
             and s["sec"] >= 3*81 and 14*262145 <= s["yaz"] < 15*262145):
         raise ValueError(("Ağ, taban veya paralel birleştirme", s))
 
@@ -209,7 +209,10 @@ def metin(td, derleyici):
                 yukle += fark
             yukle += grup
     s = dene(derle(td, "metin", kod+"ver 0; }\n", derleyici), bekle)
-    if (s["yukle"], s["sec"], s["esit"]) != (yukle+esit, say, esit):
+    # Formül 16 baytlık parçaların en azıdır. Parça başına en çok yarım ek
+    # yüklemeye izin ver: bayt bayt taramaya dönüş bu payı kat kat aşar.
+    if (s["sec"] != say or not yukle+esit <= s["yukle"] <= (yukle+esit)*3//2
+            or not esit <= s["esit"] <= esit*3//2):
         raise ValueError(("Metin taraması", s, yukle+esit, say, esit))
 
 

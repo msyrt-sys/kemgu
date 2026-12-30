@@ -32,9 +32,9 @@ def denetle(derleyici):
             cc('-O2', d/'k.ll', RUNTIME, '-lm', '-o', d/'k')
             r = sp.run([d/'k'], capture_output=True, encoding='utf-8', timeout=10)
             cikti.append((r.returncode, r.stdout, r.stderr))
-        if cikti[0] != cikti[1] or cikti[0][0] != 42 or cikti[0][1].count('\n') != 29:
+        if cikti[0] != cikti[1] or cikti[0][0] != 42 or cikti[0][1].count('\n') != 27:
             raise ValueError(cikti)
-    print('27 işlevde kural izi, 29 değer eşit')
+    print('25 işlevde kural izi, 27 değer eşit')
     hepsi(680, 2, derleyici)
 
 

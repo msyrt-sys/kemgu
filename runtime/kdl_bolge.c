@@ -19,6 +19,7 @@
  */
 #include "kdl_bolge.h"
 
+#include <stddef.h>   /* offsetof */
 #include <stdint.h>
 #ifdef KEMGU_BARE_METAL
 /* Bare-metal: libc YOK. <stdlib.h> (malloc/free/size_t) aarch64/x86_64
@@ -211,8 +212,8 @@ static void canli_ekle(uint64_t k) {
 extern int madvise(void *, size_t, int);
 static void *blok_bellek(uint64_t n) {
     if (n < KDL_BUYUK_SAYFA || n > (uint64_t)SIZE_MAX / 2) return malloc((size_t)n);
-    void *p = NULL;
-    if (posix_memalign(&p, (size_t)KDL_BUYUK_SAYFA, (size_t)n) != 0) return malloc((size_t)n);
+    void *p = aligned_alloc((size_t)KDL_BUYUK_SAYFA, (size_t)n);   /* C11 adı: -std=c11 altında posix_memalign bildirilmez */
+    if (p == NULL) return malloc((size_t)n);
     (void)madvise(p, (size_t)(n & ~(KDL_BUYUK_SAYFA - 1)), 14 /* MADV_HUGEPAGE */);
     return p;
 }

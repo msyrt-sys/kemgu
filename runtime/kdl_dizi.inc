@@ -19,6 +19,9 @@
  * canlı kopya (eski tampon bölgede sızar; bölge kapanışında topluca serbest).
  */
 #include <stddef.h>
+#if __STDC_HOSTED__
+#include <string.h>
+#endif
 
 typedef struct {
     void *veri;
