@@ -46,3 +46,7 @@ ekine göre yalnız kendi kapıları koşulur.
   girdi ve 40'ar panik izi. Tek taraflı 7 → 8 arama bozması çıkış 14.
   Üç tohum bozmasında çıktı hâlâ doğru, tam kapı sırayla yalnız
   (0,1,1), (1,0,1), (1,1,0) yüzünden kırmızı. 01.39.
+- [x] Ek havuz · FFT, BFS ve karar ağacı. İkinci turda iç döngülere
+  2/4 açma isteği, üçüncü turda hot ve 64 bayt hizalama. 2 × 9
+  satırda K ve C sayaçları son tabloyla birebir aynı, bütün çıktı
+  karmaları eşit. İki işe birden yarayan ek kural çıkmadı. 01.40.
