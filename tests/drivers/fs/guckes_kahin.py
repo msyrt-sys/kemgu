@@ -173,7 +173,8 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
     once = sha256(usb[0].read()).hexdigest()
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
         c = SurecConsole(alt,q,p,seri,disk=etiket)
-        # İki yazı arası 50 ms: 2 ms'lik yoklama hiçbir noktayı atlamaz.
+        # İlk istekler toplu bitebilir. Hedef alt sınırdır, kesildiği
+        # andaki son örneği de yaz. Ayna ayrışması için imajı sınayacağız.
         iops = 10 if hedef is None else 20
         konum, bas = yazma_baslat(c, aygit, iops)
         alinan = []

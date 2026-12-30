@@ -63,13 +63,26 @@ class Kesinti(unittest.TestCase):
         c.ser.read_bytes.return_value = ham
         c.output.return_value = ham
 
+        def sayac(q, aygit):
+            self.assertEqual(aygit, "dusb")
+            if say.call_count == 1:
+                c.input.assert_not_called()
+                return 32
+            c.input.assert_called_once_with("calistir /ev/bin/guckes.elf")
+            return son if say.call_count == 2 else 57
+
+        beklenen = iter((1, 1, 2))
+
         def bekle(p, kosul, **ayar):
+            # BASLADI ve BITTI sayımlar arasında, kabuk istemi en sonda.
+            self.assertEqual(say.call_count, next(beklenen))
             self.assertTrue(kosul(), "seri bekleyişi")
         with patch.object(disk, "wait_for", bekle), patch.object(
-                disk, "yazma_sayisi", side_effect=[32, son, 57]) as say:
+                disk, "yazma_sayisi", side_effect=sayac) as say:
             konum, bas = disk.yazma_baslat(c, "dusb", 20)
             toplam = disk.yazma_bitir(c, konum, bas, "dusb")
             self.assertEqual(say.call_count, 2)
+            self.assertIsNone(next(beklenen, None))
         self.assertEqual(c.expected, ham)
         return toplam
 
