@@ -51,3 +51,13 @@ Seçici önce çalıştırmasız denetleniyor. Tam takımı seçtiğinde yalnız
    Python kâhini kırmızı. 2 × 33667 sonuç, eşik üstü sıralama ve
    sekiz derlenir bozma yeniden denetlendi. Kâhin kaydı önerisi
    2 × 2004 girdiyle iki kipte geçti (C216-004). Seçim `test_tumu`.
+
+## Kapanış
+
+İlk doğrulamada kanal ömrü 5/5, görev bölgesi 137 dosya ve 30 ASan
+fikstürü, altın sonuç 4080 satır ve 12 bozma, köprü kart + 323 test geçti.
+Kitaplık tip ve davranış kapısı, 32/32 modül ithali, kayıt (1072 canlı
+satır), kapi178, kapsam (631/631), tarif taşınabilirliği (187 dosya)
+geçti. Hiçbirinde atlama satırı yoktu. Harita satırları kaynak
+commit'lerinden sonra denetlendi. Ön denetim iki üretilen belge, sabotaj
+envanteri ve yalnız 10 yeni altın çıktı satırının güncel olmadığını buldu.
