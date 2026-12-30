@@ -1,0 +1,4 @@
+tests/derhiz245/*	calistir_surucu_konak
++tests/drivers/mk/245-derhiz.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex245*	calistir_belge_baglari
+otomasyon/chatgpt/codex245*	calistir_belge_baglari
