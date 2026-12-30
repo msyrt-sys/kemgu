@@ -40,9 +40,15 @@ genel işlev nvme_kuyruk_olustur(cq: mantıksal, cid: tam32, qid: tam32, boy: ta
 }
 genel işlev nvme_io_kur(yaz: mantıksal, cid: tam32, nsid: tam64, lba: tam64, sayi: tam32, prp1: tam64, prp2: tam64) -> sonuç<Dizi<dtam8>,metin> {
     eğer nsid < 1 veya lba < 0 veya sayi < 1 veya sayi > 65536 veya lba > 9223372036854775807-((sayi-1) olarak tam64) { ver hata("nvme io alan"); }
-    değişken op: tam32 = 2; eğer yaz { op=1; }
-    değişken dw: Dizi<tam64> = [lba&4294967295,(lba>>32)&4294967295,(sayi-1) olarak tam64,0 olarak tam64,0 olarak tam64,0 olarak tam64];
-    ver nvme_sq_kur(op,0,0,cid,nsid,0,prp1,prp2,dw);
+    // G/Ç için FUSE, PSDT, MPTR ve CDW13..15 sıfır. Altı sözcüklük
+    // geçici dizi kurmadan yalnız değişken alanları yerlerine yaz.
+    eğer cid<0 veya cid>65535 veya nsid>4294967295 veya prp1<0 veya prp2<0 { ver hata("nvme sq alan"); }
+    değişken op: tam64=2; eğer yaz { op=1; }
+    değişken b: Dizi<dtam8> = bayt_sifir(64);
+    yaz_le32(b,0,op|((cid olarak tam64)<<16)); yaz_le32(b,4,nsid);
+    yaz_le64(b,24,prp1); yaz_le64(b,32,prp2);
+    yaz_le64(b,40,lba); yaz_le32(b,48,(sayi-1) olarak tam64);
+    ver tamam(b);
 }
 genel işlev nvme_flush_kur(cid: tam32, nsid: tam64) -> sonuç<Dizi<dtam8>,metin> {
     eğer nsid < 1 { ver hata("nvme nsid"); }

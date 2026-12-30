@@ -73,6 +73,10 @@ işlev emir_hazirla(s: &değişken AhciDurum) -> GcIstek {
     değilse { emir=ahci_komut_kur(op,lba,sayi,s.blok_bayt,tampon,s.taban+4096); }
     eşleş emir { hata(e) => { ver hata_ver(s,e); } tamam(k) => { s.baslik=k.baslik; s.tablo=k.tablo; s.bayt=k.toplam_bayt olarak tam32; } }
     eğer s.hazir ve s.islem == 2 ve s.cerceve_hedefi == 0 {
+        // Tek parçaysa yürütücü yazma girdisini doğrudan okuyabilir.
+        eğer s.tamamlanan==0 ve s.bayt==dizi_boyut(s.veri) {
+            s.adim=35; ver GcIstek::BellekYaz(s.taban+8192,s.veri);
+        }
         değişken b: Dizi<dtam8> = dizi_olustur(s.bayt);
         bayt_ekle(b,s.veri,s.tamamlanan*s.blok_bayt,s.bayt);
         s.adim=35; ver GcIstek::BellekYaz(s.taban+8192,b);
@@ -189,11 +193,27 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 36 { s.adim=37; ver GcIstek::BellekYaz(s.taban+(s.yuva olarak tam64)*32,s.baslik); }
     eğer s.adim == 37 { s.adim=38; ver GcIstek::Yaz32(p(s,16),4294967295); }
     eğer s.adim == 38 { s.eski_tfd=yanlış; s.adim=39; ver GcIstek::Yaz32(p(s,56),(1 olarak tam64)<<s.yuva); }
+    // TFES her turda okunur. PxCI hâlâ doluyken kısa yoklamada
+    // üçüncü okumaya gerek yok. Boşaldığında TFD mutlaka denetlenir.
     eğer s.adim == 39 veya s.adim == 43 { s.adim=40; ver GcIstek::Oku32(p(s,16)); }
-    eğer s.adim == 40 { s.son_is=y.deger; eğer ahci_tfes(y.deger) { ver kurtarma_baslat(s,"ahci tfes"); } s.adim=41; ver GcIstek::Oku32(p(s,32)); }
-    eğer s.adim == 41 { eğer ahci_tfd_hata(y.deger) { ver kurtarma_baslat(s,"ahci tfd err"); } s.mesgul=ahci_tfd_mesgul(y.deger); s.adim=42; ver GcIstek::Oku32(p(s,56)); }
-    eğer s.adim == 42 {
-        eğer s.mesgul veya (y.deger&((1 olarak tam64)<<s.yuva)) != 0 { ver bekle(s,43); }
+    eğer s.adim == 40 {
+        s.son_is=y.deger;
+        eğer ahci_tfes(y.deger) { ver kurtarma_baslat(s,"ahci tfes"); }
+        // İlk ms sonrasında TFD'yi her turda CI'dan önce örnekle.
+        eğer s.beklenen_us>=1000 { s.adim=41; ver GcIstek::Oku32(p(s,32)); }
+        s.mesgul=yanlış;
+        s.adim=42; ver GcIstek::Oku32(p(s,56));
+    }
+    eğer s.adim == 41 {
+        eğer ahci_tfd_hata(y.deger) { ver kurtarma_baslat(s,"ahci tfd err"); }
+        s.mesgul=ahci_tfd_mesgul(y.deger);
+        eğer s.beklenen_us>=1000 { s.adim=42; ver GcIstek::Oku32(p(s,56)); }
+        eğer s.mesgul { ver bekle(s,43); }
+    } değilse eğer s.adim == 42 {
+        eğer s.mesgul veya (y.deger&((1 olarak tam64)<<s.yuva))!=0 { ver bekle(s,43); }
+        eğer s.beklenen_us<1000 { s.adim=41; ver GcIstek::Oku32(p(s,32)); }
+    }
+    eğer s.adim == 41 veya s.adim == 42 {
         s.adim=44; ver GcIstek::BellekOku(s.taban+(s.yuva olarak tam64)*32+4,4);
     }
     eğer s.adim == 44 {
@@ -210,7 +230,11 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
         } değilse eğer değil s.hazir {
             eşleş ata_kimlik_coz(y.baytlar) { hata(e) => { ver hata_ver(s,e); } tamam(k) => { eğer k.blok_bayt > 65536 veya (k.blok_bayt&(k.blok_bayt-1)) != 0 { ver hata_ver(s,"ahci sektor destegi"); } s.kapasite=k.blok_sayisi; s.blok_bayt=k.blok_bayt olarak tam32; s.kimlik=değer(k); } }
         }
-        değilse { bayt_ekle(s.sonuc,y.baytlar,0,s.bayt); }
+        değilse {
+            // Çerçeve hedefine giden doğrudan DMA bu adıma girmez.
+            eğer s.tamamlanan==0 { s.sonuc=dizi_olustur(s.kalan*s.blok_bayt); }
+            bayt_ekle(s.sonuc,y.baytlar,0,s.bayt);
+        }
         ver tamamlandi(s);
     }
     ver hata_ver(s,"ahci gecersiz adim");
@@ -219,10 +243,7 @@ işlev istek_kur(s: &değişken AhciDurum, lba: tam64, sayi: tam32, islem: tam32
     eğer değil s.hazir veya s.adim != 100 { ver hata("ahci hazir degil"); }
     eğer s.atapi ve islem!=1 { ver hata("ATAPI salt okunur"); }
     eğer islem != 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
-    // Sonucun boyu yukarıda sınırlandı. Büyük ve doğrudan aktarımda yer ayırma.
-    değişken yer: tam32=0;
-    eğer islem==1 ve sayi<=65536/s.blok_bayt { yer=sayi*s.blok_bayt; }
-    değişken b: Dizi<dtam8> = dizi_olustur(yer); s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
+    değişken b: Dizi<dtam8> = []; s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
 }
 genel işlev ahci_oku(s: &değişken AhciDurum, lba: tam64, sayi: tam32) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,lba,sayi,1,b); }
 // veri Bitti/Hata yanıtına kadar değiştirilemez.

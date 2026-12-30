@@ -1,0 +1,54 @@
+yapı Say238 { oku: tam64; yaz: tam64; bekle: tam64; us: tam64; }
+işlev bos238() -> Say238 { ver Say238 {oku:0,yaz:0,bekle:0,us:0}; }
+işlev sur238(bar: tam64,s: &değişken DURUM,say: &değişken Say238) -> sonuç<mantıksal,metin> {
+    değişken y: GcYanit=gc_bos();
+    değişken i: tam32=0;
+    iken i<2000000 {
+        değişken r: GcIstek=SURUCU_adim(s,y);
+        eşleş r {
+            GcIstek::Bitti => { ver tamam(doğru); }
+            GcIstek::Hata(e) => { ver hata(e); }
+            GcIstek::Oku32(a) => { say.oku=say.oku+1; }
+            GcIstek::Oku64(a) => { say.oku=say.oku+1; }
+            GcIstek::Yaz32(a,v) => { say.yaz=say.yaz+1; }
+            GcIstek::Yaz64(a,v) => { say.yaz=say.yaz+1; }
+            GcIstek::Bekle(u) => {
+                eğer u>0 { say.bekle=say.bekle+1; say.us=say.us+(u olarak tam64); }
+            }
+            _ => {}
+        }
+        y=bm_yurut(bar,r);
+        i=i+1;
+    }
+    ver hata("adim siniri");
+}
+işlev aktar238(bar: tam64,s: &değişken DURUM,n: tam32,yaz: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken veri: Dizi<dtam8> = [];
+    eğer yaz { veri=desen238(n); }
+    değişken say: Say238=bos238();
+    değişken lba: tam64=2048+((n/512) olarak tam64);
+    ayrac238();
+    eğer yaz {
+        eşleş SURUCU_yaz(s,lba,veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    } değilse {
+        eşleş SURUCU_oku(s,0,n/512) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
+    eşleş sur238(bar,s,&değişken say) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ayrac238();
+    rapor238(say.oku,say.yaz,say.bekle,say.us);
+    eğer değil yaz ve değil dogru238(s.sonuc,n) { ver hata("okuma deseni"); }
+    ver tamam(doğru);
+}
+işlev akis238(bar: tam64,s: &değişken DURUM) -> sonuç<SONUC,metin> {
+    değişken say: Say238=bos238();
+    eşleş sur238(bar,s,&değişken say) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eğer dma_frekans()<=0 { ver hata("saat"); }
+    değişken boylar: Dizi<tam32> = [4096,65536,1048576];
+    için n: boylar {
+        eşleş aktar238(bar,s,n,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş aktar238(bar,s,n,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş SURUCU_flush(s) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş sur238(bar,s,&değişken say) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
+    ver tamam(BASARI);
+}

@@ -2,7 +2,7 @@
 kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
 kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, oku_u8, oku_le32, oku_le64, oku_be32, yaz_u8, yaz_le32, yaz_le64, yaz_be16, yaz_be32 };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
-kullan drivers::usb::xhci_trb::{ xhci_normal, xhci_trb_kur, xhci_setup, xhci_status, xhci_olay_coz };
+kullan drivers::usb::xhci_trb::{ xhci_toplu_cifti, xhci_trb_kur, xhci_setup, xhci_status, xhci_olay_coz };
 kullan drivers::usb::tanim::{ usb_setup };
 genel yapı ScsiKapasite { genel adet: tam64; genel blok: tam32; }
 genel yapı ScsiDuyu { genel anahtar: tam32; genel asc: tam32; genel ascq: tam32; }
@@ -90,16 +90,14 @@ işlev aktar_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
         eğer s.kontrol {
             eşleş xhci_setup(s.paket,dongu) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
             eşleş xhci_status(doğru,dongu) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
+            eşleş xhci_trb_kur(taban,0,6,değil dongu,2) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
             s.trb_adres=taban+16; s.ctrl_dongu=değil dongu;
         } değilse {
             değişken tampon: tam64 = s.dma+65536;
             eğer s.evre == 2 ve (s.is == 10 veya s.is == 11) ve s.cerceve_hedefi != 0 { tampon=s.cerceve_hedefi+(s.konum olarak tam64); }
-            eşleş xhci_normal(tampon,s.boy,dongu,doğru) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
+            eşleş xhci_toplu_cifti(tampon,s.boy,dongu,taban) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { b=v; } }
             s.trb_adres=taban; eğer s.giris { s.in_dongu=değil dongu; } değilse { s.out_dongu=değil dongu; }
         }
-        // QEMU ölçümü: tüketici önceki TD'nin Link TRB'sinde bekleyebilir.
-        // Yeni TD cycle'ı değişirken geçilecek eski Link'in cycle'ı korunur.
-        eşleş xhci_trb_kur(taban,0,6,değil dongu,2) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
         s.t=3; ver GcIstek::BellekYaz(taban,b);
     }
     eğer s.t == 3 { s.t=4; ver GcIstek::Yaz32(s.zil,s.hedef olarak tam64); }
@@ -147,9 +145,9 @@ işlev aktar_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
     }
     eğer s.t == 7 {
         eğer s.giris ve değil s.kontrol ve (s.evre != 2 veya s.is != 10 veya s.cerceve_hedefi == 0) { s.t=8; ver GcIstek::BellekOku(s.dma+65536,s.boy); }
-        s.t=0; ver GcIstek::Bekle(0);
+        s.t=0; ver GcIstek::Bitti;
     }
-    eğer s.t == 8 { eğer dizi_boyut(y.baytlar) != s.boy { ver usb_hata(s,"usb kisa dma"); } s.yanit=y.baytlar; s.t=0; ver GcIstek::Bekle(0); }
+    eğer s.t == 8 { eğer dizi_boyut(y.baytlar) != s.boy { ver usb_hata(s,"usb kisa dma"); } s.yanit=y.baytlar; s.t=0; ver GcIstek::Bitti; }
     ver usb_hata(s,"usb aktarim durumu");
 }
 işlev komut_baslat(s: &değişken UsbDepo, c: Dizi<dtam8>, b: Dizi<dtam8>, boy: tam32, giris: mantıksal) -> sonuç<mantıksal,metin> {
@@ -162,15 +160,17 @@ işlev basit_komut(s: &değişken UsbDepo, op: tam32, boy: tam32) -> sonuç<mant
 işlev parca_baslat(s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
     s.parca=s.kalan; eğer s.parca > 65536/s.blok_bayt { s.parca=65536/s.blok_bayt; }
     değişken boy: tam32 = s.parca*s.blok_bayt; değişken b: Dizi<dtam8> = [];
-    eğer s.is == 11 ve s.cerceve_hedefi == 0 { b=dizi_olustur(boy); bayt_ekle(b,s.girdi,s.konum,boy); }
+    eğer s.is == 11 ve s.cerceve_hedefi == 0 {
+        eğer s.konum==0 ve boy==dizi_boyut(s.girdi) { b=s.girdi; }
+        değilse { b=dizi_olustur(boy); bayt_ekle(b,s.girdi,s.konum,boy); }
+    }
     eşleş scsi_rw10(s.is == 11,s.lba,s.parca) { hata(e) => { ver hata(e); } tamam(c) => { ver komut_baslat(s,c,b,boy,s.is == 10); } }
 }
 genel işlev usb_depo_cerceve(s: &değişken UsbDepo, lba: tam64, adet: tam32,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
     eğer s.evre != 100 veya lba < 0 veya lba >= s.kapasite veya adet < 1 veya (adet olarak tam64) > s.kapasite-lba veya adet > 16777216/s.blok_bayt { ver hata("usb okuma araligi"); }
     s.cerceve_hedefi=adres; s.deneme=0; s.is=10; eğer yaz { s.is=11; } s.lba=lba; s.kalan=adet; s.konum=0; s.sonuc=[];
-    // Tek BOT okumasının doğrulanmış uzunluğu biliniyor. Dönen dizi
-    // yine bağımsız, çok parçalı ve doğrudan DMA yolları değişmez.
-    eğer değil yaz ve adres==0 ve adet<=65536/s.blok_bayt {
+    // Sonuç bütün parçaları alacak. Doğrudan DMA için dizi ayırma.
+    eğer değil yaz ve adres==0 {
         s.sonuc=dizi_olustur(adet*s.blok_bayt);
     }
     ver parca_baslat(s);
@@ -178,6 +178,7 @@ genel işlev usb_depo_cerceve(s: &değişken UsbDepo, lba: tam64, adet: tam32,ad
 genel işlev usb_depo_oku(s: &değişken UsbDepo,lba: tam64,adet: tam32) -> sonuç<mantıksal,metin> {
     ver usb_depo_cerceve(s,lba,adet,0,yanlış);
 }
+// Diğer blok sürücüleri gibi Bitti/Hata gelene kadar girdi değiştirilmez.
 genel işlev usb_depo_yaz(s: &değişken UsbDepo, lba: tam64, b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer s.evre != 100 veya dizi_boyut(b) < 1 veya dizi_boyut(b) > 16777216 veya dizi_boyut(b)%s.blok_bayt != 0 veya lba < 0 veya lba >= s.kapasite veya ((dizi_boyut(b)/s.blok_bayt) olarak tam64) > s.kapasite-lba { ver hata("usb yazma araligi"); }
     s.cerceve_hedefi=0; s.deneme=0; s.is=11; s.lba=lba; s.kalan=dizi_boyut(b)/s.blok_bayt; s.konum=0; s.girdi=b; s.sonuc=[]; ver parca_baslat(s);
@@ -190,7 +191,12 @@ işlev kurtar_baslat(s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
 }
 genel işlev usb_depo_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
     eğer s.evre == -1 { ver GcIstek::Hata("usb depo durdu"); }
-    eğer s.t != 0 { ver aktar_adim(s,y); }
+    // TD bittiğinde BOT evresini aynı çağrıda ilerlet. Bitti yalnız
+    // iç aktarımın sonudur. Hata ve gerçek beklemeler yürütücüye gider.
+    eğer s.t != 0 {
+        değişken r: GcIstek=aktar_adim(s,y);
+        eşleş r { GcIstek::Bitti=>{} _=>{ver r;} }
+    }
     eğer değil y.basarili { ver usb_hata(s,"usb tasiyici"); }
     eğer s.evre == 100 { ver GcIstek::Bitti; }
     eğer s.evre == 0 { eşleş basit_komut(s,0,0) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } } }
@@ -199,9 +205,9 @@ genel işlev usb_depo_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
         eşleş kurtar_baslat(s) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } }
     }
     eğer s.evre == 1 {
-        s.evre=2; eğer s.veri_boy > 0 { aktar_baslat(s,s.veri,s.veri_giris,s.veri_boy,yanlış); ver GcIstek::Bekle(0); }
+        s.evre=2; eğer s.veri_boy > 0 { aktar_baslat(s,s.veri,s.veri_giris,s.veri_boy,yanlış); ver aktar_adim(s,y); }
     }
-    eğer s.evre == 2 { eğer s.veri_giris ve s.veri_boy > 0 { s.veri=s.yanit; } aktar_baslat(s,bayt_sifir(0),doğru,13,yanlış); s.evre=3; ver GcIstek::Bekle(0); }
+    eğer s.evre == 2 { eğer s.veri_giris ve s.veri_boy > 0 { s.veri=s.yanit; } aktar_baslat(s,bayt_sifir(0),doğru,13,yanlış); s.evre=3; ver aktar_adim(s,y); }
     eğer s.evre == 3 {
         değişken durum: tam32 = 0; eşleş bot_csw(s.yanit,s.etiket,s.veri_boy) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { durum=v; } }
         eğer durum == 2 { s.kurtarma=0; eşleş kurtar_baslat(s) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } } }

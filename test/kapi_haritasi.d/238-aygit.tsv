@@ -1,0 +1,10 @@
+tests/aygit238/*	calistir_x86_surucu_depolama
++tests/drivers/mk/238-aygit.mk	calistir_x86_surucu_depolama calistir_kapi_kayit
+docs/drivers/codex238*	calistir_belge_baglari
+otomasyon/chatgpt/codex238*	calistir_belge_baglari
++drivers/ahci/cekirdek.*	calistir_x86_surucu_depolama
++drivers/ahci/komut.*	calistir_x86_surucu_depolama
++drivers/nvme/cekirdek.*	calistir_x86_surucu_depolama
++drivers/nvme/komut.*	calistir_x86_surucu_depolama
++drivers/usb/depo.k*	calistir_x86_surucu_depolama
++drivers/usb/xhci_trb.*	calistir_x86_surucu_depolama

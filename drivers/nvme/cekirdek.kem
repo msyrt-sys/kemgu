@@ -46,8 +46,9 @@ işlev zil(s: &değişken NvmeDurum, cq: mantıksal) -> tam64 {
     ver 4096+k*((4 olarak tam64)<<s.dstrd);
 }
 işlev kes(b: Dizi<dtam8>, bas: tam32, n: tam32) -> Dizi<dtam8> {
-    değişken yer: tam32=0; eğer n>0 { yer=n; }
-    değişken v: Dizi<dtam8> = dizi_olustur(yer);
+    // Çağıran yazma bitene kadar girdiyi korur. Tam aralık zaten hazır.
+    eğer bas==0 ve n==dizi_boyut(b) { ver b; }
+    değişken v: Dizi<dtam8> = dizi_olustur(n);
     bayt_ekle(v,b,bas,n); ver v;
 }
 işlev sq_yaz(s: &değişken NvmeDurum) -> GcIstek {
@@ -80,7 +81,8 @@ işlev emir_baslat(s: &değişken NvmeDurum) -> GcIstek {
             değişken p1: tam64 = 0; değişken p2: tam64 = 0;
             değişken tampon: tam64 = s.taban+16384;
             eğer s.cerceve_hedefi != 0 { tampon=s.cerceve_hedefi+(s.tamamlanan olarak tam64)*(s.blok_bayt olarak tam64); }
-            eşleş nvme_prp_listesi(tampon,(s.parca olarak tam64)*(s.blok_bayt olarak tam64),4096,s.taban+81920,s.cerceve_hedefi == 0) {
+            // Her iki tampon türünde de son listenin yalnız kullanılan girdileri okunur.
+            eşleş nvme_prp_listesi(tampon,(s.parca olarak tam64)*(s.blok_bayt olarak tam64),4096,s.taban+81920,yanlış) {
                 hata(e) => { ver nvme_hata(s,e); }
                 tamam(p) => { p1=p.bir; p2=p.iki; eğer dizi_boyut(p.listeler) > 0 { değişken l: PrpSayfa = dizi_al(p.listeler,0); s.prp=l.baytlar; } }
             }
@@ -133,7 +135,7 @@ işlev bekle(s: &değişken NvmeDurum, adim: tam32) -> GcIstek {
 genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 0-1 { ver GcIstek::Hata(s.mesaj); }
     eğer değil y.basarili { ver nvme_hata(s,"nvme tasiyici"); }
-    eğer s.adim == 2 veya s.adim == 4 veya s.adim == 13 veya s.adim == 25 { eğer y.deger < 0 veya y.deger > 4294967295 { ver nvme_hata(s,"nvme yazmac boyu"); } }
+    eğer s.adim == 2 veya s.adim == 4 veya s.adim == 13 veya s.adim == 25 veya s.adim == 37 { eğer y.deger < 0 veya y.deger > 4294967295 { ver nvme_hata(s,"nvme yazmac boyu"); } }
     eğer s.adim == 100 { ver GcIstek::Bitti; }
     eğer s.adim == 0 { s.adim=1; ver GcIstek::Oku64(0); }
     eğer s.adim == 1 {
@@ -183,18 +185,34 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
         }
         s.adim=24; ver GcIstek::Yaz32(zil(s,yanlış),son olarak tam64);
     }
-    eğer s.adim == 24 veya s.adim == 27 { eğer s.adim == 24 { s.beklenen_us=0; } s.adim=25; ver GcIstek::Oku32(28); }
-    eğer s.adim == 25 { eğer nvme_fatal(y.deger) { ver nvme_hata(s,"nvme cfs"); } ver cq_oku(s); }
-    eğer s.adim == 26 veya s.adim == 31 {
+    // Kısa yoklamalarda aynı durum yazmacına gitme. İlk turda ve her ms
+    // CFS denetlenir. Aradaki bir turda faz geldiyse kabulden önce de denetle.
+    eğer s.adim == 24 veya s.adim == 27 {
+        eğer s.adim == 24 { s.beklenen_us=0; }
+        eğer s.beklenen_us>0 ve s.beklenen_us<1000 { ver cq_oku(s); }
+        s.adim=25; ver GcIstek::Oku32(28);
+    }
+    eğer s.adim == 25 veya s.adim == 37 {
+        eğer nvme_fatal(y.deger) { ver nvme_hata(s,"nvme cfs"); }
+        eğer s.adim == 25 { ver cq_oku(s); }
+        değişken oku: GcIstek=cq_oku(s); s.adim=31; ver oku;
+    }
+    eğer s.adim == 26 {
+        // İlk görüntüden yalnız yayın bitini al. CID ve öteki alanlar
+        // fazdan sonra yeniden örneklenen 16 bayttan çözülür (D-745).
+        eğer dizi_boyut(y.baytlar)!=16 { ver nvme_hata(s,"nvme cq boyu"); }
+        değişken faz: mantıksal=s.aq_faz; eğer s.hazir { faz=s.io_faz; }
+        eğer ((oku_u8(y.baytlar,14)&1)!=0)!=faz { ver bekle(s,27); }
+        eğer s.beklenen_us>0 ve s.beklenen_us<1000 { s.adim=37; ver GcIstek::Oku32(28); }
+        değişken oku: GcIstek=cq_oku(s); s.adim=31; ver oku;
+    }
+    eğer s.adim == 31 {
         eşleş nvme_cq_coz(y.baytlar) {
             hata(e) => { ver nvme_hata(s,e); }
             tamam(c) => {
                 değişken faz: mantıksal = s.aq_faz; değişken qid: tam32 = 0; değişken son: tam32 = s.aq_son;
                 eğer s.hazir { faz=s.io_faz; qid=s.io_qid; son=s.io_son; }
                 eğer c.faz != faz { ver bekle(s,27); }
-                // Faz görüldükten sonra CQ girdisini yeniden oku; ilk görüntünün CID'sine güvenme.
-                // Aygıt fazı yayınladıktan sonra bu girdiyi tüketici ilerleyene dek değiştirmez.
-                eğer s.adim == 26 { değişken oku: GcIstek = cq_oku(s); s.adim=31; ver oku; }
                 eğer c.cid != s.cid veya c.sqid != qid veya c.sq_bas != son veya c.sq_bas >= s.qboy { ver nvme_hata(s,"nvme tamamlanma kimligi"); }
                 eğer c.durum != 0 ve değil s.hazir ve s.yonetim!=8 { ver nvme_hata(s,"nvme komut durumu"); }
                 eğer s.yonetim == 4 ve ((c.sonuc&65535)==0 veya (c.sonuc>>16)==0) {
@@ -255,8 +273,8 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     }
     eğer s.adim == 30 {
         eğer dizi_boyut(y.baytlar) != s.parca*s.blok_bayt { ver nvme_hata(s,"nvme kisa veri"); }
-        // Tek parçalık okumada bütün sonuç bir kez ayrılır.
-        eğer dizi_boyut(s.sonuc)==0 { s.sonuc=dizi_olustur(dizi_boyut(y.baytlar)); }
+        // İlk geçerli DMA yanıtında bütün okumanın boyu hâlâ kalan kadardır.
+        eğer s.tamamlanan==0 { s.sonuc=dizi_olustur(s.kalan*s.blok_bayt); }
         bayt_ekle(s.sonuc,y.baytlar,0,dizi_boyut(y.baytlar));
         ver tamamlandi(s);
     }

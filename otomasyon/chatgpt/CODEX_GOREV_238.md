@@ -1,0 +1,29 @@
+# CODEX GÖREVİ 238 — USB ve NVMe: ardışık aktarım ve küçük istek
+
+**1.0 ölçütü: H0 / H5**.
+
+**Neden:** Dosya sistemi tarafı hızlandı; aygıt sürücülerinin istek başına maliyeti ve ardışık okuma hızı için güncel sayı yok.
+
+Dalga 1 kuralları (`otomasyon/chatgpt/CODEX_GOREV.md` §2, §3, §5). `CLAUDE.md` kalıcı dersler ve "ÖLÇÜM ARACI KONTROL LİSTESİ". Önce `docs/drivers/codex229_bulgular.md`, `docs/drivers/codex223_bulgular.md`.
+Bu koşum **insansızdır** ve UZUNDUR: soru sorma, durma. Her mantıksal birimde commit at. Kalemler bitince ek havuza geç.
+
+Diske giden sıra, içerik ve boşaltma sayısı değişmez.
+
+**DOKUNMA:** `src/`, `runtime/kdl_*`, `runtime/kem_heap.kem`, `runtime/kem_tahliye.kem`, `tohum/`, `test/check_korpus`, `test/moduller`, `stdlib/kripto/**`, `LOOP.md`, `DECISIONS_LOG.md`, `CLAUDE.md`, `.github/`, `tools/kabul/`, `selfhost/`, `stdlib/`, `drivers/fs/`, `drivers/ag/`, `test/kullanici/`. Türkçe dosyada `sed -i`/`awk` yok; python (utf-8, newline=''). Birleştirme, rebase, push ve PR YOK. Ağdan bir şey indirme. G6'ya ve 10.57.0.0/24'e bağlanma, dış ağa çıkma.
+**MAKİNE PAYLAŞIMLI ve ısınıyor:** `make` en çok -j2, aynı anda tek QEMU; tam, geniş ve dayanıklılık takımı yok. Elle koşturduğun üretilmiş programı `/home/msyrt/sinirli.sh <komut>` ile çalıştır (bellek tavanı). Ölçüm sırasında makine yüklüdür: komut sayısı ya da `taskset` ile en az süre kullan, %3 altı farkı kazanç sayma.
+**DALGA TABANI:** `codex/dalga238` dalının ilk commit'i (taban `h0/k119-onar`).
+**KAPSAM:** `drivers/usb/**`, `drivers/nvme/**`, `drivers/ahci/**`, `drivers/virtio/**`, `drivers/blok/**` (aes* hariç), `tests/aygit238/**`, `tests/drivers/mk/238-*.mk`, `docs/drivers/codex238*`, `docs/drivers/codex158_envanter.tsv` (yalnız aracıyla), `otomasyon/chatgpt/**`, `test/kapi_haritasi.d/238-*.tsv`, üretilen haritalar.
+
+1. Ölçüm: 4 KB, 64 KB, 1 MB okuma ve yazmada istek başına komut, MMIO sayısı ve bekleme; NVMe, AHCI, USB, virtio; Linux oranı.
+2. Komut hazırlama: değişmeyen alanları bir kez kur.
+3. Tamamlanma: kapı zili ve durum okumasını en aza indir; toplu işleme.
+4. USB toplu aktarım: halka doluluğu, kısa paket yolu.
+5. 100 bin rastgele istekle eski/yeni veri ve istek izi eşliği.
+6. Kapı `calistir_aygit238` (60 sn).
+
+**Kural:** ölçülebilir kazancı olmayan değişiklik kalmaz, sonucu yazılır. Her yeni kural/kapı için onu kırmızıya çeviren bir bozma. Yalnız kıyas programını hızlandıran özel desen yasak.
+**Ek havuz:** ölçümde en geride kalan üç kalemle ikinci tur; sonra üçüncü tur.
+
+Bulgu olursa C238-NNN, en küçük örnek ve yama önerisi `docs/drivers/codex238_yamalar/`.
+
+Kapanış: `docs/drivers/codex238_bulgular.md` (önce, sonra, kalanlar; en üstte beş satır özet), `otomasyon/chatgpt/codex238_ilerleme.md`, envanter `docs/drivers/codex238_belgeler.tsv`. Harita `.tsv` satırı yazdığın dosyaları commit'ledikten SONRA denetle. Yeşil: `calistir_aygit238 calistir_yazma229 calistir_yazma209 calistir_acilis223 calistir_usb_yuk calistir_kem_os_arm calistir_x86_surucu_depolama calistir_sabotaj158 calistir_kapi_kayit calistir_kapi178 calistir_kapi_kapsam calistir_uretilenler calistir_belge_baglari calistir_tarif_tasinabilir lint` (adı olmayan kapıyı yaz ve geç; `git fetch` yapma).
