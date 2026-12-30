@@ -11,6 +11,14 @@ LLD, C geliştirme dosyaları ve GCC bağlantı dosyaları gerekir.
 Ubuntu'da son üçü için `lld`, `libc6-dev` ve `gcc` paketlerine bak.
 Sınanan ortam ARM64 ve Clang 18.1.3.
 
+## x86_64 çapraz arşivi
+
+Bu arşivde derleyici bir ELF nesnesidir. Aşağıdaki kurulum bloğunda
+`kur.sh` satırı yerine `python3 -IB "$paket/bagla.py" --hedef "$HOME/.local/kemgu"`
+çalıştır. Bu adım çalışma zamanını yerel C başlıklarıyla derler,
+derleyiciyi bağlar ve aynı kurucuyu çağırır. Kaldırma komutu değişmez.
+ARM64 üzerinde yalnız ELF denetimi yapıldı.
+
 ## Arşivi aç ve kur
 
 Yalnız arşivin bulunduğu boş bir klasörde başla. Bütün adımları aynı

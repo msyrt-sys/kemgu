@@ -53,11 +53,16 @@ def icerik(ara):
     nesne = ara / "kdl_runtime.o"
     subprocess.run(["clang", "-std=c11", "-O3", "-c", "runtime/kdl_runtime.c",
                     "-o", nesne], cwd=KOK, check=True)
+    paket = ortak()
+    paket["bin/kemgu"] = (0o755, oku("build/kemgu"))
+    paket["runtime/kdl_runtime.o"] = (0o644, nesne.read_bytes())
+    return ozetle(paket)
+
+
+def ortak():
     paket = {
         "Kurulum.md": (0o644, oku("tools/kurulum/Kurulum.md")),
         "SURUM": (0o644, (SURUM + "\n").encode()),
-        "bin/kemgu": (0o755, oku("build/kemgu")),
-        "runtime/kdl_runtime.o": (0o644, nesne.read_bytes()),
         "kemgu": (0o755, oku("tools/kurulum/kemgu")),
         "kur.sh": (0o755, oku("tools/surum/kur.sh")),
         "clang_denetle.py": (0o644, oku("tools/kurulum/clang_denetle.py")),
@@ -82,6 +87,10 @@ def icerik(ara):
                                       "kütüphane/*.kem"], cwd=KOK)
     for ad in yollar.decode().rstrip("\0").split("\0"):
         paket[ad] = (0o644, oku(ad))
+    return paket
+
+
+def ozetle(paket):
     toplam = "".join(f"{sha256(veri).hexdigest()}  {ad}\n"
                      for ad, (_, veri) in sorted(paket.items()))
     paket["SHA256SUMS"] = (0o644, toplam.encode())
