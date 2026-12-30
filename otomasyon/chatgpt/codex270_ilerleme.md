@@ -93,3 +93,34 @@ Belge aracı kök ve belgeler/ altındaki Markdown dosyalarını tarıyor.
 Yeni belgeler docs/drivers/ altında olduğundan envanter yalnız başlık
 içeriyor. [Bulgular](../../docs/drivers/codex270_bulgular.md) üç
 sorunun küçük örneklerine ve yamalarına bağlanıyor.
+
+### Kapanış
+
+00.31 · Harita satırlarını ve dayandıkları dosyaları commit'ledikten
+sonra seçici 13 hedef bildirdi. Şemsiye hedefleri çalıştırmadan paralel
+koşum ekindeki listeyle devam ettim. `python3 -B tools/sabotaj/denetle.py --yaz`
+ve `make -j1 uretilenler_yenile` birer kez çalıştı. Yüzey haritasında
+496 → 497 kapı, sabotaj envanterinde 1195 → 1211 kayıt. Yeni 16
+dolaylı çağrı statik çözülemiyor. Kaynak dönüşümleri geçici ELF
+üretilirken ve konukta sınandı.
+
+| Hedef | Saniye | Sonuç |
+|---|---:|---|
+| calistir_olcek270 | 5,97 | Önbellekle 400/400, geçiş hatası yok |
+| calistir_sabotaj158 | 3,69 | 23 test, 1211 kayıt, 482 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 5,33 | 1383 canlı satır, 1075 ayrı kapı |
+| calistir_kapi178 | 6,02 | 10 test, 4 bozma |
+| calistir_kapi_kapsam | 2,76 | 631/631 |
+| calistir_uretilenler | 8,98 | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 2,27 | 163 belge |
+| calistir_tarif_tasinabilir | 0,46 | 238 dosya |
+| lint | 16,89 | Uyarı yok |
+
+İki tablodaki 15 farklı hedefin hepsi rc 0, atlanan hedef yok.
+Sabotaj158 geniş koşum kaydı bulamadı. Yerleşim, ölçüm yaşı ve
+kaynak farkının doğrulanması entegrasyona kaldı. Tam, geniş ve
+dayanıklılık takımları çalıştırılmadı.
+
+Görev commit'ine göre 19 yol kapsamda. `git diff --check 0cb08bb52`
+temiz. Görev dosyası, derleyici, kök Makefile ve dal adı değişmedi.
+Yalnız iki üretilen tablo son ayrı commit'te. Push, PR ve birleştirme yok.
