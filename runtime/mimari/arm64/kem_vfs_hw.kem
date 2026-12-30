@@ -121,7 +121,7 @@ işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> son
     eşleş av_nesil(d) { hata(e)=>{ver hata(e);} tamam(nesil)=>{
         eğer ab_gecerli(d.okuma,lba,nesil) {
             // Kapasite ve parça sınırı isabette de denetlenir.
-            eğer lba>=ab_kapasite(d.taban) veya ab_parca_siniri(d.taban)<1 { ver hata("blok siniri"); }
+            güvensiz { eğer değil ab_geometri(d.taban,nesil.nesil olarak tam32) veya lba>=ab_geo_kap { ver hata("blok siniri"); } }
             ver tamam(av_isabet(d.okuma,lba));
         }
         ver av_oku_koy(d,lba,1,nesil);
@@ -158,8 +158,10 @@ işlev av_ustveri_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken Fat
     değişken xs: Dizi<tam64> = f.istekler;
     f.istekler=[];
     eşleş av_nesil(d) { hata(e)=>{ver hata(e);} tamam(nesil)=>{
-        değişken kap: tam64=ab_kapasite(d.taban);
-        eğer kap<=k.bolum.bas veya kap-k.bolum.bas<k.bpb.toplam_sektor veya ab_parca_siniri(d.taban)<1 { ver hata("blok siniri"); }
+        güvensiz {
+            eğer değil ab_geometri(d.taban,nesil.nesil olarak tam32) veya ab_geo_kap<=k.bolum.bas veya
+                ab_geo_kap-k.bolum.bas<k.bpb.toplam_sektor { ver hata("blok siniri"); }
+        }
         değişken i: tam32=0;
         iken i<dizi_boyut(xs) {
             değişken lba: tam64=xs[i];
@@ -281,6 +283,7 @@ işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) 
     }
 }
 işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
+    güvensiz { ab_geo_taban=0; } // Geometri her bağlamada yeniden ölçülür.
     değişken etiket: Dizi<tam64> = dizi_olustur(AB_YUVA*4);
     iken dizi_boyut(etiket)<AB_YUVA*4 { dizi_ekle(etiket,-1); }
     değişken o: AbOkuma=AbOkuma {etiket:etiket,veri:av_bayt::bayt_sifir(AB_YUVA*512)};

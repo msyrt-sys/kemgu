@@ -49,15 +49,18 @@ def etiket(w):
     b = (arm/'kem_blok_hw.kem').read_text(encoding='utf-8')
     v = (arm/'kem_vfs_hw.kem').read_text(encoding='utf-8')
     s = (b[b.index('sabit AB_YUVA:'):b.index('işlev ab_parcali_oku(')]
-         + v[v.index('işlev av_ustveri_yenile('):v.index('işlev av_fat_planla(')]
+         + v[v.index('işlev av_onbellek_tasi('):v.index('işlev av_fat_planla(')]
          + (D/'etiket.kem.in').read_text(encoding='utf-8'))
     for kod, eski, yeni in (
         (0, None, None),
-        (22, 'o.etiket[et+1]==yazim', 'doğru'),
-        (23, 'o.etiket[et+2]==nesil', 'doğru'),
-        (24, 'o.etiket[et+3]==bag', 'doğru'),
-        (26, 'o.etiket[et]= -1;', 'o.etiket[et]=l;'),
-        (28, 'o.etiket[i+1]==once', 'doğru'),
+        (21, 'o.etiket[et]==lba ve', ''),
+        (22, 'o.etiket[et+1]==n.yazim', 'doğru'),
+        (23, 'o.etiket[et+2]==n.nesil', 'doğru'),
+        (24, 'o.etiket[et+3]==n.bag', 'doğru'),
+        (25, 'once.bag!=son.bag', 'yanlış'),
+        (27, 'eğer s.asama==asama {', 'eğer s.asama==3-asama {'),
+        (28, 'o.etiket[et]= -1;', ''),
+        (30, 'o.etiket[i+1]==once.yazim', 'doğru'),
     ):
         if eski:
             assert s.count(eski)==1

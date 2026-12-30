@@ -36,10 +36,20 @@ def blok():
     v = oku("runtime/kem_virtio_blk.kem")
     b = oku(ARM / "kem_blok_hw.kem")
     # Yalnız uçtaki MMIO ve DMA erişimlerini modelle. Zincir ve gönderim gerçek.
-    dene("virtio", kes(v, "sabit VM_MAGIC", "// --- Çıplak") +
-         kes(v, "çıplak işlev vblk_dsb", "// Cihaz tara") +
-         v[v.index("çıplak işlev vblk_zincir"):] +
-         kes(b, "işlev ab_kapasite", "// H5 profili") + oku(DIZIN / "virtio.kem.in"))
+    kod = (kes(v, "sabit VM_MAGIC", "// --- Çıplak") +
+           kes(v, "çıplak işlev vblk_dsb", "// Cihaz tara") +
+           v[v.index("çıplak işlev vblk_zincir"):] +
+           kes(b, "işlev ab_kapasite", "// H5 profili") + oku(DIZIN / "virtio.kem.in"))
+    dene("virtio", kod)
+    # Bozma: saklanan geometri nesli yok sayarsa küçülen istek sınırı kaçar.
+    nokta = "ab_geo_nesil==nesil"
+    assert kod.count(nokta) == 1
+    try:
+        dene("geometri", kod.replace(nokta, "doğru"))
+    except subprocess.CalledProcessError as e:
+        assert e.returncode == 3, e
+    else:
+        raise AssertionError("bayat geometri yakalanmadı")
 
 
 def fat():
@@ -68,6 +78,7 @@ def onbellek():
 def onden():
     dene("onden", oku("drivers/fs/fat32_sektor.kem") +
          kes(oku(ARM / "kem_vfs_hw.kem"), "işlev kd_doldur(", "işlev av_bagla(") +
+         kes(oku(ARM / "kem_vfs_hw.kem"), "// Planın birlikte istediği", "çıplak işlev kd_ext2_onbellek_taban(") +
          oku(DIZIN / "onden.kem.in"))
 
 

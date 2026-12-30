@@ -10,7 +10,16 @@ işlev do_kopyala(d: tam64,s: tam64,n: tam64) {
     değişken i: tam64=0;
     iken i<n { güvensiz { değişken p: *dtam8=(d+i) olarak *dtam8; değişken q: *dtam8=(s+i) olarak *dtam8; *p=*q; } i=i+1; }
 }
-yapı KabukDisk { zil174: tam32; son174: tam64; boz: mantıksal; }
+yapı AbOkuma { bos: tam32; }
+yapı AbNesil { yazim: tam64; nesil: tam64; bag: tam64; }
+yapı KabukDisk { zil174: tam32; son174: tam64; boz: mantıksal; okuma: AbOkuma; taban: tam64; }
+küresel değişken ab_geo_kap: tam64=0;
+// Önbellek bu modelde boş. Toplu yolun gruplaması ve hatası denenir.
+işlev ab_geometri(base: tam64,nesil: tam32) -> mantıksal { ver doğru; }
+işlev ab_gecerli(o: AbOkuma,lba: tam64,n: AbNesil) -> mantıksal { ver yanlış; }
+işlev av_isabet(o: AbOkuma,lba: tam64) -> Dizi<dtam8> { ver []; }
+işlev av_nesil(d: &değişken KabukDisk) -> sonuç<AbNesil,metin> { ver tamam(AbNesil {yazim:0,nesil:0,bag:0}); }
+işlev av_oku_koy(d: &değişken KabukDisk,lba: tam64,n: tam32,nesil: AbNesil) -> sonuç<Dizi<dtam8>,metin> { ver kd_oku(d,0,lba,n); }
 yapı Bolum174 { bas: tam64; }
 yapı KabukBag { bpb: Fat32Bpb; indeks: tam32; bolum: Bolum174; }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
@@ -27,7 +36,7 @@ işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> son
 }
 işlev deneme174(b: Fat32Bpb,boz: mantıksal) -> tam32 {
     değişken k: KabukBag=KabukBag {bpb:b,indeks:0,bolum:Bolum174 {bas:7}};
-    değişken d: KabukDisk=KabukDisk {zil174:0,son174:b.toplam_sektor+7,boz:boz};
+    değişken d: KabukDisk=KabukDisk {zil174:0,son174:b.toplam_sektor+7,boz:boz,okuma:AbOkuma {bos:0},taban:1};
     eşleş fat_sektor_yeni(b) { hata(e)=>{ver 1;} tamam(v)=>{
         değişken f: FatSektor=v;
         f.imlec_etkin=doğru;
@@ -49,11 +58,46 @@ işlev deneme174(b: Fat32Bpb,boz: mantıksal) -> tam32 {
 }
 kullan drivers::fs::fat32_bpb::{ bpb_coz };
 kullan tests::drivers::fs::sektor_fikstur::{ sektor };
-kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
+// Eksikler 5..8 ve 20. Python: iki okuma. Elde olan 6 aralığı bölmez ama değişmez.
+işlev toplu174(b: Fat32Bpb,boz: mantıksal,elde: mantıksal,beklenen: tam32) -> tam32 {
+    değişken k: KabukBag=KabukBag {bpb:b,indeks:0,bolum:Bolum174 {bas:7}};
+    değişken d: KabukDisk=KabukDisk {zil174:0,son174:b.toplam_sektor+7,boz:boz,okuma:AbOkuma {bos:0},taban:1};
+    güvensiz { ab_geo_kap=b.toplam_sektor+7; }
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver 21;} tamam(v)=>{
+        değişken f: FatSektor=v;
+        eğer elde { eşleş fat_sektor_koy(&değişken f,6,bayt_sifir(512)) { hata(e)=>{ver 22;} tamam(x)=>{} } }
+        f.gerekli=5; f.istekler=[5,6,7,8,20,20,b.toplam_sektor,-1];
+        eşleş kd_doldur(&değişken d,k,&değişken f) { hata(e)=>{ver 23;} tamam(x)=>{} }
+        yazdir_tam(d.zil174);
+        eğer d.zil174!=beklenen veya dizi_boyut(f.istekler)!=0 { ver 24; }
+        eğer fat_sektor_indisi(&değişken f,5)<0 { ver 25; }
+        için l: [5,7,8,20] {
+            değişken j: tam32=fat_sektor_indisi(&değişken f,l olarak tam64);
+            eğer j>=0 { eğer oku_u8(f.kayitlar[j].veri,0)!=l+7 { ver 26; } }
+            değilse { eğer değil boz veya l==5 veya l==20 { ver 27; } }
+        }
+        eğer elde {
+            değişken j: tam32=fat_sektor_indisi(&değişken f,6);
+            eğer j<0 { ver 29; }
+            eğer oku_u8(f.kayitlar[j].veri,0)!=0 { ver 30; }
+        }
+        güvensiz { ab_geo_kap=b.toplam_sektor+6; }
+        f.gerekli=30; f.istekler=[30,31];
+        eşleş kd_doldur(&değişken d,k,&değişken f) { hata(e)=>{ver 0;} tamam(x)=>{ver 28;} }
+    } }
+}
 işlev main() -> tam32 {
     eşleş bpb_coz(sektor(0)) { hata(e)=>{ver 8;} tamam(b)=>{
         değişken rc: tam32=deneme174(b,yanlış);
         eğer rc!=0 { ver rc; }
-        ver deneme174(b,doğru);
+        rc=deneme174(b,doğru);
+        eğer rc!=0 { ver rc; }
+        rc=toplu174(b,yanlış,yanlış,2);
+        eğer rc!=0 { ver rc; }
+        rc=toplu174(b,yanlış,doğru,2);
+        eğer rc!=0 { ver rc; }
+        // 5..8 toplu okuması düşer, 20 gelir, 5 tek başına yeniden okunur.
+        ver toplu174(b,doğru,yanlış,3);
     } }
 }

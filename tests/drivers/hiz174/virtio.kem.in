@@ -11,12 +11,15 @@ küresel değişken parca: tam32=1;
 küresel değişken kisa: tam32=0;
 küresel değişken nesil174: tam32=0;
 küresel değişken bozuk: tam32=0;
+// Aygıt yapılandırmayı değiştirince neslini de artırır (VirtIO 1.2, 2.5.1).
+küresel değişken konfig174: tam32=0;
 çıplak işlev dma_frekans() -> tam64 { ver 100; }
 çıplak işlev dma_sayac() -> tam64 { ver 1; }
 çıplak işlev dma_soluklan() {}
 çıplak işlev kem_dma_bariyeri() {}
 çıplak işlev vblk_o32(a: tam64) -> tam32 {
     eğer a==65536+252 ve nesil174>0 { nesil174=nesil174+1; ver nesil174; }
+    eğer a==65536+252 { ver konfig174; }
     eğer a==65536+256 { ver 4096; }
     eğer a==65536+264 { ver azami; }
     eğer a==65536+268 { ver parca; }
@@ -61,18 +64,18 @@ işlev main() -> tam32 {
         eğer oku174(67)!=0 veya bozuk!=0 { ver 1; }
         yazdir_tam(zil);
         eğer zil!=3 { ver 2; }
-        zil=0; say=0; azami=1025;
+        zil=0; say=0; azami=1025; konfig174=1;
         eğer oku174(5)!=0 veya zil!=3 veya bozuk!=0 { ver 3; }
         zil=0; say=0; hata_zili=2;
         eşleş ab_parcali_oku(65536,7,7) {
             tamam(v)=>{ ver 4; }
             hata(i)=>{ eğer i!=2 veya zil!=2 veya say!=4 { ver 4; } }
         }
-        zil=0; say=0; azami=511;
+        zil=0; say=0; azami=511; konfig174=2;
         eğer oku174(1)!=-1 veya zil!=0 { ver 5; }
-        azami=16384; parca=0;
+        azami=16384; parca=0; konfig174=3;
         eğer oku174(1)!=-1 veya zil!=0 { ver 6; }
-        parca=1;
+        parca=1; konfig174=4;
         eğer oku174(4090)!=-1 veya oku174(0)!=-1 veya zil!=0 { ver 7; }
         // Sürekli değişen nesli sekiz denemeden sonra reddet.
         nesil174=1;

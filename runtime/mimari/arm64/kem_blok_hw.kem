@@ -19,6 +19,25 @@ işlev ab_kapasite(base: tam64) -> tam64 {
     }
     ver 0;
 }
+// Kapasite ve parça sınırı yalnız yapılandırma nesliyle değişir. KVM'de her
+// MMIO okuması konaktan döner: bir sektör 18 okuma yerine bir nesil okusun.
+// Anahtar taban, nesil ve uzlaşılan özelliklerdir. Eksik ölçüm saklanmaz.
+küresel değişken ab_geo_taban: tam64=0;
+küresel değişken ab_geo_nesil: tam32=0;
+küresel değişken ab_geo_ozellik: tam32=0;
+küresel değişken ab_geo_kap: tam64=0;
+küresel değişken ab_geo_sinir: tam32=0;
+işlev ab_geometri(base: tam64,nesil: tam32) -> mantıksal {
+    güvensiz {
+        eğer base!=0 ve ab_geo_taban==base ve ab_geo_nesil==nesil ve ab_geo_ozellik==vblk_ozellikler { ver doğru; }
+        ab_geo_taban=0;
+        ab_geo_kap=ab_kapasite(base);
+        ab_geo_sinir=ab_parca_siniri(base);
+        eğer ab_geo_kap<1 veya ab_geo_sinir<1 veya vblk_o32(base+252)!=nesil { ver yanlış; }
+        ab_geo_nesil=nesil; ab_geo_ozellik=vblk_ozellikler; ab_geo_taban=base;
+    }
+    ver doğru;
+}
 // Tek bitişik veri tanımlayıcısı. Sınırları aynı yapılandırma neslinden oku.
 çıplak işlev ab_parca_siniri(base: tam64) -> tam32 {
     değişken i: tam32=0;
@@ -60,9 +79,13 @@ işlev ab_koy(o: AbOkuma,lba: tam64,n: AbNesil,b: Dizi<dtam8>,bas: tam32) {
 }
 // Hata değeri ilk başarısız parçadan önce eksiksiz okunan sektör sayısıdır.
 işlev ab_parcali_oku(base: tam64,bas: tam64,adet: tam32) -> sonuç<Dizi<dtam8>,tam32> {
-    değişken kap: tam64=ab_kapasite(base);
+    değişken kap: tam64=0;
+    değişken sinir: tam32=0;
+    güvensiz {
+        eğer ab_geometri(base,vblk_o32(base+252)) { kap=ab_geo_kap; sinir=ab_geo_sinir; }
+        değilse { kap=ab_kapasite(base); sinir=ab_parca_siniri(base); }
+    }
     eğer bas<0 veya adet<=0 veya adet>4096 veya (adet olarak tam64)>kap-bas { ver hata(-1); }
-    değişken sinir: tam32=ab_parca_siniri(base);
     eğer sinir<1 { ver hata(0); }
     değişken veri: Dizi<dtam8> = ab_bayt::bayt_sifir(adet*512);
     değişken i: tam32=0;
