@@ -53,3 +53,9 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    Menü etiketinde ortak renk tablosu ve harf başına tek çözüm kaldı.
    x86 menü 506628 → 147751. İki kapı geçti. Seçici test_tumu.
    Ölçüm ELF'i sığdı, ayrıca derlenen üretim x86 ELF'i 1596840 çıktı.
+
+9. 13.02 — Üretim boyutu. Ortak işlev denemesi aynı x86 ELF'ini verdi.
+   İki çizim öncesi döngüde oturumu bir kez geri yazınca ARM 1409808 →
+   1352464 ve x86 1596840 → 1551784 bayt. masa231_boy her iki üretim
+   dosyasını denetliyor. 1572864 geçiyor, bir bayt fazlası reddediliyor.
+   Seçici test_tumu. x86 kabuk tahliyesi 150 tekrarda sıfır artış.

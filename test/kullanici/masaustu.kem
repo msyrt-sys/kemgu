@@ -9717,6 +9717,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         } değilse { giris_son=0; }
         değişken i: tam32=0;
         iken i<dizi_boyut(oturumlar) {
+            // Aynı turda boyut, çıktı ve bildirimler yerel kopyayı
+            // günceller. Çizim başlamadan oturumu en çok bir kez yaz.
+            değişken kaydet: mantıksal=yanlış;
             değişken t: MasaTerminal=dizi_al(oturumlar,i);
             için p: m.pencereler {
                 eğer p.kimlik==i+1 ve p.acik {
@@ -9724,7 +9727,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     // tüm metni denetle ve dizinle. Önizleme düzenlenemez.
                     eğer t.tur==MENU_DUZENLE ve t.belge.onizleme {
                         belge_ac(&değişken t,t.belge.yol,is);
-                        dizi_yaz(oturumlar,i,t);
+                        kaydet=doğru;
                         eğer h.taban!=0 { masa_hasar_pencere(&değişken h,&m,p); }
                         yenile=doğru;
                     }
@@ -9754,7 +9757,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             masa_hasar_pencere(&değişken h,&m,p); yenile=doğru;
                         }
                         eğer t.pid>0 { sis_terminal_boyutu_bildir(t.pid,sutun olarak tam64,satir olarak tam64); }
-                        dizi_yaz(oturumlar,i,t);
+                        kaydet=doğru;
                     }
                 }
             }
@@ -9767,10 +9770,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         eğer p.kimlik==i+1 { masa_hasar_pencere(&değişken h,&m,p); }
                     }
                 }
-                dizi_yaz(oturumlar,i,t);
+                kaydet=doğru;
             }
             eğer term_is_bak(&değişken t,is) {
-                dizi_yaz(oturumlar,i,t);
+                kaydet=doğru;
                 değişken cizilecek: mantıksal=değil web_mi(t.tur) veya t.pid==0 veya
                     (t.web.indirme==1 ve (t.web.govde_boy%8192)<=512);
                 eğer cizilecek { yenile=doğru; }
@@ -9784,7 +9787,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 (t.tur==MENU_ARAMA ve t.arama.bellek!=0) veya (t.tur==MENU_MUZIK ve t.muzik.bolge!=0) veya
                 (t.tur==MENU_DOSYALAR ve (t.dosya.girdi_bolge!=0 veya t.dosya.bolum_bolge!=0)))
                 ve değil pnc_acik_mi(&m,i+1) {
-                term_bolgeleri_birak(&değişken t); dizi_yaz(oturumlar,i,t);
+                term_bolgeleri_birak(&değişken t); kaydet=doğru;
             }
             eğer t.coktu {
                 eğer denetimler {
@@ -9795,16 +9798,17 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         yenile=doğru; cubuk_yenile=doğru;
                     }
                 }
-                t.coktu=yanlış; dizi_yaz(oturumlar,i,t);
+                t.coktu=yanlış; kaydet=doğru;
             }
             eğer t.indirme_bitti {
                 eğer oturum { bildirimler=bildirimler|1; }
-                t.indirme_bitti=yanlış; dizi_yaz(oturumlar,i,t);
+                t.indirme_bitti=yanlış; kaydet=doğru;
             }
             eğer t.bellek_yetmedi {
                 eğer oturum { bildirimler=bildirimler|32; }
-                t.bellek_yetmedi=yanlış; dizi_yaz(oturumlar,i,t);
+                t.bellek_yetmedi=yanlış; kaydet=doğru;
             }
+            eğer kaydet { dizi_yaz(oturumlar,i,t); }
             eğer t.pid!=0 ve t.vt.fare_izle { fare_izleyen=doğru; }
             eğer t.pid!=0 ve t.cikti>=0 ve beklenen<15 {
                 term_sayi_koy(borular,beklenen*3,t.cikti);
@@ -9832,25 +9836,27 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 için p: m.pencereler {
                     eğer p.acik {
                         değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
+                        değişken kaydet: mantıksal=yanlış;
                         eğer t.tur==MENU_AYARLAR ve guncel_bitti {
                             masa_erisim_ayar(&değişken t,erisim);
-                            dizi_yaz(oturumlar,p.kimlik-1,t);
+                            kaydet=doğru;
                             masa_hasar_pencere(&değişken h,&m,p);
                         } değilse eğer t.tur==MENU_SAAT {
                             eğer masa_saat_guncelle(&değişken t.saat,is,erisim.ses) {
                                 masa_saat_panel_ciz(&değişken t);
                                 masa_hasar_pencere(&değişken h,&m,p);
                             }
-                            dizi_yaz(oturumlar,p.kimlik-1,t);
+                            kaydet=doğru;
                         } değilse eğer t.tur==MENU_MUZIK {
-                            eğer muzik_bak(&değişken t) { masa_hasar_pencere(&değişken h,&m,p); dizi_yaz(oturumlar,p.kimlik-1,t); }
+                            eğer muzik_bak(&değişken t) { masa_hasar_pencere(&değişken h,&m,p); kaydet=doğru; }
                         } değilse eğer t.tur==MENU_IZLEYICI ve p.masa_no==m.masa_no ve değil p.kucuk {
                             t.toplam_kayip=tus_kayip;
                             için pencere: oturumlar { t.toplam_kayip=t.toplam_kayip+pencere.aktarim_kayip; }
                             masa_izleme_ciz_yazi(&değişken t,is);
-                            dizi_yaz(oturumlar,p.kimlik-1,t);
+                            kaydet=doğru;
                             masa_hasar_pencere(&değişken h,&m,p);
                         }
+                        eğer kaydet { dizi_yaz(oturumlar,p.kimlik-1,t); }
                     }
                 }
                 eğer h.adet>0 {
