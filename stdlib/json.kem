@@ -280,7 +280,19 @@ işlev json_buyuk_tam(x: tam64) -> metin {
     iken i < 20 { dizi_ekle(d, 0); i = i + 1; }
     değişken v = x;
     eğer x > 0 { v = 0 - x; }
-    iken v <= -100 {
+    // Dört basamakta tek geniş bölme. Kalan iki çifti dar sayıda ayır.
+    iken v <= -10000 {
+        değişken dört = (0 - v % 10000) olarak tam32;
+        değişken üst = (dört / 100) * 2;
+        değişken alt = (dört % 100) * 2;
+        i = i - 4;
+        d[i] = çift[üst];
+        d[i + 1] = çift[üst + 1];
+        d[i + 2] = çift[alt];
+        d[i + 3] = çift[alt + 1];
+        v = v / 10000;
+    }
+    eğer v <= -100 {
         değişken k = (0 - v % 100) olarak tam32;
         i = i - 2;
         d[i] = çift[k * 2];
@@ -958,8 +970,9 @@ işlev ja_yalin_kesir(b: Dizi<tam8>, n: tam32, ilk: tam32, nokta: tam32, tam: ta
     i = i + 1;
     değişken payda: tam64 = 1;
     iken i < n {
-        eğer b[i] < 48 veya b[i] > 57 { ver hiç; }
-        m = m * 10 + ((b[i] olarak tam64) - 48);
+        değişken rakam = (b[i] olarak tam32) - 48;
+        eğer (rakam olarak dtam32) > 9 { ver hiç; }
+        m = m * 10 + (rakam olarak tam64);
         payda = payda * 10;
         i = i + 1;
     }
@@ -1027,6 +1040,16 @@ genel işlev json_ayristir(girdi: metin) -> sonuç<JsonDeger, metin> {
                     m = m * 100000000 + sekiz;
                     i = i + 8;
                 } değilse { sınır = 0; }
+            }
+            // İki rakam sığıyorsa tek çarpımla ekle. Ayıraç varsa
+            // tekil döngü noktayı veya ilk geçersiz baytı bulur.
+            eğer i + 1 < n {
+                değişken a = (b[i] olarak tam32) - 48;
+                değişken c = (b[i + 1] olarak tam32) - 48;
+                eğer (a olarak dtam32) <= 9 ve (c olarak dtam32) <= 9 {
+                    m = m * 100 + ((a * 10 + c) olarak tam64);
+                    i = i + 2;
+                }
             }
             iken i < n ve (((b[i] olarak tam32) - 48) olarak dtam32) <= 9 {
                 m = m * 10 + ((b[i] olarak tam64) - 48);
@@ -1259,7 +1282,12 @@ işlev ks_yaz(pay: tam64, us: tam32, uyum: mantıksal) -> metin {
     // Ondalık noktasının iki yanında da basamak varsa tek çalışma
     // dizisine sondan yaz. Diğer gösterim seçimleri aşağıda aynı kalır.
     eğer e < 0 ve e >= -16 {
-        değişken boy = json_basamak(m);
+        // Pozitif payda dört basamağı tek adımda say.
+        değişken kalan = m;
+        değişken boy = 1;
+        iken kalan >= 10000 { kalan = kalan / 10000; boy = boy + 4; }
+        eğer kalan >= 100 { kalan = kalan / 100; boy = boy + 2; }
+        eğer kalan >= 10 { boy = boy + 1; }
         eğer boy + e > 0 {
             değişken d: Dizi<tam8> = dizi_olustur(boy + 1);
             değişken i = 0;
