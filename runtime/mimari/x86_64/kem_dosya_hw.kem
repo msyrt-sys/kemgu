@@ -199,6 +199,7 @@ işlev xfd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> 
 
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
     eğer f.gerekli<0 veya f.gerekli>=k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
+    eğer dizi_boyut(f.istekler)>1 { ver xfd_tek(d,k,f); }
     değişken h: tam64=0;
     güvensiz { h=xfd_havuz; }
     eğer f.toplu ve h!=0 ve kxm_o64(h)==320 {

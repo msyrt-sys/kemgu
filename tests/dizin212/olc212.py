@@ -24,4 +24,4 @@ class DizinSayac(Sayac):
 
     def bildir(self, ad, n, komut, io, ilk):
         print(ad, n, sum(komut.values()), dict(io), 'kopya', self.bayt()-ilk,
-              Counter(komut).most_common(12 if ad=='dizin' else 3), flush=True)
+              Counter(komut).most_common(22), flush=True)
