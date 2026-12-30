@@ -46,6 +46,9 @@ __attribute__((noinline)) void isaret(void) { __asm__ volatile("" ::: "memory");
 
 #ifdef __x86_64__
 #include "abi.h"
+#ifdef ESLIK
+#include "eslik.h"
+#endif
 
 static void temel(void) {
     for (int i=0; i<96; ++i) a[i]=i+1;
@@ -107,6 +110,11 @@ int main(void) {
 #ifdef __x86_64__
     temel();
     kesme();
+#ifdef ESLIK
+    sinir();
+    eslik();
+    sonuc("ES253 200000");
+#endif
 #endif
     for (boy i=0; i<sizeof(a); ++i) a[i] = b[i] = 37;
     for (boy n=1; n<=M; n*=2) {
