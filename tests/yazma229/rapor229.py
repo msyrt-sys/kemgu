@@ -13,12 +13,12 @@ def oku(kok, ad):
     return dict(arm=yukle('arm'), **yukle('pc'))
 
 
-def sec(kosular, aygit, is, io):
+def sec(kosular, aygit, islem, io):
     def toplam(r):
         return sum(sayilan(r['islev']).values())
 
-    pencereler = [d[aygit][is] for d in kosular]
-    assert all(r['io'] == io for r in pencereler), (aygit, is, pencereler[0]['io'], io)
+    pencereler = [d[aygit][islem] for d in kosular]
+    assert all(r['io'] == io for r in pencereler), (aygit, islem, pencereler[0]['io'], io)
     s = sorted(pencereler, key=toplam)
     return Counter(s[1]['islev']), [toplam(r) for r in s]
 
