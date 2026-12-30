@@ -1,0 +1,9 @@
+işlev oku(a: &Dizi<tam32>) -> tam32 { ver dizi_al(a, 0); }
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [3];
+    değişken r = dondur(&değişken a);
+    eşleş görev_başlat(|| oku(r)) {
+        tamam(g) => { ver görev_birleştir(g); }
+        hata(_) => { ver 1; }
+    }
+}

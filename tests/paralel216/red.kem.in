@@ -1,0 +1,6 @@
+kullan stdlib::paralel::{ esle };
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [0];
+    değişken b = esle([1,2], |x: tam32| { d[0] = x; ver d[0]; }, 2);
+    ver b[0];
+}

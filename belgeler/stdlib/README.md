@@ -169,6 +169,18 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 `genel işlev geo_alan_iki_kat_isaretli(xs: Dizi<tam32>, ys: Dizi<tam32>) -> tam32` | İşaretli alanın iki katı | Sonuç sığmıyorsa panik | O(n) | [test_geometri](../../test/stdlib/test_geometri.kem) (çağrı)
 `genel işlev geo_alan_iki_kat(xs: Dizi<tam32>, ys: Dizi<tam32>) -> tam32` | Alanın iki katı | Sonuç sığmıyorsa panik | O(n) | [test_geometri](../../test/stdlib/test_geometri.kem) (çağrı)
 
+## [stdlib/gruplu.kem](../../stdlib/gruplu.kem)
+
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel yapı Gruplu { iz: Dizi<tam8>; anahtar: Dizi<tam32>; veri: Dizi<tam32>; sira: Dizi<tam8>; }` | Sabit kapasiteli tam32 eşlem · [Örnekler](../../docs/drivers/codex216_kullanim.md) | Alanlar kapalı | — | [test_gruplu](../../test/stdlib/test_gruplu.kem) (tip)
+`genel işlev grup_olustur(kapasite: tam32) -> Gruplu` | 16 yuvalı gruplarla tablo açar | En az bir yuva, 715827882 üstü panik | O(n) | [test_gruplu](../../test/stdlib/test_gruplu.kem) (çağrı)
+`genel işlev grup_koy(t: Gruplu, x: tam32, y: tam32) -> tam32` | Eklerse 1, güncellerse 0 verir | Yer yoksa -1 | O(n) | [test_gruplu](../../test/stdlib/test_gruplu.kem) (çağrı)
+`genel işlev grup_bul(t: Gruplu, x: tam32) -> seçimlik<tam32>` | Anahtarın değerini okur | Yoksa hiç | O(n) | [test_gruplu](../../test/stdlib/test_gruplu.kem) (çağrı)
+`genel işlev grup_sil(t: Gruplu, x: tam32) -> mantıksal` | Anahtarı siler | Yoksa yanlış | O(n) | [test_gruplu](../../test/stdlib/test_gruplu.kem) (çağrı)
+`genel işlev grup_var(t: Gruplu, x: tam32) -> mantıksal` | Küme üyeliğini sınar | Yoksa yanlış | O(n) | [test_gruplu](../../test/stdlib/test_gruplu.kem) (çağrı)
+`genel işlev grup_benzersiz(a: Dizi<tam32>) -> Dizi<tam32>` | İlk görülme sırasıyla tekilleştirir | Boşta boş dizi | O(n²) | [test_gruplu](../../test/stdlib/test_gruplu.kem) (çağrı)
+
 ## [stdlib/istatistik.kem](../../stdlib/istatistik.kem)
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
@@ -446,6 +458,18 @@ Dışa açık bildirim yok.
 `genel işlev ya_da_cagir_tam(opt: seçimlik<tam32>, f: işlev() -> tam32) -> tam32` | Boşsa sayı üretir | Yok | O(1) | [test_opsiyonel](../../test/stdlib/test_opsiyonel.kem) (çağrı)
 `genel işlev harita_metin(opt: seçimlik<metin>, f: işlev(metin) -> metin) -> seçimlik<metin>` | Metni dönüştürür | Yoksa hiç | O(1) | [test_opsiyonel](../../test/stdlib/test_opsiyonel.kem) (çağrı)
 `genel işlev filtre_metin(opt: seçimlik<metin>, pred: işlev(metin) -> mantıksal) -> seçimlik<metin>` | Metni süzer | Yoksa hiç | O(1) | [test_opsiyonel](../../test/stdlib/test_opsiyonel.kem) (çağrı)
+
+## [stdlib/paralel.kem](../../stdlib/paralel.kem)
+
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel işlev mat_carp_paralel(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32) -> Dizi<tam32>` | Satırlara bölerek matris çarpar | Biçim ve taşma denetimi mat_carp ile aynı | O(mnp) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
+`genel işlev parcala(a: Dizi<tam32>, bas: tam32, bitis: tam32) -> Dizi<tam32>` | Yarı açık aralığı bağımsız kopyalar | Sınırlar kırpılır, ters aralık boştur | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
+`genel işlev sirala(a: Dizi<tam32>, pay: tam32) -> Dizi<tam32>` | tam32 dizisini yerinde artan sıralar | Pay 1–16 aralığına kırpılır | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
+`genel işlev esle(a: Dizi<tam32>, f: işlev(tam32) -> tam32, pay: tam32) -> Dizi<tam32>` | Öğeleri aynı sırayla dönüştürür · [Örnekler](../../docs/drivers/codex216_kullanim.md) | Saf işlem, pay 1–16 aralığına kırpılır | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
+`genel işlev indirge(a: Dizi<tam32>, birim: tam32, f: işlev(tam32, tam32) -> tam32, pay: tam32) -> tam32` | Soldan sağa birleştirir | Saf birleşmeli işlem ve iki yanlı birim | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
+`genel işlev tara(a: Dizi<tam32>, birim: tam32, f: işlev(tam32, tam32) -> tam32, pay: tam32) -> Dizi<tam32>` | Her öğe dahil önek değerlerini verir | Saf birleşmeli işlem ve iki yanlı birim | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
+`genel işlev kesirli_topla(a: Dizi<kesirli64>) -> kesirli64` | 1024 öğelik parça toplamlarını sırayla toplar | Boşta 0.0 | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
 
 ## [stdlib/rastgele.kem](../../stdlib/rastgele.kem)
 

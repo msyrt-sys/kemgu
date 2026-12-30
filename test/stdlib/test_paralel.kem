@@ -1,0 +1,56 @@
+// İki yanlı birimi sıfır olan, birleşmeli fakat değişmeli olmayan işlem.
+işlev ilk_dolu(x: tam32, y: tam32) -> tam32 {
+    eğer x == 0 { ver y; }
+    ver x;
+}
+işlev katla(x: tam32) -> tam32 { ver x*2; }
+işlev topla216(x: tam32, y: tam32) -> tam32 { ver x+y; }
+
+işlev dene216(n: tam32, p: tam32) -> tam32 {
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(a, (i%37-18)*123456789);
+        i = i+1;
+    }
+    değişken b = esle(a, katla, p);
+    değişken c = tara(a, 0, topla216, p);
+    değişken d = tara(a, 0, ilk_dolu, p);
+    değişken s = 0;
+    değişken ilk = 0;
+    eğer dizi_boyut(b) != n veya dizi_boyut(c) != n veya dizi_boyut(d) != n { ver 1; }
+    i = 0;
+    iken i < n {
+        değişken x = (i%37-18)*123456789;
+        s = s+x;
+        eğer ilk == 0 { ilk = x; }
+        eğer a[i] != x veya b[i] != x+x veya c[i] != s veya d[i] != ilk { ver 2; }
+        i = i+1;
+    }
+    eğer indirge(a, 0, topla216, p) != s veya indirge(a, 0, ilk_dolu, p) != ilk { ver 3; }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    eğer dizi_boyut(sirala([], 2)) != 0 { ver 8; }
+    değişken a: Dizi<tam32> = [3, -1, 3, -5];
+    değişken b = parcala(a, -1, 7);
+    eğer dizi_boyut(b) != 4 veya dizi_boyut(parcala(a, 3, 2)) != 0 { ver 4; }
+    değişken c = sirala(b, 16);
+    eğer c[0] != -5 veya c[1] != -1 veya c[2] != 3 veya c[3] != 3 veya a[0] != 3 { ver 5; }
+    değişken m = mat_carp_paralel([1, 2], [3, 4], 1, 2, 1);
+    eğer m[0] != 1*3+2*4 { ver 6; }
+    değişken k: Dizi<kesirli64> = [18014398509481984.0];
+    iken dizi_boyut(k) < 1024 { dizi_ekle(k, 0.0); }
+    dizi_ekle(k, -18014398509481984.0);
+    dizi_ekle(k, 1.0);
+    // Python: 2.**54 + (-2.**54 + 1.) == 0.0, düz katlama 1.0 verir.
+    eğer kesirli_topla(k) != 0.0 veya kesirli_topla([]) != 0.0 { ver 7; }
+    için p: [-1, 1, 2, 3, 4, 8, 16, 99] {
+        için n: [0, 1, 8191, 8192, 32769, 65537] {
+            değişken r = dene216(n, p);
+            eğer r != 0 { ver r; }
+        }
+    }
+    ver 0;
+}
