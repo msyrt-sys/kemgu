@@ -1,0 +1,6 @@
+tests/acilis223/*	calistir_arm_surucu_ssh
+docs/drivers/codex223*	calistir_belge_baglari
+otomasyon/chatgpt/codex223*	calistir_belge_baglari
++tests/drivers/mk/223-acilis.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++boot/efi/stub.c	calistir_arm_surucu_ssh
++drivers/usb/xhci_cekirdek.kem	calistir_arm_surucu_ssh
