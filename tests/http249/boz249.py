@@ -37,6 +37,13 @@ def denetle(w):
         ('yetkili', 'yetkili=metin_kes(s,baslik,i-baslik)', 'yetkili=ad', 32),
         ('hedef_bayt', 'c<=32 veya c>=127 { ver hata("istek hedefi")', 'c<32 veya c>=127 { ver hata("istek hedefi")', 33),
         ('noktalama', 'c>=94 ve c<=96', 'c>=94 ve c<=95', 34),
+        ('en_buyuk', 'port>65535 { ver hata("sunucu portu")', 'port>=65535 { ver hata("sunucu portu")', 35),
+        ('tasma', 'port>65535 { ver hata("sunucu portu")', 'port>65536 { ver hata("sunucu portu")', 36),
+        ('bos_port', 'port==0 { ver hata("sunucu portu")', 'port<0 { ver hata("sunucu portu")', 37),
+        ('uzanti', 'i>=n-5 ve http_bayt', 'i>n-5 ve http_bayt', 39),
+        ('dort_harf', 'i<0 veya i<n-5', 'i<0 veya i<=n-5', 38),
+        ('noktasiz', 'http_bayt(yol,i)!=46', 'http_bayt(yol,i)!=120 ve http_bayt(yol,i)!=46', 39),
+        ('katla', 'http_es_aralik(s,0,i,"host",doğru)', 'http_es_aralik(s,0,i,"host",yanlış)', 13),
     ])
 
 

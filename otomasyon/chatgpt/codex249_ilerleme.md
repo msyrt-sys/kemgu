@@ -38,3 +38,9 @@ tam, geniş ve dayanıklılık takımları kapalı. Seçicinin çıktısı önce
   P220/T002 verdi. Aralık koşulları ve döngü bayrağıyla http_test,
   sekiz pencere (8 sn), 100000 karşılaştırma ve 24 bozma geçti.
   Seçici test_tumu.
+- 18.01 · Ek tur 3. Üç alan 11444 → 10950, URL 4946 → 4375, MIME
+  4360 → 408 komut. Mikro 6 sn, taban eşliği 2,7 sn, http_test yeşil.
+  Uzantı taramasını bir erken kesince dört harfli uzantı kabul edildi
+  fakat noktasız ad da kabul edildi (39). Nokta sınırını ayrıca bozunca
+  38. Toplam 31 derlenmiş bozma 5,6 sn, beklentilerle aynı.
+  Seçici test_tumu.

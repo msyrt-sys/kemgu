@@ -47,5 +47,15 @@ işlev main() -> tam32 {
         eğer http_sozcuk(k)!=iyi { ver 34; }
         k=k+1;
     }
+    eşleş http_url("http://a:00065535/") {
+        hata(e)=>{ver 35;}
+        tamam(u)=>{eğer u.port!=65535 { ver 35; }}
+    }
+    eşleş http_url("http://a:65536/") { hata(e)=>{} tamam(u)=>{ver 36;} }
+    eşleş http_url("http://a:/") { hata(e)=>{} tamam(u)=>{ver 37;} }
+    eğer http_mime("/a.JpEg")!="image/jpeg" veya http_mime(".jS")!="text/javascript" { ver 38; }
+    eğer http_mime("xhtml")!="application/octet-stream" veya http_mime(".JPEGx")!="application/octet-stream" { ver 39; }
+    h=http_yeni();
+    eğer değil http_alan(&değişken h,"HOST: a") veya h.sunucu!="a" { ver 40; }
     ver 0;
 }
