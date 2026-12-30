@@ -88,6 +88,25 @@ class Ozellik(unittest.TestCase):
         o.degistir(2, dict(range=aralik(0, s.rindex("z"), 1), text="x"))
         self.assertEqual(o.belge("references", yer), list(konumlar(s.replace("ver z", "ver x"), "x", 0)))
 
+    def test_ayni_ad(self):
+        o = self.o
+        for ust, satir, ad in [
+            ("işlev f(f: tam32) -> tam32 { ver f; }",
+             "işlev main() -> tam32 { ver f(1); }", "f"),
+            ("sabit x: tam32 = 7;",
+             "işlev main() -> tam32 { değişken x: tam32 = x; ver x; }", "x")
+        ]:
+            with self.subTest(ad=ad):
+                self.assertEqual(o.ac(ust + "\n" + satir), [])
+                tum = [*konumlar(ust, ad, 0), *konumlar(satir, ad, 1)]
+                dis = [tum[0], tum[3 if ad == "f" else 2]]
+                ic = [x for x in tum if x not in dis]
+                self.assertEqual(o.belge("references", dis[0]["range"]["start"]), dis)
+                self.assertEqual(o.belge("references", ic[0]["range"]["start"]), ic)
+                self.assertEqual(o.belge("definition", dis[1]["range"]["start"]), dis[0])
+                self.assertEqual(o.belge("definition", ic[1]["range"]["start"]), ic[0])
+                self.assertEqual(o.bildir("didClose"), [])
+
     def test_alan_ve_golge(self):
         o = self.o
         s = ["sabit say: tam32 = 1;", "yapı K { say: tam32; }", "işlev f() -> tam32 {",

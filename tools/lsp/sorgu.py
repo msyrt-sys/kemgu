@@ -80,28 +80,46 @@ def yazi(b, liste):
 
 
 def kapsamlar(liste, son, aranan=None):
+    # Parametre işlev adını, yerel bağ da kendi ilk değerini örtmez.
+    parametre = {p for param in parametreler(liste)
+                 for i, (_, p) in enumerate(param[:-1]) if param[i+1][0] == ":"}
     kapsam = [{}]
-    for param in parametreler(liste):
-        for i, (a, p) in enumerate(param[:-1]):
-            if param[i+1][0] == ":" and p <= son:
-                kapsam[0][a] = p
+    bekleyen = {}
     once = ""
+    bildirim = None
     for i, (a, p) in enumerate(liste):
         if p > son:
             break
+        bildirim = None
         if a == "{":
             kapsam.append({})
         elif a == "}" and len(kapsam) > 1:
+            bekleyen.pop(len(kapsam), None)
             kapsam.pop()
             if len(kapsam) == 1:
                 kapsam[0].clear()
+        elif a == ";" and len(kapsam) in bekleyen:
+            ad, yer = bekleyen.pop(len(kapsam))
+            kapsam[-1][ad] = yer
+        elif p in parametre:
+            kapsam[0][a] = p
         elif len(kapsam) > 1 and once in ("değişken", "sabit", "için") and AD.fullmatch(a):
-            kapsam[-1][a] = p
+            if once == "için":
+                kapsam[-1][a] = p
+            else:
+                bildirim = (a, p)
+                bekleyen[len(kapsam)] = bildirim
         if a == aranan:
-            yield i, {a: p for kat in kapsam for a, p in kat.items()}
+            gorunen = {ad: yer for kat in kapsam for ad, yer in kat.items()}
+            if bildirim:
+                gorunen[a] = p
+            yield i, gorunen
         once = a
     if aranan is None:
-        yield None, {a: p for kat in kapsam for a, p in kat.items()}
+        gorunen = {ad: yer for kat in kapsam for ad, yer in kat.items()}
+        if bildirim:
+            gorunen[bildirim[0]] = bildirim[1]
+        yield None, gorunen
 
 
 def yereller(liste, son):

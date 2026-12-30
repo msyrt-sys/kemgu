@@ -45,3 +45,7 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
   dizisini baştan ayırma 6,551 → 6,663 ms (on turda üçer dizin, en az süre).
   Kazanç yok, kopyada bırakıldı. Alan etiketi, eksik bildirimden sonraki
   satır ve aranan adı taşıyan satır denetimleri tek tek bozulunca 1, özgün 7/7.
+- [x] Bağların başlangıcı · 19.33 · Aynı adlı parametre ve işlev, ayrıca
+  kendi ilk değerinde dış sabiti okuyan değişken örnekleri önce kırmızı,
+  düzeltmeyle paket 8/8. Derleyicinin IR çıktısında ilk değer 7. Parametre
+  kaydını silme ve yerel adı erkenden bağlama kopyaları 1.
