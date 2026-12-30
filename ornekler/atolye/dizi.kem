@@ -1,6 +1,16 @@
 kullan test::ornekler::programlar::ortak::*;
 kullan stdlib::metin::{cp_bayt_sayisi};
 
+// Eşit olmayan ilk baytta dur. Her tekrar için geçici metin ayırma.
+işlev ayni(d: Dizi<tam8>, i: tam32, boy: tam32) -> mantıksal {
+    değişken j = 0;
+    iken j < boy {
+        eğer d[i + j] != d[i - boy + j] { ver yanlış; }
+        j = j + 1;
+    }
+    ver doğru;
+}
+
 // Bir koşu = ondalık adet, iki nokta, tek Unicode kod noktası.
 // Son karakter sayı veya iki nokta olsa bile sınır bellidir.
 genel işlev sik(s: metin) -> sonuç<metin, metin> {
@@ -13,7 +23,7 @@ genel işlev sik(s: metin) -> sonuç<metin, metin> {
         değişken harf = metin_baytlardan(d, i, boy);
         değişken adet = 1;
         i = i + boy;
-        iken i + boy <= n ve metin_baytlardan(d, i, boy) == harf {
+        iken i + boy <= n ve ayni(d, i, boy) {
             adet = adet + 1;
             i = i + boy;
         }

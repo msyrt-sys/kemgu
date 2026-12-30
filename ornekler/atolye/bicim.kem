@@ -8,12 +8,14 @@ genel işlev bicim(s: metin) -> sonuç<metin, metin> {
         hata(m) => { ver hata(m); }
         tamam(d) => {}
     }
+    değişken dizi = metin_baytlari(s);
+    değişken n = dizi_boyut(dizi);
     değişken cikti = "";
     değişken girinti = "";
     değişken onceki = 0;
     değişken i = 0;
-    iken i < metin_uzunluk(s) {
-        değişken x = bayt(s, i);
+    iken i < n {
+        değişken x = (dizi[i] olarak tam32) & 255;
         eğer x > 32 {
             değişken kapat = x == 93 veya x == 125;
             değişken acildi = onceki == 91 veya onceki == 123;
@@ -27,12 +29,12 @@ genel işlev bicim(s: metin) -> sonuç<metin, metin> {
             değişken bas = i;
             eğer x == 34 {
                 i = i + 1;
-                iken i < metin_uzunluk(s) ve bayt(s, i) != 34 {
-                    eğer bayt(s, i) == 92 { i = i + 1; }
+                iken i < n ve dizi[i] != 34 {
+                    eğer dizi[i] == 92 { i = i + 1; }
                     i = i + 1;
                 }
             }
-            cikti = metin_birlestir(cikti, metin_kes(s, bas, i - bas + 1));
+            cikti = metin_birlestir(cikti, metin_baytlardan(dizi, bas, i - bas + 1));
             eğer x == 58 { cikti = metin_birlestir(cikti, " "); }
             eğer x == 91 veya x == 123 { girinti = ek(girinti, "  "); }
             onceki = x;

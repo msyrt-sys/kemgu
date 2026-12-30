@@ -1,5 +1,6 @@
 kullan test::ornekler::programlar::ortak::*;
 kullan stdlib::dosya::{ekle};
+kullan stdlib::metin::{bol_metin};
 
 // Kova başı ve zincir bağlantısı bir fazla indis taşır. Sıfır son demektir.
 // Çakışan adlar aynı zincirdedir, eşitliği daima tam metinle denetle.
@@ -31,7 +32,7 @@ işlev konum(d: Defter, ad: metin, ekle_mi: mantıksal) -> tam32 {
 işlev oynat(s: metin, eski: mantıksal, d: Defter,
              kayit: Dizi<metin>) -> sonuç<metin, metin> {
     değişken cikti = "";
-    değişken satirlar = ayir(s, 10);
+    değişken satirlar = bol_metin(s, satir());
     değişken i = 0;
     iken i < dizi_boyut(satirlar) {
         değişken t = satirlar[i];
