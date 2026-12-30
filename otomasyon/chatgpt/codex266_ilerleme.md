@@ -21,3 +21,10 @@ hatada devam, kesirde çapraz eşitlik ve JSON iletisi bozmaları kırmızı.
 Bundan sonraki bölümlerde `python3 -B tools/kapi/kapi_secici.py --taban h0/k120`
 ile önce seçime baktım. 2. bölümde yalnız test_tumu seçildi. Paralel koşum
 kuralı gereği bu seçimde test_secili çalıştırılmadı.
+
+## 3 · 22.39
+
+20 işlev grubu, 6 dizi ve 154 Python karşılığı. Boş dizi, uçlar,
+eşit sıklık, yinelenen hedef ve 33 öğe geçti. sirali_konum içinde
+küçük yerine küçük eşit seçilince farklı çıkan tüm satırlar doğrulandı.
+Seçim yalnız test_tumu.
