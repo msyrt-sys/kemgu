@@ -85,3 +85,13 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
 - [x] 18.16. Aynı sayaçla taban ve son sürümde beşer açılış. 80 aktarım
   ve 20 FAT32 satırı. Okuma 107.119 → 102.648, liste 47.196 → 44.199
   komut ortancası. Eşit turlarda dört ayrı karşılaştırma da %3'ü geçti.
+- [x] 18.16–18.18. Son virtio uzun izi 20 açılış, 47 sn. 100.000
+  istek ve 9.040 FLUSH doğrulandı. calistir_aygit247 14,31 sn (60 sn
+  sınır, 103 bozma), calistir_aygit238 9,13 sn (168 bozma), calistir_qtest
+  6/6. calistir_belge_baglari 2 sn. Bölüm 6 seçici önizlemesi 225 hedefti.
+- [x] 18.18–18.20. Tekrar calistir_bm_x86_kabuk_tahliye 128 sn geçti.
+  150 tur, dört tahliye, kabuk 2.197.696 → 2.197.696 bayt, süreç +0.
+- [x] 18.20. bozuk_surucu.py ilk koşuda UART'tan yalnız HATA önekini
+  aldığı için beklenen nedeni doğrulayamadı. Seri satırı tamamlanana
+  dek bekleyince üç tek parça, iki LFN ve 12 virtio bozması derlenip
+  beklenen hatayı verdi (17/17, 25 sn). Bu ayrı deney kısa kapıda yok.
