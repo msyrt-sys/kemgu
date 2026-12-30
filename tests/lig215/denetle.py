@@ -1,22 +1,23 @@
 """Gerçek C karşılıkları, taban eşliği ve her gövde için tek taraflı bozma."""
 from pathlib import Path
+import math
 import tempfile
 import time
 
 from esle import KOD, BOZ, dene
-from olcum import GRUP, lig, olc
+from olcum import BOYLAR, GRUP, lig, olc, yuk
 
 
 def denetle(s):
     bas, *veri = s.splitlines()
     if bas != 'iş\tbayt\tC_ns\ttaban_ns\tson_ns\tC/son_%\ttaban/son':
         raise ValueError(bas)
-    kalan = {(ad,n) for liste in GRUP.values() for ad in liste.split() for n in (64,2048,32768)}
+    kalan = {(ad,yuk(ad,n)) for liste in GRUP.values() for ad in liste.split() for n in BOYLAR}
     for satir in veri:
         ad,n,c,e,y,oran,hiz = satir.split('\t')
         kalan.remove((ad,int(n)))
         c,e,y = map(float,(c,e,y))
-        if not (0 < min(c,e,y) and max(c,e,y) < float('inf') and
+        if not (all(math.isfinite(t) and t>0 for t in (c,e,y)) and
                 oran == f'{100*c/y:.2f}' and hiz == f'{e/y:.3f}'):
             raise ValueError(satir)
     if kalan:

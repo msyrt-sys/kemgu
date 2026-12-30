@@ -8,8 +8,7 @@ import tempfile
 
 KOK = Path(__file__).resolve().parent
 sys.path.insert(0, str(KOK.parent / 'lig202'))
-import olc as once  # 202 karşılıklarını kaydeder.
-from olc import lig
+from olc import lig  # 202 karşılıklarını kaydeder.
 
 lig.TABAN = '0470e4f03316edd813049db19bc6f6a3f06de513'
 IS = lig.IS
@@ -128,6 +127,19 @@ def kur(d, grup, adlar):
                      *(['-DDOSYA'] if grup=='dosya' else [])).resolve()
 
 
+BOYLAR = (64,2048,32768)
+
+
+def yuk(ad, boy):
+    # Sayı satırında düzenek tamponunu değil, karşılaştırılan yazımı bildir.
+    tur = IS[ad][3]
+    if tur == 'tam':
+        return len(('123','-987654321','8123456789123456789')[BOYLAR.index(boy)])
+    if tur == 'kesir':
+        return len(('1.5','-9876.125','123456789.123456')[BOYLAR.index(boy)])
+    return boy
+
+
 def olc(d, desen):
     print('iş\tbayt\tC_ns\ttaban_ns\tson_ns\tC/son_%\ttaban/son',flush=True)
     for grup, liste in GRUP.items():
@@ -135,7 +147,7 @@ def olc(d, desen):
         if not adlar:
             continue
         exe = kur(d, grup, adlar)
-        sonuc = {(ad,n): [] for ad in adlar for n in (64,2048,32768)}
+        sonuc = {(ad,n): [] for ad in adlar for n in BOYLAR}
         for _ in range(3):
             for satir in sp.check_output([exe],cwd=d,encoding='utf-8',timeout=90).splitlines():
                 ad,n,c,y,e,_ = satir.split()
@@ -144,7 +156,7 @@ def olc(d, desen):
             if len(v)!=3:
                 raise ValueError((ad,n,v))
             c,e,y = map(min,zip(*v))
-            print(ad,n,c,e,y,f'{100*c/y:.2f}',f'{e/y:.3f}',sep='\t',flush=True)
+            print(ad,yuk(ad,n),c,e,y,f'{100*c/y:.2f}',f'{e/y:.3f}',sep='\t',flush=True)
 
 
 if __name__ == '__main__':
