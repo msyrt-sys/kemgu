@@ -1,0 +1,5 @@
+tests/proje280/*	calistir_surucu_konak
++tests/drivers/mk/280-proje.mk	calistir_surucu_konak calistir_kapi_kayit
++belgeler/Ilk_Proje.md	calistir_surucu_konak calistir_belge_baglari
+docs/drivers/codex280*	calistir_belge_baglari
+otomasyon/chatgpt/codex280*	calistir_belge_baglari
