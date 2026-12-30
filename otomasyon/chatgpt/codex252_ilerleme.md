@@ -33,3 +33,10 @@ tam, geniş ve dayanıklılık takımları çalıştırılmadı.
 5. **19.31 · İletiler** — C252-001…003 için küçük örnekler, çıktılar
    ve yama önerileri. Üçü de tek tanıyla 1, düzeltmeleri 0 verdi.
    Seçimde 163 belge ve 9/9 geçti, yüzey haritası yenilemeyi bekliyor.
+6. **19.32 · Kapı** — Doğrudan çağrı
+   `make -j2 -f Makefile -f tests/drivers/mk/252-kilavuz.mk calistir_kilavuz252`.
+   `/home/msyrt/sinirli.sh` altında 2,495 sn. Zaman sınırı 60 sn.
+   Geçici kopyalarda sekiz bozma da kırmızı. Kalan yerine bölüm
+   3/2 çıktısını 3/3 yaptı. İkinci tanıda teklif yerine fiyat,
+   T009 yerine T008, yinelenen bölüm, yanlış kod etiketi, bir fazla
+   bayt, 08.05 yerine 08.06 ve yanlış kaynak adı ayrı ayrı yakalandı.
