@@ -1,0 +1,104 @@
+// İki RAM ekranından biri yalnız sunum çağrılarını alır. Öteki her olayda
+// eskisi gibi arka plandan başlayarak bütün satırları yeniden kurar.
+sabit EN231: tam32=104;
+sabit BOY231: tam32=80;
+küresel değişken ekran231: tam64=0;
+küresel değişken tam231: mantıksal=yanlış;
+çıplak işlev eski231() -> mantıksal { ver tam231; }
+çıplak işlev panel231() -> Yuzey {
+    ver yuzey_bagla(ekran231,(EN231*BOY231) olarak tam64,EN231,BOY231,EN231);
+}
+işlev sun231(alan: tam64,p: tam64,adim: tam64) -> tam64 {
+    değişken g: tam32=sis_alan(alan,2) olarak tam32;
+    değişken h: tam32=sis_alan(alan,3) olarak tam32;
+    değişken x: tam32=sis_alan(alan,0) olarak tam32;
+    değişken y: tam32=sis_alan(alan,1) olarak tam32;
+    değişken k: Yuzey=yuzey_bagla(p,adim*(h olarak tam64),g,h,adim olarak tam32);
+    eğer yuzey_alan_adresi(panel231(),x,y,g,h)==0 veya yuzey_satir(k,0)==0 { ver 1; }
+    masa_kopyala(panel231(),x,y,k,0,0,g,h);
+    ver 0;
+}
+işlev oku231(y: tam64,p: tam64,n: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<n {
+        değişken c: tam32=yuzey_oku(panel231(),i olarak tam32,y olarak tam32);
+        sis_bayt_koy(p+i*3,c>>16);
+        sis_bayt_koy(p+i*3+1,c>>8);
+        sis_bayt_koy(p+i*3+2,c);
+        i=i+1;
+    }
+    ver 0;
+}
+işlev dizi231(olay: tam64,baglam: tam64,ts: Dizi<MasaTerminal>) -> tam64 {
+    değişken m: PencereMasa=pnc_masa(EN231,BOY231);
+    m.denetimler=doğru; m.duvar=doğru; m.golge=doğru;
+    eğer değil pnc_ac(&değişken m,1,1,1,80,64) veya
+        değil pnc_ac(&değişken m,2,20,12,80,64) { ver 81; }
+    değişken h: MasaHasar=masa_hasar_kur(&m,olay,EN231);
+    değişken n: tam64=(EN231*BOY231) olarak tam64;
+    değişken a: tam64=kag_ayir(n*4);
+    değişken b: tam64=kag_ayir(n*4);
+    eğer a==0 veya b==0 veya h.iz==0 veya yuzey_satir(h.imlec,0)==0 { ver 82; }
+    güvensiz { ekran231=a; masa_font_baglam=baglam; }
+    değişken tam: Yuzey=yuzey_bagla(b,n,EN231,BOY231,EN231);
+    masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,EN231,BOY231));
+    değişken t: tam64=231;
+    değişken i: tam64=0;
+    iken i<10000 {
+        t=t*48271%2147483647;
+        değişken x: tam32=(t%104) olarak tam32;
+        değişken y: tam32=(t/104%80) olarak tam32;
+        değişken j: tam32=(t/8320%2) olarak tam32;
+        değişken p: Pencere=dizi_al(m.pencereler,j);
+        masa_hasar_izle(&değişken h,&m);
+        eşleş t%11 {
+            0=>{ p.x=x%25; p.y=y%17; dizi_yaz(m.pencereler,j,p); }
+            1=>{ pnc_uste(&değişken m,p.kimlik); }
+            2=>{ p.kucuk=değil p.kucuk; dizi_yaz(m.pencereler,j,p); }
+            3=>{
+                değişken u: MasaTerminal=dizi_al(ts,p.kimlik-1);
+                değişken k: tam32=x%7;
+                dizi_yaz(u.konsol.kodlar,k,65+y%26);
+                dizi_yaz(u.konsol.arkalar,k,PNC_IC+x*257);
+                dizi_yaz(ts,p.kimlik-1,u);
+                masa_hasar_pencere(&değişken h,&m,p);
+            }
+            4=>{ m.fare_x=(m.fare_x+1)%EN231; }
+            5=>{ m.fare_x=(x%2)*(EN231-1); m.fare_y=(y%2)*(BOY231-1); }
+            6=>{ m.tema=x%2; masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,EN231,BOY231)); }
+            _=>{ m.fare_x=x; m.fare_y=y; }
+        }
+        masa_hasar_fark(&değişken h,&m);
+        eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 83; }
+        güvensiz { tam231=doğru; }
+        masa_klip_ayarla(baglam,0,m.gen,m.odak);
+        değişken sat: tam32=0;
+        iken sat<m.yuk {
+            pnc_satir_bilesik(&m,sat,0,m.gen,yuzey_satir_kodu(tam,sat),baglam,masa_satir_doldur,masa_parca_icerik,masa_parca_simge);
+            sat=sat+1;
+        }
+        masa_klip_ayarla(baglam,0,m.gen,-1);
+        güvensiz { tam231=yanlış; }
+        değişken z: tam64=fark231(a,b,n);
+        eğer z>=0 {
+            sis_metin("FARK231 "); sis_metin(tam_metin(i)); sis_metin(" "); sis_metin(tam_metin(t%11));
+            sis_metin(" "); sis_metin(tam_metin((z*2)%104)); sis_metin(" "); kag_satir(tam_metin(z*2/104));
+            ver 84;
+        }
+        i=i+1;
+    }
+    // Son çiftin son pikselini yalnız yeni ekranda boz.
+    term_sayi_koy(a,n/2-1,sis_alan(a,n/2-1)^4294967296);
+    eğer fark231(a,b,n)!=n/2-1 { ver 85; }
+    kag_satir(tam_metin(i));
+    ver 0;
+}
+
+işlev fark231(a: tam64,b: tam64,n: tam64) -> tam64 {
+    değişken z: tam64=0;
+    iken z<n/2 {
+        eğer sis_alan(a,z)!=sis_alan(b,z) { ver z; }
+        z=z+1;
+    }
+    ver -1;
+}
