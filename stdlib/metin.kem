@@ -97,6 +97,30 @@ genel işlev kucukharf(s: metin) -> metin {
 // Buyuk harfe donustur — Turkce i->İ, ı->I.
 genel işlev buyukharf(s: metin) -> metin {
     eğer metin_duz_harf(s, 105) { ver metin_buyuk_ascii(s); }
+    // Türkçe i bulunan ASCII'de dönüşen her bayt en çok iki bayt olur.
+    değişken d = metin_baytlari(s);
+    değişken n = dizi_boyut(d);
+    eğer n >= 16 ve n <= 1073741823 {
+        değişken i = 0;
+        iken i <= n - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_min(v) < 0 { ver metin_buyuk(s); }
+            i = i + 16;
+        }
+        iken i < n {
+            eğer d[i] < 0 { ver metin_buyuk(s); }
+            i = i + 1;
+        }
+        değişken çıktı: Dizi<tam8> = dizi_olustur(2*n);
+        için b: d {
+            değişken c = b;
+            eğer b >= 97 ve b <= 122 { c = (b - 32) olarak tam8; }
+            // python3 -c 'print([x-256 for x in "İ".encode()])'
+            eğer b == 105 { dizi_ekle(çıktı, -60); c = -80; }
+            dizi_ekle(çıktı, c);
+        }
+        ver metin_baytlardan(çıktı, 0, dizi_boyut(çıktı));
+    }
     ver metin_buyuk(s);
 }
 
@@ -150,11 +174,11 @@ genel işlev tekrarla(s: metin, n: tam32) -> metin {
     eğer n <= 0 { ver ""; }
     eğer n == 1 { ver birlestir("", s); }
     eğer n >= 8 {
-        değişken baytlar = metin_baytlari(s);
-        değişken boy = dizi_boyut(baytlar);
+        değişken boy = metin_uzunluk(s);
         eğer boy == 0 { ver ""; }
         değişken toplam = (boy olarak tam64) * (n olarak tam64);
         eğer boy >= 32 ve toplam >= 4096 ve toplam < 2147483647 {
+            değişken baytlar = metin_baytlari(s);
             değişken çıktı: Dizi<tam8> = dizi_olustur(toplam olarak tam32);
             değişken tur = 0;
             iken tur < n {
@@ -895,6 +919,8 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
                 dene = son + 16;
                 eğer vektor_min(v) >= 0 { son = dene; }
             }
+            // Son ASCII kuyruğunu da aynı döngüye kat.
+            iken son < L ve bayt[son] >= 0 { son = son + 1; }
             iken i < son {
                 dizi_ekle(d, bayt[i] olarak tam32);
                 i = i + 1;
@@ -913,6 +939,8 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
                 eğer b1 >= 128 ve b1 <= 191 {
                     dizi_ekle(d, (u - 192) * 64 + (b1 - 128));
                     i = i + 2;
+                    // Çok baytlı önekten sonra yeni blok başlayabilir.
+                    dene = i;
                 } değilse {
                     dizi_ekle(d, 65533);
                     i = i + 1;

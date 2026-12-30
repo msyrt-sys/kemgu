@@ -284,8 +284,8 @@ genel işlev yaz(d: JsonDeger) -> metin {
         JsonDeger::Bos => { ver "null"; }
         JsonDeger::Mantik(b) => { eğer b { ver "true"; } ver "false"; }
         JsonDeger::Sayi(n) => {
-            eğer n >= 1000000000 veya n <= -1000000000 { ver json_buyuk_tam(n); }
-            ver tam_metin(n);
+            eğer n > -1000000000 ve n < 1000000000 { ver tam_metin(n); }
+            ver json_buyuk_tam(n);
         }
         JsonDeger::Ondalik(x) => {
             eğer değil (x - x == 0.0) { ver ""; }

@@ -117,6 +117,13 @@ int main(int argc,char **argv){
         BAK(tablo_son,ayni(w,u));
 #endif
 #ifdef SAYI
+        // Büyük birleştirme yolunda eşi olmayan son dilimi de sına.
+        if(i<3){
+            int a1[1025],a2[1025],boy=1023+i;
+            for(int j=0;j<boy;j++)a1[j]=a2[j]=(int)sec()%257;
+            D p1={a1,boy,boy,4,NULL},p2={a2,boy,boy,4,NULL};
+            BAK(sirala215,sirala215(b,&p1)==&p1&&eski_sirala215(a,&p2)==&p2&&ayni(&p1,&p2));
+        }
         int v[512],w[512],q[512],r[512];double f[97],g[97];
         int m=256+sec()%257;
         for(int j=0;j<m;j++)q[j]=(int)sec();

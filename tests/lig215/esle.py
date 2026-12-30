@@ -90,6 +90,9 @@ BOZ = {
     ('oku215','ilk != 0 { x = -x; }','ilk != 0 { x = x; }'),
     ('kesirli64_kisa','i != boy + e {','i != boy + e + 1 {'),
 ], 'metin': [
+    ('buyukharf','dizi_ekle(çıktı, -60); c = -80;', 'dizi_ekle(çıktı, -60); c = -79;'),
+    ('tekrarla','eğer ilk { r = blok; ilk = yanlış; }','eğer ilk { r = s; ilk = yanlış; }'),
+    ('kod_noktalari','son < L ve bayt[son] >= 0','son < L ve bayt[son] >= -64'),
     ('ilk215','metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver hiç;',
      'metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver değer(0);'),
     ('sozluk_karsilastir','ilk < öteki { ver -1;', 'ilk < öteki { ver 1;'),
@@ -100,6 +103,8 @@ BOZ = {
     ('tekrarla','tur < n {\n                değişken i = 0;', 'tur < n - 1 {\n                değişken i = 0;'),
     ('kod_noktalari','vektor_min(v) >= 0 { son = dene; }','vektor_min(v) >= 0 { son = dene - 1; dene = son + 1; i = i + 1; }'),
 ], 'sayi': [
+    ('sirala215','dizi_ekle(ara, üçüncü);','dizi_ekle(ara, ikinci);'),
+    ('sirala215','seç = b; sağ = sağ + 1;', 'seç = a; sağ = sağ + 1;'),
     ('sirala215','xs[sağ] = t;', 'xs[sağ] = xs[sol];'),
     ('kesir215','xs[j - 1] <= xs[j]', 'değil (xs[j] < xs[j - 1])'),
     ('ist_sirala_kopya','konum, 24, 128);','konum, 24, 0);'),
