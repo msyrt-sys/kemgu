@@ -73,3 +73,38 @@ denendi. En iyi düşüş %0,4 altında kaldı. PC ELF aynı. Geri aldım,
   kapsayan `test_secili` yerine paralel koşum eki gereği kendi kapılarımı
   tek tek çalıştırdım. Ön denetimde 178, kayıt, kapsam ve taşınabilirlik
   geçti. Sabotaj envanteri bayat. Son yenilemeye bıraktım.
+
+- 18.09 · `dalga43-kilit` 61 sn, 3128 konuk tiki, maskeli giriş,
+  yanlış parola ve oturum dönüşü geçti.
+- 18.10 · Son ölçüm sürümüyle CPU 15'e sabitlenmiş üçer eşli tekrar
+  (12 konuk, 40 sn). Çekirdekten ilk kareye en kısa süre ARM64
+  158,27 → 157,02 ms, x86_64 1168,00 → 1181,13 ms. İki fark da
+  %3 altında. Eski kaynak `9541e8135` 12 turda ikinci kapanışta
+  1451072 → 1385440 bayt ile beklendiği gibi reddedildi (rc 1).
+  Ölçülmüş eski değerlerle 11 olumsuz denetim yeniden geçti.
+- 18.11 · Son kodda ELF önbelleğiyle `calistir_masa248` 27 sn,
+  `masa248_pc` 51 sn. Her birinde 7 ölçüm, 1000 tekrar ve 27 bozma.
+  ARM64 `masa102.py terminal` 9 sn, geçmiş, pano, Ctrl+C ve üç betik
+  geçti. `calistir_masa218` 33 sn, `masa218_pc` 36 sn, 50'şer olay
+  tam çizimle eşit. Hazırlıkta beş küçük RAM kipinde [24] üst bellek
+  atlandı. Beş [34] satırı veri sayacı. Görev kapılarında atlama yok.
+- 18.12 · Ön denetimde yalnız yüzey haritası ve 158 envanteri bayattı.
+  `python3 -B tools/sabotaj/denetle.py --yaz` ve
+  `make -j1 uretilenler_yenile` birer kez çalıştı. Envanterde 1103 →
+  1113 kayıt, 374 → 384 statik olarak çözülemeyen aday. Yeni on aday
+  geçici ELF kaynağındaki dolaylı `olc.degis` çağrıları. Çalışırken
+  her biri tek eşleşme gerektiriyor. Hata yok. Geniş takım ölçüm yaşı
+  bilinmiyor. Yüzey haritasında kapı sayısı 473 → 474 oldu.
+- Son denetimlerin hepsi rc 0. `calistir_sabotaj158` 3 sn,
+  `calistir_kapi_kayit` 5 sn (1052 kapı), `calistir_kapi178` 3 sn,
+  `calistir_kapi_kapsam` 1 sn (631/631), `calistir_uretilenler`
+  5 sn (65/65), `calistir_belge_baglari` 1 sn,
+  `calistir_tarif_tasinabilir` 1 sn (215 dosya), `lint` 8 sn.
+  Sürücü kapılarında `make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1`
+  kullanıldı. Günlükler yerelde `build/d248/` altında.
+- 18.13 · Hazır çekirdekle `KEMGU_ELF_ONBELLEK=0 calistir_masa248`
+  derleme dahil 46 sn, 60 sn sınırında geçti. Son seçim yine 13 hedef.
+  `git diff --check 0567c4507` temiz. 14 yolun tümü kapsamda.
+  `3043b446a` ile karşılaştırmada yalnız ilk commit'teki görev dosyası
+  ekleniyor. Dosya aynı. İki üretilen tablo en son ayrı commit'te.
+  Dal değişmedi, birleştirme, push ve PR yok.
