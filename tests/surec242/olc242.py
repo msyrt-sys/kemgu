@@ -54,7 +54,9 @@ def programlar(w, arm):
     elf['kisa.elf'] = bos[:63]
     elf['makine.elf'] = bos[:18]+struct.pack('<H', 62 if arm else 183)+bos[20:]
     # Geçerli ELF planı, süreç sözleşmesinde olmayan X izni (R yok).
-    ilk = next(i for i in range(ph, son, 56) if bos[i:i+8] == struct.pack('<II', 1, 5))
+    ph, = struct.unpack_from('<Q', bos, 32)
+    n, = struct.unpack_from('<H', bos, 56)
+    ilk, = [i for i in range(ph, ph+56*n, 56) if bos[i:i+8] == struct.pack('<II', 1, 5)]
     elf['izin.elf'] = bos[:ilk+4]+struct.pack('<I', 1)+bos[ilk+8:]
     return elf
 
@@ -104,6 +106,15 @@ def dene(w, arm, pc=PC, imaj=ARM):
             uart.gonder(b'calistir /diskler/usb0p2/bin/is.elf\r')
             ham = uart.bekle(b'KABUK_HAZIR\n', 35)
             assert re.search(rb'\[is.elf pid=\d+ cikis=0\]\nKABUK_HAZIR\n$', ham), ham
+            # Yalnız adla ve uzantı ile arama. Alt dizindeki dosyayı
+            # açar, bulunmayan komutta aynı önbelleği kullanamaz.
+            for ad in ('bos', 'bos.elf', 'bilinmeyen242'):
+                uart.gonder(f'baslat {ad}\r'.encode())
+                cevap = uart.bekle(b'KABUK_HAZIR\n', 10)
+                if ad.startswith('bos'):
+                    assert re.search(rb'\[bos.elf pid=\d+ cikis=0\]\nKABUK_HAZIR\n$', cevap), cevap
+                else:
+                    assert b'bilinmeyen komut' in cevap and b'cikis=' not in cevap, cevap
             c.expected = c.output()
             c.shutdown()
     assert re.findall(rb'^(\w+) [1-9]\d*$', ham, re.M) == [k.encode() for k in ADET], ham
