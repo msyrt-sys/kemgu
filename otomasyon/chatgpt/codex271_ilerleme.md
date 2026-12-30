@@ -76,3 +76,9 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
     ARM64 979 ve 976, PC 1004 ve 1006 tık. Uzun koşu elle çağrılıyor.
     Kısa kapıdan bağımsız. Yardım verileri hâlâ eski olduğundan ilk
     calistir_kilavuz beklendiği gibi kılavuz uyuşmazlığında durdu.
+13. 00.42 · Toplu bozma koşusu 13 retten sonra durdu. Sunucu
+    senaryosu da 143 beklediğinden eski kesme kalıbı iki yerdeydi.
+    Kalıp indir ile sınırlandı. Komut satırı iptalinde beklenen ret
+    ayrıca adlandırıldı. 26/26 kalıp tekil. Geçici kopyaya ikinci
+    eşleşmeyi koyunca ilk konuktan önce rc=1. Düzeltilmiş koşuda
+    indir çıkışını 130 beklemek doğru yerde reddedildi.

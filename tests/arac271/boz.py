@@ -19,8 +19,8 @@ BOZMALAR = [
     ('indir', 'Çok fazla yönlendirme var.', 'Döngü.', "AssertionError: ('dongu'"),
     ("indir", "indir başlıyor ", "indir bekliyor ", "AssertionError: b'indir bekliyor"),
     ("senaryo", "indir bayt {len(veri)}", "indir bayt {len(veri)+1}", "AssertionError: ('ilerleme'"),
-    ("senaryo", "c.bitir(), 143", "c.bitir(), 130", "AssertionError: ('indir', '^C"),
-    ("senaryo", "== '130\\n'", "== '143\\n'", "AssertionError"),
+    ("senaryo", "'indir', c.bitir(), 143", "'indir', c.bitir(), 130", "AssertionError: ('indir', '^C"),
+    ("senaryo", "== '130\\n'", "== '143\\n'", "AssertionError: ('satır iptali',"),
     ("senaryo", "'up': False", "'up': True", "AssertionError: ('hat kapalı'"),
     ("senaryo", "s.sendall(yanit(ON))", "s.sendall(yanit(ON[::-1]))", "AssertionError: sonra"),
     # Önce ilk soket çağrısını geçici ENOBUFS yap. Aynı akış yeniden
@@ -37,16 +37,20 @@ BOZMALAR = [
 ]
 
 
+def kaynak_yolu(ad):
+    kem = Path('test/kullanici')/(ad+'.kem')
+    return kem if kem.is_file() else D/(ad+'.py')
+
+
 def boz(ad, eski, yeni, iz):
     with TemporaryDirectory(dir='build', prefix='boz271-') as td:
-        kaynak = Path('test/kullanici')/(ad+'.kem')
+        kaynak = kaynak_yolu(ad)
         yollar = list(D.glob('*.py'))
-        if kaynak.exists():
+        if kaynak.suffix == '.kem':
             yollar.append(kaynak)
-        assert any(p.stem == ad for p in yollar)
         for p in yollar:
             s = p.read_text(encoding='utf-8')
-            if p.name == 'kos.py' and kaynak.exists():
+            if p.name == 'kos.py' and kaynak.suffix == '.kem':
                 yer = "Path('test/kullanici')/(ad+'.kem')"
                 assert s.count(yer) == 1
                 s = s.replace(yer, f"(Path('{td}/{ad}.kem') if ad=='{ad}' else {yer})")
@@ -80,5 +84,8 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     os.environ['KEMGU_ELF_ONBELLEK'] = '1'
+    # Konuk açmadan önce bütün değiştirme noktalarının tekilliğini denetle.
+    for ad, eski, yeni, iz in BOZMALAR:
+        assert eski != yeni and kaynak_yolu(ad).read_text(encoding='utf-8').count(eski) == 1, (ad, eski)
     for b in BOZMALAR:
         boz(*b)

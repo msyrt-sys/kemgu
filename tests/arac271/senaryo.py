@@ -174,7 +174,8 @@ def ilerleme(c, es, dosya):
     # Henüz komut çalışmadan iptal edilirse kabuk 130 verir.
     c.seri.gonder(b'baslat indir \x03')
     assert c.bitir().endswith('^C\n')
-    assert c.komut('echo $?') == '130\n'
+    durum = c.komut('echo $?')
+    assert durum == '130\n', ('satır iptali', durum)
     print(c.ad, 'ilerleme ve kesme doğru')
 
 
