@@ -64,3 +64,13 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   Sınır örneğini diğer ölçüm girdileri gibi şablona taşıdım. Konak artık
   üç kod ile üç artık uzunluğunun dokuz bileşimini üretiyor ve dogrula.sh
   ile çalıştırıyor. Sabotaj158 envanter yenilemesi kapanışta.
+- [x] 14.56–14.59 · Yazma aralıklarını ayırdıktan sonra KEMGU taban ve
+  son sürümlerinde 20'şer, Linux'ta 12 geçerli açılış. Linux virtio ikinci
+  açılışında ayraçtan önce 90 sn zaman aşımı verdi. Bu seriyi dışarıda
+  bırakıp üç virtio açılışını yeniden yaptım. Sonuç 312 pencere ve
+  24 ortanca satırı. NVMe 4 KiB okuma ortancası yükseldi, eşit tur
+  karşılaştırması bulgularda. calistir_aygit238 son hali 11,68 sn,
+  100.000 istek, 24 pencere ve 168 reddedilen bozma. Kayıt 1.194 canlı
+  satır, kapsam 631 çağrı, taşınabilirlik 206 dosya ve kapi178 geçti.
+  Kök veya belgeler/ altında belge eklenmediği için belge envanteri
+  yalnız şema başlığı içeriyor.
