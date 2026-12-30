@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 from agac import agac
+from tur import tur
 from olc import girdiler, kur, metin, olc, topla, yaz
 
 
@@ -18,15 +19,15 @@ def govde(ir, ad, islem):
 
 def sayi(ir, ad, onek, bit):
     # Sabitler durum taşımaz. İşaretsiz karşılaştırma negatifleri de eler.
-    boy = 4 + len(onek)
+    boy = 5 + len(onek)
     tablo = ", ".join(f'[{boy} x i8] c"{onek}{i}' + r'\00'*(boy-len(onek+str(i))) + '"'
-                      for i in range(256))
-    tur = f"[256 x [{boy} x i8]]"
+                      for i in range(4096))
+    tur = f"[4096 x [{boy} x i8]]"
     ir += f"\n@{ad}.tablo = private constant {tur} [{tablo}]\n"
     yavas = """  %r = call ptr @kdl_tam_metin_r(ptr %rho, i64 %a0)
   ret ptr %r
 """
-    return govde(ir, ad, lambda eski: f"""  %kisa = icmp ult i{bit} %a0, 256
+    return govde(ir, ad, lambda eski: f"""  %kisa = icmp ult i{bit} %a0, 4096
   br i1 %kisa, label %kucuk, label %uzun
 kucuk:
   %s = getelementptr {tur}, ptr @{ad}.tablo, i32 0, i{bit} %a0
@@ -86,7 +87,7 @@ entry:
 def aday(ir):
     ir = sayi(ir, "tam64_str", "", 64)
     ir = sayi(ir, "reg_str", "%", 32)
-    return agac(cocuklar(mangle(ir)), govde)
+    return tur(agac(cocuklar(mangle(ir)), govde), govde)
 
 
 def incele(d, ir):

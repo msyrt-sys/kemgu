@@ -9,7 +9,6 @@ import sys
 from tempfile import TemporaryDirectory
 
 BURADA = Path(__file__).resolve().parent
-SINIR = Path("/home/msyrt/sinirli.sh")
 EVRE = ["diger", "oku", "lex", "ayristir", "tip", "modul", "uret"]
 GIRIS = dict(kaynak_oku=1, lex_et=2, parse_program=3, llvm_tip_kapisi=4,
              llvm_on_coz=5, llvm_birlesik_uret=6)
