@@ -41,3 +41,33 @@ PYTHONPATH=tests/yama221 python3 -B -c 'from ornekler import ORNEK, RED; print(O
 - G523’te `523c` biçimi, ilk kolda 1 ve ikinci kolda tam64 değişkeni, T020 vermeye devam ediyor. Açık dönüş tipiyle `523ct` 42. Genişlik seçimi tanımda açık olmadığından T020 korunuyor.
 - G524’te `524l` için `değer(tamam(t))` ve ardından `_` hâlâ L001. `lin_yakalayici` yalnız dış varyantın bütünüyle karşılanmasını sorguluyor. İç içe desenlerin kapsadığı ve hâlâ doğrusal yük taşıyabilen yolların kanıtı gerekir. Şimdilik dış ve iç seçimleri ayrı ayrı açıp her yükü kendi kolunda tüketmek `524a` örneğinde 42 verdi. L001 için yama yok.
 - C221-019’da alıcının düzenini üreticideki yöntem örneklemesiyle birlikte belirlemeden ret kaldırılmamalı. Denemede `kdl.ekle.i32` ve `Dizi.ikinci$i32` görüldü. Geçerli kontrol olarak önce diziyi açık genişlikle bağlayan `420t2` tabanda ve yamalı sürümde 42 verdi.
+
+## C221-020 · Seçili takımın taban hatası
+
+`/home/msyrt/sinirli.sh python3 -B tests/hiz185/kapi.py sirala` tek başına yeterli.
+`tests/hiz185/kapi.py` satır 128’deki denetim 81 vektör saklaması bekliyor.
+Dalgadan önceki kaynaklarla kurulan `9328d6bb1` arşivinde de, çalışma ağacında da sonuç 83.
+Sıralanmış 263.246 değer karşılaştırması geçiyor. Hata işlem sayısı denetiminde çıkıyor.
+
+| Geçici deney | Değer sayısı | Vektör saklama |
+|---|---:|---:|
+| Dört öğeli üç değerli tüm atamalar | 324 | 81 |
+| Yalnız 0, 1, 3, 5, 255, 256, 257, 262145 uzunlukları | 262.922 | 2 |
+| İkisi birlikte | 263.246 | 83 |
+
+İkinci ölçümde üretilmiş IR kopyalarında yalnız birer işlevin `say185_sakla` artışını bıraktım.
+Aynı standart çıktıyla `sirala_tam` 81, `sirala_dallar` 0, `stdlib.sirali.hizli_sirala$i32` 2 verdi.
+Kapının sahibi, dört öğeli ağın beklentisini ilk deneyde ayrı ölçebilir. Uzunluk deneyinde sıralı çıktı, yazma aralığı, görev ve katılma sayıları yine denetlenmeli.
+Böylece başka bir işlevdeki saklama, sıralama ağındaki eksik bir saklamayı örtemez.
+Bu dalganın izinli yolları dışında kalan kapı ve standart kütüphane değiştirilmedi.
+
+## C221-021 ve C221-022 · Hedef 131 taban hataları
+
+Konak şemsiyesini hata sonrasında da sürdürünce iki bağımsız hata daha görüldü. Her ikisi `9328d6bb1` arşivindeki kaynaklardan kurulan derleyiciyle de oluştu.
+
+```sh
+/home/msyrt/sinirli.sh make -j1 -k -f Makefile -f tests/drivers/mk/131-hedef.mk calistir_hedef131 hedef131-kanit
+```
+
+- **C221-021.** `tools/kapi/hedef131.py` satır 538 ELF-x86_64 konuk C köprüsü için `kdl_metin_kesirli` imzasını `i64(ptr)` bekliyor. Ölçülen `double(ptr)`. İki dönüş tipi aynı genişlikte olsa da çağrı sözleşmesi farklı. Konuk için seçilen bildirimle karşı gövde birlikte denetlenmeli. Yalnız beklenen metni değiştirerek denetimi geçirmemek gerekir.
+- **C221-022.** `hedef131-kanit` bozma adımını geçiyor. Ardından `test/hedef131/eslik.py` tarafından ayrılan `deney.ll` satır 473, tanımı alınmayan `@kem_nul_ara` işlevine çağrı yapıyor. Yardımcı `runtime/kem_heap.kem` içinde tanımlı. Ayrılan gövdelerin çağırdığı yardımcıların da bulunup doğrulanması önerilir. Kapı, çalışma zamanı ve derleyici kaynaklarına müdahale edilmedi.

@@ -1,8 +1,8 @@
 # Dalga 221 · Derleyici yama sonuçları
-18 görev kaydı, 19 küçük bulgu ve 13 bağımsız yama var. Kaynak ağacına yama uygulanmadı.
+18 görev kaydı ve 13 yama incelendi. Derleyici kaynakları değişmedi.
 Önerilen 12 yama altı kapıdan geçti. 5.718 dosyada kabul veya ret değiştirmedi.
 G423-sonuc ayrıca beş örneği çalıştırıyor ama iki kayıtlı T014 tanısını kaldırıyor. İncelemeye ayrı bırakıldı.
-G006, L001 ve T020 korundu. G400 tabanda kapalı. Tam, geniş ve dayanıklılık takımlarını koşmadım.
+Kapanış kapıları geçti. Seçili takım tabanda da görülen HIZ185 sayaç farkında durdu.
 
 ## Karar ve kapsam
 
@@ -49,6 +49,7 @@ Sütunlar sırasıyla `calistir_codegen_bootstrap`, `calistir_check_kapisi`, `ca
 | G520 | 365186 | ✓ | ✓ | ✓ | ✓ | ✓ | 0 |
 | G523 | 365507 | ✓ | ✓ | ✓ | ✓ | ✓ | 0 |
 | G524 | 365139 | ✓ | ✓ | ✓ | ✓ | ✓ | 0 |
+| 11 · iki G423 hariç | 366504 | ✓ | ✓ | ✓ | ✓ | ✓ | 0 |
 | 12 · önerilen | 366573 | ✓ | ✓ | ✓ | ✓ | ✓ | 0 |
 | 13 · tüm yamalar | 366762 | ✓ | ✓ | **2 fark** | **2 fark** | ✓ | 0 |
 
@@ -77,3 +78,10 @@ Bazı tekrarlar tek işlemciye sabitlenerek `-j1` ve `--is 1` ile yapıldı. Öl
 - İlk G418 üç altın tanıyı değiştirdi ve `test/inceleme/12/p28.kem` için T013 üretti. Beklenen tipin kapsamı daraltıldı. Son turda p28 iki optimizasyon düzeyinde 42 verdi. G420’de genişlik kararını alıcıya taşımak p05’te sessiz kesilmeye yol açtı. Bu deneme elendi, açık tipli diziyle aynı metot 42 verdi.
 - G423’te yalnız denetimi değiştirmek geniş hata yükünde geçersiz IR bıraktı. İki yükün yerleşimini ayrı çıkardım. Ters sıra, iki boş iç dizi ve geniş değer ölçüldü. G523’te eksik öğeli `[hiç]` hâlâ T014. Yerel adların iki dönüşte farklı değerlere bağlandığı biçim çalıştı. Üçüncü turdaki 72 programın tamamı hem `-O0` hem `-O2` ile 42 verdi.
 - G414’te 1667 tekil ve altılı denemede düzeldi. G415’in 40131 tohumu olağan ve `--acik` kiplerinde altışar programda sıfır kusur verdi. G424 için 720042 ile 720158 iki kipte, 721276 olağan kipte geçti. 721276 açık kipte G006 üretti. İlgili korumalar için yalnız inceleme ve alternatif örnek var.
+
+## Kapanış
+
+İstenen kapılar ve lint geçti. Seçili takımda `calistir_hiz185` sıralama deneyi 81 yerine 83 saklama saydı.
+Temiz taban arşivinden yeniden kurulan derleyiciyle aynı hatayı aldım. [C221-020](codex221_yamalar/C221-ornekler.md) iki ek işlemin kaynağını ve kapsam dışı kapı için ölçüm önerisini gösteriyor.
+Konak hedeflerini hata sonrasında da sürdürdüm. `calistir_yama221` geçti. HIZ185 dışında iki kapı daha tabanla aynı hatayı verdi. `calistir_hedef131` konuk C köprüsünde beklenen ve bulunan dönüş tiplerini farklı görüyor. `hedef131-kanit` ayrılmış IR içinde `kem_nul_ara` tanımını bulamıyor. Bunlar aynı dizinde C221-021 ve C221-022 olarak kayıtlı.
+Geniş koşum kaydı bulunmadığından yerleşim denetimi uyarı verdi. Paralel koşum talimatıyla tam, geniş ve dayanıklılık takımları çalıştırılmadı.

@@ -40,3 +40,17 @@ Kaynakları bu commit’ten okudum. Yamaları yalnız `build/` içindeki geçici
   366.762 satır, G423-sonuc ile aynı iki altın fark. Bütün seçimlerde 3.440 kabul, 2.278 ret.
   Son `--tek` koşumları 13/13, `--temel` 47 değişim, 22 sabit, 33 ret ve 1667.
   `calistir_kapi178` 10 sınama ile dört bozmayı, `calistir_chatgpt_kopru` kart ve 323 sınamayı geçti.
+- [x] Kapanış · İki G423 parçasını da dışarıda tutan ek kontrol 6/6, 366.504 satır ve 0 kabul/ret farkı.
+  `python3 -B tools/sabotaj/denetle.py --yaz` ile envanteri, `make -j1 uretilenler_yenile` ile yüzey haritasını
+  birer kez güncelledim. Araç ayrıca lig680’in iki mevcut satır numarasını düzeltti.
+  `calistir_kapi_kayit calistir_sabotaj158 calistir_kapi_kapsam calistir_uretilenler calistir_belge_baglari calistir_tarif_tasinabilir`
+  geçti. 65 üretilmiş dosya güncel. Sabotaj envanterinde 999 kayıt, 272 çözülemeyen aday, 0 hata.
+  Geniş koşum kaydı bulunmadığı için yerleşim doğrulaması uyarı verdi. Geniş takımı başlatmadım.
+  `make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_yama221 calistir_kapi178 lint` geçti.
+- [!] `make -j1 test_secili TABAN=9328d6bb1` dokuz hedef seçti. BELGE15 x86_64 QEMU’da 8 kaynak ve 178 komut,
+  köprüde kart ve 323 test, senaryo denetiminde 374 betik ve 228 senaryo geçti.
+  Konak şemsiyesi HIZ185 sıralama sayacında durdu. Sıralama doğru, 81 yerine 83 saklama.
+  HIZ185’in kalan altı deneyini ayrıca çalıştırdım, geçti. `make -j1 -k calistir_surucu_konak`
+  ile devam edince HEDEF131 konuk imzası ile yardımcı işlev eksikliği de görüldü.
+  Üçünü de `git archive 9328d6bb1` kopyasında yamasız derleyiciyi yeniden kurarak doğruladım.
+  Ayrıntılar ve öneriler C221-020, C221-021, C221-022’de. Kapsam dışı ölçütleri değiştirmedim.
