@@ -22,7 +22,12 @@ from dalga43_surec import CEKIRDEK, cekirdek_derle
 HAZIR = b'KABUK_HAZIR\n'
 SATIRLAR = ['İzmir mavi', 'Ankara gri', 'İzmir yeşil']
 METIN = '\n'.join(SATIRLAR)
+ARAMA = ['aaba', 'aba', 'abax', 'ab', 'abaaba', 'çığ', 'a.b', '']
 VERI = {
+    'ara.txt': ('\n'.join(ARAMA)+'\n').encode(),
+    'bos.txt': b'',
+    'boz.txt': b'abc\x00def\n',
+    'bayt.txt': b'a\xffb\n',
     'ic.ks': b'echo $#:$1:$2\n',
     'dis.ks': b'echo bas:$1\ncalistir -e veri/ic.ks $2 son\necho bit:$1\n',
     'iken.ks': ('ayarla DEVAM=evet\niken kosul $DEVAM = evet\n'
@@ -130,6 +135,18 @@ def oturum(mimari, komut, say):
             print(mimari, 'betik', i, satir, hedef, b, flush=True)
             hatalar.append(f'betik {i}')
     print(mimari, 'betik', len(BETIK)-sum(isinstance(x, str) for x in hatalar), '/', len(BETIK))
+    # Aynı girdi için bağımsız düzenli ifade kâhini. Boş satır da sayılır.
+    for desen in ('aba', '^aba', 'aba$', '^aba$', '^$', 'a.b', 'a[ab]a', 'a+b', 'çığ', 'a{2}'):
+        b = komut(f'baslat grep -n {desen} < veri/ara.txt')
+        hedef = ''.join(f'{i}:{satir}\n' for i, satir in enumerate(ARAMA, 1) if re.search(desen, satir))
+        assert b == hedef.encode(), (mimari, desen, b, hedef)
+        assert komut('echo $?') == (b'0\n' if hedef else b'1\n')
+    assert komut('baslat grep abc < veri/boz.txt') == 'HATA grep Girdide NUL var. Arama için metin dosyası seçin.\n'.encode()
+    assert komut('echo $?') == b'2\n'
+    assert komut('baslat grep � < veri/bayt.txt') == b'a\xffb\n'
+    assert komut('baslat grep abc < veri/bos.txt') == b''
+    assert komut('echo $?') == b'1\n'
+    print(mimari, 'arama', '13 / 13')
     return hatalar
 
 

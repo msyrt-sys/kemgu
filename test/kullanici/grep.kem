@@ -1,3 +1,5 @@
+kullan drivers::uygulama::bul::{ bul_bayt_adimi, bul_on_ek };
+kullan drivers::ortak::utf8::{ utf8_coz };
 kullan stdlib::regex::{ Regex, derle, eslesir };
 
 yapı GrepAyar { numara: mantıksal; duyarsiz: mantıksal; ters: mantıksal; }
@@ -80,7 +82,52 @@ işlev grep_duyarsiz(desen: metin) -> metin {
     ver metin_baytlardan(met,0,dizi_boyut(met));
 }
 
-işlev grep_oku(r: &değişken Regex,fd: tam64,ayar: GrepAyar) -> tam64 {
+// Düz metnin başındaki ^ ve sonundaki $ dışında işleç varsa Regex kullan.
+// Bozuk UTF-8 de U+FFFD ile eşleşebilir. Bu durumda bayt eşitliği yetmez.
+işlev grep_duz_mu(desen: metin) -> mantıksal {
+    değişken xs: Dizi<tam32> = utf8_coz(desen);
+    değişken i: tam32=0;
+    için k: xs {
+        eğer k==65533 veya k==92 veya k==40 veya k==41 veya k==91 veya k==123 veya
+            k==46 veya k==42 veya k==43 veya k==63 veya k==124 veya
+            (k==94 ve i!=0) veya (k==36 ve i+1!=dizi_boyut(xs)) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev grep_duz_ara(satir: tam64,boy: tam64,met: metin,on: Dizi<tam32>,bas: mantıksal,son: mantıksal) -> mantıksal {
+    değişken n: tam32=dizi_boyut(on);
+    eğer n==0 { ver değil (bas ve son) veya boy==0; }
+    eğer boy<(n olarak tam64) veya (bas ve son ve boy!=(n olarak tam64)) { ver yanlış; }
+    değişken i: tam64=0;
+    eğer son { i=boy-(n olarak tam64); }
+    değişken j: tam32=0;
+    iken i<boy {
+        j=bul_bayt_adimi(met,on,j,sis_bayt_al(satir+i));
+        eğer j==n { ver doğru; }
+        i=i+1;
+        eğer bas ve (j olarak tam64)!=i { ver yanlış; }
+    }
+    ver yanlış;
+}
+
+işlev grep_oku(r: &değişken Regex,fd: tam64,ayar: GrepAyar,desen: metin) -> tam64 {
+    değişken duz: mantıksal=değil ayar.duyarsiz ve grep_duz_mu(desen);
+    değişken bas: mantıksal=yanlış;
+    değişken son: mantıksal=yanlış;
+    değişken met: metin=desen;
+    değişken on: Dizi<tam32> = [];
+    eğer duz {
+        değişken n: tam32=metin_uzunluk(desen);
+        bas=grep_bayt(desen,0)==94;
+        son=n>0 ve grep_bayt(desen,n-1)==36;
+        değişken i: tam32=0;
+        eğer bas { i=1; }
+        eğer son { n=n-1; }
+        met=metin_kes(desen,i,n-i);
+        on=bul_on_ek(met);
+    }
     değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI+1);
     eğer p==0 { ver mt_hata("HATA grep Bellek yetmedi. Kullanmadığınız programları kapatın."); }
     değişken o: MtOkuyucu=mt_okuyucu(fd,p);
@@ -93,7 +140,10 @@ işlev grep_oku(r: &değişken Regex,fd: tam64,ayar: GrepAyar) -> tam64 {
         sis_bayt_koy(satir+boy,0);
         değişken metin_degeri: metin=sis_dize(satir);
         eğer (metin_uzunluk(metin_degeri) olarak tam64)!=boy { ver mt_hata("HATA grep Girdide NUL var. Arama için metin dosyası seçin."); }
-        eğer eslesir(r,metin_degeri)!=ayar.ters {
+        değişken uydu: mantıksal=yanlış;
+        eğer duz { uydu=grep_duz_ara(satir,boy,met,on,bas,son); }
+        değilse { uydu=eslesir(r,metin_degeri); }
+        eğer uydu!=ayar.ters {
             bulundu=doğru;
             eğer ayar.numara ve (değil mt_yaz(tam_metin(sira)) veya değil mt_bayt_yaz(58)) { ver mt_hata("HATA grep Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
             eğer değil mt_satir_yaz(satir,boy) { ver mt_hata("HATA grep Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
@@ -139,6 +189,6 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer fd<0 { ver mt_hata("HATA grep Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin."); }
     eşleş derle(desen) {
         hata(e) => { ver mt_hata("HATA grep desen"); }
-        tamam(r) => { değişken gecici: Regex=r; ver grep_oku(&değişken gecici,fd,a); }
+        tamam(r) => { değişken gecici: Regex=r; ver grep_oku(&değişken gecici,fd,a,desen); }
     }
 }

@@ -48,3 +48,8 @@ Paralel koşum eki tam, geniş ve dayanıklılık takımlarını yasaklıyor.
    geçti. Kapsam 631/631, taşınabilir tarif 227 dosya. Seçim 15
    hedefe çıktı. Paralel ek uyarınca şemsiyeler yerine kendi kapıları
    ve ekin belirttiği hedefler koşuluyor.
+
+Ek tur 2 · 21.08 · 19, 20 ve 21 düz aramaları için ortak bul
+önek tablosu. ARM 14274/13235/14242, PC 15885/14854/16200.
+Eski ve yeni sürümde 13 ek arama geçti. Küçük eşleşmeyen ASCII
+desende ek iş var (ARM 4965 → 5073, PC 5632 → 6083).
