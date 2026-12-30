@@ -35,3 +35,16 @@ genişlerse paralel koşum eki uyarınca yalnız bölüm kapıları çalıştı.
   İlk tablo bozması sınır paniğine düştü. Yanlış yuva yazdıran ikinci
   bozma tablo_son tur 7'de FARK verdi. Diğer yeni bozmalar yoğun küme,
   ayraç, tam64 son rakamı ve üst sınır. Seçici test_tumu döndürdü.
+
+## 3. Paralel satırlar ve kıyas · 10.10
+
+- Eski imzalara dokunmadan satir_esle eklendi. Ayrı dizilere kopyalanan
+  metinler ve işçi çıktısı çağıranın bölgesinde. İki işte 4095, 4096,
+  8193 satır, ret, kısmi ret, girişin korunması, boş, hatalı JSON ve
+  UTF-8 sınandı. İlk ölçüsüz teste saat kancası eklemek bas185 hatası
+  verdi. Saat yalnız kıyas yolunda. paralel216, 11 bozma ve ikinci
+  kıyas yeşil. İşçide sabit sıfır ve yanlış satır indisi ayrı ayrı kod 11.
+- C / OpenMP 4 / tek / pay 4 hücreleri yedi sürecin en küçüğü (ms).
+  Eşleme 22,14 / 10,11 / 23,55 / 8,88. Sıralama 161,93 / 101,50 /
+  146,59 / 116,49. Sözcük 4,59 / 1,41 / 9,28 / 3,64. JSON 1,28 /
+  0,79 / 12,82 / 8,36. Sıralama iki koşucuda. Seçici test_tumu döndürdü.

@@ -30,9 +30,9 @@ static int kuvvet(int i) {
     return s;
 }
 
-static int kelime(int i) {
+static int kelime(const char *satir) {
     int s=0, arada=1;
-    for (const char *p=metinler[i%SATIR]; *p; ++p) {
+    for (const char *p=satir; *p; ++p) {
         if (*p==' ' || *p=='\t') arada=1;
         else { s+=arada; arada=0; }
     }
@@ -40,8 +40,7 @@ static int kelime(int i) {
 }
 
 // Girdi şeması boş olmayan tamsayı dizileridir.
-static int oku_json(int i) {
-    const char *p=diziler[i%SATIR];
+static int oku_json(const char *p) {
     if (*p++!='[') abort();
     int s=0;
     for (;;) {
@@ -100,10 +99,12 @@ int main(int argc, char **argv) {
     omp_set_num_threads(p);
 #endif
     int *a=malloc(sizeof(int)*n), *b=malloc(sizeof(int)*n);
+    const char **satirlar=is>=6 ? malloc(sizeof(*satirlar)*n) : NULL;
     int t=216;
     for (int i=0; i<n; ++i) {
         if (is==1) { a[i]=i%31-15; b[i]=i%53-26; }
         else if (is==2) { t=t*1664525+1013904223; a[i]=t; }
+        else if (is>=6) satirlar[i]=(is==6 ? metinler : diziler)[i%SATIR];
         else a[i]=i;
     }
     bas185(NULL);
@@ -121,13 +122,15 @@ int main(int argc, char **argv) {
         #pragma omp parallel for schedule(dynamic, 256)
         for (int i=0; i<n; ++i)
             c[i]=is==0 ? mandel(a[i]) : is==3 ? kuvvet(a[i]) :
-                is==4 ? kelime(a[i]) : oku_json(a[i]);
+                is==4 ? kelime(metinler[a[i]%SATIR]) : is==5 ? oku_json(diziler[a[i]%SATIR]) :
+                is==6 ? kelime(satirlar[i]) : oku_json(satirlar[i]);
     }
     bit185(NULL);
     int64_t h=1, s=0;
     for (int i=0; i<n; ++i) { h=h*65599+c[i]; s+=c[i]; }
     printf("%d\n%" PRId64 "\n%" PRId64 "\n",n,h,s);
     if (c!=a) free(c);
+    free(satirlar);
     free(a);
     free(b);
 }

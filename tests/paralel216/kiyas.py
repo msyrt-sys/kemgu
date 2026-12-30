@@ -1,4 +1,4 @@
-"""Altı işin büyüklük, sıraya duyarlı özet ve toplamını karşılaştır."""
+"""İşlerin büyüklük, sıraya duyarlı özet ve toplamını karşılaştır."""
 from pathlib import Path
 import json
 import subprocess as sp
@@ -8,7 +8,8 @@ import tempfile
 from olc import DIZIN, derle, oku, olc
 
 ISLER = [("Mandelbrot", 512*384), ("Matris", 1024**2), ("Sıralama", 2**20),
-         ("N-cisim", 8192), ("Sözcük", 131072), ("JSON", 32768)]
+         ("N-cisim", 8192), ("Sözcük", 131072), ("JSON", 32768),
+         ("Satır-sözcük", 131072), ("Satır-JSON", 32768), ("Büyük-sıralama", 2**24)]
 
 
 def girdiler(td):
@@ -46,7 +47,9 @@ def kiyas(td, sec):
     for i, (ad, n) in enumerate(ISLER):
         if sec and str(i) not in sec:
             continue
-        olcum = [olc(exe, i, n, pay) for _, exe, pay in kip]
+        # Büyük boy aynı sıralama kodunun gerçek işçi açan yoludur.
+        islem = 2 if i == 8 else i
+        olcum = [olc(exe, islem, n, pay) for _, exe, pay in kip]
         if len({o for o, _ in olcum}) != 1 or int(olcum[0][0].split()[0]) != n:
             raise ValueError((ad, olcum))
         print(ad, *(t[0] for _, t in olcum), *olcum[0][0].decode().split(), flush=True)

@@ -439,5 +439,6 @@ paralel.sirala	tam32 dizisini yerinde artan sıralar	Pay 1–16 aralığına kı
 paralel.parcala	Yarı açık aralığı bağımsız kopyalar	Sınırlar kırpılır, ters aralık boştur	O(n)
 paralel.esle	Öğeleri aynı sırayla dönüştürür · [Örnekler](../../docs/drivers/codex216_kullanim.md)	Saf işlem, pay 1–16 aralığına kırpılır	O(n)
 paralel.indirge	Soldan sağa birleştirir	Saf birleşmeli işlem ve iki yanlı birim	O(n)
+paralel.satir_esle	Metin satırlarını sırayla tam32 sonuçlarına eşler	Saf işlem, pay 1–16 aralığına kırpılır	O(n) ve işlem maliyeti
 paralel.tara	Her öğe dahil önek değerlerini verir	Saf birleşmeli işlem ve iki yanlı birim	O(n)
 paralel.kesirli_topla	1024 öğelik parça toplamlarını sırayla toplar	Boşta 0.0	O(n)
