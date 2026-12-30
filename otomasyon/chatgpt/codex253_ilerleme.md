@@ -23,3 +23,11 @@ Komutlar seri `make -j1` ile çalıştı. Sürücü alt yapımındaki kapılarda
 - [x] 19.48 · Son ölçümde iki mimarinin 294 hücresi hem taban hem son tablolarıyla birebir aynı. BSP int 128 dönüşü, FP kurulumu 192→81 ve kayıt boşaltma 131→67, ARM64 sayfa sıfırlama 903→903. `calistir_x86ilkel253` 11,07 sn. 12 derlenen kod bozması, 15 komut tavanı ve iki yazmaç bozması beklendiği gibi reddedildi. Seçici tam takımı önerdi, çalıştırılmadı.
 
 VARSAYIM — Karşılaştırma çekirdeğin NUL sonlandırmalı metin eşitliğidir. Ek turlarda 1 MiB ölçümündeki en yüksek üç komut sayısı seçildi. Ortak öbeğe dokunmadan x86_64 çağrı noktaları değiştirildi. Kök veya belgeler altında yeni belge bulunmadığı için belge envanterine yalnız zorunlu başlık eklendi.
+
+## Kapanış
+
+- [x] 19.48 · `calistir_sabotaj158` 2 sn. 1139 kayıt, 410 çözülemeyen kayıt, 0 hata. Bu dalganın 12 derlenen bozması kendi kapısında çalışır. Geniş takım için süre ve yaş kaydı yok.
+- [x] 19.48 · `calistir_kapi_kayit` 3 sn, 1280 canlı satır, 1058 kapı. `calistir_kapi178` 5 sn, 10 sınama ve 4 bozma. `calistir_kapi_kapsam` 1 sn, 631/631. `calistir_tarif_tasinabilir` 221 dosya, 1 sn altında.
+- [x] 19.49 · İlk `calistir_uretilenler` ve `lint` yüzey haritasındaki eski kapı sayısını yakaladı. `make -j1 uretilenler_yenile` yalnız bu sayıyı 479→480 değiştirdi. Sonrasında `calistir_uretilenler` 5 sn, 65 güncel dosya. `calistir_belge_baglari` 1 sn, 160 belge. `lint` 8 sn, uyarı yok.
+
+Altı bölüm ve iki ek tur tamamlandı. Görevin 13 kapısı ve köprü geçti. Yeni C253 kusuru yok. Son seçimde MMU ve süreç dosyaları için ek kurallar var, birincil eşleşme yok. Seçicinin tam takım yedeği korundu. Paylaşımlı koşum kuralı gereği tam, geniş ve dayanıklılık takımları çalıştırılmadı. Yalnız yerel commit atıldı.
