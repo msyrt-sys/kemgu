@@ -22,3 +22,9 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    Mevcut sekiz baytlık yolları korudum. piksel.py 100000 durum, kopya,
    dolgu ve karışım bozmaları 51/52/53. Menüde ek çağrı maliyeti var.
    Seçici test_tumu.
+
+4. 12.47 — 196 baytlık imleç altı, iz veya RGB okuması. İki konukta
+   12'şer eşlik. İmleç 15441/15732 komut, arka plan 0. Tutma sırasında
+   pencere değişebildiğinden bu yolu yalnız serbest harekete daralttım.
+   Eski kolu beyaz bırakmak (244,165) farkı verdi. Seçici test_tumu.
+   genis.py dolgu 669892, kopya 1079102, gri 1638409 komut, üç tavan geçti.

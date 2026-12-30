@@ -1,9 +1,9 @@
 kullan drivers::ekran::pencere::{ Pencere, PencereAlan, PencereMasa, pnc_masa, pnc_ac };
-yapı MasaHasar { kirli: Dizi<PencereAlan>; adet: tam32; }
+yapı MasaHasar { yalniz_fare: mantıksal; kirli: Dizi<PencereAlan>; adet: tam32; }
 
 işlev main() -> tam32 {
     değişken m: PencereMasa=pnc_masa(640,480);
-    değişken h: MasaHasar=MasaHasar {kirli:[],adet:0};
+    değişken h: MasaHasar=MasaHasar {yalniz_fare:yanlış,kirli:[],adet:0};
     eğer değil pnc_ac(&değişken m,1,100,100,300,200) veya
         değil pnc_ac(&değişken m,2,100,100,300,200) veya
         değil pnc_ac(&değişken m,3,300,200,200,200) { ver 1; }
