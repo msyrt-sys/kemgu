@@ -118,6 +118,7 @@ genel işlev onbellek_koy(c: &değişken Onbellek, lba: tam64, b: Dizi<dtam8>, k
     }
     c.saat=c.saat+1; sona(c,i,OnbellekKaydi { lba: lba, veri: veri, kirli: kirli, surum: c.saat }); ver tamam(doğru);
 }
+genel işlev onbellek_kirli(c: &değişken Onbellek) -> tam32 { ver c.kirli_adet; }
 genel işlev onbellek_plan(c: Onbellek) -> Dizi<OnbellekKaydi> {
     değişken xs: Dizi<OnbellekKaydi> = []; değişken i: tam32 = 0;
     eğer c.kirli_adet==0 { ver xs; }

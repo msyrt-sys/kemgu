@@ -1262,7 +1262,7 @@ işlev kd_toplu_izin(a: &değişken BlokDonanim) -> mantıksal {
     eğer dizi_boyut(a.sifreler)!=0 { ver yanlış; }
     eşleş a.sifreli_veri { değer(v)=>{ver yanlış;} hiç=>{} }
     eşleş a.kurulum { değer(v)=>{ver yanlış;} hiç=>{} }
-    ver dizi_boyut(onbellek_plan(a.onbellek))==0;
+    ver onbellek_kirli(&değişken a.onbellek)==0;
 }
 işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,veri: mantıksal,meta: mantıksal,tani: mantıksal) -> sonuç<mantıksal,metin> {
     değişken asama: tam32 = 0;

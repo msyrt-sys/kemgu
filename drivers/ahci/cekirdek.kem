@@ -219,7 +219,10 @@ işlev istek_kur(s: &değişken AhciDurum, lba: tam64, sayi: tam32, islem: tam32
     eğer değil s.hazir veya s.adim != 100 { ver hata("ahci hazir degil"); }
     eğer s.atapi ve islem!=1 { ver hata("ATAPI salt okunur"); }
     eğer islem != 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
-    değişken b: Dizi<dtam8> = []; s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
+    // Sonucun boyu yukarıda sınırlandı. Büyük ve doğrudan aktarımda yer ayırma.
+    değişken yer: tam32=0;
+    eğer islem==1 ve sayi<=65536/s.blok_bayt { yer=sayi*s.blok_bayt; }
+    değişken b: Dizi<dtam8> = dizi_olustur(yer); s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
 }
 genel işlev ahci_oku(s: &değişken AhciDurum, lba: tam64, sayi: tam32) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,lba,sayi,1,b); }
 // veri Bitti/Hata yanıtına kadar değiştirilemez.
