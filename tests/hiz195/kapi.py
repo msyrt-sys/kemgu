@@ -10,7 +10,7 @@ import boy
 import secmeli
 
 
-TAVAN = {"json": 95000, "denetim": 90000, "kacis": 920000, "tam": 2500,
+TAVAN = {"json": 95000, "denetim": 90000, "kacis": 920000, "tam": 7500,
          "regex": 29000, "sinir": 22000, "say": 18000, "bayt": 18000,
          "utf8": 270000, "suz": 220000, "us": 4000}
 

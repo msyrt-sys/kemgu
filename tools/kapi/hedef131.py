@@ -533,10 +533,9 @@ def arac_istekleri(b, dizin, tanim, abi):
     mim = "aarch64" if b.hedef == AELF else "x86_64"
     dis = tanim.copy()
     for p in (elf.KEMGU_KESIR_ABI, elf.KEMGU_ONDALIK):
-        dis.update(c_tanimlari(f"clang -target {mim}-unknown-none -ffreestanding -mgeneral-regs-only -c -o $@", str(p)))
-    # Konuk derleyicisinin C köprüsü binary64 bitlerini genel yazmaçta taşır.
-    for ad, c, kem in (("kdl_metin_kesirli", "i64(ptr)", "double(ptr)"),
-                       ("kdl_kesirli_metin", "ptr(i64)", "ptr(double)"),
+        dis.update(c_tanimlari(f"clang -target {mim}-unknown-none -ffreestanding {' '.join(elf.kullanici_bayraklari(b.hedef == AELF))} -c -o $@", str(p)))
+    for ad, c, kem in (("kdl_metin_kesirli", "double(ptr)", "double(ptr)"),
+                       ("kdl_kesirli_metin", "ptr(double)", "ptr(double)"),
                        ("kdl_metin_kesirli_gecerli", "i32(ptr)", "i1(ptr)")):
         if dis.get(ad) != c:
             raise ValueError(f"{b.hedef} konuk C köprüsü {ad} {dis.get(ad)} ≠ {c}")

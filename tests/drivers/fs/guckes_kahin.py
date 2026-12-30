@@ -115,6 +115,30 @@ def yazma_suruyor(seri, konum, sira, hedef, n):
         raise AssertionError(hata)
 
 
+def yazma_toplami(w, esp, veri, hazir=None):
+    """Kesilmeyen yazının istek sayısı. Yazıcı komşu sektörleri birleştirdiği
+    için sayı sabit değildir; kesme noktaları bu aralıktan seçilir."""
+    if hazir is None:
+        alt,usb,nvme,sata = imajlar(w,esp,veri,'gsay.')
+        makine,aygit,etiket = {},'dusb','USB'
+    else:
+        alt,usb,nvme,sata,_ = hazir('say')
+        makine = {'acilis':'nvme','xhci':False,'klavye':'ps2'}
+        aygit,etiket = 'dnvme','NVMe'
+    with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
+        c = SurecConsole(alt,q,p,seri,disk=etiket)
+        konum = seri.stat().st_size
+        c.input('calistir /ev/bin/guckes.elf')
+        wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10, bildirim=seri)
+        bas = yazma_sayisi(q,aygit)
+        wait_for(p, lambda: b'KESINTI YAZ BITTI\n' in seri.read_bytes()[konum:], seconds=60, bildirim=seri)
+        toplam = yazma_sayisi(q,aygit)-bas
+        c.shutdown()
+    shutil.rmtree(alt)
+    assert toplam >= 12, toplam
+    return toplam
+
+
 def kes(w, esp, veri, sira, hedef, *, hazir=None):
     if hazir is None:
         alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
@@ -128,11 +152,8 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
     once = sha256(usb[0].read()).hexdigest()
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
         c = SurecConsole(alt,q,p,seri,disk=etiket)
-        iops = 10 if hedef is None else 90
-        # Günlük ve metadata evresinde 90 IOPS ile 80. yazıdan 87. yazıya
-        # tek sorguda geçilebiliyor (NVMe ve USB). Son evreyi ayır.
-        if hedef is not None and hedef >= 65:
-            iops = 20
+        # İki yazı arası 50 ms: 2 ms'lik yoklama hiçbir noktayı atlamaz.
+        iops = 10 if hedef is None else 20
         q.call('block_set_io_throttle', {'device': aygit, 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
                                         'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
         konum = seri.stat().st_size
@@ -212,7 +233,8 @@ def kurulu_kesintiler(w, hedeften, esp, veri, program, adet, bas_tohum):
                 Parti(disk,veri.no,veri.start,veri.count,veri.sig,veri.kind))
 
     # Tohumlar ilk veri, günlük ve metadata yazılarına sırayla dağılır.
-    asamalar = (range(1,65),range(65,74),range(74,82))
+    n = yazma_toplami(w,None,None,hazirla)
+    asamalar = (range(1,n*3//4),range(n*3//4,n*7//8),range(n*7//8,n-1))
     noktalar = [(bas_tohum+i,random.Random(bas_tohum+i).choice(asamalar[i%3])) for i in range(adet-1)]
     noktalar.append((bas_tohum+adet-1,None))
     bas = time.monotonic()
@@ -247,8 +269,9 @@ def kos(w, hedefler):
     else:
         ilk_baslik(w,esp,veri)
         # Veri, günlük hazırlığı ve meta veri yayımının her biri örneklenir.
-        noktalar = sorted(rastgele.sample(range(1,65),12) + rastgele.sample(range(65,74),4)
-                          + rastgele.sample(range(74,82),4))
+        n = yazma_toplami(w,esp,veri)
+        noktalar = sorted(rastgele.choices(range(1,n-1),k=12) + rastgele.choices(range(n*3//4,n-1),k=8))
+        print(f'GÜÇ KES {n} yazma isteği, noktalar {noktalar}',flush=True)
     bas = time.monotonic()
     with ThreadPoolExecutor(max_workers=isci_sayisi()) as isci:
         isler = [isci.submit(kes,w,esp,veri,i,hedef) for i,hedef in enumerate(noktalar,1)]

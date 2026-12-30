@@ -119,7 +119,8 @@ static void prova(void) {
     PROVA("kacis",strcmp(cevir187(b,s),eski_cevir187(a,s)));
     s[63]=1;
     PROVA("denetim",strcmp(cevir187(b,s),eski_cevir187(a,s)));
-    PROVA("tam",strcmp(cevir187(b,"123456789012345678"),eski_cevir187(a,"123456789012345678")));
+    PROVA("tam",strcmp(cevir187(b,"123456789012345678"),eski_cevir187(a,"123456789012345678"))
+        | (strcmp(cevir187(b,"[123456789012345678]"),eski_cevir187(a,"[123456789012345678]")) ? 1 : 0));
     memset(s,'a',8192); strcpy(s+8191,"Z31");
     PROVA("regex",strcmp(esle187(b,s,"Z[0-9]{2}"),eski_esle187(a,s,"Z[0-9]{2}")));
     PROVA("say",say(b,s,"a")!=eski_say(a,s,"a"));
