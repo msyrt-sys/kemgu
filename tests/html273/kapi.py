@@ -156,6 +156,31 @@ def konuk(w, arm, pc, elf, adlar):
     return [a for sonuc, a in durum if sonuc == 'RET'], dict(zip(adlar, ram, strict=True))
 
 
+def bellek(ram):
+    ilk = ram['ilk_kapat'][1]
+    for ad, (_, dolu, tepe) in ram.items():
+        assert 0 < dolu <= tepe <= 8*MIB, ('tepe', ad, dolu, tepe)
+        if ad.endswith('_kapat'):
+            assert dolu == ilk, ('kapat', ad, dolu, ilk)
+    assert 0 < ram['html'][1]-ilk <= 3*MIB, ('html', ram['html'], ilk)
+    assert ram['asagi'][1] == ram['son'][1] == ram['html'][1], ('kaydir', ram['asagi'])
+
+
+def olcum(ram):
+    bellek(ram)
+    for ad, ek, artis, neden in [('html_kapat', 16, 0, 'kapat'), ('son', 0, 8*MIB, 'tepe'),
+                                 ('html', MIB, MIB, 'html'), ('asagi', 16, 0, 'kaydir')]:
+        i, b, t = ram[ad]
+        try:
+            bellek({**ram, ad: (i, b+ek, t+artis)})
+        except AssertionError as e:
+            assert e.args[0][0] == neden, e
+        else:
+            raise AssertionError(ad)
+    print('BELLEK273 ek', ram['html'][1]-ram['ilk_kapat'][1],
+          'tepe', max(t for _, _, t in ram.values()), '4 bozma')
+
+
 def kos(s, pc):
     dizi = list(olaylar())
     adlar = [a for a, _, _ in dizi]
@@ -172,6 +197,7 @@ def kos(s, pc):
             ret, ram = konuk(w, w == yollar[0], pc, isler[w].result(), adlar)
             print('HTML273', w.name, len(ram)-len(ret), '/', len(ram), ret)
             assert not ret, ret
+            olcum(ram)
 
 
 if __name__ == '__main__':

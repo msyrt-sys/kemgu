@@ -32,3 +32,10 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
 - PC 1.560.784 ile bütçeyi 344 bayt aştı. Galeriyle ortak yazımın
   boyut getirisi olmadı, kaldırdım. Grafik okuyucunun paketini alan
   alan taşımak yerine tek dizi yuvasında tutunca 1.556.688 oldu.
+
+## 4 · 01.34
+
+- İki mimaride 23/23 ve dörder bellek bozması, 49,81 sn. HTML farkı
+  3.125.040 bayt. Tepe ARM 4.538.576, PC 4.702.416 bayt. Kaydırma
+  boyunca sabit doluluk, kapatınca sırasıyla 991.696 ve 1.155.536.
+  ARM açılış 124.167.436, PgDn 4.020.087, End 3.911.118 komut.
