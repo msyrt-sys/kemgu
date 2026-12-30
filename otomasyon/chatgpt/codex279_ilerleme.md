@@ -10,3 +10,8 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
   geçti. 34 pencere, 33.674.044 ve 51.825.747 etkin komut. Değişmemiş
   calistir_acilis223 ARM64 çekirdek boyunda kırmızı (2261160 > 2250000).
   İlk seçimde yeni TSV eşlenmediğinden tam takım engellendi.
+  TSV tesliminden sonra harita eklendi. test_secili TABAN=h0/k121
+  tekrarında 5 hedef geçti (278 sn, 0 atlama).
+- 2 · 02.46 · x86_64 TCG bekleme öncesi son blok örneklemesi, gerçek
+  ilk kare ve iki bağlı aygıt geçti. 570 bd_sur_sinirli, 25 bd_baglanti_bekle
+  geçişi. Kesme dönüşü çağrı sayılmaz. Zorunlu gecikmeler korundu.
