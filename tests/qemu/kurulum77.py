@@ -142,8 +142,9 @@ if __name__ == "__main__":
     if a.sakla:
         dizin = Path(tempfile.mkdtemp(prefix="kurulum-", dir="build"))
         print(dizin, flush=True)
-        arm(dizin)
-        x86(dizin)
+        from parca208 import birlikte
+        # ARM gpt.img, x86 USB ve PXE üretir. Her iki disk snapshot ile açılır.
+        birlikte('kurulum_imaj', {'x86': lambda: x86(dizin), 'arm': lambda: arm(dizin)})
     else:
         with tempfile.TemporaryDirectory(prefix="kurulum-", dir="build") as td:
             from goruntu97 import kos as pencere_kesitleri

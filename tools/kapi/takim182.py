@@ -65,7 +65,7 @@ PARCALAR = {
 }
 
 
-def benzet(sureler, on, kaynak, j, tavan, *, yuva_tut=False):
+def benzet(sureler, on, kaynak, j, tavan, *, yuva_tut=False, oncelik=None):
     """Hazır uzun iş önce. Eşzamanlı bitenlerin bütün paylarını birlikte bırak."""
     if j <= 0 or tavan <= 0 or any(not isfinite(sn) or sn < 0 for sn in sureler.values()):
         raise ValueError("Geçersiz iş sayısı veya süre")
@@ -74,6 +74,8 @@ def benzet(sureler, on, kaynak, j, tavan, *, yuva_tut=False):
         if not 0 < pay <= TOPLAM or not 0 <= mib <= tavan:
             raise ValueError(f"{ad} havuza sığmıyor")
     def sira(ad):
+        if oncelik is not None:
+            return oncelik[ad]
         return kaynak[ad][0] == TOPLAM, -oncelik_suresi(sureler[ad], kaynak[ad], j, tavan), ad
 
     kalan = sorted(sureler, key=sira)

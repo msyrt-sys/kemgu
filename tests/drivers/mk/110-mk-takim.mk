@@ -68,3 +68,4 @@ include tests/drivers/mk/179-hiz.mk
 include tests/drivers/mk/182-takim.mk
 include tests/drivers/mk/184-akis.mk
 include tests/drivers/mk/189-genis.mk
+include tests/drivers/mk/208-takim.mk

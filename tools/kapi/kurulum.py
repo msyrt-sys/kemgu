@@ -148,7 +148,8 @@ def sinama():
         print(f"Temiz klon {ad}: tohum → ilk.kem → 42, 21 ve LSP", flush=True)
         if (os.name != "nt" and shutil.which("qemu-system-aarch64") and
                 shutil.which("qemu-system-x86_64") and Path("/usr/share/OVMF/OVMF_CODE_4M.fd").is_file()):
-            sanal.imaj(depo, temel)
+            # Yalnız işçi sayısını aktar. Temiz klonun HOME ve PATH düzeni korunur.
+            sanal.imaj(depo, dict(temel, KEMGU_208_IS=os.environ.get("KEMGU_208_IS", "1")))
         else:
             print("ATLANDI: iki QEMU ve OVMF gerektiren grafik oturumları")
 

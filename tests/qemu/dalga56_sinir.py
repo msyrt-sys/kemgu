@@ -1,5 +1,7 @@
 """Her genişlikte iki uçta okuma ve yazma. Panik kodu ve tanısı konakla aynı olmalı."""
+from functools import cache
 from pathlib import Path
+import shutil
 import re
 import signal
 import subprocess
@@ -47,12 +49,29 @@ def sinirlar():
 }}'''
 
 
+@cache
+def panik_komutu():
+    # test/panik182.sh ile aynı koşul. Boruya bağlı döküm yardımcısı
+    # beklenen paniklerde beş saniyelik konak süresini tüketmesin.
+    desen = Path('/proc/sys/kernel/core_pattern')
+    arac = shutil.which('prlimit')
+    if sys.platform.startswith('linux') and arac:
+        try:
+            if desen.read_bytes().startswith(b'|'):
+                komut = (arac, '--core=1:1', '--')
+                if subprocess.run([*komut, 'true'], stderr=subprocess.DEVNULL).returncode == 0:
+                    return komut
+        except OSError:
+            pass
+    return ()
+
+
 def konak_panik(w, yol, calisma='build/kdl_runtime.o'):
     exe = w / yol.stem
     ir = subprocess.check_output(['build/codegen', '--llvm', yol])
     subprocess.run(['clang', '-O0', '-x', 'ir', '-', '-x', 'none', calisma,
                     '-o', exe], input=ir, check=True)
-    r = subprocess.run([exe], cwd=w, capture_output=True, timeout=5)
+    r = subprocess.run([*panik_komutu(), exe], cwd=w, capture_output=True, timeout=5)
     assert r.returncode == -signal.SIGABRT and not r.stdout, (yol, r.returncode)
     assert r.stderr.startswith(b'PANIK: '), (yol, r.stderr)
     return 128 - r.returncode, r.stderr

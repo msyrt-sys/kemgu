@@ -19,9 +19,10 @@ from dalga43_masaustu import ayar_dosyasi
 from masa100 import (hucre, ODAK, pencere, terminal, ekran_denetle, menu, dosyalar, duzenle,
                      resim, dogrula, KAYNAK, TR, PNG, BOZUK, jpeg)
 from masa103 import Masa, pencere as isindir
+from uefi_kabuk_kahin import keys
 from smp_kahin import bellek, sayac
 from struct import unpack, unpack_from
-from bekle import bekle
+from bekle import bekle, konuk_izle
 from masa_eslik import kilit_kontrol
 from surec_elf import derle
 from surec_imaj import kurulu_esp, dosyali_fat
@@ -50,6 +51,15 @@ class Tablet(Masa):
 
         bekle('Virtio klavye tüketimi', bos_mu, aralik=.001, surec=self.p)
         super().vurus(ad, *ek)
+
+    def kilit_girdisi(self, metin):
+        # Virtio iadeleri çizimden önce gelir. Her karakteri, bir sonraki
+        # boş hücreyle birlikte görmeden yeni tuş gönderme.
+        for i, harf in enumerate(metin, 1):
+            ad, buyuk = keys(harf)
+            self.vurus(ad, 'shift' if buyuk else None)
+            hucre(self, 32, 64, '*' * i + ' ', arka=gorunum139.PNC_ODAK)
+        self.vurus('ret')
 
     def hazir(self):
         assert self.bos() < 3584
@@ -100,6 +110,7 @@ def giris(w, img, elf):
             'sistem': {'kullanicilar': kayit('ada', 1000, 42, 'deneme43')}}
     disk = disk_kur(w, veri)
     with kabuk_ac(w/'ilk', img, True, disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
+        konuk_izle(s.surec, q.call, w/'ilk/seri')
         s.komut('echo kapali', b'HATA giris gerekli\n')
         s.yaz(b'giris ada\n')
         s.bekle(b'PAROLA\n')
@@ -108,9 +119,9 @@ def giris(w, img, elf):
         hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=ODAK)
         c.hazir()
         kilit_kontrol(c.vurus, partial(hucre, c))
-        c.input('yanlis43')
+        c.kilit_girdisi('yanlis43')
         hucre(c, 32, 80, 'Parola yanlış', arka=0x384c65)
-        c.input('deneme43')
+        c.kilit_girdisi('deneme43')
         hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=ODAK)
         c.vurus('esc')
         s.bekle(ISTEM)

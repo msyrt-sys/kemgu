@@ -50,6 +50,34 @@ def hazirla(w, d, ortak, arm=False, *, masa=False):
     kokler += ('ir_kesir_islem', *(ad for ad, _ in kesir.values()))
     kaynak = w / 'rt.kem'
     kaynak.write_bytes(b'\n'.join(Path(p).read_bytes() for p in parcalar))
+    from surec_elf import IR_BAYRAKLARI, onbellek_acik
+    from urun208 import anahtar, depo, ortak as ortak_urun
+
+    def uret():
+        return _paket(w, d, kaynak, mimari, hedef, taban, heap, kokler, dis, kesir, ozel, arm)
+
+    if not onbellek_acik():
+        return uret()
+    # Son ELF'in anahtarı kurulmadan önce bu paket gerekir. C ve KEMGU
+    # çalışma zamanı ile üretici kodun kendisini birlikte özetle.
+    girdiler = (kaynak, Path(__file__), Path(__file__).with_name('surec_elf.py'),
+                'test/strip_defined_declares.awk', 'test/kullanici/ir_kesir.c',
+                'test/kullanici/kemgu_ondalik.c')
+    ad = anahtar('ir', (d, 'awk', 'clang', 'ld.lld', 'llvm-objcopy', 'llvm-nm'), girdiler,
+                 (mimari, hedef, taban, heap, masa, *IR_BAYRAKLARI, *kullanici_bayraklari(arm)))
+
+    def yayinla(ara):
+        (ara/'ek.kem').write_bytes(uret())
+        for isim in ('rt.bin', 'paket.o'):
+            shutil.copyfile(w/isim, ara/isim)
+
+    yol = ortak_urun(depo(), ad, ('ek.kem', 'rt.bin', 'paket.o'), yayinla)
+    for isim in ('rt.bin', 'paket.o'):
+        shutil.copyfile(yol/isim, w/isim)
+    return (yol/'ek.kem').read_bytes()
+
+
+def _paket(w, d, kaynak, mimari, hedef, taban, heap, kokler, dis, kesir, ozel, arm):
     ham = w / 'rt.ham.ll'
     ham.write_bytes(calistir(d, '--llvm', '--mimari', mimari, kaynak))
     ir = w / 'rt.ll'

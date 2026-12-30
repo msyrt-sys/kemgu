@@ -18,6 +18,12 @@ AGIRLIK = Path(__file__).resolve().parents[2] / "test/olcum/agirlik182.tsv"
 TOPLAM = 12
 BELLEK_TAVANI = 16384
 
+# 182'nin dört tam paylı kapısına ek olarak süre oranı, ilerleme
+# penceresi ve paralel hızlanma da bağımsız ölçülür.
+SESSIZ = {'calistir_arm_zaman_orani', 'calistir_arm_smp_kilit', 'calistir_arm_smp_paralel'}
+# Kurulumun iki 512 MiB konuğu için 182 tablosunda zaten ek 1024 MiB var.
+CIFT = {'calistir_bm_x86_ekran_fare_bolum_ps2', 'calistir_kem_os_arm_ag'}
+
 # bellek.tsv iki derleyicinin eşzamanlı çalışabileceği eski koşucunun
 # üst sınırını korur. Yerel tek derleyici bu dört matriste tek tur açar.
 # Aynı anda iki konuk kullanan ağ ve kesinti deneyleri buraya girmez.
@@ -45,7 +51,7 @@ def agirliklar(yol=AGIRLIK):
     return sonuc
 
 
-def istek(ad, plan, bellek):
+def istek(ad, plan, bellek, *, yeni=True):
     # Diğer QEMU tarifleri bir pay, konak derlemeleri iki pay alır.
     pay, ek, _ = plan.get(ad, (1 if ad in bellek else 2, 0, 0))
     # Bekleyen iş yuvası QEMU veya derleyici çalıştırmaz. Konak yedeğini
@@ -55,6 +61,15 @@ def istek(ad, plan, bellek):
         if konuk != 2 * TEK_KONUK[ad]:
             raise ValueError(f"{ad} matris belleği değişti")
         konuk = TEK_KONUK[ad]
+    if yeni and ad in SESSIZ:
+        pay = TOPLAM
+    if yeni and ad in CIFT:
+        # İkinci QEMU ve onu besleyen kâhin. Tabloda iki konuk
+        # ayrılmışsa bunları ikinci defa ekleme.
+        pay = max(pay, 2)
+        konuk = max(konuk, 1024)
+    if yeni and ad in ('akis184_arm', 'akis184_x86'):
+        konuk = max(konuk, 512)
     return pay, IS_YEDEK + konuk + ek
 
 

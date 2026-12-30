@@ -59,7 +59,7 @@ def derle(kaynak, derleyici, secenekler, ir, nesne, komut, *, ortak=False):
     ad = ozet.hexdigest()
     kayit = Path(dizin) / (ad + ".o")
     kayit.parent.mkdir(parents=True, exist_ok=True)
-    with _kilit(kayit, ortak):
+    with _kilit(kayit, ortak or os.name == "posix"):
         damga = kayit.with_suffix(".sha256")
         if kayit.is_file() and damga.is_file():
             ham = kayit.read_bytes()

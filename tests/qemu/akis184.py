@@ -65,9 +65,17 @@ def hazirla(w, arm, isler):
         del veri['album']
     if 'e' not in isler:
         del uygulamalar['indir']
-    for ad, yol in uygulamalar.items():
+    from functools import partial
+    from parca208 import birlikte
+
+    def uret(ad):
+        m.derle(DER, uygulamalar[ad], w/(ad+'.elf'), arm=arm)
+
+    # Bağımsız ELF'ler erken başlar. FAT girdilerinin sırası değişmez.
+    sira = sorted(uygulamalar, key=lambda ad: ad != 'kemgu')
+    birlikte('akis184', {ad: partial(uret, ad) for ad in sira}, isler)
+    for ad in uygulamalar:
         elf = w/(ad+'.elf')
-        m.derle(DER, yol, elf, arm=arm)
         dizin = '' if ad == 'masaustu' and not arm else 'bin'
         veri[dizin][elf.name] = elf.read_bytes()
     if not arm:

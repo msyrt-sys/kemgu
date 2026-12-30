@@ -9,7 +9,6 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic
 
 from ag_arm_kahin import kos
 
@@ -76,24 +75,30 @@ def takim(w):
     turlar = [('c', ana)]
     if not filecmp.cmp(ana, imaj, shallow=False):
         turlar.append(('self', imaj))
-    for ad, cekirdek in turlar:
-        bas = monotonic()
-        kos(w/ad, cekirdek)
-        kabuk_kos(w/('kabuk-'+ad), cekirdek)
+    from functools import partial
+    from parca208 import birlikte
+
+    def deney(betik, *ek):
+        ortam = dict(os.environ, KEMGU_ARM_DENEY_DEPO=depo)
+        subprocess.run([sys.executable, f'tests/qemu/{betik}.py', 'build/codegen', *ek],
+                       env=ortam, check=True)
+
+    def masa(ad):
         with TemporaryDirectory(dir=w) as ilk, TemporaryDirectory(dir=w) as ikinci:
             eski = ramfb_eski.imaj('build/kemgu' if ad == 'c' else 'build/codegen')
             sade(Path(ilk), eski)
             oturum(Path(ikinci), eski, None)
-        print(f'ARM ağ, kabuk ve masaüstü {ad} {monotonic()-bas:.2f} sn, {len(turlar)} farklı imaj')
 
-    bas = monotonic()
-    # İki süreç sıralı, depo yalnız bu kapıya aittir. Sonraki koşum temiz başlar.
+    # LLVM ve token aynı nesneyi isteyebilir. Yayın anahtar kilidi altında.
     with TemporaryDirectory(dir=w) as depo:
-        ortam = dict(os.environ, KEMGU_ARM_DENEY_DEPO=depo)
-        for betik, ek in (('dalga52_arm_token', []), ('dalga53_arm_llvm', ['--ir'])):
-            subprocess.run([sys.executable, f'tests/qemu/{betik}.py', 'build/codegen', *ek],
-                           env=ortam, check=True)
-    print(f'ARM token ve LLVM codegen {monotonic()-bas:.2f} sn')
+        isler = {'llvm': partial(deney, 'dalga53_arm_llvm', '--ir'),
+                 'token': partial(deney, 'dalga52_arm_token')}
+        for ad, cekirdek in turlar:
+            isler['masa-'+ad] = partial(masa, ad)
+            isler['kabuk-'+ad] = partial(kabuk_kos, w/('kabuk-'+ad), cekirdek)
+            isler['ag-'+ad] = partial(kos, w/ad, cekirdek)
+        birlikte('arm_ag', isler, [ad for ad, _ in turlar], son='llvm')
+    print(f'ARM ağ, kabuk ve masaüstü, {len(turlar)} farklı imaj')
 
 
 if __name__=='__main__':

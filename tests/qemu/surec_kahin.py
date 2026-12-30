@@ -392,7 +392,7 @@ def diskleri_koru(once, esp_bolum, esp, veri, kullanici):
             assert veri_haricinde_ozet(veri)==kullanici, "Kullanıcı dosyaları değişti"
 
 
-def kos(w, tekrar, senaryo, ilk=1, *, hazir=None):
+def kos(w, tekrar, senaryo, ilk=1, *, hazir=None, ps2_tam=True):
     ayar = os.environ.get("SUREC_SMP", os.environ.get("KEMGU_QEMU_SMP"))
     smp = int(ayar) if ayar is not None else None
     if ilk < 1 or tekrar < 1:
@@ -412,7 +412,7 @@ def kos(w, tekrar, senaryo, ilk=1, *, hazir=None):
         if kip not in ("kaynak-editor","yazma","duzenle-icerik","duzenle","gezgin","v1","v1-kesinti"):
             kullanici=veri_haricinde_ozet(usb[1])
         esp = sha256(usb[0].read()).digest()
-        sci_kapanis = kip == "ekran-ps2" and n == ilk
+        sci_kapanis = kip == "ekran-ps2" and n == ilk and ps2_tam
         klavye = "ps2" if kip in ("tus-ps2", "ekran-ps2") else "usb"
         fare = "usb" if kip in ("ekran-usb", "gezgin-salt", "gezgin", "v1", "v1-kesinti") else "ps2"
         with diskleri_koru(once, usb[0], esp, usb[1], kullanici), boot(
@@ -444,7 +444,7 @@ def kos(w, tekrar, senaryo, ilk=1, *, hazir=None):
                 duzenle_kos(c,usb[1],kip=="duzenle-icerik")
             if kip.startswith("ekran-"):
                 ekran_kos(c,kip == "ekran-usb")
-            if kip == "ekran-ps2" and n == ilk:
+            if kip == "ekran-ps2" and n == ilk and ps2_tam:
                 pencere_kos(c)
                 terminal_kos(c)
                 odak_kos(c)
@@ -529,7 +529,7 @@ def kos(w, tekrar, senaryo, ilk=1, *, hazir=None):
                 assert fat.get("/BIN/" + ad) == veri, ad
             fat.verify_info()
         print(f"✓ Süreç OVMF {kip} #{n}: tek açılış, seri, GOP, kaynaklar ve disk", flush=True)
-    if senaryo == "ekran-ps2":
+    if senaryo == "ekran-ps2" and ps2_tam:
         usb, nvme, sata = imajlar(w, programlar, masaustu=programlar["masaustu.elf"])
         ag = ("-netdev", "user,id=d42local,restrict=on", "-device", "e1000,netdev=d42local,id=d42net")
         with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
@@ -577,7 +577,15 @@ if __name__ == "__main__":
     p.add_argument("--tekrar", type=int, default=10)
     p.add_argument("--senaryo", choices=("fd-yalitim", "kaynak-cocuk", "kaynak-editor", "v1-kesinti", "v1", "kabuk14", "gezgin-salt", "gezgin", "duzenle-icerik", "duzenle", "ekran-ps2", "ekran-usb", "buyukelf", "arka", "cocuk", "hesap", "matris", "baslat", "dosya", "buyuk", "yazma", "tus-usb", "tus-ps2", "bolme", "tekrar"), default="matris")
     args = p.parse_args()
-    if os.environ.get("SUREC_ORTAK_IMAJ") == "1" and args.tekrar > 1:
+    if args.senaryo == "ekran-ps2" and (args.ilk, args.tekrar) == (1, 10):
+        from functools import partial
+        from parca208 import ayri_disk, birlikte, ps2_turlari
+
+        # SCI ve dört ek masaüstü açılışı yalnız ilk parçaya aittir.
+        birlikte('ps2', {str(ilk): partial(ayri_disk, args.dizin.resolve(),
+                         partial(kos, tekrar=adet, senaryo=args.senaryo, ilk=ilk, ps2_tam=ilk == 1))
+                         for ilk, adet in ps2_turlari()})
+    elif os.environ.get("SUREC_ORTAK_IMAJ") == "1" and args.tekrar > 1:
         from surec_turlari import turlari_kos
         turlari_kos(kos, args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk,
                     int(os.environ.get("SUREC_TUR_ISCISI", "2")))
