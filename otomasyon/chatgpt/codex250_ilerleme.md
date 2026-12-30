@@ -68,3 +68,10 @@ Yüzey haritasının yazmasız kontrolünde tek değişiklik 479 → 480 kapıyd
 Dalga 250 envanteri yalnız başlık içerir. Belge aracı yalnız kökteki ve
 `belgeler/` altındaki Markdown dosyalarını sayıyor, bu kümeye yeni belge
 eklenmedi.
+
+`make -j1 test_secili TABAN=973a9b0c1` rc 2. Belge bağlantıları, belge
+kapısı, QEMU belge15 (8 kaynak ve 178 komut), kayıt ve seçici geçti.
+Konak şemsiyesindeki Dalga 241 beklentisinde `utf8_ic` eksik.
+[C250-002](../../docs/drivers/codex250_yamalar/C250-002.md) aynı taban
+dosyalarıyla yeniden üretildi. Geçici öneride Dalga 241 hız sınamaları 5/5.
+İzin dışı dosyalar korunarak kalan Dalga 250 kapıları ayrı çalıştırıldı.
