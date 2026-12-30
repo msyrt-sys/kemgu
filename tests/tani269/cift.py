@@ -39,15 +39,15 @@ def cift(cg, ornek, eski, yeni, kod):
     dokum, yan = kos(cg, "--checkdump", s, 0)
     ir, ret = kos(cg, "--llvm", s, 1)
     bek = kod + ":" + yer
-    kodlar = [kod]
     yerler = [bek]
     if kod == "T017":
-        kodlar.append("T012")
         yerler.append("T012:" + konum(ornek.replace("^", "").replace("Kare { kenra", "^Kare { kenra"), "^"))
-    if (re.findall(r"^hata\[(\w+)\]", hata, re.M) != kodlar or f"--> <stdin>:{yer}\n" not in hata
+    if (re.findall(r"^hata\[(\w+)\]", hata, re.M) != [kod] or f"--> <stdin>:{yer}\n" not in hata
             or dokum.splitlines() != [x.replace(":", "\t") for x in yerler]
             or ret.splitlines() != [x.replace(":", " ") for x in yerler] or ir or yan):
         raise ValueError(f"Konum {bek} {hata} {dokum!r} {ret!r}")
+    if kod == "T017" and f"Not: T012 {yeni} eksik ({yerler[1][5:]})." not in hata:
+        raise ValueError(f"Artçı tanı kayıp {hata}")
     if s.count(eski) != 1:
         raise ValueError(f"Onarım belirsiz {s} {eski}")
     duz = s.replace(eski, yeni)
@@ -95,3 +95,22 @@ def belirsiz(cg):
         _, hata = kos(cg, "--check", s, 1)
         if not hata.startswith(f"hata[{kod}]") or "`" in hata:
             raise ValueError(f"Belirsiz öneri {hata}")
+
+
+def sel(cg):
+    s = "kullan kayip; işlev f() { kayip::say(); kayip::oku(); yok(); }"
+    _, hata = kos(cg, "--check", s, 1)
+    dokum, yan = kos(cg, "--checkdump", s, 0)
+    yerler = [konum(s.replace(im, "^"+im), "^") for im in ("kullan", "::say", "::oku", "yok")]
+    bek = [f"{k}:{y}".replace(":", "\t") for k, y in zip(("T040", "T016", "T016", "T002"), yerler)]
+    if (yan or dokum.splitlines() != bek or re.findall(r"^hata\[(\w+)\]", hata, re.M) != ["T040", "T002"]
+            or f"T016 kayip::say <stdin>:{yerler[1]}" not in hata
+            or f"T016 kayip::oku <stdin>:{yerler[2]}" not in hata or f"--> <stdin>:{yerler[3]}" not in hata):
+        raise ValueError(f"Modül seli {hata} {dokum}")
+    s = AD["kurulum"][0].replace("^", "").replace("kenar:", "boyut: tam32; kenar:")
+    _, hata = kos(cg, "--check", s, 1)
+    if re.findall(r"^hata\[(\w+)\]", hata, re.M) != ["T017", "T012"]:
+        raise ValueError(f"Bağımsız eksik alan kayıp {hata}")
+    _, hata = kos(cg, "--check", s.replace("kenra:", "kenar: 2, kenra:"), 1)
+    if "`kenar`" in hata:
+        raise ValueError(f"Var olan alan önerildi {hata}")

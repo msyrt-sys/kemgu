@@ -25781,7 +25781,9 @@ işlev kisa_tani(p: &değişken Ayr, ad: metin, no: tam32) -> tam32 {
 }
 // Sıradaki `th_*` tanısının anacağı alan. İki modülde de olan yapının ayrı adı (`K$lib`) yazıldığı gibi görünür.
 işlev tani_ek_alan(p: &değişken Ayr, yad: metin, fad: metin) -> tam32 {
-    değişken aday = tani_alan_adayi(p, yad, fad);
+    ver tani_alan_yaz(p, yad, fad, tani_alan_adayi(p, yad, fad));
+}
+işlev tani_alan_yaz(p: &değişken Ayr, yad: metin, fad: metin, aday: metin) -> tam32 {
     değişken tam = metin_agac_birlestir([yazilan_ad(yad), ".", fad]);
     eğer metin_uzunluk(aday) > 0 { ver tani_ek(p, metin_agac_birlestir([tam, " tanımlı değil. `", aday, "` alanını deneyin."])); }
     ver tani_ek(p, tam);
@@ -25882,7 +25884,10 @@ işlev tani_insan_listesi(p: &değişken Ayr, yol: metin, kod: Dizi<metin>, sat:
                 t = t + 1;
             }
             // Yıldızla gelen adları bilemeyiz. Yazım yanlışları da kod, ad ve konumuyla görünür kalır.
-            eğer metin_uzunluk(ad) > 0 {
+            eğer metin_esit(dizi_al(kod, i), "T012") ve (metin_uzunluk(ad) > 0) {
+                yazdir_hata(metin_agac_birlestir(["  Not: T012 ", ad, " eksik (", tam64_str(dizi_al(sat, i) olarak tam64),
+                    ":", tam64_str(dizi_al(sut, i) olarak tam64), ")."]));
+            } değilse eğer metin_uzunluk(ad) > 0 {
                 değişken dos: metin = yol;
                 eğer m >= 0 { dos = dizi_al(p.td_yol, m); }
                 dizi_ekle(kisa, metin_agac_birlestir(["  ", dizi_al(kod, i), " ", ad, " ", dos, ":",
@@ -33439,6 +33444,11 @@ işlev sekil_hata(p: &değişken Ayr, idx: tam32, kod: metin) -> tam32 {
         eğer metin_esit(kod, "T002") { tani_ek(p, metin_birlestir(yol, " bulunamadı. Modüldeki üye adını denetleyin.")); }
         eğer metin_esit(kod, "T016") {
             değişken sol = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
+            // T040 zaten yükleme sorununu gösterdi. Bağımsız yolları kısaltma.
+            eğer yol_yuklenemedi_mi(p, idx) ve ay_metin_listede(p.th_kod, "T040") {
+                dizi_ekle(p.kisa_i, dizi_boyut(p.th_kod));
+                dizi_ekle(p.kisa_ad, yol);
+            }
             değişken aday: metin = "";
             eğer dizi_al(p.a_tk, sol) == TK_TANIMLAYICI { aday = tani_modul_adayi(p, dizi_al(p.a_deg, sol)); }
             eğer metin_uzunluk(aday) > 0 { tani_ek(p, metin_agac_birlestir([yol, " yolu çözülmedi. `", aday, "` modülünü deneyin."])); }
@@ -41817,12 +41827,23 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         literal_sinir(p, idx, tad, gybt, yanlış);
         yinelenen_alan(p, idx, TK_ALAN_ATAMA);
         değişken th_yo: tam32 = dizi_boyut(p.th_kod);
+        değişken eksik_aday: metin = "";
         i = 0;
         iken i < oc {
             değişken aa: tam32 = dizi_al(p.cocuk, ob + i);   // ALAN_ATAMA
             değişken fad: metin = dizi_al(p.a_deg, aa);
             eğer alan_var_mi(p, tad, fad) == yanlış {
-                eğer metin_uzunluk(tani_alan_adayi(p, tad, fad)) > 0 { tani_ek_alan(p, tad, fad); }
+                değişken aday = tani_alan_adayi(p, tad, fad);
+                // Zaten yazılan alanı önermek bu kez çift alan hatası üretir.
+                değişken z: tam32 = 0;
+                iken (metin_uzunluk(aday) > 0) ve (z < oc) {
+                    eğer metin_esit(aday, dizi_al(p.a_deg, dizi_al(p.cocuk, ob + z))) { aday = ""; }
+                    z = z + 1;
+                }
+                eğer metin_uzunluk(aday) > 0 {
+                    tani_alan_yaz(p, tad, fad, aday);
+                    eğer metin_uzunluk(tad) + metin_uzunluk(fad) + metin_uzunluk(aday) <= 50 { eksik_aday = aday; }
+                }
                 dizi_ekle(p.th_kod, "T017");   // C: değer kontrol edilmez
                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, aa));
                 dizi_ekle(p.th_sut, dizi_al(p.a_sut, aa));
@@ -41913,6 +41934,19 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             değişken s: tam32 = alan_sira(p, yi, dizi_al(p.a_deg, dizi_al(p.cocuk, ob + j)));
             eğer s >= 0 { dizi_yaz(gor, s, 1); }
             j = j + 1;
+        }
+        // Yalnız tek yanlış ve ona karşılık gelen tek eksik varsa not yeter.
+        eğer (metin_uzunluk(eksik_aday) > 0) ve (dizi_boyut(p.th_kod) == th_yo + 1) {
+            değişken eksik: tam32 = 0;
+            j = 0;
+            iken j < cnt {
+                eğer dizi_al(gor, j) == 0 { eksik = eksik + 1; }
+                j = j + 1;
+            }
+            eğer eksik == 1 {
+                dizi_ekle(p.kisa_i, dizi_boyut(p.th_kod));
+                dizi_ekle(p.kisa_ad, eksik_aday);
+            }
         }
         j = 0;
         iken j < cnt {
