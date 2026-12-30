@@ -9,3 +9,5 @@ Taban c80b60498 (h0/k119-onar e8e6b8111 üstündeki görev). İnsansız yerel ko
 3. 11.04 · TLS 1.3 için 96 bit nonce ve beş bayt başlığa özgü GCM. Yön başına tek AES ve H, geniş GHASH. İki mimaride TLS yaz/al 254/213 ve 297/259 komut/bayt. Bağımsız AESGCM ile 12 boy ve her birinde olumsuz biçimler. Delik/indir/boy/inc32/etiket 51, silme 52. Poly1305 mevcut 44/44/42 bit geniş çarpım, ayrıca değiştirilmedi. Seçim test_tumu, çalıştırılmadı.
 
 4. 11.09 · x86_64 TCP gönderimi 7,7022 → 7,4243. Alımda %3 altındaki değişikliği geri aldım. Beş mevcut TCP testi ve yeni tam MSS, pencere, boşluk ve tel testi geçti. Port/bayrak/damga 60, SYN 61, yerel ve eş ölçeği 62/63, zaman 64, ikinci 66, delik 69. Kopya test/ornekler/kem_os_x86_kabuk.kem içinde kaldı, bu dosya kapsam dışı. ARM zamanlayıcı ayarı da runtime içinde. Seçici henüz tam takıma düşüyor.
+
+5. 11.10 · İlk tur uçtan uca ölçüm geçti. Her yönde 16.777.216 bayt ve aynı özet. SSH taşıması 2287,012/2210,045 → 479,546/402,129. TCP 4,5493/7,7022 → 4,5399/7,4243. Ağ QEMU VirtIO ile sınırlandırılmış yerel sunucu. Seçici test_tumu nedeniyle çağrılmadı.
