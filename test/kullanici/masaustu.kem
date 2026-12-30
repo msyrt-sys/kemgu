@@ -531,7 +531,6 @@ işlev masa_arac_gen(a: MasaEylem,ipuclu: mantıksal) -> tam32 {
     eğer ipuclu { gen=gen+HUCRE*(dizi_boyut(a.tus)+1); }
     ver gen;
 }
-// Dar alanda önce kısayol etiketleri kalkar. Sığmayan düğme çizilmez ve tıklanamaz.
 işlev masa_istem(t: &MasaTerminal) -> mantıksal {
     ver t.iskelet ve ((t.tur==MENU_DOSYALAR ve t.dosya.islem>=62 ve t.dosya.islem<=64) veya
         (t.tur==MENU_DUZENLE ve t.belge.girdi!=0 ve t.belge.girdi!=BELGE_DIZIN) veya (t.tur==MENU_AYARLAR ve t.ayar_girdi));
@@ -547,11 +546,20 @@ işlev masa_arac_alani(p: Pencere,t: &MasaTerminal,no: tam32) -> PencereAlan {
     değişken toplam: tam32=KENAR*2-ARA;
     için a: masa_eylemler(t) { toplam=toplam+masa_arac_gen(a,doğru)+ARA; }
     değişken x: tam32=KENAR;
+    değişken y: tam32=ARAC_UST+(ARAC_YUK-DUGME_YUK)/2;
+    değişken son: tam32=p.gen-KENAR;
     değişken i: tam32=0;
     için a: masa_eylemler(t) {
         değişken g: tam32=masa_arac_gen(a,toplam<=p.gen);
-        eğer x+g>p.gen-KENAR { ver masa_dikdortgen(0,0,0,0); }
-        eğer i==no { ver masa_dikdortgen(x,ARAC_UST+(ARAC_YUK-DUGME_YUK)/2,g,DUGME_YUK); }
+        // Kısayollar kalktıktan sonra da sığmayan dosya işlemlerini
+        // başlıkla pencere denetimleri arasına, aynı sırayla yerleştir.
+        eğer x+g>son ve y>=ARAC_UST ve t.tur==MENU_DOSYALAR {
+            x=2*KENAR+dizi_boyut(t.ad)*HUCRE;
+            y=(BASLIK_YUK-DUGME_YUK)/2;
+            son=pnc_dugme_sol(p.gen,1)-ARA;
+        }
+        eğer x+g>son { ver masa_dikdortgen(0,0,0,0); }
+        eğer i==no { ver masa_dikdortgen(x,y,g,DUGME_YUK); }
         x=x+g+ARA; i=i+1;
     }
     ver masa_dikdortgen(0,0,0,0);
@@ -560,15 +568,17 @@ işlev masa_arac_ciz(ic: &MasaIcerik,taban: tam64,p: Pencere,t: &MasaTerminal,y:
     değişken i: tam32=0;
     için a: masa_eylemler(t) {
         değişken d: PencereAlan=masa_arac_alani(p,t,i);
-        eğer d.gen==0 veya y<d.y veya y>=d.y+d.yuk { ver; }
-        değişken bas: mantıksal=t.basili==i;
-        masa_kutu_satiri(ic,taban,p.x+d.x,y-d.y,d.gen,bas);
-        değişken x: tam32=p.x+d.x+KENAR;
-        değişken sat: tam32=y-d.y-(DUGME_YUK-SATIR)/2;
-        eğer bas { sat=sat-1; }
-        masa_etiket(ic,taban,x,sat,a.ad,BEYAZ);
-        eğer d.gen>masa_arac_gen(a,yanlış) {
-            masa_etiket(ic,taban,x+(dizi_boyut(a.ad)+1)*HUCRE,sat,a.tus,ARAC_IPUCU);
+        eğer d.gen==0 { ver; }
+        eğer y>=d.y ve y<d.y+d.yuk {
+            değişken bas: mantıksal=t.basili==i;
+            masa_kutu_satiri(ic,taban,p.x+d.x,y-d.y,d.gen,bas);
+            değişken x: tam32=p.x+d.x+KENAR;
+            değişken sat: tam32=y-d.y-(DUGME_YUK-SATIR)/2;
+            eğer bas { sat=sat-1; }
+            masa_etiket(ic,taban,x,sat,a.ad,BEYAZ);
+            eğer d.gen>masa_arac_gen(a,yanlış) {
+                masa_etiket(ic,taban,x+(dizi_boyut(a.ad)+1)*HUCRE,sat,a.tus,ARAC_IPUCU);
+            }
         }
         i=i+1;
     }
@@ -829,6 +839,10 @@ işlev term_govde(ic: &MasaIcerik,tr: &MasaTerminal,taban: tam64,p: Pencere,y: t
             değişken sag: tam32=p.gen-1;
             eğer y>=DENETIM_UST ve y<DENETIM_UST+DENETIM { sag=pnc_dugme_sol(p.gen,1); }
             masa_dolgu(ic,taban,p.x+1,sag-1,VURGU);
+        }
+        // Dosyalar: 50 harf, 10 çift iç pay, 9 aralık ve iki dış kenar.
+        eğer tr.tur==MENU_DOSYALAR ve p.gen<50*HUCRE+22*KENAR+9*ARA ve y>0 ve y<BASLIK_YUK ve değil masa_istem(tr) {
+            masa_arac_ciz(ic,taban,p,tr,y);
         }
         eğer y>=ARAC_UST ve y<IC_UST {
             eğer masa_istem(tr) {

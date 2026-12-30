@@ -12,3 +12,8 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği kapsam dı
    62. açılışta RET270 62 17, Dosyalar düğme indisi 7. Seçici
    (python3 -B tools/kapi/kapi_secici.py --taban 0cb08bb52) test_tumu
    önerdi, çalıştırılmadı.
+
+2. 00.10 · Sığmayan dosya işlemleri başlıkta. 31,13 sn, 400/400.
+   512 mantıksal pikselde 7 yerine 10 düğme. Bozma için önceki
+   yerleşim 17 verdi. Seçici test_tumu. İlk PC ölçümünde altı nesne
+   eksikti. X86_KAHIN_ON nesnelerini yerel make ile hazırladım.
