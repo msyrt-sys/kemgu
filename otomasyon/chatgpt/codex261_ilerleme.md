@@ -15,3 +15,9 @@ Elle deneylerde `/home/msyrt/sinirli.sh`, TCG ve ELF önbelleği açık.
 2. 20.56 · Terminal 14/14, tüm dizi 43/45 (28,33 sn). Shift+Home
    ve Shift+End satır seçiminin çapasını koruyor. Önceki iki kırmızı
    kapandı. Seçici test_tumu önerdi. PID ve ters geçiş hâlâ açık.
+
+3. 21.02 · Sekiz ayar senaryosu geçti. Geçersiz +14:01 ve Esc ilk
+   +03:00 değerini korudu. -03:30, US ve Açık, ikinci açılışta geri geldi.
+   FAT üzerinde sistem ve kullanıcı kaydı ayrı doğrulandı. Yedi kare
+   yeniden çizimle eşit, UTC girişi PSF ile aynı. 43/45, 27,79 sn.
+   Seçici test_tumu. Kalıcılıkta ürün yaması gerekmedi.

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, 'tests/masa254')
 from gunluk import ALT_F4, END, ENTER, ESC, HOME, KAYNAK, bekle, ctrl, degis, eklenti, m, oku, tuslar
 from cizim135 import fare
+from olc import eslik, screendump
 from dalga43_masaustu import ayar_dosyasi
 
 # Set 1 sayıları Dalga 254'teki tabloya göre. Unicode değerleri ord ile.
@@ -99,14 +100,33 @@ def olaylar(adim):
             yield f'masa_tus_yolla(olay,{k},{mod},{u});'
 
 
-def kaynak(s, dizi):
+KARE = ('basa_sec', 'saat', 'eksi', 'tema', 'kucult', 'sol_ust', 'sag_alt')
+
+
+def kare_kodu(ad):
+    # Tam çizimde iz tamponunu devreden çıkar. İki karede de girdi bekle.
+    return f"""
+        kag_satir("KARE261 {ad}"); bekle261(olay);
+        değişken iz261: tam64=h.iz; h.iz=0;
+        masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+        eğer değil masa_arka_ciz(&değişken h,&m,baglam) {{ ver 84; }}
+        h.iz=iz261;
+        kag_satir("TAM261 {ad}"); bekle261(olay);
+    """
+
+
+def kaynak(s, dizi, kare):
     olay, kontrol = [], []
     for ad, adimlar, kosul in dizi:
         ilk = len(olay)
         olay.extend(kod for a in adimlar for kod in olaylar(a))
         olay[ilk] = 'masa_profil_saat(); '+olay[ilk]
+        son = kare_kodu(ad) if kare and ad in KARE else ''
+        if ad == 'eksi':
+            olay[-1] = son+olay[-1]
+            son = ''
         kontrol.append(f'{len(olay)}=>{{ masa_profil_saat(); eğer {kosul} {{ kag_satir("OK261 {ad}"); }} '
-                       f'değilse {{ kag_satir("RET261 {ad}"); }} }}')
+                       f'değilse {{ kag_satir("RET261 {ad}"); }} {son} }}')
     yer = 'değişken son_girdi: tam64=sis_tik();'
     s = degis(s, yer, yer+' değişken sira135: tam64=0; değişken pid261: tam64=0; bildirimler=0;')
     s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')
@@ -114,6 +134,14 @@ def kaynak(s, dizi):
     yer = 'işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {'
     s = degis(s, yer, yer+'''
     eğer argc==2 ve kag_esit(sis_argv(argv,1),"bekle261") { sis_uyu(30000); ver 17; }''')
+    s += """
+işlev bekle261(olay: tam64) {
+    iken doğru {
+        eğer sis_terminal_olay(olay,500)<0 { ver; }
+        eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 ve sis_alan(olay,1)==28 { ver; }
+    }
+}
+"""
     ac = oku(Path('tests/qemu/cizim135.kem.in'))
     giris = '''
         değilse {
@@ -145,7 +173,7 @@ def kos(w, s, olc=False):
     adlar = [ad for ad, _, _ in dizi]
     assert len(set(adlar)) == len(adlar) >= 40
     p = w/'masaustu.kem'
-    p.write_text(kaynak(s, dizi), encoding='utf-8', newline='')
+    p.write_text(kaynak(s, dizi, not olc), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
     resimler = {f'r{i:03}.png': m.PNG[1] for i in range(ADET)}
@@ -162,6 +190,25 @@ def kos(w, s, olc=False):
             assert len(q.call('query-cpus-fast')) == 1
             m.yonetici_giris(kabuk)
             try:
+                if ad == 'ilk' and not olc:
+                    tablet = m.Tablet(w, kabuk, q, Path('build/kem_os.img'))
+
+                    def gor(isaret):
+                        bekle(isaret, kabuk.seri.read_bytes, lambda x: isaret.encode()+b'\n' in x,
+                              surec=kabuk.surec)
+                        g, h, rgb = screendump(q.f, w/'kare.ppm', q.response)
+                        assert (g, h) == (1280, 800)
+                        return rgb
+
+                    for isim in KARE:
+                        ham = gor('KARE261 '+isim)
+                        if isim == 'eksi':
+                            r = m.gorunum139
+                            m.hucre(tablet, *r.istem(), '> -03:30', arka=r.ALT, sure=3)
+                        tablet.vurus('ret')
+                        eslik(isim, ham, gor('TAM261 '+isim))
+                        print('RGB261', isim)
+                        tablet.vurus('ret')
                 return bekle(ad, kabuk.seri.read_bytes, lambda x: bitis+b'\n' in x,
                              sure=25, surec=kabuk.surec)
             finally:
