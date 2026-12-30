@@ -113,8 +113,8 @@ işlev tablo_yokla(t: Dizi<tam32>, anahtar: tam32, k: tam32) -> tam32 {
     // İlk yuvada biten aramada grup hazırlama.
     eğer k > 0 {
         değişken ilk = t[isaret + yuva];
-        eğer ilk == 0 { ver -1; }
         eğer ilk == 1 ve t[1 + yuva] == anahtar { ver yuva; }
+        eğer ilk == 0 { ver -1; }
         yuva = yuva + 1;
     }
     // Yalnız tam bir tabloda ileri oku. Boş yuva veya canlı eşleşme

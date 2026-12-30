@@ -11,7 +11,7 @@ import olcum
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--taban", default="4d7084565")
+    p.add_argument("--taban", default="4d70845659b92a50bb3254c8a5133867e7d5534b")
     p.add_argument("--desen", default=".")
     p.add_argument("--gruplu", action="store_true")
     a = p.parse_args()

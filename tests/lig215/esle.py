@@ -83,6 +83,7 @@ BOZ = {
     ],
     'regex': [('ara215','vektor_veya_azalt(d) { i = i + 32;', 'vektor_veya_azalt(d) { i = i + 48;')],
     'json': [
+    ('oku215','n - ilk != 19 veya b[ilk] == 48','n - ilk != 19'),
     ('oku215','son > 7 + (ilk olarak tam64)', 'son > 8 + (ilk olarak tam64)'),
     ('oku215','son < 0 veya son > 9 veya m >','son < 0 veya son > 9 veya m <'),
     ('oku215','metin_baytlardan(b, 1, n - 2)','metin_baytlardan(b, 0, n - 2)'),
@@ -116,6 +117,7 @@ BOZ = {
     ('uye215','veya g veya h veya j','veya g veya j'),
     ('bul215','eğer c { ver değer(i + 2); }','eğer c { ver değer(i + 1); }'),
     ('tablo_son','ve kapasite > 0 { ver anahtar; }', 've kapasite > 0 { ver 0; }'),
+    ('tablo_var_mi','ilk == 1 ve t[1 + yuva] == anahtar', 'ilk == 2 ve t[1 + yuva] == anahtar'),
     ('tablo_var_mi','eş | vektor_esit(h, sıfırlar)','vektor_esit(h, sıfırlar)'),
 ]}
 

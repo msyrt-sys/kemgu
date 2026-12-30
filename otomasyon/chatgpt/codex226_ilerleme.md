@@ -70,3 +70,25 @@ genişlerse paralel koşum eki uyarınca yalnız bölüm kapıları çalıştı.
   arıyor. Sayfanın bağımsız denetimi 4 örnekte ve 138 diğer iddiada
   hata vermedi. Programcı dizinine eklenecek satır yama notunda.
   Seçici test_tumu döndürdü.
+
+## Ek havuz · 10.19
+
+İlk tur sonrasında en düşük C/son yüzdeleri genel kümede 32768 ve 2048
+baytta 5,87 ve 12,84, tablo kurmada 2048 baytta 15,44 idi. Aynı 215
+ölçücüsünde dc898f26b ile her aday iki kez karşılaştırıldı.
+
+| Tur | Aday | Küme 32768 | Küme 2048 | Tablo 2048 |
+|---|---|---:|---:|---:|
+| 2 | İkişer üyelik ve kurulumda üçer sıfır | 1,103 / 1,115 | 1,032 / 1,024 | 0,997 / 0,993 |
+| 3 | 16 yer ayır ve doğrudan tara, tabloda eşleşmeyi önce sına | 1,068 / 1,054 | 1,046 / 1,037 | 1,008 / 1,001 |
+
+- İkili yol ardışık tekrar atlamasını koruyunca büyükte 1,065 / 1,012 /
+  1,018 kaldı. Tek başına 16 yer ayırma 0,957×. Üçüncü aday aynı döngüyü
+  iki işlevde tutmayı gerektiriyordu. Kopyayı ve kararsız sonuçları bıraktım.
+  Tabloda ilk eşleşme önceliği 32768 baytta 1,077 / 1,059 / 1,056 verdiği
+  için kaldı. Yanlış ilk işaret tur 0'da yakalandı. Dizi eşliği 20000 tur.
+- JSON'da uzun yolu ayırarak kısa sayılarda görülen 0,95–0,97 oranlarını
+  son ölçümde 0,99 çevresine getirdim. Ön sıfır bozmaları eklendi.
+  Seçici test_tumu döndürdü. lig206, hiz180, hiz176, altin_sonuc
+  (4086 satır, 12 bozma), stdlib_check, stdlib_ithal 32/32 ve kanal_omru
+  5/5 geçti. Altın çıktıda yenileme öncesi 50 fark incelendi.
