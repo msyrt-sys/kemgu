@@ -207,6 +207,11 @@ genel işlev tekrarla(s: metin, n: tam32) -> metin {
         eğer toplam < 4096 ve (n & 3) == 0 {
             ver metin_dortlu(s, n);
         }
+        // Büyük çıktıda en az iki dörtlü katlama ve en çok bir
+        // ikili katlama yeterliyse çıktı boyunda ara dizi ayırma.
+        eğer toplam >= 262144 ve toplam < 2147483647 ve n >= 16 ve (n & (n - 1)) == 0 {
+            ver metin_dortlu(s, n);
+        }
         // Orta boyda büyüyen tampon son kopyayı kaldırır. Kısa
         // parçalarda her eklemedeki çağrı gideri daha ağır basar.
         eğer boy >= 512 ve toplam <= 65536 {
@@ -442,13 +447,16 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
     ver sonuc;
 }
 
-işlev metin_liste_ekle(parcalar: Dizi<metin>, ayrac: metin, adet: tam32) -> metin {
-    değişken r = parcalar[0];
-    değişken j = 1;
-    iken j < adet {
-        r = metin_birlestir(r, ayrac);
-        r = metin_birlestir(r, parcalar[j]);
-        j = j + 1;
+işlev metin_liste_ekle(parcalar: Dizi<metin>, ayrac: metin) -> metin {
+    // Öğeyi iki eklemeden önce al. Döngü boyunca liste değişmiyor.
+    değişken r = "";
+    değişken ilk = doğru;
+    için p: parcalar {
+        eğer ilk { r = p; ilk = yanlış; }
+        değilse {
+            r = metin_birlestir(r, ayrac);
+            r = metin_birlestir(r, p);
+        }
     }
     ver r;
 }
@@ -470,7 +478,7 @@ genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
     // Kısa listede büyüyen tek metin, ara bayt dizisini gerektirmez.
     // Uzun listede çok sayıda eklemenin maliyetini sınırlı tut.
     eğer adet >= 4 ve adet <= 64 ve boy < 2147483647 {
-        ver metin_liste_ekle(parcalar, ayrac, adet);
+        ver metin_liste_ekle(parcalar, ayrac);
     }
     eğer boy > 2147483647 { boy = 0; }
     değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
