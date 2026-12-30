@@ -1,0 +1,4 @@
+tools/kosucu/evre233.py	calistir_takim233
+tests/takim233/*	calistir_takim233
++tests/drivers/mk/233-takim.mk	calistir_takim233
+docs/drivers/codex233*	calistir_takim233 calistir_belge_baglari
