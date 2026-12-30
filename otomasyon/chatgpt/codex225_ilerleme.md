@@ -42,3 +42,16 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
   tests/lig217/cikis.py büyük satranç 243243 → 237483 ns,
   B-ağacı geriledi. %5 tavanını geçmeyen doğrudan çıkış yazılmadı.
 - build/d225/b3 ile lig680 geçti. Seçici yine test_tumu.
+
+## 4 · 10.15–10.21
+
+- Yeni kapı 9 olumlu ve 63 olumsuz IR izi, 11 bağımsız değer ve
+  çıkış 42. Kapalı -O1, açık -O3 ve araçlanmış ASan'da 9 × 154
+  koşum, her birinde 240 panik. İletiler ve son 576 bayt karşılaştırıldı.
+- tests/lig680/boz.py --225 build/d225/taban. İlk 51 bozmanın 49'u
+  kırmızı. 31'de yer değiştiren iki dizi ikinci kullanıma, 43'te son
+  deyim başka bir hedefe takıldı. Yanlış parametreyi iki kez geçirip
+  son atamayı yerinde bırakan ikizlerle 31 ve 43 de kırmızı.
+- Eski tohumla make -j2 build/kemgu, ardından lig211 ve lig680 geçti.
+  lig198 eşlik ve 20 bozma ardından gruplu.grup_olustur kaydında,
+  lig217 yeni LLVM tavanında durdu. Önceki tavanlarla fark ayrıca ölçüldü.

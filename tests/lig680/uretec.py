@@ -537,3 +537,61 @@ def program(tohum, tur, adet):
 def tablo(adet):
     return ('#include <stdint.h>\n' + ''.join(f'extern int64_t is{i}();\n' for i in range(adet)) +
             'int64_t (*isler[])() = {' + ', '.join(f'is{i}' for i in range(adet)) + f'}};\nconst int is_sayisi = {adet};\n')
+
+
+def bicim225(kod):
+    """Aynı erişimin kanıtsız ikizleri. İşlev adları dışında bağımsız."""
+    import re
+    islev = dict(re.findall(r'^işlev (\w+)(\(.*?^})', kod, re.M | re.S))
+    olumsuz = {}
+    def ekle(ad, tur, eski, yeni):
+        s = islev[ad]
+        if s.count(eski) != 1:
+            raise ValueError((ad, eski))
+        ad2 = ad+'_'+tur
+        olumsuz[ad2] = 'işlev '+ad2+s.replace(eski, yeni).replace(ad+'(', ad2+'(')
+
+    # Önceki yöntem çağrısı, kapanış ve ödünç verme de gözden kaçmamalı.
+    for ad, deg in [('satir', 'n'), ('toplu', 'n'), ('cift', 'm'),
+                    ('indirgeme', 'u'), ('azalan', 'j'), ('kirp', 'n'), ('paket', 'i')]:
+        for tur, on in [('alici', f'{deg}.artir();'), ('adres', f'ek32(&değişken {deg});'),
+                        ('odunc', f'değişken r = &{deg};'),
+                        ('kapanis', f'değişken oku = |v: tam32| v+{deg};')]:
+            ekle(ad, tur, '-> tam32 {', '-> tam32 { '+on)
+    ekle('satir', 'iki', 'j = j+1;', 'j = j+1; j = j+1;')
+    ekle('satir', 'adim', 'j = j+1;', 'j = j+2;')
+    ekle('satir', 'kisa', 'j <= n', 'j < n')
+    ekle('satir', 'sinir', 'j = j+1;', 'n = n-1; j = j+1;')
+    ekle('satir', 'uzun', 'j = 1;', 'j: tam64 = 1;')
+    olumsuz['satir_uzun'] = olumsuz['satir_uzun'].replace('j <= n', 'j <= (n olarak tam64)').replace('ver j;', 'ver j olarak tam32;')
+    ekle('toplu', 'ikinci', 'j = j+1;', 'j = j+1; j = j+1;')
+    ekle('toplu', 'adim', 'j = j+1;', 'j = j+2;')
+    ekle('toplu', 'ust', 'j < x', 'j <= x')
+    ekle('toplu', 'ilk', 'j = x[i]', 'j = y[i]')
+    ekle('toplu', 'buyu', 'z[i] = t;', 'dizi_ekle(y,1); z[i] = t;')
+    ekle('cift', 'yerel', 'b[q] =', 'p = p+1; b[q] =')
+    ekle('cift', 'dis', 'j = j+1;', 'm = m+1; j = j+1;')
+    ekle('cift', 'buyu', 'j = j+1;', 'dizi_ekle(b,1.0); j = j+1;')
+    ekle('indirgeme', 'tas', '%23', '%2147483647')
+    ekle('indirgeme', 'sifir', '%23', '%1')
+    ekle('indirgeme', 'terim', 'v+u', 'v+n')
+    ekle('indirgeme', 'isaret', 'u+x[i]', 'u-x[i]')
+    ekle('agac', 'diger', 'agac(a,b,i-1)', 'agac(a,a,i-1)')
+    ekle('agac', 'buyu', 'ver b[0];', 'dizi_ekle(b,7); ver b[0];')
+    ekle('agac', 'ata', 'ver b[0];', 'b = a; ver b[0];')
+    ekle('agac', 'alici', 'ver b[0];', 'i.artir(); ver b[0];')
+    ekle('paket', 'atla', 'a[i+1]', 'a[i+3]')
+    ekle('paket', 'eksi', 'a[i+1]', 'a[i-1]')
+    ekle('paket', 'deger', ' = 5;', ' = a[i];')
+    ekle('gom', 'bilinmez', 'doldur(a,3)', 'doldur(a,n)')
+    ekle('gom', 'sifir', 'doldur(a,3)', 'doldur(a,0)')
+    ekle('kirp', 'isaret', 'v < -5', 'v > -5')
+    ekle('kirp', 'deger', 'v = -5', 'v = -6')
+    ekle('kirp', 'hedef', 'v = -5', 'n = -5')
+    ekle('kirp', 'ara', 'v = 7;', 'a[i] = v; v = 7;')
+    ekle('azalan', 'adim', 'j = j-1;', 'j = j-2;')
+    ekle('azalan', 'yon', 'j = j-1;', 'j = j+1;')
+    ekle('azalan', 'indis', 'j = j-1;', 'i = i+1; j = j-1;')
+    ekle('azalan', 'taban', 'j-x[i]', 'j-z[i]')
+    ekle('azalan', 'isaret', 'j-x[i]', 'j+x[i]')
+    return EK+kod+'\n'+'\n'.join(olumsuz.values())+'\n', list(olumsuz)
