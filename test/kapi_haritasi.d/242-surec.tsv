@@ -2,6 +2,4 @@ tests/surec242/*	calistir_arm_surucu_ssh
 docs/drivers/codex242*	calistir_belge_baglari
 otomasyon/chatgpt/codex242*	calistir_belge_baglari
 +tests/drivers/mk/242-surec.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
-+runtime/mimari/arm64/kem_surec_hw.k*	calistir_arm_surucu_ssh
-+runtime/mimari/x86_64/kem_surec_hw.k*	calistir_arm_surucu_ssh
-+test/ornekler/kem_os_x86_kabuk.ke*	calistir_arm_surucu_ssh
+# Süreç ve kabuk kaynaklarını 207-ipc ile 210-surec aynı ARM şemsiyesine bağlıyor.
