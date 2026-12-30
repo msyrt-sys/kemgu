@@ -1,0 +1,20 @@
+// Her kolda aynı tohum. Küme girdisinde yinelenen değerler de var.
+uint32_t r215=215;
+for(int j=0;j<n;j++){
+    r215^=r215<<13; r215^=r215>>17; r215^=r215<<5;
+    if(!strcmp(tip,"karma")||!strcmp(tip,"yerinde"))v[j]=(int)r215;
+    if(!strcmp(tip,"kume"))v[j]=r215%257;
+}
+if(!strcmp(tip,"zincir")){
+    int k=(n-1)/3; v[0]=k;
+    for(int j=0;j<k;j++){v[1+j]=(j+1)*k;v[1+2*k+j]=j%4?1:2;}
+    dx.n=1+3*k;
+}
+if(!strcmp(tip,"liste")){
+    S *l=kdl_bolge_ayir(b,8*sizeof(S));
+    for(int j=0;j<8;j++)l[j]=kes(b,s+j*boy/8,boy/8);
+    dx=(D){(int*)l,8,8,sizeof(S),b};
+}
+if(!strcmp(tip,"tam"))snprintf(s,boy,"%lld",tamsayi215(n));
+if(!strcmp(tip,"kesir"))snprintf(s,boy,"%.15g",kesir215(n));
+if(!strcmp(tip,"satir202"))for(int j=7;j<boy;j+=8)s[j]=10;
