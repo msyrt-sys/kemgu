@@ -24,3 +24,10 @@ Seçici tam takıma genişlerse yalnız adı verilen hedefler çalıştırılır
    kesit bütçesi. 4 MiB 428863685 → 114905277, ayrık başlıkla
    110944886. UDP 1526 → 956. Tüm pencereler ve veri denetimleri
    geçti. Seçici test_tumu seçti, paralel ek uyarınca koşulmadı.
+
+4. 03.22 · sira207.py geçti. QMP 2 ve 4 ayrı vCPU doğruladı.
+   Her açılışta 12 kez süreç ve boru yuvası kullanıldı. Kullanıcı
+   süreç listesinde bekleme görülmeden bildirim yapılmadı. Veri, EOF,
+   sinyalle ölüm, dolu halkada son okurun kapanışı üçer kez sınandı.
+   İkinci bekleme -10 verdi. Havuz ve bekleyen maskeleri sıfırlandı.
+   Seçici test_tumu seçti, paralel ek uyarınca koşulmadı.

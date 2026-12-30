@@ -1,0 +1,83 @@
+// Gerçek beklemeyi 96 baytlık ABI kaydında gör. Python: 96//8 = 12.
+işlev uyudu207(pid: tam64,p: tam64) -> mantıksal {
+    değişken deneme: tam64=0;
+    iken deneme<300 {
+        değişken n: tam64=sis_surec_listesi(p,8);
+        değişken i: tam64=0;
+        iken i<n {
+            eğer sis_alan(p,i*12)==pid ve sis_alan(p,i*12+1)==8 { ver doğru; }
+            i=i+1;
+        }
+        sis_uyu(1);
+        deneme=deneme+1;
+    }
+    ver yanlış;
+}
+işlev baslat207(p: tam64,oku: tam64,yaz: tam64,ad: metin) -> tam64 {
+    kag_koy(p,2,oku); kag_koy(p,3,yaz);
+    kag_koy(p,4,sis_metin_adres(ad)); kag_koy(p,5,0);
+    ver sis_baslat_eslemeli("/diskler/usb0p2/bin/s.elf",p+32,p+16);
+}
+işlev topla207(pid: tam64,p: tam64,tur: tam64,kod: tam64) -> mantıksal {
+    ver sis_bekle(pid,p)==0 ve sis_alan(p,0)==tur ve sis_alan(p,1)==kod ve sis_bekle(pid,p)== -10;
+}
+işlev tur207(p: tam64,kip: tam64) -> tam64 {
+    eğer sis_boru(p)!=0 { ver 11; }
+    değişken oku: tam64=sis_alan(p,0);
+    değişken yaz: tam64=sis_alan(p,1);
+    değişken pid: tam64=0;
+    eğer kip==3 {
+        // Tam halka, bekleyen yazıcı. Son okuyucu kapanınca EPIPE.
+        eğer sis_yaz(yaz,p+1024,4096)!=4096 { ver 12; }
+        pid=baslat207(p,-1,yaz,"yazar");
+    } değilse {
+        pid=baslat207(p,oku,-1,"okur");
+    }
+    eğer pid<=0 veya değil uyudu207(pid,p+128) { ver 13; }
+    eğer kip==0 {
+        sis_bayt_koy(p+64,73);
+        eğer sis_yaz(yaz,p+64,1)!=1 veya değil topla207(pid,p,0,73) { ver 14; }
+    }
+    eğer kip==1 {
+        eğer sis_kapat(yaz)!=0 veya değil topla207(pid,p,0,33) { ver 15; }
+        yaz= -1;
+    }
+    eğer kip==2 {
+        eğer sis_cagir(98,pid,15,0)!=0 veya değil topla207(pid,p,1,15) { ver 16; }
+        eğer sis_kapat(oku)!=0 veya sis_yaz(yaz,p,1)!= -32 { ver 17; }
+        oku= -1;
+    }
+    eğer kip==3 {
+        eğer sis_kapat(oku)!=0 veya değil topla207(pid,p,0,32) { ver 18; }
+        oku= -1;
+    }
+    eğer oku>=0 ve sis_kapat(oku)!=0 { ver 19; }
+    eğer yaz>=0 ve sis_kapat(yaz)!=0 { ver 20; }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(16384);
+    eğer p==0 veya argc!=2 { ver 1; }
+    değişken ad: metin=sis_argv(argv,1);
+    eğer kag_esit(ad,"okur") {
+        değişken n: tam64=sis_oku(0,p,1);
+        eğer n==0 { ver 33; }
+        eğer n!=1 { ver 2; }
+        ver sis_bayt_al(p) olarak tam64;
+    }
+    eğer kag_esit(ad,"yazar") {
+        eğer sis_yaz(1,p,1)!= -32 { ver 3; }
+        ver 32;
+    }
+    eğer kag_esit(ad,"veri") { ver tur207(p,0); }
+    eğer kag_esit(ad,"kapat") { ver tur207(p,1); }
+    eğer sis_islemci_sayisi()!=kag_sayi(ad,4) { ver 4; }
+    değişken i: tam64=0;
+    iken i<12 {
+        değişken r: tam64=tur207(p,i%4);
+        eğer r!=0 { ver r; }
+        i=i+1;
+    }
+    kag_satir("SIRA207 12");
+    ver 0;
+}
