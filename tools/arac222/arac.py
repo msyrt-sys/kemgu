@@ -1,5 +1,8 @@
 """Yerel KEMGU araçları. Proje kodunu yalnız güvendiğiniz dizinlerde çalıştırın."""
 import argparse
+import os
+import shutil
+import paket
 from pathlib import Path
 import subprocess
 import sys
@@ -11,10 +14,10 @@ from bicim import KEMGU, KOK
 ARAC = Path(__file__).resolve().parent
 
 
-def derle(kaynak, hedef):
+def derle(kaynak, hedef, kok=KOK):
     ir = hedef.with_suffix(".ll")
     with ir.open("wb") as cikti:
-        subprocess.run([KEMGU, "--llvm", kaynak], cwd=KOK, check=True, stdout=cikti)
+        subprocess.run([KEMGU, "--llvm", kaynak], cwd=kok, check=True, stdout=cikti)
     subprocess.run(["clang", "-O0", "-fuse-ld=lld", ir, KOK / "build/kdl_runtime.o",
                     "-o", hedef], check=True)
 
@@ -30,7 +33,7 @@ def dene(kaynak, dizin):
     sinama = dizin / "sinama.kem"
     sinama.write_bytes(b"\n".join([veri, (ARAC / "esit.kem.in").read_bytes(), ana]))
     program = dizin / "kos"
-    derle(sinama, program)
+    derle(sinama, program, kaynak.parent)
     adlar = subprocess.check_output([program], timeout=10).decode().splitlines()
     if not adlar or len(set(adlar)) != len(adlar):
         raise ValueError("Boş veya yinelenen sınama listesi")
@@ -51,11 +54,35 @@ def dene(kaynak, dizin):
 
 def ana():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("komut", choices=["dene"])
+    p.add_argument("komut", choices=["yeni", "ekle", "derle", "dene"])
     p.add_argument("yol", type=Path)
+    p.add_argument("yerel", nargs="?")
     a = p.parse_args()
+    if (a.komut == "ekle") != bool(a.yerel):
+        p.error("ekle PROJE YEREL_KLASÖR")
+    kok = a.yol.resolve()
+    if a.komut == "yeni":
+        return paket.yeni(kok, kok.name)
+    if a.komut == "ekle":
+        if ":" in a.yerel or a.yerel.startswith(("//", "\\")):
+            p.error("Yalnız yerel klasör belirtin")
+        return paket.ekle(kok, Path(a.yerel).resolve())
     with tempfile.TemporaryDirectory(dir=KOK / "build", prefix="arac222-") as td:
-        return dene(a.yol.resolve(), Path(td))
+        dizin = Path(td)
+        if a.komut == "dene" and kok.is_file():
+            return dene(kok, dizin)
+        ad = paket.hazirla(kok, dizin)
+        if a.komut == "dene":
+            return dene(kok / "sinama.kem", dizin)
+        ana = dizin / "ana.kem"
+        shutil.copyfile(kok / "ana.kem", ana)
+        hedef = kok / "build"
+        hedef.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=hedef) as gecici:
+            program = Path(gecici) / "program"
+            derle(ana, program, dizin)
+            os.replace(program, hedef / ad)
+        print("Derlendi", hedef / ad)
 
 
 if __name__ == "__main__":
