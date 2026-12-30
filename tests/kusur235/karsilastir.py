@@ -14,10 +14,11 @@ def derle(cg, yol, bayrak):
 
 def karsilastir(eski, yeni):
     for mim in ["konak", "arm64", "x86_64-none"]:
-        for dizin in ["test/cg_korpus", "test/ornekler"]:
+        for dizin, ek in [("test/cg_korpus", []), ("test/ornekler", []),
+                          ("test/cg_korpus", ["--tip-atla"])]:
             say = Counter()
+            bayrak = ek if mim == "konak" else [*ek, "--mimari", mim]
             for yol in sorted(Path(dizin).rglob("*.kem")):
-                bayrak = [] if mim == "konak" else ["--mimari", mim]
                 once = derle(eski, yol, bayrak)
                 sonra = derle(yeni, yol, bayrak)
                 if once != sonra:
@@ -25,7 +26,7 @@ def karsilastir(eski, yeni):
                 say[once[0]] += 1
             if not say[0]:
                 raise ValueError(f"{mim} {dizin} başarılı derleme yok")
-            print(f"{mim} {dizin} {say[0]} aynı IR, {say[1]} aynı ret", flush=True)
+            print(f"{mim} {dizin} {ek} {say[0]} aynı IR, {say[1]} aynı ret", flush=True)
 
 
 if __name__ == "__main__":
