@@ -84,7 +84,9 @@ GRUP = {
     ]),
     "dizi": (tablo, "", [
         ("değer", "ver değer(t[1 + k + bas]);", "ver değer(t[1 + bas]);"),
-        ("değer", "k, bas, bas + 1);", "k, bas, bas + 2);"),
+        ("değer", "değişken sıradaki = bas + 1;", "değişken sıradaki = bas + 2;"),
+        ("değer", "değer(t[1 + k + sıradaki])", "değer(t[1 + sıradaki])"),
+        ("değer", "sıradaki = sıradaki + 1;", "sıradaki = sıradaki + 2;"),
         ("üyelik", "durum == 1 ve t[1 + yuva]", "durum == 2 ve t[1 + yuva]"),
         ("üyelik", "eğer bas == 0 { ver -1; }", "ver -1;"),
     ]),

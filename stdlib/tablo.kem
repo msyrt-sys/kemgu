@@ -176,14 +176,21 @@ işlev tablo_zincir(t: Dizi<tam32>, anahtar: tam32, k: tam32, bas: tam32, başla
 
 genel işlev tablo_bul(t: Dizi<tam32>, anahtar: tam32) -> seçimlik<tam32> {
     değişken k = t[0];
-    // İlk isabette değeri aynı gövdeden döndür. Çakışmada
-    // zincir sonraki yuvadan başlar, mezartaşı aramayı kesmez.
+    // İlk iki isabette değeri aynı gövdeden döndür. Zincir
+    // ilk okunmamış yuvadan başlar, mezartaşı aramayı kesmez.
     değişken bas = tablo_kova(anahtar, k);
     eğer k <= 0 { ver hiç; }
     değişken ilk = t[1 + 2 * k + bas];
     eğer ilk == 0 { ver hiç; }
     eğer ilk == 1 ve t[1 + bas] == anahtar { ver değer(t[1 + k + bas]); }
-    değişken yuva = tablo_zincir(t, anahtar, k, bas, bas + 1);
+    değişken sıradaki = bas + 1;
+    eğer sıradaki < k {
+        değişken durum = t[1 + 2 * k + sıradaki];
+        eğer durum == 0 { ver hiç; }
+        eğer durum == 1 ve t[1 + sıradaki] == anahtar { ver değer(t[1 + k + sıradaki]); }
+        sıradaki = sıradaki + 1;
+    }
+    değişken yuva = tablo_zincir(t, anahtar, k, bas, sıradaki);
     eğer yuva < 0 { ver hiç; }
     ver değer(t[1 + k + yuva]);
 }
