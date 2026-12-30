@@ -63,6 +63,16 @@ hesaba katılmaz. Bir görevi birkaç işçiye dağıtmak toplam işi azaltmayab
 `sola_dondur` | Sola döndürür. | O(1) | — | [`sola_dondur(1, 1, 8)`](../../test/stdlib/test_bit.kem) · satır 55
 `saga_dondur` | Sağa döndürür. | O(1) | — | [`saga_dondur(2, 1, 8)`](../../test/stdlib/test_bit.kem) · satır 63
 
+## [stdlib/buyuk_sayi.kem](../../stdlib/buyuk_sayi.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`buyuk_oku` | İşaretli ondalığı 10⁹ tabanına çevirir, kriptografi için uygun değildir. | O(n) | — | [`buyuk_oku("-1000000001")`](../../test/stdlib/test_buyuk_sayi.kem) · satır 3
+`buyuk_yaz` | Kanonik ondalık metni verir. | O(n) | — | [`buyuk_yaz(y)`](../../test/stdlib/test_buyuk_sayi.kem) · satır 11
+`buyuk_topla` | İşaretli toplam. | O(m+n) | — | [`buyuk_topla(a,[1,2])`](../../test/stdlib/test_buyuk_sayi.kem) · satır 5
+`buyuk_carp` | Dengeli büyük çarpanlarda Karatsuba. | O(mn) | — | [`buyuk_carp(a,[-1,2])`](../../test/stdlib/test_buyuk_sayi.kem) · satır 9
+`buyuk_bol` | Bölümü sıfıra doğru keser. | O(m+n+mn) | — | [`buyuk_bol(a,[1,2])`](../../test/stdlib/test_buyuk_sayi.kem) · satır 18
+
 ## [stdlib/dizi.kem](../../stdlib/dizi.kem)
 
 İşlev | Ne yapar? | Süre | Panik | Örnek
@@ -77,7 +87,7 @@ hesaba katılmaz. Bir görevi birkaç işçiye dağıtmak toplam işi azaltmayab
 `bul` | Hedefe eşit ilk öğeyi arar. | O(n) | — | [`bul(d, 30)`](../../test/stdlib/test_dizi.kem) · satır 96
 `indeks_bul` | Hedefin ilk indisini arar. | O(n) | — | [`indeks_bul(d, 30)`](../../test/stdlib/test_dizi.kem) · satır 106
 `ters_cevir` | Yerinde ters çevirir. | O(n) | — | [`ters_cevir(d)`](../../test/stdlib/test_dizi.kem) · satır 117
-`sirala` | Yerinde küçükten büyüğe dizer. | O(n²) | — | [`sirala(d)`](../../test/stdlib/test_dizi.kem) · satır 136
+`sirala` | Yerinde küçükten büyüğe dizer. | O(n log n) | — | [`sirala(d)`](../../test/stdlib/test_dizi.kem) · satır 136
 `indirgeme_tam` | Soldan katlar. | O(n) | Çağrılan işlev paniklerse | [`indirgeme_tam(d, 0, op_topla)`](../../test/stdlib/test_dizi.kem) · satır 156
 `toplam_tam` | Öğeleri toplar. | O(n) | Sonuç sığmıyorsa | [`toplam_tam(d)`](../../test/stdlib/test_dizi.kem) · satır 172
 `carpim_tam` | İki değeri çarpar. | O(n) | Sonuç sığmıyorsa | [`carpim_tam(d)`](../../test/stdlib/test_dizi.kem) · satır 177
@@ -160,6 +170,13 @@ hesaba katılmaz. Bir görevi birkaç işçiye dağıtmak toplam işi azaltmayab
 `eslem_sil_anahtar` | Anahtarı çıkarır. | O(n) | — | [`eslem_sil_anahtar([1, 2, 3], 2)`](../../test/stdlib/test_eslem.kem) · satır 163
 `eslem_sil_deger` | Karşılık gelen değeri çıkarır. | O(n) | Erişilen değerin indisi sınır dışındaysa | [`eslem_sil_deger(ks, vs, 2)`](../../test/stdlib/test_eslem.kem) · satır 173
 
+## [stdlib/fft.kem](../../stdlib/fft.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`fft_karmasik` | Gerçek ve sanal çiftlerin ileri ya da 1/n ölçekli ters dönüşümü. | O(n log n) | — | [`fft_karmasik(f,doğru)`](../../test/stdlib/test_fft.kem) · satır 6
+`fft_gercek` | Gerçek diziden n karmaşık çiftlik tam tayf. | O(n log n) | — | [`fft_gercek([1.0,3.0])`](../../test/stdlib/test_fft.kem) · satır 3
+
 ## [stdlib/geometri.kem](../../stdlib/geometri.kem)
 
 İşlev | Ne yapar? | Süre | Panik | Örnek
@@ -175,6 +192,26 @@ hesaba katılmaz. Bir görevi birkaç işçiye dağıtmak toplam işi azaltmayab
 `geo_alan_iki_kat_isaretli` | İşaretli alanın iki katını hesaplar. | O(n) | Sonuç sığmıyorsa | [`geo_alan_iki_kat_isaretli(xs, ys)`](../../test/stdlib/test_geometri.kem) · satır 110
 `geo_alan_iki_kat` | Alanın iki katını hesaplar. | O(n) | Sonuç sığmıyorsa | [`geo_alan_iki_kat(xs, ys)`](../../test/stdlib/test_geometri.kem) · satır 100
 
+## [stdlib/goruntu.kem](../../stdlib/goruntu.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`bulaniklastir` | Kenar tekrarlı 3×3 kutu ortalaması, en yakın tam sayı. | O(n) | — | [`bulaniklastir([9,0],2,1)`](../../test/stdlib/test_goruntu.kem) · satır 4
+`sobel` | Kenar tekrarlı Sobel, mutlak gradyan toplamını 255 ile sınırlar. | O(n) | — | [`sobel([9,0],2,1)`](../../test/stdlib/test_goruntu.kem) · satır 5
+`olcekle` | Sol üst köşeye göre en yakın komşu, kaynak indisinde taban. | O(n + çıktı) | — | [`olcekle([9,0],2,1,4,1)`](../../test/stdlib/test_goruntu.kem) · satır 6
+`rgb_gri` | RGB8 üçlülerinden yuvarlanmış gri, 299/587/114 ağırlıkları. | O(n) | — | [`rgb_gri([255,0,0])`](../../test/stdlib/test_goruntu.kem) · satır 3
+
+## [stdlib/gruplu.kem](../../stdlib/gruplu.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`grup_olustur` | 16 yuvalı gruplarla tablo açar. | O(n) | En az bir yuva, 715827882 üstü panik | [`grup_olustur(17)`](../../test/stdlib/test_gruplu.kem) · satır 3
+`grup_koy` | Eklerse 1, güncellerse 0 verir. | O(n) | — | [`grup_koy(t, i*256, i)`](../../test/stdlib/test_gruplu.kem) · satır 6
+`grup_bul` | Anahtarın değerini okur. | O(n) | — | [`grup_bul(t, 4096)`](../../test/stdlib/test_gruplu.kem) · satır 12
+`grup_sil` | Anahtarı siler. | O(n) | — | [`grup_sil(t, -1)`](../../test/stdlib/test_gruplu.kem) · satır 9
+`grup_var` | Küme üyeliğini sınar. | O(n) | — | [`grup_var(t, 0)`](../../test/stdlib/test_gruplu.kem) · satır 10
+`grup_benzersiz` | İlk görülme sırasıyla tekilleştirir. | O(n²) | — | [`grup_benzersiz([-2, 1, -2, 0, 1])`](../../test/stdlib/test_gruplu.kem) · satır 17
+
 ## [stdlib/istatistik.kem](../../stdlib/istatistik.kem)
 
 İşlev | Ne yapar? | Süre | Panik | Örnek
@@ -182,8 +219,8 @@ hesaba katılmaz. Bir görevi birkaç işçiye dağıtmak toplam işi azaltmayab
 `ist_kok_tam` | Karekökü aşağı yuvarlar. | O(√n) | — | [`ist_kok_tam(144)`](../../test/stdlib/test_istatistik.kem) · satır 188
 `ist_toplam` | Öğeleri toplar. | O(n) | Sonuç sığmıyorsa | [`ist_toplam(d)`](../../test/stdlib/test_istatistik.kem) · satır 11
 `ist_ortalama` | Ortalamayı tamsayı olarak hesaplar. | O(n) | — | [`ist_ortalama(d)`](../../test/stdlib/test_istatistik.kem) · satır 16
-`ist_medyan` | Sıralı dizinin ortasındaki değeri bulur. | O(n²) | — | [`ist_medyan(d)`](../../test/stdlib/test_istatistik.kem) · satır 44
-`ist_en_sik` | En sık görülen değeri bulur. | O(n²) | — | [`ist_en_sik(d)`](../../test/stdlib/test_istatistik.kem) · satır 162
+`ist_medyan` | Sıralı dizinin ortasındaki değeri bulur. | O(n) | — | [`ist_medyan(d)`](../../test/stdlib/test_istatistik.kem) · satır 44
+`ist_en_sik` | En sık görülen değeri bulur. | O(n log n) | — | [`ist_en_sik(d)`](../../test/stdlib/test_istatistik.kem) · satır 162
 `ist_aralik` | En küçük değeri en büyükten çıkarır. | O(n) | — | [`ist_aralik(d)`](../../test/stdlib/test_istatistik.kem) · satır 88
 `ist_varyans` | Kitle varyansını hesaplar. | O(n) | — | [`ist_varyans(d)`](../../test/stdlib/test_istatistik.kem) · satır 116
 `ist_std_sapma` | Kitle standart sapmasını hesaplar. | O(n) | — | [`ist_std_sapma(d)`](../../test/stdlib/test_istatistik.kem) · satır 125
@@ -379,7 +416,7 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 `karakter_sayisi` | Kod noktalarını sayar. | O(n²) | — | [`karakter_sayisi("merhaba")`](../../test/stdlib/test_metin.kem) · satır 186
 `yansit` | Karakterleri ters dizer. | O(n²) | — | [`yansit("merhaba")`](../../test/stdlib/test_metin.kem) · satır 174
 `bol_metin` | Ayraçtan böler. | O(n²) | — | [`bol_metin("a,b,c", ",")`](../../test/stdlib/test_metin.kem) · satır 246
-`birlestir_liste` | Ayraçla birleştirir. | O(n²) | — | [`birlestir_liste(bol("ç,,a,", ','), "\|")`](../../tests/stdlib/ek/metin.kem) · satır 7
+`birlestir_liste` | Ayraçla birleştirir. | O(parça sayısı + çıktı boyu) | — | [`birlestir_liste(bol("ç,,a,", ','), "\|")`](../../tests/stdlib/ek/metin.kem) · satır 7
 `indeks` | İlk eşleşmenin bayt indisini arar. | O(n²) | — | [`indeks("merhaba", "hab")`](../../test/stdlib/test_metin.kem) · satır 272
 `say` | Oluşumları sayar. | O(n²) | — | [`say("aXbXcX", "X")`](../../test/stdlib/test_metin.kem) · satır 297
 `on_ek_kaldir` | Öneki çıkarır. | O(n) | — | [`on_ek_kaldir("merhaba", "mer")`](../../test/stdlib/test_metin.kem) · satır 310
@@ -436,6 +473,19 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 `harita_metin` | Metni dönüştürür. | O(1) | Çağrılan işlev paniklerse | [`harita_metin(o, kimlik_metin)`](../../test/stdlib/test_opsiyonel.kem) · satır 161
 `filtre_metin` | Metni süzer. | O(1) | Çağrılan işlev paniklerse | [`filtre_metin(o, bos_degil)`](../../test/stdlib/test_opsiyonel.kem) · satır 169
 
+## [stdlib/paralel.kem](../../stdlib/paralel.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`mat_carp_paralel` | Satırlara bölerek matris çarpar. | O(mnp) | Uyumsuz boyut veya taşan öğe | [`mat_carp_paralel([1, 2], [3, 4], 1, 2, 1)`](../../test/stdlib/test_paralel.kem) · satır 58
+`parcala` | Yarı açık aralığı bağımsız kopyalar. | O(n) | — | [`parcala(a, -1, 7)`](../../test/stdlib/test_paralel.kem) · satır 54
+`sirala` | tam32 dizisini yerinde artan sıralar. | O(n) | — | [`sirala([], 2)`](../../test/stdlib/test_paralel.kem) · satır 52
+`esle` | Öğeleri aynı sırayla dönüştürür. | O(n) | — | [`esle(a, katla, p)`](../../test/stdlib/test_paralel.kem) · satır 16
+`indirge` | Soldan sağa birleştirir. | O(n) | — | [`indirge(a, 0, topla216, p)`](../../test/stdlib/test_paralel.kem) · satır 30
+`tara` | Her öğe dahil önek değerlerini verir. | O(n) | — | [`tara(a, 0, topla216, p)`](../../test/stdlib/test_paralel.kem) · satır 17
+`kesirli_topla` | 1024 öğelik parça toplamlarını sırayla toplar. | O(n) | — | [`kesirli_topla(k)`](../../test/stdlib/test_paralel.kem) · satır 65
+`satir_esle` | Metin satırlarını sırayla tam32 sonuçlarına eşler. | O(n + işlem maliyeti) | — | [`satir_esle([], satir_boy, 0)`](../../test/stdlib/test_paralel.kem) · satır 37
+
 ## [stdlib/rastgele.kem](../../stdlib/rastgele.kem)
 
 İşlev | Ne yapar? | Süre | Panik | Örnek
@@ -468,6 +518,25 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 `semaforda` | İzin alır, çalıştırır ve iade eder. | O(1) | Yok edilmiş tutamaç | [`semaforda(s, sabit_kirkiki)`](../../test/stdlib/test_semafor.kem) · satır 23
 `yok_et` | Semaforu siler. | O(1) | Yok edilmiş tutamaç | [`yok_et(s)`](../../test/stdlib/test_semafor.kem) · satır 65
 
+## [stdlib/ses.kem](../../stdlib/ses.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`ses_karistir` | PCM16 doygun toplama. | O(n) | — | [`ses_karistir([32767],[1])`](../../test/stdlib/test_ses.kem) · satır 3
+`ses_suz` | Sıfır geçmişli Q15 FIR, sıfıra doğru keser ve doyurur. | O(nk + k) | — | [`ses_suz([2,4],[16384,16384])`](../../test/stdlib/test_ses.kem) · satır 4
+`ses_ornekle` | Doğrusal ara değer, son örnek sabit, süzme çağıranda. | O(n + çıktı) | — | [`ses_ornekle([2,4],1,2)`](../../test/stdlib/test_ses.kem) · satır 5
+
+## [stdlib/seyrek.kem](../../stdlib/seyrek.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`mat_blok_carp` | Önbellek bütçeli yoğun çarpım, paralel kip satırları böler. | O(mnp) | — | [`mat_blok_carp(a,[4.0,2.0,2.0,5.0],2,2,2,65536,yanlış)`](../../test/stdlib/test_seyrek.kem) · satır 4
+`mat_lu` | Kısmi pivotlu LU, her bloğun sonunda n takas indisi. | O(kn³) | — | [`mat_lu(a,2,yanlış)`](../../test/stdlib/test_seyrek.kem) · satır 8
+`mat_cholesky` | Alt üçgen Cholesky çarpanı. | O(kn³) | — | [`mat_cholesky(a,2,yanlış)`](../../test/stdlib/test_seyrek.kem) · satır 12
+`mat_coz` | LU ile her sisteme bir sağ taraf çözer. | O(kn³) | — | [`mat_coz(a,[6.0,7.0],2,yanlış)`](../../test/stdlib/test_seyrek.kem) · satır 16
+`csr_carp` | CSR ile yoğun matris veya vektör çarpımı, k kayıt ve p çıktı sütunu. | O((m+n+k)p) | — | [`csr_carp([0,1,1],[1],[3.0],2,[4.0,5.0],1)`](../../test/stdlib/test_seyrek.kem) · satır 21
+`csr_iki_carp` | İki CSR matrisin yoğun çarpımını verir, k toplam kayıt ve t eşleşen çift. | O(mp+n+k+t) | — | [`csr_iki_carp([0,1],[1],[3.0],[0,0,1],[0],[5.0],1)`](../../test/stdlib/test_seyrek.kem) · satır 25
+
 ## [stdlib/sirali.kem](../../stdlib/sirali.kem)
 
 İşlev | Ne yapar? | Süre | Panik | Örnek
@@ -477,7 +546,7 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 `sirali_konum` | Öğenin sıralamayı bozmadan ekleneceği indisi bulur. | O(log n) | — | [`sirali_konum(d, 20)`](../../test/stdlib/test_sirali.kem) · satır 16
 `sirali_ekle` | Öğeyi sıralamayı koruyarak ekler. | O(n) | — | [`sirali_ekle([10, 30], 20)`](../../test/stdlib/test_sirali.kem) · satır 41
 `birlestir_sirali` | Sıralı dizileri eşit öğelerin sırasını koruyarak birleştirir. | O(n) | — | [`birlestir_sirali([1, 3, 5], [2, 4])`](../../test/stdlib/test_sirali.kem) · satır 71
-`hizli_sirala` | Diziyi hızlı sıralama yöntemiyle yerinde sıralar. | O(n²) | — | [`hizli_sirala(d)`](../../test/stdlib/test_sirali.kem) · satır 100
+`hizli_sirala` | Diziyi hızlı sıralama yöntemiyle yerinde sıralar. | O(n log n) | — | [`hizli_sirala(d)`](../../test/stdlib/test_sirali.kem) · satır 100
 
 ## [stdlib/sonuc.kem](../../stdlib/sonuc.kem)
 

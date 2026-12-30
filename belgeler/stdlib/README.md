@@ -55,6 +55,16 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 `genel işlev sola_dondur(x: tam32, kac: tam32, genislik: tam32) -> tam32` | Sola döndürür | Negatif olmayan sayı, bit 0…30 | O(1) | [test_bit](../../test/stdlib/test_bit.kem) (çağrı)
 `genel işlev saga_dondur(x: tam32, kac: tam32, genislik: tam32) -> tam32` | Sağa döndürür | Negatif olmayan sayı, bit 0…30 | O(1) | [test_bit](../../test/stdlib/test_bit.kem) (çağrı)
 
+## [stdlib/buyuk_sayi.kem](../../stdlib/buyuk_sayi.kem)
+
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel işlev buyuk_oku(s: metin) -> sonuç<Dizi<tam32>, tam32>` | İşaretli ondalığı 10⁹ tabanına çevirir, kriptografi için uygun değildir | İşaret isteğe bağlı, en az bir ASCII rakamı gerekir, hatada 1 | O(n) | [test_buyuk_sayi](../../test/stdlib/test_buyuk_sayi.kem) (çağrı)
+`genel işlev buyuk_yaz(a: Dizi<tam32>) -> sonuç<metin, tam32>` | Kanonik ondalık metni verir | Bozuk gösterim 1, boy sınırı 3 | O(n) | [test_buyuk_sayi](../../test/stdlib/test_buyuk_sayi.kem) (çağrı)
+`genel işlev buyuk_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32>` | İşaretli toplam | Bozuk gösterim 1, boy sınırı 3 | O(m+n) | [test_buyuk_sayi](../../test/stdlib/test_buyuk_sayi.kem) (çağrı)
+`genel işlev buyuk_carp(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32>` | Dengeli büyük çarpanlarda Karatsuba | Bozuk gösterim 1, boy sınırı 3 | O(mn) | [test_buyuk_sayi](../../test/stdlib/test_buyuk_sayi.kem) (çağrı)
+`genel işlev buyuk_bol(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32>` | Bölümü sıfıra doğru keser | Bozuk gösterim 1, sıfıra bölme 2 | O(m+n+mn) | [test_buyuk_sayi](../../test/stdlib/test_buyuk_sayi.kem) (çağrı)
+
 ## [stdlib/dizi.kem](../../stdlib/dizi.kem)
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
@@ -154,6 +164,13 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 `genel işlev eslem_sil_anahtar<K>(ks: Dizi<K>, k: K) -> Dizi<K>` | Anahtarı çıkarır | Paralel diziler aynı boyda olmalı | O(n) | [test_eslem](../../test/stdlib/test_eslem.kem) (çağrı)
 `genel işlev eslem_sil_deger<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K) -> Dizi<V>` | Karşılık gelen değeri çıkarır | Paralel diziler aynı boyda olmalı | O(n) | [test_eslem](../../test/stdlib/test_eslem.kem) (çağrı)
 
+## [stdlib/fft.kem](../../stdlib/fft.kem)
+
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel işlev fft_karmasik(d: Dizi<kesirli64>, ters: mantıksal) -> sonuç<Dizi<kesirli64>, tam32>` | Gerçek ve sanal çiftlerin ileri ya da 1/n ölçekli ters dönüşümü | 1..2²⁸ çift dışında 1, sonlu olmayan sonuç 2 | O(n log n) | [test_fft](../../test/stdlib/test_fft.kem) (çağrı)
+`genel işlev fft_gercek(d: Dizi<kesirli64>) -> sonuç<Dizi<kesirli64>, tam32>` | Gerçek diziden n karmaşık çiftlik tam tayf | 1..2²⁸ öğe dışında 1, sonlu olmayan sonuç 2 | O(n log n) | [test_fft](../../test/stdlib/test_fft.kem) (çağrı)
+
 ## [stdlib/geometri.kem](../../stdlib/geometri.kem)
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
@@ -168,6 +185,15 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 `genel işlev geo_parcalar_kesisir_mi(p1x: tam32, p1y: tam32, p2x: tam32, p2y: tam32, p3x: tam32, p3y: tam32, p4x: tam32, p4y: tam32) -> mantıksal` | Parçalar kesişiyor mu | Bütün tam32 koordinatlarda kesin | O(1) | [test_geometri](../../test/stdlib/test_geometri.kem) (çağrı)
 `genel işlev geo_alan_iki_kat_isaretli(xs: Dizi<tam32>, ys: Dizi<tam32>) -> tam32` | İşaretli alanın iki katı | Sonuç sığmıyorsa panik | O(n) | [test_geometri](../../test/stdlib/test_geometri.kem) (çağrı)
 `genel işlev geo_alan_iki_kat(xs: Dizi<tam32>, ys: Dizi<tam32>) -> tam32` | Alanın iki katı | Sonuç sığmıyorsa panik | O(n) | [test_geometri](../../test/stdlib/test_geometri.kem) (çağrı)
+
+## [stdlib/goruntu.kem](../../stdlib/goruntu.kem)
+
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel işlev bulaniklastir(a: Dizi<tam32>, w: tam32, h: tam32) -> sonuç<Dizi<tam32>, tam32>` | Kenar tekrarlı 3×3 kutu ortalaması, en yakın tam sayı | Pozitif gri8 biçimi dışında 1, kanal aralığı dışında 2 | O(n) | [test_goruntu](../../test/stdlib/test_goruntu.kem) (çağrı)
+`genel işlev sobel(a: Dizi<tam32>, w: tam32, h: tam32) -> sonuç<Dizi<tam32>, tam32>` | Kenar tekrarlı Sobel, mutlak gradyan toplamını 255 ile sınırlar | Pozitif gri8 biçimi dışında 1, kanal aralığı dışında 2 | O(n) | [test_goruntu](../../test/stdlib/test_goruntu.kem) (çağrı)
+`genel işlev olcekle(a: Dizi<tam32>, w: tam32, h: tam32, en: tam32, boy: tam32) -> sonuç<Dizi<tam32>, tam32>` | Sol üst köşeye göre en yakın komşu, kaynak indisinde taban | Pozitif gri8 veya hedef biçimi dışında 1, kanal aralığı dışında 2 | O(n + çıktı) | [test_goruntu](../../test/stdlib/test_goruntu.kem) (çağrı)
+`genel işlev rgb_gri(a: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32>` | RGB8 üçlülerinden yuvarlanmış gri, 299/587/114 ağırlıkları | Boş veya eksik üçlü 1, kanal aralığı dışında 2 | O(n) | [test_goruntu](../../test/stdlib/test_goruntu.kem) (çağrı)
 
 ## [stdlib/gruplu.kem](../../stdlib/gruplu.kem)
 
@@ -470,7 +496,7 @@ Dışa açık bildirim yok.
 `genel işlev indirge(a: Dizi<tam32>, birim: tam32, f: işlev(tam32, tam32) -> tam32, pay: tam32) -> tam32` | Soldan sağa birleştirir | Saf birleşmeli işlem ve iki yanlı birim | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
 `genel işlev tara(a: Dizi<tam32>, birim: tam32, f: işlev(tam32, tam32) -> tam32, pay: tam32) -> Dizi<tam32>` | Her öğe dahil önek değerlerini verir | Saf birleşmeli işlem ve iki yanlı birim | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
 `genel işlev kesirli_topla(a: Dizi<kesirli64>) -> kesirli64` | 1024 öğelik parça toplamlarını sırayla toplar | Boşta 0.0 | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
-`genel işlev satir_esle(a: Dizi<metin>, f: işlev(metin) -> tam32, pay: tam32) -> Dizi<tam32>` | Metin satırlarını sırayla tam32 sonuçlarına eşler · [Örnekler](../paralel_programlama.md) | Saf işlem, pay 1–16 aralığına kırpılır | O(n) ve işlem maliyeti | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
+`genel işlev satir_esle(a: Dizi<metin>, f: işlev(metin) -> tam32, pay: tam32) -> Dizi<tam32>` | Metin satırlarını sırayla tam32 sonuçlarına eşler · [Örnekler](../paralel_programlama.md) | Saf işlem, pay 1–16 aralığına kırpılır | O(n + işlem maliyeti) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
 
 ## [stdlib/rastgele.kem](../../stdlib/rastgele.kem)
 
@@ -506,6 +532,25 @@ Dışa açık bildirim yok.
 `genel işlev olustur(baslangic: tam32) -> Semafor` | İzin sayısını kurar | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_semafor](../../test/stdlib/test_semafor.kem) (çağrı)
 `genel işlev semaforda(s: Semafor, f: işlev() -> tam32) -> tam32` | İzin alır, çalıştırır ve iade eder | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_semafor](../../test/stdlib/test_semafor.kem) (çağrı)
 `genel işlev yok_et(s: Semafor) -> tam32` | Semaforu siler | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_semafor](../../test/stdlib/test_semafor.kem) (çağrı)
+
+## [stdlib/ses.kem](../../stdlib/ses.kem)
+
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel işlev ses_karistir(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32>` | PCM16 doygun toplama | Farklı boylar 1, örnek aralığı dışında 2 | O(n) | [test_ses](../../test/stdlib/test_ses.kem) (çağrı)
+`genel işlev ses_suz(a: Dizi<tam32>, katsayi: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32>` | Sıfır geçmişli Q15 FIR, sıfıra doğru keser ve doyurur | Boş katsayı 1, PCM16 veya Q15 aralığı dışında 2 | O(nk + k) | [test_ses](../../test/stdlib/test_ses.kem) (çağrı)
+`genel işlev ses_ornekle(a: Dizi<tam32>, giris: tam32, cikis: tam32) -> sonuç<Dizi<tam32>, tam32>` | Doğrusal ara değer, son örnek sabit, süzme çağıranda | Geçersiz hız veya sığmayan boy 1, PCM16 dışında 2 | O(n + çıktı) | [test_ses](../../test/stdlib/test_ses.kem) (çağrı)
+
+## [stdlib/seyrek.kem](../../stdlib/seyrek.kem)
+
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel işlev mat_blok_carp(a: Dizi<kesirli64>, b: Dizi<kesirli64>, m: tam32, n: tam32, p: tam32, bayt: tam32, paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32>` | Önbellek bütçeli yoğun çarpım, paralel kip satırları böler | Pozitif m,n,p ve en az 128 bayt, biçim hatası 1, sonlu olmayan sonuç 2 | O(mnp) | [test_seyrek](../../test/stdlib/test_seyrek.kem) (çağrı)
+`genel işlev mat_lu(a: Dizi<kesirli64>, n: tam32, paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32>` | Kısmi pivotlu LU, her bloğun sonunda n takas indisi | k tane n×n blok, biçim hatası 1, tekil veya sonlu olmayan 2 | O(kn³) | [test_seyrek](../../test/stdlib/test_seyrek.kem) (çağrı)
+`genel işlev mat_cholesky(a: Dizi<kesirli64>, n: tam32, paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32>` | Alt üçgen Cholesky çarpanı | k tane n×n blok, biçim hatası 1, simetri, pozitif tanımlılık veya sonluluk ihlali 2 | O(kn³) | [test_seyrek](../../test/stdlib/test_seyrek.kem) (çağrı)
+`genel işlev mat_coz(a: Dizi<kesirli64>, b: Dizi<kesirli64>, n: tam32, paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32>` | LU ile her sisteme bir sağ taraf çözer | k tane n×n blok ve kn değer, biçim hatası 1, tekil veya sonlu olmayan 2 | O(kn³) | [test_seyrek](../../test/stdlib/test_seyrek.kem) (çağrı)
+`genel işlev csr_carp(s: Dizi<tam32>, j: Dizi<tam32>, a: Dizi<kesirli64>, n: tam32, b: Dizi<kesirli64>, p: tam32) -> sonuç<Dizi<kesirli64>, tam32>` | CSR ile yoğun matris veya vektör çarpımı, k kayıt ve p çıktı sütunu | Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2 | O((m+n+k)p) | [test_seyrek](../../test/stdlib/test_seyrek.kem) (çağrı)
+`genel işlev csr_iki_carp(s: Dizi<tam32>, j: Dizi<tam32>, a: Dizi<kesirli64>, u: Dizi<tam32>, k: Dizi<tam32>, b: Dizi<kesirli64>, p: tam32) -> sonuç<Dizi<kesirli64>, tam32>` | İki CSR matrisin yoğun çarpımını verir, k toplam kayıt ve t eşleşen çift | Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2 | O(mp+n+k+t) | [test_seyrek](../../test/stdlib/test_seyrek.kem) (çağrı)
 
 ## [stdlib/sirali.kem](../../stdlib/sirali.kem)
 
