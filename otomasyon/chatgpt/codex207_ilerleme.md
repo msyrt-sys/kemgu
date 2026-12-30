@@ -37,3 +37,9 @@ Seçici tam takıma genişlerse yalnız adı verilen hedefler çalıştırılır
    calistir_bm_x86_uefi_kabuk, calistir_bm_x86_smp_surec_boru ve
    calistir_bm_x86_surec_abi geçti. calistir_bm_x86_uefi_smp adı yok.
    Seçim test_tumu olduğu için paralel ek uygulandı.
+
+6. 03.39 · Üç PC açılışı ve ortanca tablo. Sıkışık TX deneyi 4 MiB'ı
+   110,94 milyondan 35,58 milyona indirdi. Dört baytlık ara sürümün
+   yük kopyası kaldırıldı. PC soket kapısı da geçti. ARM64 konakta
+   --kvm beklendiği gibi reddedildi, TCG'de kalibrasyon alanı okundu.
+   Seçici test_tumu seçti, paralel ek uyarınca çalıştırılmadı.

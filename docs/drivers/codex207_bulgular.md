@@ -37,3 +37,93 @@ yinelemesini sayabilir. Tablolar donanım süresi vermez. 20 pencere için
 | 203 giriş | PC'de COM1/2 kesmesi ve dolu halka maskesi var. PL011 ve GIC yerine IOAPIC, LAPIC ve HLT var. Desteklenmeyen portta yoklama kalıyor. |
 | 203 çağrı | PID ek VFS vekiline gitmiyor ama genel dağıtıcı çalışıyor. Boruda geçici bölge, UDP'de genel ağ dağıtımı var. |
 | 203 geçiş | PC her adımda aygıtları yokluyor, büyük bağlamı birkaç kez kopyalıyor ve bekleyeni tekrar deniyor. ARM uç başına bekleme maskesi kullanıyor. |
+
+## Komut sayısı ve hedefler
+
+[Son ölçüm](codex207_son.tsv) üç ayrı PC açılışının iş başına ortanca
+satırıdır. İki kipin sayıları ve ilk beş işlev aynı açılıştan alınır.
+İlk PC ve ARM64 birer açılıştır. TSV'de her kipin iş başına değeri
+ilgili sütunun adede bölümüdür. Çok süreçli pencerelerde beşinci
+çekirdek simgesi bile kullanıcı toplamından büyük çıktı.
+
+| İş | x86 önce | x86 sonra | Önce / sonra | ARM64 | Sonra / ARM64 |
+|---|---:|---:|---:|---:|---:|
+| `bos` | 261,02 | 224,02 | 1,17 | 786,14 | 0,285 |
+| `yaz` | 685,02 | 397,05 | 1,73 | 1051,54 | 0,378 |
+| `oku` | 679,05 | 398,05 | 1,71 | 1232,52 | 0,323 |
+| `pid` | 189,06 | 157,60 | 1,20 | 125,10 | 1,260 |
+| `sayfa` | 4,55 | 4,55 | 1,00 | 1838,97 | 0,002 |
+| `surec` | 2140212,12 | 2134079,12 | 1,00 | 439647,50 | 4,854 |
+| `boru` | 15012,25 | 4950,20 | 3,03 | 5529,23 | 0,895 |
+| `boru_akis` | 10575847,00 | 339673,00 | 31,14 | 1630488,00 | 0,208 |
+| `dort` | 318107,12 | 7195,12 | 44,21 | 52994,75 | 0,136 |
+| `altmisdort` | 5274269,00 | 165688,50 | 31,83 | 825553,00 | 0,201 |
+| `ayir` | 32,09 | 32,09 | 1,00 | 28,08 | 1,143 |
+| `iade` | 9,09 | 9,09 | 1,00 | 11,09 | 0,820 |
+| `bilesik` | 25194,17 | 25194,17 | 1,00 | 26265,08 | 0,959 |
+| `yazi` | 7671,02 | 7639,76 | 1,00 | 6088,08 | 1,255 |
+| `kaydir` | 28843,09 | 28843,09 | 1,00 | 32133,61 | 0,898 |
+| `sabit` | 24405,03 | 24342,52 | 1,00 | 28473,05 | 0,855 |
+| `cift` | 1526,17 | 956,17 | 1,60 | 2557,23 | 0,374 |
+| `tcp` | 25790,06 | 17068,19 | 1,51 | 36356,69 | 0,469 |
+| `tcp_akis` | 1862741,00 | 264263,00 | 7,05 | 334789,00 | 0,789 |
+| `buyuk` | 428863685,00 | 35576494,00 | 12,05 | 39254242,00 | 0,906 |
+| `gecis` | 7506,12 | 2475,10 | 3,03 | 2764,62 | 0,895 |
+
+20 bağımsız pencereden 19'u ARM64'ün 1,3 katını aşmadı. Altısı iki
+hedefi de karşıladı. Bunlar dört boru işi ile 32 KiB ve 4 MiB TCP.
+Türetilen geçiş de iki eşiği geçti. Diğer işlerde üç kat kazanım yok.
+
+* **Süreç** iki hedefi de kaçırdı. Sekiz başlatmada `kxs_hazirla`
+  9,49 milyon komut tutuyor. PC eşlediği kullanıcı sayfalarını başta
+  temizliyor. Yalnız çerçeve ayırıcısındaki üç simgenin 6,52 milyon
+  komutu bile ARM64 için hesaplanan 4,57 milyonluk pencere sınırını
+  aşıyor. Ayırıcı kapsam dışında. Sayfa izinleri ve temizleme korundu.
+  Bu fark aynı zamanda PC'de ilk dokunuşun neden ucuz olduğunu açıklar.
+* **Çağrı** ölçümünde PID başına giriş koçanı ve `kdl_syscall_isle`
+  toplam 93 komut. İz ve süre hesabı korunuyor. Üç kat hedefi iş
+  başına 63 komut gerektirirdi. Boş çağrı, tek süreç FD, UDP ve kısa
+  TCP işlerinde de dağıtım maliyeti kalıyor.
+* **Çizim** kullanıcı ELF'si aynı. Kesmenin bir pencereye rastlaması
+  çizim kazancı sayılmıyor. Ayırma ve iade de kullanıcı kodunda.
+  ARM çalıştırılabilir kodu ve ortak ağ sürücüsü değişmedi.
+
+## Uygulama ve ara ölçümler
+
+1. `kxs_hizmet_olc` PID'yi doğrudan döndürüyor. `ks_ilet` yalnız
+   etkin sürecin açık FD'sini, türünü ve yönünü doğruladıktan sonra
+   geçici bölgeyi atlıyor. Boy ve adres sınamaları korunuyor.
+   Boru sarımında en çok iki bitişik kopya, her birinde tam sözcükler
+   ve kalan baytlar taşınıyor. 4 KiB tur ilk adımda 16.595 komuta indi.
+2. BSP her boru için sekiz bekleyen bitini yönetiyor. Veri ve yer
+   bildirimleri o borunun maskesini açıyor. Kapanış, ölüm, sinyal ve
+   eski yönlendirme yolunda sayaçlar tekrar inceleniyor. Sırası gelen
+   aday hazır oluşu yeniden doğruluyor. Böylece ilk okuyucunun tükettiği
+   veri ikinciye verilmez. Büyük bağlam her taramada kopyalanmıyor.
+   Kesme bildiren boş ağ kartı aynı tıkta yeniden yoklanmıyor.
+   Tek bayt tur ara ölçümde 14.346'dan 4.848 komuta indi.
+3. UDP geri döngü kuyruğunda kaynak, hedef, doluluk ve kısaltma korunuyor.
+   TCP'de yalnız sahibinin halkasına ve boş alana yazılıyor. Pencere,
+   yeniden gönderim ve sıra kararları ortak `tcp_ayrik_cikar` ve
+   `tcp_cikar` yolunda. Gönderim reddedilince önceki durum geri yükleniyor.
+   4 MiB için toplu gönderim 114.905.277, ayrık başlık 110.944.886
+   komut tuttu. Uzak IPv4 uygulama soketindeki dört baytlık ara düzen
+   kaldırıldı. Tek baytlık TX halkası, hizasız sözcük toplamı ve
+   sıkışık çerçeveyle son değer 35.576.494 oldu. Yerel, IPv6 ve
+   dahili bağlantılar eski gösterimle açılır. Yuva yeniden kullanılırken
+   genişlik her defasında kurulur.
+
+## Yeniden ölçme
+
+Depo kökünde `tests/cekirdek207/olc207.py` PC imajını hazırlar.
+`--pc build/onbellek197_pc` hazır imajı seçer. ARM için önce
+`make -j1 calistir_kem_os_arm`, ardından `tests/cekirdek207/olc207.py --arm`.
+Gerçek x86 Linux konağında tek komut aşağıdadır.
+
+```sh
+tests/cekirdek207/olc207.py --kvm
+```
+
+KVM erişimi ve etkinliği zorunlu. Çıktı TSC/µs, iş başına TSC farkı
+ve konuğun PIT kalibrasyonundan yaklaşık ns verir. TSC farkı kesme ve
+konak beklemelerini içerir. Bu ARM64 konakta x86 KVM ölçülmedi.

@@ -130,6 +130,8 @@ def kos(w, pc, arm=False, kvm=False):
                 uart.gonder(komut.encode()+b'\r')
                 ham = uart.bekle(b'KABUK_HAZIR\n', 60)
                 assert re.search(rb'\[is.elf pid=\d+ cikis=0\]\nKABUK_HAZIR\n$', ham), ham
+            oran = int.from_bytes(c.mem(c.symbols['bm_cevrim_us'], 8), 'little', signed=True)
+            assert oran > 0, oran
             c.expected = c.output()
             c.shutdown()
     v = olc200.cozum(ham)
@@ -138,10 +140,11 @@ def kos(w, pc, arm=False, kvm=False):
     assert [k for k in v if not k.startswith('resim')] == list(IS)
     olc200.denetle({k: n for k, n in v.items() if k in olc200.IS or k.startswith('resim')})
     if kvm:
-        print('iş\tTSC/iş')
-        for ad, n in IS.items():
-            print(ad, v[ad]/n, sep='\t')
-        print('gecis', v['boru']/128, sep='\t')
+        print('TSC/µs', oran, sep='\t')
+        print('iş\tTSC/iş\tns/iş')
+        for ad, n in [*IS.items(), ('gecis', 128)]:
+            cevrim = v['boru' if ad == 'gecis' else ad]/n
+            print(ad, cevrim, round(cevrim*1000/oran, 3), sep='\t')
         return
     sonuc = dict(say())
     print('iş\tadet\tçekirdek\tkullanıcı\ttoplam/iş\tilk beş')
@@ -161,7 +164,10 @@ def main():
     a = p.parse_args()
     os.environ['KEMGU_HIZLANDIRICI'] = 'auto' if a.kvm else 'tcg'
     if a.kvm:
-        sec('x86_64', 'kvm')
+        try:
+            sec('x86_64', 'kvm')
+        except ValueError as e:
+            p.error(str(e))
     if not a.arm and not a.pc:
         subprocess.run(['make', '-j1', '-f', 'Makefile', '-f', 'tests/drivers/Makefile.drivers', 'onbellek197_pc'], check=True)
         a.pc = Path('build/onbellek197_pc')

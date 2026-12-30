@@ -1,0 +1,22 @@
+iş	adet	çekirdek	kullanıcı	toplam/iş	ilk beş
+bos	512	110085	4613	224.01953125	kdl_syscall_isle=24581 kxs_hizmet=23040 kdl_syscall_stub=23040 kx_syscall_dagit=14336 kxs_hizmet_olc=11776
+yaz	128	49536	1287	397.0546875	ks_boru_veri=13696 ks_ilet=10624 kxs_hizmet=6144 kdl_syscall_isle=6144 kdl_syscall_stub=5760
+oku	128	49152	1798	398.046875	ks_boru_veri=13696 ks_ilet=10624 kdl_syscall_isle=6144 kxs_hizmet=5760 kdl_syscall_stub=5760
+pid	8192	1217294	73734	157.59619140625	kdl_syscall_isle=393216 kdl_syscall_stub=368640 kx_syscall_dagit=229376 kxs_hizmet_olc=180224 kullanici_main=73734
+sayfa	128	0	583	4.5546875	kullanici_main=583
+surec	8	17071812	821	2134079.125	kxs_hazirla=9489104 drivers.bellek.cerceve.bit_yaz=2932704 drivers.bellek.cerceve.ayir_ardisik=2123160 drivers.bellek.cerceve.serbest_ardisik=1468328 drivers.ortak.bayt.oku_le32=294912
+boru	64	314184	2629	4950.203125	ks_aday=107392 ks_boru_veri=36488 ks_ilet=31488 ks_adim=18562 kdl_syscall_isle=18432
+boru_akis	1	337909	1764	339673.0	ks_aday=107392 ks_boru_veri=96501 ks_ilet=21030 ks_adim=18562 kxs_bir_dilim=15360
+dort	16	114176	946	7195.125	ks_boru_veri=44832 ks_aday=26848 ks_ilet=7872 ks_adim=4640 kdl_syscall_isle=4608
+altmisdort	4	660416	2338	165688.5	ks_aday=208072 ks_boru_veri=191800 ks_ilet=41088 ks_adim=35962 kxs_bir_dilim=29760
+ayir	128	0	4107	32.0859375	bellek200=4107
+iade	128	0	1163	9.0859375	bellek200=1163
+bilesik	64	0	1612427	25194.171875	masa_doldur=849536 masa_kopyala=760896 ciz200=1995
+yazi	128	1626	976263	7639.7578125	masa_yazi_ciz=974337 ciz200=1926 ks_aday=857 ks_adim=203 kxs_bir_dilim=122
+kaydir	64	0	1845958	28843.09375	masa_kopyala=1843776 ciz200=2182
+sabit	64	1626	1556295	24342.515625	masa_iz_kare=1441408 ciz200=114887 ks_aday=857 ks_adim=203 kxs_bir_dilim=122
+cift	64	59456	1739	956.171875	ks_udp=20928 ks_ilet=11520 kdl_syscall_isle=6144 kxs_hizmet=5760 kdl_syscall_stub=5760
+tcp	16	272753	338	17068.1875	ag_tcp_adim=55421 sk_veri=25424 drivers.ag.bayt.ag_be16=23936 ag_tcp_girdi=18288 ks_aday=16078
+tcp_akis	1	264138	125	264263.0	ag_tcp_yeni_veri=69180 drivers.ag.bayt.ag_be16=35904 ag_tcp_girdi=27432 ag_tcp_adim=19391 drivers.ag.bayt.ag_y16=19152
+buyuk	1	35561911	14583	35576494.0	ag_tcp_yeni_veri=8821041 drivers.ag.bayt.ag_be16=4308446 ag_tcp_girdi=3291840 drivers.ag.bayt.ag_y16=2298202 drivers.ag.bayt.ag_y8=2247960
+gecis	128	314184	2629	2475.1015625	ks_aday=107392 ks_boru_veri=36488 ks_ilet=31488 ks_adim=18562 kdl_syscall_isle=18432
