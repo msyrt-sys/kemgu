@@ -470,6 +470,7 @@ Dışa açık bildirim yok.
 `genel işlev indirge(a: Dizi<tam32>, birim: tam32, f: işlev(tam32, tam32) -> tam32, pay: tam32) -> tam32` | Soldan sağa birleştirir | Saf birleşmeli işlem ve iki yanlı birim | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
 `genel işlev tara(a: Dizi<tam32>, birim: tam32, f: işlev(tam32, tam32) -> tam32, pay: tam32) -> Dizi<tam32>` | Her öğe dahil önek değerlerini verir | Saf birleşmeli işlem ve iki yanlı birim | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
 `genel işlev kesirli_topla(a: Dizi<kesirli64>) -> kesirli64` | 1024 öğelik parça toplamlarını sırayla toplar | Boşta 0.0 | O(n) | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
+`genel işlev satir_esle(a: Dizi<metin>, f: işlev(metin) -> tam32, pay: tam32) -> Dizi<tam32>` | Metin satırlarını sırayla tam32 sonuçlarına eşler · [Örnekler](../paralel_programlama.md) | Saf işlem, pay 1–16 aralığına kırpılır | O(n) ve işlem maliyeti | [test_paralel](../../test/stdlib/test_paralel.kem) (çağrı)
 
 ## [stdlib/rastgele.kem](../../stdlib/rastgele.kem)
 

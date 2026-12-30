@@ -448,7 +448,7 @@ tests/lig211/boz.py	20	?	aday	yaz(f, kaynak.replace(a, b))	?	?	?	?	?	Dolaylı ç
 tests/lig211/denetle.py	40	?	aday	yaz(f, s.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/denetle.py	76	?	aday	yaz(f, s.replace('yazdir_tam64(', 'eğer hesapla(metin_tam(arg_al(1)) olarak tam32) < 0 { ver 3; } yazdir_tam64('))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/kanit.py	34	?	aday	yaz(f, kod.replace(a, b, 1))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig215/esle.py	122	?	aday	kod = degistir(kod,*boz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/esle.py	133	?	aday	kod = degistir(kod,*boz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig215/olcum.py	31	?	aday	return s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig215/olcum.py	48	?	aday	kod = degistir(IS['tablo.kur'][0], 'değişken toplam: tam64=0;', '''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig215/olcum.py	73	?	aday	IS['metin.uzun'] = (k.replace('Z31','programlama'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
