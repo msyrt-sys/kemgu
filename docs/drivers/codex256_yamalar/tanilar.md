@@ -43,3 +43,9 @@ Görev commit'indeki derleyici, İlkGün159 betiği, kaynak tablosu ve Python ba
 - `işlev f(){ eğer doğru {} else if yanlış {} }` için iki sözcüklü koşul.
 
 Yamada üç belirtim doğrudan deyim bağlamından üretiliyor. [İlk gün](../../../tests/ilkgun159/dene.py) sözlüğündeki tüm iletiler eski koşulla, [deyim iletileri](../../../tests/kusur235/kapi.py) üç gerçek tanığın tam metniyle denetleniyor. Eksik ve fazladan metin ikisi de hata. Geçici derleyicide üç ileti bozulunca yeni kapsam karşılaştırması da reddetti. İleti metinleri ve kodları değişmedi.
+
+## C256-008 · Bağımlılık listesinin eski özeti
+
+En küçük yeniden üretim komutu `build/codegen --bagimliliklar test/moduller/d3_asli_surucu_api.kem`. Eski ve yeni derleyici aynı 16 modülü veriyor. Önceki altın tablo 15 modülün özetini içeriyor. f9872d63d ile fat32_yaz, fat_grup_bos için fat32_ara modülünü de alıyor.
+
+Geçici dizinde 7e1557527 sürümünden giriş ve modülleri alıp eski özetin doğruluğunu sınadım. Yalnız fat32_yaz kaynağını görev tabanından aldığımda yeni çıktı birebir oluştu. Dolayısıyla öneri, altın tabloyu aracıyla yenilemek. Sürücüde veya bağımlılık çözümünde değişiklik gerekmiyor.
