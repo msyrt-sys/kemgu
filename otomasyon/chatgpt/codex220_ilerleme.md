@@ -63,3 +63,39 @@ paralel koşum eki gereği başlatmadım. Doğrudan bölüm denetimi için
   ARM64'te 3 örnek ve 7 ortak komut, x86_64'te 79 ve 178 komut,
   iki masaüstü, her iki mimaride kapanış geçti. Yazılı iki sudo
   ve bir fiziksel USB adımı atlandı. Tek hata C220-005.
+- 09.32–09.39 · Üçüncü turda nesne üretimi 234/235 çıktı.
+  P263 yazmaç kısıtı düzelince 235/235. C220-007 için geçersiz
+  kısıt kırmızı. P073 ve T052 sınırın bir altında kabul edildi.
+  Fazladan bir terim eklenmesi reddedildi. 13 şablon çağrısının
+  sonuçları hesapla eşleşti. Süzme eşiğini değiştirince kırmızı.
+  26 kısaltma, 69 iş, 22 derse doğrudan erişim ve sıralı 66
+  çözüm geçti. Çizelgede yabancı kısaltma, eksik ders ve yinelenen
+  çözüm reddedildi. Türkçe büyük İ ile başlayan iki çapayı düzelttim.
+- 09.37–09.40 · Kapanış komutları `~/sinirli.sh make -k -j1`
+  altında çalıştı. Gerekli tarifler için `-f Makefile` ile
+  `tests/drivers/mk/` altındaki 142, 154, 159, 171, 178 ve 220
+  dosyalarını yükledim. İkinci çağrıda `-f Makefile -f tests/drivers/Makefile.drivers`
+  kullandım. Paket kurmadım. Aynı anda tek QEMU.
+  - `calistir_kitap` 156 koşum, 72 ret, sıfır parça.
+    `calistir_dil_tanimi` 40 kural, 153 doğrulama.
+    `calistir_ilkgun159` 80 çift. `calistir_kural171` 75 ters beklenti.
+  - `calistir_kucuk142`, `calistir_kapi178`, `calistir_kapi_kapsam`
+    (631/631), `calistir_tarif_tasinabilir` (187 dosya),
+    `calistir_chatgpt_kopru` (kart + 323 test) geçti.
+  - İlk toplu çağrı iki çapada ve eski sabotaj tablosunda durdu.
+    `python3 -B tools/sabotaj/denetle.py --yaz` yalnız bir kez
+    çalıştı. Ayrı commit, dokuz yeni aday ve üreticinin düzelttiği
+    iki eski lig680 satır numarası. Diğer 65 çıktı günceldi.
+  - İkinci çağrı 0 döndü. `belge220` 37 bozma,
+    `calistir_belge154`, `calistir_belge_baglari`,
+    `calistir_sabotaj158` (972 kayıt, 245 statik belirsiz, 0 hata),
+    `calistir_kapi_kayit` (1071 canlı satır, 1023 farklı kapı),
+    `calistir_uretilenler` ve `lint` geçti. Yerleşim167 geniş
+    koşum kaydı bulunmadığını bildirdi. Geniş takım çalıştırılmadı.
+- 09.42 · 6. Seçim 09.32.50–09.42.17. `KEMGU_208_IS=1` ve
+  `make -j2 test_secili TABAN=e19e1e199` ile 13 hedef seçildi.
+  Çıkış 2, konak grubundaki C220-005 yine tek hata. 36 yanıt,
+  temiz klon, 42 ve 21, dil sunucusu, ARM64 ve x86_64 kapanışları
+  geçti. Yine iki yönetici komutu ve bir fiziksel USB adımı atlandı.
+  Testlerin ardından metin ve kaynak denetimlerini ayrıca koştum.
+  Yaklaşık 47 dakika. [Özet ve kalanlar](../../docs/drivers/codex220_bulgular.md).
