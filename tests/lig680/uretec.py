@@ -352,7 +352,7 @@ class U:
         x, y = s.sec('i', 'i', 'j'), s.sec('j', 'j', 'i')
         gv = s.sec(f'değişken v = {p}[{x}]; {p}[{x}] = {q}[{y}]; {q}[{y}] = v;', f'eğer {p}[{x}] < {q}[{y}] {{ r = r + 1; }}',
                    f'eğer {p}[{x}] != {q}[{y}] {{ {p}[{x}] = {q}[{y}]; }}', f'{p}[{x}] = {q}[{y}];')
-        ek = s.sec('', '', '', '', 'i = i + 1;', 'eğer t == 2 { j = j - 1; }', 'eğer t == 1 { i = 90000; }', 'ek32(&değişken i);', 'j.artir();', 'değişken w: tam32 = 0; iken w < 2 { j = j - 1; w = w + 1; }',
+        ek = s.sec('', '', '', '', 'i = i + 1;', 'i = i + 1;', 'i = i + 1;', 'eğer t == 2 { j = j - 1; }', 'eğer t == 1 { i = 90000; }', 'ek32(&değişken i);', 'j.artir();', 'değişken w: tam32 = 0; iken w < 2 { j = j - 1; w = w + 1; }',
                    'değişken y: &değişken tam32 = &değişken j; güvensiz { *y = *y + 3; }')
         if z.random() < .15:
             aj, ek = 'değişken w: tam32 = 0; iken w < 9 { j = j - 1; w = w + 1; }', ''
