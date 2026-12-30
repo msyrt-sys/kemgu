@@ -43,10 +43,29 @@ işlev arama_sina(p: &değişken Ayr) -> tam32 {
     eğer (ciplak_mi(p, 1) + ciplak_mi(p, 8) + ciplak_mi(p, 10)) != 0 { ver 35; }
     ver 0;
 }
+işlev metin_sina(p: &değişken Ayr) -> tam32 {
+    // Python ile beklenen uçlar: print(-(2**63), 2**63-1).
+    değişken ust: tam64 = 9223372036854775807;
+    eğer metin_esit(tam64_str(0 - ust - 1), "-9223372036854775808") == yanlış { ver 41; }
+    eğer metin_esit(tam64_str(ust), "9223372036854775807") == yanlış { ver 42; }
+    eğer metin_esit(reg_str(10), "%10") == yanlış { ver 43; }
+    eğer metin_esit(mangle("", "iş"), "iş") == yanlış { ver 44; }
+    dizi_ekle(p.si_ad, "*"); dizi_ekle(p.si_nok, "m"); dizi_ekle(p.si_yol, "m");
+    dizi_ekle(p.si_sat, 1); dizi_ekle(p.si_sut, 1);
+    dizi_ekle(p.si_mo, ""); dizi_ekle(p.si_kim, "");
+    eğer metin_esit(secili_tam_ad(p, 0, "*"), "m.*") == yanlış { ver 45; }
+    glob_yerlestir(p, "m", ["iş", "x"]);
+    eğer metin_esit(secili_tam_ad(p, 0, "iş"), "m.iş") == yanlış { ver 46; }
+    eğer metin_esit(secili_tam_ad(p, 0, "y"), "m.y") == yanlış { ver 47; }
+    eğer metin_esit(secili_tam_ad(p, 1, "x"), "m.x") == yanlış { ver 48; }
+    ver 0;
+}
 işlev main() -> tam32 {
     değişken p: Ayr = ayr_olustur("");
     değişken q: Ayr = ayr_olustur("");
     değişken r: tam32 = arama_sina(&değişken p);
+    eğer r != 0 { ver r; }
+    r = metin_sina(&değişken p);
     eğer r != 0 { ver r; }
     ver agac_sina(&değişken p, &değişken q);
 }

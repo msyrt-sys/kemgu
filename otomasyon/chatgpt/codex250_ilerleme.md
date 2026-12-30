@@ -16,3 +16,7 @@ tutuyorum. Yalnızca `build/` altındaki kopyaya uygulanıyorlar. Ürün değiş
    eksik değerler geçti. Eşleşmede 0 döndüren aday çıkış 32 verdi.
    64/128/256/512 işlevde arama 64 255 / 148 888 / 341 041 / 771 594
    komut. Sonuncunun tabanı 13 874 129. Dört IR ve tanı aynı.
+3. **Metin.** `tam64_str` için 455 515 → 0 birleştirme. Kapsam denetimini
+   öne almak masaüstünde 212 006 birleştirmeyi değiştirmedi, elendi. Seçili
+   ad çiftlerinin noktalı yazımını saklamak bu sayıyı 100 126'ya indirdi.
+   Dört girdi geçti. Yıldız açılımında sıfırlamayı atlama çıkış 46.
