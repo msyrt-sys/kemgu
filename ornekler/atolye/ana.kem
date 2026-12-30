@@ -2,11 +2,15 @@ kullan test::ornekler::programlar::ortak::*;
 kullan ornekler::atolye::ara::{ara};
 kullan ornekler::atolye::bicim::{bicim};
 kullan ornekler::atolye::tablo::{tablo};
+kullan ornekler::atolye::http::{sun, yanit, istek};
 
 işlev calistir(ad: metin, s: metin) -> sonuç<metin, metin> {
     eğer ad == "ara" { ver ara(s); }
     eğer ad == "json" { ver bicim(s); }
     eğer ad == "csv" { ver tablo(s); }
+    eğer ad == "sun" { ver sun(s); }
+    eğer ad == "yanit" { ver yanit(s); }
+    eğer ad == "istek" { ver istek(s); }
     ver hata("bilinmeyen araç");
 }
 

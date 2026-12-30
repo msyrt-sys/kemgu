@@ -2,6 +2,7 @@ kullan test::ornekler::programlar::ortak::*;
 kullan ornekler::atolye::ara::{ara};
 kullan ornekler::atolye::bicim::{bicim};
 kullan ornekler::atolye::tablo::{tablo};
+kullan ornekler::atolye::http::{sun, yanit, istek};
 
 işlev esit(r: sonuç<metin, metin>, beklenen: metin) -> mantıksal {
     eşleş r {
@@ -28,5 +29,16 @@ işlev main() -> tam32 {
     eğer değil red(bicim("[1,]")) { ver 22; }
     eğer değil esit(tablo(uc("a,b", lf, "ç,-3")), "1,-3,-3,-3") { ver 31; }
     eğer değil red(tablo(uc("a,b", lf, "ç,3x"))) { ver 32; }
+    eşleş istek("/") {
+        tamam(i) => {
+            eşleş sun(i) {
+                tamam(y) => { eğer değil esit(yanit(y), "Merhaba Dünya") { ver 41; } }
+                hata(m) => { ver 42; }
+            }
+        }
+        hata(m) => { ver 43; }
+    }
+    eğer değil red(yanit("HTTP/1.0 200 OK")) { ver 44; }
+    eğer değil red(istek(ek("/", lf))) { ver 45; }
     ver 0;
 }

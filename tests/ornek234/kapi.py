@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from ag import ag_dene
 from kahin import ARACLAR
 
 
@@ -35,6 +36,7 @@ def dene(ikili, ad, girdi, cevap=None, kod=0):
 
 def sinamalar(ikili):
     iyi = {
+        "sun": ["GET / HTTP/1.0\r\n\r\n", "GET /x HTTP/1.1\r\n\r\n", "?\r\n\r\n"],
         "ara": ["ç\nağaç", "a\na\nba\n\naa\n", ".*\na.b\n.*", "k\n", "x\nY"],
         "json": [json.dumps(x, ensure_ascii=False) for x in
                  ([1], [], {}, True, None, {"ç": [True, {}, [], 4.5, '",:]\\']})],
@@ -42,6 +44,7 @@ def sinamalar(ikili):
                 "n\n" + "1000000000\n" * 4, "a,b,c\n,,0\nx,y,2"],
     }
     kotu = {
+        "sun": [],
         "ara": ["", "\n", "x"],
         "json": ["", "[1,]", "[}", "true false", '"a', "01", "[" * 150 + "]" * 150],
         "csv": ["", "a,b", "a,b\nç,3x", "a,b\n1", 'a,b\n"x,1',
@@ -66,6 +69,10 @@ def main():
         subprocess.run([birim], timeout=5, check=True)
         ikili = derle(d, "ornekler/atolye/ana.kem", "atolye")
         sinamalar(ikili)
+        dene(ikili, "istek", "/\r\n", kod=1)
+        for n in ("-1", "0", "3", "2\r\nContent-Length: 2"):
+            dene(ikili, "yanit", f"HTTP/1.0 200 OK\r\nContent-Length: {n}\r\n\r\nç", kod=1)
+        ag_dene(ikili)
         print("ORNEK234 OK", len(ARACLAR), "proje")
 
 

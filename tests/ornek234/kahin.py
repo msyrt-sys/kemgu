@@ -26,4 +26,18 @@ def tablo(s):
     return f"{len(d)},{sum(d)},{min(d)},{max(d)}"
 
 
-ARACLAR = {"ara": ara, "json": bicim, "csv": tablo}
+def sun(s):
+    ilk = s.split("\r\n")[0].split()
+    if len(ilk) != 3:
+        durum, veri = "400 Bad Request", "istek"
+    elif ilk[0] != "GET":
+        durum, veri = "405 Method Not Allowed", "GET"
+    elif ilk[1] in ("/", "/durum"):
+        durum, veri = "200 OK", "hazır" if ilk[1] == "/durum" else "Merhaba Dünya"
+    else:
+        durum, veri = "404 Not Found", "yok"
+    return (f"HTTP/1.0 {durum}\r\nContent-Type: text/plain; charset=utf-8\r\n"
+            f"Content-Length: {len(veri.encode())}\r\nConnection: close\r\n\r\n{veri}")
+
+
+ARACLAR = {"sun": sun, "ara": ara, "json": bicim, "csv": tablo}

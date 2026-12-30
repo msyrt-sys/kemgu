@@ -9,6 +9,7 @@ BOZMALAR = [
     ("ara", "say(i)", "say(i + 1)", 11),
     ("bicim", 'ek(girinti, "  ")', 'ek(girinti, " ")', 21),
     ("tablo", "x = -x;", "x = x;", 31),
+    ("http", "say(metin_uzunluk(govde))", "say(metin_uzunluk(govde) + 1)", 41),
 ]
 
 
