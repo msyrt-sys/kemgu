@@ -16,3 +16,9 @@ ile önce denetliyorum. Tam takımı seçerse çalıştırmıyorum.
    121408 bayt geri kazanıldı. İki konukta da altı açılış geçti. Erken
    ayırmayı geri getiren taban ölçümü yeni bellek tavanını aşıyor.
    Seçim `test_tumu`. İlk tuş ve geçmiş denetimi kapanışta.
+
+3. 17.52 · Ortak 64 satırlık sunum şeridi 32 satır oldu. Menü 26+6,
+   çubuk 24, iz 8 satır. Altı açıkken ARM 1779232, PC 1943072 bayt.
+   Izgarayı doğrudan son ölçüde açma denemesinde iki konukta da altı
+   uygulama toplamı değişmedi. Açılış başına komut kazancı %3 altında
+   kaldığı için çıkardım. Seçim `test_tumu`.

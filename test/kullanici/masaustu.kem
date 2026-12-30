@@ -80,8 +80,9 @@ sabit MASA_SON: tam32 = 384;
 sabit MASA_TAM_GEN: tam32 = 1280;
 sabit MASA_TAM_YUK: tam32 = 800;
 sabit MASA_EN_GEN: tam32 = 2560;
-// 2560 piksel genişlikte 256 satır ayırmak, 4 MiB belge ve satır dizini için yığını tüketiyor.
-sabit MASA_SUNUM_SATIR: tam32 = 64;
+// Aynı yüzey görev çubuğunu (24) ve menü satırını (26+6) da taşır.
+// 8×8 izleri bölmeden, ölçekleyicinin 32 satırlık şeridine sığ.
+sabit MASA_SUNUM_SATIR: tam32 = 32;
 sabit MASA_OLCEK_SERIT: tam32 = 32;
 küresel değişken masa_oran: tam32=100;
 küresel değişken masa_fiz_gen: tam32=0;
