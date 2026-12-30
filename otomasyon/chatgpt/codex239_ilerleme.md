@@ -36,3 +36,7 @@ Başlangıç 14.31 TSİ. Ölçümler yalnız bu ağacın build dizininde.
    C129-002 ile aynı sınıf. 21,03 sn, ayrışmayla 1668 bağ.
    İki girdiye aynı hükmü vermek veya ilgisiz bir ret kodu üretmek
    kırmızı. Bölüm 3 seçili koşumu 137 sn, rc=2, atlama 0, HIZ175.
+6. 14.44 · `make -j1 -f Makefile -f tests/drivers/mk/239-uygunluk.mk calistir_uygunluk239`
+   17,72 sn, 8 bozma testi, 0 atlama. Süre sınırı 60 sn. Geçici
+   tablodan DT-TIP-007.37 satırının tümünü çıkardığımda gerçek koşucu
+   “Madde ile örnek farklı ['DT-TIP-007.37']” ile rc=1 verdi.
