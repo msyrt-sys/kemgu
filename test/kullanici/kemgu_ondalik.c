@@ -264,7 +264,8 @@ extern char *kdl_bolge_ayir(void *bolge, long long boy);
 extern void kdl_yazdir_hata(const char *metin);
 extern void sis_cik(long long kod);
 
-static const char *bit_metin(uint64_t bit)
+/* Konuğun kendi IR çeviricisi binary64 bitlerini tamsayı ile taşır. */
+const char *kem_ondalik_bit_metin(uint64_t bit)
 {
     char *sonuc = kdl_bolge_ayir(kdl_global_bolge_al(), 32);
     if (!sonuc) {
@@ -280,11 +281,11 @@ static const char *bit_metin(uint64_t bit)
 const char *kdl_kesirli_metin(double deger)
 {
     union { double deger; uint64_t bit; } girdi = { .deger = deger };
-    return bit_metin(girdi.bit);
+    return kem_ondalik_bit_metin(girdi.bit);
 }
 
 const char *kdl_ondalik_bicimle(const char *s)
 {
-    return bit_metin(kem_ondalik_bit(s));
+    return kem_ondalik_bit_metin(kem_ondalik_bit(s));
 }
 #endif

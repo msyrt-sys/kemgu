@@ -45,7 +45,7 @@ def hazirla(w, d, ortak, arm=False, *, masa=False):
         parcalar = [*ortak[:4], 'runtime/mimari/arm64/kullanici/ir_calisma.kem']
         dis += ('kdl_yazdir_tam', 'kdl_yazdir_tam64', 'kdl_yaz_tam', 'kdl_yaz_tam64', 'kdl_yazdir_satir')
     kesir = {'kdl_yazdir_kesirli': ('ir_kesir_yaz', 163),
-             'kdl_kesirli_metin': ('kdl_kesirli_metin', 6663)}
+             'kdl_kesirli_metin': ('kem_ondalik_bit_metin', 6663)}
     kokler = (*dis, *ozel) if arm else (*dis, 'ir_izle', 'ir_tani')
     kokler += ('ir_kesir_islem', *(ad for ad, _ in kesir.values()))
     kaynak = w / 'rt.kem'
@@ -126,6 +126,9 @@ SECTIONS {{
     else:
         cagri, cikti, a, b = 'pushq %rbx\nmovq %rsp, %rbx\nandq $$-16, %rsp\ncall ir_sabit_bit\nmovq %rbx, %rsp\npopq %rbx', 'rax', 'rdi', 'rsi'
         gecici = ['rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9', 'r10', 'r11']
+    # İçteki C çağrısı geçici SIMD yazmaçlarını da değiştirebilir.
+    # AAPCS64 v8…v15'in yalnız alt yarısını korur.
+    gecici += [f'v{i}' for i in range(32)] if arm else [f'xmm{i}' for i in range(16)]
     bozulan = ' '.join('bozulan("~{' + x + '}")' for x in [*gecici, 'memory', 'cc'])
     kod.extend(['çıplak işlev ir_sabit_oku(p: tam64,t: tam64) -> tam64 {',
                 '    değişken v: tam64=0;',
