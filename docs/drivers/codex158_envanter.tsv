@@ -446,8 +446,11 @@ tests/lig211/boz.py	20	?	aday	yaz(f, kaynak.replace(a, b))	?	?	?	?	?	Dolaylı ç
 tests/lig211/denetle.py	40	?	aday	yaz(f, s.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/denetle.py	76	?	aday	yaz(f, s.replace('yazdir_tam64(', 'eğer hesapla(metin_tam(arg_al(1)) olarak tam32) < 0 { ver 3; } yazdir_tam64('))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/kanit.py	34	?	aday	yaz(f, kod.replace(a, b, 1))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	50	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	60	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig217/boz.py	53	?	aday	s = s[:m.start()]+m[0].replace(eski, yeni)+s[m.end():]	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig217/denetle.py	46	?	aday	yaz(d/'koruma.c', s.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig217/denetle.py	73	?	aday	ll = kem(d, s.replace(eski, yeni), 'agir')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	65	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	75	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
