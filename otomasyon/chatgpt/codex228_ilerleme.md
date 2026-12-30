@@ -25,3 +25,7 @@ Seçim önce çalıştırmasız okunur. Üretilmiş dosyalar sonda tek commit al
    Üst terimi silince iç içe çarpımda çıkarma önkoşulu bozulup panik
    verdi. Aynı bozmanın tek düzeydeki 576 basamaklı örneği yanlış
    sonuçla yakalandı. Temiz koşumda her iki derinlik de denetleniyor.
+   Bölüm kapısı geçti. Seçili takım altın çıktıda 25 yeni kayıtla durdu.
+
+5. 11.07 · 58 ek CSR girdisi, iki birikimde işaret bozması kırmızı.
+   Yoğun Python çarpımı boş satırları ve sıfır iç boyutunu da denetler.

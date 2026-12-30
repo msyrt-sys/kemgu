@@ -460,3 +460,5 @@ buyuk_sayi.buyuk_yaz	Kanonik ondalık metni verir	Bozuk gösterim 1, boy sınır
 buyuk_sayi.buyuk_topla	İşaretli toplam	Bozuk gösterim 1, boy sınırı 3	O(m+n)
 buyuk_sayi.buyuk_carp	Dengeli büyük çarpanlarda Karatsuba	Bozuk gösterim 1, boy sınırı 3	O(mn) üst sınır, dengeli bölmede üç alt çarpım
 buyuk_sayi.buyuk_bol	Bölümü sıfıra doğru keser	Bozuk gösterim 1, sıfıra bölme 2	O(m+n+mn)
+seyrek.csr_carp	CSR ile yoğun matris veya vektör çarpımı, yoğun çıktı	Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2	O((m+n+k)p), k kayıt
+seyrek.csr_iki_carp	İki CSR matrisin yoğun çarpımını verir	Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2	O(mp+n+k+t), k toplam kayıt, t eşleşen çift

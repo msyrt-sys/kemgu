@@ -54,7 +54,32 @@ def matris():
               ("mat_cholesky", ([1,-1],1,True),2),
               ("mat_coz", ([1,2,2,4],[1,2],2,False),2),
               ("mat_coz", ([1],[],1,True),1)])
+    def csr(d, satir, sutun):
+        s,j,a = [0],[],[]
+        for i in range(satir):
+            for k in range(sutun):
+                x = d[i*sutun+k]
+                if x:
+                    j.append(k)
+                    a.append(x)
+            s.append(len(a))
+        return s,j,a
+
+    for m,n,p in [(0,0,1),(1,0,3),(1,1,1),(3,7,1),(8,3,5),(16,32,1),(13,21,9)]:
+        for olasilik in (0,0.25,0.9):
+            a = [r.random() if r.random()<olasilik else 0. for _ in range(m*n)]
+            b = [r.random() if r.random()<olasilik else 0. for _ in range(n*p)]
+            c = [math.fsum(a[i*n+k]*b[k*p+j] for k in range(n)) for i in range(m) for j in range(p)]
+            v.append(("csr_carp",(*csr(a,m,n),n,b,p),c))
+            v.append(("csr_iki_carp",(*csr(a,m,n),*csr(b,n,p),p),c))
+    for sol in [([],[],[]),([1,1],[0],[3]),([0,2,1],[0],[3]),([0,1],[],[1]),
+                ([0,1],[-1],[2]),([0,2],[0,0],[1,2]),([0,1],[1],[1])]:
+        v.extend([("csr_carp",(*sol,1,[1],1),1), ("csr_iki_carp",(*sol,[0,1],[0],[1],1),1)])
+    v.extend([("csr_carp",([0,1],[0],[1e308],1,[2],1),2),
+              ("csr_iki_carp",([0,1],[0],[1],[0,1],[2],[1],1),1)])
     return v, {
+        "csr_carp": ("+x*b[h+k]", "-x*b[h+k]"),
+        "csr_iki_carp": ("+x*b[r]", "-x*b[r]"),
         "mat_blok_carp": ("s = s+x*y;", "s = s-x*y;"),
         "mat_lu": ("x > y { r = i;", "x < y { r = i;"),
         "mat_cholesky": ("a[h+k] = mat_kok(d);", "a[h+k] = d;"),
