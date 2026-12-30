@@ -33,7 +33,7 @@ kullan drivers::duzenle::islem::{ DuGecmis, DuEslesme, du_gecmis, du_duzelt_sini
 kullan drivers::duzenle::renk::{ DuRenkDurumu, DuRenkAlani, du_renk_durumu, du_renkler };
 kullan drivers::uygulama::html_metin::{ HtmlBelge, HtmlHarf, HtmlSatir, HTML_BASLIK, HTML_KALIN, HTML_EGIK, HTML_KOD,
     html_belge_bos, html_belge_satirlari };
-kullan drivers::ortak::bayt::{ imza_esit, bayt_adres };
+kullan drivers::ortak::bayt::{ imza_esit, bayt_adres, bayt_sifir };
 kullan test::kullanici::tarayici::kaynak::{ ara, harf, kucult };
 kullan drivers::ag::http::{ http_url_tls };
 kullan drivers::ag::arayuz::{ ag_model_adi };
@@ -171,7 +171,7 @@ yapı MasaBosSayfa {
 }
 // Biçim değiştiği yerde UTF-8 konumu ve özgün dosyadaki hedef.
 // Hedef metni yalnız etkinleştirilen bağlantı için kopyalanır.
-yapı WebIz { bas: tam32; baslik: tam32; adres: tam32; boy: tam32; }
+yapı WebIz { bas: tam32; baslik: tam32; adres: tam32; boy: tam32; kimlik: tam32; uzunluk: tam32; }
 yapı MasaWeb {
     izler: Dizi<WebIz>;
     bos: Dizi<MasaBosSayfa>;
@@ -5925,7 +5925,8 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64,w: &değişken WebAkis,id: metin) -> 
             // Alıntı içindeki > ve sahte href/id adlarını atla.
             değişken hedef: tam32=0;
             değişken uzun: tam32=0;
-            değişken buldu: mantıksal=yanlış;
+            değişken kimlik: tam32=0;
+            değişken uzunluk: tam32=0;
             iken i<n ve b[i]!=62 {
                 eğer b[i]<=32 veya b[i]==47 { i=i+1; }
                 değilse {
@@ -5945,7 +5946,7 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64,w: &değişken WebAkis,id: metin) -> 
                         iken i<n ve ((q==0 ve b[i]>32 ve b[i]!=62) veya (q!=0 ve (b[i] olarak tam32)!=q)) { i=i+1; }
                         eğer i>yer ve i-yer<=URL_BOY {
                             eğer sis_dize(is+32)=="href" { hedef=yer; uzun=i-yer; }
-                            eğer sis_dize(is+32)=="id" ve i-yer==metin_uzunluk(id) ve imza_esit(b,yer,id) { buldu=doğru; }
+                            eğer sis_dize(is+32)=="id" { kimlik=yer; uzunluk=i-yer; }
                         }
                         eğer q!=0 { i=i+1; }
                     }
@@ -5967,19 +5968,21 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64,w: &değişken WebAkis,id: metin) -> 
                     bos=yanlış;
                     eğer ad=="br" veya (dizi_boyut(v)>0 ve v[dizi_boyut(v)-1]!=10) { dizi_ekle(v,10 olarak dtam8); }
                 }
-                eğer buldu ve değil kapat ve w.hedef<0 { w.hedef=dizi_boyut(v); }
-                eğer ad=="a" veya baslik {
+                eğer kapat { kimlik=0; uzunluk=0; }
+                eğer w.hedef<0 ve uzunluk==metin_uzunluk(id) ve imza_esit(b,kimlik,id) { w.hedef=dizi_boyut(v); }
+                eğer ad=="a" veya baslik veya kimlik!=0 {
                     eğer baslik {
                         h=0;
                         eğer değil kapat { h=sis_bayt_al(is+1)-48; }
-                    } değilse {
+                    } değilse eğer ad=="a" {
                         adres=0; boy=0;
                         eğer değil kapat { adres=hedef; boy=uzun; }
                     }
                     eğer dizi_boyut(iz)<WEB_IZ_SINIRI {
-                        dizi_ekle(iz,WebIz {bas:dizi_boyut(v),baslik:h,adres:adres,boy:boy});
+                        dizi_ekle(iz,WebIz {bas:dizi_boyut(v),baslik:h,adres:adres,boy:boy,kimlik:kimlik,uzunluk:uzunluk});
                     }
-                } değilse eğer ad=="tr" { hucre=yanlış; }
+                }
+                eğer ad=="tr" { hucre=yanlış; }
                 değilse eğer değil kapat ve (ad=="td" veya ad=="th") {
                     bos=yanlış;
                     eğer hucre { dizi_ekle(v,32 olarak dtam8); dizi_ekle(v,124 olarak dtam8); dizi_ekle(v,32 olarak dtam8); }
@@ -6137,6 +6140,24 @@ işlev web_iste(t: &değişken MasaTerminal,url: metin,ekle: mantıksal,is: tam6
         masa_metin_yaz(web_tarih(&t.web)+(((t.web.bas+t.web.konum)%WEB_GECMIS) olarak tam64)*web_url_boy(),url);
     }
     t.web.atla=doğru;
+    // Bölüm geçişinde aynı dosyanın açık kopyasını kullan. Ctrl+L
+    // ile dosya adının yeniden girilmesi diski yeniden okur.
+    eğer yerel ve t.web.bolge!=0 ve t.web.govde_boy>BAYT ve
+        (değil ekle veya parca(url)!="") ve kag_esit(web_yol(url),web_yol(sis_dize(t.web.yanit))) {
+        değişken id: metin=parca(url);
+        t.web.hedef=0;
+        eğer id!="" {
+            t.web.hedef= -1;
+            için a: t.web.izler {
+                eğer t.web.hedef<0 ve a.uzunluk==metin_uzunluk(id) ve imza_esit(t.web.ham_html,a.kimlik,id) {
+                    t.web.hedef=a.bas;
+                }
+            }
+        }
+        masa_metin_yaz(t.web.yanit,url);
+        t.web.ileti=""; t.web.bag_odak= -1; t.web.eslesme_bas= -1; t.web.eslesme_son= -1;
+        ver;
+    }
     eğer ekle ve değil post ve t.web.tuval!=0 ve t.web.bolge!=0 ve metin_uzunluk(parca(url))>0 ve
         kag_esit(istek_adresi(url),istek_adresi(sis_dize(t.web.yanit))) {
         t.web.ileti=""; t.web.eslesme_bas= -1; t.web.eslesme_son= -1; ver;
@@ -6199,7 +6220,7 @@ işlev web_sayfa_oku(ham: tam64,bolge: tam64) {
             b=t.veri;
             (*w).ham_html=b; (*w).govde_boy=t.boy;
             eğer t.boy>BAYT {
-                değişken akis: WebAkis=WebAkis {izler:dizi_olustur(WEB_IZ_SINIRI),hedef:0};
+                değişken akis: WebAkis=WebAkis {izler:dizi_olustur(64),hedef:0};
                 (*w).kaynak=belge_html(b,(*w).govde,&değişken akis,parca(url));
                 (*w).izler=akis.izler; (*w).hedef=akis.hedef;
                 (*w).belge.baslik="Büyük sayfa";
@@ -7238,7 +7259,7 @@ işlev arama_birak(a: &değişken MasaArama) {
 işlev arama_icerik(a: &değişken AramaTarama,yol: metin,is: tam64) -> mantıksal {
     eğer sis_bilgi(yol,is)!=0 { ver yanlış; }
     değişken boy: tam64=sis_alan(is,0);
-    eğer boy<(dizi_boyut(a.kodlar) olarak tam64) { ver yanlış; }
+    eğer dizi_boyut(a.kodlar)==0 veya boy<(dizi_boyut(a.kodlar) olarak tam64) { ver yanlış; }
     eğer boy>(BELGE_SINIRI olarak tam64) veya boy>a.kalan { a.limit=doğru; ver yanlış; }
     değişken fd: tam64=sis_ac(yol,0);
     eğer fd<0 { ver yanlış; }
@@ -7252,7 +7273,9 @@ işlev arama_icerik(a: &değişken AramaTarama,yol: metin,is: tam64) -> mantıks
         boy=boy-k;
         değişken i: tam64=0;
         iken i<k {
-            eğer bul_akis_adimi(&değişken akis,a.kodlar,a.on_ek,sis_bayt_al(is+i)) {
+            değişken c: tam32=sis_bayt_al(is+i);
+            eğer (akis.eksik!=0 veya akis.eslesme!=0 veya c>=128 veya bul_harf(c)==a.kodlar[0]) ve
+                bul_akis_adimi(&değişken akis,a.kodlar,a.on_ek,c) {
                 sis_kapat(fd); ver doğru;
             }
             i=i+1;
@@ -8036,7 +8059,10 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
         değil belge_yer_var(kapasite olarak tam64,boy,sinir==1048576) {
         sis_kapat(fd); ver -12;
     }
-    t.veri=dizi_olustur(kapasite);
+    // Satır dizini gerekmeyen ikili girdiyi doğrudan son yerine oku.
+    değişken dogrudan: mantıksal=değil metinsel ve boy>65536 ve kapasite==(boy olarak tam32);
+    eğer dogrudan { t.veri=bayt_sifir(kapasite); }
+    değilse { t.veri=dizi_olustur(kapasite); }
     // Büyük metni kopyalarken satır başlarını da topla.
     değişken indeks: mantıksal=metinsel ve boy>65536;
     değişken baslar: Dizi<tam32> = [];
@@ -8044,7 +8070,12 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     değişken kalan: tam64=boy;
     iken kalan>0 {
         değişken adet: tam64=masa_alt(16384,kalan olarak tam32) olarak tam64;
-        değişken n: tam64=sis_oku(fd,is,adet);
+        değişken hedef: tam64=is;
+        eğer dogrudan {
+            hedef=bayt_adres(t.veri,t.boy,adet olarak tam32);
+            eğer hedef==0 { sis_kapat(fd); ver -12; }
+        }
+        değişken n: tam64=sis_oku(fd,hedef,adet);
         eğer n<=0 veya n>adet {
             sis_kapat(fd);
             eğer n== -19 { ver n; }
@@ -8052,7 +8083,7 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
             ver -5;
         }
         değişken i: tam64=0;
-        iken i<n {
+        iken değil dogrudan ve i<n {
             değişken bayt: tam32=sis_bayt_al(is+i);
             eğer metinsel ve bayt==0 { sis_kapat(fd); ver -22; }
             dizi_ekle(t.veri,bayt olarak dtam8);

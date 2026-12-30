@@ -54,3 +54,15 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
 - calistir_html273 önbellekli 22,26 sn, iki kez 70/70. Tek 60 sn
   sınırı ve sırayla iki konuk. 207 sayacı, dönüşler ve serbest
   liste birlikte okunuyor. Bozma koşusu ayrıca çalıştırılıyor.
+
+## İkinci tur · 01.40
+
+- İlk kayıt denetimi 264 ve 05 ile, sonraki 200 ile çift desen buldu.
+  Var olan eşlemeleri koruyup 268 düzenini uyguladım. Commit sonrası
+  kapi_kayit ve kapi178 geçti. 1.409 canlı satır, 1.080 kapı.
+- Tek olaylar içinde en pahalı içerik arama, açılış ve fare. 46
+  sayfanın toplamı bu sıralamaya katılmadı. İki konuk 70/70, 47,36 sn.
+  ARM 94.319.618 / 104.136.568 / 4.106.616, PC 103.069.373 /
+  108.165.151 / 4.435.919 komut. HTML ek 2.797.232 bayt.
+- PC 1.556.720. Dalga 268'in hata ekleme noktasına yeni hedef
+  adresini aktardım. 41/41, asıl dosyanın tam kopyası geçti.

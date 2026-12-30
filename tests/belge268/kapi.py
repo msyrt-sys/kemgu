@@ -96,10 +96,10 @@ def kesintiler(s):
     # erken EOF ve ENODEV okuma sınırında. İki değişiklik gerçek kesme.
     bas, s = s.split('işlev belge_veri_oku(')
     s, son = s.split('işlev belge_baytlar(')
-    yer = 'değişken n: tam64=sis_oku(fd,is,adet);'
+    yer = 'değişken n: tam64=sis_oku(fd,hedef,adet);'
     s = degis(s, yer, '''değişken istek268: tam64=adet;
         eğer t.boy==0 ve yol=="/ev/is/kisa.log" { istek268=7; }
-        değişken n: tam64=sis_oku(fd,is,istek268);
+        değişken n: tam64=sis_oku(fd,hedef,istek268);
         eğer t.boy==16384 {
             eğer yol=="/ev/is/yarim.log" { n=0; }
             eğer yol=="/ev/is/aygit.html" { n= -19; }
