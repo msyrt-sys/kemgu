@@ -26,3 +26,8 @@ tutuyorum. Yalnızca `build/` altındaki kopyaya uygulanıyorlar. Ürün değiş
    dış dilimi korunuyor. İmleci 0'a döndüren bozma 51 verdi. Dört karşılaştırma
    geçti. Büyütme toplamı derleyicide 522 903 → 338 742, masaüstünde
    283 994 → 207 471. Seçili koşum belge15 üzerinde devam ediyor.
+5. **Eşlik.** Eski tohumun kurduğu -O0 aday, depo derleyicisi ve ikinci
+   kuşak aynı yamalı girdide 372 773 satır IR üretti. İkinci kuşağın yığın
+   sınırı 900 KiB. 19 işlevdeki doğrudan ve dolaylı yazım sayıları kontrol
+   edildi. 21 sürüm ve 4 ad sıfırlaması ayrı ayrı çıkarılınca her seferinde
+   yapısal denetim kırmızı. Tam tarama ve ölçümler aşağıda.

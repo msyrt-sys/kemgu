@@ -10,18 +10,20 @@ TOHUM = Path("build/kurucu")
 def kopyala(d):
     if d.resolve().parent != Path("build").resolve():
         raise ValueError(d)
+    d = d.resolve().relative_to(Path.cwd())
     p = d / KAYNAK.name
     with p.open("xb") as f:
         f.write(KAYNAK.read_bytes())
-    for yama in sorted(YAMALAR.glob("*.patch")):
+    for ad in ("01-agac", "02-arama", "03-metin", "04-cocuk"):
+        yama = YAMALAR / (ad + ".patch")
         subprocess.run(["git", "apply", "-p2", f"--directory={d}", yama], check=True)
     return p
 
 
 def derle(p, derleyici=TOHUM):
-    r = subprocess.run([derleyici, "--llvm", "--tahliye", p], check=True, capture_output=True)
-    if r.stderr or r.stdout.count(b"\ndefine ") < 500:
-        raise ValueError((p, r.stderr))
+    r = subprocess.run([derleyici, "--llvm", "--tahliye", p], capture_output=True)
+    if r.returncode or r.stderr or r.stdout.count(b"\ndefine ") < 500:
+        raise ValueError((p, r.returncode, r.stderr))
     return r.stdout
 
 
