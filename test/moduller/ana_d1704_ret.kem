@@ -1,0 +1,5 @@
+// [D-1704] Çıplak `k`, modüldeki çıplak adaşı yüzünden normal `esit`i çağırabiliyordu: E013.
+kullan d1704::b::{ baska };
+işlev esit(a: tam32, b: tam32) -> mantıksal { değişken c: Dizi<tam32> = [a]; ver c[0] == b; }
+çıplak işlev k(a: tam32) -> mantıksal { ver esit(a, 3); }
+işlev main() -> tam32 { eğer k(3) { ver baska(); } ver 1; }

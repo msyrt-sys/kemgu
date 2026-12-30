@@ -21,7 +21,7 @@ def denetle(derleyici):
             say += 1
             if bool(re.search(IZ[ad[2]], govde, re.M)) != (ad[1] == 'evet'):
                 raise ValueError(('Kural izi', govde.split('\n')[0]))
-    if say != 27:
+    if say != 25:
         raise ValueError(('İşlev sayısı', say))
     with tempfile.TemporaryDirectory(dir='build', prefix='kapi680-') as td:
         d = Path(td)

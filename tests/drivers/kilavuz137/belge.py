@@ -73,7 +73,7 @@ KOD = {
     ('cop_ac', 'F7'): 'kod==65 ve t.dosya.kurulu',
     ('geri_al', 'F8'): 'kod==66 ve t.dosya.sec',
     ('durdur', 'Delete'): 'kod==339 ve t.gorev.sec>0',
-    ('sol sag', 'Sol/Sağ'): 'kod!=331 ve kod!=333 { ver; }',
+    ('sol sag', 'Sol/Sağ'): 'kod!=331 ve kod!=333 ve kod!=327 ve kod!=335 ve kod!=329 ve kod!=337 { ver; }',
     ('evet', 'E'): 'harf==69 veya harf==101',
     ('hayir', 'H'): 'harf==72 veya harf==104',
     ('onceki', 'F2'): 'tus==60 { ver -2; }',

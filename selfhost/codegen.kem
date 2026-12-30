@@ -6166,7 +6166,7 @@ işlev br_yerlesik(p: &değişken Ayr, h: tam32, ad: metin) -> mantıksal {
 işlev br_sarma(p: &değişken Ayr, ad: metin, pa: Dizi<metin>, der: tam32) -> tam32 {
     değişken f: tam32 = fn_dugum_bul(p, ad);
     eğer (f < 0) veya (der >= 6) { ver 0 - 1; }
-    eğer (dizi_al(p.a_tk, f) != TK_ISLEV) veya generic_dugum_mu(p, f) veya (fn_ciplak_ad_mi(p, ad) == 1) { ver 0 - 1; }
+    eğer (dizi_al(p.a_tk, f) != TK_ISLEV) veya generic_dugum_mu(p, f) veya cagri_ciplak_mi(p, ad, ad) { ver 0 - 1; }
     değişken cb: tam32 = dizi_al(p.a_cb, f);
     değişken g: tam32 = 0 - 1;
     değişken don: tam32 = 0;
@@ -17375,6 +17375,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         // Mono yapılamazsa (`""`) eski davranışa düşülür: yanlış bir ad uydurmak
         // yerine mevcut (kusurlu ama tanıdık) yolu korumak yeğdir.
         // [D-900] metot özelleştirmesi: dönüş tipi de T'ye bağlı → ikame altında; çağrı özelleştirmeye gider.
+        değişken cag_cip: mantıksal = (kullanici == 1) ve cagri_ciplak_mi(p, fname, fad);   // özelleştirme adı değiştirmeden sorulur
         eğer metin_uzunluk(g42) > 0 {
             değişken rbas: tam32 = fs_subst_ac(p, g42);
             rt = islev_donus_tip(p, g42m);
@@ -17424,7 +17425,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         }
         // D-258: çıplak callee → C-ABI (ρ YOK). kullanıcı-fn ama çıplak ise ρ atla.
         değişken callee_rho: tam32 = kullanici;
-        eğer kullanici == 1 { eğer fn_ciplak_ad_mi(p, fad) == 1 { callee_rho = 0; } }
+        eğer cag_cip { callee_rho = 0; }
         // [D-774] E4k-B: dönüş-saf çağrılana ρ_yerel (C cagri_rho_sec aynası).
         değişken crho: metin = p.rho_ref;
         eğer callee_rho == 1 {
@@ -21821,6 +21822,22 @@ işlev fn_ciplak_ad_mi(p: &değişken Ayr, ad: metin) -> tam32 {
     }
     ver 0;
 }
+// [D-1704] Yalın ad iki modülde de bulunabilir: karar çözülmüş işlevin DÜĞÜMÜNDEN. Yalnız adla sorulunca `kullan m::{ g };` eden dosyanın
+// normal `f`i, m'deki çıplak `f` yüzünden bölgesiz çağrılıyordu (tanım 3, çağrı 2 parametre: SIGSEGV).
+işlev cagri_ciplak_mi(p: &değişken Ayr, ad: metin, yalin: metin) -> mantıksal {
+    eğer fn_ciplak_ad_mi(p, yalin) == 0 { ver yanlış; }
+    ver adas_kuralli_mi(p, ad) == yanlış;
+}
+// Denetimde (düğüm tablosu boş): yalın çağrılan ad bu dosyanın üst düzey normal işlevi mi? Alınan işlevin anahtarı noktalıdır.
+işlev ust_adas_mi(p: &değişken Ayr, anahtar: metin, yalin: metin) -> mantıksal {
+    eğer (dizi_boyut(p.cap_cip) == 0) veya (metin_esit(anahtar, yalin) == yanlış) veya (dizi_boyut(p.ci_k) == 0) { ver yanlış; }
+    ver (fn_ciplak_ad_mi(p, yalin) == 0) ve (kh_ara(p.ci_ad, p.ci_k, dizi_boyut(p.ci_k), yalin) >= 0);
+}
+// Çözülmüş ad, düğümü bu ağaçta olan ve çıplak OLMAYAN bir işlevin mi?
+işlev adas_kuralli_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+    değişken f: tam32 = fn_dugum_bul(p, ad);
+    ver (f >= 0) ve (dizi_al(p.a_tk, f) == TK_ISLEV) ve (ciplak_mi(p, f) == 0);
+}
 // D-300: kuyruğa alınan bir lifted-lambda'yı top-level `define` olarak emit et.
 // görev_başlat closure'ı: `işlev() -> T` (DRF001 → SIFIR param). ρ ilk param
 // (%rho), varsa env ikinci (%env). Env'den capture'lar alloca'ya yüklenir → gövde
@@ -23690,7 +23707,7 @@ işlev islev_degeri_uret(p: &değişken Ayr, fadv: metin, ad: metin) -> metin {
     yaz_str("  "); yaz_str(f1);
     yaz_str(" = insertvalue { ptr, ptr } "); yaz_str(f0);
     // [D-940] çıplak işlev → env işareti (dolaylı çağrı ρ geçmez).
-    eğer fn_ciplak_ad_mi(p, ad) == 1 {
+    eğer cagri_ciplak_mi(p, fadv, ad) {
         yaz_str(", ptr "); yaz_str(fat_ciplak_env()); yaz_str(", 1"); yb(10);
     } değilse {
         yaz_str(", ptr null, 1"); yb(10);
@@ -26481,7 +26498,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
     // D-360 E013: çıplak gövdeden normal (ρ-alan) kullanıcı işlevi
     // çağrılamaz. C sırası: T010'dan SONRA; hata AKIŞI KESMEZ (arg
     // kontrolü devam eder). Built-in/extern ρ almaz → muaf.
-    eğer (p.cip_bag > 0) ve (fn_ciplak_mi(p, cad) == yanlış)
+    eğer (p.cip_bag > 0) ve ((fn_ciplak_mi(p, cad) == yanlış) veya ust_adas_mi(p, fad, cad))
          ve (yerlesik_imza_mi(p, fad) == yanlış) {   // D-374 muafiyeti
         sekil_hata(p, idx, "E013");
     }

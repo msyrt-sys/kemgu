@@ -632,12 +632,12 @@ geometri.geo_parca_uzerinde_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda ö�
 geometri.geo_parcalar_kesisir_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 geometri.geo_uzaklik_kare	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 geometri.geo_yon	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
-gruplu.grup_benzersiz	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-gruplu.grup_bul	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-gruplu.grup_koy	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-gruplu.grup_olustur	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-gruplu.grup_sil	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-gruplu.grup_var	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+gruplu.grup_benzersiz	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+gruplu.grup_bul	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+gruplu.grup_koy	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+gruplu.grup_olustur	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+gruplu.grup_sil	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+gruplu.grup_var	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
 istatistik.ist_kok_tam	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 json.json_indeks	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 json.json_metin_al	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
@@ -721,13 +721,7 @@ opsiyonel.ya_da_cagir	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayıs�
 opsiyonel.ya_da_cagir_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
 opsiyonel.ya_da_varsayilan	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
 opsiyonel.yok_mu	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
-paralel.mat_carp_paralel	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-paralel.paralel_bol	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-paralel.paralel_esle	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-paralel.paralel_indirge	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-paralel.sirala_paralel	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-paralel.sirala_tam	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
-paralel.suz_buyuk	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+paralel.mat_carp_paralel	genel	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
 rastgele.rastgele_aralikta	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 rastgele.rastgele_sonraki	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 rastgele.rastgele_tohumla	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
@@ -820,3 +814,10 @@ zaman.haftanin_gunu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 zaman.tarih_gecerli_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 zaman.yil_gun_sayisi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 zaman.yilin_gunu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+paralel.parcala	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+paralel.sirala	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+paralel.esle	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+paralel.indirge	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+paralel.tara	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+paralel.kesirli_topla	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+paralel.satir_esle	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında

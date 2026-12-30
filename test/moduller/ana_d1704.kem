@@ -1,0 +1,17 @@
+// [D-1704] Gizli bölge parametresi çözülmüş işlevden sorulur, yalın addan değil. Öncesinde yanlış sonuç ya da SIGSEGV.
+kullan d1704::b::{ baska, kendi };
+işlev esit(a: Dizi<tam32>, b: Dizi<tam32>) -> mantıksal { değişken c: Dizi<tam32> = [a[0], b[0]]; ver c[0] == c[1]; }
+çıplak işlev ters(a: tam32) -> tam32 { ver 0 - a; }
+işlev uygula2(f: işlev(Dizi<tam32>, Dizi<tam32>) -> mantıksal, x: Dizi<tam32>) -> mantıksal { ver f(x, x); }
+işlev main() -> tam32 {
+    değişken x: Dizi<tam32> = [65];
+    değişken y: Dizi<tam32> = [66];
+    değişken t: tam32 = 0;
+    eğer esit(x, x) { t = t + 1; }
+    eğer esit(x, y) { t = t + 2; }
+    eğer uygula2(esit, x) { t = t + 4; }
+    eğer d1704::b::esit(3, 3) { t = t + 8; }
+    eğer kendi(3) { t = t + 16; }
+    eğer t + baska() + ters(5) + d1704::b::ters(5) == 36 { ver 42; }
+    ver t;
+}
