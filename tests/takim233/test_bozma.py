@@ -24,7 +24,7 @@ class Bozma(unittest.TestCase):
         exec(compile(metin.replace(eski, yeni), str(yol), 'exec'), vars(kopya))
         with redirect_stdout(StringIO()):
             temiz = sinif(ad).run()
-            with patch.object(test, hedef, getattr(kopya, hedef)):
+            with patch.object(test, hedef, getattr(kopya, islev.__name__)):
                 bozuk = sinif(ad).run()
         self.assertTrue(temiz.wasSuccessful(), temiz.errors + temiz.failures)
         self.assertFalse(bozuk.errors, bozuk.errors)
@@ -67,3 +67,7 @@ class Bozma(unittest.TestCase):
     def test_rgb(self):
         self.reddet(test_piksel, 'karsilastir', "sys.byteorder ==", "sys.byteorder !=",
                     test_piksel.Piksel, 'test_kanallar')
+
+    def test_guckes(self):
+        self.reddet(test_paralel, 'guckes_iscisi', 'min(cpu, sinir)', 'min(cpu, 3)',
+                    test_paralel.Paralel, 'test_guckes')

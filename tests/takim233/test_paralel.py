@@ -1,5 +1,6 @@
 """İşçi sayısından bağımsız olarak aynı iki çalıştırıcı ve sekiz sınır."""
 from collections import Counter
+import os
 from pathlib import Path
 import sys
 from threading import Barrier
@@ -8,10 +9,24 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/kosucu'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tests/drivers/fs'))
+from guckes_kahin import isci_sayisi as guckes_iscisi
 from paralel233 import isci_sayisi, kanallar
 
 
 class Paralel(unittest.TestCase):
+    def test_guckes(self):
+        with patch.dict(os.environ, KEMGU_208_IS='1'), patch.object(
+                os, 'sched_getaffinity', return_value={0, 1, 2, 3}, create=True) as cpu:
+            self.assertEqual(guckes_iscisi(), 1)
+            os.environ['KEMGU_208_IS'] = '2'
+            self.assertEqual(guckes_iscisi(), 2)
+            cpu.return_value = {0}
+            self.assertEqual(guckes_iscisi(), 1)
+            os.environ['KEMGU_208_IS'] = '4'
+            with self.assertRaises(ValueError):
+                guckes_iscisi()
+
     def test_kota(self):
         ad = 'calistir_bellek_bitti'
         # Konak yedeği + iş payı + uzun metnin ek belleği.
