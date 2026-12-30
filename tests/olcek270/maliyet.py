@@ -32,12 +32,38 @@ OLC = '''
 '''
 
 
+def denetle(sonuc):
+    # 692ec92f1 sürümünde ölçülen ilk doğru kare. Ölçekli çizimlerde
+    # en az %3 düşüş, birim ölçekte en çok %3 değişim beklenir.
+    satirlar = oku(Path(__file__).with_name('taban.tsv')).splitlines()[1:]
+    assert list(sonuc) == ORAN
+    for satir, o in zip(satirlar, ORAN, strict=True):
+        oran, once, ozet = satir.split('\t')
+        n, rgb = sonuc[o]
+        assert int(oran) == o and rgb == ozet, ('GOP piksel', o, rgb)
+        tavan = int(once)*(103 if o == 100 else 97)//100
+        assert 0 < n <= tavan, ('GOP komut', o, n, tavan)
+
+
+def boz(sonuc):
+    for o, (n, rgb) in sonuc.items():
+        for beklenen, bozuk in [('GOP piksel', (n, f'{int(rgb, 16)^1:064x}')),
+                                 ('GOP komut', (n*10, rgb))]:
+            try:
+                denetle({**sonuc, o: bozuk})
+            except AssertionError as hata:
+                assert hata.args[0][:2] == (beklenen, o)
+            else:
+                raise AssertionError(('Sessiz bozma', beklenen, o))
+
+
 def olc(w, s):
     p = w/'masaustu.kem'
     p.write_text(degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', OLC), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf)
     ek, say = eklenti(w, ORAN)
+    ozet = {}
     m.cekirdek_derle(w, 'build/codegen', m.CEKIRDEK)
     disk, bolum = m.kurulu_imaj(w)
     sata = m.imaj(w, 'sata.img', 32*2048)
@@ -54,15 +80,25 @@ def olc(w, s):
             bekle('kare', ser.read_bytes, lambda b: f'CIZ270 {o}\n'.encode() in b, sure=35, surec=proc)
             g, h, ham = screendump(q.f, w/'kare.ppm', q.response)
             assert (g, h, len(ham)) == (2560, 1440, 2560*1440*3)
-            print('RGB270', o, sha256(ham).hexdigest(), flush=True)
+            ozet[o] = sha256(ham).hexdigest()
+            print('RGB270', o, ozet[o], flush=True)
             c.vurus('ret')
         b = bekle('GOP', ser.read_bytes, lambda b: b'SON270\n' in b, sure=45, surec=proc)
         assert list(map(int, re.findall(rb'CIZ270 (\d+)\n', b))) == ORAN
+    sonuc = {}
     for oran, (n, agir) in zip(ORAN, say(), strict=True):
         assert n > 0
         print('GOP270', oran, n, agir)
+        sonuc[oran] = n, ozet[oran]
+    return sonuc
 
 
 if __name__ == '__main__':
     with TemporaryDirectory(dir='build', prefix='g270-') as td:
-        olc(Path(td).resolve(), oku(Path(sys.argv[1]) if len(sys.argv) > 1 else KAYNAK))
+        if not __debug__ or len(sys.argv) > 2:
+            raise RuntimeError('Denetimler açık olmalı. İsteğe bağlı tek argüman kaynak yolu.')
+        sonuc = olc(Path(td).resolve(), oku(Path(sys.argv[1]) if len(sys.argv) > 1 else KAYNAK))
+        if len(sys.argv) == 1:
+            denetle(sonuc)
+            boz(sonuc)
+            print('GOP270 OK dört kare, sekiz bozma')
