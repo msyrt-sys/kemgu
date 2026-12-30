@@ -101,6 +101,15 @@ tests/belge/dil_test.py	54	belgeler/dil/gramer.md	-	dosya =	yitik =	1	calistir_d
 tests/belge/dil_test.py	60	belgeler/dil/gramer.md	-	\"*\" | \"/\" | \"%\"	\"*\" | \"/\" | \"+\"	1	calistir_dil_tanimi	tam	hayır	-
 tests/belge/dil_test.py	67	selfhost/codegen.kem	-	yerlesik_ekle(p, \"yazdir\", 	yerlesik_ekle(p, \"yazdir_yeni\", 	1	calistir_dil_tanimi	tam	hayır	-
 tests/belge/kullanici_test.py	31	test/kullanici/masaustu.kem	-	[1044,	[1045,	1	belge92	dışarıda	hayır	-
+tests/belge220/ilk.py	29	?	aday	return [(kaynak, ilk), (kaynak.replace(f\"= {eski};\", f\"= {yeni};\"), son)]	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/ilk.py	54	?	aday	timeout=600).stdout.replace(b\"\\r\\n\", b\"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/ilk.py	79	?	aday	kirmizi(lambda: plan(beni.replace(\"Bu kez `21`\", \"Bu kez `42`\"), belge), \"Yazılı çıktılar\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/ilk.py	80	?	aday	kirmizi(lambda: plan(beni.replace(\"Şimdi `6`\", \"Şimdi `5`\"), belge), \"İlk düzenleme\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	63	?	aday	c = m[1].replace(r\"\\|\", \"|\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	79	?	aday	p.write_bytes((kutuphane(ad) + \"\\n\" + metin.replace(\"PORT90\", \"12345\")).encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	91	?	aday	bozuk = oku(ag).replace('gonder(b, \"X\")', 'gonder(b)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	132	?	aday	if sonuc.replace(b\"\\r\\n\", b\"\\n\") != \"\".join(f\"{x}\\n\" for x in beklenen).encode():	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	154	?	aday	kirmizi(lambda: satirlar(s.replace(eski, yeni), anahtarlar), iz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge97/sabotaj.py	49	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
 tests/belge97/sabotaj.py	51	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
 tests/belge97/sabotaj.py	53	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-
@@ -446,8 +455,8 @@ tests/lig211/boz.py	20	?	aday	yaz(f, kaynak.replace(a, b))	?	?	?	?	?	Dolaylı ç
 tests/lig211/denetle.py	40	?	aday	yaz(f, s.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/denetle.py	76	?	aday	yaz(f, s.replace('yazdir_tam64(', 'eğer hesapla(metin_tam(arg_al(1)) olarak tam32) < 0 { ver 3; } yazdir_tam64('))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/kanit.py	34	?	aday	yaz(f, kod.replace(a, b, 1))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	50	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	60	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	65	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	75	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
