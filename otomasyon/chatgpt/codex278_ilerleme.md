@@ -14,3 +14,8 @@ dayanıklılık takımı yok. Şemsiye seçilirse bölüm kapıları kullanılı
    ELF'i ile 2/2 iş, beş RGB kontrolü, 31 sn. Tek virtio klavye.
    Yedi uygulama kolu aynı oturum yazımını paylaşıyor.
    Seçici yeni klasörü tanımıyor, test_tumu önerdi. Koşulmadı.
+
+3. 02.49 · Üç pencerede ters geçiş, taşıma, boyutlama, küçültme,
+   geri getirme, Tab ve ters Tab, Esc ve seçili çarpıdan kapatma.
+   Üretim ELF'i ile 3/3 iş, toplam 12 RGB kontrolü. Seçici test_tumu
+   önerdi, paralel ek nedeniyle çalıştırılmadı.

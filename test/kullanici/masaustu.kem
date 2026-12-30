@@ -11122,7 +11122,25 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             }
         }
         eğer oturum ve tur==1 ve sis_alan(olay,3)==1 ve değil menu_tusu {
-            eğer ham_kod==28 ve m.sekme==2 { m.sekme=0; ham_kod=62; ham_mod=4; }
+            // Başlık her uygulamadan erişilebilir. Açık panel Enter'ı önce alır.
+            eğer m.odak>0 ve değil menu.acik ve değil kisayol.acik ve değil gecmis_bildirim.acik ve
+                değil pano_gecmis.acik ve değil son_dosyalar_acik ve değil kesit.acik {
+                eğer ham_kod==57 ve ham_mod==4 {
+                    m.sekme=(m.sekme+1)%3; menu_tusu=doğru;
+                } değilse eğer m.sekme!=0 {
+                    eğer ham_kod==1 {
+                        m.sekme=0; menu_tusu=doğru;
+                    } değilse eğer ham_kod==28 ve m.sekme==2 {
+                        m.sekme=0; ham_kod=62; ham_mod=4;
+                    } değilse eğer ham_kod!=15 ve ham_kod!=28 ve ham_kod!=42 ve ham_kod!=54 ve
+                        ham_kod!=56 ve ham_kod!=29 ve ham_mod<4 {
+                        // İçeriğe yazıldığında eski düğme bir sonraki Enter'ı alamaz.
+                        m.sekme=0;
+                        eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+                    }
+                }
+                eğer menu_tusu ve değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+            }
             değişken son_dosya_tusu: mantıksal=yanlış;
             eğer ham_kod==24 ve ham_mod==3 ve m.odak>0 ve m.odak<=dizi_boyut(oturumlar) ve
                 değil menu.acik ve değil gecmis_bildirim.acik ve değil kisayol.acik ve değil pano_gecmis.acik {
@@ -11504,7 +11522,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             // Alt+Shift ile boyutlandırma ve dikey oklarla taşıma değişmez.
             } değilse eğer oturum ve (ham_mod==4 veya ham_mod==5) ve
                 (ham_kod==331 veya ham_kod==333 veya ham_kod==328 veya ham_kod==336) ve
-                değil (ham_mod==4 ve (ham_kod==331 veya ham_kod==333) ve m.odak>=1 ve web_mi(odak_tur)) {
+                değil (m.sekme==0 ve ham_mod==4 ve (ham_kod==331 veya ham_kod==333) ve m.odak>=1 ve web_mi(odak_tur)) {
                 dose_tusu=doğru;
                 eğer sis_alan(olay,3)==1 {
                     masa_hasar_izle(&değişken h,&m);
@@ -11860,16 +11878,18 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             // aynı noktada yaz. Kısmi çizimler kendi hasarını bildirir.
             değişken pencere_ciz: mantıksal=yanlış;
             değişken kopyalandi: mantıksal=yanlış;
-            değişken sekme: mantıksal=oturum ve kod==15 ve mod==0 ve t.pid==0 ve
+            değişken sekme: mantıksal=oturum ve kod==15 ve mod<=1 ve (m.sekme!=0 veya (t.pid==0 ve
                 (t.tur==MENU_TERMINAL veya t.tur==MENU_GORUNTULEYICI veya
                 (t.tur==MENU_DUZENLE ve t.belge.girdi==0) veya
-                (t.tur==MENU_DOSYALAR ve t.dosya.islem==0 ve t.dosya.sec+1>=dizi_boyut(t.dosya.girdiler)) veya
+                (t.tur==MENU_DOSYALAR ve t.dosya.islem==0 ve ((mod==0 ve t.dosya.sec+1>=dizi_boyut(t.dosya.girdiler)) veya
+                    (mod==1 ve t.dosya.sec<=0))) veya
                 (t.tur==MENU_AYARLAR ve değil erisim.ag_sekme ve erisim.duzen<0 ve
-                    (erisim.sec==18 veya (erisim.sec==17 ve değil erisim.yonetici) veya (erisim.sec==16 ve değil erisim.kurulu))) veya
-                (t.tur==MENU_IZLEYICI ve t.gorev.onay==0 ve t.gorev.sec==masa_son_pid(&t)));
+                    ((mod==1 ve erisim.sec==0) veya (mod==0 ve (erisim.sec==18 veya
+                    (erisim.sec==17 ve değil erisim.yonetici) veya (erisim.sec==16 ve değil erisim.kurulu))))) veya
+                (t.tur==MENU_IZLEYICI ve t.gorev.onay==0 ve t.gorev.sec==masa_son_pid(&t)))));
             eğer sekme {
-                m.sekme=(m.sekme+1)%3;
-                eğer m.sekme==0 {
+                m.sekme=(m.sekme+1+(mod olarak tam32))%3;
+                eğer m.sekme==0 ve mod==0 {
                     eğer t.tur==MENU_DOSYALAR {
                         dosya_sec(&değişken t,0); dosya_ciz(&değişken t);
                         dizi_yaz(oturumlar,no,t);

@@ -79,6 +79,51 @@ def isaret(c):
     baslik(c)
 
 
+def baslik_odagi(c, no, sec):
+    # İki 22 piksellik düğme, aralık ve sağ kenar dörder piksel.
+    _, x, y, g, _ = r.pencere(1280, 800, no)
+    sol = x+g-2*(22+4)
+    renk = [r.BEYAZ if sec == i else t for i, t in enumerate((r.ARAC, r.KAPAT), 1)]
+    pikseller(c, f'Başlık {sec}', (sol, y+3, renk[0]), (sol+26, y+3, renk[1]))
+
+
+def pencere(c):
+    v = c.vurus
+    v('t', 'alt')
+    baslik(c, 'Terminal 2', 2)
+    v('spc', 'alt')
+    baslik_odagi(c, 2, 1)
+    v('tab')
+    baslik_odagi(c, 2, 2)
+    v('tab', 'shift')
+    baslik_odagi(c, 2, 1)
+    v('ret')
+    baslik(c)
+    v('tab', 'alt')
+    baslik(c, 'Terminal 2', 2)
+    v('tab', 'shift')
+    baslik_odagi(c, 2, 2)
+    v('esc')
+    baslik_odagi(c, 2, 0)
+    v('right', 'alt')
+    v('down', 'alt')
+    baslik(c, 'Terminal 2', 2, 8, 16)
+    v('left', 'alt', 'shift')
+    v('up', 'alt', 'shift')
+    _, x, y, g, h = r.pencere(1280, 800, 2)
+    pikseller(c, 'Boyut', (x+g-1, y+40, r.KENAR), (x+40, y+h-1, r.KENAR))
+    v('t', 'alt')
+    baslik(c, 'Terminal 3', 3)
+    v('tab', 'alt', 'shift')
+    baslik(c)
+    v('tab', 'shift')
+    baslik_odagi(c, 1, 2)
+    v('ret')
+    baslik(c, 'Terminal 3', 3)
+    v('f4', 'alt')
+    baslik(c, 'Terminal 2', 2, 8, 16)
+
+
 def kos(w, kaynak, isler):
     elf = w/'masaustu.elf'
     m.derle('build/codegen', kaynak, elf, arm=True)
@@ -110,4 +155,4 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='k278-') as td:
-        kos(Path(td).resolve(), KAYNAK, [kutu, isaret])
+        kos(Path(td).resolve(), KAYNAK, [kutu, isaret, pencere])
