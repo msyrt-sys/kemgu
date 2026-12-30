@@ -780,9 +780,23 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
 // Geçmiş, seçim ve komut istemi boş hücreleri de görünür yapabilir.
 işlev masa_satir_sonu(olcu: Dizi<tam32>,t: &MasaTerminal,satir: tam32,adet: tam32) -> tam32 {
     değişken n: tam32=t.konsol.sutunlar;
+    // İstem ve seçim boş hücreleri de boyar. Diğer terminal satırlarında
+    // yalnız varsayılan zemindeki boş son hücreleri atla.
+    eğer t.tur==MENU_TERMINAL ve t.geri>0 ve t.sec_bas==t.sec_son ve t.konsol.y<adet ve satir<t.konsol.satirlar {
+        eğer dizi_al(olcu,0)==satir { ver dizi_al(olcu,1); }
+        değişken bos: mantıksal=doğru;
+        iken n>0 ve bos {
+            değişken h: KonsolHucre=term_hucre(t,adet,satir,n-1);
+            bos=h.kod==32 ve h.arka==PNC_IC;
+            eğer bos { n=n-1; }
+        }
+        dizi_yaz(olcu,0,satir); dizi_yaz(olcu,1,n);
+        ver n;
+    }
     eğer t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet veya
         satir>=t.konsol.satirlar veya (t.tur!=MENU_DUZENLE ve t.tur!=MENU_DOSYALAR ve
-        t.tur!=MENU_GORUNTULEYICI ve t.tur!=MENU_AYARLAR ve t.tur!=MENU_IZLEYICI) { ver n; }
+        t.tur!=MENU_GORUNTULEYICI ve t.tur!=MENU_AYARLAR ve t.tur!=MENU_IZLEYICI ve
+        (t.tur!=MENU_TERMINAL veya (satir==t.konsol.y ve t.pid==0))) { ver n; }
     eğer dizi_al(olcu,0)==satir { ver dizi_al(olcu,1); }
     değişken alt: tam32=0;
     eğer t.tur==MENU_DOSYALAR ve t.dosya.islem!=59 ve satir<adet-1 { alt=disk_sutun(t); }
@@ -11303,7 +11317,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer kod==337 { adim=0-adim; }
                     değişken eski: tam32=t.geri;
                     değişken secimsiz: mantıksal=t.sec_bas==t.sec_son;
-                    term_kaydir(&değişken t,adim); tam_kare=doğru;
+                    term_kaydir(&değişken t,adim);
+                    tam_kare=değil secimsiz veya eski!=t.geri;
                     eğer secimsiz { masa_kayma_kur(&değişken h,&m,&t,eski); }
                 } değilse eğer (mod==3 veya (denetimler ve mod==2 ve t.sec_bas!=t.sec_son)) ve kod==46 {
                     pano=term_pano(&t,&m,pano,pano_taban);

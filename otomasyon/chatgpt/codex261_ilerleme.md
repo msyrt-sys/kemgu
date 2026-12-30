@@ -46,3 +46,11 @@ gecersiz 34702794 → 10153580, tema 29254337 → 19189774.
 Seçici 13 hedef ve şemsiyeler önerdi. Hazır çekirdekle calistir_masa261
 29,59 sn, 48/48 ve on RGB çifti. Saat seçili satırı ve istemi PSF ile
 sınandı. Ölçüm kipinde kare beklemeleri kapalı.
+
+Ek tur 3 · 21.10. Seçici 13 hedef. İlk denemede her satırda geçmiş
+yolu kullanıldı. Sağ alt köşe 24031287 → 25853322, tema 19189774 →
+22515677 komuta çıktı. O biçim bırakılmadı. Canlı satırda mevcut dizi
+tarayıcısıyla tavan 25008553 → 11252859, sag_alt 24031287 → 22393674,
+ters_sar 22305857 → 15150729. Tam kare referansında satır kısaltma
+devre dışı. calistir_masa261 hazır çekirdekle 37,68 sn, 48/48 ve
+10/10 kare.

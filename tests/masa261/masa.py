@@ -115,9 +115,11 @@ def kare_kodu(ad):
     return f"""
         kag_satir("KARE261 {ad}"); bekle261(olay);
         değişken iz261: tam64=h.iz; h.iz=0;
+        değişken ic261: MasaIcerik=masa_fontu();
+        dizi_yaz(ic261.olcu,1,-1);
         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
         eğer değil masa_arka_ciz(&değişken h,&m,baglam) {{ ver 84; }}
-        h.iz=iz261;
+        dizi_yaz(ic261.olcu,1,0); h.iz=iz261;
         kag_satir("TAM261 {ad}"); bekle261(olay);
     """
 
@@ -146,6 +148,12 @@ işlev bekle261(olay: tam64) {
     }
 }
 """
+    if kare:
+        # Geçerli satır uzunluğu negatif olamaz. Tam karede boş son
+        # sütunları da çiz, aynı kısaltmayı iki kere sınamış olmayalım.
+        yer = 'değişken satir_son: tam32=masa_satir_sonu(ic.olcu,tr,satir,adet);'
+        s = degis(s, yer, '''değişken satir_son: tam32=sutunlar;
+            eğer dizi_al(ic.olcu,1)>=0 { satir_son=masa_satir_sonu(ic.olcu,tr,satir,adet); }''')
     ac = oku(Path('tests/qemu/cizim135.kem.in'))
     giris = '''
         değilse {
