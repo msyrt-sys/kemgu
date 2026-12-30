@@ -7,7 +7,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from olc import (IS, KIP, KOK, derle, dogrula, hazirla, isler, olc, oranlar,
+from olc import (CC, IS, KIP, KOK, RT, derle, dogrula, hazirla, isler, komut, olc, oranlar,
                  satir_yaz, sure, tablo)
 
 
@@ -83,6 +83,23 @@ def sinama(w, ad, n, tavan, kipler=KIP):
     return True, kanit
 
 
+def baska_yerlesim(w, ad, n, tavan, dene=sinama):
+    """Aşım bütün yerleşimlerde sürüyor mu? Aynı IR, kodu 64 baytın katı kadar kayınca dal öngörücüsü yüzünden 1,7 kat
+    oynayabiliyor (`arama`, D-1702): çalışma zamanının boyu değişince kapı kod bozulmadan kızarıyordu. Üretilen kod
+    gerçekten yavaşladıysa üç kaymada da yavaştır."""
+    kanit = []
+    for kat in (1, 3, 7):
+        dolgu = w / f'dolgu{kat}.c'
+        dolgu.write_text(f'__asm__(".text\\n.skip {64*kat}\\n");\n', encoding='utf-8')
+        komut(*CC, dolgu, '-x', 'ir', w / (ad + '.ll'), '-x', 'none', RT, '-lm', '-pthread', '-o', w / (ad + '-k'))
+        print(ad, f'{64*kat} bayt kaydırıldı', flush=True)
+        asti, k = dene(w, ad, n, tavan)
+        kanit += k
+        if not asti:
+            return False, kanit
+    return True, kanit
+
+
 def calistir(w, tur, kalibre):
     hazirla(w)
     liste = isler()
@@ -108,6 +125,9 @@ def calistir(w, tur, kalibre):
             kirmizi = []
             for ad, (n, _) in liste.items():
                 asti, kayit = sinama(w, ad, n, tavan[ad])
+                if asti:
+                    asti, ek = baska_yerlesim(w, ad, n, tavan[ad])
+                    kayit += ek
                 if asti:
                     kirmizi.append(ad)
                 print(json.dumps([i+1, ad, asti, kayit], ensure_ascii=False), file=f, flush=True)

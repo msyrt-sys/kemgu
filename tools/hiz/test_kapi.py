@@ -49,6 +49,14 @@ class Kapi(unittest.TestCase):
                     asti, kanit = kapi.sinama(None, 'deneme', 1, (42, 1.15, 1.15))
             self.assertEqual((asti, len(kanit)), (karar, 3))
 
+    def test_yerlesim(self):
+        for asim, karar, kac in (([True, False], False, 2), ([True, True, True], True, 3)):
+            with patch('kapi.komut') as k, patch.object(kapi.Path, 'write_text'), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                sira = iter(asim)
+                asti, _ = kapi.baska_yerlesim(kapi.KOK, 'deneme', 1, None, lambda *a: (next(sira), [1]))
+            self.assertEqual((asti, k.call_count), (karar, kac))
+
     def test_hizli_konak(self):
         with patch('kapi.olc', side_effect=[ornek(k=30000), ornek(k=30000)]):
             s = kapi.ornek_al(None, 'deneme', 1, 1, 'cgk')
