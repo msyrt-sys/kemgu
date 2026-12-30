@@ -76,21 +76,46 @@ işlev fsy_zincir(s: &değişken FatSektor,ilk: tam64,sinir: tam32) -> sonuç<Di
     değişken sonuc: Dizi<tam64> = [];
     değişken k: tam64 = ilk;
     değişken en_buyuk: tam64 = -1;
+    // Ortaya yazmada da eski zincirin tümü son aşamada serbest kalır.
+    // Bir sonraki sektör geldiyse doğrulanmış öneki yeniden yürüme.
+    değişken tut: mantıksal=sinir==2048 ve s.bag_surumu>=0;
+    eğer tut ve s.yaz_surumu==s.bag_surumu ve dizi_boyut(s.yaz_zinciri)>0 ve s.yaz_zinciri[0]==ilk {
+        sonuc=s.yaz_zinciri;
+        k=s.yaz_sonraki;
+        en_buyuk=s.yaz_en_buyuk;
+        eğer k>=268435448 { ver tamam(sonuc); }
+        // Hata veya döngü olursa kısmen uzatılmış diziye geri dönülmez.
+        s.yaz_surumu= -1;
+    }
     // Aynı FAT sektöründeki komşu bağlantı için sektörü yeniden arama.
     değişken fat: Dizi<dtam8> = [];
     değişken fat_no: tam64 = -1;
     iken dizi_boyut(sonuc) < sinir {
+        değişken onceki_en_buyuk: tam64=en_buyuk;
         // Yeni en büyük küme daha önce görülmüş olamaz.
         eğer k > en_buyuk { en_buyuk=k; }
         değilse { için eski: sonuc { eğer eski == k { ver hata("FAT dongu"); } } }
         eğer k < 2 veya k-2 >= s.bpb.kume_sayisi veya k/128 >= s.bpb.fat_sektor { ver hata("FAT kume siniri"); }
         eğer k/128 != fat_no {
-            eşleş fat_sektor_al(s,(s.bpb.ayrilmis olarak tam64)+k/128) { hata(e) => { ver hata(e); } tamam(b) => { fat=b; } }
+            eşleş fat_sektor_al(s,(s.bpb.ayrilmis olarak tam64)+k/128) {
+                hata(e) => {
+                    eğer tut ve s.gerekli>=0 {
+                        s.yaz_zinciri=sonuc; s.yaz_sonraki=k; s.yaz_en_buyuk=onceki_en_buyuk; s.yaz_surumu=s.bag_surumu;
+                    }
+                    ver hata(e);
+                }
+                tamam(b) => { fat=b; }
+            }
             fat_no=k/128;
         }
         değişken n: tam64 = oku_le32(fat,((k%128)*4) olarak tam32)&268435455;
         dizi_ekle(sonuc,k);
-        eğer n >= 268435448 { ver tamam(sonuc); }
+        eğer n >= 268435448 {
+            eğer tut {
+                s.yaz_zinciri=sonuc; s.yaz_sonraki=n; s.yaz_en_buyuk=en_buyuk; s.yaz_surumu=s.bag_surumu;
+            }
+            ver tamam(sonuc);
+        }
         eğer n < 2 veya n >= 268435440 { ver hata("FAT bozuk zincir"); }
         k=n;
     }

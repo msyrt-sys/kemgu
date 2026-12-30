@@ -688,6 +688,7 @@ işlev av_fat_planla(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: Fat
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
         değişken f: FatSektor = fat;
         değişken i: tam32=0;
+        kv_bag_guncelle(&değişken f,k);
         kv_iz_isit(d,k,&değişken f);
         iken i<=fat_sektor_butcesi(k.bpb) {
             eşleş fat_akis_plan(&değişken f,y.yol,islem,akis) {

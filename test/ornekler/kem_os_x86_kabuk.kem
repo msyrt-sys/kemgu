@@ -1417,6 +1417,7 @@ işlev kd_fat_yaz_izinli(d: &değişken KabukDisk,y: KabukYol,f: &değişken Fat
     }
     değişken i: tam32 = 0;
     // Aynı planın I/O tekrarları tarama imlecini paylaşır.
+    kv_bag_guncelle(f,k);
     f.tarama=fat_tarama_yeni();
     kv_iz_isit(d,k,f);
     iken i <= fat_sektor_butcesi(k.bpb) {

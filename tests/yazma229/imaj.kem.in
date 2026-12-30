@@ -8,7 +8,7 @@ kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, bayt_ustune, yaz_le32, yaz
 
 işlev plani_isle(b: Fat32Bpb,disk: Dizi<dtam8>,iz: DosyaTutamacı,ad: metin,is: FatYazIslem,t: tam64) -> tam32 {
     eşleş fat_sektor_yeni(b) { hata(e)=>{ver 1;} tamam(v)=>{
-        değişken s: FatSektor=v;
+        değişken s: FatSektor=v; s.bag_surumu=t;
         değişken i: tam32=0;
         iken i<128 {
             eşleş fat_yaz_plan(&değişken s,ad,is) {
