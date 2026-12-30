@@ -10681,7 +10681,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             değişken n: tam32=gecis.adet;
             eğer n>1 veya (n==1 ve m.odak<0) {
                 değişken secim: tam32=gecis_adim+1;
-                eğer m.odak<0 { secim=0; }
+                // Sıfır ilk basışı gösterir. Sarınca ilk pencere n ile saklanır.
+                eğer (ham_mod&1)!=0 { secim=gecis_adim+n-1; }
+                değilse eğer m.odak<0 { secim=0; }
                 gecis_adim=(secim+n-1)%n+1;
                 eğer h.taban!=0 { masa_hasar_izle(&değişken h,&m); }
                 pnc_uste(&değişken m,dizi_al(gecis.sira,secim%n));

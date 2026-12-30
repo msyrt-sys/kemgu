@@ -27,3 +27,8 @@ Elle deneylerde `/home/msyrt/sinirli.sh`, TCG ve ELF önbelleği açık.
    Delete ve Enter, bekleme sonucu 143 ve yedi kalan süreç geçti.
    Kendi PID'si korundu. Bin resim ve bir metin dosyasında End,
    kesik PNG, Esc ile dönüş ve Home geçti. Açık tek madde ters geçiş.
+
+5. 21.04 · Alt basılıyken ters yön, ilkten sona ve sondan başa sarma
+   aynı pencere sırasını kullanıyor. Tab, Enter, geri getirme ve iki
+   köşeye sürükleme geçti. 48/48 ve sekiz RGB çifti, 29,08 sn.
+   Seçici test_tumu.

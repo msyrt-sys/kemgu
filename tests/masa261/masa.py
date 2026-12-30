@@ -82,7 +82,10 @@ def senaryolar():
     yield 'ucuncu', ['ac135=MENU_TERMINAL;'], 'm.odak==3'
     yield 'gecis', [(15, 4)], 'm.odak==2'
     yield 'ters', [(15, 5)], 'm.odak==3'
-    yield 'kucult', ['ac135=MENU_TERMINAL;', 15, ENTER], 'm.odak!=4 ve kucuk261'
+    yield 'ters_sar', [(15, 5)], 'm.odak==1'
+    yield 'ileri_sar', [(15, 4)], 'm.odak==3'
+    yield 'sekme', ['ac135=MENU_TERMINAL;', 15], 'm.odak==4 ve m.sekme==1'
+    yield 'kucult', [ENTER], 'm.odak!=4 ve kucuk261'
     yield 'geri_getir', [(15, 4)], 'm.odak==4 ve değil kucuk261'
     yield 'sol_ust', [fare('p.x+42', 'p.y+12'), fare(0, 0), fare(0, 0, 0)], 'p.x==0 ve p.y==0'
     yield 'sag_alt', [fare(42, 12), fare(1279, 775), fare(1279, 775, 0)], 'p.x+p.gen==m.gen ve p.y+p.yuk==m.yuk'
@@ -104,7 +107,7 @@ def olaylar(adim):
             yield f'masa_tus_yolla(olay,{k},{mod},{u});'
 
 
-KARE = ('basa_sec', 'saat', 'eksi', 'tema', 'kucult', 'sol_ust', 'sag_alt')
+KARE = ('basa_sec', 'saat', 'eksi', 'tema', 'sekme', 'kucult', 'sol_ust', 'sag_alt')
 
 
 def kare_kodu(ad):
