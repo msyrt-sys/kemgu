@@ -120,3 +120,39 @@ en az %90 olanlar 38 → 42 idi. Son ölçümde 39 → 48 ve 39 → 43.
 İkisinde de değişen 42 ölçümün 35'i hızlandı. Hedef tüm satırlarda
 sağlanmadı. İkinci hiz172 denemesinde yalnız tarama kırmızı kaldı
 (son K/C 0,4345, K/G 0,4261). Eşiklere dokunulmadı.
+
+## Teslim denetimi
+
+03.37 TSİ · Yaklaşık 39 dakika. Son tablo CPU 19, yük 14,88. 64 B
+karşılaştırma 7,780×, JSON 5,274×, Z31 3,740×. Birleştirme için ayrıca
+yalnız build içinde gerçek csel ve cinc üreten seçimi denedim.
+8 KiB'de 0,99× ve 1 MiB'de 0,94× oldu. Korunan sürümde b.gt kaldı.
+[Sonuçlar ve sınırlamalar](../../docs/drivers/codex206_bulgular.md)
+üç boyu ve iki alternatif C aramasını içeriyor.
+
+- calistir_lig206 29 sn. 90 satır, 30 ek C ölçümü, 28 tavan,
+  altı örneklem ve 12 bozma geçti. Tam eşlik 600000 tur artı
+  altı 1 MiB girdisi. Komut tablosu ikinci üretimde bayt bayt aynı.
+- calistir_altin_cikti 4577 satır, sıfır fark. Araç 39 kaynak kaydını
+  yeniledi. AST ve sözcük özetleri değişti. Çıkış, tanı ve arayüz
+  özeti değişmedi. Bunların yedisi tabanda zaten değişmiş dosya ve
+  matris modüllerine ait. Tabanın cg_kapanis201_dongu programına ait
+  iki eksik kayıt da geldi. Bu üç kaynağa dokunulmadı. Son konak
+  ölçümü yine 4063 satırda eşit. test/altin/sonuc.tsv değişmedi.
+- calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam,
+  calistir_kapi_butcesi, calistir_tarif_tasinabilir, calistir_sabotaj158,
+  calistir_uretilenler, calistir_belge_baglari, calistir_belge154,
+  calistir_chatgpt_kopru ve lint geçti. Sabotaj aracında 912 kayıt,
+  187 çözülemeyen, sıfır hata. Yeni dolaylı çağrı esle.py içinde.
+  Geniş koşum kaydı olmadığından yerleşim denetlenemedi. Üretilen
+  65 dosyanın yalnız kapı yüzey haritasını yenilemek gerekti.
+- calistir_hiz172 geçmedi. CPU 19'a sabitlenmiş son tekrarda tarama
+  0,4373 / 0,4369 ve birlestir 1,1056 / 1,0904 ölçüldü. Birleştirme
+  tavanları 1,067137 / 1,079147. İki şablon kitaplık içe aktarmıyor.
+  Önceki dalgada da bu iki iş sınırı aşmıştı.
+- Her bölümde seçici test_tumu döndürdü. Bu yüzden make test_secili
+  yürütülmedi. Tam, geniş, dayanıklılık ve QEMU koşulmadı. Erişim
+  yalnız yerel. Görev 206'da ayrı ek havuz tanımlı değildi.
+- Taban farkında izinli 32 dosya, sekiz kitaplık dosyasında 140
+  genel bildirim aynı. dizi.kem yalnız esit_mi gövdesinde değişti.
+  git diff --check geçti. Üretilen kayıtlar son ayrı yerel commit'te.
