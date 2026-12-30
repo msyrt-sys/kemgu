@@ -306,9 +306,8 @@ işlev afd_yaz(d: &değişken KabukDisk,s: tam64,y: KabukYol,p: tam64,n: tam64) 
         değişken son: tam32=(ofs+n) olarak tam32;
         eğer son<dizi_boyut(eski) { son=dizi_boyut(eski); }
         değişken v: Dizi<dtam8> =bayt_sifir(son);
+        gb::bayt_ustune(v,0,eski,0,dizi_boyut(eski));
         değişken i: tam32=0;
-        iken i<dizi_boyut(eski) { dizi_yaz(v,i,dizi_al(eski,i)); i=i+1; }
-        i=0;
         iken (i olarak tam64)<n { dizi_yaz(v,(ofs olarak tam32)+i,kis_buf_oku8(p,i) olarak dtam8); i=i+1; }
         değişken rr: tam64=afd_mutasyon(d,y,FatYazIslem::Degistir(v));
         eğer rr<0 { ver rr; }

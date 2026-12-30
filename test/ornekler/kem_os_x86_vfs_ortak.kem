@@ -301,9 +301,8 @@ işlev ksv_yaz(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
         değişken elde: tam32 = dizi_boyut(eski);
         eğer elde > son { son=elde; }
         değişken veri: Dizi<dtam8> = bayt_sifir(son);
+        gb::bayt_ustune(veri,0,eski,0,elde);
         değişken j: tam32 = 0;
-        iken j < elde { yaz_u8(veri,j,oku_u8(eski,j) olarak tam64); j=j+1; }
-        j=0;
         iken (j olarak tam64) < n {
             yaz_u8(veri,(konum olarak tam32)+j,kis_buf_oku8(p,j) olarak tam64); j=j+1;
         }
