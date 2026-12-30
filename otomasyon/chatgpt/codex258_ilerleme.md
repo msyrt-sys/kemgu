@@ -34,3 +34,13 @@ FS251 6,67 sn. Erken bırakma, kaynak kaydını erken silme, boş yuvayı
 atlama ve çakışmayı kabul etme ayrı ayrı kırmızı (toplam 7/7).
 İlk sıra bozması dışa kapalı sabitten T002 verdi, kanıt sayılmadı.
 Dışa açık dizin aşaması ile yeniden derlenip beklenen hata alındı.
+
+## 4. 50.000 rastgele işlem
+
+İlk denemede ana işlevin sonlu döngüsü geçici belleği biriktirdi
+(PANİK). Ayrı işlevde `iken doğru` ve sayaçla çıkış kullanınca LLVM
+çıktısında döngü tahliyesi görüldü. 1.000 işlem provası geçti. Ardından
+aynı imajın on dilimi (tohum 258) 47,36 sn sürdü. 9.379 oluşturma,
+10.009 silme, 10.136 taşıma, 10.083 okuma, 10.393 üzerine yazma.
+Her 5.000 adımda e2fsck, izden kurulan tam imaj ve debugfs rdump
+eşliği geçti. Eksik ad ve farklı içerik her dilimde reddedildi.

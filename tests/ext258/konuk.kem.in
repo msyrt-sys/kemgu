@@ -42,27 +42,38 @@ işlev adim258(s: Ext2Super,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     ver ext2_dosya_akisi(EX,oku251,iz_yaz,iz_esitle,s,p,veri,ham251,is==0);
 }
 
+işlev calistir258(s: Ext2Super,adet: tam32) -> tam32 {
+    değişken i: tam32=0;
+    iken doğru {
+        eğer i>=adet { ver 0; }
+        eğer tur258(s,i)!=0 { ver 1; }
+        i=i+1;
+    }
+    ver 0;
+}
+
+işlev tur258(s: Ext2Super,i: tam32) -> tam32 {
+    değişken b: Dizi<dtam8> = kopya(FA+4+(i olarak tam64)*544,544);
+    değişken red: tam64=oku_le32(b,28);
+    ayrac251();
+    eşleş adim258(s,b) {
+        hata(e)=>{
+            bildir(tam_metin(i olarak tam64));
+            eğer red==0 { ver hata251(e); }
+            bildir(e);
+        }
+        tamam(v)=>{ eğer red!=0 { ver hata251("ret bekleniyordu"); } }
+    }
+    ayrac251();
+    eğer değil kaydet(EX,1,[]) { ver hata251("iz dolu"); }
+    ver 0;
+}
+
 işlev main() -> tam32 {
     bildir("BAS258");
     değişken adet: tam32=oku_le32(kopya(FA,4),0) olarak tam32;
     eşleş ext2_super(kopya(EX+1024,1024),16777216) { hata(e)=>{ver hata251(e);} tamam(s)=>{
-        değişken i: tam32=0;
-        iken i<adet {
-            değişken b: Dizi<dtam8> = kopya(FA+4+(i olarak tam64)*544,544);
-            değişken red: tam64=oku_le32(b,28);
-            ayrac251();
-            eşleş adim258(s,b) {
-                hata(e)=>{
-                    bildir(tam_metin(i olarak tam64));
-                    eğer red==0 { ver hata251(e); }
-                    bildir(e);
-                }
-                tamam(v)=>{ eğer red!=0 { ver hata251("ret bekleniyordu"); } }
-            }
-            ayrac251();
-            eğer değil kaydet(EX,1,[]) { ver hata251("iz dolu"); }
-            i=i+1;
-        }
+        eğer calistir258(s,adet)!=0 { ver 1; }
     } }
     bildir(tam_metin(adet olarak tam64));
     bildir(tam_metin(oku_le32(kopya(IZ,4),0)));
