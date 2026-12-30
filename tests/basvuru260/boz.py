@@ -3,7 +3,8 @@ from dataclasses import replace
 from pathlib import Path
 import tempfile
 
-from kapi import belge, sayfalar, calistir, derle, dogrula, ir_kontrol
+from kosum import belge, calistir, derle, dogrula, ir_kontrol
+import sayfalar
 
 
 def kirmizi(neden, f, *args):
@@ -16,8 +17,8 @@ def kirmizi(neden, f, *args):
         raise AssertionError(f"Sessiz bozma {neden}")
 
 
-def dene():
-    m = next(m for m in belge.moduller() if m.ad == "stdlib::bit")
+def dene(ms, tum):
+    m = next(m for m in ms if m.ad == "stdlib::bit")
     ek = next(e for y, _, _, e in belge.kaynaklar() if y == m.yol)
     kirmizi("adlar uyuşmuyor", belge.denetle, replace(m, bilgi={}))
     kirmizi("çift açıklama", belge.yorumlar, m.yol, [ek[0], *ek])
@@ -45,8 +46,6 @@ def dene():
         alt = d / "ir"
         alt.mkdir()
         kirmizi("IR değişti", ir_kontrol, kaynak, alt)
-    ms = belge.moduller()
-    tum = sayfalar.dene(ms)
     dizin = sayfalar.sayfa260.DIZIN
     ana = tum[dizin / "index.html"]
     ana.baglar.append("bit.html#olmayan")
@@ -64,4 +63,5 @@ def dene():
 
 
 if __name__ == "__main__":
-    dene()
+    moduller = belge.moduller()
+    dene(moduller, sayfalar.dene(moduller))
