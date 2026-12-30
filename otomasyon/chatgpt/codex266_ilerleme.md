@@ -38,3 +38,13 @@ ortak modülünde. Başvuru260 her yeni genel stdlib adını kapsam dışı
 elle yazılan sözleşmede ve ad envanterinde arıyor. Seçim yalnız test_tumu.
 Ek havuz ön ölçümünde aynı girdi kümesini kullanan ortanca, ortalama
 ve tepe değer birbirinin yerine geçince 6/6 sessiz kaldı.
+
+## 5 · 22.41
+
+`python3 -B tests/tutar266/uyum.py` ile git tabanındaki 52 eski
+program ve beklenen tam çıktılar yeni kitaplıkta geçti. Kaynak, çıkış,
+stdout ve stderr özeti iki tarafta da
+483874cadd27e9114e3af03bd83c6d78dc5d785ab036bdaa0d41002cf552628c.
+Ek bir bayt kırmızı. Gerçek162 40 program ve 534 koşum, Atölye234
+10 proje, Kılavuz252 10 ders ve 12 uygulama, Orta145 sekiz orta ve
+üç okur programı geçti. Seçim yalnız test_tumu.
