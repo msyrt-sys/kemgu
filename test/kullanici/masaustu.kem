@@ -1511,6 +1511,12 @@ işlev term_program_yolu(ad: metin,is: tam64) -> metin {
     ver yol;
 }
 
+// Shift+Home/End, Shift+Yukarı/Aşağı ile aynı seçim çapasını kullanır.
+işlev term_sec(d: &değişken SatirDuzenleyici,kod: tam32,mod: tam32) -> mantıksal {
+    eğer kod==327 { ver satir_sec_ok(d,328,mod); }
+    eğer kod==335 { ver satir_sec_ok(d,336,mod); }
+    ver satir_sec_ok(d,kod,mod);
+}
 işlev term_tus(kod: tam64, unicode: tam64) -> TusOlayi {
     eşleş kod {
         28 => { ver TusOlayi::Ozel(OZEL_ENTER,doğru); }
@@ -11263,7 +11269,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             t.geri_girdi=hiç;
                         }
                     }
-                } değilse eğer satir_sec_ok(&değişken t.duzen,kod olarak tam32,mod olarak tam32) {
+                } değilse eğer term_sec(&değişken t.duzen,kod olarak tam32,mod olarak tam32) {
                     term_canli(&değişken t); tam_kare=doğru;
                 } değilse eğer (mod==2 veya mod==3) ve kod==46 ve
                     (satir_secili(&t.duzen,t.duzen.imlec-1) veya satir_secili(&t.duzen,t.duzen.imlec)) {

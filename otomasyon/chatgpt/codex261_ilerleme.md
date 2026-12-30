@@ -11,3 +11,7 @@ Elle deneylerde `/home/msyrt/sinirli.sh`, TCG ve ELF önbelleği açık.
    x86_64 1547816 bayt. `tests/masa261/masa.py --olc` 27,74 sn,
    41/45. basa_sec, sona_sec, pid ve ters kırmızı. FAT ile ikinci açılış
    yeşil. Kapıyı ürün düzeltmelerinden sonra bağlıyorum.
+
+2. 20.56 · Terminal 14/14, tüm dizi 43/45 (28,33 sn). Shift+Home
+   ve Shift+End satır seçiminin çapasını koruyor. Önceki iki kırmızı
+   kapandı. Seçici test_tumu önerdi. PID ve ters geçiş hâlâ açık.
