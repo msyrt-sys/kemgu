@@ -1,0 +1,13 @@
+# Dalga 214 ilerleme kaydı
+
+Başlangıç 30.12.2026 08.54 TRT. Dal `codex/dalga214`, görev e87894f07, taban e19e1e199.
+Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları kapalı.
+Seçimi her bölümde `TABAN=e19e1e199 python3 -B tools/kapi/kapi_secici.py`
+ile önceden denetliyorum. `test_tumu` seçilince `make test_secili` de bu takımı
+başlatacağından yalnız bölüm kapılarını çalıştırıyorum.
+
+1. 08.58 · Seçim tam takım. Linux ARM64, CPU 19, beş tekrar, on girdi.
+   Ön yüz ve IR için 442,621 ms, 93008 KiB. T002 için 1000/2000/4000/8000
+   tanı 11,814/34,483/114,349/416,180 ms. İlk ölçümde Python'un RSS tabanı
+   küçük süreçlere yansıdı. GNU time ile çocuk sürecin tepesini ayrı aldım.
+   50 derlemede 1864 örnek, kh_ara 255. perf izin vermedi.
