@@ -32,6 +32,11 @@ def degistir(arsiv, hedef, islem):
                     uye.type = tarfile.SYMTYPE
                     uye.linkname = "kemgu"
                     uye.size = 0
+                if islem == "zaman":
+                    uye.mtime = 1
+                if islem == "tablo":
+                    # ELF64 e_shoff konumu: struct.calcsize("<16sHHIQQ").
+                    veri = veri[:40] + bytes(8) + veri[48:]
                 if islem == "kip":
                     uye.mode = 0o644
                 if islem in ("bayt", "yeniden"):
@@ -41,7 +46,7 @@ def degistir(arsiv, hedef, islem):
     cikti = BytesIO()
     with tarfile.open(fileobj=cikti, mode="w", format=tarfile.USTAR_FORMAT) as tar:
         for ad, uye, veri in uyeler:
-            if ad == "SHA256SUMS" and islem == "yeniden":
+            if ad == "SHA256SUMS" and islem in ("yeniden", "tablo"):
                 veri = "".join(f"{sha256(v).hexdigest()}  {a}\n"
                                for a, _, v in uyeler if a != ad).encode()
             tar.addfile(uye, BytesIO(veri))
@@ -61,6 +66,9 @@ def bozmalar(dizin):
         # İç denetimi doğrudan çağır. Her örnekte değişmeyen diskleri yeniden okuma.
         for veri, neden in [
                 (asil[:-1], "Bozuk tar.gz"),
+                (degistir(asil, "kur.sh", "zaman"), "Üstveri"),
+                (degistir(asil, "bin/kemgu.o", "tablo"), "Geçersiz ELF"),
+                (degistir(asil, "ornekler/ilk.kem", "yeniden"), "Kaynakla uyuşmayan"),
                 (degistir(asil, "kemgu", "kip"), "Üye izni"),
                 (degistir(asil, "SURUM", "yeniden"), "Sürüm farklı"),
                 (degistir(asil, "", "son"), "Arşiv sonu"),

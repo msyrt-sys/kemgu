@@ -1,5 +1,6 @@
 """x86_64 Linux için derleyiciyi üret. Son bağı hedefteki libc ile kur."""
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -17,6 +18,14 @@ def elf(veri):
     if (veri[:7] != b"\x7fELF\x02\x01\x01" or veri[16:20] != b"\x01\0\x3e\0"
             or HEDEF.encode() + b"\0" not in veri):
         raise ValueError("x86_64 Linux derleyici nesnesi bekleniyor")
+    # ELF64 başlığındaki bölüm tablosu dosyanın içinde kalmalı.
+    baslik = struct.Struct("<16sHHIQQQIHHHHHH")
+    if len(veri) < baslik.size:
+        raise ValueError("Eksik ELF başlığı")
+    _, _, _, _, _, _, tablo, _, boy, _, _, adim, sayi, adlar = baslik.unpack_from(veri)
+    if (boy != baslik.size or tablo < boy or adim != struct.calcsize("<IIQQQQIIQQ")
+            or not 0 < adlar < sayi or tablo + adim * sayi > len(veri)):
+        raise ValueError("Geçersiz ELF bölüm tablosu")
 
 
 def nesne(ara):

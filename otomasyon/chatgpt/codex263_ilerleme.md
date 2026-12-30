@@ -65,3 +65,6 @@ rc=0 sn=1194 atlama=0
   Çalıştırma izni kaldırılmış kemgu, özeti yenilenmiş başka sürüm ve
   tar sonuna ek veri ilk turda 0/3, düzeltmeden sonra 3/3 ret.
   Önceki altı örnek de geçti.
+- [x] Üçüncü tur 23.01 · Aynı üç alanda kur.sh zaman damgası,
+  yenilenmiş özetle bozuk ELF bölüm tablosu ve değiştirilmiş ilk
+  örnek. İkinci turda 0/3, üçüncüde 3/3. Toplam arşiv retleri 12.

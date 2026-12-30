@@ -10,7 +10,7 @@ import zlib
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from capraz import AD, KAYNAKLAR, elf
 from imaj import ARSIV, CIKTI, ozetler
-from paket import SURUM, ortak
+from paket import SURUM, oku, ortak
 
 # Bu üreticinin küçük dil arşivi için açılmış boyut tavanı.
 TAVAN = 64 * 1024**2
@@ -21,9 +21,13 @@ def arsiv_denetle(yol):
         ham = f.read(TAVAN + 1)
     if len(ham) > TAVAN:
         raise ValueError("Arşiv boyutu sınırı aşıldı")
-    adlar = set(ortak()) | {"bin/kemgu.o", "bagla.py", "SHA256SUMS"}
-    adlar.update("runtime/" + ad for ad in KAYNAKLAR)
+    kaynak = ortak()
+    kaynak["bagla.py"] = (0o644, oku("tools/kurulum/bagla.py"))
+    for ad in KAYNAKLAR:
+        kaynak["runtime/" + ad] = (0o644, oku("runtime/" + ad))
+    adlar = set(kaynak) | {"bin/kemgu.o", "SHA256SUMS"}
     toplam = []
+    fark = []
     with tarfile.open(fileobj=BytesIO(ham), mode="r:") as tar:
         if tar.getnames() != [AD + "/" + ad for ad in sorted(adlar)]:
             raise ValueError("Eksik, fazla veya sırasız arşiv üyesi")
@@ -31,12 +35,16 @@ def arsiv_denetle(yol):
             ad = uye.name[len(AD) + 1:]
             if not uye.isfile() or not uye.size:
                 raise ValueError("Boş veya özel üye: " + ad)
+            if any((uye.mtime, uye.uid, uye.gid, uye.uname, uye.gname)):
+                raise ValueError("Üstveri farklı: " + ad)
             kip = 0o755 if ad in {"kemgu", "kur.sh"} else 0o644
             if uye.mode != kip:
                 raise ValueError("Üye izni farklı: " + ad)
             veri = tar.extractfile(uye).read()
             if ad == "SURUM" and veri != (SURUM + "\n").encode():
                 raise ValueError("Sürüm farklı")
+            if ad in kaynak and veri != kaynak[ad][1]:
+                fark.append(ad)
             if ad == "bin/kemgu.o":
                 elf(veri)
             if ad == "SHA256SUMS":
@@ -51,6 +59,8 @@ def arsiv_denetle(yol):
             raise ValueError("Arşiv sonu farklı")
         if liste != "".join(toplam).encode():
             raise ValueError("Arşiv içi SHA256SUMS uyuşmuyor")
+        if fark:
+            raise ValueError("Kaynakla uyuşmayan üye: " + ", ".join(fark))
 
 
 def denetle(dizin):
