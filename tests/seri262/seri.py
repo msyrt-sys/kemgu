@@ -1,0 +1,106 @@
+"""PL011 ve 16550A üzerinde aynı bayt akışlarını ayrı ayrı doğrula."""
+import argparse
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+
+sys.path[:0] = 'tests/qemu tests/drivers/uart tests/drivers/disk tests/drivers/ag tools tools/codex'.split()
+from arm_kabuk_parite import ISTEM
+from arm_ramfb_kahin import kabuk_ac
+from dalga12_kahin import Console, boot
+from dalga43_surec import CEKIRDEK, cekirdek_derle
+from seri_akis import SeriAkis
+from surec_imaj import imajlar
+
+HAZIR = b'KABUK_HAZIR\n'
+VERI = {'çığ.txt': 'Türkçe\n'.encode(), 'renk.txt': b'mavi\n'}
+YUKARI, ASAGI, SAG, SOL = ('\x1b[' + k for k in 'ABCD')
+SIL = '\x1b[3~'
+
+
+def ornekler():
+    yield 'giriş', 'echo ÇĞİÖŞÜçğıöşü', 'ÇĞİÖŞÜçğıöşü'
+    yield 'eski', 'echo çizgi eski', 'çizgi eski'
+    yield 'yeni', 'echo çizgi yeni', 'çizgi yeni'
+    yield 'yukarı', YUKARI, 'çizgi yeni'
+    yield 'arama', '\x12çizgi\x12', 'çizgi eski'
+    yield 'taslak', 'echo taslak'+YUKARI+ASAGI, 'taslak'
+    yield 'komut', 'ech\t tamam', 'tamam'
+    yield 'yol', 'cat veri/ren\t', 'mavi'
+    yield 'Türkçe', 'cat veri/ç\t', 'Türkçe'
+    yield 'silme', 'echo ağaçş\x7f', 'ağaç'
+    yield 'ekleme', 'echo aç'+SOL+'ğa', 'ağaç'
+    yield 'ileri', 'echo aŞb'+SOL*2+SIL, 'ab'
+    yield 'kes', 'echo kesX'+SOL+'\x0b', 'kes'
+    yield 'iptal', 'echo iptal\x03', '^C'
+    yield 'durum', 'echo $?', '130'
+
+
+def dene(ad, gonder, q):
+    assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
+    sonuclar = {}
+    for konu, tus, hedef in ornekler():
+        veri = tus.encode()
+        iptal = veri.endswith(b'\x03')
+        b = gonder(veri if iptal else veri+b'\r')
+        yanki, ayrac, yanit = b.partition(b'\n')
+        assert ayrac, (ad, konu, b[-100:])
+        if iptal:
+            yanit = yanki[-2:]+b'\n'+yanit
+        assert konu not in sonuclar
+        sonuclar[konu] = yanit
+        if yanit != (hedef+'\n').encode():
+            print(ad, konu, 'beklenen', repr(hedef), 'gelen', repr(yanit))
+    return sonuclar
+
+
+def kos(w, arm, pc):
+    if arm:
+        with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'veri': VERI},
+                      ek=['-no-reboot']) as (c, q, _):
+            def gonder(b):
+                c.yaz(b)
+                return c.bekle(b'\n'+ISTEM)[:-len(ISTEM)]
+            return dene('ARM64', gonder, q)
+    if pc:
+        for ad in ('k.elf', 'esp'):
+            (w/ad).symlink_to((pc/ad).resolve())
+    else:
+        cekirdek_derle(w, 'build/codegen', CEKIRDEK)
+    usb, nvme, sata = imajlar(w, {}, dosyalar=VERI)
+    with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1) as (q, p, seri), seri.open('rb') as f:
+        c = Console(w, q, p, seri)
+        f.seek(0, 2)
+        uart = SeriAkis(p, f)
+
+        def gonder(b):
+            uart.gonder(b)
+            return uart.bekle(HAZIR, 10)[:-len(HAZIR)]
+
+        yanit = dene('x86_64', gonder, q)
+        c.expected = c.output()
+        c.shutdown()
+        return yanit
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
+    p = argparse.ArgumentParser()
+    p.add_argument('--pc', type=Path)
+    a = p.parse_args()
+    if a.pc and not a.pc.resolve().is_relative_to(Path('build').resolve()):
+        p.error('Çekirdek build altında olmalı')
+    os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
+    bas = monotonic()
+    hedef = {k: (s+'\n').encode() for k, _, s in ornekler()}
+    son = []
+    for arm in (True, False):
+        with TemporaryDirectory(dir='build', prefix='s262-') as td:
+            r = kos(Path(td).resolve(), arm, a.pc)
+            print('ARM64' if arm else 'x86_64', sum(r[k] == v for k, v in hedef.items()), '/', len(hedef))
+            son.append(r)
+    assert son[0] == son[1] == hedef, 'Seri düzenleme farkı'
+    print('SERI262 OK', round(monotonic()-bas, 2), 'sn')

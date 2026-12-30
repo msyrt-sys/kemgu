@@ -1,0 +1,23 @@
+# Dalga 262 ilerlemesi
+
+30 Aralık 2026 TSİ, başlangıç 22.31. Dal codex/dalga262, h0/k120
+520de9d51, görev 7f2e60023. Yerel günlükler build/d262 altında.
+Paralel ek gereği make -j1, tek QEMU, test_secili seçim önizlemesi
+ve hedefli kapılar. Tam, geniş ve dayanıklılık takımları yok.
+
+## 1. Davranış tabanı · 22.33
+
+calistir_kem_os_arm ve calistir_kabuk259 geçti. Günlük 40/40 iki
+tarafta, tuşlar ARM 3/3 ve PC 26/26. Yeni ortak dizide ARM 5/15,
+PC 15/15, karşılaştırma rc=1. Tuşlar CR ile gönderildi. Yankı
+ilk LF'de ayrıldı, Ctrl+C işaretinden sonra 130 ayrıca okundu.
+
+| Girdi | ARM64 | x86_64 |
+|---|---|---|
+| Türkçe giriş, iki geçmiş tohumu, iptal, durum | 5/5 | 5/5 |
+| Yukarı, Ctrl+R ile eski eş, aşağıyla taslak | bilinmeyen komut × 2, taslak[A[B | 3/3 |
+| Tab ile ech, veri/ren, veri/ç | bilinmeyen komut, bulunamadi × 2 | 3/3 |
+| DEL, ortaya ekle, ileri sil, Ctrl+K | tek C5 kaldı, kaçışlar metne girdi | 4/4 |
+
+Kaynakta ARM 4095 bayt, PC 1024 kod noktası ve 64 komut.
+PC tek satırı temizliyor, önceki fiziksel satıra çıkmıyor.
