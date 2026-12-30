@@ -61,7 +61,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 52 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+46) |
 | `runtime/mimari/x86_64` | 203 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+197) |
 | `runtime/mimari/x86_64/kullanici` | 163 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+157) |
-| `selfhost` | 290 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+284) |
+| `selfhost` | 292 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+286) |
 | `stdlib` | 220 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+214) |
 | `stdlib/kripto` | 209 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+203) |
 | `stdlib/kripto/cekirdek` | 209 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+203) |
@@ -76,7 +76,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/birim_korpus/c96_001` | 2 | birim96, u045_tavan |
 | `test/bolme` | 3 | sabotaj158, sifir_bolme, u045_tavan |
 | `test/c_mirasi` | 4 | c_mirasi, modul_cifti, sabotaj158, u045_tavan |
-| `test/cg_korpus` | 182 | abi_imza, ag104, ag105, altin_cikti, altin_sonuc, anotasyon (+176) |
+| `test/cg_korpus` | 183 | abi_imza, ag104, ag105, altin_cikti, altin_sonuc, anotasyon (+177) |
 | `test/check_korpus` | 7 | altin_cikti, altin_sonuc, bozma_taramasi, codegen_bootstrap, kitap, modul_cifti (+1) |
 | `test/cli_korpus` | 1 | cli_kahin |
 | `test/crossfile` | 6 | altin_cikti, altin_sonuc, bozma_taramasi, modul_cifti, sabotaj158, u045_tavan |
@@ -243,7 +243,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 436 | 0 |
+| test_tumu | 443 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 48 | 10 |
 | Gerekçeli istisna | 94 | 2 |
