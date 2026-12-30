@@ -771,7 +771,7 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
             dizi_yaz((*ptr).olcu,0,-1); dizi_yaz((*ptr).olcu,2,-1);
         }
         eğer (*ptr).bos_kimlik==p.kimlik ve (*ptr).bos_bas==0 { (*ptr).bos_bas=masa_bos_bas(&(*ptr).gorunen); }
-        değişken sonuc: tam32=term_govde(&(*ptr),&(*ptr).gorunen,taban,p,y);
+        değişken sonuc: tam32=term_govde(&(*ptr),(*ptr).harfler,(*ptr).olcu,&(*ptr).gorunen,taban,p,y);
         eğer (*ptr).gorunen.kutu.tur!=0 { kutu_satiri(&(*ptr),taban,p,&(*ptr).gorunen.kutu,y); }
         ver sonuc;
     }
@@ -793,7 +793,7 @@ işlev masa_satir_sonu(olcu: Dizi<tam32>,t: &MasaTerminal,satir: tam32,adet: tam
     dizi_yaz(olcu,0,satir); dizi_yaz(olcu,1,n);
     ver n;
 }
-işlev term_govde(ic: &MasaIcerik,tr: &MasaTerminal,taban: tam64,p: Pencere,y: tam32) -> tam32 {
+işlev term_govde(ic: &MasaIcerik,harfler: Dizi<MasaHarf>,olcu: Dizi<tam32>,tr: &MasaTerminal,taban: tam64,p: Pencere,y: tam32) -> tam32 {
     değişken ust: tam32=masa_ic_ust(p,tr);
     değişken bas: tam32=4;
     eğer ust==IC_UST {
@@ -929,8 +929,6 @@ işlev term_govde(ic: &MasaIcerik,tr: &MasaTerminal,taban: tam64,p: Pencere,y: t
     değişken satir_son: tam32=masa_satir_sonu(ic.olcu,tr,satir,adet);
     değişken kaynak: tam32=satir+term_ilk_satir(adet,tr.konsol.y);
     değişken dogrudan: mantıksal=tr.geri==0 ve kaynak>=0 ve kaynak<tr.konsol.satirlar;
-    değişken harfler: Dizi<MasaHarf> = ic.harfler;
-    değişken olcu: Dizi<tam32> = ic.olcu;
     // Birim ölçekte tam hücreler için kod, renk ve seçimi yalnız ilk
     // taramada çöz. Kırpma değişirse eksik sütunları yeniden kur.
     değişken son: tam32=masa_alt(satir_son,(sag-8)/hucre_gen);

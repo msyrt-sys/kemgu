@@ -238,7 +238,7 @@ static uint64_t blok_doldur(KdlBolge *b, unsigned char **p, int n, uint64_t boy)
         uint64_t once = kdl_bolge_kullanim(b);
         p[i] = (unsigned char *)kdl_bolge_ayir(b, boy);
         uint64_t art = kdl_bolge_kullanim(b) - once;
-        if (!p[i] || art < boy || art > boy + 32) return 0;   /* artış = tahsis + hiza payı */
+        if (!p[i] || art < boy || art > boy + 96) return 0;   /* artış = tahsis + hiza payı (büyük tampon 64 bayt, D-1711) */
         top += art;
     }
     return top;
