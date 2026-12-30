@@ -27,3 +27,10 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   dokuzu da VIRTIO HATA verdi. Eksik adet vadeyi de tetikledi.
   Doğrudan küresel erişim E010 verdiği için durumu çağıran taşıyor.
   Kapsam dışındaki çalışma zamanı değişmedi. Seçici tam takım önerdi.
+- [x] 4 · 17.54–17.56. Yedi FAT32 testi geçti. Boş önbellekten
+  /belgeler/not.txt içeriği ve kökün üç girdisi QEMU'da doğrulandı.
+  İlk ASCII imajında üst bayt bozması yavaş yola düştü. Kâhine U+0131
+  ekledim. İki bayt bozması da BM_NVME HATA FAT verisi verdi. Unicode
+  çözme maliyeti için yeni listenin sınırını yeniden ölçtüm. Beşer
+  açılışta 24 tur okuma 105.655 → 101.550, 16 tur liste 47.928 → 45.309.
+  Sektör adedi ve maliyet bozması kırmızı. Seçici tam takım önerdi.
