@@ -1,0 +1,5 @@
+yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
+docs/drivers/codex257_bulgular.md	Kapı bakımcısı	1993 sabit nokta ve üç yük turu	kalsın	QMP, PS/2, UART
+docs/drivers/codex257_yamalar/C257-001.md	ARM masaüstü bakımcısı	İlk kullanımda bir ek sayfa, hazırlıkla yüz tur sabit	kalsın	KVM
+docs/drivers/codex257_yamalar/C257-002.md	Seri sınama bakımcısı	İki eski yankı örneğinde sıfır bayt gönderildi	kalsın	MSG_PEEK
+otomasyon/chatgpt/codex257_ilerleme.md	Entegrasyon sorumlusu	Bölüm sonuçları, süreler ve bozmalar	kalsın	h0/k120

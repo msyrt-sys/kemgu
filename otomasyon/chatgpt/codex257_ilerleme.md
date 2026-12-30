@@ -21,3 +21,13 @@ C257-001 · ARM ilk kullanımını karma girdiyle hazırladım. Aynı işte heap
 21.25 · C257-002. İki yerel sokette önceki tam yankının kuyrukta veya iki tampon arasında kaldığı iki örnekte yanlış onay üretildi. Tüketmeden okuma sonrası 6/6 seri birim sınaması, iki ayrı bozma kırmızı. Gerçek 108 yeniden çalıştırılacak.
 
 21.26 · Sıfır saniyelik yoklamalar ve alarm iptali bekleme değil. Sıfır filtresi bozulunca kırmızı. Son sayım tabanda 1993 sabit + 394 dolaylı, dalda 1994 sabit + 398 dolaylı. Yeni sabit nokta kapının 60 sn dış tavanı.
+
+## Ek havuz ve ortak kapılar
+
+VARSAYIM · En gerideki üç kalem ilk yüklü koşumda önkoşullarla birlikte toplam süresi en uzun üç kapıdır. Her kapı tek tek, aynı CPU 16–19, kota 60000/100000 ve 12 işçiyle çalıştı. Üç CPU veya %65 kota verildiğinde koşucu kapıyı başlatmadan reddetti. Bu uzun deney otomatik takıma bağlı değil.
+
+- 21.21–21.29 · Tur 2. 103 156,63 sn, 139 206,87 sn, 127 116,72 sn. Üçü rc=0. Görev yöneticisi seçimi 31,898 sn konak ve 18,280 sn vCPU. Sonlandırma bildirimi 27,843 ve 16,080 sn.
+- 21.29–21.38 · Tur 3. 103 165,02 sn, 139 252,74 sn, 127 112,04 sn. Üçü rc=0. Aynı iki bekleme 29,188 / 16,870 ve 27,979 / 16,170 sn. İki ek turda da 127 iki mimaride 30'ar iş ve 806'şar olay, 139 144 kare ve 68 tek piksel bozması.
+- 21.26–21.30 · Konak denetimleri ayrı CPU'da. calistir_sabotaj158 23 test, 1159 kayıt, 430 çözülemeyen, 0 hata. Geniş koşum kaydı olmadığı için yerleşim ve yaş doğrulanamadı uyarısı var. calistir_kapi_kayit 1325 canlı satır, calistir_kapi_kapsam 631/631, calistir_tarif_tasinabilir 227 dosya, calistir_kapi178 dört bozma, calistir_genis189 11/11 ve calistir_chatgpt_kopru kart + 323 test geçti. calistir_uretilenler ön denetiminde yalnız belgeler/KAPI_YUZEY_HARITASI.md bayat. Yenileme kapanışa bırakıldı.
+
+- 21.38–21.40 · C257-002 sonrası calistir_masa108 iki kip, her kipte iki kopma, %60 kotada 92,73 sn rc=0. 352 özetin 351'i tabanla aynı. 100. satır canlı CPU yüzdelerini içeren liste, konum ve boy aynı. O karede de bağımsız PSF ve QMP denetimleri geçti. calistir_bekle257 son koşuda 17/17, 15,499 sn. QMP stop sonrası hata 15,24 sn, vCPU 0,01 sn, UART 0 bayt, QEMU açık.
