@@ -7628,3 +7628,14 @@
 - [ ] G642 [M]: çekirdek birimi D-1640'a kapalı; disk yazmasının neden pahalandığı bulunursa dosya sistemi ve ayrıştırıcı işlevlere tek tek açılabilir. Kapalı döngü bölgesi ve biriktirme çekirdekte de yok (G623'ün kalanı).
 - [ ] G643 [S]: konukta kapalı kalan konak yolları: görev bölgesi birleştirme, kanal iç bloğu, `iken doğru` tahliyesi (yığın bütçesi), ondalık metin (`_r` yok).
 - [ ] G644 [S]: `calistir_hedef131` kırmızı ve tabanda da aynı: `kdl_metin_kesirli double(ptr) ≠ i64(ptr)`; `kemgu_kesir_abi.c` artık `double` döndürüyor, kapı eski imzayı bekliyor.
+- **30.12 · D-1680 (derleyici, hız; `h0/c-gec`):** dış döngü şeritleri (`srt_*`). İçinde kesirli birikim ya da koşullu yakınsama döngüsü olan sayılı döngünün 2/4/8 turu yan yana yürür; her turun hesap sırası ve dış birikimin sırası aynı kalır (yeniden sıralama, `fma` yok). Kapı bütün indis aralıklarını 64 bitte ve yazılan dizinin ayrıklığını sorar, tutmazsa eski döngü. mandelbrot 2,73, spektral 1,85, cisim 1,49 (C/KEMGU, büyük boy).
+- **30.12 · D-1681 (derleyici):** koşulda okunan gözeye koşullu yazma seçmeli yazma olur (`ky_dene`). floyd 5,03.
+- **30.12 · D-1682 (derleyici):** `s = (s*A + B) % C` dört adım önden hesaplanır (`kal_*`). ters 2,20, sozcuk 1,78, nukleotit 1,47. Kazancın çoğu bu programların girdi üretecindedir, asıl işlerinde değil.
+- **30.12 · D-1683 (derleyici):** `iken E < L` koşulu, düzensiz ama yalnız artan indiste sınır denetiminin yerine geçer (`mon_*`); yalnız sayı ve `_` desenli `eşleş` döngü kapısından geçer. sanal 0,87 → 1,03, lz77 0,89 → 0,91.
+- **30.12 · D-1684 (derleyici):** 64 bayta kadar kopya döngüsü `memcpy` çağırmaz, örtüşen iki parça kopyalar. fannkuch 0,98 → 1,04.
+- **30.12 · D-1685 (kapı):** `calistir_lig680`: kural izi ve olumsuz ikizleri, rastgele eşlik (kural açık/kapalı, -O1/-O3/ASan, `KEMGU_TAHLIYE_ESIK=0`, örtüşen diziler, panikten önceki yazmalar). `tests/lig680/boz.py`: 22 bozma, hepsi kırmızı. Lig: 45 ölçümde ortanca 0,94 → 1,04, geçilen 4 → 26.
+  Denenip alınmayan (C taslağıyla ölçüldü, derleyiciye girmedi): vezir özyinelemesini açma (0,97–1,00), LZ77'de sekiz baytlık karşılaştırma (0,95–0,97), `umulh` bölümlü kalan (0,93).
+- [ ] G680 [M]: süreç açılışı C'den 70–80 µs uzun (çalışma zamanının eşlemesi, `/proc/self/cmdline`, büyük ELF); küçük boyda agac, dijkstra, lu, lz77, isi ve vezir bu yüzden geride. `runtime/` işidir.
+- [ ] G681 [M]: C'nin gerisinde kalanlar: agac 0,86 (seçimlik düğüm ve başlık okuması), lz77 0,91, dijkstra 0,97 (yığın çocuk indisi), lu 0,96. lu'da satırları birlikte işlemek (dış döngü açma + birleştirme) denenmedi.
+- [ ] G682 [S]: kapıda ayrıklık + `alias.scope`/`noalias` üst verisi denenmedi; D-1680 ayrıklığı yalnız kendi şeritlerinde kullanır.
+- [ ] G683 [S]: D-1680 yalnız işaretli tam32/tam64 ve kesirli değerde; işaretsiz tip, yapı alanı, kesirliden tam sayıya dönüşüm eski yoldadır.
