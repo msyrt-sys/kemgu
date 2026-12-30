@@ -11,3 +11,5 @@
 4. 21.06–21.17 · CPU 16–19, 12 yük işçisi, her kapı ayrı CPUQuota=60% kapsamında. Yedi günlüğün her birinde cpu.max 60000 100000, dört CPU, çıkışta 12 işçi canlı. arm_masa102 64,25 sn rc=2 (tabanla aynı), kilavuz137 58,83, masa108 83,72, arm_masa103 156,05, gunluk_masa127 101,19, masa135 43,38 ve masa139 143,06 sn rc=0. Koşucu rc=1 ile ilk hatayı korudu. 108'in 352 özet satırında sıfır fark. 127 iki mimaride 30'ar iş ve 806'şar olay, 135'te 36 sahne, 139'da 144 kare ve 68 tek piksel bozması. Seçici test_tumu.
 
 5. 21.17 · Gerçek x86_64 QEMU'da cont ve running doğrulandı, stop sonrası çalışan QMP önünde 150 saniyelik UART beklemesi 15,23 sn sonra BeklemeAsimi verdi (vCPU 0, seri 0, süreç hâlâ açık). İlk keşifte yerel yuk.py, tools/yuk paketini gölgeledi. Koşucu adı yuk_kos.py oldu. Tekrar 14/14. Seçici test_tumu.
+
+6. 21.18–21.21 · make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_bekle257 ile 14/14, 15,488 sn. Dış timeout 60 sn. 15 saniyelik durma penceresini 1 saniyeye indiren bozma gerçek QEMU sınamasında kırmızı. Seçici test_tumu.
