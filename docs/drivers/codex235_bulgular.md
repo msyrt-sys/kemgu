@@ -1,6 +1,6 @@
 # Dalga 235 · Derleyici iletileri
 20 başlangıç hatasının 10'unda ilk ileti daha açık. Diğer 10'u aynı kaldı.
-12 komşu çift ve dört tekrar dizisi de sınanıyor. 15 bozmayı 18 tanık ayırt etti.
+12 komşu çift ve dört tekrar dizisi de sınanıyor. 18 bozmayı 21 tanık ayırt etti.
 Her hedefte 779 dosyanın 727'si aynı IR'ı verdi. 52 dosyanın reddi de aynı.
 G427'nin ifade iletisi ayrıldı. Tip, sahiplik ve üretim değişiklikleri ile T040 tekrarı açık kaldı.
 
@@ -22,7 +22,11 @@ sözlük testinin de değişmesi gerekiyor.
 P046 ayrılmış adı zaten gösteriyordu. Tanımsız `kır;` için yalnız
 `iken` gövdesinde devam koşulu öneriliyor. Tanımlı bir ad, çağrı, değer
 konumu ve iç kapanış ayrı tutuluyor. Seçili içe aktarmada artık hangi
-modülde hangi adın bulunmadığı yazıyor. C234-004 JSON kitaplığı ve
+modülde hangi adın bulunmadığı yazıyor. Adlar 105 baytlık ayrıntı
+sınırına sığmazsa önce üye adını koruyan kısa biçim deneniyor. Birbirini
+yeniden yayımlayan iki modülde eksik tanımın nedeni ayrıca belirtiliyor.
+Önceki bir ayrıştırma hatası bloğu erken bitirirse dosya düzeyindeki
+dönüş önerisi gösterilmiyor. C234-004 JSON kitaplığı ve
 C234-005 vektör sayacı derleyici tanısı kapsamında değildi.
 
 ## 4 · Başlangıç hataları
@@ -71,7 +75,7 @@ duvar saatini veya bütün süreçte emekli edilen komutları ölçmez.
 | Merhaba | 685913 | 685911 |
 | Metin birikimi | 60524615 | 60524613 |
 | İşletim sistemi algoritmaları | 135791296 | 135791294 |
-| Derleyicinin son kaynağı | 9337953300 | 9337953297 |
+| Derleyicinin son kaynağı | 9339322319 | 9339322314 |
 
 Her girdide artış %1 altında. Hız kazancı iddiası yok. Üç tur dönen
 küçük sayaç deneyi 14 komut verdi. Bir NOP eklemek 15 komutla
@@ -88,7 +92,8 @@ Dönüş kodu, standart çıktı ve hata akışında fark yok.
 `make -f Makefile -f tests/drivers/mk/235-kusur.mk calistir_kusur235`
 üç kipte tanı kodunu, konumu, ileti parçalarını ve çalışan karşılığı
 sınar. Geçici bir derleyicide 14 farklı ileti parçası bozulur. Aynı
-ikili tekrar kuralını kapatır. Derlenmeyen bozma geçersiz sayılır.
+ikili tekrar kuralını kapatır. Ayrıca döngü iletisi, uzun ad geri dönüşü
+ve hatalı bloktan sonra verilen öneri sınanır. Derlenmeyen bozma geçersiz sayılır.
 
 İlk turda en çok eksik veya yinelenen yönlendirme gördüğüm üç aileyi
 üçer komşuyla ölçtüm. Her ailede bir örnek tüm ipuçlarını veriyordu.
@@ -104,4 +109,5 @@ ikili tekrar kuralını kapatır. Derlenmeyen bozma geçersiz sayılır.
 bildirimle başlayan dallar sınandı. Sonraki bağımsız hata korunuyor.
 Atama ve bildirim içeren yabancı dal sözcüğünden sonra ayrıştırıcı
 ikinci bir P001 de verebiliyor. [C235-014](codex235_yamalar/234.md)
-bu örneği içeriyor. Kapı sonuçları [ilerleme kaydında](../../otomasyon/chatgpt/codex235_ilerleme.md).
+bu örneği içeriyor. [C235-015](codex235_yamalar/154.md) görev tabanında
+da görülen belge kapısı hatalarını kaydediyor. Kapı sonuçları [ilerleme kaydında](../../otomasyon/chatgpt/codex235_ilerleme.md).
