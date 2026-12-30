@@ -59,6 +59,14 @@ def vakalar():
     yield "liste", [("a, b,ç ", " · ".join(["a", "b", "ç"])), ("a", "a"), ("a,,b", None)]
 
 
+def kaynaklar():
+    yollar = {p.stem: p for p in Path("ornekler/gunluk").glob("*.kem")}
+    adlar = {ad for ad, _ in vakalar()}
+    if len(adlar) != 20 or yollar.keys() != adlar | {"ortak"}:
+        raise ValueError("Günlük program dizini ve kâhin uyuşmuyor")
+    return [*yollar.values(), Path("tests/tutar266/sozlesme.kem")]
+
+
 def oku(yol):
     return yol.read_text(encoding="utf-8")
 
@@ -84,8 +92,7 @@ def calistir(yer, ad, ortak, girdiler, kod=None):
 def denetle():
     ortak = oku(KOK / "ortak.kem")
     deneyler = dict(vakalar())
-    if len(deneyler) != 20 or set(deneyler) | {"ortak"} != {p.stem for p in KOK.glob("*.kem")}:
-        raise ValueError("Günlük program dizini ve kâhin uyuşmuyor")
+    kaynaklar()
     for ad, girdiler in deneyler.items():
         with tempfile.TemporaryDirectory(dir="build", prefix="gunluk266-") as td:
             calistir(Path(td), ad, ortak, girdiler)
