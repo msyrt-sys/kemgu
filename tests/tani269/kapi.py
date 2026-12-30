@@ -25,6 +25,19 @@ METIN = (
 )
 BOZ = {
     **{s: "BOZUK" for s in METIN[:-1]},
+    "değeri tüketilmedi. Kapsamdan çıkmadan bir kez tüketin.": "değeri BOZUK.",
+    "alanı atılıyor. Alanı bir ada": "BOZUK",
+    "Geçici '": "BOZUK '",
+    "varyantının lineer yükü": "BOZUK",
+    "Genişliği koruyun.": "BOZUK.",
+    "İki karakteri de tam32": "BOZUK",
+    "Sayı yazarken tırnakları": "BOZUK",
+    'tani_tip_cifti(p, bek, t);': 'tani_tip_cifti(p, t, bek);',
+    'tani_tip_cifti(p, bekt, att);': 'tani_tip_cifti(p, att, bekt);',
+    'vek_tip_kur(e, tvek_lane(t))': 'vek_tip_kur(vek_ic(t), tvek_lane(t))',
+    'tani_tip_cifti(p, t, yol_cesit': 'tani_tip_cifti(p, "BOZUK", yol_cesit',
+    'tani_tip_cifti(p, t, "seçimlik (hiç)")': 'tani_tip_cifti(p, t, "BOZUK")',
+    'metin_baslar(ek, "Desen ") ve metin_biter': 'yanlış ve metin_biter',
     METIN[-1]: '"BOZUK", " yolu kapalı.',
     '"Bildirim: ", tam64_str': '"BOZUK: ", tam64_str',
     've (bayt(b, i) == bayt(a, i + 1))': 've yanlış',
@@ -59,15 +72,16 @@ def denetle(cg, bozuk=False):
     once = {a: (k, yer, int(ne), int(y), int(n)) for a, k, yer, ne, y, n in
             satirlar(Path("docs/drivers/codex269_once.tsv"))}
     secim = {a for a, *_ in satirlar(BURADA / "onarim.tsv")}
+    ek = {a for a, *_ in satirlar(BURADA / "ayrinti.tsv")}
     if once.keys() != puan.keys():
         raise ValueError("Örnek kümesi değişti")
     for a, deger in puan.items():
         if deger[:2] != once[a][:2] or deger[3] != 2:
             raise ValueError(f"Kod veya konum değişti {a}")
-        if a in secim and bozuk:
-            if deger[4] != 1:
+        if a in secim | ek and bozuk:
+            if sum(deger[2:]) == 6:
                 raise ValueError(f"Sessiz bozma {a}")
-        elif sum(deger[2:]) < (6 if sum(once[a][2:]) == 4 else sum(once[a][2:])):
+        elif sum(deger[2:]) < (6 if a in secim | ek else sum(once[a][2:])):
             raise ValueError(f"Puan geriledi veya onarım eksik {a} {deger}")
     cift.belirsiz(cg)
     for grup, dene, neden in [(cift.TIP, cift.tip, "Tip veya bildirim eksik"),

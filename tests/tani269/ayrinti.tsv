@@ -1,0 +1,25 @@
+örnek	ilk iz	ikinci iz
+DT-BEL-006#2	Lineer 'b'	bir kez tüketin
+DT-BEL-006#3	Lineer 'b'	bir kez tüketin
+desen-dusus-ret	Lineer 'b'	bir kez tüketin
+S33b	Lineer 's'	bir kez tüketin
+S33c	Lineer 's'	bir kez tüketin
+S34	Lineer 'g'	bir kez tüketin
+isimsiz-ret	'r' alanı	bir ada bağlayıp
+parca-ret	Geçici 'K'	bir ada bağlayıp
+desen-lineer-yuk-ret	'A' varyantının	parantez içinde
+DT-TIP-003#5	'tam64' değeri 'sabitsüre<tam8>'	Genişliği koruyun
+örtük-ret	'tam64' değeri 'sabitsüre<tam8>'	Genişliği koruyun
+vektör-dönüşüm-ret	'vektör<tam64, 2>' değeri 'vektör<tam8, 2>'	Genişliği koruyun
+S17	'dtam64' değeri 'tam8'	Genişliği koruyun
+S17b	'tam64' değeri 'dtam16'	Genişliği koruyun
+K3-sıra	'<', sol tip karakter, sağ tip karakter	tam32 olarak karşılaştırın
+sayı-ret	'+', sol tip tam32, sağ tip metin	tırnakları kaldırın
+bölüm-ret	'/', sol tip tam32, sağ tip metin	tırnakları kaldırın
+DT-TIP-008#7	beklenen vektör<tam64, 4>	bulunan vektör<tam32, 4>
+DT-TIP-011#2	beklenen tam32	bulunan metin
+cesit-ret	beklenen m::V	bulunan n::V
+desen-cift-basvuru-ret	Desen çift başvuruyu	bir kat açın.
+desen-turu-ret	beklenen tam32	bulunan seçimlik (hiç)
+kopya-dizi-ret	beklenen tam32	bulunan mantıksal
+üye-ret	beklenen tam32	bulunan metin

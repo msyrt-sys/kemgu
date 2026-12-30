@@ -35,6 +35,8 @@ def onar(cg, ad, yol, dizin, eski, yeni):
 def olc(cg):
     kat = katalog()
     secim = {a: bilgi for a, *bilgi in satirlar(BURADA / "onarim.tsv")}
+    ayrinti = {a: bilgi for a, *bilgi in satirlar(BURADA / "ayrinti.tsv")}
+    sabit = {a: (int(ne), baslik) for a, ne, baslik in satirlar(BURADA / "okuma.tsv")}
     sonuc = {}
     for _, ad, tur, kod, yer in satirlar(Path("docs/drivers/codex239_sonuc.tsv")):
         if tur != "ret":
@@ -43,7 +45,7 @@ def olc(cg):
             d = Path(td)
             yol = yaz(d, kat[ad])
             r = kos(cg, "--check", yol)
-            t = r.stderr.decode()
+            t = r.stderr.decode().replace("\r\n", "\n")
             bas = re.search(r"^hata\[(\w+)\]: (.+)\n +--> (.+):(\d+):(\d+)\n +\|\n(\d+) \| (.*)\n +\|( +)\^", t, re.M)
             if r.returncode != 1 or not bas or bas[1] != kod or ad in sonuc:
                 raise ValueError(f"{ad} ilk tanı eksik veya yanlış {t[:300]}")
@@ -55,23 +57,29 @@ def olc(cg):
                 raise ValueError(f"{ad} konum veya işaretçi farklı {yer} {t[:300]}")
             ilk = t[bas.start():].split("\n\n")[0]
             ileti = bas[2] + "".join(s for s in ilk.splitlines() if s.startswith("  Yardım:"))
-            # İlk okuma notları. Genel sınıf 1, ayırt edici ayrıntı 2.
-            ne = nasil = 2
+            # İncelenen sabit iletinin değişmesi yeni okuma gerektirir.
+            # İyileştirme hedeflerinde kaynak çizimi puana katılmaz.
             if ad in secim:
                 sorun, ipucu, eski, yeni = secim[ad]
                 ne = 1 + int(sorun in ileti)
                 nasil = 1 + int(ipucu in ileti and sorun in ileti)
                 onar(cg, ad, yol, d, eski, yeni)
-            elif "Tipler uyuşmuyor. Değerin tipini denetleyin." in ileti:
-                ne = nasil = 1
-            elif kod in ("E002", "E004", "T003", "T013", "T030", "T049", "M004", "T012", "M001", "L001"):
-                if not any(x in ileti for x in ("'", "beklenen ", "'_'", "T = ")):
-                    ne = 1
-            if ".. " in ileti:
-                nasil = 1
+            elif ad in ayrinti:
+                a, b = ayrinti[ad]
+                tam = a in ileti and b in ileti and ".. " not in ileti
+                ne = 1 + int(tam or ad == "desen-cift-basvuru-ret")
+                nasil = 1 + int(tam or kod != "T001")
+            else:
+                ne, bek = sabit[ad]
+                if kod == "T051":
+                    ileti = re.sub(r" dönüyor: .*?ana.kem", " dönüyor: ana.kem", ileti)
+                if ileti != bek:
+                    raise ValueError(f"{ad} ileti değişti, yeniden puanlayın {ileti!r}")
+                nasil = 2
             sonuc[ad] = (kod, f"{sat}:{sut}", ne, 2, nasil)
-    if len(sonuc) != 264 or len(secim) != 40 or secim.keys() - sonuc.keys():
-        raise ValueError("239 ret kümesi veya onarım listesi eksik")
+    if (len(sonuc) != 264 or len(secim) != 40 or len(ayrinti) != 24 or len(sabit) != 200
+            or sonuc.keys() != secim.keys() | ayrinti.keys() | sabit.keys()):
+        raise ValueError("239 ret kümesi veya okuma listesi eksik")
     return sonuc
 
 

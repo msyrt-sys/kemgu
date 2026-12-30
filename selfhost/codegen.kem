@@ -25654,7 +25654,7 @@ işlev tani_ipucu(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
     değişken k = tani_ek_bas(p, i);
     eğer (k >= dizi_boyut(p.ek_i)) veya (dizi_al(p.ek_i, k) != i) { ver ""; }
     değişken ek = dizi_al(p.ek_ad, k);
-    eğer metin_esit(kod, "T003") ve metin_baslar(ek, "İşleç ") ve (metin_uzunluk(ek) <= 105) { ver ek; }
+    eğer metin_esit(kod, "T003") ve metin_baslar(ek, "İşleç ") { ver ek; }
     eğer metin_esit(kod, "T041") ve (metin_uzunluk(ek) <= 105) { ver ek; }
     eğer (metin_esit(kod, "T009") veya metin_esit(kod, "T017")) ve (metin_uzunluk(ek) <= 105) ve metin_biter(ek, ".") { ver ek; }
     eğer metin_esit(kod, "T009") ve (metin_uzunluk(ek) > 0) ve (metin_uzunluk(ek) <= 105) {
@@ -25674,19 +25674,21 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> TaniIletisi {
     değişken ek = tani_ipucu(p, kod, i);
     eğer metin_uzunluk(ek) > 0 { ver TaniIletisi { baslik: tani_metni(kod), yardim: metin_birlestir("  Yardım: ", ek) }; }
     değişken notlar: metin = "";
-    eğer metin_esit(kod, "T001") veya metin_esit(kod, "T020") {
+    değişken oge = metin_esit(kod, "T013") veya metin_esit(kod, "M004");
+    eğer oge veya metin_esit(kod, "T001") veya metin_esit(kod, "T020") {
         değişken j = tani_ek_bas(p, i);
         iken (j < dizi_boyut(p.ek_i)) ve (dizi_al(p.ek_i, j) == i) {
             değişken s = dizi_al(p.ek_ad, j);
             eğer metin_baslar(s, "Bildirim: ") {
                 eğer metin_uzunluk(notlar) > 0 { notlar = metin_birlestir(notlar, kod_metin(10)); }
                 notlar = metin_agac_birlestir([notlar, "  ", s]);
-            } değilse eğer (metin_uzunluk(s) > 105) ve metin_baslar(s, "beklenen ") {
+            } değilse eğer (oge veya (metin_uzunluk(s) > 105)) ve metin_baslar(s, "beklenen ") {
                 notlar = metin_birlestir("  Yardım: ", s);
             }
             j = j + 1;
         }
     }
+    eğer oge { ver TaniIletisi { baslik: tani_metni(kod), yardim: notlar }; }
     ver TaniIletisi { baslik: tani_baslik(p, kod, i), yardim: notlar };
 }
 işlev tani_tek_metin(t: TaniIletisi) -> metin {
@@ -32772,9 +32774,13 @@ işlev t003_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer metin_esit(st, "karakter") ve metin_esit(gt, "karakter") ve sirali_kars_mi(op) {
                 ipucu = " İki karakteri de tam32 olarak karşılaştırın.";
             } değilse eğer metin_esit(st, "metin") veya metin_esit(gt, "metin") {
-                ipucu = " Sayı yazarken tırnakları kaldırın.";
+                ipucu = " Metin yerine sayı verin.";
+                eğer (dizi_al(p.a_tk, dizi_al(p.cocuk, cb)) == TK_METIN) veya (dizi_al(p.a_tk, dizi_al(p.cocuk, cb + 1)) == TK_METIN) {
+                    ipucu = " Sayı yazarken tırnakları kaldırın.";
+                }
             }
-            tani_ek(p, metin_agac_birlestir(["İşleç '", op, "', sol tip ", st, ", sağ tip ", gt, ".", ipucu]));
+            değişken ek = metin_agac_birlestir(["İşleç '", op, "', sol tip ", st, ", sağ tip ", gt, ".", ipucu]);
+            eğer metin_uzunluk(ek) <= 160 { tani_ek(p, ek); }
         }
         dizi_ekle(p.th_kod, "T003");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
@@ -35695,6 +35701,8 @@ işlev m004_arg_kontrol(p: &değişken Ayr, idx: tam32, cad: metin, tb: tam32, a
         değişken att: metin = ifade_tip(p, arg, bekt);
         eğer sabitsure_ifade_mi(p, arg) { att = "<gizli>"; }   // [D-1002] [D-1159]
         eğer (metin_esit(att, "?") == yanlış) ve (tip_atanabilir_s(att, bekt) == yanlış) {   // [D-1448]
+            tani_tip_cifti(p, bekt, att);
+            eğer tb + ai < dizi_boyut(p.cv_ptn) { tani_bildirim(p, dizi_al(p.cv_ptn, tb + ai)); }
             sekil_hata(p, arg, "M004");
         } değilse eğer (metin_esit(att, "?") veya (dizi_al(p.a_tk, arg) == TK_DIZI_OLUSTUR)) ve ((tb + ai) < dizi_boyut(p.cv_ptn)) {   // [D-1007]
             eğer yuk_uyumsuz(p, tam_yapici_yuk(p, cad, dizi_al(p.cv_ptn, tb + ai), m4_bek_bul(p, idx), gyb_bul(p, idx)), arg) { sekil_hata(p, arg, "M004"); }
@@ -36298,6 +36306,8 @@ işlev dizi_eleman_kontrol(p: &değişken Ayr, idx: tam32, dbt: tam32, th_el: Di
             değişken t: metin = ifade_tip(p, e, bek);
             odunc_kacis(p, e);
             eğer (metin_esit(t, "?") == yanlış) ve eleman_farkli(p, t, bek, dbt, idx, 0 - 1, e) {
+                tani_tip_cifti(p, bek, t);
+                tani_bildirim(p, dbt);
                 sekil_hata(p, e, "T013");
             } değilse eğer metin_esit(t, "?") ve sabitsure_ifade_mi(p, e) ve bilinen_skaler_mi(bek) {
                 sekil_hata(p, e, "T013");   // [D-1002] gizli değer açık diziye
@@ -36400,6 +36410,7 @@ işlev dizi_eleman_kontrol(p: &değişken Ayr, idx: tam32, dbt: tam32, th_el: Di
         // self OK). Bagalamli dal (a) zaten toleranssizdi -> iki dal da simdi
         // ayni kurali uyguluyor. "?" guardi C'nin TIP_HATA guardinin aynasidir.
         eğer (metin_esit(t2, "?") == yanlış) ve eleman_farkli(p, t2, ilk, dbt, idx, e0, e2) {
+            tani_tip_cifti(p, ilk, t2);
             sekil_hata(p, e2, "T013");
         } değilse eğer metin_esit(bek_n, "?") == yanlış {
             eğer islev_tur_uyumsuz(p, dbt, bek_n, e2, eleman_hata(th_el, j)) { sekil_hata(p, e2, "T013"); }   // [D-793]
