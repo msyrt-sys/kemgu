@@ -32,3 +32,12 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
   kırmızı. Düzenleyicide ayrıca ARM64 afd_akis 1 MiB üstünde -12 veriyor.
   16 KiB normal FAT okumalarıyla aynı FAT içeriğinde 8/8 yeşil, iki
   kapanışta da 991.696 bayt. Bu noktada HTML için üç ret beklendiği gibi.
+
+## 2b. Yerel HTML · 00.11
+
+Bir MiB HTML ve iki adet dört MiB metin açılışını aynı QEMU oturumunda
+sınadım. 13/13 geçti (39 sn). Gerçek metin tarayıcısında 65.537 bayt
+kabulü ve 1.048.577 bayt reddiyle 27/27 ve iki PSF denetimi geçti (28 sn).
+Büyük HTML'de bağlantı ve biçim nesneleri yerine UTF-8 metin ve satır
+aralıkları var. Özgün gövde kaydetme için sayfa bölgesinde tutuluyor.
+Ölçüm eklenmemiş PC ELF 1.560.328 bayt.

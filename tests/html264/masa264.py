@@ -40,8 +40,9 @@ def senaryolar():
         f't.web.adet==3 ve t.web.konum==2 ve t.pid==0 ve dizi_boyut(t.web.belge.baglar)=={len(kitap("index").bag)}')
     yield 'son_bag', [(15, 1)], f't.web.bag_odak=={len(kitap("index").bag)-1} ve t.web.kaydir>0'
     yield 'dis', [ENTER], 'kag_esit(t.web.ileti,"Bağlantı adresi geçersiz") ve t.pid==0 ve t.web.konum==2'
-    yield 'buyuk', [ctrl('l'), DIZIN+'buyuk.html', ENTER], 't.web.bolge==0 ve kag_esit(t.web.ileti,"Sayfa 64 KiB sınırını aşıyor")'
-    yield 'don', [GERI], 't.web.kaydir>0 ve kag_esit(t.web.belge.baslik,"Kitaplık başvurusu · KEMGU")'
+    yield 'eski_sinir', [ctrl('l'), DIZIN+'eski.html', ENTER], 't.web.bolge!=0 ve dizi_boyut(t.web.kaynak)==65537'
+    yield 'buyuk', [ctrl('l'), DIZIN+'buyuk.html', ENTER], 't.web.bolge==0 ve kag_esit(t.web.ileti,"Sayfa 1 MiB sınırını aşıyor")'
+    yield 'don', [GERI, GERI], 't.web.kaydir>0 ve kag_esit(t.web.belge.baslik,"Kitaplık başvurusu · KEMGU")'
     yield 'sozluk', [ctrl('l'), DIZIN+'sozluk.html', ENTER, (15, 1)], 't.web.bag_odak==1'
     yield 'eksik', [ENTER], 't.web.hedef<0 ve kag_esit(t.web.ileti,"Hedef yok. Adresi denetleyin.")'
     yield 'yeniden', [GERI, HOME, 15, ENTER], 't.web.hedef>0 ve t.pid==0'
@@ -54,7 +55,7 @@ def kitap(ad):
 def kos(w, kod, kare=True):
     dizi = list(senaryolar())
     adlar = [a for a, _, _ in dizi]
-    assert len(set(adlar)) == len(adlar) == 26
+    assert len(set(adlar)) == len(adlar) == 27
     s = kaynak(kod, dizi, False)
     if kare:
         for ad in ('ac', 'eksik'):
@@ -66,7 +67,8 @@ def kos(w, kod, kare=True):
     m.derle('build/codegen', p, elf, arm=True)
     isler = {p.name: p.read_bytes() for p in KITAP.glob('*.html')}
     isler['sozluk.html'] = EL['sozluk'].encode()
-    isler.update({'belge.html': EL['belge'].encode(), 'buyuk.html': b'a'*(2**16+1)})
+    isler.update({'belge.html': EL['belge'].encode(), 'eski.html': b'a'*(2**16+1),
+                  'buyuk.html': b'a'*(2**20+1)})
     veri = {'is': isler, 'bin': {elf.name: elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'}}
     disk = m.disk_kur(w, veri, yonetici=True)
