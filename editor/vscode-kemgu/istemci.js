@@ -40,6 +40,46 @@ function bildirimEkle(v, d, tani) {
     tani.relatedInformation = [new v.DiagnosticRelatedInformation(yer, 'Beklenen tipin bildirimi')];
 }
 
+// Öneri için yalnız derleyicinin açıkça verdiği adı kullan. T009 noktayı,
+// T016 ise modül adının sonrasındaki çift iki noktayı işaretler.
+function duzeltme(v, d, t) {
+    const {line: i, character: k} = t.range.start;
+    if (i >= d.lineCount || !['T002', 'T009', 'T016', 'T017', 'T011'].includes(t.code)) return;
+    const s = d.lineAt(i).text;
+    let a = k;
+    if (t.code === 'T009' && s[k] === '.') a += 1 + /^\s*/.exec(s.slice(k+1))[0].length;
+    if (t.code === 'T016' && s.startsWith('::', k)) {
+        const sol = /[\p{L}_0-9]+\s*$/u.exec(s.slice(0, k));
+        if (!sol) return;
+        a = sol.index;
+    }
+    const ad = /^[\p{L}_][\p{L}_0-9]*/u.exec(s.slice(a))?.[0];
+    if (!ad || /[\p{L}_0-9]$/u.test(s.slice(0, a))) return;
+    const oner = /`([\p{L}_][\p{L}_0-9]*)` (?:mi demek istediniz\?|(?:alanını|modülünü|tipini) deneyin\.)$/u.exec(t.message);
+    const b = a + ad.length;
+    let baslik, son, metin;
+    if (oner && oner[1] !== ad) {
+        baslik = ad + ' yerine ' + oner[1] + ' kullan';
+        son = b;
+        metin = oner[1];
+    } else {
+        // Yalnız yalın atamanın başında bildirim ekle. Karşılaştırma,
+        // bileşik atama ve kendine bağlı ilk değer uygun değil.
+        const sag = /^\s*=(?!=|>)\s*([^;]+);/.exec(s.slice(b));
+        if (t.code !== 'T002' || !t.message.startsWith(ad + ' bu kapsamda tanımlı değil.')
+            || !/(?:^|[;{}])\s*$/.test(s.slice(0, a)) || !sag
+            || sag[1].split(/[^\p{L}_0-9]+/u).includes(ad)) return;
+        baslik = ad + ' değişkenini bildir';
+        son = a;
+        metin = 'değişken ';
+    }
+    const is = new v.CodeAction(baslik, v.CodeActionKind.QuickFix);
+    is.diagnostics = [t];
+    is.edit = new v.WorkspaceEdit();
+    is.edit.replace(d.uri, new v.Range(i, a, i, son), metin);
+    return is;
+}
+
 // Sözcük tamamlamasını ve düzenlenebilir alanlarını aynı öğede sun.
 const parcalar = new Map(Object.entries({
     'boş': '', 'bölge': '', 'delege': '($1, $2)', 'değer': '($1)',
@@ -218,6 +258,7 @@ function etkinlestir(v, baglam, spawn) {
                 if (!belge || kapali || kuyruk.has(belge)) return;
                 const {d, surum} = belge;
                 if (d.isClosed || d.version !== surum || (version != null && version !== surum)) return;
+                belge.tanilar = diagnostics;
                 tanilar.set(d.uri, diagnostics.map(t => {
                     const tani = new v.Diagnostic(aralik(t.range), t.message, (t.severity || 1) - 1);
                     tani.code = t.code;
@@ -284,7 +325,16 @@ function etkinlestir(v, baglam, spawn) {
                 !iptal?.isCancellationRequested) return sonuc;
         }
 
-        oturum = {bildir, sor, durdur};
+        function duzelt(d, liste) {
+            const kayit = acik.get(d.uri.toString());
+            if (bitti || kapali || d.isClosed || kayit?.d !== d || kayit.surum !== d.version) return [];
+            return liste.filter(t => t.source === 'kemgu' && kayit.tanilar?.some(x =>
+                x.code === t.code && x.message === t.message &&
+                x.range.start.line === t.range.start.line && x.range.start.character === t.range.start.character
+            )).map(t => duzeltme(v, d, t)).filter(Boolean);
+        }
+
+        oturum = {bildir, sor, durdur, duzelt};
         iste('initialize', {processId: process.pid, rootUri: null,
             capabilities: {textDocument: {synchronization: {didSave: true}}}})
             .then(sonuc => {
@@ -350,6 +400,11 @@ function etkinlestir(v, baglam, spawn) {
             }
         }
     }));
+    if (v.languages.registerCodeActionsProvider) ekle(v.languages.registerCodeActionsProvider(dil, {
+        provideCodeActions(d, aralik, baglam, iptal) {
+            return iptal?.isCancellationRequested ? [] : oturum.duzelt(d, baglam.diagnostics);
+        }
+    }, {providedCodeActionKinds: [v.CodeActionKind.QuickFix]}));
     if (v.languages.registerCompletionItemProvider) ekle(v.languages.registerCompletionItemProvider(dil, {
         async provideCompletionItems(d, p, iptal) {
             const liste = await oturum.sor(d, p, 'completion', {}, iptal);
