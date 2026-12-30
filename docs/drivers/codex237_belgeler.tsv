@@ -1,0 +1,8 @@
+yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
+docs/drivers/codex237_bulgular.md	Kitaplık geliştiricisi	90 satırda 53 → 55	Önce ve sonra ile elenen denemeleri sakla	Lig215, Kit232, C
+docs/drivers/codex237_sira.tsv	Ölçüm sorumlusu	37 satır, 4 neden	Dalga 232 sırasını koru	Kit232
+docs/drivers/codex237_ilk.tsv	Ölçüm sorumlusu	İlk turda 57/90	Ara sonuç olarak sakla	675786631
+docs/drivers/codex237_ek.tsv	Ölçüm sorumlusu	İki ek tur ve son aday	Tabanı ayrı tut	7ce1c565c
+docs/drivers/codex237_lig.tsv	Ölçüm sorumlusu	Son turda 55/90	Kit237 ile denetle	983d47997
+docs/drivers/codex237_yamalar/README.md	Derleyici geliştiricisi	4 küçük örnek, hız etkisi ölçülmedi	Öneri olarak sakla	LLVM
+otomasyon/chatgpt/codex237_ilerleme.md	Entegrasyon sorumlusu	6 bölüm ve 2 ek tur	Kapı sonuçlarını kaydet	Kit237
