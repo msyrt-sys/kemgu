@@ -564,10 +564,12 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>,eski: Dizi<FatSe
         eğer sinir<1 { ver hata("FAT32 aktarim siniri"); }
         eğer sinir>1 { fat_aynalari_grupla(k.bpb,p); }
     }
+    // İlk aşamada işlenmiş öneki sonraki aşamalarda yeniden tarama.
+    değişken bas: tam32=0;
     değişken asama: tam32 = 0;
     iken asama<4 {
         değişken yazildi: mantıksal = yanlış;
-        değişken i: tam32=0;
+        değişken i: tam32=bas;
         iken i<dizi_boyut(p) {
             değişken s: FatDegisiklik=dizi_al(p,i);
             değişken n: tam32=1;
@@ -580,6 +582,7 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>,eski: Dizi<FatSe
                 }
                 yazildi=doğru;
             }
+            eğer i==bas ve s.asama==asama { bas=bas+n; }
             i=i+n;
         }
         eğer yazildi ve vblk_flush(base)!=0 { ver hata("FAT32 flush"); }

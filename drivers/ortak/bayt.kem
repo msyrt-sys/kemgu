@@ -195,7 +195,15 @@ genel çıplak işlev bayt_ekle(hedef: Dizi<dtam8>,kaynak: Dizi<dtam8>,bas: tam3
             değişken dst: tam64=bayt_sonu(hedef);
             değişken k: tam64=0;
             eğer (src&7)==0 {
-                k=bayt_kopya8(dst,src,n olarak tam64);
+                // Uzun aralıkta dört tam tur, ardından kalan sözcükler.
+                iken k+128<=(n olarak tam64) {
+                    bayt_kopya8(dst+k,src+k,32);
+                    bayt_kopya8(dst+k+32,src+k+32,32);
+                    bayt_kopya8(dst+k+64,src+k+64,32);
+                    bayt_kopya8(dst+k+96,src+k+96,32);
+                    k=k+128;
+                }
+                eğer k<(n olarak tam64) { k=k+bayt_kopya8(dst+k,src+k,(n olarak tam64)-k); }
             }
             iken k<(n olarak tam64) {
                 değişken p: *tam8=(src+k) olarak *tam8;
