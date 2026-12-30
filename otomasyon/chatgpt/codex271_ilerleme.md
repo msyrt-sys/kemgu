@@ -1,0 +1,15 @@
+# Dalga 271 · İlerleme
+
+Başlangıç 00.03 TSİ, h0/k121 (0cb08bb52), görev d6d57126c.
+Komutlar /home/msyrt/sinirli.sh altında, make -j1, TCG, tek konuk.
+Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız önizleme.
+
+1. 00.09 · Önce kabuk259 iki konukta 40/40. Ardından
+   `python3 -B tests/arac271/kos.py --olc` (hazır PC çekirdeğiyle --pc)
+   14,67 sn. İki tarafta 30/30 mevcut davranış, FAT 15/15. Kapalı uç
+   ARM'de -113, PC'de -111. Dört kullanım sorunu, DNS ve HTTP
+   açıklamaları ikinci bölümde ele alınacak. İlk FAT sorgum küçük harfli
+   dizin istedi, imaj yazıcısının kısa adı VERI. Parçalı gövde için
+   varsayılan akış ve 1 MiB + 18 denemesi ARM'de -12 verdi.
+   `python3 -B tests/arac271/boz.py` gövdeyi ters çevirince duz.txt,
+   Range beklentisini bir artırınca /kalan reddedildi.

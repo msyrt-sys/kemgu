@@ -1,0 +1,127 @@
+"""HTTP eşinin üretimden bağımsız istek, yanıt ve dosya beklentileri."""
+from contextlib import contextmanager
+from gzip import compress
+from http import HTTPStatus
+import re
+
+URL = 'http://10.0.2.100'
+ON = b'KEMGU'
+TAM = ON + ' günlüğü\n'.encode()
+VERI = {ad+'.txt': ON for ad in ('bir', 'iki', 'uc', 'dort', 'bes', 'alti')}
+
+
+def yanit(veri=b'', kod=200, ek='', boy=None):
+    n = len(veri) if boy is None else boy
+    return (f'HTTP/1.1 {kod} {HTTPStatus(kod).phrase}\r\nConnection: close\r\n'
+            f'Content-Length: {n}\r\n{ek}\r\n').encode() + veri
+
+
+@contextmanager
+def istek(es, yol, ofset=0):
+    with es.accept()[0] as s, s.makefile('rb') as f:
+        s.settimeout(8)
+        bas = f'GET {yol} HTTP/1.1\r\nHost: 10.0.2.100\r\nConnection: keep-alive\r\n'
+        ek = f'identity\r\nRange: bytes={ofset}-' if ofset else 'gzip'
+        hedef = (bas+'Accept-Encoding: '+ek+'\r\n\r\n').encode()
+        gelen = f.read(len(hedef))
+        assert gelen == hedef, (yol, hedef, gelen)
+        yield s
+
+
+def sonuc(c, arac, b, kod):
+    durum = c.komut('echo $?')
+    assert durum == f'{kod}\n', (arac, b, durum, kod)
+    if c.ad == 'x86_64' and kod != 143:
+        # Yalnız kabuğun son satırını, çıkış kodunu ayrıca doğruladıktan sonra ayır.
+        b, adet = re.subn(rf'\[{arac}\.elf pid=[1-9][0-9]* cikis={kod}\]\n\Z', '', b)
+        assert adet == 1, (arac, b)
+    return b
+
+
+def tamam(veri):
+    return f'indir tamam {len(veri)}'
+
+
+def dene(c, es):
+    assert c.komut('cd /ev') == ''
+    assert c.komut('ag ayarla 10.0.2.15/24 10.0.2.2') == 'AG AYAR OK\n'
+    isler = {}
+    dosya = VERI.copy()
+
+    def sinama(ad, komut, hedef, kod=0, akis=()):
+        assert ad not in isler
+        once = c.say()
+        c.basla('baslat '+komut)
+        for yol, veri, ofset in akis:
+            with istek(es, yol, ofset) as s:
+                s.sendall(veri)
+        b = c.bitir()
+        adet = c.say()-once
+        b = sonuc(c, komut.split()[0], b, kod)
+        print(c.ad, len(isler)+1, ad, adet, repr(b))
+        assert b == (hedef+'\n' if hedef else ''), (ad, b, hedef)
+        isler[ad] = (b, kod)
+
+    def al(ad, yol, hedef, veri, *, kod=0, sec='', devam='', son=None, zincir=()):
+        isim = devam or ad+'.txt'
+        ofset = len(VERI[isim]) if devam else 0
+        if devam:
+            sec = '--devam '
+        sinama(ad, f'indir {sec}{URL}{yol} /ev/veri/{isim}', hedef, kod,
+               [(yol, veri, ofset), *zincir])
+        if son is not None:
+            dosya[isim] = son
+
+    sinama('adres', 'cozumle 127.0.0.1', '127.0.0.1')
+    sinama('dns', 'cozumle bozuk..test', 'HATA DNS -2', 1)
+    sinama('eksik', 'cozumle', 'cozumle <ad>', 2)
+    sinama('kullanici', 'ssh sunucu', 'SSH hedefi kullanici@ana_makine biçiminde olmalı', 2)
+    sinama('sshport', 'ssh ada@127.0.0.1:65536', 'SSH ana makine adı veya portu geçersiz', 2)
+    sinama('port', 'sunucu 0 /ev', '', 2)
+    sinama('ust', 'sunucu 65536 /ev', '', 2)
+    sinama('secenek', 'sunucu http /ev --betik /ev', '', 2)
+    sinama('dizin', 'sunucu http /ev/yok', 'sunucu dizin bulunamadi', 1)
+    sinama('url', 'indir bozuk veri/x', 'HTTP URL biçimi\nindir hata -22', 1)
+    sinama('kapali', 'indir http://127.0.0.1:9911/x veri/y',
+           'indir hata -113' if c.ad == 'arm64' else 'indir hata -111', 1)
+    al('yok', '/yok', 'HTTP 404\nindir hata -2', yanit(kod=404), kod=1)
+    al('dolu', '/dolu', 'HTTP 503\nindir hata -2', yanit(kod=503), kod=1)
+    al('sinir', '/bildirim', 'indir hata -27', yanit(boy=129), sec='--bildirim ', kod=1)
+    al('duz', '/not', tamam(TAM), yanit(TAM), son=TAM)
+    al('bos', '/bos', tamam(b''), yanit(), son=b'')
+    ham = bytes(range(256))*17
+    al('ikili', '/ikili', tamam(ham), yanit(ham), son=ham)
+    al('gzip', '/sikisan', tamam(TAM), yanit(compress(TAM, mtime=0), ek='Content-Encoding: gzip\r\n'), son=TAM)
+    parca = b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n'
+    parca += b''.join(f'{len(k):x}\r\n'.encode()+k+b'\r\n' for k in (ON, TAM[len(ON):]))
+    al('parca', '/parca', tamam(TAM), parca+b'0\r\n\r\n', sec='--bildirim ', son=TAM)
+    n, m = len(ON), len(TAM)
+    aralik = f'Content-Range: bytes {n}-{m-1}/{m}\r\n'
+    al('devam', '/kalan', tamam(TAM), yanit(TAM[n:], 206, aralik), devam='bir.txt', son=TAM)
+    al('tam', '/bitti', tamam(ON), yanit(b'', 416, f'Content-Range: bytes */{n}\r\n'), devam='iki.txt')
+    al('yanlis', '/yanlis', 'indir hata -74', yanit(TAM, 206, f'Content-Range: bytes 0-{m-1}/{m}\r\n'),
+       devam='uc.txt', kod=1)
+    al('yoksay', '/hepsi', 'indir hata -74', yanit(TAM), devam='dort.txt', kod=1)
+    al('kisa', '/kisa', 'indir hata -74', yanit(ON, 206, aralik), devam='bes.txt', kod=1)
+    for kod, konum in [(301, '/son'), (302, 'son'), (307, URL+'/son')]:
+        al('yon'+str(kod), '/ilk', tamam(TAM), yanit(ON, kod, 'Location: '+konum+'\r\n'),
+           zincir=[('/son', yanit(TAM), 0)], son=TAM)
+    dongu = yanit(kod=302, ek='Location: /tekrar\r\n')
+    al('dongu', '/tekrar', 'indir hata -40', dongu, kod=1, zincir=[('/tekrar', dongu, 0)]*5)
+    al('bozuk', '/bozuk', 'indir hata -74', b'HTTP/1.1 200 OK\r\nContent-Length: x\r\n\r\n', kod=1)
+    # Konak yükünden bağımsız olarak konuk beklerken on saat kesmesi geçsin.
+    once = c.say()
+    c.basla(f'baslat indir {URL}/yavas /ev/veri/yavas')
+    with istek(es, '/yavas') as s:
+        s.sendall(yanit(ON, boy=m))
+        c.beklet(10)
+        s.sendall(TAM[n:])
+        b = sonuc(c, 'indir', c.bitir(), 0)
+        assert b == tamam(TAM)+'\n', b
+    print(c.ad, 30, 'yavas', c.say()-once, repr(b))
+    isler['yavas'] = (b, 0)
+    dosya['yavas'] = TAM
+    assert len(isler) == 30
+    assert c.komut('sync') == ''
+    print(c.ad, '30/30')
+    return isler, dosya
