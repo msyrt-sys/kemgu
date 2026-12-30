@@ -288,6 +288,10 @@ KAPASITE = set("""birlestir_liste kuyruk_cikar yigin_cek obek_cek
     mat_skaler_carp mat_transpoze mat_carp tablo_olustur""".split())
 
 
+def olcum_boylari(n):
+    return [n, 4*n, 10*n]
+
+
 def denetle(ad, d, isler, n):
     # Tavanlar bağlar. Derleyici erişimi döngüye açınca çağrı sayacı sıfıra iner; işin yapıldığını çıktı özeti kanıtlar.
     # Bir blokluk sınır farkı ve kapasitenin ikiye katlanması için pay bırak.
@@ -308,8 +312,12 @@ def denetle(ad, d, isler, n):
         return False
     if ad == "tablo_bos_mu" and any(s["oku"] > 2 for s in d):
         return False
-    if ad in ("mat_konum", "tablo_bul", "tablo_koy", "tablo_sil"):
-        if any(s["bol"] != 1 for s in d):
+    if ad == "mat_konum" and any(s["bol"] != 1 for s in d):
+        return False
+    if ad in ("tablo_bul", "tablo_koy", "tablo_sil"):
+        # Üç anahtar da kova aralığının dışında. İkinin kuvvetinde
+        # tablo_kova maske kullanır, diğer boylarda tek kalan alır.
+        if [s["bol"] for s in d] != [int(k.bit_count() != 1) for k in olcum_boylari(n)]:
             return False
     if ad == "hizli_sirala":
         # Geçici dizi çağıranın bölgesinde kalmamalı.

@@ -114,9 +114,18 @@ def denetle(no, n, s):
     if 9 <= no <= 14 and n >= 128:
         return 0 < s["dizi"] <= 10 and s["kalan"] < 4096
     if no <= 8 and n >= 128:
-        return (s["kalan"] == s["dizi"] == 0 and
-                (s["oku"] <= n+1 and 0 < s["dal"] <= 4*n if no <= 3 else
-                 s["oku"] <= 2*n+2 and s["bol"] == 1 and 0 < s["dal"] <= 10*n))
+        if s["kalan"] or s["dizi"]:
+            return False
+        # 128, 256, 512, 1024, 1280 için dal sayısından döngüyü
+        # çıkarınca ilk anahtar ve sonucun sabit gideri 11 ve 15.
+        if no <= 3:
+            ek = {1: 11, 2: 15, 3: 0}[no]
+            return s["oku"] <= n+1 and 0 < s["dal"] <= 4*n + ek
+        # Aralık dışı anahtarlar için tablo_kova maske veya kalan kullanır.
+        # Dolu tabloya eklemede 10*n dışında 6 dal, kalanda 3 ek dal.
+        bol = int(n.bit_count() != 1)
+        ek = 6 + 3*bol if no == 5 else 0
+        return s["oku"] <= 2*n+2 and s["bol"] == bol and 0 < s["dal"] <= 10*n + ek
     return True
 
 

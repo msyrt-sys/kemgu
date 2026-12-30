@@ -8,7 +8,7 @@ import re
 import subprocess as sp
 import tempfile
 
-from deney import DENEY, denetle
+from deney import DENEY, denetle, olcum_boylari
 
 KOK = Path(__file__).resolve().parent
 ALAN = "dal oku yaz ekle buyu bol degistir metin sayi dosya bolge tepe".split()
@@ -66,7 +66,7 @@ def program(govde):
     r = random.Random(175)
     boylar = [0, 1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 31, 32, 33]
     boylar += [r.randrange(2, 80) for _ in range(14)]
-    boylar += [N, 4*N, 10*N]
+    boylar += olcum_boylari(N)
     cagrilar = []
     for i, n in enumerate(boylar):
         t = r.randrange(1, 10000)
