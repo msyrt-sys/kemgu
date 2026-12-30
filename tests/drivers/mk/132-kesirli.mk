@@ -5,7 +5,12 @@ calistir_kesirli132: build/kemgu$(EXE)
 ifeq ($(OS),Windows_NT)
 	@echo "ATLANDI: kesirli132 konak C kahini Linux gerektirir"
 else
+calistir_kesirli132: konak267-uzun132 konak267-asan132
+.PHONY: konak267-uzun132 konak267-asan132
+konak267-uzun132 konak267-asan132: build/kemgu$(EXE)
+konak267-uzun132:
 	@python3 -B -X utf8 test/kesirli132/eslik.py --uzun
+konak267-asan132:
 	@python3 -B -X utf8 test/kesirli132/eslik.py --asan
 endif
 
