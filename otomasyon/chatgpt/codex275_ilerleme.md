@@ -22,3 +22,9 @@ Elde başlatılan deneyler /home/msyrt/sinirli.sh altında.
    aynı dört düzenleme, uygulama sonrası üç temiz yayın geçti.
    Seçmeli tanım, başvuru, adlandırma, dönem ve çakışma bozmaları
    beklenen iddialarda durdu. Önceki 11 bozma da kırmızı.
+
+4. 01.28–01.29 · taskset -c 8 python3 -IB tests/lsp275/olcum.py
+   iki sunucuda beşer tekrar geçti. 50.000 satırda kurulu katmanın
+   tek tuşu 54,938 ms, geri alma 57,875 ms, gözlenen en yüksek RSS
+   toplamı 190,7 MiB. Belleği sıfır döndüren ve hatalı tuş yerine
+   geçerli harfi yazan iki ayrı geçici kopya kırmızı.
