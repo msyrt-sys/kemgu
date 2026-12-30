@@ -130,16 +130,16 @@ def satirlar(td):
     print("SATIR226 OK · 5 koşum, sözcük ve JSON, tam ve kısmi ret")
 
 
-def ornekler(td):
-    md = oku("../../docs/drivers/codex216_kullanim.md")
+def ornekler(td, yol, adet):
+    md = oku("../../" + yol)
     bloklar = re.findall(r"```kemgu\n(.*?)```\n```cikti\n(.*?)```", md, re.S)
-    if len(bloklar) != 2:
+    if len(bloklar) != adet or md.count("```kemgu") != adet:
         raise ValueError("Örnek sayısı")
     for i, (kod, bekle) in enumerate(bloklar):
-        p = kos(derle(td, f"ornek{i}", kod, False))
+        p = kos(derle(td, f"ornek{adet}_{i}", kod, False))
         if p.stdout.decode().splitlines() != bekle.splitlines():
             raise ValueError(("Örnek çıktısı", i, p.stdout))
-    print("ÖRNEK216 OK · 2 program")
+    print("ÖRNEK OK", yol, adet, "program")
 
 
 if __name__ == "__main__":
@@ -148,4 +148,5 @@ if __name__ == "__main__":
         havuz(Path(d))
         matris(Path(d))
         satirlar(Path(d))
-        ornekler(Path(d))
+        ornekler(Path(d), "docs/drivers/codex216_kullanim.md", 2)
+        ornekler(Path(d), "belgeler/paralel_programlama.md", 4)

@@ -66,3 +66,28 @@ geri çağrısı kendisi tahsis yaparsa kalan miktar artabilir.
   1064 bayt, satır örneğinde 168 bayt. Genel bir bayrak değişikliği
   kaçabilen dizilerde erken serbest bırakmaya yol açar.
 - C216-004 için iki kayıt bu dalda eklendi. Modül kümesi 44/44.
+
+## C226-004 · Belge üreticisinin eski tablo beklentisi
+
+`python3 -B tools/belge/denetle154.py` komutu bu dalın tabanındaki
+`tools/belge/dil_uret.py` satır 53'te IndexError veriyor.
+`ayrilmis_yerlesik_mi` içinde `Dizi<metin> = [` artık bulunmuyor.
+Aşağıdaki iki satır aynı uyumsuzluğu gösterir.
+
+```python
+alan = 'ver metin_esit(ad, "bir");'
+alan.split("Dizi<metin> = [")[1]
+```
+
+Üretici için öneri, ilgili işlevin gövdesindeki ad karşılaştırmalarını
+çözümleyip mevcut anlam tablosu ile tam küme eşitliğini korumaktır.
+Eski biçime geri dönülürse her sorguda geçici dizi kurulabilir.
+Ayrıca `belgeler/README.md` içindeki Programcı bölümüne şu satır
+eklenmelidir. İki dosya da bu dalganın kapsamı dışındadır.
+
+```md
+- [Paralel programlama](paralel_programlama.md)
+```
+
+Sayfanın kendi denetimi `belge_hatalari` ile sıfır hata, dört kabul.
+`dizin_hatalari` yeni sayfa için sıfır kayıt bildirdi.

@@ -60,3 +60,13 @@ genişlerse paralel koşum eki uyarınca yalnız bölüm kapıları çalıştı.
   tara, indirge, sirala, esle, satir_esle, matris 168/168/56/1064/168/56
   bayt. İşçiden dizi döndürme iki biçimde 196848 bayt, tutulmadı.
   C226-001…003 örnekleri derlendi ve 0 verdi. Seçici test_tumu döndürdü.
+
+## 5. Kullanım sayfası · 10.15
+
+- paralel216 iki eski ve dört yeni örneğin çıktısını doğruladı. Bitiş
+  indisi, kare, sözcük artışı ve hata kodu ayrı ayrı bozuldu, dördünde
+  de beklenen örnek kırmızı. Envanter satırı eklenince bağ denetimi geçti.
+- belge154 rc=2, C226-004. Tabanın dil_uret.py aracı eski tabloyu
+  arıyor. Sayfanın bağımsız denetimi 4 örnekte ve 138 diğer iddiada
+  hata vermedi. Programcı dizinine eklenecek satır yama notunda.
+  Seçici test_tumu döndürdü.
