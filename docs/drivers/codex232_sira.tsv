@@ -1,0 +1,41 @@
+sıra	iş	bayt	C/226_%	sınıf	neden
+1	dizi.benzersiz	32768	6.33	algoritma	İlk görülme sırasını koruyan genel eşitlik taraması, C açık adresleme kullanıyor.
+2	dizi.benzersiz	2048	12.92	algoritma	İlk görülme sırasını koruyan genel eşitlik taraması, C açık adresleme kullanıyor.
+3	tablo.kur	2048	15.12	yerleşim	Üç tam32 alan sıfırlanıyor, iki yoklamada da kalan ve sınır denetimi var.
+4	tablo.kur	64	15.40	yerleşim	Üç tam32 alan sıfırlanıyor, iki yoklamada da kalan ve sınır denetimi var.
+5	tablo.buyut	2048	16.68	kopya	İkinci tabloda da üç alan kuruluyor, canlılar tekrar genel eklemeden geçiyor.
+6	tablo.buyut	64	18.96	kopya	İkinci tabloda da üç alan kuruluyor, canlılar tekrar genel eklemeden geçiyor.
+7	tablo.kur	32768	22.26	yerleşim	Üç tam32 alan sıfırlanıyor, iki yoklamada da kalan ve sınır denetimi var.
+8	tablo.buyut	32768	27.02	kopya	İkinci tabloda da üç alan kuruluyor, canlılar tekrar genel eklemeden geçiyor.
+9	metin.tekrarla	64	37.78	kopya	Ara blokları ikiye katlama, her birleşimde uzunluk ölçümü ve yeni tahsis.
+10	metin.birlestir_liste	64	38.27	kopya	Sekiz parçanın boyu ve görünümü ayrı alınıyor, ara diziden son metne kopya var.
+11	tablo.zincir	64	41.75	sınır denetimi	Beş yuva vektöre sığmıyor, sarma ve mezartaşı denetimi çağrıda kalıyor.
+12	metin.tekrarla	2048	45.69	kopya	Tüm tekrarlar ara diziye, oradan aynı boyda metne yazılıyor.
+13	metin.sirala	2048	46.27	çağrı	Aynı qsort içinde her ortak ilk baytta iki uzunluk ve yinelenen önek okuması.
+14	json.tam_oku	3	46.92	algoritma	İşaret ve baştaki sıfır denetiminden sonra onluk çarpma zinciri ve çeşit dönüşü.
+15	metin.tekrarla	32768	50.54	kopya	Tüm tekrarlar ara diziye, oradan aynı boyda metne yazılıyor.
+16	metin.uzun	64	51.27	çağrı	Desen uzunluğu ve 127. bayt sınamasından sonra ikinci alt metin araması.
+17	json.tam_oku	10	56.86	algoritma	İşaret ve baştaki sıfır denetiminden sonra onluk çarpma zinciri ve çeşit dönüşü.
+18	metin.sirala	32768	57.61	çağrı	Aynı qsort içinde her ortak ilk baytta iki uzunluk ve yinelenen önek okuması.
+19	metin.birlestir_liste	2048	58.22	kopya	Sekiz parçanın boyu ve görünümü ayrı alınıyor, ara diziden son metne kopya var.
+20	metin.buyuk_i	64	60.22	kopya	ASCII doğrulamasından sonra her harfe dal, genişleyen bayt ve son metne kopya.
+21	dosya.cok_satir	64	60.78	çağrı	Ayrı boy sorgusu ve akış açma, her LF sonrasında yeni maske ve satır kopyası.
+22	eslem.bul	64	63.15	sınır denetimi	Sekizli genel karşılaştırmanın ilk eşleşme çözümü ve seçimlik dönüşleri.
+23	json.tam_oku	19	65.38	algoritma	On sekiz bağımlı çarpma ve son basamakta işaretli taşma denetimi.
+24	json.json_ayristir	64	65.76	algoritma	Her 16 baytta kaçış denetimi, son 14 baytta tekil tarama ve dizgi kopyası.
+25	metin.birlestir_liste	32768	70.95	kopya	Sekiz parçanın boyu ve görünümü ayrı alınıyor, ara diziden son metne kopya var.
+26	metin.sozluk	64	71.00	çağrı	İlk ayrışan bayta iki erişim ve işaret normalleştirme, uzun girdide çağrı başına az örnek.
+27	dosya.cok_satir	2048	71.11	çağrı	Ayrı boy sorgusu ve akış açma, her LF sonrasında yeni maske ve satır kopyası.
+28	dizi.benzersiz	64	74.64	algoritma	Kısa yol önceki tüm öğeleri tek tek tarıyor.
+29	json.json_ayristir	32768	75.44	algoritma	Her 16 baytta kaçış denetimi, son 14 baytta tekil tarama ve dizgi kopyası.
+30	metin.buyuk_i	32768	76.10	kopya	ASCII doğrulamasından sonra her harfe dal, genişleyen bayt ve son metne kopya.
+31	metin.buyuk_i	2048	76.15	kopya	ASCII doğrulamasından sonra her harfe dal, genişleyen bayt ve son metne kopya.
+32	json.json_ayristir	2048	76.56	algoritma	Her 16 baytta kaçış denetimi, son 14 baytta tekil tarama ve dizgi kopyası.
+33	metin.kod_noktalari	32768	79.58	algoritma	ASCII öneki taranıp ikinci geçişte tam32 dizisine genişletiliyor.
+34	metin.kod_noktalari	2048	81.93	algoritma	ASCII öneki taranıp ikinci geçişte tam32 dizisine genişletiliyor.
+35	metin.kod_noktalari	64	84.87	algoritma	ASCII öneki taranıp ikinci geçişte tam32 dizisine genişletiliyor.
+36	dosya.cok_satir	32768	89.68	çağrı	Ayrı boy sorgusu ve akış açma, her LF sonrasında yeni maske ve satır kopyası.
+37	metin.sozluk	2048	93.75	çağrı	İlk ayrışan bayta iki erişim ve işaret normalleştirme, uzun girdide çağrı başına az örnek.
+38	metin.sirala	64	94.12	çağrı	Aynı qsort içinde her ortak ilk baytta iki uzunluk ve yinelenen önek okuması.
+39	metin.sozluk	32768	100.00	çağrı	İlk ayrışan bayta iki erişim ve işaret normalleştirme, uzun girdide çağrı başına az örnek.
+40	eslem.bul	32768	102.55	sınır denetimi	Sekizli genel karşılaştırmanın ilk eşleşme çözümü ve seçimlik dönüşleri.

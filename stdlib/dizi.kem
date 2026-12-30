@@ -423,11 +423,40 @@ genel işlev birlestir_iki<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     ver sonuc;
 }
 
+// Kısa önekte bağımsız karşılaştırmaların toplamı vektörleşebilir.
+işlev dizi_uye<T>(xs: Dizi<T>, hedef: T) -> mantıksal {
+    değişken sayı: tam32 = 0;
+    için y: xs {
+        eğer y == hedef { sayı = sayı + 1; }
+    }
+    ver sayı != 0;
+}
+
 // Aynı değerin ardışık tekrarlarında üyelik sonucu değişmez.
 // Yalnız == gerekir. Sırasız girdide de ilk görülme sırası korunur.
 işlev dizi_kume_ekle<T>(sonuc: Dizi<T>, xs: Dizi<T>) {
     değişken n = dizi_boyut(xs);
     değişken i = 0;
+    // Aynı öneği üç aday için bir kez oku. Üçlünün içindeki
+    // tekrarları da ayıkla. Uzun önekte erken çıkışlı aramaya dön.
+    iken i <= n - 3 ve dizi_boyut(sonuc) <= 512 {
+        değişken x0 = xs[i];
+        değişken s0 = 0;
+        değişken x1 = xs[i + 1];
+        değişken s1 = 0;
+        değişken x2 = xs[i + 2];
+        değişken s2 = 0;
+        için y: sonuc {
+            eğer y == x0 { s0 = s0 + 1; }
+            eğer y == x1 { s1 = s1 + 1; }
+            eğer y == x2 { s2 = s2 + 1; }
+        }
+        eğer s0 == 0 { dizi_ekle(sonuc, x0); }
+        eğer s1 == 0 ve değil (x0 == x1) { dizi_ekle(sonuc, x1); }
+        eğer s2 == 0 ve değil (x0 == x2) ve değil (x1 == x2) { dizi_ekle(sonuc, x2); }
+        i = i + 3;
+        iken i < n ve xs[i] == x2 { i = i + 1; }
+    }
     iken i < n {
         değişken x = xs[i];
         eğer değil icerir(sonuc, x) { dizi_ekle(sonuc, x); }
@@ -444,9 +473,7 @@ genel işlev benzersiz<T>(xs: Dizi<T>) -> Dizi<T> {
     eğer n <= 16 {
         değişken kısa: Dizi<T> = dizi_olustur(n);
         için x: xs {
-            değişken i = 0;
-            iken i < dizi_boyut(kısa) ve değil (kısa[i] == x) { i = i + 1; }
-            eğer i == dizi_boyut(kısa) { dizi_ekle(kısa, x); }
+            eğer değil dizi_uye(kısa, x) { dizi_ekle(kısa, x); }
         }
         ver kısa;
     }
