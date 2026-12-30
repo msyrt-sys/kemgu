@@ -592,6 +592,12 @@ tests/masa248/olc248.py	75	?	aday	s = olc.degis(s, yer, yer+' masa_profil_saat()
 tests/masa248/olc248.py	77	?	aday	s = olc.degis(s, yer, 'masa_profil_saat(); sira135=1; '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa248/olc248.py	78	?	aday	s = olc.degis(s, 'masa_profil_saat();\\n                değişken t218',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa248/olc248.py	81	?	aday	s = olc.degis(s, yer, 'bellek248(sira135,yazi218); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa254/gunluk.py	124	?	aday	s = degis(s, yer, yer+' değişken sira135: tam64=0; bildirimler=0;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa254/gunluk.py	125	?	aday	s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa254/gunluk.py	127	?	aday	s = degis(s, 'eğer sis_tik()>=sonraki {', 'eğer yanlış {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa254/gunluk.py	129	?	aday	ac = degis(ac[ac.index('            eğer ac135!=0'):], 'ac135,\"/ev/is\"', 'ac135,cwd254')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa254/gunluk.py	143	?	aday	'''.replace('SON', str(len(olay))).replace('KONTROL', '\\n'.join(kontrol)).replace(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa254/gunluk.py	153	?	aday	return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris+ac)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/bozma.py	29	?	aday	metin = metin.replace(satir, '    return olcu(t, a) + int(d.ad == \"yerel/tam8/oku\")\\n')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	38	?	aday	DAR.replace(\"i32\", \"i8\")),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	52	?	aday	return kaynak.replace(govde[0], yeni, 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
