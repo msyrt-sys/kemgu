@@ -1,0 +1,9 @@
+işlev kova(x: tam32, k: tam32) -> tam32 {
+    değişken i = x % k;
+    eğer i < 0 { i = i + k; }
+    ver i;
+}
+işlev main() -> tam32 {
+    eğer kova(-1, 32) != 31 veya kova(-1, 31) != 30 { ver 1; }
+    ver 0;
+}

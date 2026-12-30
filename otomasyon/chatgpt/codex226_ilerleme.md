@@ -48,3 +48,15 @@ genişlerse paralel koşum eki uyarınca yalnız bölüm kapıları çalıştı.
   Eşleme 22,14 / 10,11 / 23,55 / 8,88. Sıralama 161,93 / 101,50 /
   146,59 / 116,49. Sözcük 4,59 / 1,41 / 9,28 / 3,64. JSON 1,28 /
   0,79 / 12,82 / 8,36. Sıralama iki koşucuda. Seçici test_tumu döndürdü.
+
+## 4. C216 kayıtları · 10.13
+
+- C216-004 kapandı. İki kâhinde 2004 × 2, modül kümesi 44/44.
+  Yanlış değer ve iki yerine üçle çarpma, 1. ve 6. satırlarda kırmızı.
+  İlk kahin90 önkoşulunda blake3 eksikti. Yerel pip önbelleğinden
+  ARM64 1.0.12 paketini yalnız build/226/paket içine açtım.
+  PYTHONPATH ile kahin90 geçti (33 grup). kanal_omru 5/5.
+- C216-001 SIGABRT, 002 DRF008, 003 sızıntı ölçümü rc=1. Sırayla
+  tara, indirge, sirala, esle, satir_esle, matris 168/168/56/1064/168/56
+  bayt. İşçiden dizi döndürme iki biçimde 196848 bayt, tutulmadı.
+  C226-001…003 örnekleri derlendi ve 0 verdi. Seçici test_tumu döndürdü.

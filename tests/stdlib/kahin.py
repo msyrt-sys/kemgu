@@ -69,6 +69,23 @@ def tablo(a, b, _):
 
 # Her satırdaki son işlev yalnız Python girdisini görür.
 DENEY = {
+    "paralel": (
+        """değişken xs = esle(d, |x: tam32| x*2, 4);
+        bildir(indirge(xs, 0, |x: tam32, y: tam32| x+y, 4));
+        bildir(sirala(xs, 4)[0]);
+        değişken satırlar: Dizi<metin> = [s, "ç", ""];
+        için n: satir_esle(satırlar, |p: metin| metin_uzunluk(p), 4) { bildir(n); }""",
+        lambda a, b, d: [2*sum(d), 2*min(d), len(str(a)), len("ç".encode()), 0],
+    ),
+    "gruplu": (
+        """değişken t = grup_olustur(5);
+        grup_koy(t, a, b);
+        sec(grup_bul(t, a));
+        bildir(dizi_boyut(grup_benzersiz(d)));
+        grup_sil(t, a);
+        sec(grup_bul(t, a));""",
+        lambda a, b, d: [b, len(set(d)), "yok"],
+    ),
     "temel/denetli": (
         """bildir(denetli_topla(a, 0 - b, "toplam"));
         bildir(denetli_carp(a, 0 - b, "çarpım"));
