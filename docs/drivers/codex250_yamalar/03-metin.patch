@@ -26,7 +26,7 @@
 -    eğer v < 10 { ver hane_str(v olarak tam32); }
 -    ver metin_birlestir(tam64_str(v / 10), hane_str((v % 10) olarak tam32));
 +    // Tek hane sabittir. Öteki değerleri en küçük tam64 dahil tek seferde yaz.
-+    eğer (v >= 0) ve (v < 10) { ver hane_str(v olarak tam32); }
++    eğer (v olarak dtam64) < 10 { ver hane_str(v olarak tam32); }
 +    ver tam_metin(v);
  }
  // Hex hane string'i (KARAKTER U+XXXX için).

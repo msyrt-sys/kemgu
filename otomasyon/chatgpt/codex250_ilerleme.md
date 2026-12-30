@@ -36,3 +36,11 @@ tutuyorum. Yalnızca `build/` altındaki kopyaya uygulanıyorlar. Ürün değiş
    ana işlevin yorumdaki örneği de sayıldı. Tanım satırına sabitledim.
    Python kapısı 31,27 saniyede geçti. Beş ölçümde eski gözleme dönmek
    kırmızı. Üç hedefte başarılı ve hatalı örnekler iki kuşakta da aynı.
+7. **Ek havuz.** Üç tur ve son bileşim aynı tohumla tekrarlandı. Ağaç ve
+   çocuk denemeleri büyük iki girdide birlikte %3'ü aşmadı. Tek hanede
+   işaretsiz sınama, derleyicide sayı yardımcılarını 10 648 439 → 6 774 264
+   komuta indirdi. Yalnız sıfırı özel tutan deneme daha fazla bellek istedi.
+   Kapı kopyasında sürümü artırmayan derlenebilir yama rc 1 ile durdu,
+   iç sınama 0 yerine 14 verdi. İlk LTO ikilisi henüz bağlanırken elle
+   başlatılan ek denetim çalıştırma izni bulamadı. Bağlamanın başarı kaydı
+   geldikten sonra yeniden çalıştı. Yedi bozma 14/19/21/32/41/46/51 verdi.
