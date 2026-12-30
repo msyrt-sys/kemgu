@@ -1,4 +1,5 @@
 """ARM64 TCG. RAM imajını yalnız build altında kur ve konuktan geri al."""
+import argparse
 import json
 from pathlib import Path
 import re
@@ -17,6 +18,8 @@ from qemu_arm import komut, qemu_ac
 from imaj import ADET, EXT, FAT, denetle, ext2, fat32
 
 TABAN = 'dc1336e62e495ec7cbd37b4b26d6342385ef6e67'
+SURUM = {'taban': TABAN, 'bir': 'df313e7a5f64b19d50fa43a554588deb63a098e4',
+         'iki': '48090a208c79a7b8e5de248736d3adc4b8df5153', 'uc': None}
 IS = ('ac', 'liste', 'olustur', 'sil')
 SATIR = [f'{fs}-{n}-{islem}' for n in ADET for fs in ('ext2', 'fat32') for islem in IS]
 
@@ -26,8 +29,9 @@ def derle(w, eski=False, boz=None, yuk='konuk'):
         shutil.copytree(Path('drivers')/ad, w/'drivers'/ad)
     (w/'runtime').symlink_to(KOK/'runtime', target_is_directory=True)
     if eski:
+        ref = TABAN if eski is True else eski
         for p in (w/'drivers/fs').glob('*.kem'):
-            p.write_bytes(sp.check_output(['git', 'show', f'{TABAN}:{p.relative_to(w)}']))
+            p.write_bytes(sp.check_output(['git', 'show', f'{ref}:{p.relative_to(w)}']))
     if boz:
         dosya, once, sonra = boz
         p = w/'drivers/fs'/(dosya+'.kem')
@@ -136,5 +140,8 @@ if __name__ == '__main__':
         raise RuntimeError('Denetimler kapalı')
     with TemporaryDirectory(dir='build', prefix='fs251-') as td:
         w = Path(td)
-        t = derle(w, '--taban' in sys.argv)
+        sec = argparse.ArgumentParser()
+        sec.add_argument('--surum', choices=SURUM, default='uc')
+        sec.add_argument('--taban', action='store_const', const='taban', dest='surum')
+        t = derle(w, SURUM[sec.parse_args().surum])
         kos(w, ext2(w), fat32(w), t)

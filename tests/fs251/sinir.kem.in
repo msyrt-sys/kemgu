@@ -17,7 +17,7 @@ işlev sinir251() -> tam32 {
         iken ilk<bp.kume_sayisi+2 ve imaj_fat_oku(b,bp,ilk)!=0 { ilk=ilk+1; }
         değişken taban: tam32=bp.ayrilmis*512;
         // Tek bir dolu girdi, hem önceki hem sonraki grup boş.
-        değişken o: tam32=taban+((ilk olarak tam32)+1303)*4;
+        değişken o: tam32=taban+(2+4*512+7)*4;
         yaz_le32(b,o,268435455);
         yaz_le32(b,taban+(ilk olarak tam32)*4,2684354560);
         yaz_le32(b,512+488,4294967295);
@@ -42,5 +42,45 @@ işlev sinir251() -> tam32 {
             } }
         } }
     } }
+    ver 0;
+}
+
+// D1 dizininin ilk (nokta) adını yalnız geri verilen blokta boz.
+işlev bozuk_oku(a: tam64,o: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken b: Dizi<dtam8> = kopya(a+o,n);
+    yaz_u8(b,8,195);
+    ver tamam(b);
+}
+
+// Dosya başka bloka taşınırken geçerli inode'un bloku her ara
+// bitmap yazmasında ayrılmış kalmalı. Denetim ölçümün dışında.
+işlev gecis_yaz(a: tam64,o: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer o==oku_le32(kopya(a+4096,4),0)*4096 {
+        eşleş ext2_super(kopya(a+1024,1024),16777216) {hata(e)=>{ver hata(e);} tamam(s)=>{
+        eşleş ext2_yol(a,oku251,s,["D1","Tasi"]) {hata(e)=>{ver hata(e);} tamam(no)=>{
+        eşleş ext2_inode_oku(a,oku251,s,no) {hata(e)=>{ver hata(e);} tamam(ip)=>{
+            değişken i: tam32=oku_le32(ip.veri,0) olarak tam32;
+            eğer ((b[i/8] olarak tam32)&(1<<(i%8)))==0 {ver hata("erken birak");}
+        } } } } } }
+    }
+    ver yaz251(a,o,b);
+}
+işlev kenar251(s: Ext2Super) -> tam32 {
+    eşleş ext2_yol(EX,oku251,s,["D1"]) {hata(e)=>{ver hata251(e);} tamam(no)=>{
+    eşleş ext2_inode_oku(EX,oku251,s,no) {hata(e)=>{ver hata251(e);} tamam(ip)=>{
+        eşleş ext2_dizin(EX,bozuk_oku,s,ip,"yok") {
+            hata(e)=>{eğer değil metin_esit(e,"ext2 dizin adi UTF-8") { ver hata251(e); }}
+            tamam(xs)=>{ver hata251("atlanmis UTF8");}
+        }
+    } } } }
+    değişken a: tam64=0x46000000;
+    atls_kopyala(a,EX,16777216);
+    değişken veri: Ext2Veri=Ext2Veri {adres:0,uzunluk:1,baytlar:[42 olarak dtam8]};
+    eşleş ext2_dosya_akisi(a,oku251,yaz251,esitle251,s,["D1","Tasi"],veri,ham251,doğru) {
+        hata(e)=>{ver hata251(e);} tamam(v)=>{}
+    }
+    eşleş ext2_dosya_akisi(a,oku251,gecis_yaz,esitle251,s,["D1","Tasi"],veri,ham251,yanlış) {
+        hata(e)=>{ver hata251(e);} tamam(v)=>{}
+    }
     ver 0;
 }

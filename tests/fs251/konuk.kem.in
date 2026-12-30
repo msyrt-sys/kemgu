@@ -152,6 +152,7 @@ işlev main() -> tam32 {
     değişken b: Dizi<dtam8> = kopya(FA,2097152);
     eşleş ext2_super(kopya(EX+1024,1024),16777216) { hata(e)=>{ver hata251(e);} tamam(s)=>{
         eğer ad251(s)!=0 veya yol251(s)!=0 { ver 4; }
+        eğer kenar251(s)!=0 {ver 5;}
         değişken adlar: Dizi<metin> = ["Belge-00001.txt","Belge-00100.txt","Belge-05000.txt"];
         değişken i: tam32=0;
         için n: [1,100,5000] {

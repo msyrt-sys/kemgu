@@ -43,3 +43,12 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   838.178 → 216.467. FAT D1 silme 609.377 → 577.691, 2048 baytlık
   FSInfo grubu ile 510.621. 5 bozma (5,6,10–12), iki fsck ve
   calistir_fs251 6,80 sn geçti. Seçici test_tumu önerdi.
+- [x] Ek 3 · 19.40–19.44. İkinci turun ilk üç oranı FAT D1 silme
+  11,29, ext2 D5000 açma 7,00 ve D100 oluşturma 4,80. Tam FAT grubunu
+  kopyasız denedim. ext2 aramasında her girdide metin karşılaştırması
+  5.427.471, hedefi bir kez baytlara çevirme yaklaşık 4,02 milyon.
+  Bitmap geçişinde eski bitler korunuyor. FAT uzun adında ikinci tarama
+  kalktı. D5000 oluşturma tek başına bu adımla %4,34 daha ucuz.
+  Aynı son ölçüm programıyla taban ve üç tur, 8 fsck, 17/17 sürücü
+  bozması ve calistir_fs251 (21 bozma, 5,98 sn) geçti. Seçici test_tumu
+  önerdi. calistir_aygit247 18 sn (103 bozma), calistir_kem_os_arm 24 sn.

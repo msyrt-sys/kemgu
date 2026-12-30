@@ -377,3 +377,17 @@ genel işlev dizin_kisa_ad(bloklar: Dizi<Dizi<dtam8>>,ad: metin) -> sonuç<metin
     }
     ver hata("kisa ad dolu");
 }
+
+// FSInfo sayımında tam bir grup boş mu? Hizası veya boyu uymayan
+// aralıklar ile karışık grupları çağıran tek tek değerlendirir.
+genel işlev fat_grup_bos(b: Dizi<dtam8>,ofs: tam32,n: tam32) -> mantıksal {
+    eğer n<=0 veya n%32!=0 { ver yanlış; }
+    değişken a: tam64=bayt_adres(b,ofs,n);
+    eğer a==0 veya (a&7)!=0 { ver yanlış; }
+    değişken son: tam64=a+(n olarak tam64);
+    iken a<son {
+        eğer (ara_oku(a)|ara_oku(a+8)|ara_oku(a+16)|ara_oku(a+24))!=0 { ver yanlış; }
+        a=a+32;
+    }
+    ver doğru;
+}

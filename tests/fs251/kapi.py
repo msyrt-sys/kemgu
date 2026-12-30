@@ -9,14 +9,16 @@ from kahin import icerik
 # 5000 girdili ext2 yazıcısı tabanda desteklenmiyor. Reddi konuk denetler.
 TAVAN = {
     'ext2-1-ac': 31000,
-    'ext2-100-olustur': 1200000,
-    'ext2-100-sil': 1000000,
-    'ext2-5000-ac': 8500000,
+    'ext2-100-ac': 125000,
+    'fat32-5000-liste': 17000000,
+    'ext2-100-olustur': 550000,
+    'ext2-100-sil': 320000,
+    'ext2-5000-ac': 5100000,
     'ext2-5000-liste': 8500000,
-    'fat32-1-olustur': 950000,
-    'fat32-1-sil': 800000,
-    'fat32-5000-olustur': 42000000,
-    'fat32-5000-sil': 39000000,
+    'fat32-1-olustur': 390000,
+    'fat32-1-sil': 300000,
+    'fat32-5000-olustur': 25000000,
+    'fat32-5000-sil': 22000000,
 }
 # python3 -B tests/fs251/iz251.py ile iki sürümdeki 100 işlemin ortak sayıları.
 OLAY = dict(ext2Y=513, fatY=317, ext2F=212, fatF=194)
