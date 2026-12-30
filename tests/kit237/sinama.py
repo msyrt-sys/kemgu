@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kit232"))
-from eslik import D, I, P, S, Fark, bagla, bolge, dizi, es, hazirla, kaynak, lig, oku
+from eslik import D, I, P, S, Fark, bagla, bolge, dizi, es, hazirla, kaynak, lig
 
 
 def metin(lib):
@@ -62,7 +62,40 @@ def tablolar(lib):
                     es("bul", al(b, t, x), m.get(x, 2**32))
 
 
+def sayilar(lib):
+    ayr = bagla(lib, "oku232", S, P, S)
+    kes = bagla(lib, "kesir232", c.c_double, P, S)
+    with bolge(lib) as b:
+        for n in range(1, 20):
+            s = (b"1234567890"*2)[:n]
+            for isaret in (b"", b"-"):
+                v = isaret + s
+                es("tam", ayr(b, v), b"t" + str(int(v)).encode())
+                for i in range(n):
+                    for hata in (b"/", b":", b"\xff"):
+                        bozuk = isaret + s[:i] + hata + s[i+1:]
+                        es("rakam", ayr(b, bozuk)[:1], b"h")
+        for n in range(2, 20):
+            s = (b"1234567890"*2)[:n]
+            for i in range(1, n):
+                v = s[:i] + b"." + s[i:]
+                es("kesir", ayr(b, v), b"k")
+                es("kesir", kes(b, v).hex(), float(v).hex())
+        for x in (2**63-1, -(2**63), 0):
+            v = str(x).encode()
+            es("tam", ayr(b, v), b"t"+v)
+        for v in (str(2**63).encode(), str(-2**63-1).encode(), b"-", b"01", b"1e-", b"-012345678"):
+            es("sınır", ayr(b, v)[:1], b"h")
+
+
 GRUP = {
+    "json": (sayilar, [
+        ("rakam", "vektor_min(v) < 48 veya vektor_max(v) > 57", "vektor_min(v) < 47 veya vektor_max(v) > 57"),
+        ("rakam", "vektor_min(v) < 48 veya vektor_max(v) > 57", "vektor_min(v) < 48 veya vektor_max(v) > 58"),
+        ("tam", "m = m * 100000000 + sekiz;", "m = m * 10000000 + sekiz;"),
+        ("tam", "ja_sekiz(b, ilk + 8)", "ja_sekiz(b, ilk + 7)"),
+        ("sınır", "son > 7 + (ilk olarak tam64)", "son > 8 + (ilk olarak tam64)"),
+    ]),
     "dizi": (tablolar, [
         ("bul", "t[isaret + bas] = 1;", "t[isaret + bas] = 2;"),
         ("bul", "ikinci == 1 ve t[1 + yuva]", "ikinci == 1 ve t[yuva]"),
