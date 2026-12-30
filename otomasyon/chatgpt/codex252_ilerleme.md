@@ -56,3 +56,12 @@ mutfak birer bozma yakaladı. Eşitliği kılavuz sırasıyla çözdüm.
 - **19.33 · Tur 3** — Mutfakta sıfır, tek kişi ve en düşük geçerli
   fiyat eklendi. 32 girdi, 36/36 yakalama, kapı 2,695 sn.
   Her tur için `python3 -B tests/kilavuz252/boz.py N`, N = 1, 2, 3.
+
+### Girdi denetimi
+
+Her programda eksik, boş, fazla argüman ile LF ve CR içeren iki
+girdi denendi. İlk ölçümde 51/60 ret. Raf üç durumda 5 yazdı,
+kuyruk, tabela ve duyuru iki satır ayıracını da kabul etti. Yeni
+kapı ilk olarak kuyrukta beklenen 1 yerine 0 gördü. Ortak okuma
+ve raf düzeltmesiyle 60/60 ret. Sabit dosyada boş yük, gömülü
+sıfır, LF ve CR de reddedildi. Toplam 12 TCP aktarımı geçti.

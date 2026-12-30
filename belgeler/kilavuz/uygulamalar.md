@@ -11,7 +11,7 @@ dosya adını ve girdiyi değiştir.
 
 ## Beklentiler
 
-Her satır tek bir komut satırı argümanı alır. Boşlukları korumak için
+Her program tek bir argüman alır. Boş girdi ve satır sonu kabul edilmez. Boşlukları korumak için
 kabuğun tek tırnaklarını kullan. Örneğin tabela programına `' izmir '`
 ver. Ekrana her seferinde tek satır yazılır. Sağdaki iki sütunda
 program hatayı bildirir ve 1 ile çıkar. Başarı kodu sıfırdır.

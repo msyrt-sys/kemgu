@@ -1,7 +1,11 @@
 // Bütün örnekler tek bir metin alır. Eksik argüman boş girdi sayılır.
 genel işlev girdi() -> metin {
-    eğer arg_sayi() == 2 { ver arg_al(1); }
-    ver "";
+    eğer arg_sayi() != 2 { ver ""; }
+    değişken s = arg_al(1);
+    eğer metin_icerir(s, kod_metin(10)) veya metin_icerir(s, kod_metin(13)) {
+        ver "";
+    }
+    ver s;
 }
 
 genel işlev reddet() -> tam32 {

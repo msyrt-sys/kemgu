@@ -145,11 +145,20 @@ def ag(okuyucu, yazici, dizin):
         yol.write_bytes(aktar(veri[:-1]))
         calistir(okuyucu, [yol], 0, s + "\n")
     for ham, neden in [(b"", "başlık"), (b"0?", "başlık"), (b"3:ab", "uzunluk"),
-                       (b"1:ab", "uzunluk")]:
+                       (b"1:ab", "uzunluk"), (b"0:", "uzunluk"),
+                       (b"1:a\x00b", "uzunluk"), (b"1:\n", "uzunluk"),
+                       (b"1:\r", "uzunluk")]:
         yol.write_bytes(aktar(ham))
         calistir(okuyucu, [yol], 1, neden + "\n")
     calistir(okuyucu, [dizin / "yok"], 1, "okunamadı\n")
-    print("127.0.0.1 üzerinden 8 TCP aktarımı ve eksik dosya doğrulandı")
+    print("127.0.0.1 üzerinden 12 TCP aktarımı ve eksik dosya doğrulandı")
+
+
+def komut_satiri(ikili, ad):
+    # Python ile ord("\n") = 10, ord("\r") = 13. Her yanıt tek satır olmalı.
+    hata = "kişi sayısı" if ad == "pay" else "geçersiz"
+    for arg in ([], [""], ["x", "y"], ["a\nb"], ["a\rb"]):
+        calistir(ikili, arg, 1, hata + "\n")
 
 
 def dene():
@@ -160,11 +169,12 @@ def dene():
         kayit = sinamalar()
         for ad, ornekler in kayit.items():
             ikili = derle(yollar[ad], d)
+            komut_satiri(ikili, ad)
             for s, kod, beklenen in ornekler:
                 calistir(ikili, [s], kod, beklenen + "\n")
             if ad == "duyuru":
                 ag(okuyucu, ikili, d)
-        print(f"12 uygulama, {sum(map(len, kayit.values()))} girdi geçti")
+        print(f"12 uygulama, {sum(map(len, kayit.values()))} girdi ve 60 komut satırı reddi geçti")
 
 
 if __name__ == "__main__":

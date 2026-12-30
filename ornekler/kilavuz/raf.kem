@@ -3,7 +3,9 @@ kullan stdlib::metin::{bol_metin};
 
 işlev main() -> tam32 {
     değişken dolu: Dizi<mantıksal> = [yanlış, yanlış, yanlış, yanlış, yanlış];
-    için etiket: bol_metin(girdi(), ",") {
+    değişken s = girdi();
+    eğer s == "" { ver reddet(); }
+    için etiket: bol_metin(s, ",") {
         değişken i = miktar(etiket);
         eğer i < 0 veya i >= dizi_boyut(dolu) { ver reddet(); }
         eğer dolu[i] { yazdir_metin("çift kayıt"); ver 1; }

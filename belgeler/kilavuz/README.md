@@ -9,6 +9,19 @@ aynı dizine bir dosya daha koyacaksın. Dokuzuncuda depo kökünden ayrılma.
 [On iki uygulamayı](uygulamalar.md) kendi girdilerinle çalıştırabilirsin.
 C, Rust veya Python biliyorsan [karşılık tablolarına](karsiliklar.md) bak.
 
+| Siparişi al | Teslimata hazırlan |
+|---|---|
+| [01 · Değerler](#01--değerler) | [06 · Genel tipler](#06--genel-tipler) |
+| [02 · İşlevler](#02--i̇şlevler) | [07 · Modüller](#07--modüller) |
+| [03 · Yapılar ve çeşitler](#03--yapılar-ve-çeşitler) | [08 · Görev ve kanal](#08--görev-ve-kanal) |
+| [04 · Seçimlik değer ve sonuç](#04--seçimlik-değer-ve-sonuç) | [09 · Dosya ve ağ](#09--dosya-ve-ağ) |
+| [05 · Sahiplik ve bölge](#05--sahiplik-ve-bölge) | [10 · Sınama](#10--sınama) |
+
+Her bölümün ikinci programında bir hata var. Onu ayrı kaydet ve
+`build/kemgu --check build/ana.kem` ile tanıyı oku. Burada iletilerin
+başlıklarını göreceksin. Derleyici ayrıca dosya adını, satır ve sütun
+numaralarını gösterir. Düzeltmeyi yapıp aynı komutu yeniden çalıştır.
+
 ## 01 · Değerler
 
 Masada 17 bardak var. Bir tepsi beş bardak taşıyor. Tam dolan tepsileri
@@ -389,7 +402,9 @@ Gönderirken `gönderen(k)` ucunu kullan veya kanalı doğrudan ver.
 
 Kasaya gelen bildirimin biçimi bir ASCII basamağı, iki nokta ve metin
 olsun. Basamak yükün UTF-8 bayt sayısını verir. [Örnek dosyada](duyuru.txt)
-sonda satır sonu yok. Bu küçük biçimde gömülü sıfır baytı kullanılmaz.
+sonda satır sonu yok. Yük 1 ile 9 bayt arasında tek satırdır. Sabit
+bir dosya kullan. Metin ilk sıfır baytında kesildiği için ayrıca dosya
+boyutuna bak. Bu iki ölçüm arasında dosyanın değişmediğini varsayıyoruz.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -403,7 +418,9 @@ işlev main() -> tam32 {
         yazdir_metin("başlık"); ver 1;
     }
     değişken boy = metin_kes(s, 0, 1);
-    eğer boy != tam_metin((n - 2) olarak tam64) {
+    eğer n == 2 veya dosya_boyut(yol) != (n olarak tam64)
+        veya metin_icerir(s, kod_metin(10)) veya metin_icerir(s, kod_metin(13))
+        veya boy != tam_metin((n - 2) olarak tam64) {
         yazdir_metin("uzunluk"); ver 1;
     }
     yazdir_metin(metin_kes(s, 2, n - 2));
@@ -414,7 +431,7 @@ işlev main() -> tam32 {
 çay
 ```
 
-Ç harfinin küçüğü iki bayt tutar. Bu yüzden üç harfin önünde dört
+İlk harf olan `ç` iki bayt tutar. Bu yüzden üç harfin önünde dört
 yazıyor. TCP de bayt taşır. Gönderici bildirimi iki parçaya bölebilir,
 alıcı tek okumada ikisini birden görebilir. Kapıdaki yerel taşıyıcı tek
 bildirim için bağlantı kapanana kadar okur ve aldığı dosyanın yolunu
