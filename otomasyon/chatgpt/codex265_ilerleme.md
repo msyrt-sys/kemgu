@@ -30,3 +30,6 @@ paralel koşum eki gereği bu seçimi yürütmedim.
   için IR zaten yazılmıştı. Kısa devreyi öne aldım. Üç tohum
   bozması yalnız kendi izini düşürdü. Çıktı bozması 42 → 3.
   İki çıplak hedef ve niteleyicilerde taban IR'ı birebir.
+- 22.42 · Bölüm 5. 15 eski programın ARM64 ve x86_64 Linux -O3
+  nesneleri 30/30 bayt bayt eşit. ARM64 için ayrıca 45/45 çıktı
+  doğrulandı. x86_64 için yerli hız veya yürütme ölçümü yok.
