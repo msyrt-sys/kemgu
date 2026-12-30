@@ -59,3 +59,13 @@ Temiz klonda kurulum 505,33 sn. İki mimaride açılış, kabuk ve masaüstü ge
 ## Gerçek olumsuz sınama
 
 İç paralellikteki ilk ARM ağ koşusu 201,09 sn sonra panik0 konak süresi aşımıyla durdu. Başarıya çevrilmedi. Linux borulu döküm yardımcısında yalnız beklenen SIGABRT süreci için 182'nin bir baytlık core sınırı kullanıldı. Aynı dosya 0,0084 sn, rc=-6, boş stdout ve PANIK tanısını verdi. Beş saniye ve tam tanı karşılaştırması korundu. Bağımsız paralel asal tekrarı 38,95 sn, rc=0, hızlanma 2,507. CPU=0,79 ile ikinci kez ÖLÇÜLEMEDİ olduğundan hız kanıtı sayılmadı.
+
+## Kapanış · 30 Aralık 2026
+
+- ARM ağ yeniden 187,60 sn, iki işçi, RAMFB isabeti. İlk ve son yeşil kayıtta 123 ARM56 programının adları eşit. Oturum104'ün kalan pencere, terminal, ekran ve dosya senaryoları, arm86 ve ayrı kurulum QEMU kapısı (54,12 sn) geçti. Kapsam dışında kalan ürün sorunu C208-001 nedeniyle oturum104 giriş ve bu önkoşula bağlı masa eşliği kırmızı.
+- `python3 -B tools/kosucu/kanit208.py --taban 4ede3f827` ile son envanterde 436 → 437, 238 → 238 ve 239 → 239. İki akış, boru, PS/2, kurulum ve ARM ağ parça günlükleri denetlendi. Yeni bozma yardımcısı 158'in genel taramasında tek dolaylı aday. Toplam 930 kayıt, 205 çözülemeyen, denetleyici hatası sıfır.
+- `python3 -B tools/kosucu/benzet208.py` ile üç etkin yuva eski 74,19 dk, yeni 73,06 dk. J=10 eski 34,98 dk, yeni 36,13 dk. J=12 eski 36,06 dk, yeni 35,70 dk. 74 dakika için gerçek J bilinmiyor. Yalnız benzetimde 40 dk altı. Aynı yuva sayısında her durumda hızlanma yok.
+- `make -j1 calistir_takim208` 23/23, 1,43 sn. `calistir_kosucu` iki make veritabanında da yok. Bütçeden gelen 58 koşucu sınamasında shellcheck gerektiren bir atlama.
+- `make -j1 -k calistir_sabotaj158 calistir_kapi_kayit calistir_kapi_kapsam calistir_kapi_butcesi calistir_uretilenler calistir_belge_baglari calistir_tarif_tasinabilir calistir_chatgpt_kopru calistir_takim182 calistir_kapi_secici` geçti, 93,39 sn. Geniş koşum kaydı bulunmadığı için yerleşim doğrulanmadı uyarısı var.
+- `make -j1 -k -f Makefile -f tests/drivers/Makefile.drivers calistir_kapi178 calistir_belge154 lint` geçti, 19,80 sn. Yüzey haritası ve 158 envanteri kendi üreticileriyle kapanışta yenilendi. Tablolar son commit'te.
+- `git diff --check 4ede3f827` temiz. Görev tabanına göre 38 yol izinli. `origin/main` ile dalga başlamadan önce de 1.845 yol farklıydı. Dal, görev dosyası ve derleyici kaynakları değişmedi. Tam, geniş ve dayanıklılık takımı çalıştırılmadı. Görev dosyasında ayrıca adlandırılmış ek havuz bulunmuyor.

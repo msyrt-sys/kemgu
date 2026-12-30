@@ -8,24 +8,24 @@ Paralel koşum kuralı gereği tam takım başlatılmadı. J, benzetimdeki make 
 
 | J | Eski | Yeni sıra ve kota | Yeni sıra, kota ve ayrı ölçümler |
 |---:|---:|---:|---:|
-| 3 | 74,19 | 75,19 | 74,32 |
-| 4 | 56,45 | 57,64 | 56,64 |
-| 6 | 40,88 | 42,75 | 41,96 |
-| 8 | 36,20 | 38,71 | 37,33 |
-| 10 | 34,98 | 37,52 | 36,62 |
-| 12 | 36,06 | 37,61 | 36,97 |
+| 3 | 74,19 | 75,18 | 73,06 |
+| 4 | 56,45 | 57,64 | 55,99 |
+| 6 | 40,88 | 42,75 | 41,49 |
+| 8 | 36,20 | 38,71 | 36,91 |
+| 10 | 34,98 | 37,52 | 36,13 |
+| 12 | 36,06 | 37,61 | 35,70 |
 
-40 dakika altı tahmin yüksek eşzamanlılığa bağlı. Aynı J değerinde sessiz ölçümler ek maliyet getiriyor. Üç yuvadan çok yuvaya geçişin etkisini yalnız sıralamaya mal edemeyiz. Seri sürücü ve konak şemsiyelerinde alt make süreleri ikinci kez eklenmedi. Sonradan eklenen alt hedefler bu eski duvar sürelerinin içinde olmayabilir. Önbellek sıcaklığı, makine paylaşımı, TCG/KVM farkı ve işler arası çekişme sabit kabul edildi.
+**On yuvada 36,13 dakika, üç yuvada 73,06 dakika.** Eski sıranın on yuvadaki tahmini 34,98 dakika. Bu düzeyde yeni süreler, ek yalıtımın maliyetini bütünüyle karşılamıyor. 40 dakika altı tahmin yüksek eşzamanlılığa bağlı. Aynı J değerinde sessiz ölçümler ek maliyet getiriyor. Üç yuvadan çok yuvaya geçişin etkisini yalnız sıralamaya mal edemeyiz. Seri sürücü ve konak şemsiyelerinde alt make süreleri ikinci kez eklenmedi. Sonradan eklenen alt hedefler bu eski duvar sürelerinin içinde olmayabilir. Önbellek sıcaklığı, makine paylaşımı, TCG/KVM farkı ve işler arası çekişme sabit kabul edildi.
 
 ## Harita ve en pahalı 30 hedef
 
-`test/olcum/takim208.tsv` kök ve alt yapım tariflerini ayrı gösterir. Komutsuz şemsiyenin kendi süresi sıfır. `sn` tarihsel süre veya eksik girdinin tekil ölçümü. `sonra_sn` yalnız başarılı yeni ölçümdür. `pay` 12 pay içindeki kabul maliyeti. `CPU_sn` bu dalda profillenen işlemin kullanıcı ve sistem CPU saniyeleri toplamıdır. Bütün make çağrısını ölçen örneklerde önkoşullar da dahildir. Çizgi o işlem için ayrı CPU kaydı bulunmadığını gösterir. Eski yüzde örnekleri [182 ölçümünde](codex182_bulgular.md) bulunuyor.
+`test/olcum/takim208.tsv` kök ve alt yapım tariflerini ayrı gösterir. Komutsuz şemsiyenin kendi süresi sıfır. `sn` tarihsel süre veya eksik girdinin tekil ölçümü. `sonra_sn` yalnız başarılı yeni ölçümdür. `pay` 12 pay içindeki kabul maliyeti. `CPU_sn` bu dalda profillenen işlemin kullanıcı ve sistem CPU saniyeleri toplamıdır. Aynı profilin duvar süresi `ölçüm_sn` sütununda. CPU oranı hesaplanırken bu süre kullanılır. Bütün make çağrısını ölçen örneklerde önkoşullar da dahildir. Çizgi o işlem için ayrı CPU kaydı bulunmadığını gösterir. Eski yüzde örnekleri [182 ölçümünde](codex182_bulgular.md) bulunuyor.
 
 | Sıra | Hedef | Katman | Önce sn | Sonra sn | Pay | CPU sn |
 |---:|---|---|---:|---:|---:|---:|
-| 1 | `kurulum_komutlari` | kök | 624,28 | — | 2 | — |
+| 1 | `kurulum_komutlari` | kök | 624,28 | 505,33 | 2 | 552,67 |
 | 2 | `calistir_x86_surucu_seri` | kök | 455,81 | — | 2 | — |
-| 3 | `calistir_kem_os_arm_ag` | kök | 342,17 | 271,84 | 2 | 258,09 |
+| 3 | `calistir_kem_os_arm_ag` | kök | 342,17 | 187,60 | 2 | 238,77 |
 | 4 | `calistir_bm_x86_boru` | kök | 296,70 | 251,17 | 2 | 332,32 |
 | 5 | `calistir_surucu_konak` | kök | 223,01 | — | 3 | — |
 | 6 | `calistir_bm_x86_ekran_fare_bolum_ps2` | kök | 222,00 | 182,62 | 2 | 163,83 |
@@ -50,9 +50,9 @@ Paralel koşum kuralı gereği tam takım başlatılmadı. J, benzetimdeki make 
 | 25 | `calistir_bm_x86_surec` | kök | 121,91 | — | 2 | — |
 | 26 | `calistir_hizmet111` | kök | 118,19 | — | 1 | — |
 | 27 | `calistir_asan_denetim` | kök | 115,07 | — | 2 | — |
-| 28 | `calistir_bm_x86_kabuk` | kök | 112,12 | — | 2 | — |
-| 29 | `calistir_bellek_bitti` | kök | 111,62 | — | 2 | — |
-| 30 | `calistir_bm_x86_apic` | kök | 111,35 | — | 1 | — |
+| 28 | `akis184_x86` | alt | 112,56 | — | 2 | 94,20 |
+| 29 | `calistir_bm_x86_kabuk` | kök | 112,12 | — | 2 | — |
+| 30 | `calistir_bellek_bitti` | kök | 111,62 | — | 2 | — |
 
 Eski grafın en uzun zinciri `kurulum_komutlari → calistir_kurulum` (624,31 sn). Ortak ARM imajı, ağ ve masaüstü kapılarının önkoşuludur. Kök ölçümlerinde daha önce üç kez görülen ARM üretiminin iki kopyası dış şemsiyelerin içindedir. Bunun için 182 sayım kuralı korunuyor. Yeni sıralamada tek paylı uzun işe en az iki paylı sürenin önceliği verilir. Yerel medyan tohumdan önce gelir.
 
@@ -72,11 +72,17 @@ Ayrı bir tarihsel günlük olan `tk115c.log` içinde çekirdek için 34 üretim
 - Ölçümlü Linux koşucusunda ARM zaman oranı, SMP kilit ilerlemesi ve paralel asal hızlanması diğer işlerin CPU tüketimine duyarlı olduğu için 12 pay ister. Önceki HTTP111, oturum104, SMP ve açılış süresi deneyleri aynı ayrı sırada kalır. Başka ağaçların yükü bu havuzun dışında.
 - MCS, UART değişikliği veya süreç çıkışıyla uyanır. QMP örnek anı ayrıca korunur. Oturum104 her tuşun maskesini ve sonraki boş hücreyi bekler. Bağlantı protokolü gecikmeleri ile süreli yük ve örnekleme aralıkları korunur.
 
+### Dalga içi örnekler
+
+İki işçili kapılardan PS/2 182,62 sn, boru 251,17 sn ve temiz klon kurulum 505,33 sn sürdü. Sonuncusunda yönetici ve fiziksel aygıt adımları kapsam dışı. ARM ağda ilk parçalama 271,84 sn sürdü. İkinci dağıtımda panik0, borulu döküm yardımcısını beklerken beş saniyeyi aştı ve kapı düştü. Yalnız beklenen panik için 182 ile aynı süreç sınırı kullanıldı. Sinyal, boş standart çıktı, tanı ve beş saniye denetimleri korundu. Son koşum 187,60 sn, iki başarılı günlükte aynı 123 program. RAMFB önbelleği de ısındığından bu fark yalnız parçalamayı ölçmüyor.
+
+MCS dört grupta 400/400 geçti. ARM paralel asal deneyi iki kez CPU=0,79 ile ölçüm dışı kaldı. İşlevsel sonuçlar geçti, hızlanma için geçerli örnek yok. Oturum104 içinde giriş dışındaki dört senaryo ve ayrı ARM86 denetimi başarılı.
+
 ## Kayıp ve bozulma denetimi
 
 `kanit208.py` kök ve alt make erişimi, 167 senaryo ayrıştırıcısı ve 158 tam takım envanteri üzerinden adları karşılaştırır. Önce ve sonra listeleri `build/kanit208/` altında. Önceki 436 kapının tamamı yerinde. Tek ek 208. 238 senaryo çağrısı ve 239 bozma kaydı tekrarıyla eşit. Bu statik denetime ek olarak çalıştırılan parçaların günlükleri ayrı karşılaştırılır. Çalıştırılmayan kapıların fiili kapsamı entegrasyona kalır.
 
-Dört bozma önce sağlam kopyada, sonra yalnız bir değişiklikle aynı birim sınamasında çalıştırılır. Atlanan parça, bayrak eksiği, aynı boyda bayat ürün ve yutulan 17 dönüşü ayrı ayrı reddedilir. Yükleme hatası başarı sayılmaz.
+Dört bozma önce sağlam kopyada, sonra yalnız bir değişiklikle aynı birim sınamasında çalıştırılır. Atlanan parça, bayrak eksiği, aynı boyda bayat ürün ve yutulan 17 dönüşü ayrı ayrı reddedilir. Yükleme hatası başarı sayılmaz. 158'in genel taraması yeni bozma yardımcısını tek dolaylı aday olarak listeliyor. Bu satır 239 tam takım kaydına dahil değil.
 
 ## Kalanlar
 
