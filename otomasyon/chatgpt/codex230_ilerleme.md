@@ -19,3 +19,8 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   Tek sekizli x86'da geriledi. İki sekizliyi birlikte yükleme UDP alışını
   ARM64 5768 → 2872 ve x86_64 5096 → 4213 komuta indirdi.
   Seçici test_tumu seçti, bölümün iki mimari ölçümü ve eşliği koşuldu.
+- 4 · VirtIO gerçek kısa aktarımda 780 RX/0 zil ve 436 TX/81 zil.
+  Dört sayaç bozması ve Dalga 213'ün 9 gövde bozması beklenen nedenle
+  reddedildi. TX NO_NOTIFY geçici imajında 3988 zil (taban 4064),
+  al/yaz 4,5295/7,3922. %3 eşiği aşılmadı, değişiklik tutulmadı.
+  Mevcut toplu RX/TX kapsam dışındaki kabukta. Seçici test_tumu seçti.
