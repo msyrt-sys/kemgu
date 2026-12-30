@@ -13108,6 +13108,7 @@ işlev gk_iken(p: &değişken Ayr, idx: tam32, q: &değişken Onl) -> Dizi<tam32
 // yanıtı geçer, yoksa kendi denetimiyle kalır (`eğer j > 0 { d[j-1] }` döngüyü hep yavaş yola atardı).
 yapı Onl {
     yad: Dizi<metin>; ata: Dizi<metin>; alan: Dizi<metin>; dug: tam32;   // döngüde bildirilen · atanan adlar · yazılan alanlar · düğüm sayısı
+    ara_ad: metin; ara_deger: tam32;   // ilk deyimin tek atamalı tam32 indisi
     sayac: metin; sinir: tam32; esit: mantıksal; artar: mantıksal; adim: tam32;
     im: Dizi<tam32>; tn: Dizi<tam32>; k: tam32; sb: tam64;   // çözülen indis: sayacın katsayısı, sabit, değişmez terimler
     sn: Dizi<tam32>; sa: Dizi<metin>; sk: Dizi<tam32>;       // erişim düğümü · anahtarı · koşullu mu
@@ -13117,7 +13118,7 @@ sabit ONL_DUGUM: tam32 = 240;   // iki kopya yalnız küçük gövdede
 sabit ONL_YER: tam32 = 24;
 sabit ONL_KAT: tam32 = 4096;   // [D-1632] sayacın en büyük katsayısı (`d[8*i + j]`); 64 bitlik kapı hesabı taşmaz
 işlev onl_bos() -> Onl {
-    ver Onl { yad: [], ata: [], alan: [], dug: 0, sayac: "", sinir: 0, esit: yanlış, artar: yanlış, adim: 0, im: [], tn: [], k: 0, sb: 0, sn: [], sa: [], sk: [], sayili: yanlış, ekler: yanlış, uzun: yanlış, alt: "", ust: "" };
+    ver Onl { ara_ad: "", ara_deger: 0 - 1, yad: [], ata: [], alan: [], dug: 0, sayac: "", sinir: 0, esit: yanlış, artar: yanlış, adim: 0, im: [], tn: [], k: 0, sb: 0, sn: [], sa: [], sk: [], sayili: yanlış, ekler: yanlış, uzun: yanlış, alt: "", ust: "" };
 }
 işlev onl_yazilan(p: &değişken Ayr, q: &değişken Onl, n: tam32) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, n);
@@ -13243,7 +13244,11 @@ işlev onl_ayir(p: &değişken Ayr, q: &değişken Onl, n: tam32, im: tam32) -> 
 işlev onl_coz(p: &değişken Ayr, q: &değişken Onl, n: tam32) -> mantıksal {
     değişken b1: Dizi<tam32> = []; değişken b2: Dizi<tam32> = [];
     q.im = b1; q.tn = b2; q.k = 0; q.sb = 0;
-    ver onl_ayir(p, q, n, 1) ve (q.k >= 0 - ONL_KAT) ve (q.k <= ONL_KAT);
+    değişken indis: tam32 = n;
+    eğer (q.ara_deger >= 0) ve (p.a_tk[n] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[n], q.ara_ad) {
+        indis = q.ara_deger;
+    }
+    ver onl_ayir(p, q, indis, 1) ve (q.k >= 0 - ONL_KAT) ve (q.k <= ONL_KAT);
 }
 // Erişim düğümünün (`d[i]`, `dizi_al(d, i)`, `dizi_yaz(d, i, v)`) tabanı ile indisi ardışık çocuklardır.
 işlev onl_ilk(p: &değişken Ayr, n: tam32) -> tam32 {
@@ -13320,6 +13325,21 @@ işlev onl_dongu(p: &değişken Ayr, q: &değişken Onl, idx: tam32) -> tam32 {
     q.esit = metin_uzunluk(op) == 2;
     eğer onl_sayac_mi(p, q, l) == yanlış { değişken x: tam32 = l; l = q.sinir; q.sinir = x; kucuk = kucuk == yanlış; }
     eğer (onl_sayac_mi(p, q, l) == yanlış) veya (kucuk != q.artar) veya (onl_sinir_mi(p, q) == yanlış) { ver 0; }
+    // Öne yalnız çözümleyicinin zaten kabul ettiği ifadeler alınabilir. İlk bildirim
+    // bütün gövdeye hâkim, adı tek ve yazılmamış. Gölgeleme gk_deyim'de elenir.
+    eğer acik_konak_mi(p) ve (q.uzun == yanlış) {
+        değişken ilk = p.cocuk[p.a_cb[g]];
+        eğer (p.a_tk[ilk] == TK_DEGISKEN) ve (p.a_cs[ilk] == 2) {
+            değişken ad = p.a_deg[ilk];
+            değişken tn = p.cocuk[p.a_cb[ilk]];
+            değişken adet = 0;
+            için isim: q.yad { eğer metin_esit(isim, ad) { adet = adet + 1; } }
+            eğer (adet == 1) ve (gk_var(q.ata, ad) == yanlış) ve (p.a_tk[tn] == TK_TIP_BASIT)
+                ve metin_esit(p.a_deg[tn], "tam32") ve (p.a_tk[son_cocuk(p, ilk)] == TK_IKILI) {
+                q.ara_ad = ad; q.ara_deger = son_cocuk(p, ilk);
+            }
+        }
+    }
     onl_gez(p, q, g, 0);
     // yalnız koşullu görülen anahtar düşer
     değişken kes: Dizi<metin> = [];
@@ -13336,7 +13356,18 @@ işlev onl_dongu(p: &değişken Ayr, q: &değişken Onl, idx: tam32) -> tam32 {
 }
 // Sınır değişmez mi. 64 bitlik sayaçta: literal, ad, alan ya da `x olarak tam64` (sayaçla karşılaştırıldığı için tipi sayacınkidir).
 işlev onl_sinir_mi(p: &değişken Ayr, q: &değişken Onl) -> mantıksal {
-    eğer q.uzun == yanlış { ver onl_degismez(p, q, q.sinir, yanlış); }
+    eğer q.uzun == yanlış {
+        // Pozitif tam32 literal bölen ne sıfır ne -1 olabilir. Bölme
+        // panik üretemez ve sol taraf değişmezse kapıda aynı sonucu verir.
+        değişken b = q.sinir;
+        eğer (p.a_tk[b] == TK_IKILI) ve metin_esit(p.a_deg[b], "/") ve acik_konak_mi(p) {
+            değişken r = son_cocuk(p, b);
+            değişken l = p.cocuk[p.a_cb[b]];
+            ver onl_literal(p, r) ve (lit_deger(p.a_deg[r]) > 0) ve (p.a_tk[l] == TK_TANIMLAYICI)
+                ve (cg_ara(p, p.a_deg[l]) >= 0) ve onl_degismez(p, q, l, yanlış);
+        }
+        ver onl_degismez(p, q, b, yanlış);
+    }
     değişken n: tam32 = q.sinir;
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer (k == TK_TIP_DONUSTUR) ve (dizi_al(p.a_cs, n) == 2) {

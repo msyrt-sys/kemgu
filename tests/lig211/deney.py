@@ -37,6 +37,12 @@ if __name__ == '__main__':
             if ad in SONUC:
                 n = max(SONUC[ad])
                 dogru = SONUC[ad][n]
+            elif ad in ('uclar', 'yarim', 'cift'):
+                n = 8192
+                t = sum(i+2*(n-1-i) for i in range(n//2))
+                if ad == 'cift':
+                    t = sum(i+2*(i+1) for i in range(0, n, 2))
+                dogru = str(t*4096 + sum(range(4096)))+'\n'
             else:
                 n = 7000000
                 m = n//7
