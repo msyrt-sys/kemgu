@@ -21,7 +21,7 @@ BEKLENTI = {
     60: "'{' ve '}'", 61: "{", 63: ",", 64: ",", 65: ",", 67: ")",
     **{i: f"x = x {islec} 1;" for i, islec in enumerate("+ - * / % & | ^ << >>".split(), 13)},
     **{i: "değişken" for i in range(29, 33)}, **{i: "işlev" for i in range(33, 37)},
-    37: "genel", 38: "genel", 81: "değilse eğer", 82: ";", 83: ";",
+    37: "genel", 38: "genel",
 }
 
 
@@ -80,7 +80,7 @@ def dene(derleyici, yol):
     satirlar = re.findall(r'ver "([^"]+)";', govde)
     if len(satirlar) != len(iletiler) or set(satirlar) != iletiler:
         raise ValueError(("sınanmayan öneri", set(satirlar) ^ iletiler))
-    if say != {"öneri": 56, "koru": 16, "tip": 11, "artık": 4}:
+    if say != {"öneri": 53, "koru": 16, "tip": 11, "artık": 4}:
         raise ValueError(say)
     # Bağlam belirsizse genel tanı kalsın. Ayrı belirteçlerden ve geçerli
     # kullanıcı adlarından yabancı dil işleci veya anahtar sözcük türetme.

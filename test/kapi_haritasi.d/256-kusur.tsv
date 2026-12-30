@@ -1,0 +1,4 @@
+tests/kusur256/*	calistir_surucu_konak
++tests/drivers/mk/256-kusur.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex256*	calistir_belge_baglari
+otomasyon/chatgpt/codex256*	calistir_belge_baglari

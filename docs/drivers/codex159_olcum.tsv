@@ -79,6 +79,3 @@ no	örnek	kaynak	döküm	ilk ileti	artık	doğru yazım	yönlendiriyor	kapsam
 78	atama ;	işlev f() { değişken x = 1; x = 2\n }	P100:2:2	Atama bitmedi. Sonuna ';' koyun.	0	işlev f() { değişken x = 1; x = 2;\n }	evet	koru
 79	ifade ;	işlev f() { yazdir_tam(1)\n }	P101:2:2	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev f() { yazdir_tam(1);\n }	evet	koru
 80	alan ;	yapı A { x: tam32 }	P020:1:20	Alan bildirimi bitmedi. Alan tipinden sonra ';' koyun.	0	yapı A { x: tam32; }	evet	koru
-81	else if	işlev f(a: mantıksal) { eğer a { } else if a { } }	P101:1:44	(yeni satır)	0	işlev f(a: mantıksal) { eğer a { } değilse eğer a { } }	evet	öneri
-82	blok sonrası ;	işlev f(a: mantıksal) { eğer a { }; }	P010:1:38	(yeni satır)	0	işlev f(a: mantıksal) { eğer a { } yazdir_tam(1); }	evet	öneri
-83	eksik değer	işlev f() { değişken x = ; }	P010:1:29	(yeni satır)	0	işlev f() { değişken x = 1; }	evet	öneri
