@@ -44,6 +44,11 @@ class Dene(unittest.TestCase):
         self.assertIn("GEÇTİ dene_yaz", s)
         self.assertIn("3 sınama, 2 hata", s)
 
+    def test_ortuk_bos(self):
+        s = self.calistir('işlev dene_bos() { yazdir("örtük"); }', 0)
+        self.assertIn("örtük", s)
+        self.assertIn("GEÇTİ dene_bos", s)
+
     def test_ret(self):
         for kaynak, ileti in [
             (ORNEK.split("işlev dene_ölç")[0], "bulunamadı"),
