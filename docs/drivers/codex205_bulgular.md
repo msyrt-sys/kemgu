@@ -112,3 +112,32 @@ ARM konak 1 GHz CNTVCT, KVM, bir vCPU, CPU 12'ye bağlı. Bu konakta x86-64 KVM 
 | SSH aktarım | 9.559.218 → 9.559.222 | Aynı ELF |
 | PNG | 7.313.740 → 7.313.704 | 60.680 → 60.680 (+0) |
 | JPEG | 2.983.027 → 2.983.054 | 60.224 → 60.224 (+0) |
+
+## Boru ve vektör durumunun maliyeti
+
+Dalga 200'ün tek vCPU'da 64 gidiş dönüşü. ARM KVM'de yedi çift açılışta süre ortancası özgün çekirdekte 916.896 ns, sayaçlı kopyada 982.208 ns. Kopyada iki PID çağrısı arasındaki 385 kayıt ve yüklemede CNTVCT okundu. Her örnekte eşlik eden boş ISB ve saat okuma maliyeti düşüldü. İşaretlerin eklediği bir çift için toplam 384/385 ile çarpıldı. Her turun paydası kendi özgün açılışı. Net ortanca 5.426 ns, tur başına yaklaşık 85 ns, oranların ortancası **%0,59** (%0,54–0,63). Bu, sayaçların etkisine açık bir tahmin.
+
+TCG eklentisi dördüncü pencerede çalışan çekirdek komutlarını adresleriyle saydı. ARM çift yükleme ve saklamalar, FPCR/FPSR ve ilgili iki yığın alanı 16.128 / 647.310 (%2,49). PC'de FXSAVE64, FXRSTOR64, FNINIT ve LDMXCSR 1.664 / 968.397 (%0,17). Tek bir FXSAVE64 çok sayıda bayt işler. PC sayısı süre payı vermez. Bu veriler tembel saklamayı gerekçelendirmiyor. Üretimde her geçişte saklama sürüyor.
+
+## Bozma kanıtı
+
+Geçici çekirdeklerin tamamı açıldı. Her iki mimaride önceden kirletilmiş, tam temizlenen yuva 0 döndürdü. İlk kullanımdan önce temizlemeyi kısaltınca 31 döndü. ARM'de q18/q19 saklaması atlanınca ve PC'de kayıttaki XMM14/XMM15 alt yarıları silinince 32 döndü. FPCR geri yüklemesi kaldırıldığında ve PC'de MXCSR varsayılana döndürüldüğünde 33 döndü. Bozma betikleri üretim dosyalarını değiştirmiyor.
+
+## Tekrarlama
+
+Depo kökünde, ARM KVM ve x86-64 TCG bulunan bu konakta çalıştırıldı. CPU 12, Dalga 200'deki gibi ARM KVM vCPU'suna ayrıldı. Ağ ölçümü yerel nc, OpenSSL, cryptography ve Paramiko kullanır. Komutlar sırayla çalışır. Uzun ölçümler ve çekirdeği yeniden derleyen bozmalar kısa kapıdan ayrıdır.
+
+```sh
+make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_vektor205 onbellek197_pc
+export PYTHONPATH=tests/qemu:tests/drivers/uart:tests/drivers/disk:tests/drivers/ag:tools:tools/codex:tests/hizos186:tests/onbellek197:tests/cekirdek200:tests/onbellek193:tests/vektor205
+export KEMGU_ELF_ONBELLEK=1 SUREC_TUR_ISCISI=1
+ulimit -c 0
+python3 -B tests/vektor205/ikili.py --citler
+python3 -B tests/vektor205/olc205.py arm
+python3 -B tests/vektor205/olc205.py pc
+python3 -B tests/vektor205/ag205.py
+python3 -B tests/vektor205/ag205.py --pc
+python3 -B tests/vektor205/boru205.py
+python3 -B tests/vektor205/boz205.py
+python3 -B tests/vektor205/boz205.py --pc
+```
