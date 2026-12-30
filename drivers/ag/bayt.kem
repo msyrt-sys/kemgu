@@ -21,7 +21,19 @@ genel çıplak işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) ->
     eğer i<0 veya n<0 veya n>dizi_boyut(b)-i veya ilk<0 veya ilk>4294967295 { ver -1; }
     değişken t: tam64 = ilk;
     değişken veri: tam64 = ag_dizi_adres(b,4);
-    eğer veri==0 {
+    değişken dar: tam64 = 0;
+    eğer veri==0 { dar=ag_dizi_adres(b,1); }
+    eğer dar!=0 {
+        // Sıkışık gösterim. Aralık yukarıda bir kez denetlendi.
+        değişken p: tam64 = dar+(i olarak tam64);
+        iken n>=2 {
+            değişken ust: *dtam8 = p olarak *dtam8;
+            değişken alt: *dtam8 = (p+1) olarak *dtam8;
+            t=t+(((((*ust) olarak tam32)<<8)|((*alt) olarak tam32)) olarak tam64);
+            p=p+2; n=n-2;
+        }
+        eğer n==1 { değişken son: *dtam8 = p olarak *dtam8; t=t+((((*son) olarak tam32)<<8) olarak tam64); }
+    } değilse eğer veri==0 {
         iken n>=2 { t=t+(ag_be16(b,i) olarak tam64); i=i+2; n=n-2; }
         eğer n==1 { t=t+((ag_b8(b,i) olarak tam64)<<8); }
     } değilse {
