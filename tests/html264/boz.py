@@ -43,7 +43,7 @@ def masa_boz():
         ('(w.bas+w.konum)%WEB_GECMIS,w.kaydir', '(w.bas+w.konum)%WEB_GECMIS,0'),
         ('web_satir(&t.web,t.web.hedef)', 'web_satir(&t.web,0)'),
         ('web_metin_odak(t,(mod&1)!=0)', 'web_metin_odak(t,yanlış)'),
-        ('t.web.ileti="Sayfa 64 KiB sınırını aşıyor"; }\n    eğer ok', 't.web.ileti=""; }\n    eğer ok'),
+        ('(*w).ileti="Sayfa 1 MiB sınırını aşıyor";', '(*w).ileti="";'),
     ]:
         s = degis(s, eski, yeni)
     with TemporaryDirectory(dir='build', prefix='b264-') as td:
