@@ -358,19 +358,21 @@ function etkinlestir(v, baglam, spawn) {
             if (!ad) return normal();
             const sor = (tur, uri, position, ek) =>
                 iste('textDocument/' + tur, {textDocument: {uri}, position, ...ek});
-            const ayni = (a, b) => a.line === b.line && a.character === b.character;
-            let hedef = await sor('definition', uri, konum(p));
-            if (hedef && tur === 'definition') return hedef;
             const baglar = [];
-            for (const x of acik.values()) {
-                if (!hedef && tur === 'definition' && x !== kayit) continue;
+            for (const x of tur === 'definition' ? [kayit] : acik.values()) {
                 baglar.push(...await secmeler(x, ad));
             }
+            if (!baglar.length) return normal();
+            const bag = baglar.find(b => b.adlar.some(x => x.uri === uri &&
+                x.range.start.line === p.line && x.range.start.character <= p.character &&
+                p.character <= x.range.end.character));
+            let hedef;
+            if (!bag || bag.golgeOlabilir) {
+                hedef = await sor('definition', uri, konum(p));
+                if (hedef && tur === 'definition') return hedef;
+            }
             if (!hedef) {
-                const bag = baglar.find(b => b.adlar.some(x => x.uri === uri &&
-                    x.range.start.line === p.line && x.range.start.character <= p.character &&
-                    p.character <= x.range.end.character));
-                if (!bag) return tur === 'definition' ? null : normal();
+                if (!bag) return normal();
                 bag.yan.simgeler ??= iste('textDocument/documentSymbol', {textDocument: {uri: bag.yan.uri}});
                 const simgeler = await bag.yan.simgeler;
                 const aday = simgeler.filter(x => x.name === ad && x.kind === 12);
@@ -393,17 +395,20 @@ function etkinlestir(v, baglam, spawn) {
                 }
             }
             const sonuc = await sor(tur, hedef.uri, yer, ek);
+            const anahtar = x => x.range.start.line + ',' + x.range.start.character;
             for (const {adlar, golgeOlabilir} of ilgili) {
+                const u = adlar[0].uri;
+                const mevcut = tur === 'references' ? sonuc.filter(x => x.uri === u) : sonuc.changes[u] || [];
+                const bilinen = new Set(mevcut.map(anahtar));
                 for (const x of adlar) {
+                    if (bilinen.has(anahtar(x))) continue;
                     // Yerel bağ ve başka modülün aynı adlı işlevi korunur.
                     if (golgeOlabilir && !x.modul && await sor('definition', x.uri, x.range.start)) continue;
                     if (tur === 'references') {
-                        if (!sonuc.some(y => y.uri === x.uri && ayni(y.range.start, x.range.start)))
-                            sonuc.push({uri: x.uri, range: x.range});
+                        sonuc.push({uri: x.uri, range: x.range});
                     } else {
                         const liste = sonuc.changes[x.uri] ??= [];
-                        if (!liste.some(y => ayni(y.range.start, x.range.start)))
-                            liste.push({range: x.range, newText: ek.newName});
+                        liste.push({range: x.range, newText: ek.newName});
                     }
                 }
             }

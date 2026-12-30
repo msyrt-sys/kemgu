@@ -59,6 +59,10 @@ async function olc(n) {
                     assert.deepEqual(satirlar, [0, ...Array.from({length: n}, (_, j) => j+2)]);
                 }
             }
+            if (process.argv[5]) {
+                const hedef = tur === 'tanım' ? [2, 1, 1, 1, 1] : [2, 2, 2, 2, 2];
+                assert.deepEqual(adet, hedef, 'istek sayısı ' + tur);
+            }
             sure.sort((a,b) => a-b);
             console.log(n, tur, sure[0].toFixed(3), sure[2].toFixed(3), 'ms, istek', Math.min(...adet));
         }

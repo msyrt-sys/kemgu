@@ -44,3 +44,9 @@ ile 500 çağrıda tanım, başvuru ve adlandırma istekleri en az
 3,966/9,622/6,115 ms'ye geldi. Tanım süresinde kazanç yok.
 İşlev değerini de kapsayan beş konumda gölgelenen parametre ve
 çağrısı korunuyor. Gölge çözümünü kapatma kırmızı.
+
+Ek tur 3 · 01.33 · Aynı üç sorguda 1/2/2 istek ve en az
+2,070/7,535/5,412 ms. Belge sürümü değiştikçe tüketicinin dizini
+yenilendi. 40 çağrılı kısa denemede istek sayısı denetleniyor.
+Simge önbelleğini ve iki gereksiz sorgu korumasını ayrı kaldırınca
+üçü de kırmızı. Toplam 20 istemci bozması yakalandı.

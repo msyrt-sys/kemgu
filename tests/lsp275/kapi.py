@@ -41,6 +41,13 @@ GEZIN = [
 ]
 
 
+ISTEK = [
+    ("bag.yan.simgeler ??=", "bag.yan.simgeler =", "istek sayısı tanım"),
+    ("if (!bag || bag.golgeOlabilir)", "if (true)", "istek sayısı tanım"),
+    ("if (golgeOlabilir && !x.modul", "if (!x.modul", "istek sayısı başvuru"),
+]
+
+
 def boz(komut, istemci, grup):
     kaynak = istemci.read_bytes().decode()
     yol = istemci.with_name("bozuk.js")
@@ -82,6 +89,9 @@ def ana():
         subprocess.run(komut, check=True, timeout=20)
         gezin = ["node", "tests/lsp275/gezin.js", istemci, giris, kok]
         subprocess.run(gezin, check=True, timeout=10)
+        ek = ["node", "tests/lsp275/ek.js", istemci, giris, "40", "denetle"]
+        subprocess.run(ek, check=True, timeout=10)
+        boz(ek, istemci, ISTEK)
         boz(gezin, istemci, GEZIN)
         boz(komut, istemci, BOZMALAR)
         boz(komut, istemci, TANI)
