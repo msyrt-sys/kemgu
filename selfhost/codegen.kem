@@ -25545,12 +25545,38 @@ işlev tani_ek_bas(p: &değişken Ayr, i: tam32) -> tam32 {
     }
     ver alt;
 }
-// Kısa tanı başlığı değişmez. Düzeltecek yeri bilen denetim ikinci satırı sağlar.
-işlev tani_ipucu(kod: metin, ipucu: metin) -> metin {
-    ver metin_agac_birlestir([tani_metni(kod), kod_metin(10), "  Yardım: ", ipucu]);
+// Başlık ile konum bitişik kalır. Yardım terminalde işaretçinin altında,
+// tek ileti alanı olan dil sunucusunda ise başlıktan sonra görünür.
+yapı TaniIletisi { baslik: metin; yardim: metin; }
+işlev tani_ipucu(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
+    eğer (metin_esit(kod, "T009") veya metin_esit(kod, "T020") veya metin_esit(kod, "L002")) == yanlış { ver ""; }
+    değişken k = tani_ek_bas(p, i);
+    eğer (k >= dizi_boyut(p.ek_i)) veya (dizi_al(p.ek_i, k) != i) { ver ""; }
+    değişken ek = dizi_al(p.ek_ad, k);
+    eğer metin_esit(kod, "T009") ve (metin_uzunluk(ek) > 0) ve (metin_uzunluk(ek) <= 105) {
+        ver metin_birlestir(ek, " tanımlı değil.");
+    }
+    eğer metin_esit(kod, "T020") {
+        eğer metin_esit(ek, "tamam") { ver "'tamam' sonuç kurar. Seçimlik değer için 'değer' kullanın."; }
+        eğer metin_esit(ek, "hata") { ver "'hata' sonuç kurar. Seçimlik değerin yokluğunu 'hiç' ile belirtin."; }
+        eğer metin_esit(ek, "değer") { ver "'değer' seçimlik değer kurar. Başarılı sonuç için 'tamam' kullanın."; }
+    }
+    eğer metin_esit(kod, "L002") ve metin_esit(ek, "kullan") {
+        ver "Değeri yalnız bir kez açabilirsiniz. 'kullan' sonucunu saklayın.";
+    }
+    ver "";
+}
+işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> TaniIletisi {
+    değişken ek = tani_ipucu(p, kod, i);
+    eğer metin_uzunluk(ek) > 0 { ver TaniIletisi { baslik: tani_metni(kod), yardim: metin_birlestir("  Yardım: ", ek) }; }
+    ver TaniIletisi { baslik: tani_baslik(p, kod, i), yardim: "" };
+}
+işlev tani_tek_metin(t: TaniIletisi) -> metin {
+    eğer metin_uzunluk(t.yardim) == 0 { ver t.baslik; }
+    ver metin_agac_birlestir([t.baslik, kod_metin(10), t.yardim]);
 }
 // Listenin `i`. tanısının iletisi: kodun cümlesi ve varsa anılan ad (`P046 .. : uygula`, `T045 .. : Ortam.adlar`).
-işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
+işlev tani_baslik(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
     eğer metin_baslar(kod, "P") {
         değişken h: tam32 = 0;
         iken h < dizi_boyut(p.ek_i) {
@@ -25584,16 +25610,6 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             değişken ayrinti: metin = dizi_al(p.ek_ad, k);
             eğer metin_baslar(kod, "T") veya metin_baslar(kod, "E") veya metin_baslar(kod, "M0") {
                 eğer metin_uzunluk(ayrinti) > 105 { ver tani_metni(kod); }
-                eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "tamam") {
-                    ver tani_ipucu(kod, "'tamam' sonuç kurar. Seçimlik değer için 'değer' kullanın.");
-                }
-                eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "hata") {
-                    ver tani_ipucu(kod, "'hata' sonuç kurar. Seçimlik değerin yokluğunu 'hiç' ile belirtin.");
-                }
-                eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "değer") {
-                    ver tani_ipucu(kod, "'değer' seçimlik değer kurar. Başarılı sonuç için 'tamam' kullanın.");
-                }
-                eğer metin_esit(kod, "T009") { ver tani_ipucu(kod, metin_birlestir(ayrinti, " tanımlı değil.")); }
                 eğer metin_esit(kod, "T031") { ver metin_agac_birlestir([ayrinti, " özelliği bulunamadı. Adı ve kapsamı denetleyin."]); }
                 eğer metin_esit(kod, "T040") { ver metin_birlestir("Modül yüklenemedi: ", ayrinti); }
                 eğer metin_esit(kod, "T045") { ver metin_agac_birlestir([ayrinti, " dışarıya kapalı. Genel bir alan kullanın."]); }
@@ -25607,9 +25623,6 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             }
             eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
               veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
-            eğer metin_esit(kod, "L002") ve metin_esit(ayrinti, "kullan") {
-                ver tani_ipucu(kod, "Değeri yalnız bir kez açabilirsiniz. 'kullan' sonucunu saklayın.");
-            }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0x") { ver "0x önekinden sonra onaltılık rakam bekleniyor. Örneğin 0x2A yazın."; }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0b") { ver "0b önekinden sonra 0 veya 1 bekleniyor. Örneğin 0b10 yazın."; }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0o") { ver "0o önekinden sonra 0 ile 7 arasında bir rakam bekleniyor. Örneğin 0o17 yazın."; }
@@ -25687,15 +25700,16 @@ işlev bosluk_metni(n: tam32) -> metin {
     ver r;
 }
 // C `raporla_ic` biçimi (stderr): `hata[KOD]: ileti` · `--> dosya:satır:sütun` · kaynak satırı · `^`.
-işlev tani_insan(kod: metin, ileti: metin, yol: metin, b: Dizi<tam8>, bas: Dizi<tam32>, sat: tam32, sut: tam32) -> tam32 {
+işlev tani_insan(kod: metin, ileti: TaniIletisi, yol: metin, b: Dizi<tam8>, bas: Dizi<tam32>, sat: tam32, sut: tam32) -> tam32 {
     değişken no: metin = tam64_str(sat olarak tam64);
     değişken gir: metin = bosluk_metni(metin_uzunluk(no) + 1);
-    yazdir_hata(metin_birlestir(metin_birlestir("hata[", kod), metin_birlestir("]: ", ileti)));
+    yazdir_hata(metin_birlestir(metin_birlestir("hata[", kod), metin_birlestir("]: ", ileti.baslik)));
     yazdir_hata(metin_birlestir(metin_birlestir(gir, "--> "), metin_birlestir(metin_birlestir(yol, ":"),
         metin_birlestir(metin_birlestir(no, ":"), tam64_str(sut olarak tam64)))));
     yazdir_hata(metin_birlestir(gir, "|"));
     yazdir_hata(metin_birlestir(metin_birlestir(no, " | "), kaynak_satiri(b, bas, sat)));
     yazdir_hata(metin_birlestir(metin_birlestir(gir, "|"), metin_birlestir(bosluk_metni(sut), "^")));
+    eğer metin_uzunluk(ileti.yardim) > 0 { yazdir_hata(ileti.yardim); }
     yazdir_hata("");
     ver 0;
 }
@@ -48905,7 +48919,7 @@ işlev ls_tanilar(uri: metin, icerik: metin, acik: LsKaynak) -> tam32 {
             ls_yaz(&değişken y, "{'range':{'start':"); ls_nokta(&değişken y, s0, k);
             ls_yaz(&değişken y, ",'end':"); ls_nokta(&değişken y, s0, k + 1);
             ls_yaz(&değişken y, "},'severity':1,'code':"); ls_dize(&değişken y, dizi_al(kod, i));
-            ls_yaz(&değişken y, ",'source':'kemgu','message':"); ls_dize(&değişken y, tani_iletisi(&değişken p, dizi_al(kod, i), i));
+            ls_yaz(&değişken y, ",'source':'kemgu','message':"); ls_dize(&değişken y, tani_tek_metin(tani_iletisi(&değişken p, dizi_al(kod, i), i)));
             ls_yaz(&değişken y, "}");
             say = say + 1;
         }

@@ -24,13 +24,16 @@ def red(cg, s, bek, izler):
     _, hata = kos(cg, "--check", s, 1)
     dokum, yan = kos(cg, "--checkdump", s, 0)
     ir, llvm = kos(cg, "--llvm", s, 1)
-    yerler = re.findall(r"^hata\[(\w+)\]: .*?^ +--> <stdin>:(\d+):(\d+)$", hata, re.M | re.S)
+    yerler = re.findall(r"^hata\[(\w+)\]: [^\n]*\n +--> <stdin>:(\d+):(\d+)$", hata, re.M)
     if (ir or yan or hata.count("hata[") != len(bek)
             or [(k, int(a), int(b)) for k, a, b in yerler] != bek
             or dokum.splitlines() != [f"{k}\t{a}\t{b}" for k, a, b in bek]
             or llvm.splitlines() != [f"{k} {a} {b}" for k, a, b in bek]):
         raise ValueError(f"Tanı farkı {s!r} {bek} {hata!r} {dokum!r} {llvm!r}")
-    ileti = hata.partition("-->")[0]
+    ilk = hata.split("\n\n", 1)[0].splitlines()
+    if any(satir.startswith("  Yardım:") and not ilk[i-1].endswith("^") for i, satir in enumerate(ilk)):
+        raise ValueError(f"Yardım konumu yanlış {ilk}")
+    ileti = "\n".join([ilk[0], *(s for s in ilk if s.startswith("  Yardım:"))])
     if not all(i in ileti for i in izler):
         raise ValueError(f"Eksik ipucu {izler} {ileti!r}")
     return ileti

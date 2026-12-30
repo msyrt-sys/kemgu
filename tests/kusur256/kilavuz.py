@@ -33,7 +33,8 @@ def dene(cg, o, izler, eski, yeni):
             return p
 
         hata = kos(o.kaynak, "--check", 1).stderr
-        ilk = hata.partition("-->")[0]
+        satirlar = hata.split("\n\n", 1)[0].splitlines()
+        ilk = "\n".join([satirlar[0], *(s for s in satirlar if s.startswith("  Yardım:"))])
         if not ilk.startswith(f"hata[{o.beklenen}]:") or o.kaynak.count(eski) != 1:
             raise ValueError(f"{o.yer} kod veya düzeltme yeri farklı {ilk}")
         s = o.kaynak.replace(eski, yeni)

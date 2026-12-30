@@ -49,3 +49,9 @@ Yamada üç belirtim doğrudan deyim bağlamından üretiliyor. [İlk gün](../.
 En küçük yeniden üretim komutu `build/codegen --bagimliliklar test/moduller/d3_asli_surucu_api.kem`. Eski ve yeni derleyici aynı 16 modülü veriyor. Önceki altın tablo 15 modülün özetini içeriyor. f9872d63d ile fat32_yaz, fat_grup_bos için fat32_ara modülünü de alıyor.
 
 Geçici dizinde 7e1557527 sürümünden giriş ve modülleri alıp eski özetin doğruluğunu sınadım. Yalnız fat32_yaz kaynağını görev tabanından aldığımda yeni çıktı birebir oluştu. Dolayısıyla öneri, altın tabloyu aracıyla yenilemek. Sürücüde veya bağımlılık çözümünde değişiklik gerekmiyor.
+
+## C256-009 · Yardım satırının yeri
+
+İlk adayda `yapı K { a: tam32; } işlev f(k: K) { k.b; }` örneğinde yardım satırı hata ile konum arasına giriyordu. Köprüdeki [Tanı123](../../../tools/derleme/tani123.py) bu yüzden t4_d1258_ref_bad örneğinde ilk konumu okuyamadı. Düzeltmede başlık ve yardım ayrı taşınıyor. Terminalde konum başlığın hemen altında, yardım işaretçiden sonra. Dil sunucusunda ikisi tek ileti alanında birleşiyor.
+
+Köprünün 591 dosyalık incelemesinde ilk tanı eşleşti. Geçici ikilide yardım satırını tekrar konumun üstüne alınca T009, T020 ve L002 açma tanıkları kırmızı, yardımsız imha tanığı yeşil. Gerçek dil sunucusuna gönderilen 11 ret ve onarım çiftinde değişiklik öncesi ve sonrası yayınlar aynı.
