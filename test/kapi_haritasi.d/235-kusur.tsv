@@ -1,0 +1,5 @@
+tests/kusur235/*	calistir_surucu_konak
++tests/drivers/mk/235-kusur.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex235_yamalar/*	calistir_belge_baglari
+docs/drivers/codex235*	calistir_belge_baglari
+otomasyon/chatgpt/codex235*	calistir_belge_baglari

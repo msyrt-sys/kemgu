@@ -32,11 +32,31 @@ ORNEK = {
               "T047", "}", ("f değer döndürmeden", "'ver'")),
     "kosul": (govde("iken 1 {}"), govde("iken yanlış {}"), "T021", "iken", ("mantıksal", "karşılaştırma")),
     "cagri": ("işlev g(x: tam32) {} " + govde("g();"), "işlev g(x: tam32) {} " + govde("g(1);"),
-              "T010", "g();", ("g için argüman", "1 değer")),
+              "T010", "();", ("g için argüman", "1 değer")),
     "bos": (govde("değişken d = [];"), govde("değişken d: Dizi<tam32> = [];"),
             "T014", "[]", ("Tip belirlenemedi", "tip yazın")),
     "dizi": (govde('değişken d = [1, "a"];'), govde("değişken d = [1, 2];"),
              "T013", '"a"', ("farklı tipte", "aynı tipi")),
     "ver_tipi": ('işlev f() -> tam32 { ver "a"; }', "işlev f() -> tam32 { ver 1; }",
                  "T020", "ver", ("beklenen tam32", "bulunan metin")),
+}
+
+# Yakın yazımlar ve yanlış önerinin görünmemesi gereken bağlamlar.
+EK = {
+    "ikili": (govde("0B_;"), govde("0B10;"), "L013", "0B", ("0 veya 1", "0b10")),
+    "sekizli": (govde("0o8;"), govde("0o7;"), "L013", "0o", ("0 ile 7", "0o17")),
+    "dal_cagri": (govde("eğer doğru {} else { yazdir_tam(1); }"),
+                  govde("eğer doğru {} değilse { yazdir_tam(1); }"),
+                  "P131", "(1)", ("'else'", "'değilse'")),
+    "dal_kosul": (govde("eğer doğru {} else eğer yanlış {}"),
+                  govde("eğer doğru {} değilse eğer yanlış {}"),
+                  "P101", "eğer yanlış", ("'else'", "'değilse'")),
+    "ayri": (govde("r #;"), govde("değişken r = 1; r;"), "L013", "#", ("Beklenmeyen karakter", "#")),
+    "yalin": (govde("kır;"), govde("değişken kır = 0; kır;"),
+              "T002", "kır", ("kır bu kapsamda",)),
+    "ic": (govde("iken doğru { değişken f = || { kır; }; }"),
+           govde("iken yanlış { değişken f = || { ver; }; }"), "T002", "kır", ("kır bu kapsamda",)),
+    "islev": (govde("iken doğru { kır(); }"), "işlev kır() {} " + govde("iken yanlış { kır(); }"),
+              "T002", "kır", ("kır bu kapsamda",)),
+    "parametre": ("işlev f(x) {}", "işlev f(x: tam32) {}", "P013", ")", ("Ad ile tip", "':'")),
 }

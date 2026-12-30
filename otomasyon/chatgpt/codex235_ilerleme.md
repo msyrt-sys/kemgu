@@ -27,3 +27,7 @@ Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan �
   −2, −2, −2, −3. Aynı ikiliyle üç ölçüm birebir. İlk sayaçta uzun
   bloklar ADD sınırına takıldı, 4095'te ayırıp yeniden kurdum.
   Konak ve iki çıplak hedefin her birinde 727 aynı IR ve 52 aynı ret.
+- [x] 6 · 14.41 · 20 + 9 çift, üç kip. Geçici derleyicide 12 ileti
+  bozuldu, 14 tanık ileti nedeniyle kırmızı. Süre 3,0 sn. Test
+  kopyasının konak dosya yolu düzeltildikten sonra gerçek bozma çalıştı.
+  235 tarifi konak şemsiyesine bağlı. Seçim tam takım.
