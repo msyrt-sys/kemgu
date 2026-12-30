@@ -31,3 +31,9 @@ Seçici tam takıma genişlerse yalnız adı verilen hedefler çalıştırılır
    sinyalle ölüm, dolu halkada son okurun kapanışı üçer kez sınandı.
    İkinci bekleme -10 verdi. Havuz ve bekleyen maskeleri sıfırlandı.
    Seçici test_tumu seçti, paralel ek uyarınca koşulmadı.
+
+5. 03.28 · 2 ve 4 vCPU'da hata önceliği, hizasız sarma, iki okuyucunun
+   ilerlemesi, UDP taşması ve kısaltma, seri Ctrl+C ve sonuç 143 geçti.
+   calistir_bm_x86_uefi_kabuk, calistir_bm_x86_smp_surec_boru ve
+   calistir_bm_x86_surec_abi geçti. calistir_bm_x86_uefi_smp adı yok.
+   Seçim test_tumu olduğu için paralel ek uygulandı.

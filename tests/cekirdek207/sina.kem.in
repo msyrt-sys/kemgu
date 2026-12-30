@@ -71,6 +71,15 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     }
     eğer kag_esit(ad,"veri") { ver tur207(p,0); }
     eğer kag_esit(ad,"kapat") { ver tur207(p,1); }
+    eğer kag_esit(ad,"hata") { ver hata207(p); }
+    eğer kag_esit(ad,"sar") { ver sar207(p); }
+    eğer kag_esit(ad,"adil") { ver adil207(p); }
+    eğer kag_esit(ad,"udp") { ver udp207(p); }
+    eğer kag_esit(ad,"iptal") {
+        eğer sis_boru(p)!=0 { ver 91; }
+        kag_satir("IPTAL207");
+        ver sis_oku(sis_alan(p,0),p,1);
+    }
     eğer sis_islemci_sayisi()!=kag_sayi(ad,4) { ver 4; }
     değişken i: tam64=0;
     iken i<12 {

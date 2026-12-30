@@ -7,17 +7,19 @@ from tempfile import TemporaryDirectory
 
 from olc207 import D, derle207, oku, pc_ac, SeriAkis
 from surec_kahin import SurecConsole
+from bekle import bekle
+from kabuk100 import seri_komut
 
 
 def sinama(w):
-    return derle207(w, False, {'s': oku(D/'sina.kem.in')})
+    return derle207(w, False, {'s': oku(D/'sina.kem.in')+oku(D/'davranis.kem.in')})
 
 
 @contextmanager
 def ac(w, pc, elf, cpu):
-    with pc_ac(w, pc, elf, cpu, ag=('-nic', 'none')) as (q, p, seri), seri.open('rb') as f:
+    with pc_ac(w, pc, elf, cpu, ag=('-nic', 'user,model=e1000,restrict=on,ipv6=off')) as (q, p, seri), seri.open('rb') as f:
         c = SurecConsole(w, q, p, seri)
-        assert [*sorted(a['cpu-index'] for a in q.call('query-cpus-fast'))] == list(range(cpu))
+        assert sorted(a['cpu-index'] for a in q.call('query-cpus-fast')) == list(range(cpu))
         assert not q.call('query-kvm')['enabled']
         f.seek(0, 2)
         yield c, SeriAkis(p, f)
@@ -42,6 +44,19 @@ def sira(w, pc, elf, cpu):
         assert c.sayi('kxs_pid_son') == once+13
         assert c.sayi('ks_boru_uyku') == c.sayi('kxs_havuz_dolu') == 0
         print('SIRA207 OK', cpu, flush=True)
+        for ad in ('hata', 'sar', 'adil', 'udp', 'veri', 'kapat'):
+            baslat(uart, ad)
+            bitti(uart)
+            assert c.sayi('ks_boru_uyku') == c.sayi('kxs_havuz_dolu') == 0
+        baslat(uart, 'iptal')
+        uart.bekle(b'IPTAL207\n')
+        bekle('boru beklemesi', lambda: c.sayi('ks_boru_uyku'), surec=c.p)
+        uart.gonder(b'\x03')
+        ham = uart.bekle(b'KABUK_HAZIR\n', 8)
+        assert ham == b'^C\nKABUK_HAZIR\n', ham
+        assert seri_komut(uart, 'sonuc') == b'\n143\nKABUK_HAZIR\n'
+        assert c.sayi('ks_boru_uyku') == c.sayi('kxs_havuz_dolu') == 0
+        print('DAVRANIS207 OK', cpu, flush=True)
 
 
 if __name__ == '__main__':
