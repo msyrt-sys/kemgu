@@ -79,7 +79,7 @@ def tur(es, boz):
 def kos(w, pc):
     from sina import programlar, denetle
     elf = olc207.derle207(w, False, {'kayip': olc207.oku(D/'kayip.kem.in')})
-    elf.update(programlar(w, 4096))
+    elf.update(programlar(w, 50000))
     d = w/'hat'
     with EthernetEs(dizin=w) as hat:
         ag = ['-netdev', hat.qemu_netdev(), '-device', f'e1000,netdev=n0,mac={MAC.hex(":")}']
@@ -98,7 +98,7 @@ def kos(w, pc):
             except Exception:
                 print(seri.read_bytes()[-240:])
                 raise
-            denetle(uart, 4096)
+            denetle(uart, 50000)
             c.expected = c.output()
             c.shutdown()
 

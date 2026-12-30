@@ -111,7 +111,7 @@ def kos(w, pc, model, adet, kisa, linux=None):
         k, u, simge = v[ad]
         assert k > 0 and u > 0
         print(ad, k, u, round((k+u)/n, 4), simge)
-    return v
+    return {ad: sum(v[ad][:2])/n for ad, n in zip(IS, [32, adet*16384, adet*16384, 2*kisa])}
 
 
 if __name__ == '__main__':

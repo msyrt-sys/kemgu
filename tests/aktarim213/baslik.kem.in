@@ -1,0 +1,53 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+// Taşıyıcının verdiği toplam, eski tam sağlamayla aynı kararı vermeli.
+küresel değişken r213: tam64=213;
+işlev sec213(n: tam32) -> tam32 { güvensiz { r213=r213*48271%2147483647; ver ((r213>>4)%(n olarak tam64)) olarak tam32; } }
+işlev ayni213(a: TcpBaslik,b: TcpBaslik) -> mantıksal {
+    ver a.h==b.h ve a.n==b.n ve a.sp==b.sp ve a.dp==b.dp ve a.seq==b.seq ve a.ack==b.ack ve a.bayrak==b.bayrak ve a.pencere==b.pencere;
+}
+işlev toplam213() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    değişken kabul: tam32=0;
+    değişken tur: tam32=0;
+    iken tur<20000 {
+        değişken n: tam32=sec213(1461);
+        değişken i: tam32=0;
+        iken i<24 { dizi_yaz(b,20+sec213(1480),sec213(256) olarak dtam8); i=i+1; }
+        değişken boy: tam32=tcp_bas_yaz(b,0,n,167772162,167772161,1+sec213(65535),1+sec213(65535),sec213(2147483647) olarak tam64,sec213(2147483647) olarak tam64,24,sec213(65536));
+        // Üçte biri tek bit bozuk. Yalnız yazılan aralıkta.
+        eğer tur%3==0 { i=sec213(boy); dizi_yaz(b,i,(ag_b8(b,i)^(1<<sec213(8))) olarak dtam8); }
+        // Katlanmış kesit toplamı: sıfır ilk değerle sağlamanın tümleyeni.
+        değişken k: tam64=(65535^ag_saglama(b,0,boy,0)) olarak tam64;
+        değişken eski: TcpBaslik=tcp_baslik(b,0,boy,167772162,167772161);
+        eğer değil ayni213(eski,tcp_baslik_toplamli(b,0,boy,167772162,167772161,k)) { ver 61; }
+        // Aralık dışı toplam yok sayılır, sağlama yeniden hesaplanır.
+        eğer değil ayni213(eski,tcp_baslik_toplamli(b,0,boy,167772162,167772161,-1)) { ver 62; }
+        eğer tur%3!=0 { eğer eski.h!=20 { ver 63; } kabul=kabul+1; }
+        tur=tur+1;
+    }
+    eğer kabul!=13333 { ver 64; }
+    ver 0;
+}
+// Pencere 250, MSS 100. Python: divmod(250,100) == (2,50).
+işlev yarim213() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(1024),bayt_sifir(1024));
+    s.durum=TCP_BAGLI; s.mss=100; s.pencere=250;
+    eğer tcp_yaz(&değişken s,b,0,1000)!=1000 { ver 71; }
+    eğer tcp_cikar(&değişken s,b,0,1)!=120 veya tcp_cikar(&değişken s,b,0,1)!=120 { ver 72; }
+    eğer tcp_cikar(&değişken s,b,0,1)!=0 veya s.tx_ucus!=200 { ver 73; }
+    // Uçuşta veri yokken küçük pencere yine kullanılır, yoksa akış kilitlenir.
+    değişken t: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(1024),bayt_sifir(1024));
+    t.durum=TCP_BAGLI; t.mss=100; t.pencere=50;
+    eğer tcp_yaz(&değişken t,b,0,1000)!=1000 veya tcp_cikar(&değişken t,b,0,1)!=70 { ver 74; }
+    // Kısa ileti pencereye sığıyorsa beklemez.
+    değişken u: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(1024),bayt_sifir(1024));
+    u.durum=TCP_BAGLI; u.mss=100; u.pencere=250;
+    eğer tcp_yaz(&değişken u,b,0,130)!=130 veya tcp_cikar(&değişken u,b,0,1)!=120 veya tcp_cikar(&değişken u,b,0,1)!=50 { ver 75; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken k: tam32=toplam213();
+    eğer k!=0 { ver k; }
+    ver yarim213();
+}
