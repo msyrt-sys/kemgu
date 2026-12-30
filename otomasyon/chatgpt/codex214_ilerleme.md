@@ -48,3 +48,68 @@ başlatacağından yalnız bölüm kapılarını çalıştırıyorum.
    paylı sayma, NUL yerine 1 yazma, konum çakışmasını aynı tanı sayma,
    takma adı kabul etme ayrı ayrı kırmızı. 754 tanı kaynağı ve iki
    mimaride 579'ar programın çıkışı tabanla aynı. Seçim tam takım.
+
+## Son doğrulama · 30.12.2026 TRT
+
+09.15–09.20 arası bölüm kapılarının tümü geçti. Komutlarda en çok
+`make -j2`, üretilen programlar için `/home/msyrt/sinirli.sh` kullanıldı.
+Beklenen paniklerde Linux döküm yardımcısının çalışmasını önlemek için
+son koşumun çekirdek dökümü sınırı 1 bayttı.
+
+| Kapı | Sonuç |
+|---|---|
+| `calistir_codegen_bootstrap` | Eski tohumdan kurulum, iki kuşakta 366.654 IR satırı birebir. 754 tanı dosyasının 624'ü hatalı, sonuçlar aynı. |
+| `calistir_dizi_sinir_test` | 142/142, ayrıca 28 konuk koşumu ve x86_64 derlemesi. |
+| `calistir_check_kapisi` | 727/752 geçti, mevcut 25 muafiyet, 0 ret. |
+| `calistir_kural_korpus` | 173 çift ve 350 tam hüküm. |
+| `calistir_lsp168` | 20.000 adım, 101 RSS örneği, eğim 0,00 B/adım. |
+| `calistir_lig680` | Kural izleri ve panikler eşit. |
+| `calistir_derleme_olcum` | Kabuk dahil ölçüm tamamlandı. |
+| `calistir_esdeger` | 747 kaynak, 4.085 varyant, 20.759 yer, 0 hata. |
+| `calistir_llvm_test` | 321/321. |
+| `calistir_uretken` | 300 + 3.000 ve karma 120 + 1.200 geçti. Mevcut `g258_kapanis_G006.kem` hâlâ açık. |
+
+Aynı taban kaynağında son ölçüm 454,804 → 453,821 ms. %0,22 fark
+kazanç sayılmadı. Liste kuruluşu sayısı %5,11 azaldı. 8.000 T002 için
+394,429 → 37,668 ms, 11.732 → 12.180 KiB. İki tanı kipinde 754'er
+kaynağın ve ARM64 ile x86_64 çıplak hedeflerinde 579'ar kaynağın
+dönüş kodu, stdout ve stderr akışları birebir eşit. Her mimaride 567
+başarı ve 12 ret vardı. Sonuçlar ve tekrarlama komutları
+[bulgularda](../../docs/drivers/codex214_bulgular.md).
+
+## Kapanış kapıları
+
+İlk envanter denetiminde görülen iki eski Lig 680 satır numarasını
+09.21'de `tools/sabotaj/denetle.py --yaz` yeniledi. Yüzey haritası
+kapı sayısını 446'dan 447'ye çıkardı. Altın tablolarına yalnız iki yeni
+örneğin dört çıktı ve altı sonuç satırı eklendi. Üretilen dosyalar
+tek ayrı commit'te toplandı.
+
+| Kapı | Sonuç |
+|---|---|
+| `calistir_derleme214` | Sekiz test geçti. Sekiz tamsayı türü ve 980 kapasite/boy çifti dahil. |
+| `calistir_uretilenler` | 65 dosya güncel, 0 yenileme. |
+| `calistir_sabotaj158` | 23 test geçti. 963 kayıttan 236'sını araç statik olarak çözemedi, 0 hata. Geniş koşum kaydı yok, yerleşim ve yaş doğrulanamadı. |
+| `calistir_kapi_kayit` | 1.069 canlı harita satırı, 1.024 kapı, 94 gerekçeli istisna. |
+| `calistir_kapi178` | 10 test ve bozma denetimleri geçti. |
+| `calistir_kapi_kapsam` | 631 çağrı kalıbı ve 631 giriş. |
+| `calistir_tarif_tasinabilir` | 187 dosya geçti. |
+| `calistir_belge_baglari` | 150 belge, 58 tarihsel veya dış ad, 40 açıklanmış kısa ad. |
+| `calistir_kapi_secici` | Seçim örnekleri ve 318 kapının kaynak bağı geçti. |
+| `calistir_altin_cikti` | 4.589 satır, 0 fark. |
+| `calistir_altin_sonuc` | 4.086 satır, 16 çekirdek birimi. 5 üyelik veya kaynak bozulması ve 7 sonuç bozulması yakalandı. |
+| `calistir_chatgpt_kopru` | Dil kartı ve 323 test geçti. |
+| `lint` | 09.24'te uyarısız geçti. |
+
+Toplam 23 farklı kapı başarılı. Kök hedefi bulunmayan kapılarda
+`-f Makefile -f tests/drivers/mk/<ilgili dosya>`, lint için
+`-f Makefile -f tests/drivers/Makefile.drivers` kullanıldı. QEMU
+çağrıları aynı anda tek örnek için yerel kilitten geçti. Dalga 214
+belge envanteri başlıkla sınırlı. Kök veya `belgeler/` altında yeni
+Markdown belgesi yok.
+
+`git diff --check e19e1e199` temiz. Görev commit'i hariç 19 yolun hepsi
+kapsam içinde. Sekiz korunan işlev önekiyle eşleşen 128 tanım
+e87894f07 ile birebir aynı. Son seçim de `test_tumu` olduğundan
+`test_secili` yürütülmedi. Tam, geniş ve dayanıklılık takımları
+paralel koşum eki uyarınca entegrasyona bırakıldı.
