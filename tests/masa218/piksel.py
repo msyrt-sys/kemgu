@@ -51,3 +51,6 @@ if __name__ == '__main__':
         boz(w, s, 'kopya', 'sis_alan(oku,i+3)', 'sis_alan(oku,i+2)', 51)
         boz(w, s, 'dolgu', 'v=v|(v<<32)', 'v=v|(v<<31)', 52)
         boz(w, s, 'karisim', '+0x80008', '+0x70007', 53)
+        ortulu = oku(D/'ortulu.kem.in')
+        dene(w, 'ortulu', ortulu, 0)
+        boz(w, ortulu, 'acik', 'm,2,100,100', 'm,2,120,100', 3)
