@@ -40,4 +40,24 @@ def sun(s):
             f"Content-Length: {len(veri.encode())}\r\nConnection: close\r\n\r\n{veri}")
 
 
-ARACLAR = {"sun": sun, "ara": ara, "json": bicim, "csv": tablo}
+def depo(s):
+    d, cevap = {}, []
+    for satir in s.splitlines():
+        match satir.split(" "):
+            case ["al", k]:
+                cevap.append(d.get(k, "-"))
+            case ["koy", k, v] if k and v and v != "-":
+                d[k] = v
+            case ["sil", k]:
+                d.pop(k, None)
+            case _:
+                raise ValueError
+    return "\n".join(cevap)
+
+
+def sik(s):
+    from itertools import groupby
+    return "".join(f"{len(list(g))}:{x}" for x, g in groupby(s))
+
+
+ARACLAR = {"sik": sik, "depo": depo, "sun": sun, "ara": ara, "json": bicim, "csv": tablo}

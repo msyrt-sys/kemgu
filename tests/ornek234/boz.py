@@ -10,6 +10,8 @@ BOZMALAR = [
     ("bicim", 'ek(girinti, "  ")', 'ek(girinti, " ")', 21),
     ("tablo", "x = -x;", "x = x;", 31),
     ("http", "say(metin_uzunluk(govde))", "say(metin_uzunluk(govde) + 1)", 41),
+    ("depo", "v = a[2];", "v = a[1];", 51),
+    ("dizi", "adet = adet + 1;", "adet = adet + 2;", 61),
 ]
 
 

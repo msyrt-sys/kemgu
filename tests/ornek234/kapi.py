@@ -36,6 +36,9 @@ def dene(ikili, ad, girdi, cevap=None, kod=0):
 
 def sinamalar(ikili):
     iyi = {
+        "sik": ["", "çç:", "😃😃x", "a" * 103, "42::\n\nş"],
+        "depo": ["koy a b\nal a", "koy c x\nkoy ç y\nal c\nsil c\nal c\nal ç",
+                 "sil b\nal b", "koy a 1\nkoy a 2\nal a\n", ""],
         "sun": ["GET / HTTP/1.0\r\n\r\n", "GET /x HTTP/1.1\r\n\r\n", "?\r\n\r\n"],
         "ara": ["ç\nağaç", "a\na\nba\n\naa\n", ".*\na.b\n.*", "k\n", "x\nY"],
         "json": [json.dumps(x, ensure_ascii=False) for x in
@@ -44,6 +47,8 @@ def sinamalar(ikili):
                 "n\n" + "1000000000\n" * 4, "a,b,c\n,,0\nx,y,2"],
     }
     kotu = {
+        "sik": [],
+        "depo": ["koy a", "al", "sil a b", "koy ç -", "al  x"],
         "sun": [],
         "ara": ["", "\n", "x"],
         "json": ["", "[1,]", "[}", "true false", '"a', "01", "[" * 150 + "]" * 150],
@@ -62,6 +67,30 @@ def sinamalar(ikili):
     dene(ikili, "json", r'[1.00,"\u00e7"]', '[\n  1.00,\n  "\\u00e7"\n]')
 
 
+def kalicilik(ikili, d):
+    yol = d / "defter"
+    yol.touch()
+
+    def islem(komut, kod, cevap=None):
+        p = subprocess.run([ikili, "gunluk", yol, komut], capture_output=True, timeout=5)
+        if p.returncode != kod or (cevap is not None and p.stdout != (cevap + "\n").encode()):
+            raise AssertionError((komut, kod, p.returncode, p.stdout))
+
+    islem("koy a 1\nkoy ş 2\nal ş", 0, "2")
+    islem("al a\nsil ş", 0, "1")
+    islem("al ş\nal a", 0, "-\n1")
+    islem("koy x 2\nbozuk", 1)
+    veri = "koy a 1\nkoy ş 2\nsil ş\n".encode()
+    if yol.read_bytes() != veri:
+        raise AssertionError("günlük izi")
+    for son in (b"koy a", b"al a\n", b"sil\n", b"\x00\n"):
+        yol.write_bytes(veri + son)
+        islem("koy a 3", 1)
+        if yol.read_bytes() != veri + son:
+            raise AssertionError("bozuk günlük değişti")
+    print("günlük 8 açılış geçti")
+
+
 def main():
     with tempfile.TemporaryDirectory(dir="build", prefix="atolye-") as yol:
         d = Path(yol).resolve()
@@ -73,6 +102,11 @@ def main():
         for n in ("-1", "0", "3", "2\r\nContent-Length: 2"):
             dene(ikili, "yanit", f"HTTP/1.0 200 OK\r\nContent-Length: {n}\r\n\r\nç", kod=1)
         ag_dene(ikili)
+        kalicilik(ikili, d)
+        for s in ("", "çç:", "😃😃x", "a" * 103, "42::\n\nş"):
+            dene(ikili, "coz", ARACLAR["sik"](s), s)
+        for s in ("0:x", "1", "x:y", "1:", "1048577:a", "1:z524288:ş"):
+            dene(ikili, "coz", s, kod=1)
         print("ORNEK234 OK", len(ARACLAR), "proje")
 
 

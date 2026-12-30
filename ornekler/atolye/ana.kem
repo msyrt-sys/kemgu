@@ -3,6 +3,8 @@ kullan ornekler::atolye::ara::{ara};
 kullan ornekler::atolye::bicim::{bicim};
 kullan ornekler::atolye::tablo::{tablo};
 kullan ornekler::atolye::http::{sun, yanit, istek};
+kullan ornekler::atolye::depo::{gunluk};
+kullan ornekler::atolye::dizi::{sik, coz};
 
 işlev calistir(ad: metin, s: metin) -> sonuç<metin, metin> {
     eğer ad == "ara" { ver ara(s); }
@@ -11,10 +13,16 @@ işlev calistir(ad: metin, s: metin) -> sonuç<metin, metin> {
     eğer ad == "sun" { ver sun(s); }
     eğer ad == "yanit" { ver yanit(s); }
     eğer ad == "istek" { ver istek(s); }
+    eğer ad == "depo" { ver gunluk("", s); }
+    eğer ad == "sik" { ver sik(s); }
+    eğer ad == "coz" { ver coz(s); }
     ver hata("bilinmeyen araç");
 }
 
 işlev main() -> tam32 {
+    eğer arg_sayi() == 4 ve arg_al(1) == "gunluk" ve arg_al(2) != "" {
+        ver bildir(gunluk(arg_al(2), arg_al(3)));
+    }
     eğer arg_sayi() == 3 { ver bildir(calistir(arg_al(1), arg_al(2))); }
     eğer arg_sayi() == 4 ve arg_al(2) == "--dosya" {
         eşleş dosyadan(arg_al(3)) {

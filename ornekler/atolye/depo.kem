@@ -1,0 +1,76 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan stdlib::dosya::{ekle};
+kullan stdlib::eslem::{eslem_koy, eslem_bul_ya_da};
+
+// Her satır bir işlem. Boş değer tutulmadığı için silinen kayda
+// boş metin yazmak yeterli. Var olan anahtar yeniden kullanılabilir.
+işlev oynat(s: metin, eski: mantıksal, adlar: Dizi<metin>, degerler: Dizi<metin>,
+             kayit: Dizi<metin>) -> sonuç<metin, metin> {
+    değişken cikti = "";
+    değişken satirlar = ayir(s, 10);
+    değişken i = 0;
+    iken i < dizi_boyut(satirlar) {
+        değişken t = satirlar[i];
+        i = i + 1;
+        eğer t == "" ve i == dizi_boyut(satirlar) { ver tamam(cikti); }
+        değişken a = ayir(t, 32);
+        değişken n = dizi_boyut(a);
+        eğer n < 2 veya a[1] == "" { ver hata("anahtar"); }
+        eğer a[0] == "al" ve n == 2 ve değil eski {
+            değişken v = eslem_bul_ya_da(adlar, degerler, a[1], "");
+            eğer cikti != "" { cikti = metin_birlestir(cikti, satir()); }
+            eğer v == "" { v = "-"; }
+            cikti = metin_birlestir(cikti, v);
+        } değilse {
+            değişken v = "";
+            eğer a[0] == "koy" ve n == 3 ve a[2] != "" ve a[2] != "-" {
+                v = a[2];
+            } değilse eğer a[0] != "sil" veya n != 2 {
+                ver hata("işlem");
+            }
+            eslem_koy(adlar, degerler, a[1], v);
+            eğer değil eski { dizi_ekle(kayit, t); }
+        }
+    }
+    ver tamam(cikti);
+}
+
+// Yol boşsa bellek içi çalış. Kalıcı kipte önce günlüğün tamamını
+// doğrula. Yarım kalmış son kaydın arkasına yeni işlem ekleme.
+genel işlev gunluk(yol: metin, s: metin) -> sonuç<metin, metin> {
+    değişken adlar: Dizi<metin> = [];
+    değişken degerler: Dizi<metin> = [];
+    değişken kayit: Dizi<metin> = [];
+    değişken boy = 0;
+    eğer yol != "" {
+        eşleş dosyadan(yol) {
+            hata(m) => { ver hata(m); }
+            tamam(t) => {
+                boy = metin_uzunluk(t);
+                eğer boy > 0 ve değil metin_biter(t, satir()) { ver hata("yarım kayıt"); }
+                eşleş oynat(t, doğru, adlar, degerler, kayit) {
+                    hata(m) => { ver hata(m); }
+                    tamam(x) => {}
+                }
+            }
+        }
+    }
+    değişken cevap = oynat(s, yanlış, adlar, degerler, kayit);
+    eşleş cevap {
+        hata(m) => { ver hata(m); }
+        tamam(x) => {
+            eğer yol != "" ve dizi_boyut(kayit) > 0 {
+                değişken yeni = "";
+                için t: kayit { yeni = metin_birlestir(yeni, ek(t, satir())); }
+                değişken n = metin_uzunluk(yeni);
+                eğer boy + n > 1048576 { ver hata("günlük dolu"); }
+                eşleş ekle(yol, yeni) {
+                    hata(m) => { ver hata(m); }
+                    tamam(k) => { eğer k != n { ver hata("kısa yazma"); } }
+                }
+            }
+            ver tamam(x);
+        }
+    }
+    ver hata("günlük");
+}

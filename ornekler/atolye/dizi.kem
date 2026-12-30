@@ -1,0 +1,46 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan stdlib::metin::{cp_bayt_sayisi};
+
+// Bir koşu = ondalık adet, iki nokta, tek Unicode kod noktası.
+// Son karakter sayı veya iki nokta olsa bile sınır bellidir.
+genel işlev sik(s: metin) -> sonuç<metin, metin> {
+    değişken i = 0;
+    değişken n = metin_uzunluk(s);
+    değişken t = "";
+    iken i < n {
+        değişken boy = cp_bayt_sayisi(bayt(s, i));
+        değişken harf = metin_kes(s, i, boy);
+        değişken adet = 1;
+        i = i + boy;
+        iken i + boy <= n ve metin_kes(s, i, boy) == harf {
+            adet = adet + 1;
+            i = i + boy;
+        }
+        t = metin_birlestir(t, uc(say(adet), ":", harf));
+    }
+    ver tamam(t);
+}
+
+genel işlev coz(s: metin) -> sonuç<metin, metin> {
+    değişken i = 0;
+    değişken n = metin_uzunluk(s);
+    değişken t = "";
+    değişken kalan_boy = 1048576;
+    iken i < n {
+        değişken bas = i;
+        iken i < n ve bayt(s, i) != 58 { i = i + 1; }
+        eğer i + 1 >= n { ver hata("eksik koşu"); }
+        değişken adet = dogal(metin_kes(s, bas, i - bas), kalan_boy);
+        i = i + 1;
+        değişken boy = cp_bayt_sayisi(bayt(s, i));
+        eğer adet < 1 veya adet * boy > kalan_boy veya i + boy > n { ver hata("boy"); }
+        kalan_boy = kalan_boy - adet * boy;
+        değişken harf = metin_kes(s, i, boy);
+        iken adet > 0 {
+            t = metin_birlestir(t, harf);
+            adet = adet - 1;
+        }
+        i = i + boy;
+    }
+    ver tamam(t);
+}

@@ -3,6 +3,8 @@ kullan ornekler::atolye::ara::{ara};
 kullan ornekler::atolye::bicim::{bicim};
 kullan ornekler::atolye::tablo::{tablo};
 kullan ornekler::atolye::http::{sun, yanit, istek};
+kullan ornekler::atolye::depo::{gunluk};
+kullan ornekler::atolye::dizi::{sik, coz};
 
 işlev esit(r: sonuç<metin, metin>, beklenen: metin) -> mantıksal {
     eşleş r {
@@ -40,5 +42,10 @@ işlev main() -> tam32 {
     }
     eğer değil red(yanit("HTTP/1.0 200 OK")) { ver 44; }
     eğer değil red(istek(ek("/", lf))) { ver 45; }
+    eğer değil esit(gunluk("", uc("koy a b", lf, "al a")), "b") { ver 51; }
+    eğer değil red(gunluk("", "koy a")) { ver 52; }
+    eğer değil esit(sik("çç:"), "2:ç1::") { ver 61; }
+    eğer değil esit(coz("2:ç1::"), "çç:") { ver 62; }
+    eğer değil red(coz("0:a")) { ver 63; }
     ver 0;
 }
