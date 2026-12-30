@@ -48,3 +48,9 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
 - Dalga 207 sayacı 64 aralığı aşınca QEMU eklentisi başlatılamadı.
   Kitaplığı tek ölçüm aralığına aldım. 46 ayrı içerik ve RAM denetimi
   duruyor. Soğuk iki ELF derlemesi dahil 61,69 sn, süre hedefi açık.
+
+## 6 · 01.37
+
+- calistir_html273 önbellekli 22,26 sn, iki kez 70/70. Tek 60 sn
+  sınırı ve sırayla iki konuk. 207 sayacı, dönüşler ve serbest
+  liste birlikte okunuyor. Bozma koşusu ayrıca çalıştırılıyor.

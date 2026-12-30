@@ -1,0 +1,6 @@
+tests/html273/*	calistir_arm_surucu_ssh
++tests/drivers/mk/273-html.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++belgeler/kitaplik/*.html	calistir_arm_surucu_ssh
++test/kullanici/masaustu.kem	calistir_arm_surucu_ssh
+docs/drivers/codex273*	calistir_belge_baglari
+otomasyon/chatgpt/codex273*	calistir_belge_baglari
