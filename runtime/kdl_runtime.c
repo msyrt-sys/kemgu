@@ -2678,10 +2678,19 @@ const char *kdl_dosya_dizin_listele_r(KdlBolge *rho, const char *yol) {
  * kümesinin parçasıydı (sıfır çağıran; codegen kullanmıyor). */
 
 /* === Komut satırı argümanları ===
- * Windows: GetCommandLineW UTF-8'e çevrilip boşluk/tırnağa göre bölünür. POSIX: /proc/self/cmdline.
+ * Windows: GetCommandLineW UTF-8'e çevrilip boşluk/tırnağa göre bölünür. glibc: kurucu işlevin aldığı argc/argv (D-1690,
+ * /proc okuması süreç başına ~25 µs idi). Öteki POSIX: /proc/self/cmdline.
  * İlk soruda okunur; boy ve sayı sınırı yoktur (4095 bayt/127 parça sınırı fazlasını SESSİZCE atıyordu, C90-002). */
 typedef struct { char **v; int32_t n; } KdlArgler;
 
+#ifdef __GLIBC__
+static KdlArgler kdl_args;   /* main'den önce bir kez yazılır, sonra yalnız okunur */
+__attribute__((constructor)) static void kdl_args_yaz(int n, char **v) {
+    kdl_args.n = v ? (int32_t)n : 0;
+    kdl_args.v = v;
+}
+static const KdlArgler *kdl_args_al(void) { return &kdl_args; }
+#else
 static char *kdl_komut_satiri(size_t *boy) {
 #ifdef _WIN32
     LPWSTR w = GetCommandLineW();   /* [D-815] ANSI kod sayfası UTF-8 yolu bozar */
@@ -2758,6 +2767,7 @@ static const KdlArgler *kdl_args_al(void) {
 #endif
     return a;
 }
+#endif
 
 int32_t kdl_arg_sayi(void) { return kdl_args_al()->n; }
 

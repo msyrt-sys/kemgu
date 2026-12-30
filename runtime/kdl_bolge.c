@@ -83,6 +83,7 @@ typedef struct KdlSayacBlok {
     _Atomic int dolu;
     KdlBolge *genel;                     /* yalnız sahibi dokunur; `dolu` el değiştirmeyi sıralar */
     KdlBolge *havuz;                     /* boş kabuklar (aynı sahiplik) */
+    KdlBolge *dilim, *dilim_sonu;        /* [D-1690] ayrılmış, henüz havuza bağlanmamış kabuklar (aynı sahiplik) */
     struct KdlSayacBlok *sonraki;        /* yayımlandıktan sonra değişmez */
 } KdlSayacBlok;
 static _Atomic(KdlSayacBlok *) kdl_sayac_bas;
@@ -101,7 +102,7 @@ static KdlSayacBlok *sayac_kur(void) {   /* iş parçacığının ilk bölgesi *
     KdlSayacBlok *y = (KdlSayacBlok *)malloc(sizeof(KdlSayacBlok));
     if (!y) return kdl_sayac_ip = &kdl_sayac_yedek;
     atomic_init(&y->olustur, 0); atomic_init(&y->serbest, 0); atomic_init(&y->dolu, 1);
-    y->genel = y->havuz = NULL;
+    y->genel = y->havuz = y->dilim = y->dilim_sonu = NULL;
     y->sonraki = atomic_load(&kdl_sayac_bas);
     while (!atomic_compare_exchange_weak(&kdl_sayac_bas, &y->sonraki, y)) { }
     return kdl_sayac_ip = y;
@@ -201,10 +202,27 @@ static void canli_ekle(uint64_t k) {
 #endif
 }
 
+/* [D-1693] BÜYÜK BLOK BÜYÜK SAYFADA. Milyon öğelik bir dizinin ilk dolduruluşunda sürenin yarısı 4 KB'lık sayfa hatalarıydı (20 MB → 5100
+ * hata). 2 MB'ı aşan blok 2 MB hizalı ayrılır, yalnız bütünüyle içindeki 2 MB'lık parçalar için öneri verilir (kuyruk 4 KB'lık sayfada
+ * kalır). Çekirdek öneriyi tutmayabilir: davranış değişmez, yalnız hız. Hizalı ayırma olmazsa eski yol. */
+#if defined(__GLIBC__) && defined(__linux__) && !defined(KEMGU_BARE_METAL) && !defined(KDL_ASAN)
+#define KDL_BUYUK_SAYFA ((uint64_t)2 * 1024 * 1024)
+extern int madvise(void *, size_t, int);
+static void *blok_bellek(uint64_t n) {
+    if (n < KDL_BUYUK_SAYFA || n > (uint64_t)SIZE_MAX / 2) return malloc((size_t)n);
+    void *p = NULL;
+    if (posix_memalign(&p, (size_t)KDL_BUYUK_SAYFA, (size_t)n) != 0) return malloc((size_t)n);
+    (void)madvise(p, (size_t)(n & ~(KDL_BUYUK_SAYFA - 1)), 14 /* MADV_HUGEPAGE */);
+    return p;
+}
+#else
+static void *blok_bellek(uint64_t n) { return malloc((size_t)n); }
+#endif
+
 static KdlBolgeBlok *blok_olustur(uint64_t kap) {
     /* sizeof(header) + kap size_t'te taşmasın (kap çok büyükse). */
     if (kap > (uint64_t)(SIZE_MAX - sizeof(KdlBolgeBlok))) return NULL;
-    KdlBolgeBlok *blk = (KdlBolgeBlok *)malloc(sizeof(KdlBolgeBlok) + (size_t)kap);
+    KdlBolgeBlok *blk = (KdlBolgeBlok *)blok_bellek((uint64_t)sizeof(KdlBolgeBlok) + kap);
     if (!blk) return NULL;
     blk->sonraki = NULL;
     blk->kapasite = kap;
@@ -217,11 +235,19 @@ static KdlBolgeBlok *blok_olustur(uint64_t kap) {
  * blokların arasında kalıp boşluğu böler (ölçüldü: derleyicinin tepesi 114 → 141 MB, canlı bayt aynı). Dilim 128 KB'ı
  * aşar → mmap, blok alanına girmez. ASan'da malloc: bırakılmış başlığa erişim görünür kalsın. */
 #if defined(KDL_SAYAC_IP) && !defined(KDL_ASAN)
+/* [D-1690] Dilimin tümünü bağlamak 57 sayfaya dokunuyordu (süreç başına ~40 µs): kabuklar bir sayfalık öbeklerle bağlanır. */
 static KdlBolge *kabuk_dilimi_ac(KdlSayacBlok *k) {
-    enum { N = 4096 };
-    KdlBolge *t = k == &kdl_sayac_yedek ? NULL : (KdlBolge *)malloc(N * sizeof *t);   /* yedek blok ortaktır: havuzu olamaz */
-    if (!t) return NULL;
-    for (int i = 0; i < N; i++) t[i].kabuk = i + 1 < N ? &t[i + 1] : NULL;
+    enum { N = 4096, OBEK = 64 };   /* N, OBEK'in katı */
+    if (k == &kdl_sayac_yedek) return NULL;   /* yedek blok ortaktır: havuzu olamaz */
+    if (k->dilim == k->dilim_sonu) {
+        KdlBolge *y = (KdlBolge *)malloc(N * sizeof *y);
+        if (!y) return NULL;
+        k->dilim = y;
+        k->dilim_sonu = y + N;
+    }
+    KdlBolge *t = k->dilim;
+    for (int i = 0; i < OBEK; i++) t[i].kabuk = i + 1 < OBEK ? &t[i + 1] : NULL;
+    k->dilim = t + OBEK;
     return k->havuz = t;
 }
 static KdlBolge *(*const volatile kabuk_dilimi_yolu)(KdlSayacBlok *) = kabuk_dilimi_ac;   /* soğuk yol gömülmesin */
