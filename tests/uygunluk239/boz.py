@@ -1,9 +1,11 @@
 """İzlenen dosyalara yazmadan gerçek kapının bozuk girdileri reddettiğini göster."""
 from dataclasses import replace
+from subprocess import CompletedProcess
+from rapor import satirlar
 import unittest
 
 from kahin import beklenti, karsilastir
-from sina import TABLO, TANIM, baglar, dogrula, katalog
+from sina import llvm_ret, TABLO, TANIM, baglar, dogrula, katalog
 
 
 class Bozma(unittest.TestCase):
@@ -43,6 +45,16 @@ class Bozma(unittest.TestCase):
         ad = "DT-SOZ-002#1"
         with self.assertRaisesRegex(ValueError, "kâhin"):
             beklenti(ad, replace(self.kat[ad], cikti="1020\n25\n"))
+
+    def test_atlanan(self):
+        with self.assertRaisesRegex(ValueError, "ölçülmedi"):
+            list(satirlar(self.veri, self.bag, {}))
+
+    def test_konum(self):
+        ir = CompletedProcess([], 1, b"", b"T001 1 3\n")
+        llvm_ret(ir, "T001:1:3")
+        with self.assertRaisesRegex(ValueError, "LLVM ret"):
+            llvm_ret(ir, "T001:1:4")
 
     def test_sonuc(self):
         for i, ad, bozuk in ((0, "DT-CAL-001#1", 0), (1, "DT-TIP-008#8", b"7\n11\n2\n"),

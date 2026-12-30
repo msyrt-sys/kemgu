@@ -8,7 +8,8 @@ import time
 
 from madde import DIZIN, TANIM, dogrula
 from tanik import katalog
-from kahin import karsilastir, calistir
+from kahin import beklenti, karsilastir, calistir
+from rapor import rapor
 
 DER = shutil.which("build/codegen")
 TABLO = DIZIN / "ornek.tsv"
@@ -76,7 +77,7 @@ def kontrol(ad, yol, o):
     if not o.kod:
         if c.returncode or not ileti.startswith("OK:") or d.stdout != b"OK\n":
             raise ValueError(f"Kabul bekleniyordu {c.returncode} {d.stdout!r}")
-        return
+        return "OK"
     kodlar = re.findall(r"^hata\[(\w+)\]:", ileti, re.M)
     satirlar = d.stdout.decode().splitlines()
     bek = [o.kod] + ([EK_TANI[ad]] if ad in EK_TANI else [])
@@ -85,6 +86,17 @@ def kontrol(ad, yol, o):
                    for kod, s in zip(bek, satirlar))
             or any(not re.search(soz, ileti) for soz in o.ileti)):
         raise ValueError(f"{o.kod} bekleniyordu {c.returncode} {kodlar} {d.stdout!r}")
+
+    return ",".join(s.replace("\t", ":") for s in satirlar)
+
+
+def llvm_ret(ir, konum):
+    # LLVM yolu aynı hatayı birden çok geçişte yazabiliyor. Her farklı
+    # konumu ve sırasını koru. Dökümdeki yinelenen kodlar ayrı sınandı.
+    tani = re.findall(r"^([A-Z]+\d+[a-z]? \d+ \d+)$", ir.stderr.decode(), re.M)
+    gelen = list(dict.fromkeys(t.replace(" ", ":") for t in tani))
+    if ir.returncode != 1 or ir.stdout or gelen != list(dict.fromkeys(konum.split(","))):
+        raise ValueError(f"LLVM ret {konum} bekleniyordu {ir.returncode} {ir.stderr[:300]!r}")
 
 
 def sozcuk(dizin):
@@ -103,6 +115,7 @@ def denetle():
     tablo = baglar(veri, TABLO.read_text(encoding="utf-8"), kat)
     iyi, kotu = (set().union(*grup) for grup in zip(*tablo.values()))
     hatalar = []
+    olcum = {}
     sayi = panik = 0
     with tempfile.TemporaryDirectory(dir=Path("build").resolve()) as td:
         kok = Path(td)
@@ -116,17 +129,19 @@ def denetle():
             o = kat[ad]
             yol = yaz(dizin, o)
             try:
-                kontrol(ad, yol, o)
-                if o.yol:
+                konum = kontrol(ad, yol, o)
+                if o.yol and not o.kod:
+                    olcum[ad] = ("tip kabulü", konum)
                     continue  # Kural korpusu yalnız tip denetimine yönelik parçalar taşır.
                 ir = kos(DER, "--llvm", yol)
                 if o.kod:
-                    if ir.returncode != 1 or ir.stdout:
-                        raise ValueError(f"LLVM ret bekleniyordu {ir.returncode} {ir.stdout[:80]!r}")
+                    llvm_ret(ir, konum)
+                    olcum[ad] = (o.kod, konum)
                     continue
                 if ir.returncode or not ir.stdout:
                     raise ValueError(f"LLVM {ir.returncode} {ir.stderr[:300]!r}")
                 gelen = calistir(kos, dizin, ir.stdout, o)
+                olcum[ad] = (repr(beklenti(ad, o)), repr(gelen))
                 karsilastir(ad, o, gelen)
                 sayi += 1
                 panik += o.cikis == -6
@@ -134,6 +149,7 @@ def denetle():
                 hatalar.append(f"{ad} {hata}")
     if hatalar:
         raise ValueError("\n".join(hatalar))
+    rapor(veri, tablo, olcum)
     print(f"{sayi} yürütme, {panik} beklenen panik")
     print(f"{len(tablo)} madde, {len(iyi)} kabul, {len(kotu)} ret, {time.monotonic()-bas:.2f} sn")
 

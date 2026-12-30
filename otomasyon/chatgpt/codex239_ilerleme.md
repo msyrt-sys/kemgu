@@ -25,3 +25,9 @@ Başlangıç 14.31 TSİ. Ölçümler yalnız bu ağacın build dizininde.
    ve bozuk belge çıktısı kırmızı. Aynı 288 yürütmede panik nesnesini
    her program için yeniden derlemek 28,48 sn, koşum başına bir kez
    derlemek 18,34 sn sürdü. 287 gereksiz C derlemesi kaldırıldı.
+4. 14.42 · Kapı 19,70 sn. Sonuç TSV'si yeniden okundu. 500 madde
+   için iki yönün tamamı, 929 kabul bağı ve 738 ret bağı var. Eksik
+   ölçüm ve LLVM tanısında sütun 3 → 4 kırmızı. Tanı kodları yanında
+   satır ve sütunlar da dökümle karşılaştırılıyor. LLVM'nin aynı konumu
+   yeniden yazabildiği görüldü. Ayrı konumlar ve ilk görülme sırası
+   korunuyor, --check ve --checkdump için tekrarlar da zorunlu.
