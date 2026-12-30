@@ -8,3 +8,6 @@ seçtiğinde paralel koşum eki gereği test_secili çalıştırılmıyor.
 - [x] 1 · 02.40. Tohumun yeniden ürettiği IR mevcut yapımla eşit.
   38 girdide yedi evre, sayaçlı ve asıl ikilinin IR ve tanıları eşit.
   Seçici test_tumu. calistir_lig276 geçti.
+- [x] 2 · 02.40. 39 × 10 sıra. Tekil 37 girdinin toplamı ve ayrıca
+  birleşik lig. Derleyici toplamına bir komut eklenince sıralama
+  reddedildi. Seçici test_tumu.
