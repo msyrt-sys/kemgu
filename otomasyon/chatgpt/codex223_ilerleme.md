@@ -1,0 +1,5 @@
+# Dalga 223 ilerlemesi
+
+Taban `h0/k118-onar` = `644a6c0e1`, görev `24457c38c`. Yerel dal `codex/dalga223`. Tek QEMU, en çok iki make işi. Tüm bölümlerde seçimi önce `python3 tools/kapi/kapi_secici.py --taban h0/k118-onar` ile kontrol ettim. Tam takımı seçtiğinde son paralel koşum kuralı gereği yürütmedim.
+
+1. 09.29 · ARM64 ve x86_64, gerçek masaüstü, iki PSF denetimi, QMP heap ve boş çerçeve. ARM ana kapısı geçti. İlk ARM ölçümünde ortak olay işlevi çağrılmadı, iz sonu denetimi kırmızı oldu. Gerçek EL0 hizmet girişini kullanınca iki ölçüm de geçti. Seçici eşlenmemiş ölçüm dosyalarına tam takım istedi.
