@@ -15465,6 +15465,8 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                 dizi_ekle(args, yv); dizi_ekle(argt, "ptr");
             }
         }
+        // [D-1651] Görünüm açan işlevde boy da görünümün `strlen`iyle ölçülür: arada yazma yoksa LLVM ikisini birleştirir.
+        eğer (kullanici == 0) ve (dizi_boyut(p.gr_n) > 0) ve metin_esit(fname, "kdl_metin_uzunluk") { p.gr_kul = doğru; fname = "kdl.uzunluk"; }
         // void çağrı: %r = atanmaz.
         eğer metin_esit(rt, "void") {
             yaz_str("  call void @"); ir_ad_yaz(fname); yaz_str("(");
@@ -20374,6 +20376,9 @@ işlev gr_bayt_dizisi(p: &değişken Ayr, t0: tam32, ref: mantıksal) -> mantık
 işlev gr_sor(p: &değişken Ayr, ad: metin, sira: tam32, ref: mantıksal) -> mantıksal {
     değişken fi: tam32 = fn_dugum_bul(p, ad);
     eğer fi < 0 { ver yanlış; }
+    değişken mo: metin = fn_modulu(p, ad);
+    // Ayrı derlenen birimin gövdesi bağlanandan farklı olabilir. Yanıt sorana bağlı olduğundan belleğe yazılmaz.
+    eğer p.birim != 0 { eğer metin_esit(mo, p.mod_onek) == yanlış { ver yanlış; } }
     değişken dg: tam32 = fi;
     değişken pad: metin = "";
     eğer sira >= 0 {
@@ -20398,9 +20403,7 @@ işlev gr_sor(p: &değişken Ayr, ad: metin, sira: tam32, ref: mantıksal) -> ma
     p.gr_yn = pos + 1;
     değişken r: mantıksal = yanlış;
     değişken gv: tam32 = fn_govde_bul(p, fi);
-    değişken mo: metin = fn_modulu(p, ad);
-    // Ayrı derlenen birimin gövdesi bağlanandan farklı olabilir.
-    eğer (gv >= 0) ve (ciplak_mi(p, fi) == 0) ve (generic_dugum_mu(p, fi) == yanlış) ve ((p.birim == 0) veya metin_esit(mo, p.mod_onek)) {
+    eğer (gv >= 0) ve (ciplak_mi(p, fi) == 0) ve (generic_dugum_mu(p, fi) == yanlış) {
         değişken eski: metin = p.mod_onek;
         p.mod_onek = mo;
         eğer bag_ortulu(p, fi) == yanlış { r = gr_uygun(p, gv, pad); }
@@ -20482,7 +20485,10 @@ işlev gr_uret(p: &değişken Ayr, idx: tam32, s: metin) -> metin {   // "" = g�
     iken i < dizi_boyut(p.gr_n) {
         eğer dizi_al(p.gr_n, i) == idx {
             p.gr_kul = doğru;
-            yaz_str("  call void @kdl.gorunum(ptr "); yaz_str(dizi_al(p.gr_reg, i)); yaz_str(", ptr "); yaz_str(s); yaz_str(")"); yb(10);
+            değişken yv: metin = bg_yuva(p, idx);   // [D-1651] döngüde okunan adın boyu ölçülmüşse yeniden ölçülmez
+            yaz_str("  call void @kdl.gorunum");
+            eğer metin_uzunluk(yv) > 0 { yaz_str("_g(ptr "); yaz_str(yv); yaz_str(", ptr "); } değilse { yaz_str("(ptr "); }
+            yaz_str(dizi_al(p.gr_reg, i)); yaz_str(", ptr "); yaz_str(s); yaz_str(")"); yb(10);
             ver dizi_al(p.gr_reg, i);
         }
         i = i + 1;
@@ -20513,6 +20519,44 @@ işlev gr_yardimci() -> tam32 {
     ysat("  %g = getelementptr i8, ptr %h, i64 24");
     ysat("  store ptr null, ptr %g");
     ysat("  ret void");
+    ysat("}");
+    ysat("define internal void @kdl.gorunum_g(ptr %y, ptr %h, ptr %s) alwaysinline {");
+    ysat("giris:");
+    ysat("  %q = getelementptr { i32, i32 }, ptr %y, i32 0, i32 1");
+    ysat("  %u = load i32, ptr %q");
+    ysat("  %k = icmp sge i32 %u, 0");
+    ysat("  br i1 %k, label %var, label %olc");
+    ysat("var:");
+    ysat("  store ptr %s, ptr %h");
+    ysat("  %a = getelementptr i8, ptr %h, i64 8");
+    ysat("  store i32 %u, ptr %a");
+    ysat("  %c = getelementptr i8, ptr %h, i64 12");
+    ysat("  store i32 %u, ptr %c");
+    ysat("  %e = getelementptr i8, ptr %h, i64 16");
+    ysat("  store i32 1, ptr %e");
+    ysat("  %g = getelementptr i8, ptr %h, i64 24");
+    ysat("  store ptr null, ptr %g");
+    ysat("  ret void");
+    ysat("olc:");
+    ysat("  call void @kdl.gorunum(ptr %h, ptr %s)");
+    ysat("  ret void");
+    ysat("}");
+    // Sığmayan boyda durdurmak çalışma zamanının işidir.
+    ysat("define internal i32 @kdl.uzunluk(ptr %s) alwaysinline {");
+    ysat("giris:");
+    ysat("  %z = icmp eq ptr %s, null");
+    ysat("  br i1 %z, label %son, label %olc");
+    ysat("olc:");
+    ysat("  %u = call i64 @strlen(ptr %s)");
+    ysat("  %b = icmp ugt i64 %u, 2147483646");
+    ysat("  %t = trunc i64 %u to i32");
+    ysat("  br i1 %b, label %uzun, label %son");
+    ysat("uzun:");
+    ysat("  %x = call i32 @kdl_metin_uzunluk(ptr %s)");
+    ysat("  br label %son");
+    ysat("son:");
+    ysat("  %n = phi i32 [ 0, %giris ], [ %t, %olc ], [ %x, %uzun ]");
+    ysat("  ret i32 %n");
     ysat("}");
     ver 0;
 }
