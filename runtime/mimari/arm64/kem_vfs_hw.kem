@@ -450,7 +450,8 @@ işlev av_dma_koy(no: tam32,b: Dizi<dtam8>) -> mantıksal {
     ver doğru;
 }
 işlev av_fat_sektor_yaz(base: tam64,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
-    eğer değil av_dma_koy(0,b) veya vblk_yaz(base,lba)!=0 { ver hata("FAT32 yazma"); }
+    eğer değil av_dma_koy(0,b) { ver hata("FAT32 yazma"); }
+    eğer vblk_yaz(base,lba)!=0 { ver hata("FAT32 yazma"); }
     ver tamam(doğru);
 }
 
