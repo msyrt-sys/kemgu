@@ -549,6 +549,16 @@ tests/masa231/dizi.py	18	?	aday	s = olc.degis(s, 'sakla: mantıksal=tr.olcek', '
 tests/masa231/dizi.py	19	?	aday	s = olc.degis(s, 'eğer olcek==1 ve bas==x ve son==x+8 {', 'eğer değil eski231() ve olcek==1 ve bas==x ve son==x+8 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa231/dizi.py	30	?	aday	eski = eski.replace(ad+'(', 'eski231_'+ad+'(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa231/dizi.py	33	?	aday	return s[:i]+olc.degis(s[i:], yer, 'eski231_'+yer.replace(',', ',eski231_'))+eski	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	44	?	aday	ek = olc.degis(ek, ad, deger)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	45	?	aday	s = olc.degis(s, 'eğer sira135>0 {', 'eğer sira135>0 ve sira135<=7 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	46	?	aday	s = olc.degis(s, 'eğer sira135==7 { kag_satir(\"SON218\"); ver 0; }', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	48	?	aday	s = olc.degis(s, yer, 'eğer sira135>=7 {\\n'+ek+'            } değilse { '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	49	?	aday	return olc.degis(s, '            eğer ac135!=0', '            }\\n            eğer ac135!=0')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	72	?	aday	s = olc.degis(s, yer, yer+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	75	?	aday	s = olc.degis(s, yer, yer+' masa_profil_saat();')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	77	?	aday	s = olc.degis(s, yer, 'masa_profil_saat(); sira135=1; '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	78	?	aday	s = olc.degis(s, 'masa_profil_saat();\\n                değişken t218',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa248/olc248.py	81	?	aday	s = olc.degis(s, yer, 'bellek248(sira135,yazi218); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/bozma.py	29	?	aday	metin = metin.replace(satir, '    return olcu(t, a) + int(d.ad == \"yerel/tam8/oku\")\\n')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	38	?	aday	DAR.replace(\"i32\", \"i8\")),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	52	?	aday	return kaynak.replace(govde[0], yeni, 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
