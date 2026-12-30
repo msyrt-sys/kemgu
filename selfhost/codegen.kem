@@ -8955,7 +8955,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare i8 @kdl_metin_bayt(ptr, i32)"); yaz_str(okur); yb(10);
     yaz_str("declare i1 @kdl_metin_esit(ptr, ptr)"); yaz_str(okur); yb(10);
     yaz_str("declare ptr @kdl_metin_birlestir(ptr, ptr)"); yb(10);
-    eğer p.ici_konak { yaz_str("declare ptr @kdl_metin_biriktir(ptr, ptr, ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_metin_uc_r(ptr, ptr, ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_metin_dort_r(ptr, ptr, ptr, ptr, ptr)"); yb(10); }   // [D-1135]
+    eğer p.ici_konak { yaz_str("declare ptr @kdl_metin_biriktir(ptr, ptr, ptr, ptr)"); yb(10); }   // [D-1135]
     yaz_str("declare ptr @kdl_metin_kes(ptr, i32, i32)"); yb(10);
     yaz_str("declare ptr @kdl_metin_baytlari(ptr)"); yb(10);               // [H0]
     yaz_str("declare ptr @kdl_metin_baytlardan(ptr, i32, i32)"); yb(10);   // [H0]
@@ -9088,7 +9088,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare void @kdl_yazdir_tam64(i64)"); yb(10);
     yaz_str("declare ptr @kdl_ondalik_bicimle(ptr)"); yb(10);
     eğer p.ici_konak { yaz_str("declare void @kdl_bolge_tur(ptr, ptr)"); yb(10); yaz_str("declare void @kdl_bolge_don(ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_bolge_isaretle(ptr)"); yb(10); yaz_str("declare ptr @kdl_bolge_dongu()"); yb(10); }
-    eğer p.ici_konak ve (p.tahliye_bolge == 1) { yaz_str("declare ptr @kdl_ondalik_bicimle_r(ptr, ptr)"); yb(10); }
+    eğer p.ici_konak ve (p.tahliye_bolge == 1) { yaz_str("declare ptr @kdl_ondalik_bicimle_r(ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_metin_uc_r(ptr, ptr, ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_metin_dort_r(ptr, ptr, ptr, ptr, ptr)"); yb(10); }
     yaz_str("declare void @kdl_yazdir_isaretsiz_tam(i32)"); yb(10);
     yaz_str("declare void @kdl_yazdir_isaretsiz_tam64(i64)"); yb(10);
     yaz_str("declare void @kdl_yazdir_onaltilik(i64)"); yb(10);
