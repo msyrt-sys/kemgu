@@ -254,10 +254,73 @@ küresel değişken kem_uart_pci_dusen: tam64=0;
     iken ilk<kgun_adet { kem_uart_ham_yaz(kgun_oku(ilk)); ilk=ilk+1; }
 }
 
+// BSP kesmesi yazar, BSP görev yolu okur. Baş ve adet değişirken IF kapalı.
+// 16550 kenar tetiklemeli: 16 baytlık bütçeyi tüketince IER üzerinden yeni
+// kenar iste. Halka doluysa ilk boş yeri açan okuyucu yeniden etkinleştirir.
+küresel değişken ku_halka: tam64=0;
+küresel değişken ku_bas: tam64=0;
+küresel değişken ku_adet: tam64=0;
+gerçekzamanlı çıplak işlev ku_kesme() {
+    eğer ku_halka==0 { ver; }
+    değişken ek: tam64=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 çevrim:65536 şablon:r#"xorq %rcx,%rcx
+1:
+cmpq $4,%rcx
+jae 2f
+movq $1,%rdx
+addw $$5,%dx
+inb %dx,%al
+testb $$1,%al
+jz 3f
+subw $$5,%dx
+inb %dx,%al
+movq $3,%r8
+addq %rcx,%r8
+andq $$4095,%r8
+movb %al,($2,%r8)
+incq %rcx
+cmpq $$16,%rcx
+jb 1b
+2:
+movq $1,%rdx
+incw %dx
+xorb %al,%al
+outb %al,%dx
+cmpq $4,%rcx
+jae 3f
+incb %al
+outb %al,%dx
+3:
+movq %rcx,$0"# çıktı("=r",&ek) girdi("r",kem_uart_port olarak tam64) girdi("r",ku_halka)
+        girdi("r",ku_bas+ku_adet) girdi("r",4096-ku_adet)
+        bozulan("~{rax}") bozulan("~{rdx}") bozulan("~{rcx}") bozulan("~{r8}") bozulan("~{flags}") bozulan("~{memory}") } }
+    ku_adet=ku_adet+ek;
+}
+çıplak işlev ku_al() -> tam32 {
+    değişken f: tam64=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"pushfq
+popq $0
+cli"# çıktı("=r",&f) bozulan("~{memory}") } }
+    değişken b: tam32= -1;
+    eğer ku_adet>0 {
+        değişken a: *dtam8=(ku_halka+ku_bas) olarak *dtam8;
+        b=(*a) olarak tam32;
+        ku_bas=(ku_bas+1)&4095;
+        ku_adet=ku_adet-1;
+        eğer ku_adet==4095 { kem_uart_yaz((kem_uart_port olarak tam64)+1,1); }
+    }
+    eğer (f&512)!=0 { güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"sti"# bozulan("~{memory}") } } }
+    ver b;
+}
 // [D-706] UART alma kancaları (kis_satir_oku, kem_gorev_cekirdek.kem). 16550: LSR (0x3FD =
 // 1021) bit0 = alınacak veri hazır; veri 0x3F8 (1016). arm64 ikizi kem_mmu.kem (PL011 RXFE).
 çıplak işlev kis_rx_hazir() -> tam32 {
-    eğer kem_uart_var() ve kem_uart_rx_dolu(kem_uart_port olarak tam64) { ver 1; }
+    eğer ku_halka!=0 {
+        değişken n: tam64=0;
+        güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"movq ($1),$0"# çıktı("=r",&n)
+            girdi("r",(&ku_adet) olarak *tam64) bozulan("~{memory}") } }
+        eğer n>0 { ver 1; }
+    } değilse eğer kem_uart_var() ve kem_uart_rx_dolu(kem_uart_port olarak tam64) { ver 1; }
     eğer kem_uart_pci_port!=0 ve kem_uart_rx_dolu(kem_uart_pci_port) { ver 1; }
     ver 0;
 }
@@ -265,7 +328,10 @@ küresel değişken kem_uart_pci_dusen: tam64=0;
     ver (kem_uart_oku(port+5)&1)!=0;
 }
 çıplak işlev kis_rx_oku() -> tam32 {
-    eğer kem_uart_var() ve kem_uart_rx_dolu(kem_uart_port olarak tam64) { ver kem_port_oku8(kem_uart_port olarak dtam16) olarak tam32; }
+    eğer ku_halka!=0 {
+        değişken b: tam32=ku_al();
+        eğer b>=0 { ver b; }
+    } değilse eğer kem_uart_var() ve kem_uart_rx_dolu(kem_uart_port olarak tam64) { ver kem_port_oku8(kem_uart_port olarak dtam16) olarak tam32; }
     eğer kem_uart_pci_port!=0 ve kem_uart_rx_dolu(kem_uart_pci_port) { ver kem_uart_oku(kem_uart_pci_port); }
     ver 0;
 }

@@ -470,20 +470,105 @@ küresel değişken arm_seri_halka: tam64=0;
 küresel değişken arm_seri_bas: tam64=0;
 küresel değişken arm_seri_adet: tam64=0;
 küresel değişken arm_seri_vade: tam64=0;
+// Tek üretici BSP'nin RX/RT kesmesi, tek tüketici BSP'nin kabuk/FD yoludur.
+// AP bu halkaya dokunmaz. Görev başı, adedi ve incelenmemiş son eki DAIF ile korur.
+// Halkanın sonuna yalnız ISR yazar. Dolu durumda gelen ilk kesme RX/RT'yi maskeler.
+küresel değişken arm_seri_irq: tam32=0;
+küresel değişken arm_seri_yeni: tam64=0;
+küresel değişken arm_seri_durdu: tam32=0;
+küresel değişken arm_seri_olay: tam32=0;
+
+// Bir girişte en çok bir FIFO (16 bayt). FR.RXFE=4, DR alt baytı, ICR.RT=6.
+// RX düzeyini FIFO boşaltır. RT'yi okumadan önce onayla ki yeni olay silinmesin.
+gerçekzamanlı çıplak işlev arm_seri_kesme(uart: tam64) {
+    değişken ek: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 çevrim:32768 şablon: r#"mov w9, #64
+str w9, [$1, #68]
+mov x10, #0
+1:
+ldr w9, [$1, #24]
+tbnz w9, #4, 2f
+cmp x10, $4
+b.hs 2f
+add x11, $3, x10
+and x11, x11, #4095
+ldr w9, [$1]
+strb w9, [$2, x11]
+add x10, x10, #1
+cmp x10, #16
+b.lo 1b
+2:
+mov $0, x10"# çıktı("=r",&ek) girdi("r",uart) girdi("r",arm_seri_halka)
+        girdi("r",arm_seri_bas+arm_seri_adet) girdi("r",ARM_SERI_BOY-arm_seri_adet)
+        bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{cc}") bozulan("~{memory}") } }
+    arm_seri_adet=arm_seri_adet+ek;
+    arm_seri_yeni=arm_seri_yeni+ek;
+    eğer arm_seri_adet==ARM_SERI_BOY {
+        güvensiz { satıriçi_asm { mimari: arm64 çevrim:2048 şablon: r#"str wzr, [$0, #56]"# girdi("r",uart) bozulan("~{memory}") } }
+        arm_seri_durdu=1;
+    }
+    arm_seri_olay=1;
+    güvensiz { satıriçi_asm { mimari: arm64 çevrim:2048 şablon: r#"dsb sy"# bozulan("~{memory}") } }
+}
+çıplak işlev arm_seri_surdur(taban: tam64) {
+    eğer arm_seri_durdu!=0 {
+        arm_seri_durdu=0;
+        kgic_yaz32(taban+56,80);
+    }
+}
 çıplak işlev arm_seri_oku(taban: tam64) -> tam32 {
-    eğer arm_seri_adet==0 { ver arm_seri_ham(taban); }
+    değişken maske: tam64=kak_irq_kapat();
+    eğer arm_seri_adet==0 {
+        kak_irq_geri(maske);
+        eğer arm_seri_irq!=0 { ver -1; }
+        ver arm_seri_ham(taban);
+    }
+    eğer arm_seri_yeni==arm_seri_adet { arm_seri_yeni=arm_seri_yeni-1; }
     değişken b: tam32=kis_buf_oku8(arm_seri_halka+arm_seri_bas,0);
     arm_seri_bas=(arm_seri_bas+1)%ARM_SERI_BOY; arm_seri_adet=arm_seri_adet-1;
     arm_seri_vade=0;
+    arm_seri_surdur(taban);
+    kak_irq_geri(maske);
     ver b;
 }
 çıplak işlev arm_seri_hazir(taban: tam64) -> mantıksal {
+    eğer arm_seri_irq!=0 { ver kas_edin(((&arm_seri_adet) olarak *tam64) olarak tam64)>0; }
     ver arm_seri_adet>0 veya (vblk_o32(taban+24)&16)==0 veya
         (arm_seri_taban!=0 ve (kis_buf_oku8(arm_seri_taban,5)&1)!=0);
 }
+// Ctrl+C anlamı o anki ön plan ve ham kiple belirlenir. Kesmenin ardından gelen
+// baytları silme. Tüketilmeyen son eki bir sonraki ön plana/kabuğa bırak.
+çıplak işlev arm_seri_suz(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
+    iken arm_seri_yeni>0 ve değil ham {
+        değişken i: tam64=(arm_seri_bas+arm_seri_adet-arm_seri_yeni)%ARM_SERI_BOY;
+        arm_seri_yeni=arm_seri_yeni-1;
+        eğer kis_buf_oku8(arm_seri_halka+i,0)==3 {
+            arm_seri_bas=(i+1)%ARM_SERI_BOY;
+            arm_seri_adet=arm_seri_yeni;
+            arm_seri_vade=0;
+            arm_seri_surdur(taban);
+            ver 1;
+        }
+    }
+    arm_seri_yeni=0;
+    eğer arm_seri_durdu==0 { ver 0; }
+    eğer arm_seri_vade==0 { arm_seri_vade=simdi+sure; }
+    eğer arm_seri_vade>simdi { ver 0; }
+    // Yalnız süre dolup alıcı hâlâ okumadıysa önceki taşma kuralını uygula.
+    değişken sonuc: tam32=arm_seri_yokla(taban,ham,simdi,sure);
+    arm_seri_surdur(taban);
+    ver sonuc;
+}
+çıplak işlev arm_seri_topla(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
+    eğer arm_seri_irq==0 { ver arm_seri_yokla(taban,ham,simdi,sure); }
+    değişken maske: tam64=kak_irq_kapat();
+    değişken s: tam32=arm_seri_suz(taban,ham,simdi,sure);
+    kak_irq_geri(maske);
+    ver s;
+}
 // 1: Ctrl+C geldi, önceki baytlar atıldı. 2: dolu halkadan sonra bayt atılmaya başlandı. 3: ikisi aynı turda. 0: hiçbiri.
 // Dolu halka önce göndereni bekletir. Program `sure` boyunca hiç okumazsa fazlası atılır ki Ctrl+C görülebilsin.
-çıplak işlev arm_seri_topla(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
+çıplak işlev arm_seri_yokla(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
     eğer arm_seri_halka==0 { arm_seri_halka=malloc(ARM_SERI_BOY) olarak tam64; }
     eğer arm_seri_halka==0 { ver 0; }
     değişken sonuc: tam32=0;
