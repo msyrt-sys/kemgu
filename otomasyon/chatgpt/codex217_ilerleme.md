@@ -76,3 +76,55 @@ Kayıt geçti, 1068 canlı satır ve 1024 kapı. Köprü kart ve 323 test geçti
 İlk koşumda üretilen yüzey haritası ve ayrı sabotaj158 koşumunda envanter
 güncel değildi. Altın 4585 satırda 0 fark, kapi178, kapsam 631/631 ve
 taşınabilirlik 187 dosya geçti.
+
+## Kapanış
+
+09.24 · Envanter için python3 -B tools/sabotaj/denetle.py --yaz,
+üretilenler için make -j2 uretilenler_yenile kullanıldı. 65 dosyadan
+birinde yüzey sayısı 446'dan 447'ye çıktı. Envanter aracı üç yeni
+adayın yanında lig680'deki iki eski satır konumunu da yeniledi.
+Bu iki çıktı son ayrı commit için ayrıldı.
+
+İkinci make -j2 test_secili TABAN=b8b5622eb dokuz hedef seçti.
+Kayıt 1024 kapı ve 94 gerekçeli istisnayla geçti. Üretilen 65 dosya
+güncel, yenilenen 0. Belge kapısı 9/9. Geniş koşum kaydı bulunmadığı
+için yerleşim doğrulanmadı uyarısı var. Geniş takım çalıştırılmadı.
+
+### Seçili koşumda tabanda da görülen hata
+
+calistir_surucu_konak içindeki calistir_hiz185, tests/hiz185/kapi.py
+satır 128'de durdu. Tekrarlama komutu aşağıda.
+
+```sh
+/home/msyrt/sinirli.sh python3 -B tests/hiz185/kapi.py sirala
+```
+
+b8b5622eb sürümünden alınan kapi.py, sayac.c ve sirala.kem.in ile
+dalın kopyasını aynı derleyici ve çalışma zamanıyla ayrı dizinlerde
+sınadım. İki koşumda da 263246 sonuç doğru, sakla 83, beklenen 81.
+Geçici LLVM kopyasında her vektör yazımına ayrı sayaç koyunca
+sirala_tam için 81 adet `store <4 x i32>`, hizli_sirala için iki ayrı
+`store <2 x i64>` birer kez çalıştı. Kapı tüm vektör enlerini topluyor.
+Bu, ölçüm kapsamı farkı. Görev kapsamı dışındaki kapı ve sayaç değişmedi.
+
+### Son doğrulama
+
+09.29 · test_secili dönüşü 2. Sıralama kapısı dışındaki devam eden
+yerel x86 QEMU işi tamamlandı. BELGE15 sekiz kaynak ve 178 komut,
+kılavuz 30 konu, pencere ve klavye geçti. Senaryo167 de 374 betik ve
+228 senaryoyla geçti.
+
+09.30 · Bağımsız calistir_lig217 12,94 sn, 408 eşlik, 48 ret,
+34 LLVM ve 34 ARM64 tavanı, 40 kırmızı denetim. calistir_sabotaj158
+966 kayıt, 239 statik olarak çözülemeyen kayıt ve 0 hata. Yeni üç
+adayın etkisi kısa kapıda doğrudan sınandı. calistir_belge_baglari
+150 belge, 58 tarihsel veya dış ad, 40 açıklanmış kısa ad. lint
+12 sn, çıkış 0, uyarı yok. calistir_kapi_secici ayrı koşumda 318
+bağlantıyı ve calistir_uretilenler 65 dosyayı doğruladı.
+calistir_kapi_kayit tekrar geçti. Görevde sayılan on kapanış kapısı
+ve calistir_chatgpt_kopru geçti. Seçili takımın hatası açık kaldı.
+
+tablo.py, 22 yerel belge bağlantısı ve git diff --check geçti.
+Görev commit'ine göre 37 yol, ebeveynine göre görev dosyasıyla 38 yol
+izinli kapsamda. Görev dosyası ve derleyici kaynakları değişmedi.
+Üretilen iki dosya ayrı tutuldu. Dış ağ, G6 ve AMT kullanılmadı.
