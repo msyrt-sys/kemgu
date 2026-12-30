@@ -49,3 +49,15 @@ hedef yükü ile sınırlandırınca yalnız beş sayaç kaldı. LLVM yerleşim
 uyarısından sonra aynı hedefin Clang yerleşimiyle koşum yenilendi.
 koruma_sina.c temiz 0, geçersiz sütun, taşan sayaç ve ikinin kuvveti
 olmayan boyu kabul eden üç bozma 2, 6, 9. tablo.py yeşil. Seçim test_tumu.
+
+## 6. Kısa kapı
+
+09.16 · make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_lig217
+13,09 sn. 408 eşlik, 48 ret, 34 LLVM ve 34 ARM64 tavanı. Küçük boyda
+olay bozması ilk 256 kaynağın yeniden çıkmasını beklemediğinden sessiz
+kaldı. Bozmalar orta boya taşındı. 34 yerel bozma dönütü kod 3.
+Sayaç adının gölgelenmesi düzeltildi. CRC'ye fazladan bayt denetimi
+eklemek çıktıyı korudu, ARM64 14394 > 10180 ve LLVM 47255 > 32782.
+Üç koruma ve sıfır süre ile birlikte 40 kırmızı denetim.
+ASan ve UBSan ile iki yerel karşılığın 204 çıktı ve 24 ret örneği geçti.
+Haritadan önce seçici test_tumu önerdi.

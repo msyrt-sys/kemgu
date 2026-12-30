@@ -41,7 +41,7 @@ static uint64_t karma(const uint8_t *p, size_t n) {
 int main(int argc, char **argv) {
     if (argc != 4) return 2;
     int32_t no = atoi(argv[1]), tur = atoi(argv[2]), g[8];
-    if (no < 0 || (size_t)no >= sizeof isler / sizeof *isler || tur < 0 || tur > 100) return 2;
+    if (no < 0 || (size_t)no >= sizeof isler / sizeof *isler || tur < -1 || tur > 100) return 2;
     FILE *f = fopen(argv[3], "rb");
     if (!f || fread(g, sizeof *g, 8, f) != 8 || g[0] < 1 || (g[1] != 4 && g[1] != 8)) return 2;
     KdlBolge *r = kdl_bolge_olustur();
@@ -61,6 +61,12 @@ int main(int argc, char **argv) {
     }
     if (fgetc(f) != EOF || g[7] > g[6]) return 2;
     fclose(f);
+    if (tur == -1) {
+        for (int32_t i = 0; i < 5; ++i) memcpy(d[i].v, ilk[i], boy[i]);
+        if (isler[no](r, d, d+1, d+2, d+3, d+4, g[0]) != -1) return 4;
+        puts("RET");
+        goto temizle;
+    }
     uint64_t en = UINT64_MAX;
     for (int32_t t = 0; t <= tur; ++t) {
         for (int32_t i = 0; i < 5; ++i) memcpy(d[i].v, ilk[i], boy[i]);
@@ -78,6 +84,7 @@ int main(int argc, char **argv) {
     }
     printf("%d %016" PRIx64 " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
            g[0], karma(d[4].v, boy[5]), tur ? en : 0, tepe(), komut);
+temizle:
     for (int32_t i = 0; i < 5; ++i) free(d[i].v);
     for (int32_t i = 0; i < 6; ++i) free(ilk[i]);
     kdl_bolge_serbest(r);
