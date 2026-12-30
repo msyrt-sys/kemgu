@@ -11,6 +11,13 @@ LLD, C geliştirme dosyaları ve GCC bağlantı dosyaları gerekir.
 Ubuntu'da son üçü için `lld`, `libc6-dev` ve `gcc` paketlerine bak.
 Sınanan ortam ARM64 ve Clang 18.1.3.
 
+## x86_64 çapraz arşivi
+
+Çapraz arşivde derleyici bir ELF nesnesidir. Aşağıdaki `kur.sh`
+çalışma zamanını yerel C başlıklarıyla derler ve derleyiciyi bağlar.
+Bunun için x86_64 Linux gerekir. ARM64 konakta nesnenin ELF biçimi
+denetlendi. x86_64 Linux üzerinde çalıştırma henüz doğrulanmadı.
+
 ## Arşivi aç ve kur
 
 Yalnız arşivin bulunduğu boş bir klasörde başla. Bütün adımları aynı

@@ -4,6 +4,9 @@ Masaüstünü denemek için [İlk gün kılavuzuna](kullanici/ilk_gun.md) git.
 
 Kurulum için [derleyici paketlerini](kurulum/README.md) ve gerekiyorsa
 [QEMU paketlerini](kurulum/qemu.md) kullan.
+Linux arşiviyle sanal diskleri birlikte üretmek için
+[sürüm taslağındaki paket adımlarını](surum/1.0.md#yerel-sürüm-paketini-dene) izle.
+
 Bu tablo bakım içindir. CI ile yerel geliştirme ortamında açıkça
 istenen paketleri gösterir. Temel sistem araçları ayrıca gerekir.
 
