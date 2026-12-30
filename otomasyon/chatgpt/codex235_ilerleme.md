@@ -14,3 +14,7 @@ Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan �
 - [x] 2 · 14.34 · Seçim tam takım. Dört sözlük çiftinin ilk kodu L013,
   P013, P001, P071. İlk üçünde önceki ikili yeni ileti koşulunu kaçırdı.
   Dört düzeltme de LLVM üretti. T040 tekrarı C235-013.
+- [x] 3 · 14.35 · Seçim tam takım. 8 çift geçti. Önceki ikili döngü
+  ve modül adını kaçırdı. İç kapanışa dış döngü önerisini taşıyan ilk
+  deneme elendi. Yerel kır adı kabul, kır() ve gövde dışı kır için normal T002.
+  P046 yeterliydi. C234-004 kitaplık, C234-005 ölçüm aracı kapsamı dışında.

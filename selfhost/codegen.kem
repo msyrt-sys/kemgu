@@ -40500,6 +40500,28 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
     }
     ver 0;
 }
+// Yalnız tanı için: 'kır;' tek başına bir iken gövdesinde mi?
+// Ayrıştırıcı üst düğümü çocuklarından sonra ekler. İlk kapanışta dur.
+işlev iken_deyimi_mi(p: &değişken Ayr, ad: tam32) -> mantıksal {
+    değişken alt = ad;
+    değişken n = ad + 1;
+    iken n < dizi_boyut(p.a_tk) {
+        değişken i = 0;
+        iken i < dizi_al(p.a_cs, n) {
+            eğer dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i) == alt {
+                değişken k = dizi_al(p.a_tk, n);
+                eğer (alt == ad) ve (k != TK_IFADE_DEYIMI) { ver yanlış; }
+                eğer (k == TK_ISLEV) veya (k == TK_LAMBDA) veya (k == TK_ICIN) { ver yanlış; }
+                eğer k == TK_IKEN { ver i == 1; }
+                alt = n;
+            }
+            i = i + 1;
+        }
+        n = n + 1;
+    }
+    ver yanlış;
+}
+
 // İfade alt-ağacında T002 (tanımsız) + DEGISKEN/SABIT T001. Tip/desen/yol atla.
 işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken ad: metin = dizi_al(p.a_ad, idx);
@@ -40742,6 +40764,9 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer ek_say == dizi_boyut(p.ek_i) {
                 dizi_ekle(p.ek_i, dizi_boyut(p.th_kod) - 1);
                 eğer deger_degil { dizi_ekle(p.ek_ad, metin_birlestir(nm, " bir değer değil. Değer üreten bir ifade yazın.")); }
+                değilse eğer metin_esit(nm, "kır") ve iken_deyimi_mi(p, idx) {
+                    dizi_ekle(p.ek_ad, "'kır' bir döngü komutu değildir. Devam koşulunu 'iken' satırına yazın.");
+                }
                 değilse { dizi_ekle(p.ek_ad, metin_birlestir(nm, " bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.")); }
             }
         } değilse eğer (yerel_var_mi(p, nm) == yanlış) ve secili_belirsiz_mi(p, nm) {
@@ -46914,7 +46939,7 @@ işlev kullan_yukle_hepsi(p: &değişken Ayr, kok: tam32) -> tam32 {
                     // [D-824] C `kullan_isle` sırası: önce VARLIK (T002 "secili import: modul
                     // uyesi bulunamadi"), sonra görünürlük (T041). Self varlığı hiç sormuyordu.
                     eğer ay_metin_listede(p.yuklu_mod, sm) ve ((uye_var_mi(p, sm, uye) == yanlış) veya (yeniden_son(p, sm, uye) == 0 - 2)) {
-                        tani_ek(p, metin_birlestir(uye, " modülde bulunamadı. İçe aktardığınız adı denetleyin."));
+                        tani_ek(p, metin_agac_birlestir([uye, " adı ", sy, " modülünde yok. Modülün genel adlarını denetleyin."]));
                         sekil_hata(p, c, "T002");
                     } değilse eğer ozel_uye_mi(p, sm, uye) {
                         sekil_hata(p, c, "T041");

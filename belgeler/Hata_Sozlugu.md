@@ -1551,7 +1551,7 @@ kullan stdlib::dizi olarak d;
 
 ### P046
 
-`boş` ayrılmış bir sözcük. Değişkene başka bir ad ver.
+`boş` ve `uygula` ayrılmış sözcüklerdir. Değişkene veya işleve başka bir ad verin. Örneğin `işlev uygula()` yerine `işlev calistir()` yazın.
 
 **Yanlış**
 
@@ -3029,6 +3029,9 @@ işlev f(){ değişken x: tam32 = 1; }
 ### T002
 
 Ad bu kapsamda tanımlı değil. Yazımı denetleyin veya adı içe aktarın.
+
+- Döngüyü bitirmek için `kır;` yazdıysanız devam koşulunu `iken` satırına taşıyın. Örneğin `iken i < n ve d[i] != 34` ile kapanış tırnağına kadar ilerleyin.
+- `kullan stdlib::ag::{dinle};` yazdıysanız [ağ modülünün](../stdlib/ag.kem) sunduğu adları denetleyin. `baglan` istemci bağlantısı açar. Modülde `dinle` yoktur.
 
 **Yanlış**
 
