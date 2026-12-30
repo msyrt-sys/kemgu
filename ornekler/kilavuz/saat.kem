@@ -1,0 +1,15 @@
+kullan giris::*;
+
+işlev iki(n: tam32) -> metin {
+    değişken s = tam_metin(n olarak tam64);
+    eğer n < 10 { ver metin_birlestir("0", s); }
+    ver s;
+}
+
+işlev main() -> tam32 {
+    değişken n = miktar(girdi());
+    eğer n < 0 veya n >= 24 * 60 { ver reddet(); }
+    değişken saat = iki(n / 60);
+    yazdir_metin(metin_birlestir(saat, metin_birlestir(":", iki(n % 60))));
+    ver 0;
+}

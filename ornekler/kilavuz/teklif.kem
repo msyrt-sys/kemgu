@@ -1,0 +1,16 @@
+kullan giris::*;
+kullan stdlib::metin::{bol_metin};
+kullan stdlib::temel::karsilastir::{en_kucuk_dizi};
+
+işlev main() -> tam32 {
+    değişken fiyatlar: Dizi<tam32> = [];
+    için alan: bol_metin(girdi(), ",") {
+        değişken n = miktar(alan);
+        eğer n < 1 { ver reddet(); }
+        dizi_ekle(fiyatlar, n);
+    }
+    eşleş en_kucuk_dizi(fiyatlar) {
+        değer(f) => { yazdir_tam(f); ver 0; }
+        hiç => { ver reddet(); }
+    }
+}

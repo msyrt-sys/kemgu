@@ -1,0 +1,20 @@
+kullan giris::*;
+
+işlev demle(k: kanal<tam32>, n: tam32) -> tam32 {
+    // Bir demlik sekiz bardak doldurur.
+    kanal_gönder(k, (n + 7) / 8);
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken n = miktar(girdi());
+    eğer n < 0 { ver reddet(); }
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    eşleş görev_başlat(|| demle(k, n)) {
+        tamam(g) => {
+            yazdir_tam(kanal_al(k));
+            ver görev_birleştir(g);
+        }
+        hata(m) => { yazdir_metin(m); ver 2; }
+    }
+}

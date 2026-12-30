@@ -1,0 +1,15 @@
+kullan giris::*;
+
+işlev main() -> tam32 {
+    değişken n = miktar(girdi());
+    eğer n < 0 { ver reddet(); }
+    // Tek fiş ya iptal edilir ya da bir siparişe çevrilir.
+    değişken fiş: tekkez<tam32> = tekkez_olustur(n);
+    eğer n == 0 {
+        imha(fiş);
+        yazdir_metin("iptal");
+    } değilse {
+        yazdir_metin(metin_birlestir("F-", tam_metin(kullan(fiş) olarak tam64)));
+    }
+    ver 0;
+}

@@ -1,0 +1,8 @@
+kullan giris::*;
+
+işlev main() -> tam32 {
+    değişken ad = metin_kirp(girdi());
+    eğer ad == "" { ver reddet(); }
+    yazdir_metin(metin_buyuk_tr(ad));
+    ver 0;
+}

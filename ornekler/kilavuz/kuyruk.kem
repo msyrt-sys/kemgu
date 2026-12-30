@@ -1,0 +1,20 @@
+kullan giris::*;
+kullan stdlib::metin::{bol_metin};
+
+işlev son<T>(d: Dizi<T>) -> seçimlik<T> {
+    değişken n = dizi_boyut(d);
+    eğer n == 0 { ver hiç; }
+    ver değer(d[n - 1]);
+}
+
+işlev main() -> tam32 {
+    değişken sira: Dizi<metin> = [];
+    için ad: bol_metin(girdi(), ",") {
+        değişken temiz = metin_kirp(ad);
+        eğer temiz != "" { dizi_ekle(sira, temiz); }
+    }
+    eşleş son(sira) {
+        hiç => { ver reddet(); }
+        değer(ad) => { yazdir_metin(ad); ver 0; }
+    }
+}

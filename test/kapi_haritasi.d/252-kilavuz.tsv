@@ -1,0 +1,6 @@
+ornekler/kilavuz/*	calistir_chatgpt_kopru calistir_surucu_konak
+tests/kilavuz252/*	calistir_chatgpt_kopru calistir_surucu_konak
++belgeler/kilavuz/*	calistir_surucu_konak calistir_belge_baglari
+otomasyon/chatgpt/codex252*	calistir_belge_baglari
+docs/drivers/codex252*	calistir_belge_baglari
++tests/drivers/mk/252-kilavuz.mk	calistir_surucu_konak calistir_kapi_kayit

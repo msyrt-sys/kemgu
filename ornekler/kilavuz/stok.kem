@@ -1,0 +1,17 @@
+kullan giris::*;
+
+işlev main() -> tam32 {
+    değişken s = girdi();
+    eğer s == "" { ver reddet(); }
+    değişken n = 0;
+    için b: metin_baytlari(s) {
+        // Artı bir temiz bardak ekler, eksi bir bardak alır.
+        eğer b == 43 { n = n + 1; }
+        değilse eğer b == 45 {
+            eğer n == 0 { yazdir_metin("stok bitti"); ver 1; }
+            n = n - 1;
+        } değilse { ver reddet(); }
+    }
+    yazdir_tam(n);
+    ver 0;
+}

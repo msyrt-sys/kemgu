@@ -1,0 +1,14 @@
+kullan giris::*;
+
+işlev bol(n: tam32) -> sonuç<tam32, metin> {
+    eğer n <= 0 { ver hata("kişi sayısı"); }
+    eğer 120 % n != 0 { ver hata("kalan var"); }
+    ver tamam(120 / n);
+}
+
+işlev main() -> tam32 {
+    eşleş bol(miktar(girdi())) {
+        tamam(p) => { yazdir_tam(p); ver 0; }
+        hata(m) => { yazdir_metin(m); ver 1; }
+    }
+}
