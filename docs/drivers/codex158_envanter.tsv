@@ -516,6 +516,13 @@ tests/masa218/olc.py	333	?	aday	s = degis(s, yer, 'sayac218(1,8); '+yer)	?	?	?	?
 tests/masa218/piksel.py	21	?	aday	s = oku('drivers/ekran/yuzey.kem').replace('genel ', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/piksel.py	25	?	aday	return s+govde(oku('drivers/ekran/yazi_gri.kem'), 'yazi_gri_renk').replace('genel ', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/piksel.py	41	?	aday	dene(w, ad, s.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa231/boz.py	23	?	aday	p.write_text(olc.degis(kaynak, eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa231/dizi.py	16	?	aday	s = olc.degis(s, 'sis_piksel_dikdortgeni(alan,taban,adim)', 'sun231(alan,taban,adim)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa231/dizi.py	17	?	aday	s = olc.degis(s, 'sis_piksel_satiri_oku(j olarak tam64,h.taban,', 'oku231(j olarak tam64,h.taban,')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa231/dizi.py	18	?	aday	s = olc.degis(s, 'sakla: mantıksal=tr.olcek', 'sakla: mantıksal=değil eski231() ve tr.olcek')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa231/dizi.py	19	?	aday	s = olc.degis(s, 'eğer olcek==1 ve bas==x ve son==x+8 {', 'eğer değil eski231() ve olcek==1 ve bas==x ve son==x+8 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa231/dizi.py	30	?	aday	eski = eski.replace(ad+'(', 'eski231_'+ad+'(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa231/dizi.py	33	?	aday	return s[:i]+olc.degis(s[i:], yer, 'eski231_'+yer.replace(',', ',eski231_'))+eski	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/bozma.py	29	?	aday	metin = metin.replace(satir, '    return olcu(t, a) + int(d.ad == \"yerel/tam8/oku\")\\n')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	38	?	aday	DAR.replace(\"i32\", \"i8\")),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	52	?	aday	return kaynak.replace(govde[0], yeni, 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
