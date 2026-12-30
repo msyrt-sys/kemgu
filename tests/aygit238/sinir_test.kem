@@ -1,0 +1,28 @@
+// python3 -c 'print(65536+81920,65536+16384+15*4096,15*8)'
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le64, yaz_le32, yaz_le64 };
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni, nvme_oku, nvme_adim };
+kullan drivers::nvme::komut::{ nvme_io_kur };
+kullan tests::drivers::nvme::sahte_nvme::{ SahteNvme, sahte_nvme_yeni };
+kullan tests::drivers::nvme::sahte_nvme_sur::{ nvme_test_sur };
+
+işlev liste238() -> tam32 {
+    değişken a: SahteNvme=sahte_nvme_yeni();
+    eşleş nvme_yeni(65536,4) { hata(e)=>{ver 1;} tamam(d)=>{
+        değişken s: NvmeDurum=d;
+        eşleş nvme_test_sur(&değişken s,&değişken a) { hata(e)=>{ver 2;} tamam(v)=>{} }
+        // Modelde 8 KiB sınırı var, QEMU'nun 64 KiB yolunu da iste.
+        s.azami=65536;
+        eşleş nvme_oku(&değişken s,2,128) { hata(e)=>{ver 3;} tamam(v)=>{} }
+        eşleş nvme_adim(&değişken s,gc_bos()) {
+            GcIstek::BellekYaz(p,b)=>{
+                eğer p!=147456 veya dizi_boyut(b)!=120 veya oku_le64(b,112)!=143360 { ver 4; }
+            }
+            _=>{ver 5;}
+        }
+    } }
+    eşleş nvme_io_kur(doğru,1,4294967296,0,1,4096,0) { tamam(v)=>{ver 6;} hata(e)=>{} }
+    eşleş nvme_io_kur(doğru,1,1,0,1,4096,-1) { tamam(v)=>{ver 7;} hata(e)=>{} }
+    ver 0;
+}
+işlev main() -> tam32 { ver liste238(); }

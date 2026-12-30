@@ -10,3 +10,8 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   İlk sayaç denemesinde sıfırlama eksikliği 12 yerine 24 işaretle reddedildi.
   AHCI örneğinin NVMe sonuç yazısı yalnız ölçüm kopyasında ayrıldı.
   Microvm için mevcut kanal 0 kalibrasyonu kullanıldı.
+- [x] 14.41 · 2. Hazırlama. 14 mevcut test ve yeni sınır testi yeşil.
+  Üç TCG tekrarı. 4 KiB AHCI okuma 11.565 → 10.326, 64 KiB NVMe yazma
+  84.577 → 79.023 bekleme dışı komut. DBC ofseti ve NLB bozmaları rc 2 ve 1.
+  Eski modelin 8 KiB sınırı PRP bozmasını görmedi. 64 KiB sınamasında kısa
+  tahsis panik verdi, son girdiyi yazmama rc 4 verdi.

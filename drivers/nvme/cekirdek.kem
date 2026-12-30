@@ -80,7 +80,8 @@ işlev emir_baslat(s: &değişken NvmeDurum) -> GcIstek {
             değişken p1: tam64 = 0; değişken p2: tam64 = 0;
             değişken tampon: tam64 = s.taban+16384;
             eğer s.cerceve_hedefi != 0 { tampon=s.cerceve_hedefi+(s.tamamlanan olarak tam64)*(s.blok_bayt olarak tam64); }
-            eşleş nvme_prp_listesi(tampon,(s.parca olarak tam64)*(s.blok_bayt olarak tam64),4096,s.taban+81920,s.cerceve_hedefi == 0) {
+            // Her iki tampon türünde de son listenin yalnız kullanılan girdileri okunur.
+            eşleş nvme_prp_listesi(tampon,(s.parca olarak tam64)*(s.blok_bayt olarak tam64),4096,s.taban+81920,yanlış) {
                 hata(e) => { ver nvme_hata(s,e); }
                 tamam(p) => { p1=p.bir; p2=p.iki; eğer dizi_boyut(p.listeler) > 0 { değişken l: PrpSayfa = dizi_al(p.listeler,0); s.prp=l.baytlar; } }
             }
