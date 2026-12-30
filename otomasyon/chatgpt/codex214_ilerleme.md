@@ -28,3 +28,9 @@ başlatacağından yalnız bölüm kapılarını çalıştırıyorum.
    gövde, iki kip, çıplak hedefte eski yol. Kanıtı kaldırmak sabit veri
    başvurularını 4'ten 18'e çıkardı, kapı reddetti. 768 öğede 15000 çağrı
    6,983 → 0,375 ms (7 koşunun en küçüğü).
+
+5. 09.08 · Seçim tam takım. Beş test geçti. Yerel ve tek sahipli
+   dizi için ilk kapasitenin saklı NUL payı ve büyüme sonrası boş
+   kapasite denetlendi. Bölge karşılaştırmasını etkisiz yapmak kapıyı
+   kırdı. 4096 baytta 12000 dönüş 1,860 → 1,252 ms. Kurucudan ilk
+   deneme ve sonraki iki kuşağın IR karşılaştırması geçti.

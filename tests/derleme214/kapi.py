@@ -88,6 +88,27 @@ class Kapi(unittest.TestCase):
         ir, _ = self.kos("--llvm", 0, p, ["--mimari", "x86_64-none"])
         self.assertNotIn(b"@.kdl.tablo.", ir)
 
+    def test_metin(self):
+        p = Path("test/cg_korpus/cg_dalga214_metin.kem")
+        for ek in ([], ["--tahliye"]):
+            ir, _ = self.kos("--llvm", 0, p, ek)
+            for ad in ("uret214", "sifir214"):
+                f = self.govde(ir, ad)
+                self.assertIn(b"call i32 @kdl.pay(", f)
+                self.assertIn(b"call ptr @kdl.son_metin(", f)
+            for ad in ("canli214", "ortak214", "dilim214", "adas214"):
+                f = self.govde(ir, ad)
+                self.assertNotIn(b"@kdl.son_metin(", f)
+                self.assertIn(b"@kdl_metin_baytlardan", f)
+            f = self.govde(ir, "kdl.son_metin")
+            self.assertIn(b"%tam = and i1 %bayt, %es", f)
+            self.assertIn(b"%ek = and i1 %ayni, %ilk_dolu", f)
+            self.assertIn(b"store i8 0, ptr %p", f)
+            self.assertIn(b"@kdl_metin_baytlardan", f)
+            self.calistir(ir, b"\nABCD\nABCD\nABCDE\nABCDEFGH\nA\nA\nB\nB\nAB\n")
+        ir, _ = self.kos("--llvm", 0, p, ["--mimari", "x86_64-none"])
+        self.assertNotIn(b"@kdl.son_metin", ir)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
