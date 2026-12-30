@@ -12,9 +12,7 @@ from olc import girdiler, kur, metin, olc, topla, yaz
 from olcek import islevler, kaynak
 
 
-def kazanc(ad, eski, yeni):
-    if not 0 < yeni <= eski * 97 // 100:
-        raise ValueError((ad, eski, yeni))
+TAVAN = {"sabit": 10_100_000, "ciplak": 810_000, "ad": 106_000, "büyüme": 220_000, "birleşim": 4_300}
 
 
 def olcum(d, ir):
@@ -51,17 +49,12 @@ def dene(d):
                 raise ValueError((args, rc, once[0]))
             for x in (aday, ikinci):
                 ayni(once, sonuc(x, args), args)
-    once = olcum(d, Path("build/codegen.ll").read_bytes())
+    # Yamalar ürüne girdi. Önceki derleyici yok, bu yüzden sayılar sabit tavanla sınanır.
     sonra = olcum(d, ir)
-    for ad, eski in once.items():
-        kazanc(ad, eski, sonra[ad])
-        # Aynı girdide aday geri alındığında ölçüm kırmızı olmalı.
-        try:
-            kazanc(ad, eski, eski)
-        except ValueError:
-            print(ad, eski, sonra[ad], flush=True)
-        else:
-            raise RuntimeError(ad)
+    for ad, sinir in TAVAN.items():
+        print(ad, sonra[ad], sinir, flush=True)
+        if not 0 < sonra[ad] <= sinir:
+            raise ValueError((ad, sonra[ad], sinir))
 
 
 if __name__ == "__main__":

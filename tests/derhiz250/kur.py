@@ -14,6 +14,8 @@ def kopyala(d):
     p = d / KAYNAK.name
     with p.open("xb") as f:
         f.write(KAYNAK.read_bytes())
+    if "işlev sayi_sor(" in KAYNAK.read_text(encoding="utf-8"):
+        return p   # yamalar ürüne girdi, kaynak adayın kendisi
     for ad in ("01-agac", "02-arama", "03-metin", "04-cocuk"):
         yama = YAMALAR / (ad + ".patch")
         subprocess.run(["git", "apply", "-p2", f"--directory={d}", yama], check=True)
