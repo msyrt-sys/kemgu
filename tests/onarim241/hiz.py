@@ -64,7 +64,7 @@ class Olcum(unittest.TestCase):
     def test_bozma_hedefleri(self):
         s = kod()
         self.assertCountEqual([ad for ad, _, _ in BOZ],
-                              "denetim kacis tam regex sinir say utf8 suz us".split())
+                              "denetim kacis tam regex sinir say utf8 utf8_ic suz us".split())
         for ad, once, sonra in BOZ:
             with self.subTest(ad=ad):
                 self.assertNotEqual(once, sonra)
