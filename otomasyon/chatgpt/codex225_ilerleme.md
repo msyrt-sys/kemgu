@@ -66,3 +66,17 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
   ile 45/45 komut sayısı aynı (codex225_eski.tsv).
 - codex225_ara.tsv büyük boyunda 18/34 iş C'nin %3 içinde veya
   önünde. 28 hedefine 10 iş kaldı. Seçici tam takımı seçti, çalıştırılmadı.
+
+## 6 ve ek havuz · 10.22–10.29
+
+- 16 geride kalan iş, boy 2, 61 tur. R W S T STB STYB U G kolları
+  codex225_tur2.tsv içinde. En gerideki üç işte 81 tur daha, bu
+  kez okuma yerleri ayrı (tests/lig225/ayir.py, codex225_tur3.tsv).
+  Karar ağacında iki p okuması, BFS'de z[v], Huffman'da iki ayrı
+  kuyruk. Kapalı veri varsayımları yalnız tavan deneyi.
+- Dış döngü ofseti ve türü çıkarılan maskeli indis 81 turda 1,29
+  ve 1,05 kat (codex225_ek.tsv, T bu kez bölüm 3). LCS'de koşullu
+  komşu 465739 → 460186 ns. %3 altında, alınmadı.
+- Son kaynakla kısa kapı 11 olumlu, 82 olumsuz, 13 değer, üç kipte
+  11 × 154 koşum ve 281 panik. Yeni 11 bozma kırmızı.
+  Önizleme test_tumu seçti, yalnız doğrudan kapılar çalıştırıldı.

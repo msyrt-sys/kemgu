@@ -13,6 +13,7 @@ from rastgele import ASAN, aracla, cc, yaz, kosum, RUNTIME
 
 KORPUS = Path('test/cg_korpus/cg_lig225.kem')
 IZ = {
+    'ofset': 'icmp slt i64', 'maske': 'icmp sgt i64',
     'satir': 'add nsw i32', 'toplu': '%dtbb', 'cift': 'getelementptr double, ptr',
     'indirgeme': 'urem i32', 'agac': '$bas(', 'paket': 'icmp slt i64',
     'gom': ') alwaysinline', 'kirp': '@llvm.smax.i32', 'azalan': 'ptrtoint ptr',
@@ -33,11 +34,17 @@ def kontrol(ir, olumsuz):
     govde = dict(re.findall(r'^define [^@\n]+@(\w+)\(.*?\{\n(.*?)^}', ir, re.S | re.M))
     for ad in [*IZ, *olumsuz]:
         iz = IZ[ad.split('_')[0]]
-        if (iz in govde[ad]) != (ad in IZ):
+        var = iz in govde[ad]
+        # Eski tek yönlü artış kapısı da aynı karşılaştırmayı üretir.
+        if ad.startswith('ofset'):
+            var = govde[ad].count(iz) == 5
+        if var != (ad in IZ):
             raise AssertionError((ad, iz))
     # Başlık genişliği, alt/üst uçlar, iki yönde uzaklık, iki ayrı
     # tarama ve özgün denetimli yol. Sadece sonuç eşliği bunları görmez.
     say = {
+        'ofset': {'icmp sge i64': 5, 'icmp sle i64': 2, 'getelementptr i32, ptr': 5},
+        'maske': {'icmp sgt i64': 1, 'getelementptr i32, ptr': 2},
         'satir': {'add nsw i32': 1, 'icmp sle i64': 2, ', 2147483647': 1},
         'toplu': {'phi i64': 2, 'icmp uge i64': 6, 'icmp ult i64': 4, 'icmp sgt i64': 2,
                   'ptrtoint ptr': 4, 'icmp slt i64': 3, 'icmp sge i64': 3, 'xor i1': 2,
@@ -52,7 +59,8 @@ def kontrol(ir, olumsuz):
         for iz, n in kosullar.items():
             if govde[ad].count(iz) != n:
                 raise AssertionError((ad, iz, n, govde[ad].count(iz)))
-    for ad, desen in [('satir', r'add nsw i32 %\d+, 1\n  store i32 %\d+, ptr %\d+\n  br label'),
+    for ad, desen in [('maske', r'icmp sgt i64 %\d+, 3\n'),
+                      ('satir', r'add nsw i32 %\d+, 1\n  store i32 %\d+, ptr %\d+\n  br label'),
                       ('indirgeme', rf'icmp uge i64 %\d+, {2**31+1-17}\n'),
                       ('indirgeme', r'icmp ult i64 %\d+, 17\n.*icmp ult i64 %\d+, 23\n'),
                       ('kirp', r'@llvm.smin.i32\(i32 %\d+, i32 7\).*@llvm.smax.i32\(i32 %\d+, i32 -5\)'),
@@ -75,7 +83,7 @@ def degerler():
         v = (v+u) % 23
     # toplu'da ilk satır 2+4, ikinci satır (4+8)+(8+2).
     kok = 2+4
-    return [3, 2, 4+8+8+2, 1, 2+3, v*100+u, 8+4+3*kok, 3, 1, 3, 0]
+    return [3, 2, 4+8+8+2, 1, 2+3, v*100+u, 8+4+3*kok, 3, 1, 3, 0, 2, 2]
 
 
 def dene(derleyici, d, hizli=False):
@@ -90,7 +98,7 @@ def dene(derleyici, d, hizli=False):
     rc, cikti, hata = kosum(d/'ana', 0)
     if rc != 42 or hata or list(map(int, cikti.splitlines())) != degerler():
         raise ValueError((rc, cikti, hata))
-    print('11 değer eşit, çıkış 42')
+    print('13 değer eşit, çıkış 42')
     kapali = uret(derleyici, d, s+KAPALI)
     if 'add nsw i32' in kapali or '%dtbb' in kapali or '@llvm.smax.i32' in kapali:
         raise ValueError('Kapalı kopyada kural izi')
@@ -106,8 +114,8 @@ def dene(derleyici, d, hizli=False):
         veri = p.stdout
         # Başlıktan sonra 80 tam32 ve 32 kesirli64. Satır sonu veride de bulunabilir.
         bas = 0
-        panik = [0]*9
-        for f in range(9):
+        panik = [0]*len(IZ)
+        for f in range(len(IZ)):
             for t in range(154):
                 son = veri.index(b'\n', bas)
                 no, tur, sinyal, _ = map(int, veri[bas:son].split())
@@ -120,7 +128,7 @@ def dene(derleyici, d, hizli=False):
         sonuc.append((veri, p.stderr))
         if sonuc[-1] != sonuc[0]:
             raise AssertionError((ad, 'Çıktı, panik ya da önceki yazılar farklı'))
-        print(ad, '9 × 154, panik', panik, flush=True)
+        print(ad, len(IZ), '× 154, panik', panik, flush=True)
 
 
 if __name__ == '__main__':

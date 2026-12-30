@@ -552,12 +552,24 @@ def bicim225(kod):
         olumsuz[ad2] = 'işlev '+ad2+s.replace(eski, yeni).replace(ad+'(', ad2+'(')
 
     # Önceki yöntem çağrısı, kapanış ve ödünç verme de gözden kaçmamalı.
-    for ad, deg in [('satir', 'n'), ('toplu', 'n'), ('cift', 'm'),
+    for ad, deg in [('ofset', 'm'), ('maske', 'n'), ('satir', 'n'), ('toplu', 'n'), ('cift', 'm'),
                     ('indirgeme', 'u'), ('azalan', 'j'), ('kirp', 'n'), ('paket', 'i')]:
         for tur, on in [('alici', f'{deg}.artir();'), ('adres', f'ek32(&değişken {deg});'),
                         ('odunc', f'değişken r = &{deg};'),
                         ('kapanis', f'değişken oku = |v: tam32| v+{deg};')]:
             ekle(ad, tur, '-> tam32 {', '-> tam32 { '+on)
+    ekle('ofset', 'yaz', 'j = j+1;', 'm = m-1; j = j+1;')
+    ekle('ofset', 'sayac', 'j = j+1;', 'i = i+1; j = j+1;')
+    ekle('ofset', 'buyu', 'j = j+1;', 'dizi_ekle(x,3); j = j+1;')
+    ekle('ofset', 'olcek', 'z[i+m]', 'z[2*i+m]')
+    ekle('ofset', 'sabit', 'z[i+m]', 'z[i+1]')
+    ekle('maske', 'ad', 'z[d] = v;', 'd = d & 3; z[d] = v;')
+    ekle('maske', 'kaynak', 'z[d] = v;', 'v = v+1; z[d] = v;')
+    ekle('maske', 'kaydir', 'v >> 1', 'v << 1')
+    ekle('maske', 'degisken', 'v >> 1', 'v >> i')
+    ekle('maske', 'yerel', 'v = x[i]', 'v = i')
+    ekle('maske', 'uzun', 'x: Dizi<tam32>', 'x: Dizi<tam64>')
+    olumsuz['maske_uzun'] = olumsuz['maske_uzun'].replace('z[d] = v;', 'z[d] = v olarak tam32;')
     ekle('satir', 'iki', 'j = j+1;', 'j = j+1; j = j+1;')
     ekle('satir', 'adim', 'j = j+1;', 'j = j+2;')
     ekle('satir', 'kisa', 'j <= n', 'j < n')

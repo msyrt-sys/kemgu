@@ -60,6 +60,24 @@ işlev azalan(x: Dizi<tam32>, z: Dizi<tam32>, i: tam32, j: tam32) -> tam32 {
     iken j >= x[i] { z[j] = z[j-x[i]]+1; j = j-1; }
     ver j;
 }
+işlev ofset(x: Dizi<tam32>, z: Dizi<tam32>, n: tam32, m: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken j = 0;
+        iken j < 2 { z[i] = x[i]+j; j = j+1; }
+        z[i+m] = i; i = i+1;
+    }
+    ver i;
+}
+işlev maske(x: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken v = x[i];
+        değişken d = (v >> 1) & 3;
+        z[d] = v; i = i+1;
+    }
+    ver i;
+}
 işlev main() -> tam32 {
     değişken x: Dizi<tam32> = [0,1,3];
     değişken y: Dizi<tam32> = [1,2,0];
@@ -77,5 +95,7 @@ işlev main() -> tam32 {
     yazdir_tam64(gom(z,1) olarak tam64);
     yazdir_tam64(kirp(a,3) olarak tam64);
     yazdir_tam64(azalan(y,z,0,2) olarak tam64);
+    yazdir_tam64(ofset(a,z,2,1) olarak tam64);
+    yazdir_tam64(maske(a,z,2) olarak tam64);
     ver 42;
 }

@@ -9,6 +9,8 @@
 
 typedef int32_t I;
 typedef struct {void *v; I n, kap, en; void *bolge;} Dizi;
+extern I ofset(void *, Dizi *, Dizi *, I, I);
+extern I maske(void *, Dizi *, Dizi *, I);
 extern I satir(void *, Dizi *, I);
 extern I toplu(void *, Dizi *, Dizi *, Dizi *, Dizi *, Dizi *, I);
 extern I cift(void *, Dizi *, Dizi *, I, I, I);
@@ -63,6 +65,8 @@ static I kos(int f, int t) {
     case 5: return paket(NULL,d+4,kip==1?u:0,kip==2?u:6);
     case 6: return gom(NULL,d+4,t%4);
     case 7: return kirp(NULL,d+4,kip?8:u);
+    case 9: return ofset(NULL,d,d+4,kip==2?u:6,kip==1?u:2);
+    case 10: return maske(NULL,d,d+4,kip==2?u:6);
     default: return azalan(NULL,d,d+4,kip==2?u:2,kip==3?u:6);
     }
 }
@@ -72,7 +76,7 @@ int main(void) {
     islem.sa_handler=panik;
     sigemptyset(&islem.sa_mask);
     if (sigaction(SIGABRT,&islem,NULL)) return 2;
-    for (volatile int f=0;f<9;++f) for (volatile int t=0;t<11*SAY(uc);++t) {
+    for (volatile int f=0;f<11;++f) for (volatile int t=0;t<11*SAY(uc);++t) {
         hazirla(t);
         volatile I r=0;
         int hata=sigsetjmp(geri,1);

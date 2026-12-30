@@ -160,6 +160,17 @@ BOZ225 = [
     ('dz_azalan', 'adım boyu', 'veya (lit_deger(p.a_deg[adim]) != 1)', ''),
     ('dz_az_gez', 'girdi kimliği', 'veya (dz_taban(p, son_cocuk(p, r)) != x)', ''),
     ('dz_az_gez', 'çıkarma', 'veya (metin_esit(p.a_deg[r], "-") == yanlış)', ''),
+    ('dz_dis', 'dış sayaç katsayısı', 've (q.k == 1)', ''),
+    ('dz_dis', 'değişmez ofset', 've (dizi_boyut(q.tn) > 0)', ''),
+    ('dz_dis', 'yalın dış döngü', 'veya (dz_yalin(p, p.cg_fn) == yanlış)', ''),
+    ('dz_dis', 'dış uçlar', 'ver onl_kapi(p, &değişken q, once);', 'ver once;'),
+    ('dz_maske', 'kaydırma yönü', 'veya (metin_esit(p.a_deg[e], ">>") == yanlış)', ''),
+    ('dz_maske', 'kaydırma miktarı', 'veya (onl_literal(p, son_cocuk(p, e)) == yanlış)', ''),
+    ('dz_maske', 'maske kaynağı', 'veya (srt_gecis(p, g, ad, doğru) != 0)', ''),
+    ('dz_maske', 'maske ataması', 'veya (srt_gecis(p, g, p.a_deg[c], doğru) != 0)', ''),
+    ('dz_maske', 'maske genişliği', 'ver metin_esit(ll_eleman_tip(p, t), "i32");', 'ver doğru;'),
+    ('dz_maske', 'yalın maske', 'veya (dz_yalin(p, p.cg_fn) == yanlış)', ''),
+    ('maske_kapi', 'maske üst ucu', '"icmp sgt i64"', '"icmp sge i64"'),
 ]
 
 
