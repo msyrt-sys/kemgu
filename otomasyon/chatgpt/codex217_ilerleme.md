@@ -20,3 +20,10 @@ eşleşti. C11, C++20, C11 -march=native, KEMGU. Tümünde -O3 ve
 -ffp-contract=off. Seçim test_tumu. C ve C++ ortak gövdeyi kendi
 dizi türleriyle derliyor. C++ öbek, kopyalama ve sıkıştırma sınırı
 için standart kitaplığı kullanıyor.
+
+## 3. Ölçüm
+
+09.06 · sinirli.sh python3 -B tests/lig217/olc.py. CPU 19, yük 19,19.
+102 satır, dört kol, bir ısınma ve 11 sayaçsız tekrar, ayrı blok sayımı.
+Çıktı her tekrarda doğrulandı. Üç büyük süre oranı seyrek 2,61,
+fark 2,58, fft 1,59. Seçim test_tumu.

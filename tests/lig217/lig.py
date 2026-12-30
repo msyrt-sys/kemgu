@@ -49,7 +49,7 @@ def hazirla(d, boylar=range(3), isler=ISLER):
 
 def bagla(d, ad, dosya):
     exe = d/ad
-    kos('clang', *BAYRAK, dosya, d/'kos.o', 'build/kdl_runtime.o', '-lm', '-o', exe)
+    kos('clang', *BAYRAK, *(['-march=native'] if ad.startswith('N') else []), dosya, d/'kos.o', 'build/kdl_runtime.o', '-lm', '-o', exe)
     return exe
 
 
@@ -68,8 +68,8 @@ def calistir(exe, ad, b, tur=0, dosya=None):
 KOLLAR = ('K', 'C', 'CPP', 'N')
 
 
-def eniyi(d, kol, ll):
-    ir = d/(kol+'.opt.ll')
+def cevir(d, kol, ll, llvm=False):
+    hedef = d/(kol+('.opt.ll' if llvm else '.s'))
     if kol in ('C', 'CPP', 'N'):
         kip = ['clang++', '-std=c++20', '-x', 'c++'] if kol == 'CPP' else ['clang', '-std=c11', '-x', 'c']
         if kol == 'N':
@@ -77,13 +77,13 @@ def eniyi(d, kol, ll):
         kip.append(KOK/'karsilik.h')
     else:
         kip = ['clang', ll]
-    kos(*kip, *BAYRAK, '-S', '-emit-llvm', '-o', ir)
-    return ir
+    kos(*kip, *BAYRAK, '-S', *(['-emit-llvm'] if llvm else []), '-o', hedef)
+    return hedef
 
 
 def kollar(d):
     ll = kem(d)
-    return {kol: bagla(d, kol, eniyi(d, kol, ll)) for kol in KOLLAR}
+    return {kol: bagla(d, kol, cevir(d, kol, ll)) for kol in KOLLAR}
 
 
 def eslik(exe, boylar=range(3)):
