@@ -16107,6 +16107,18 @@ işlev yaprak_govde(p: &değişken Ayr, n: tam32) -> mantıksal {
     }
     ver doğru;
 }
+// Üçüncü gövdeyi yalnız küçük, dalsız, tek iç döngülü tam32 işlerinde üret.
+işlev en_kopyasi(p: &değişken Ayr, idx: tam32, gd: Dizi<tam32>) -> mantıksal {
+    eğer dizi_boyut(p.gk_ad) < 3 { ver yanlış; }   // az başlıkta ek kopya pahalı
+    değişken g = son_cocuk(p, idx);
+    değişken say = gk_dug(p, g, TK_IKEN);
+    eğer (say <= 1000000) veya (say > 1000096) veya (yaprak_govde(p, idx) == yanlış)
+        veya (gk_dug(p, g, TK_EGER) >= 1000000) veya (gk_dug(p, g, TK_VER) >= 1000000) { ver yanlış; }
+    için n: gd {
+        eğer metin_esit(ll_eleman_tip(p, alici_soy(p, alici_tn(p, n))), "i32") == yanlış { ver yanlış; }
+    }
+    ver doğru;
+}
 işlev yaprak_gom(p: &değişken Ayr, idx: tam32, ad: metin) -> mantıksal {
     eğer (p.dongu_d == 0) veya (p.lam_govde != 0) veya (p.birim != 0)
         veya (acik_konak_mi(p) == yanlış) veya (p.a_cs[idx] < 3) { ver yanlış; }
@@ -19144,6 +19156,8 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer dizi_eleman_yapi_mi(t) veya (metin_uzunluk(gk_dar(t)) > 0) { Leski = yeni_label(p); }
         }
         değişken k: metin = gk_ac(p, gd, "", Leski);
+        değişken en_uygun = k;
+        eğer metin_uzunluk(Leski) > 0 { en_uygun = ""; }   // boş başlık dalında en henüz sorulmadı
         değişken kosulsuz: mantıksal = metin_uzunluk(k) == 0;   // okunan başlıklar iki kopyada da geçerli
         değişken edn: Dizi<tam32> = p.ekl_dn;
         eğer (dizi_boyut(dq.sn) > 0) veya dq.ekler { k = onl_kapi(p, &değişken dq, k); }
@@ -19205,6 +19219,21 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer dq.ekler { ekl_kapat(p, doğru); }
         br_to(p, Lson);
         etiket_yaz(p, Leski);
+        // Aralık tutmasa bile gk_iken'in sabit başlıkları doğru ende olabilir.
+        // Bu kolda onl tablosu kapalıdır, her erişim yine kendi indisini sınar.
+        eğer (gb == 0) ve (dq.ekler == yanlış) ve (dq.sayili == yanlış)
+            ve (metin_uzunluk(en_uygun) > 0) ve (metin_esit(en_uygun, k) == yanlış)
+            ve acik_konak_mi(p) ve en_kopyasi(p, idx, gd) {
+            değişken Len = yeni_label(p);
+            değişken Ldar = yeni_label(p);
+            gk_dallan(p, en_uygun, Len, Ldar);
+            etiket_yaz(p, Len);
+            p.gk_kap = doğru;
+            iken_uret(p, idx);
+            p.gk_kap = yanlış;
+            br_to(p, Lson);
+            etiket_yaz(p, Ldar);
+        }
         eğer kosulsuz == yanlış { gk_kapat(p, gb); }
         p.gk_kap = doğru;
         iken_uret(p, idx);

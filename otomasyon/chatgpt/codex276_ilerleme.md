@@ -15,3 +15,7 @@ ekine göre yalnız kendi kapıları koşulur.
   çıktı karmalarını doğruladım. Geniş açma denemesi Sobel'de komutları
   iki kattan fazla artırdı. ARM64 Clang coldcc kabul etmedi. İkisi de
   elendi. Seçici test_tumu, çalıştırılmadı. 01.26.
+- [x] 3a · En seçimi için ek gövde. Kurucu, LLVM doğrulaması ve üç boy
+  eşliği geçti. Büyük boyda seyrek 4.209.447 → 1.769.028, çarpım
+  11.026.474 → 6.561.842 komut. Az başlıklı adayda öncelik kuyruğu
+  kazanmadı, bu koşul daraltıldı. 01.27.
