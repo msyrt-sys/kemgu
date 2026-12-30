@@ -75,3 +75,34 @@ tek ad da ayrı ayrı reddedildi. Bozmalar geçici ELF'e uygulandı.
 bildirdi. Belge aracı kök ve belgeler/ altındaki Markdown dosyalarını
 kapsıyor, bu nedenle codex261_belgeler.tsv yalnız başlık içeriyor.
 [Bulgular](../../docs/drivers/codex261_bulgular.md) üç örneğe bağlanır.
+
+### Kapanış
+
+Harita parçası ve başvurduğu kaynaklar commit'lendikten sonra seçimde
+13 kapı görüldü. Şemsiyeler nedeniyle paralel koşum ekindeki sınırlı
+listeyi kullandım. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
+`python3 -B tools/sabotaj/denetle.py --yaz` ve
+`make -j1 uretilenler_yenile` birer kez çalıştı. Yüzey haritası
+485 → 486, sabotaj envanteri 1159 → 1166. Yeni yedi dolaylı dönüşüm
+statik çözülemiyor. Çalışırken her dönüşüm tek eşleşme gerektiriyor.
+
+21.23 · `make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1`
+ile son geçiş. Bütün hedefler rc 0, atlanan hedef yok. Süreler saniye.
+
+| Hedef | Süre | Kanıt |
+|---|---:|---|
+| calistir_masa261 | 4 | Önbellekte 48/48, 10 RGB, FAT, ikinci açılış |
+| calistir_sabotaj158 | 3 | 23 test, 1166 kayıt, 437 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 6 | 1316 canlı satır ve 1064 farklı kapı |
+| calistir_kapi178 | 5 | 10 test ve 4 bozma |
+| calistir_kapi_kapsam | 2 | 631/631 |
+| calistir_uretilenler | 7 | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 2 | 163 belge |
+| calistir_tarif_tasinabilir | <1 | 227 dosya |
+| lint | 12 | Uyarı yok |
+
+Sabotaj158 geniş koşum kaydı bulunamadığından yerleşim ve ölçüm yaşı
+için uyarı verdi. Bu doğrulama entegrasyona kaldı. Yaklaşık 34 dakika.
+Görev commit'ine göre 14 yol kapsamda. `git diff --check h0/k120` temiz.
+Görev dosyası, derleyici ve kök Makefile değişmedi. Son iki tablo
+tek ayrı commit'te. Dal aynı, yerel commit dışında işlem yapılmadı.
