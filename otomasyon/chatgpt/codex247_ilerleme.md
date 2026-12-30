@@ -41,3 +41,7 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   üzerinde 10 × 10.000 isteği eski ve toplu kipte bağımsız çalıştırdı.
   20 açılış 48 sn, her iki kipte 9.040 FLUSH. Silinen ve yeri değişen
   FLUSH, kesik disk iki kipte de kırmızı. Seçici tam takım önerdi.
+- [x] 6 · 17.58–17.59. calistir_aygit247 27,41 sn geçti. 60 sn
+  tavan, sekiz QEMU, kayıtlı özetle 100.000 model isteği, iki kipte
+  1.000 virtio isteği. NVMe ilk durum okumasını geri koydum, aynı make
+  kapısı yoklama testinde exit=4 ile kırmızı. Kaynak geri alındı.
