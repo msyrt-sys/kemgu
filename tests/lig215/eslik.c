@@ -26,6 +26,11 @@ static int parcalar(D *x,D *y){
     for(int j=0;j<x->n;j++)if(strcmp(((S*)x->v)[j],((S*)y->v)[j]))return 0;
     return 1;
 }
+#ifdef SAYI
+CIFT(D*,sirala215,D*);
+CIFT(D*,kesir215,D*);
+CIFT(D*,ist_sirala_kopya,D*);
+#endif
 #ifdef DIZI
 CIFT(int,bul215,D*,int);
 CIFT(D*,tek215,D*);
@@ -77,6 +82,27 @@ int main(int argc,char **argv){
             BAK(tablo_var_mi,tablo_var_mi(b,w,t)==eski_tablo_var_mi(a,u,t));
         }
         BAK(tablo_son,ayni(w,u));
+#endif
+#ifdef SAYI
+        int v[512],w[512],q[512];double f[97],g[97];
+        int m=256+sec()%257;
+        for(int j=0;j<m;j++)q[j]=(int)sec();
+        q[0]=INT32_MAX;q[1]=INT32_MIN;
+        D d={q,m,m,4,NULL};
+        DIZIES(ist_sirala_kopya,&d);
+        for(int j=0;j<n;j++){
+            int r=i%6;
+            w[j]=v[j]=r==0?j:r==1?-j:r==2?1:r==3?j/4:(int)sec();
+            f[j]=i%4==0?(j%2?-0.0:0.0):v[j];
+            if(i%4==1)f[j]=j%2?NAN:-(double)j;
+            if(i%4==2&&j==n/2)f[j]=NAN;
+            // NaN komşu düşüşü örter ama birleşimde -1 öne geçer.
+            if(i%16==6)f[j]=j==3?NAN:j<3?j:j-5;
+            g[j]=f[j];
+        }
+        D x={v,n,n,4,NULL},y={w,n,n,4,NULL},u={f,n,n,8,NULL},z={g,n,n,8,NULL};
+        BAK(sirala215,sirala215(b,&x)==&x&&eski_sirala215(a,&y)==&y&&ayni(&x,&y));
+        BAK(kesir215,kesir215(b,&u)==&u&&eski_kesir215(a,&z)==&z&&ayni(&u,&z));
 #endif
         kdl_bolge_serbest(a);kdl_bolge_serbest(b);
     }

@@ -14,3 +14,8 @@ Elle çalıştırılan ikililer sinirli.sh kapsamında, make en çok iki işli.
   zincir 2,32×. 64 B küme 0,86×. Kapasite maskesi hiz180'in bir kalan işlemi şartını
   bozdu (4–8), çıkardım. hiz180 geçti. Seçici tam takıma düştü.
   Tabanda hiz176, lig198, lig202, lig206 da rc=0, atlama yok.
+- [x] 3 · 09.03 · Genel artan ve sıkı azalan yollarda 32 KiB 24,98× ve 13,46×.
+  İstatistikte işaretli 256 tabanlı sıralama 6,96×. 1.000.000 eski/yeni tur geçti.
+  Ters çevirmeyi ve üst baytı bozanlar kırmızı. NaN bozması önce sessizdi, iki artan
+  parçanın arasına NaN koyunca 22. turda kırmızı oldu. Seçici tam takıma düştü.
+  Genel sıralama metinle T003 veriyor. Bayt sırasını metin karşılaştırıcısında ele alıyorum.

@@ -7,6 +7,10 @@ import tempfile
 from olcum import KOK, MODUL, degistir, lig
 
 KOD = {
+    'sayi': '''
+işlev sirala215(x: Dizi<tam32>) -> Dizi<tam32> { ver hizli_sirala(x); }
+işlev kesir215(x: Dizi<kesirli64>) -> Dizi<kesirli64> { ver hizli_sirala(x); }
+''',
     'dizi': '''
 işlev bul215(x: Dizi<tam32>, h: tam32) -> tam32 {
     eşleş eslem_indeks(x,h) { değer(j) => { ver j; } hiç => { ver -1; } }
@@ -18,7 +22,11 @@ işlev uyem215(x: Dizi<metin>, y: metin) -> mantıksal { ver icerir(x,y); }
 işlev uyef215(x: Dizi<kesirli64>, y: kesirli64) -> mantıksal { ver icerir(x,y); }
 ''',
 }
-BOZ = {'dizi': [
+BOZ = {'sayi': [
+    ('sirala215','xs[sağ] = t;', 'xs[sağ] = xs[sol];'),
+    ('kesir215','xs[j - 1] <= xs[j]', 'değil (xs[j] < xs[j - 1])'),
+    ('ist_sirala_kopya','konum, 24, 128);','konum, 24, 0);'),
+], 'dizi': [
     ('uye215','a veya b veya c veya d veya e veya f veya g veya h { ver doğru;',
      'a veya b veya c veya d veya e veya f veya g { ver doğru;'),
     ('bul215','eğer c { ver değer(i + 2); }','eğer c { ver değer(i + 1); }'),

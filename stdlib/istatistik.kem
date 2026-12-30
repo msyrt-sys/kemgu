@@ -37,7 +37,44 @@ işlev ist_boyut(xs: Dizi<tam32>) -> tam32 {
 işlev ist_sirala_kopya(xs: Dizi<tam32>) -> Dizi<tam32> {
     değişken s: Dizi<tam32> = dizi_olustur(dizi_boyut(xs));
     için x: xs { dizi_ekle(s, x); }
-    ver hizli_sirala(s);
+    değişken n = dizi_boyut(s);
+    eğer n < 256 { ver hizli_sirala(s); }
+    // Dört kararlı 256 tabanlı geçiş. Son bayttaki işaret bitini
+    // tersleyince negatif değerler pozitiflerden önce gelir.
+    değişken ara: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n { dizi_ekle(ara, 0); i = i + 1; }
+    değişken konum: Dizi<tam32> = dizi_olustur(256);
+    i = 0;
+    iken i < 256 { dizi_ekle(konum, 0); i = i + 1; }
+    ist_basamak(s, ara, konum, 0, 0);
+    ist_basamak(ara, s, konum, 8, 0);
+    ist_basamak(s, ara, konum, 16, 0);
+    ist_basamak(ara, s, konum, 24, 128);
+    ver s;
+}
+
+işlev ist_basamak(kaynak: Dizi<tam32>, hedef: Dizi<tam32>, konum: Dizi<tam32>, kayma: tam32, maske: tam32) {
+    değişken i = 0;
+    iken i < 256 { konum[i] = 0; i = i + 1; }
+    için x: kaynak {
+        değişken k = ((x >> kayma) & 255) ^ maske;
+        konum[k] = konum[k] + 1;
+    }
+    değişken toplam = 0;
+    i = 0;
+    iken i < 256 {
+        değişken adet = konum[i];
+        konum[i] = toplam;
+        toplam = toplam + adet;
+        i = i + 1;
+    }
+    için x: kaynak {
+        değişken k = ((x >> kayma) & 255) ^ maske;
+        değişken yer = konum[k];
+        hedef[yer] = x;
+        konum[k] = yer + 1;
+    }
 }
 
 // (İç yardımcı) Kırpılmış tam karekök (floor(sqrt(x))) — std sapma için.

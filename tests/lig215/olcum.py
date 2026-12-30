@@ -14,7 +14,7 @@ from olc import lig
 lig.TABAN = '0470e4f03316edd813049db19bc6f6a3f06de513'
 IS = lig.IS
 GRUP = {
-    'dizi': 'tablo.kur tablo.zincir eslem.bul dizi.benzersiz sirali.hizli_sirala sirali.artan',
+    'dizi': 'tablo.kur tablo.zincir eslem.bul dizi.benzersiz sirali.hizli_sirala sirali.artan sirali.ters',
     'sayi': 'istatistik.sirala',
     'metin': '''metin.cift metin.yok metin.bol_metin metin.kucukharf metin.buyukharf
         metin.kod_noktalari metin.tekrarla metin.birlestir_liste json.json_ayristir
@@ -35,6 +35,7 @@ def degistir(s, a, b):
 def isler():
     k, c, _, _ = IS['sirali.hizli_sirala']
     IS['sirali.artan'] = k, c, 'd', 'artan'
+    IS['sirali.ters'] = k, c, 'd', 'azalan'
     IS['istatistik.sirala'] = ('ver ist_sirala_kopya(x);',
         'D *d=dizi(b,n);memcpy(d->v,x->v,4*n);qsort(d->v,n,4,sirala);DON(d);','d','karma')
     IS['eslem.bul'] = ('ver eslem_bul_ya_da(x,y,-1,0) olarak tam64;',
@@ -92,7 +93,7 @@ def kur(d, grup, adlar):
     kaynak = degistir(kaynak, '    D *x=&dx,*y=&dy;', '#include "girdi215.h"\n    D *x=&dx,*y=&dy;')
     kaynak = degistir(kaynak, 'ns[i][tekrar/2]', 'ns[i][0]')
     kaynak = degistir(kaynak, 'if(strcmp(a.girdi,"yerinde"))tur[k]=boy>=262144?1:262144/boy;',
-        'if(strcmp(a.girdi,"yerinde")&&strcmp(a.girdi,"artan"))'
+        'if(strcmp(a.girdi,"yerinde")&&strcmp(a.girdi,"artan")&&strcmp(a.girdi,"azalan"))'
         'tur[k]=(!strcmp(a.girdi,"tam")||!strcmp(a.girdi,"kesir"))?1024:65536/boy;')
     kaynak = degistir(kaynak, 'kos(isler[i],8192,0);kos(isler[i],1048576,0);',
                       'kos(isler[i],2048,0);kos(isler[i],32768,0);')

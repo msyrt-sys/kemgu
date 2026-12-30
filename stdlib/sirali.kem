@@ -181,6 +181,28 @@ işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
 genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken n = dizi_boyut(xs);
     eğer n < 2 { ver xs; }
+    // Artan sırayı doğrula. Sıkı azalan girdide eşit çift yoktur,
+    // dolayısıyla ters çevirmek kararlıdır. NaN her iki yolu da kapatır.
+    eğer n >= 16 {
+        değişken j = 1;
+        eğer xs[0] <= xs[1] {
+            iken j < n ve xs[j - 1] <= xs[j] { j = j + 1; }
+            eğer j == n { ver xs; }
+        } değilse {
+            iken j < n ve xs[j] < xs[j - 1] { j = j + 1; }
+            eğer j == n {
+                değişken sol = 0;
+                iken sol < n / 2 {
+                    değişken sağ = n - 1 - sol;
+                    değişken t = xs[sol];
+                    xs[sol] = xs[sağ];
+                    xs[sağ] = t;
+                    sol = sol + 1;
+                }
+                ver xs;
+            }
+        }
+    }
     değişken ara: Dizi<T> = dizi_olustur(n);
     // İlk geçişte ikilileri doğrudan sıralı ekle. Tek kalan öğe de taşınır.
     değişken k = 0;
