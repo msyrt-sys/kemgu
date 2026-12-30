@@ -314,17 +314,21 @@ işlev term_gecmis_hazirla(t: &değişken MasaTerminal) {
 işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaIcerik,metin> {
     eğer adet<1 { ver hata("Oturum yok"); }
     eşleş psf_coz(font_tr16()) { hata(e) => { ver hata(e); } tamam(f) => {
-        değişken ascii: Dizi<tam32> = [];
+        değişken ascii: Dizi<tam32> = dizi_olustur(384);
         değişken i: tam32=0;
         // PSF eşlemeleri sıralı olmak zorunda değil. Ters yazınca ilk
         // eşleşme kazanır. ASCII dışındaki Türkçe harfler de tabloya sığar.
-        iken i<128 { dizi_ekle(ascii,term_glif(f,i)); i=i+1; }
-        iken i<384 { dizi_ekle(ascii,dizi_al(ascii,63)); i=i+1; }
+        değişken yedek: tam32=term_glif(f,63);
+        iken i<384 {
+            değişken glif: tam32=yedek;
+            eğer dizi_boyut(f.kodlar)==0 ve i<128 { glif=term_glif(f,i); }
+            dizi_ekle(ascii,glif); i=i+1;
+        }
         i=dizi_boyut(f.kodlar);
         iken i>0 {
             i=i-1;
             değişken k: tam32=dizi_al(f.kodlar,i);
-            eğer k>=128 ve k<384 { dizi_yaz(ascii,k,dizi_al(f.indeksler,i)); }
+            eğer k>=0 ve k<384 { dizi_yaz(ascii,k,dizi_al(f.indeksler,i)); }
         }
         değişken glifler: tam64=kag_ayir(MASA_GLIF_EK+(f.glif_sayisi olarak tam64)*16);
         eğer glifler==0 { ver hata("Bellek az. Bir pencere kapatın."); }
@@ -975,8 +979,17 @@ işlev term_govde(ic: &MasaIcerik,tr: &MasaTerminal,taban: tam64,p: Pencere,y: t
             }
         }
         eğer h.arka!=PNC_IC {
-            masa_satir_doldur(taban,masa_ust(x,ic.klip_sol),masa_alt(x+hucre_gen,ic.klip_sag),
-                masa_vurgu(h.arka,ic.tema));
+            değişken renk: tam32=masa_vurgu(h.arka,ic.tema);
+            değişken adres: tam64=0;
+            eğer sakla { adres=yuzey_alan_adresi(yuzey_satir_ac(taban),x,0,HUCRE,1); }
+            eğer adres!=0 ve (adres&7)==0 {
+                değişken c: tam64=(renk olarak tam64)&4294967295;
+                c=c|(c<<32);
+                term_sayi_koy(adres,0,c); term_sayi_koy(adres,1,c);
+                term_sayi_koy(adres,2,c); term_sayi_koy(adres,3,c);
+            } değilse {
+                masa_satir_doldur(taban,masa_ust(x,ic.klip_sol),masa_alt(x+hucre_gen,ic.klip_sag),renk);
+            }
         }
         eğer ayar ve sutun==0 ve h.arka==SECIM { masa_dolgu(ic,taban,x,3,BEYAZ); }
         eğer sakla {
@@ -8401,9 +8414,11 @@ işlev masa_gorev_ciz(z: &IzlemeSeri,ic: &MasaIcerik,taban: tam64,x: tam32,gen: 
     değişken alt: tam32=yuk-y-1;
     değişken arka: tam32=IZLEME_GRAFIK;
     eğer alt==0 veya alt==yuk/2 { arka=IZLEME_CIZGI; }
-    // Yatayda aynı renge düşen komşu örnekleri birlikte boya.
+    // Sağdan dolan halkada henüz örnek gelmeyen sol kısım arka plandır.
+    değişken ilk: tam32=x+((IZLEME_SURE-z.adet)*gen+IZLEME_SURE-1)/IZLEME_SURE;
     değişken bas: tam32=sol;
     değişken once: tam32=arka;
+    sol=masa_alt(son,masa_ust(sol,ilk));
     iken sol<son {
         değişken ornek: tam32=(sol-x)*IZLEME_SURE/gen;
         değişken sag: tam32=masa_alt(son,x+((ornek+1)*gen+IZLEME_SURE-1)/IZLEME_SURE);

@@ -35,3 +35,18 @@ ile önce denetliyorum. Tam takımı seçerse çalıştırmıyorum.
    bozması (1279,799) noktasında reddedildi. ARM panelinde 10000 kare.
    Alan bozmaları 61 ve 63. Seçim `test_tumu`. Ek havuzdan sonra yeniden
    ölçülecek. Altın dosyalara yazılmadı.
+
+6. 18.02 · İlk ARM kapısı 7 açılış, 1000 tekrar, 24 bozma geçti.
+   Soğuk derlemeyle 60 sn (QEMU 37 sn) sınırda. Seçim `test_tumu`.
+   Tekrarlar sırasında sayacı kapatmayı deniyorum.
+
+Ek havuz 2. tur · Komut sayısında masa, izleyici, belge önce geldi.
+PSF eşlemesini bir kez gezdim, boş grafik aralığını atladım, kırpılmamış
+hizalı renkli hücrede sekiz pikseli dört yazımla doldurdum. İlk karede
+%6,75 / %6,20 ve izleyicide %18,10 / %19,53 azalma. Üretim ELF
+ARM 1352496 (+88), PC 1547744 (−4040). Seçim `test_tumu`.
+
+Ek havuz 3. tur · Masa, belge, ayarlar için simge satırını toplu yazma,
+hücre adresini ortak kullanma ve benzer tuş kollarını birleştirme
+denendi. En iyi düşüş %0,4 altında kaldı. PC ELF aynı. Geri aldım,
+`cmp` ikinci tur kaynağı ile eşit. Seçim `test_tumu`.
