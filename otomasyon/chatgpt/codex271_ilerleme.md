@@ -13,3 +13,8 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    varsayılan akış ve 1 MiB + 18 denemesi ARM'de -12 verdi.
    `python3 -B tests/arac271/boz.py` gövdeyi ters çevirince duz.txt,
    Range beklentisini bir artırınca /kalan reddedildi.
+2. 00.11 · İki kez 30/30, 23,35 sn. Eski beklenti DNS önerisini reddetti.
+   Üç sessiz sunucu hatası açıklandı. İki mimaride aynı kapalı uç tanısı.
+   Ad çözme, port, CGI, URL kodu, bağlantı, HTTP durum, boyut, bozuk yanıt
+   ve döngü için dokuz ayrı derlenmiş bozma beklenen satırda kırmızı.
+   İlk ikiyle toplam 11/11. C271-001 uygulandı.

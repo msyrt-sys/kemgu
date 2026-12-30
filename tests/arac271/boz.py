@@ -8,13 +8,31 @@ D = Path(__file__).parent
 BOZMALAR = [
     ('senaryo', 'yanit(TAM), son=TAM)', 'yanit(TAM[::-1]), son=TAM)', 'AssertionError: duz.txt'),
     ('senaryo', "f'identity\\r\\nRange: bytes={ofset}-'", "f'identity\\r\\nRange: bytes={ofset+1}-'", 'AssertionError: (\'/kalan\''),
+    ('cozumle', 'Ad çözülemedi.', 'DNS.', "AssertionError: ('dns'"),
+    ('sunucu', 'Geçersiz port.', 'Port.', "AssertionError: ('port'"),
+    ('sunucu', 'Geçersiz CGI seçeneği.', 'CGI.', "AssertionError: ('secenek'"),
+    ('indir', 'tam adres yazın.");\n                ver 2;', 'tam adres yazın."); ver 1;', "AssertionError: ('indir'"),
+    ('indir', 'Bağlantı kurulamadı.', 'Bağlantı.', "AssertionError: ('kapali'"),
+    ('indir', 'Kaynağa erişilemedi.', 'Kaynak.', "AssertionError: ('yok'"),
+    ('indir', 'Boyut sınırı aşıldı.', 'Boyut.', "AssertionError: ('sinir'"),
+    ('indir', 'Yanıt doğrulanamadı.', 'Yanıt.', "AssertionError: ('yanlis'"),
+    ('indir', 'Çok fazla yönlendirme var.', 'Döngü.', "AssertionError: ('dongu'"),
 ]
 
 
 def boz(ad, eski, yeni, iz):
     with TemporaryDirectory(dir='build', prefix='boz271-') as td:
-        for p in D.glob('*.py'):
+        kaynak = Path('test/kullanici')/(ad+'.kem')
+        yollar = list(D.glob('*.py'))
+        if kaynak.exists():
+            yollar.append(kaynak)
+        assert any(p.stem == ad for p in yollar)
+        for p in yollar:
             s = p.read_text(encoding='utf-8')
+            if p.name == 'kos.py' and kaynak.exists():
+                yer = "Path('test/kullanici')/(ad+'.kem')"
+                assert s.count(yer) == 1
+                s = s.replace(yer, f"(Path('{td}/{ad}.kem') if ad=='{ad}' else {yer})")
             if p.stem == ad:
                 assert s.count(eski) == 1, eski
                 s = s.replace(eski, yeni)
@@ -27,5 +45,7 @@ def boz(ad, eski, yeni, iz):
 
 
 if __name__ == '__main__':
+    import os
+    os.environ['KEMGU_ELF_ONBELLEK'] = '1'
     for b in BOZMALAR:
         boz(*b)

@@ -72,21 +72,24 @@ def dene(c, es):
         if son is not None:
             dosya[isim] = son
 
+    port = 'Geçersiz port. http veya 1 ile 65535 arasında bir sayı yazın.'
+    erisim = 'indir hata -2\nKaynağa erişilemedi. Adresi ve dosya yolunu denetleyip yeniden deneyin.'
+    bozuk = 'indir hata -74\nYanıt doğrulanamadı. Adresi denetleyip yeni bir dosyaya indirin.'
     sinama('adres', 'cozumle 127.0.0.1', '127.0.0.1')
-    sinama('dns', 'cozumle bozuk..test', 'HATA DNS -2', 1)
+    sinama('dns', 'cozumle bozuk..test', 'HATA DNS -2\nAd çözülemedi. Yazımı ve ag durum ile DNS ayarını denetleyin.', 1)
     sinama('eksik', 'cozumle', 'cozumle <ad>', 2)
     sinama('kullanici', 'ssh sunucu', 'SSH hedefi kullanici@ana_makine biçiminde olmalı', 2)
     sinama('sshport', 'ssh ada@127.0.0.1:65536', 'SSH ana makine adı veya portu geçersiz', 2)
-    sinama('port', 'sunucu 0 /ev', '', 2)
-    sinama('ust', 'sunucu 65536 /ev', '', 2)
-    sinama('secenek', 'sunucu http /ev --betik /ev', '', 2)
+    sinama('port', 'sunucu 0 /ev', port, 2)
+    sinama('ust', 'sunucu 65536 /ev', port, 2)
+    sinama('secenek', 'sunucu http /ev --betik /ev', 'Geçersiz CGI seçeneği. --cgi <dizin> yazın.', 2)
     sinama('dizin', 'sunucu http /ev/yok', 'sunucu dizin bulunamadi', 1)
-    sinama('url', 'indir bozuk veri/x', 'HTTP URL biçimi\nindir hata -22', 1)
+    sinama('url', 'indir bozuk veri/x', 'HTTP URL biçimi\nindir hata -22\nAdres geçersiz. http:// veya https:// ile tam adres yazın.', 2)
     sinama('kapali', 'indir http://127.0.0.1:9911/x veri/y',
-           'indir hata -113' if c.ad == 'arm64' else 'indir hata -111', 1)
-    al('yok', '/yok', 'HTTP 404\nindir hata -2', yanit(kod=404), kod=1)
-    al('dolu', '/dolu', 'HTTP 503\nindir hata -2', yanit(kod=503), kod=1)
-    al('sinir', '/bildirim', 'indir hata -27', yanit(boy=129), sec='--bildirim ', kod=1)
+           'indir hata Bağlantı kurulamadı. Ağı, sunucuyu ve portu denetleyin.', 1)
+    al('yok', '/yok', 'HTTP 404\n'+erisim, yanit(kod=404), kod=1)
+    al('dolu', '/dolu', 'HTTP 503\n'+erisim, yanit(kod=503), kod=1)
+    al('sinir', '/bildirim', 'indir hata -27\nBoyut sınırı aşıldı. Daha küçük bir dosya seçin.', yanit(boy=129), sec='--bildirim ', kod=1)
     al('duz', '/not', tamam(TAM), yanit(TAM), son=TAM)
     al('bos', '/bos', tamam(b''), yanit(), son=b'')
     ham = bytes(range(256))*17
@@ -99,16 +102,16 @@ def dene(c, es):
     aralik = f'Content-Range: bytes {n}-{m-1}/{m}\r\n'
     al('devam', '/kalan', tamam(TAM), yanit(TAM[n:], 206, aralik), devam='bir.txt', son=TAM)
     al('tam', '/bitti', tamam(ON), yanit(b'', 416, f'Content-Range: bytes */{n}\r\n'), devam='iki.txt')
-    al('yanlis', '/yanlis', 'indir hata -74', yanit(TAM, 206, f'Content-Range: bytes 0-{m-1}/{m}\r\n'),
+    al('yanlis', '/yanlis', bozuk, yanit(TAM, 206, f'Content-Range: bytes 0-{m-1}/{m}\r\n'),
        devam='uc.txt', kod=1)
-    al('yoksay', '/hepsi', 'indir hata -74', yanit(TAM), devam='dort.txt', kod=1)
-    al('kisa', '/kisa', 'indir hata -74', yanit(ON, 206, aralik), devam='bes.txt', kod=1)
+    al('yoksay', '/hepsi', bozuk, yanit(TAM), devam='dort.txt', kod=1)
+    al('kisa', '/kisa', bozuk, yanit(ON, 206, aralik), devam='bes.txt', kod=1)
     for kod, konum in [(301, '/son'), (302, 'son'), (307, URL+'/son')]:
         al('yon'+str(kod), '/ilk', tamam(TAM), yanit(ON, kod, 'Location: '+konum+'\r\n'),
            zincir=[('/son', yanit(TAM), 0)], son=TAM)
     dongu = yanit(kod=302, ek='Location: /tekrar\r\n')
-    al('dongu', '/tekrar', 'indir hata -40', dongu, kod=1, zincir=[('/tekrar', dongu, 0)]*5)
-    al('bozuk', '/bozuk', 'indir hata -74', b'HTTP/1.1 200 OK\r\nContent-Length: x\r\n\r\n', kod=1)
+    al('dongu', '/tekrar', 'indir hata -40\nÇok fazla yönlendirme var. Son adresi doğrudan deneyin.', dongu, kod=1, zincir=[('/tekrar', dongu, 0)]*5)
+    al('bozuk', '/bozuk', bozuk, b'HTTP/1.1 200 OK\r\nContent-Length: x\r\n\r\n', kod=1)
     # Konak yükünden bağımsız olarak konuk beklerken on saat kesmesi geçsin.
     once = c.say()
     c.basla(f'baslat indir {URL}/yavas /ev/veri/yavas')

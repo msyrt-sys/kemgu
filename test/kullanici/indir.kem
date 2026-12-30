@@ -274,6 +274,34 @@ işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: 
     ver 5;
 }
 
+// -2 hem ad çözümünden hem HTTP durumundan gelebilir. HTTP kodunu
+// kh_indir_kip zaten yazdıysa da aynı öneri anlamlı olmalı.
+işlev indir_hata(n: tam64,url: metin) -> tam64 {
+    eğer n== -111 veya n== -113 {
+        kag_satir("indir hata Bağlantı kurulamadı. Ağı, sunucuyu ve portu denetleyin.");
+        ver 1;
+    }
+    kag_satir(metin_birlestir("indir hata ",tam_metin(n)));
+    eğer n== -22 {
+        eşleş http_url_tls(url) {
+            hata(e)=>{
+                kag_satir("Adres geçersiz. http:// veya https:// ile tam adres yazın.");
+                ver 2;
+            }
+            tamam(u)=>{}
+        }
+        kag_satir("İstek geçersiz. Yönlendirmeyi ve hedef dosyayı denetleyin.");
+    }
+    değilse eğer n== -2 { kag_satir("Kaynağa erişilemedi. Adresi ve dosya yolunu denetleyip yeniden deneyin."); }
+    değilse eğer n== -27 { kag_satir("Boyut sınırı aşıldı. Daha küçük bir dosya seçin."); }
+    değilse eğer n== -40 { kag_satir("Çok fazla yönlendirme var. Son adresi doğrudan deneyin."); }
+    değilse eğer n== -74 { kag_satir("Yanıt doğrulanamadı. Adresi denetleyip yeni bir dosyaya indirin."); }
+    değilse eğer n== -110 { kag_satir("Zaman aşımı. Ağ bağlantısını denetleyip yeniden deneyin."); }
+    değilse eğer n== -12 { kag_satir("Bellek ayrılamadı. Daha küçük bir dosya deneyin."); }
+    değilse { kag_satir("İndirme başarısız. Bağlantıyı ve hedef dizinin yazma iznini denetleyin."); }
+    ver 1;
+}
+
 // Her URL/hedef çiftinden sonra aynı kökendeki açık bağlantı sonraki çifte devredilir.
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken kosullu: mantıksal=argc==3 ve kag_esit(sis_argv(argv,1),"--okuyucu-etiket");
@@ -331,7 +359,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         eğer n<0 {
             kh_kapat(&değişken o); kh_bilet_birak(&değişken o);
             eğer metin_uzunluk(o.son_hata)!=0 { kag_satir(o.son_hata); }
-            kag_satir(metin_birlestir("indir hata ",tam_metin(n))); ver 1;
+            ver indir_hata(n,url);
         }
         kag_satir(metin_birlestir("indir tamam ",tam_metin(n))); i=i+2;
     }
