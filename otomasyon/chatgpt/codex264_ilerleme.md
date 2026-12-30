@@ -29,3 +29,9 @@ Seçim: test_tumu
 CPU 19, beş koşumun en küçüğü. Açma ms ve 16 satır okuma µs olarak yazı 37,200 / 0,537, kod 38,197 / 0,349, dizin 36,640 / 0,405. 128 konum. Eski DOM sınırında dizin 14545 satır ile kırmızı (C264-001), düzeltmede 18000. Kâhin 66/66.
 
 Seçim: test_tumu
+
+### 5. Bozuk ve yarım sayfa · 22.42
+
+kes.py (2,13 sn) tohum 264 ile 5000 kesme, 2500 ek bayt bozması ve 50 × 10 sabit tanık. 6072209 harf, takılma yok. İlk tanık koşumunda hidden input sonrası 3 yerine 0, düzeltmede 3 (C264-002). Eksik ve tümü sıfır çıktı reddedildi.
+
+Seçim: test_tumu

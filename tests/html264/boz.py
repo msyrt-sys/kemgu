@@ -52,8 +52,21 @@ def masa_boz():
         print('KIRMIZI', *ret)
 
 
+def sayim_boz():
+    from kes import TANIK, denetle
+    sayilar = [n for _, n in TANIK]+[3]*100
+    for ad, veri in [('eksik', sayilar[:-1]), ('boş', [0]*len(sayilar))]:
+        try:
+            denetle('\n'.join(map(str, veri)), 100)
+        except AssertionError:
+            print('KIRMIZI kesme', ad)
+        else:
+            raise AssertionError(ad)
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
+    sayim_boz()
     bozmalar()
     masa_boz()

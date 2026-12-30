@@ -106,6 +106,7 @@ genel işlev metin_sayfa(b: Dizi<dtam8>, capalar: Dizi<Capa>) -> HtmlBelge {
     değişken bos: mantıksal=yanlış;
     değişken baslik: mantıksal=yanlış;
     değişken gizli: metin="";
+    değişken derinlik: tam32=0;
     değişken hucre: mantıksal=yanlış;
     değişken liste: Dizi<tam32> = [];
     değişken kat: tam32=0;
@@ -117,8 +118,8 @@ genel işlev metin_sayfa(b: Dizi<dtam8>, capalar: Dizi<Capa>) -> HtmlBelge {
         eğer egik>0 { bicim=bicim|HTML_EGIK; }
         eğer kod>0 veya pre>0 { bicim=bicim|HTML_KOD; }
         eğer pre>0 { bicim=bicim|64; }
-        eğer gizli!="" {
-            eğer kapat ve a==gizli { gizli=""; }
+        eğer derinlik>0 {
+            eğer a==gizli { derinlik=sayac(derinlik,kapat); }
         } değilse eğer a=="" {
             eğer baslik { d.baslik=t.yazi; }
             değilse {
@@ -137,7 +138,10 @@ genel işlev metin_sayfa(b: Dizi<dtam8>, capalar: Dizi<Capa>) -> HtmlBelge {
                 }
             }
         } değilse eğer değil kapat ve bul(t,"hidden")>=0 {
-            gizli=a;
+            // Kapanış etiketi olmayan bir öğe kardeşlerini gizlemez.
+            eğer değil biri(a,"area base br col embed hr img input link meta param source track wbr") {
+                gizli=a; derinlik=1;
+            }
         } değilse {
             değişken bas: mantıksal=biri(a,"h1 h2 h3 h4 h5 h6");
             eğer bas veya biri(a,"p li ul ol pre table tr div header nav main footer article section") veya a=="br" {

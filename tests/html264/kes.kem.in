@@ -1,0 +1,50 @@
+kullan test::kullanici::tarayici::gezin::{ Capa, metin_sayfa };
+kullan drivers::uygulama::html_metin::{ HtmlBelge, html_belge_satirlari };
+
+// Yarım UTF-8, etiket ya da değer metin görünümünü kilitlememeli.
+// Satırlar ileri gitsin, yalnız boşluk ve LF atlanabilsin.
+işlev dene(b: Dizi<dtam8>, en: tam32) -> tam32 {
+    değişken id: Dizi<Capa> = [];
+    değişken d: HtmlBelge=metin_sayfa(b,id);
+    değişken n: tam32=dizi_boyut(d.harfler);
+    değişken once: tam32=0;
+    için a: id {
+        eğer a.yer<once veya a.yer>n { ver 1; }
+        once=a.yer;
+    }
+    için h: d.harfler {
+        eğer h.bag< -1 veya h.bag>=dizi_boyut(d.baglar) { ver 2; }
+        eğer h.kod<0 veya h.kod>1114111 veya (h.kod>=55296 ve h.kod<=57343) { ver 3; }
+    }
+    değişken i: tam32=0;
+    için s: html_belge_satirlari(&d,en) {
+        eğer s.bas!=i veya s.son<i veya s.son>n veya s.son-i>en { ver 4; }
+        değişken j: tam32=s.son;
+        eğer j<n ve (d.harfler[j].kod==10 veya (d.harfler[j].kod==32 ve (d.harfler[j].bicim&64)==0)) { j=j+1; }
+        eğer j<=i { ver 5; }
+        i=j;
+    }
+    eğer i!=n { ver 6; }
+    yazdir_tam(n);
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken f=dosya_ac("-","okuma");
+    değişken en: tam32=dosya_bayt_oku(f);
+    iken en>0 {
+        değişken n: tam32=dosya_bayt_oku(f)+256*dosya_bayt_oku(f);
+        eğer n<0 { ver 7; }
+        değişken b: Dizi<dtam8> = dizi_olustur(n);
+        iken dizi_boyut(b)<n {
+            değişken c: tam32=dosya_bayt_oku(f);
+            eğer c<0 { ver 8; }
+            dizi_ekle(b,c olarak dtam8);
+        }
+        değişken hata_no: tam32=dene(b,en);
+        eğer hata_no!=0 { ver hata_no; }
+        en=dosya_bayt_oku(f);
+    }
+    dosya_kapat(f);
+    ver 0;
+}
