@@ -20,3 +20,9 @@ takımları yok. Elle koşulan programlar sinirli.sh altında.
   bağda yön başına 30907, ag_tcp_adim 5,89 milyon (32 sn). Zamanlayıcı
   bozmaları 42–49, aygıt reddi 51, uygulama 52, sayaç 55 (2 sn, rc=0).
   İlk derleme T002 verdi, koşullu blokla düzeltildi. Seçici test_tumu.
+- 14.43 · 4. QEMU E1000, 1/8/32 açık bağ, her düzeyde 256 ayrı yankı.
+  Toplanan TCP simgeleri 8649/21902/78981 → 6590/6599/6590 komut.
+  Her düzeyde QMP sayımı, sıra ve içerik geçti, sonunda 0 açık yuva.
+  İlk derlemede sola kaydırmanın tipi açık yazıldı. Kova çakışması ve
+  yüksek bit dahil 7, yeniden uyanma ve saat için 3 yeni bozma. Kayıp
+  7 sn, çoklu 6 sn, 23 derlenmiş bozma 4 sn. Seçici test_tumu.

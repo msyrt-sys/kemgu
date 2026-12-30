@@ -4,6 +4,8 @@ kullan drivers::ortak::bayt::{ bayt_sifir };
 yapı SkKayit { tur: tam32; tcp: tam64; durum: tam32; hata_kodu: tam32; }
 sabit PARCA_SINIR: tam32=16384;
 küresel değişken taban: tam64=0;
+küresel değişken uyanik: tam64=0;
+çıplak işlev ag_tcp_uyandir(a: tam64) { uyanik=a; }
 küresel değişken iz: tam64=0;
 çıplak işlev kxm_o64(a: tam64) -> tam64 {
     eğer a==taban+608 { ver 7; }
@@ -33,7 +35,7 @@ işlev main() -> tam32 {
         // Python: divmod(131069+16,131072)=(1,13), 131072-16=131056.
         eğer ks_tcp_oku(&s,7,32,16)!=16 veya iz!=2 { ver 33; }
         eğer b.rx_ilk!=13 veya b.rx_boy!=131056 { ver 34; }
-        eğer değil b.onay { ver 35; }
+        eğer değil b.onay veya uyanik!=taban { ver 35; }
     }
     ver 0;
 }

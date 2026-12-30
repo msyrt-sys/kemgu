@@ -24,8 +24,18 @@ küresel değişken ag_tcp_veri_hatasi: tam64=0;
 küresel değişken deneme: tam32=0;
 küresel değişken an: tam64=1000;
 çıplak işlev ag_tcp_yuva(i: tam32) -> tam64 { ver ag_tcp_alan; }
-çıplak işlev kxm_o64(k: tam64) -> tam64 { ver 0; }
-çıplak işlev kxm_y64(k: tam64,v: tam64) {}
+küresel değişken hazir: tam64=1;
+küresel değişken saat: tam64=0;
+çıplak işlev kxm_o64(k: tam64) -> tam64 {
+    eğer k==ag_tcp_alan+672 { ver 1; }
+    eğer k==ag_tcp_alan+688 { ver hazir; }
+    eğer k==ag_tcp_alan+696 { ver saat; }
+    ver 0;
+}
+çıplak işlev kxm_y64(k: tam64,v: tam64) {
+    eğer k==ag_tcp_alan+688 { hazir=v; }
+    eğer k==ag_tcp_alan+696 { saat=v; }
+}
 çıplak işlev kem_mmio_oku32(k: tam64) -> tam64 { ver 1; }
 çıplak işlev kem_mmio_yaz32(k: tam64,v: tam64) {}
 işlev ag_dizi8(k: tam64) -> Dizi<dtam8> { ver bayt_sifir(1536); }
@@ -58,6 +68,7 @@ işlev main() -> tam32 {
         ag_tcp_adim();
         eğer deneme!=2 veya b.tx_ucus!=1 veya b.sonraki!=6 veya b.alarm!=1001 veya b.onay { ver 53; }
         // Python: (1+1000)*1000=1001000 µs, vade sınırında bir tekrar.
+        eğer hazir!=0 veya saat!=1001 { ver 56; }
         an=1001000;
         ag_tcp_adim();
         eğer deneme!=3 veya b.alarm!=1001 veya b.deneme!=0 veya b.yeniden!=0 veya ag_tcp_tekrar!=0 { ver 54; }

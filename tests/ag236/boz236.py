@@ -28,12 +28,28 @@ def denetle(w):
         ('fin', 's.syn!=0 veya s.onay veya s.hizli', 's.syn!=0 veya s.hizli', 49),
     ])
     s = KABUK.read_text(encoding='utf-8')
+    kod = (D/'kova.kem.in').read_text(encoding='utf-8')
+    for ad in ('ag_tcp_uyandir', 'ag_tcp_indis', 'ag_tcp_kova', 'ag_tcp_ekle', 'ag_tcp_bul', 'ag_tcp_sil'):
+        kod += govde(s, ad)
+    boz(w, 'kova', kod, [
+        ('bit', 'i=16; m=m>>16;', 'i=15; m=m>>16;', 60),
+        ('ust', 'kxm_y64(k+680,a);\n    kxm_y64(a,kxm_o64(a)|', 'kxm_y64(k+680,a);\n    kxm_y64(a,', 62),
+        ('uzak', 'aday.es_port==ep', 'doğru', 63),
+        ('yerel', 'aday.port==port', 'doğru', 64),
+        ('ip', 'aday.ip==ip', 'doğru', 64),
+        ('es', 'aday.es==es', 'doğru', 64),
+        ('sil', 'kxm_o64(a)&(4294967295^kxm_o64(k+672))', '0', 65),
+    ])
     kod = (D/'ret.kem.in').read_text(encoding='utf-8')
-    for ad in ('ag_tcp_yankila', 'ag_tcp_uygulama', 'ag_tcp_vade', 'ag_tcp_adim'):
+    for ad in ('ag_tcp_uyandir', 'ag_tcp_plan', 'ag_tcp_sil', 'ag_tcp_indis',
+               'ag_tcp_yankila', 'ag_tcp_uygulama', 'ag_tcp_vade', 'ag_tcp_adim'):
         kod += govde(s, ad)
     boz(w, 'ret', kod, [
         ('redde_yaz', 'gonderim>=0 ve değil yerel', 'değil yerel', 51),
         ('uygulama', '(*p).tx_boy=s.tx_boy;', '', 52),
+        ('yeniden', 't==0 { ag_tcp_uyandir(k);', 't==0 {', 53),
+        ('sinir', 'saat<=ms', 'saat<ms', 54),
+        ('vadesiz', 'kxm_y64(a,t);', 'kxm_y64(a,0);', 56),
         ('sayac', 'ag_tcp_tekrar+s.yeniden-tekrar', 'ag_tcp_tekrar', 55),
     ])
     kod = (D/'oku.kem.in').read_text(encoding='utf-8')+govde(s, 'ks_tcp_oku')

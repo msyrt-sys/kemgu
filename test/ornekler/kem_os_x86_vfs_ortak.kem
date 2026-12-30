@@ -1166,7 +1166,7 @@ işlev sk_veri(b: &değişken KsvBaglam,fd: tam64,buf: tam64,n: tam64,uc: tam64,
                 r=tcp_oku(&değişken bag,veri,0,n olarak tam32) olarak tam64;
                 iken (i olarak tam64)<r { kis_buf_yaz8(buf,i,ag_b8(veri,i)); i=i+1; }
             }
-            eğer r>0 { *t=bag; }
+            eğer r>0 { *t=bag; ag_tcp_uyandir(s.tcp); }
         } değilse eğer s.tur==2 {
             eğer yaz {
                 eğer n>12280 { ver -90; }
@@ -1193,13 +1193,20 @@ işlev sk_udp_abi(b: &değişken KsvBaglam,fd: tam64,io: tam64,uc: tam64,yaz: ma
 işlev sk_secenek(b: &değişken KsvBaglam,fd: tam64,ad: tam64,v: tam64) -> tam64 {
     değişken k: tam64=sk_fd_adresi(b,fd);
     eğer k==0 { ver -9; }
-    ver sk_ayar(k,ad,v);
+    değişken r: tam64=sk_ayar(k,ad,v);
+    güvensiz {
+        eğer r==0 ve (ad==2 veya ad==3) {
+            değişken p: *SkKayit=k olarak *SkKayit;
+            eğer (*p).tcp!=0 { ag_tcp_uyandir((*p).tcp); }
+        }
+    }
+    ver r;
 }
 işlev sk_yari_kapat(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
     güvensiz {
         değişken k: tam64 = sk_fd_adresi(b,fd); eğer k==0 { ver -9; }
         değişken p: *SkKayit = k olarak *SkKayit; eğer (*p).tur!=1 veya (*p).tcp==0 { ver -107; }
-        değişken t: *TcpBag = (*p).tcp olarak *TcpBag; (*t).kapat=doğru; ver 0;
+        değişken t: *TcpBag = (*p).tcp olarak *TcpBag; (*t).kapat=doğru; ag_tcp_uyandir((*p).tcp); ver 0;
     }
 }
 işlev sk_hazir(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
