@@ -28,7 +28,8 @@ işlev main() -> tam32 {
     ver 0;
 }
 """
-    boz(w, 'mac', eth, [('ust', 'i+4,m>>32', 'i+4,m>>24', 51)])
+    boz(w, 'mac', eth, [('ust', 'i+4,m>>32', 'i+4,m>>24', 51),
+                        ('alt', 'i+5) olarak tam64)<<40', 'i+5) olarak tam64)<<32', 52)])
     test = (D/'eslik.kem.in').read_text(encoding='utf-8')
     dene(w, 'paket', 'kullan drivers::ag::bayt::{ ag_saglama, ag_saglama_iki, ag_kopyala, ag_be32 };\n'
          + test.replace('ADET', '100000'))

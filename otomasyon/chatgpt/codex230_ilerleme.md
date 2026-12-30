@@ -35,3 +35,8 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   TX/RX ARM64 5291/4395, x86_64 6712/5758. Sıkışık 32 bitlik okuma
   kaldı. 16 bitlik okuma ve MAC okuma denemeleri çıkarıldı. MAC üst
   sözcük 51, örtüşme 36, kopya 35, sıra 38. Seçici test_tumu seçti.
+- Ek tur 3 · Dört sekizli, 64 bayt kopya, MAC'in altı baytını açarak
+  okuma. 100.000 paket eşit, MAC son baytı bozması 52. ARM kapısı 3,2 sn.
+  x86 konuk al/yaz 4,4186/7,3250, düşen 0. --pc iki mimariyi ölçtü,
+  ardından aktar adlı iki modül çakıştı. Yerel araca aktar230 adını verdim.
+  Seçici test_tumu seçti.

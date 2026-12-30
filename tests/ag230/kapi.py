@@ -9,8 +9,8 @@ from eslik import eslik
 
 # Paket başına toplam konuk komutu. Zamanlayıcı kesmeleri için pay bırak.
 TAVAN = {
-    True: dict(arp_y=570, arp_a=350, udp_y=3600, udp_a=3500, tcp_y=16500, tcp_a=10500),
-    False: dict(arp_y=650, arp_a=400, udp_y=4800, udp_a=4700, tcp_y=13000, tcp_a=9400),
+    True: dict(arp_y=465, arp_a=315, udp_y=2750, udp_a=2700, tcp_y=4900, tcp_a=4150),
+    False: dict(arp_y=510, arp_a=340, udp_y=2600, udp_a=2450, tcp_y=4750, tcp_a=4000),
 }
 
 
@@ -49,7 +49,7 @@ if __name__ == '__main__':
     denetle(True)
     if a.pc:
         denetle(False)
-        from aktar import aktar
+        from aktar230 import aktar
         from olc230 import PC
         aktar(PC, True)
     print('AG230 OK', round(monotonic()-bas, 2), 'sn')
