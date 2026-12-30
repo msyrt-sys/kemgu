@@ -7,6 +7,9 @@ import olc
 
 BOZ = {
     'son': ('hedef=dizi_boyut(t.dosya.girdiler)-1;', 'hedef=0;'),
+    'bos_pano': ('Panoda dosya veya görüntü yok', 'Bilinmeyen hata'),
+    'dosya_yapistir': ('dosya_cop_ad(pano_dosya.yol)', '"yanlis"'),
+    'yakin': ('tarama_yakinlik(t.galeri.yakin,u olarak tam32)', '1'),
     'son_resim': ('s=dizi_boyut(t.galeri.adlar)-1;', 's=0;'),
     'yol_geri': ('erisim.girdi=erisim.onceki_girdi;', 'erisim.girdi="bozuk";'),
     'pid': ('pano=pano_sakla(masa_izleme_sayi(t.gorev.sec,is),pano_taban);', 'pano="";'),

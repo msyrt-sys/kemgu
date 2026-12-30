@@ -39,6 +39,8 @@ KONTROL = {
     'resim': 'resim_mi(t218.belge.yol) ve t218.kutu.tur==0',
 }
 TUSLAR = {
+    'yakin': (tus(13, 43), 't218.galeri.yakin==2'),
+    'sigdir': (tus(11, 48), 't218.galeri.yakin==1'),
     'resim_kopya': (tus(46, mod=2), 'kag_esit(pano,"/ev/is/a.png")'),
     'son_resim': (tus(335), 'belge_uzanti(t218.belge.yol,"png") ve t218.galeri.sec==1'),
     'ilk_resim': (tus(327), 'kag_esit(t218.belge.yol,"/ev/is/a.png")'),
@@ -70,6 +72,11 @@ TUSLAR = {
     'son': (tus(335), 't218.dosya.sec==999 ve kag_esit(dizi_al(t218.dosya.girdiler,999).ad,"f999")'),
     'geri_sayfa': (tus(329), 't218.dosya.sec>0 ve t218.dosya.sec<999'),
     'bas': (tus(327), 't218.dosya.sec==0'),
+    'bos_pano': (tus(47, mod=2), 't218.kutu.tur==KUTU_HATA ve kag_esit(t218.dosya.ileti,"Panoda dosya veya görüntü yok")'),
+    'kapat': (tus(1), 't218.kutu.tur==0 ve t218.dosya.sec==0'),
+    'dosya_kopya': (tus(46, mod=2), 'pano_dosya.bolge!=0 ve kag_esit(pano_dosya.yol,"/ev/liste/f000")'),
+    'ust': (tus(14), 'kag_esit(t218.dosya.yol,"/ev")'),
+    'dosya_yapistir': (tus(47, mod=2), 'kag_esit(t218.dosya.ileti,"İşlem tamamlandı") ve sis_bilgi("/ev/f000",is)==0'),
 }
 for ad, (olay, kosul) in TUSLAR.items():
     OLAY[ad] = olay

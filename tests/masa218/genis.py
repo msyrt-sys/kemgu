@@ -3,6 +3,13 @@ from olc import KAYNAK, eklenti, m, oku, Path, TemporaryDirectory, os
 from piksel import govde
 
 AD = ('dolgu', 'kopya', 'gri')
+TAVAN = {'dolgu': 750000, 'kopya': 1200000, 'gri': 1800000}
+
+
+def uygun(ad, n):
+    return 0 < n <= TAVAN[ad]
+
+
 YUK = """
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64=kag_ayir(16384);
@@ -57,6 +64,8 @@ def olc(w, masa, gri):
         c.komut('sonuc', b'0\n')
     for ad, (n, agir) in zip(AD, say(), strict=True):
         print(ad, n, agir)
+        assert uygun(ad, n), (ad, n)
+        assert not uygun(ad, TAVAN[ad]+1)
 
 
 if __name__ == '__main__':

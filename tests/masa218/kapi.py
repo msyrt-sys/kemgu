@@ -10,9 +10,11 @@ from olc import KAYNAK, eslik, kos, oku
 TAVAN = {
     'bos': (7500, 8500), 'tut': (140000, 160000),
     'surukle': (6200000, 7400000), 'uygulama': (8300000, 9200000),
-    'belge': (16500000, 18700000), 'yaz': (1900000, 2150000),
-    'sayfa': (7200000, 8200000), 'kaydir': (6600000, 7500000),
-    'liste': (17500000, 19500000), 'resim': (30000000, 35500000),
+    'belge': (12000000, 13400000), 'yaz': (1430000, 1620000),
+    'sayfa': (6500000, 7300000), 'kaydir': (6250000, 6950000),
+    'liste': (12400000, 13900000), 'resim': (8500000, 9400000),
+    'resim_kopya': (30000, 30000), 'ayar': (10800000, 12000000),
+    'izle': (12600000, 13800000), 'pid': (8850000, 9700000),
 }
 
 
@@ -20,7 +22,7 @@ def ihlal(ad, sat, arm):
     komut, ekran, kopya, alan, adet = sat
     if not 0 < komut <= TAVAN[ad][0 if arm else 1]:
         return 'komut'
-    if ad == 'bos':
+    if ad in ('bos', 'resim_kopya'):
         if ekran or kopya or alan:
             return 'boş'
     elif not ekran or not alan:
@@ -42,7 +44,7 @@ def denetle(sonuc, kare, arm):
         hata = ihlal(ad, sat, arm)
         assert hata is None, (ad, sat, hata)
         assert ihlal(ad, (max(cift)+1, *sat[1:]), arm) == 'komut'
-    for ad, i, n, neden in [('bos', 1, 4, 'boş'), ('bos', 3, 4, 'boş'),
+    for ad, i, n, neden in [('resim_kopya', 3, 4, 'boş'), ('bos', 1, 4, 'boş'), ('bos', 3, 4, 'boş'),
                             ('tut', 1, 122968, 'çubuk'), ('surukle', 3, 2275872, 'şerit'),
                             ('kaydir', 2, 0, 'satır'), ('liste', 4, 512, 'liste'),
                             ('belge', 1, 0, 'çizim')]:

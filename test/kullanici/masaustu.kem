@@ -10864,6 +10864,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         dosya_ac(&değişken t.dosya,t.dosya.yol,is);
                         t.dosya.ileti="Ekran görüntüsü yapıştırıldı";
                     } değilse { t.dosya.ileti="Ekran görüntüsü yapıştırılamadı"; }
+                } değilse eğer yapistir { t.dosya.ileti="Panoda dosya veya görüntü yok"; }
+                değilse eğer mod==2 ve kod==44 ve t.dosya.cop ve t.dosya.islem==0 {
+                    eğer t.dosya.sec<0 { t.dosya.ileti="Önce çöpten bir öğe seçin"; }
+                    değilse { dosya_tus(&değişken t,66,0,is); }
                 } değilse eğer kod==15 ve t.dosya.islem==0 { dosya_sec(&değişken t,t.dosya.sec+1); }
                 değilse { yol=dosya_tus(&değişken t,kod,sis_alan(olay,2),is); }
                 dosya_ciz(&değişken t);
