@@ -1,7 +1,7 @@
 tests/masa240/*	calistir_masa240
 +tests/drivers/mk/240-masa.mk	calistir_masa240 calistir_kapi_kayit
 tests/qemu/dalga43_profil.py	calistir_masa240 calistir_x86_akicilik89 calistir_genis189
-+tests/qemu/masa100.py	calistir_masa240
++tests/qemu/masa100.*	calistir_masa240
 +tests/qemu/cizim135.py	calistir_masa240
 +tests/qemu/butce139.py	calistir_masa240
 docs/drivers/codex240*	calistir_belge_baglari
