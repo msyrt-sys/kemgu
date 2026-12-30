@@ -34,8 +34,8 @@ dördüncü istek 64 sektör taşıdı. İstek ve sektör sayıları ayrı tutul
 
 23015 tohumu ile 20 kesim ve FAT kopyalarının ayrıştığı bir ek kesim
 248,361 sn sürdü. Altı eski ve 15 yeni dosya kaldı. Kardeş dosya,
-ESP özeti ve fsck denetimleri geçti. Hedef alt sınırdır. İlk iki istek
-birlikte tamamlanabildiği için 2 hedefinde bir kez 3, bir kez 2 okundu.
+ESP özeti ve fsck denetimleri geçti. Hedef alt sınırdır. İlk istekler iki yoklama
+arasında tamamlanabiliyor. 2 hedefinde bir kez 3, bir kez 2 okundu.
 Ayrışma doğrudan imajdan doğrulandı. SATA, NVMe ve USB'de 64 MiB yazma
 ve okuma özetleri eşleşti. Konakta mdir yoktu, uzun ad denetiminde
 kapının mevcut `fsck.fat -nl` yolu çalıştı.
