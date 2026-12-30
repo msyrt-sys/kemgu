@@ -44,9 +44,11 @@ def kisa(w):
         # LLVM sürücüsü double bekler. Tamsayı dönüşü aynı bitleri
         # yanlış yazmaçta bırakır ve 0.1 gibi geçerli sabitler reddedilir.
         hedef = 'aarch64-unknown-none' if arm else 'x86_64-unknown-none'
-        abi = subprocess.check_output([elf.arac('clang'), '-target', hedef, '-ffreestanding',
-                *elf.kullanici_bayraklari(arm), '-S', '-emit-llvm', elf.KEMGU_KESIR_ABI, '-o', '-'])
-        assert re.search(rb'^define .*\bdouble @kdl_metin_kesirli\(', abi, re.M)
+        for kaynak, imza in [(elf.KEMGU_KESIR_ABI, rb'double @kdl_metin_kesirli\(ptr'),
+                              (elf.KEMGU_ONDALIK, rb'ptr @kdl_kesirli_metin\(double')]:
+            abi = subprocess.check_output([elf.arac('clang'), '-target', hedef, '-ffreestanding',
+                    *elf.kullanici_bayraklari(arm), '-S', '-emit-llvm', kaynak, '-o', '-'])
+            assert re.search(rb'^define .*\b'+imza, abi, re.M), (hedef, kaynak)
         ir, nesne = w/'v.ll', w/'v.o'
         cit = '' if arm else 'call void @llvm.x86.sse2.lfence()'
         ir.write_text(f'''declare void @llvm.x86.sse2.lfence()

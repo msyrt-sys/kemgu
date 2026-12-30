@@ -264,7 +264,7 @@ extern char *kdl_bolge_ayir(void *bolge, long long boy);
 extern void kdl_yazdir_hata(const char *metin);
 extern void sis_cik(long long kod);
 
-const char *kdl_kesirli_metin(uint64_t bit)
+static const char *bit_metin(uint64_t bit)
 {
     char *sonuc = kdl_bolge_ayir(kdl_global_bolge_al(), 32);
     if (!sonuc) {
@@ -276,8 +276,15 @@ const char *kdl_kesirli_metin(uint64_t bit)
     return sonuc;
 }
 
+/* LLVM çağrısının double girdisi d0 veya xmm0 üzerinden gelir. */
+const char *kdl_kesirli_metin(double deger)
+{
+    union { double deger; uint64_t bit; } girdi = { .deger = deger };
+    return bit_metin(girdi.bit);
+}
+
 const char *kdl_ondalik_bicimle(const char *s)
 {
-    return kdl_kesirli_metin(kem_ondalik_bit(s));
+    return bit_metin(kem_ondalik_bit(s));
 }
 #endif
