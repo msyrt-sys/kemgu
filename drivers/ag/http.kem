@@ -1,5 +1,5 @@
 kullan drivers::zaman::rtc::{ RtcAn };
-kullan drivers::zaman::takvim::{ takvim_unix, tarih_bicim };
+kullan drivers::zaman::takvim::{ takvim_unix };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku };
 // HTTP/1.1 satırları CRLF çözüldükten sonra verilir. Tek mesaj başı en çok 8 KiB'dır.
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
@@ -24,6 +24,10 @@ işlev http_harf(c: tam32) -> tam32 {
 işlev http_bayt(s: metin,i: tam32) -> tam32 { ver (metin_bayt(s,i) olarak tam32)&255; }
 işlev http_es(s: metin,bas: tam32,son: tam32,ad: metin,katla: mantıksal) -> mantıksal {
     eğer bas<0 veya son>metin_uzunluk(s) veya son-bas!=metin_uzunluk(ad) { ver yanlış; }
+    ver http_es_aralik(s,bas,son,ad,katla);
+}
+// İki uzunluk da çağıran tarafından doğrulanmışsa metni yeniden tarama.
+işlev http_es_aralik(s: metin,bas: tam32,son: tam32,ad: metin,katla: mantıksal) -> mantıksal {
     değişken i: tam32=0;
     iken i<son-bas {
         değişken c: tam32=http_bayt(s,bas+i);
@@ -60,9 +64,9 @@ genel işlev http_parca_boyu(s: metin,kalan: tam64) -> tam64 {
 }
 işlev http_sozcuk(c: tam32) -> mantıksal {
     eğer (c>=48 ve c<=57) veya (http_harf(c)>=97 ve http_harf(c)<=122) { ver doğru; }
-    değişken izin: metin="!#$%&'*+-.^_`|~";
-    değişken i: tam32=0; iken i<metin_uzunluk(izin) { eğer c==http_bayt(izin,i) { ver doğru; } i=i+1; }
-    ver yanlış;
+    // RFC tchar noktalaması: ! # $ % & ' * + - . ^ _ ` | ~
+    ver c==33 veya (c>=35 ve c<=39) veya c==42 veya c==43 veya c==45 veya c==46
+        veya (c>=94 ve c<=96) veya c==124 veya c==126;
 }
 // Kesitler düz metin olarak saklanır. Yalnız uygulamanın kullanacağı alanlar kopyalanır.
 // ASCII alanları dengeli birleştirmek uzun bir yolda karesel kopyalamayı önler.
@@ -80,7 +84,13 @@ genel işlev http_ilk(h: &değişken HttpBaslik,s: metin,yanit: mantıksal) -> m
     değişken n: tam32=metin_uzunluk(s);
     eğer n>2048 veya n<12 { ver yanlış; }
     değişken i: tam32=0;
-    iken i<n { değişken c: tam32=http_bayt(s,i); eğer c<32 veya c>=127 { ver yanlış; } i=i+1; }
+    değişken ara: mantıksal=yanlış;
+    iken i<n {
+        değişken c: tam32=http_bayt(s,i);
+        eğer c<32 veya c>=127 { ver yanlış; }
+        eğer c==32 ve i>=4 ve i<n-9 { ara=doğru; }
+        i=i+1;
+    }
     h.bayt=n+2;
     eğer yanit {
         eğer değil http_es(s,0,9,"HTTP/1.1 ",yanlış) {
@@ -93,21 +103,37 @@ genel işlev http_ilk(h: &değişken HttpBaslik,s: metin,yanit: mantıksal) -> m
     h.put=http_es(s,0,4,"PUT ",yanlış);
     eğer (değil h.put ve değil http_es(s,0,4,"GET ",yanlış))
         veya değil http_es(s,n-9,n," HTTP/1.1",yanlış) veya n<14 { ver yanlış; }
-    i=4; iken i<n-9 { eğer http_bayt(s,i)==32 { ver yanlış; } i=i+1; }
-    h.hedef=http_kes(s,4,n-9); ver doğru;
+    eğer ara { ver yanlış; }
+    h.hedef=metin_kes(s,4,n-13); ver doğru;
 }
-işlev http_baglanti(h: &değişken HttpBaslik,s: metin,bas: tam32,son: tam32) -> mantıksal {
-    iken bas<son {
-        iken bas<son ve (http_bayt(s,bas)==32 veya http_bayt(s,bas)==9) { bas=bas+1; }
-        değişken i: tam32=bas; iken i<son ve http_sozcuk(http_bayt(s,i)) { i=i+1; }
-        eğer i==bas { ver yanlış; }
-        eğer http_es(s,bas,i,"close",doğru) { h.kapat=doğru; }
-        iken i<son ve (http_bayt(s,i)==32 veya http_bayt(s,i)==9) { i=i+1; }
-        eğer i==son { ver doğru; }
-        eğer http_bayt(s,i)!=44 veya i+1==son { ver yanlış; }
-        bas=i+1;
+// Bağlantı seçeneklerinde boşluk yalnız sözcükler dışında olabilir.
+// Denetim baytında başlık hiç tüketilmez. Dilbilgisi hatasında ise
+// önceki geçerli close ve satır bütçesi korunur.
+işlev http_baglanti(h: &değişken HttpBaslik,s: metin,bas: tam32,n: tam32) -> mantıksal {
+    değişken ad: tam32= -1; değişken bitti: mantıksal=yanlış;
+    değişken kapat: mantıksal=h.kapat; değişken iyi: mantıksal=doğru;
+    iken bas<=n {
+        değişken c: tam32=44;
+        eğer bas<n { c=http_bayt(s,bas); }
+        eğer (c<32 ve c!=9) veya c==127 { ver yanlış; }
+        eğer iyi {
+            eğer http_sozcuk(c) {
+                eğer bitti { iyi=yanlış; }
+                değilse eğer ad<0 { ad=bas; }
+            } değilse {
+                eğer ad>=0 {
+                    eğer bas-ad==5 ve http_es(s,ad,bas,"close",doğru) { kapat=doğru; }
+                    ad= -1; bitti=doğru;
+                }
+                eğer c==44 {
+                    iyi=bitti; bitti=yanlış;
+                } değilse eğer c!=9 ve c!=32 { iyi=yanlış; }
+            }
+        }
+        bas=bas+1;
     }
-    ver yanlış;
+    h.bayt=h.bayt+n+2; h.sayi=h.sayi+1; h.kapat=kapat;
+    ver iyi;
 }
 // Son alanlar ana başlığın kalan bütçesini kullanır. Gövde
 // çerçevelemesini ve ilk başlıkta seçilmiş yorumlamayı değiştiremez.
@@ -119,56 +145,69 @@ genel işlev http_son_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
     h.sayi=son.sayi; h.bayt=son.bayt;
     ver doğru;
 }
+// Alan sınırları doğrulandı. Yüksek baytlarda eski kod noktası dönüşümünü koru.
+işlev http_deger(s: metin,bas: tam32,son: tam32,sade: mantıksal) -> metin {
+    eğer sade { ver metin_kes(s,bas,son-bas); }
+    ver http_ascii_kes(s,bas,son);
+}
 genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
     değişken n: tam32=metin_uzunluk(s);
     eğer n<2 veya n>2048 veya h.bayt>8192-n-2 veya h.sayi>=64 { ver yanlış; }
     değişken i: tam32=0; iken i<n ve http_sozcuk(http_bayt(s,i)) { i=i+1; }
     eğer i==0 veya i==n veya http_bayt(s,i)!=58 { ver yanlış; }
-    değişken bas: tam32=i+1; değişken son: tam32=n;
-    iken bas<son ve (http_bayt(s,bas)==9 veya http_bayt(s,bas)==32) { bas=bas+1; }
-    iken son>bas ve (http_bayt(s,son-1)==9 veya http_bayt(s,son-1)==32) { son=son-1; }
-    değişken j: tam32=bas;
-    iken j<son { değişken c: tam32=http_bayt(s,j); eğer (c<32 ve c!=9) veya c==127 { ver yanlış; } j=j+1; }
+    eğer i==10 ve http_es_aralik(s,0,i,"connection",doğru) { ver http_baglanti(h,s,i+1,n); }
+    // Boşluk kırpma, denetim baytları ve ASCII ayrımı aynı geçişte.
+    değişken bas: tam32=n; değişken son: tam32=n;
+    değişken sade: mantıksal=doğru;
+    değişken j: tam32=i+1;
+    iken j<n {
+        değişken c: tam32=http_bayt(s,j);
+        eğer c!=9 ve c!=32 {
+            eğer c<32 veya c==127 { ver yanlış; }
+            eğer c>127 { sade=yanlış; }
+            eğer bas==n { bas=j; }
+            son=j+1;
+        }
+        j=j+1;
+    }
     h.bayt=h.bayt+n+2; h.sayi=h.sayi+1;
-    eğer http_es(s,0,i,"content-length",doğru) {
+    eğer i==14 ve http_es_aralik(s,0,i,"content-length",doğru) {
         değişken boy: tam64=http_sayi(s,bas,son,10,2147483647);
         eğer h.parcali veya boy<0 veya (h.boy>=0 ve boy!=h.boy) { ver yanlış; }
         h.boy=boy;
-    } değilse eğer http_es(s,0,i,"transfer-encoding",doğru) {
+    } değilse eğer i==17 ve http_es_aralik(s,0,i,"transfer-encoding",doğru) {
         eğer h.parcali veya h.boy>=0 veya değil http_es(s,bas,son,"chunked",doğru) { ver yanlış; }
         h.parcali=doğru;
-    } değilse eğer http_es(s,0,i,"content-type",doğru) {
+    } değilse eğer i==12 ve http_es_aralik(s,0,i,"content-type",doğru) {
         eğer bas==son veya metin_uzunluk(h.icerik_turu)>0 { ver yanlış; }
-        h.icerik_turu=http_kes(s,bas,son);
-    } değilse eğer http_es(s,0,i,"content-encoding",doğru) {
+        h.icerik_turu=http_deger(s,bas,son,sade);
+    } değilse eğer i==16 ve http_es_aralik(s,0,i,"content-encoding",doğru) {
         eğer h.icerik_kodu>=0 veya bas==son { ver yanlış; }
         eğer http_es(s,bas,son,"gzip",doğru) { h.icerik_kodu=HTTP_GZIP; }
         değilse eğer http_es(s,bas,son,"identity",doğru) { h.icerik_kodu=HTTP_KIMLIK; }
         değilse { h.icerik_kodu=HTTP_DIGER; }
-    } değilse eğer http_es(s,0,i,"accept-encoding",doğru) {
+    } değilse eğer i==15 ve http_es_aralik(s,0,i,"accept-encoding",doğru) {
         ver http_kodlama_tercih(h,s,bas,son);
-    } değilse eğer http_es(s,0,i,"range",doğru) {
+    } değilse eğer i==5 ve http_es_aralik(s,0,i,"range",doğru) {
         eğer bas==son veya metin_uzunluk(h.aralik)>0 { ver yanlış; }
-        h.aralik=http_kes(s,bas,son);
-    } değilse eğer http_es(s,0,i,"content-range",doğru) {
+        h.aralik=http_deger(s,bas,son,sade);
+    } değilse eğer i==13 ve http_es_aralik(s,0,i,"content-range",doğru) {
         eğer bas==son veya metin_uzunluk(h.icerik_araligi)>0 { ver yanlış; }
-        h.icerik_araligi=http_kes(s,bas,son);
-    } değilse eğer http_es(s,0,i,"if-range",doğru) {
+        h.icerik_araligi=http_deger(s,bas,son,sade);
+    } değilse eğer i==8 ve http_es_aralik(s,0,i,"if-range",doğru) {
         h.kosullu_aralik=doğru;
-    } değilse eğer http_es(s,0,i,"connection",doğru) {
-        ver http_baglanti(h,s,bas,son);
-    } değilse eğer http_es(s,0,i,"location",doğru) {
+    } değilse eğer i==8 ve http_es_aralik(s,0,i,"location",doğru) {
         eğer son==bas veya metin_uzunluk(h.konum)>0 { ver yanlış; }
-        h.konum=http_kes(s,bas,son);
-    } değilse eğer http_es(s,0,i,"if-modified-since",doğru) {
+        h.konum=http_deger(s,bas,son,sade);
+    } değilse eğer i==17 ve http_es_aralik(s,0,i,"if-modified-since",doğru) {
         eğer h.ims_var veya son-bas!=29 { h.ims= -1; }
-        değilse { h.ims=http_tarih_oku(http_kes(s,bas,son)); }
+        değilse { h.ims=http_tarih_oku(http_deger(s,bas,son,sade)); }
         h.ims_var=doğru;
-    } değilse eğer http_es(s,0,i,"if-none-match",doğru) {
+    } değilse eğer i==13 ve http_es_aralik(s,0,i,"if-none-match",doğru) {
         h.etiket_var=doğru;
-    } değilse eğer http_es(s,0,i,"host",doğru) {
+    } değilse eğer i==4 ve http_es_aralik(s,0,i,"host",doğru) {
         eğer son==bas veya metin_uzunluk(h.sunucu)>0 { ver yanlış; }
-        h.sunucu=http_kes(s,bas,son);
+        h.sunucu=http_deger(s,bas,son,sade);
     }
     ver doğru;
 }
@@ -292,15 +331,24 @@ genel işlev http_tarih_oku(s: metin) -> tam64 {
     eğer t<0 veya değil http_es(s,0,3,http_hafta(t),yanlış) { ver -1; }
     ver t;
 }
+işlev http_iki(n: tam32) -> metin {
+    değişken s: metin=tam_metin(n olarak tam64);
+    eğer n<10 { ver metin_birlestir("0",s); }
+    ver s;
+}
 genel işlev http_tarih(a: RtcAn) -> metin {
     değişken t: tam64=takvim_unix(a);
     eğer t<0 { ver ""; }
-    değişken aylar: Dizi<metin> = http_aylar();
-    eşleş tarih_bicim(a,"%d %Y %H:%M:%S") { hata(e)=>{ver "";} tamam(s)=>{
-        değişken h: metin=metin_birlestir(http_hafta(t),", ");
-        h=metin_birlestir(metin_birlestir(h,metin_kes(s,0,3)),dizi_al(aylar,a.ay-1));
-        ver metin_birlestir(metin_birlestir(h,metin_kes(s,2,metin_uzunluk(s)-2))," GMT");
-    } }
+    // Doğrulanmış yıl 1970..9999 aralığında, biçim her zaman GMT.
+    değişken s: metin=http_hafta(t);
+    s=metin_birlestir(s,", "); s=metin_birlestir(s,http_iki(a.gun));
+    s=metin_birlestir(s," "); s=metin_birlestir(s,dizi_al(http_aylar(),a.ay-1));
+    s=metin_birlestir(s," "); s=metin_birlestir(s,tam_metin(a.yil olarak tam64));
+    s=metin_birlestir(s," "); s=metin_birlestir(s,http_iki(a.saat));
+    s=metin_birlestir(s,":"); s=metin_birlestir(s,http_iki(a.dakika));
+    s=metin_birlestir(s,":"); s=metin_birlestir(s,http_iki(a.saniye));
+    s=metin_birlestir(s," GMT");
+    ver s;
 }
 genel işlev http_crlf() -> metin { ver metin_birlestir(kod_metin(13),kod_metin(10)); }
 genel işlev http_istek(yol: metin,yetkili: metin) -> metin {
@@ -315,19 +363,49 @@ genel işlev http_indirme_istegi(yol: metin,yetkili: metin,ofset: tam64) -> meti
 }
 işlev http_istek_ekli(yol: metin,yetkili: metin,kod: metin,ek: metin) -> metin {
     değişken son: metin=http_crlf();
-    değişken r: metin=metin_birlestir(metin_birlestir("GET ",yol)," HTTP/1.1");
-    r=metin_birlestir(metin_birlestir(r,son),"Host: "); r=metin_birlestir(r,yetkili);
-    r=metin_birlestir(metin_birlestir(r,son),"Connection: keep-alive");
+    // Tek biriktirici, sabit parçalar için ara metin üretmez.
+    değişken r: metin="GET ";
+    r=metin_birlestir(r,yol); r=metin_birlestir(r," HTTP/1.1"); r=metin_birlestir(r,son);
+    r=metin_birlestir(r,"Host: "); r=metin_birlestir(r,yetkili); r=metin_birlestir(r,son);
+    r=metin_birlestir(r,"Connection: keep-alive"); r=metin_birlestir(r,son);
     eğer metin_uzunluk(kod)>0 {
-        r=metin_birlestir(metin_birlestir(r,son),metin_birlestir("Accept-Encoding: ",kod));
+        r=metin_birlestir(r,"Accept-Encoding: "); r=metin_birlestir(r,kod); r=metin_birlestir(r,son);
     }
-    eğer metin_uzunluk(ek)>0 { r=metin_birlestir(metin_birlestir(r,son),ek); }
-    ver metin_birlestir(metin_birlestir(r,son),son);
+    eğer metin_uzunluk(ek)>0 { r=metin_birlestir(r,ek); r=metin_birlestir(r,son); }
+    r=metin_birlestir(r,son);
+    ver r;
+}
+işlev http_dosya_yasak(b: tam32) -> mantıksal {
+    ver b<32 veya b==127 veya b==92 veya b==58 veya b==42 veya b==63 veya b==34 veya b==60 veya b==62 veya b==124;
 }
 // Hedef başındaki tek eğik çizgi HTTP origin-form parçasıdır. VFS'ye göreli ad döner.
 genel işlev http_goreli(hedef: metin) -> sonuç<metin,metin> {
     değişken n: tam32=metin_uzunluk(hedef);
     eğer n<1 veya n>1024 veya http_bayt(hedef,0)!=47 { ver hata("gecersiz hedef"); }
+    // Düz ASCII yolda ayraçlar zaten hedefte. Bileşenleri yeniden
+    // kodlamak yerine sınırlarını doğrula, sorgusuz yolu bir kez kes.
+    değişken bas: tam32=1; değişken i: tam32=1; değişken son: tam32=1;
+    iken i<=n {
+        değişken c: tam32=47; eğer i<n { c=http_bayt(hedef,i); }
+        eğer c==47 veya c==63 {
+            eğer i==bas ve i<n ve c!=63 { ver hata("bos yol bileseni"); }
+            eğer i-bas>255 { ver hata("uzun yol bileseni"); }
+            eğer i>bas {
+                değişken bit: tam32=http_bayt(hedef,i-1);
+                eğer bit==46 veya bit==32 { ver hata("yol bileseni"); }
+                son=i;
+            }
+            eğer c==63 veya i==n { ver tamam(metin_kes(hedef,1,son-1)); }
+            bas=i+1;
+        } değilse {
+            eğer c==37 veya c>=128 { ver http_kodlu_yol(hedef,n); }
+            eğer http_dosya_yasak(c) { ver hata("dosya adi"); }
+        }
+        i=i+1;
+    }
+    ver hata("gecersiz hedef");
+}
+işlev http_kodlu_yol(hedef: metin,n: tam32) -> sonuç<metin,metin> {
     değişken yol: metin=""; değişken bas: tam32=1; değişken i: tam32=1;
     iken i<=n {
         değişken c: tam32=47; eğer i<n { c=http_bayt(hedef,i); }
@@ -345,7 +423,7 @@ genel işlev http_goreli(hedef: metin) -> sonuç<metin,metin> {
                     eğer b==47 veya b==37 { ver hata("kodlu ayirac"); }
                     j=j+2;
                 }
-                eğer b<32 veya b==127 veya b==92 veya b==58 veya b==42 veya b==63 veya b==34 veya b==60 veya b==62 veya b==124 { ver hata("dosya adi"); }
+                eğer http_dosya_yasak(b) { ver hata("dosya adi"); }
                 dizi_ekle(baytlar,b olarak dtam8);
                 j=j+1;
             }
@@ -394,30 +472,47 @@ işlev http_url_kip(s: metin, tls_izin: mantıksal) -> sonuç<HttpUrl,metin> {
         }
         i=i+1;
     } değilse {
-        iken i<n ve http_bayt(s,i)!=47 ve http_bayt(s,i)!=63 ve http_bayt(s,i)!=35 ve http_bayt(s,i)!=58 {
+        değişken ayir: mantıksal=yanlış;
+        iken i<n ve değil ayir {
             değişken c: tam32=http_harf(http_bayt(s,i));
-            eğer değil ((c>=97 ve c<=122) veya (c>=48 ve c<=57) veya c==45 veya c==46) { ver hata("sunucu adi"); }
-            i=i+1;
+            ayir=c==47 veya c==63 veya c==35 veya c==58;
+            eğer değil ayir {
+                eğer değil ((c>=97 ve c<=122) veya (c>=48 ve c<=57) veya c==45 veya c==46) { ver hata("sunucu adi"); }
+                i=i+1;
+            }
         }
         eğer i==baslik veya i>baslik+253 { ver hata("sunucu adi"); }
-        ad=http_kes(s,baslik,i);
+        ad=metin_kes(s,baslik,i-baslik);
     }
     değişken port: tam64=80;
     eğer tls { port=443; }
     eğer i<n ve http_bayt(s,i)==58 {
-        i=i+1; değişken bas: tam32=i;
-        iken i<n ve http_bayt(s,i)>=48 ve http_bayt(s,i)<=57 { i=i+1; }
-        port=http_sayi(s,bas,i,10,65535); eğer port<1 { ver hata("sunucu portu"); }
+        i=i+1; port=0;
+        değişken rakam: mantıksal=doğru;
+        iken i<n ve rakam {
+            değişken h: tam32=http_bayt(s,i)-48;
+            rakam=h>=0 ve h<=9;
+            eğer rakam {
+                port=port*10+(h olarak tam64);
+                eğer port>65535 { ver hata("sunucu portu"); }
+                i=i+1;
+            }
+        }
+        eğer port==0 { ver hata("sunucu portu"); }
     }
-    değişken yetkili: metin=http_kes(s,baslik,i); değişken yol: metin="/";
+    değişken yetkili: metin=ad;
+    eğer i-baslik!=metin_uzunluk(ad) { yetkili=metin_kes(s,baslik,i-baslik); }
+    değişken yol: metin="/";
     değişken son: tam32=i;
-    iken son<n ve http_bayt(s,son)!=35 {
-        eğer http_bayt(s,son)<=32 veya http_bayt(s,son)>=127 { ver hata("istek hedefi"); }
-        son=son+1;
+    değişken parca: mantıksal=yanlış;
+    iken son<n ve değil parca {
+        değişken c: tam32=http_bayt(s,son);
+        eğer c<=32 veya c>=127 { ver hata("istek hedefi"); }
+        eğer c==35 { parca=doğru; } değilse { son=son+1; }
     }
     eğer son>i {
-        eğer http_bayt(s,i)==63 { yol=metin_birlestir("/",http_kes(s,i,son)); }
-        değilse eğer http_bayt(s,i)==47 { yol=http_kes(s,i,son); }
+        eğer http_bayt(s,i)==63 { yol=metin_birlestir("/",metin_kes(s,i,son-i)); }
+        değilse eğer http_bayt(s,i)==47 { yol=metin_kes(s,i,son-i); }
         değilse { ver hata("istek hedefi"); }
     }
     ver tamam(HttpUrl {yetkili:yetkili,ad:ad,port:port,yol:yol,tls:tls});
@@ -451,29 +546,24 @@ işlev http_yon_kip(u: HttpUrl,s: metin,tls_izin: mantıksal) -> sonuç<HttpUrl,
     eğer http_bayt(s,0)==63 { bas=i; }
     ver http_url_kip(metin_birlestir(metin_birlestir(taban,http_kes(u.yol,0,bas)),s),tls_izin);
 }
-işlev http_son_ek(yol: metin,ek: metin) -> mantıksal {
-    değişken n: tam32=metin_uzunluk(ek);
-    değişken bas: tam32=metin_uzunluk(yol)-n;
-    eğer bas<0 { ver yanlış; }
-    değişken i: tam32=0;
-    iken i<n {
-        değişken c: tam32=metin_bayt(yol,bas+i) olarak tam32;
-        eğer c>=65 ve c<=90 { c=c+32; }
-        eğer c!=(metin_bayt(ek,i) olarak tam32) { ver yanlış; }
-        i=i+1;
-    }
-    ver doğru;
-}
-
+// Tanınan uzantıların uzunluğu 2..4. Noktayı yalnız bu aralıkta ara.
 genel işlev http_mime(yol: metin) -> metin {
-    eğer http_son_ek(yol,".html") veya http_son_ek(yol,".htm") { ver "text/html"; }
-    eğer http_son_ek(yol,".css") { ver "text/css"; }
-    eğer http_son_ek(yol,".js") { ver "text/javascript"; }
-    eğer http_son_ek(yol,".txt") veya http_son_ek(yol,".log") { ver "text/plain"; }
-    eğer http_son_ek(yol,".json") { ver "application/json"; }
-    eğer http_son_ek(yol,".png") { ver "image/png"; }
-    eğer http_son_ek(yol,".jpg") veya http_son_ek(yol,".jpeg") { ver "image/jpeg"; }
-    eğer http_son_ek(yol,".svg") { ver "image/svg+xml"; }
-    eğer http_son_ek(yol,".pdf") { ver "application/pdf"; }
+    değişken n: tam32=metin_uzunluk(yol);
+    değişken i: tam32=n-3;
+    iken i>=0 ve i>=n-5 ve http_bayt(yol,i)!=46 { i=i-1; }
+    eğer i<0 veya i<n-5 { ver "application/octet-stream"; }
+    değişken ilk: tam32=http_harf(http_bayt(yol,i+1));
+    eğer ilk==104 ve http_es(yol,i+1,n,"html",doğru) { ver "text/html"; }
+    eğer ilk==104 ve http_es(yol,i+1,n,"htm",doğru) { ver "text/html"; }
+    eğer ilk==99 ve http_es(yol,i+1,n,"css",doğru) { ver "text/css"; }
+    eğer ilk==106 ve http_es(yol,i+1,n,"js",doğru) { ver "text/javascript"; }
+    eğer ilk==116 ve http_es(yol,i+1,n,"txt",doğru) { ver "text/plain"; }
+    eğer ilk==108 ve http_es(yol,i+1,n,"log",doğru) { ver "text/plain"; }
+    eğer ilk==106 ve http_es(yol,i+1,n,"json",doğru) { ver "application/json"; }
+    eğer ilk==112 ve http_es(yol,i+1,n,"png",doğru) { ver "image/png"; }
+    eğer ilk==106 ve http_es(yol,i+1,n,"jpg",doğru) { ver "image/jpeg"; }
+    eğer ilk==106 ve http_es(yol,i+1,n,"jpeg",doğru) { ver "image/jpeg"; }
+    eğer ilk==115 ve http_es(yol,i+1,n,"svg",doğru) { ver "image/svg+xml"; }
+    eğer ilk==112 ve http_es(yol,i+1,n,"pdf",doğru) { ver "application/pdf"; }
     ver "application/octet-stream";
 }
