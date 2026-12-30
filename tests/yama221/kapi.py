@@ -23,23 +23,26 @@ ETKI = {
             **dict.fromkeys(('418', '418a', '418d', '418k', '418v', '418y', '419',
                              '419k', '420', '420a', '421'), 'T013'),
             '419b': 'T014', '421b': 'T014'},
+    '420': dict.fromkeys(('420i', '420n', '420c', '420g'), 'T043'),
     '422': {'422': 'IR', '422v': 'IR', '422b': 'T014'},
-    '423': {'423': 'T014', '423b': 'T014', '423v': 'T014'},
+    '423-sonuc': dict.fromkeys(('423', '423v', '423r', '423h', '423t'), 'T014'),
+    '423': {'423b': 'T014', '423i': 'T014'},
     '427': {'427t': 'T001', '427p': 'P010', '427': '42', '427a': 'M001'},
     '520': {'520': 'ÜRETİM', '520s': 'ÜRETİM'},
+    '523': dict.fromkeys(('523', '523b', '523v', '523r', '523d', '523y'), 'T014'),
     '524': {'524': 'T001'},
 }
 TANI = {'427t': 'T014', '427': 'T014', '427a': 'T014', '427p': 'P046'}
-SABIT = dict.fromkeys(('398c', '400', '411h', '415v', '417', '420t', '427v', '523t',
+SABIT = dict.fromkeys(('398c', '400', '411h', '415v', '417', '418p', '420t', '420r', '427v', '523t',
                        '523bt', '523ct'), '42')
-SABIT.update({'412r': 'G006', '420i': 'T043', '424': 'G006', '523': 'T014',
-              '523b': 'T014', '523c': 'T020', '524l': 'L001'})
+SABIT.update({'412r': 'G006', '420m': 'T043', '424': 'G006', '523c': 'T020', '524l': 'L001'})
 RET = {'398': 'T013', '411': 'T001', '411f': 'T001', '411k': 'T001',
        '412': 'T001', '412d': 'T001', '412s': 'T001', '415': 'E003', '417d': 'T013',
        '418': 'T013', '419': 'T013', '419b': 'T001', '419k': 'T013', '420': 'T013',
        '421': 'T013', '421b': 'T013', '422': 'T001', '422b': 'T013', '423': 'T014',
        '423b': 'T014', '423h': 'T013', '520': 'T010', '520m': 'T001',
-       '524': 'T001', '524v': 'T020'}
+       '420i': 'T043', '420n': 'T013', '523': 'T014', '523b': 'T014', '523c': 'T014',
+       '523n': 'T014', '523u': 'T014', '523h': 'T020', '524': 'T001', '524v': 'T020'}
 
 
 def kos(*komut, kod=0, sure=60, cikti=sp.PIPE):
@@ -108,6 +111,10 @@ def derle(kok, secim):
         kos('git', 'apply', '--directory=' + kok.as_posix(), yama)
     if '414' in secim:
         uretken(kok, kok / arac, True)
+        kos(sys.executable, '-B', '-X', 'utf8', Path(__file__).with_name('tohum.py'), kok / arac, kok, CG)
+        kos(sys.executable, '-B', '-X', 'utf8', kok / arac / 'uretken.py', '--karma',
+            '--tohum', '1667', '--adet', '1', '--demet', '1', '--is', '1',
+            '--derleyici', CG, '--runtime', RT, '--cikti', kok / 'gecerli')
     if set(secim) == {'414'}:
         return CG
     ll = kok / 'derleyici.ll'
@@ -118,14 +125,41 @@ def derle(kok, secim):
     return exe
 
 
-def denetle(kok, secim):
+def karsilastir(cg):
+    yollar = kos('git', 'ls-files', '-z', '--', '*.kem').stdout.decode('utf-8').split('\0')[:-1]
+    if not yollar:
+        raise RuntimeError('Taranacak kaynak yok')
+    kabul = fark = 0
+    for yol in yollar:
+        kodlar = []
+        for derleyici in (CG, cg):
+            c = sp.run([derleyici, '--check', yol], stdout=sp.DEVNULL, stderr=sp.DEVNULL, timeout=180)
+            if c.returncode not in (0, 1):
+                raise RuntimeError(f'{derleyici} {yol} → {c.returncode}')
+            kodlar.append(c.returncode)
+        kabul += kodlar[0] == 0
+        if kodlar[0] != kodlar[1]:
+            print(f'{yol} {kodlar[0]} → {kodlar[1]}')
+            fark += 1
+    print(f'Taban {kabul} kabul, {len(yollar) - kabul} ret, {fark} fark')
+    if fark:
+        raise RuntimeError('Kabul/ret farkları incelenmeli')
+
+
+def denetle(kok, secim, tara=False):
     ilk = {ad: kod for no in secim for ad, kod in ETKI[no].items()}
     if set(secim) == set(ETKI):
+        if {p.stem for p in YAMALAR.glob('*.patch')} != {'G' + n for n in ETKI}:
+            raise RuntimeError('Yama listesi ile dosyalar ayrıştı')
         if set(ORNEK) != set(ilk) | set(SABIT) or set(RED) != set(RET):
             raise RuntimeError('Beklentisiz örnek var')
     for ad, bek in ilk.items():
         sinama(kok, CG, ad, ORNEK[ad], bek)
+    for ad, bek in SABIT.items():
+        sinama(kok, CG, ad, ORNEK[ad], bek)
     cg = derle(kok, secim)
+    if tara:
+        karsilastir(cg)
     for ad in ilk:
         sinama(kok, cg, ad, ORNEK[ad], TANI.get(ad, '42'))
     for ad, bek in SABIT.items():
@@ -137,14 +171,27 @@ def denetle(kok, secim):
         del ret['520m']  # Tabanda yanlış kabul, G520 ile T001
     for ad, bek in ret.items():
         sinama(kok, cg, 'red' + ad, RED[ad], bek)
+    for no in reversed(secim):
+        kos('git', 'apply', '--reverse', '--directory=' + kok.as_posix(), YAMALAR / f'G{no}.patch')
+    yollar = [Path('selfhost/codegen.kem')]
+    if '414' in secim:
+        yollar.append(Path('tools/derleme/uretken_karma.py'))
+    for yol in yollar:
+        if (kok / yol).read_bytes() != yol.read_bytes():
+            raise RuntimeError(f'Geri alma sonrasında fark var {yol}')
     print(f'YAMA221 OK · {len(secim)} yama, {len(ilk)} değişim, {len(SABIT)} sabit, '
           f'{len(ret)} ret, G414={"1667" if "414" in secim else "seçilmedi"}')
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--tek', choices=ETKI)
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--tek', choices=ETKI)
+    g.add_argument('--temel', action='store_true', help='Eski T014 beklentisini değiştiren G423-sonuc hariç')
+    p.add_argument('--tara', action='store_true', help='İzlenen tüm .kem dosyalarını iki derleyiciyle karşılaştır')
     a = p.parse_args()
+    secim = [a.tek] if a.tek else list(ETKI)
+    if a.temel:
+        secim.remove('423-sonuc')
     with TemporaryDirectory(dir='build', prefix='yama221-') as dizin:
-        denetle(Path(dizin).resolve().relative_to(Path.cwd()),
-                [a.tek] if a.tek else list(ETKI))
+        denetle(Path(dizin).resolve().relative_to(Path.cwd()), secim, a.tara)

@@ -128,3 +128,30 @@ ORNEK['411v'] = dene(G + AL, 'değişken fs = [g]; değişken v: tam64 = -858993
 ORNEK['422v'] = ORNEK['422'].replace('a: 1', 'a: 8589934599').replace('x == 1', 'x == 8589934599')
 ORNEK['423v'] = dene('', 'değişken x = [tamam(8589934599), hata("e"), hata("f")]; eşleş x[0] { tamam(y) => { eğer y == 8589934599 { ver 42; } } hata(_) => {} }', 'yanlış')
 ORNEK['415v'] = ORNEK['415'].replace('ye<T>(b:', 'ye<T>(q:').replace('kullan(b)', 'kullan(q)')
+
+ORNEK['420n'] = ORNEK['420i'].replace('iki([1], [2147483648])', 'iki([-1], [-2147483649])').replace('a == 2147483648', 'a == -2147483649')
+ORNEK['420r'] = ORNEK['420i'].replace('ver b[0]', 'ver a[0]').replace('iki([1], [2147483648])', 'iki([2147483648], [1])')
+RED['420i'] = ORNEK['420i'].replace('iki([', 'iki::<tam32>([').replace('a == 2147483648', 'a == 0')
+RED['420n'] = ORNEK['420i'].replace('iki([1]', 'iki(["a"]').replace('a == 2147483648', 'doğru')
+ORNEK['523v'] = dene('', 'değişken f = |k: mantıksal| { eğer k { ver tamam(8589934599); } ver hata(-8589934599); }; eşleş f(doğru) { tamam(v) => { eğer v != 8589934599 { ver 1; } } hata(_) => { ver 2; } } eşleş f(yanlış) { tamam(_) => {} hata(h) => { eğer h == -8589934599 { ver 42; } } }', 'yanlış')
+ORNEK['523r'] = dene('', 'değişken f = |k: mantıksal| { eğer k { ver hata("e"); } ver tamam(8589934599); }; eşleş f(yanlış) { tamam(v) => { eğer v == 8589934599 { ver 42; } } hata(_) => {} }', 'yanlış')
+ORNEK['523d'] = dene('', 'değişken f = |k: mantıksal, y: tam64| { eğer k { ver []; } ver [y]; };', 'dizi_boyut(f(doğru, 7)) == 0 ve f(yanlış, 8589934599)[0] == 8589934599')
+RED['523'] = dene('', 'değişken f = || { eğer yanlış { ver tamam(42); } ver tamam(99); };')
+RED['523b'] = dene('', 'değişken f = || { eğer yanlış { ver []; } ver []; };')
+RED['523c'] = dene('', 'değişken f = || { eğer yanlış { ver []; } ver 1; };')
+RED['523n'] = dene('', 'değişken f = || { değişken g = || { ver [1]; }; ver []; };')
+RED['523u'] = dene('', 'değişken f = || { eğer yanlış { ver []; } ver [hiç]; };')
+RED['523h'] = dene('', 'değişken f = || { eğer yanlış { ver tamam(42); } eğer doğru { ver hata(7); } ver hata("e"); };')
+ORNEK['423r'] = dene('', 'değişken x = [hata("e"), tamam(8589934599)]; eşleş x[1] { tamam(y) => { eğer y == 8589934599 { ver 42; } } hata(_) => {} }', 'yanlış')
+ORNEK['423h'] = dene('', 'değişken x = [tamam(1), hata(8589934599)]; eşleş x[1] { tamam(_) => {} hata(y) => { eğer y == 8589934599 { ver 42; } } }', 'yanlış')
+ORNEK['423t'] = dene('', 'değişken x = [hata("x"), tamam(5)]; eşleş x[1] { tamam(y) => { ver y + 37; } hata(_) => {} }', 'yanlış')
+
+ORNEK['420c'] = ORNEK['420i'].replace('ver b[0]', 'ver b[1]').replace('[2147483648]', '[1, 2147483648]')
+ORNEK['420g'] = ORNEK['420i'].replace('iki([1],', 'iki([1, 2147483648],')
+ORNEK['418p'] = dene('işlev al<T>(a: &Dizi<T>, b: Dizi<T>) -> T { ver (*a)[0] + b[0]; }',
+                     'değişken x: tam64 = 8589934599; değişken r: tam64 = al(&[1], [x]);', 'r == 8589934600')
+ORNEK['423i'] = ORNEK['423b'].replace('[[], [1], [2]]', '[[], [], [8589934600]]').replace('== 2', '== 8589934600')
+ORNEK['523y'] = ORNEK['523v'].replace('ver tamam(8589934599)', 'değişken y: tam64 = 8589934599; ver tamam(y)').replace('ver hata(-8589934599)', 'değişken y: tam64 = -8589934599; ver hata(y)')
+# p05'te alıcının üretimi hâlâ dar. Geçerse bu program yanlış değer okur.
+ORNEK['420m'] = dene('uygula<T> Dizi<T> { işlev ikinci(&kendin) -> T { ver (*kendin)[1]; } }',
+                     'değişken r: tam64 = [42, 8589934599].ikinci();', 'r == 8589934599')

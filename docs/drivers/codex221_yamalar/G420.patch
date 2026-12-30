@@ -21,15 +21,7 @@
      p.tb_once = doğru;
      t = cagri_param_tam(p, idx, key, j, metot);
      p.tb_once = yanlış;
-@@ -29581,6 +29588,7 @@
-     eğer p.dogal_bag { eğer cagri_adi_mi(p, v, "dizi_olustur") { ver "Dizi<tam32>"; } eğer birim_deger_mi(p, v) { ver "tam32"; } }   // [D-1287] `x = bir()`, `x = [bir()]`: üretici tam32 kurar
-     değişken k: tam32 = dizi_al(p.a_tk, v);
-     eğer k == TK_DIZI_OLUSTUR {
-+        eğer (p.lit_jok == yanlış) ve (dizi_sayi_onceligi(p, v) == 2) { ver "Dizi<tam64>"; }
-         değişken es: metin = "?";
-         değişken tur: tam32 = 0;
-         iken tur < tur_say(p) {   // `[bir(), y]`, `[kim(bir()), y]`, `[42, y]`: tipi `y` belirler; `[G { v: 1 }, G { v: y }]`de ilk öğe (T013)
-@@ -29764,9 +29772,24 @@
+@@ -29764,9 +29771,24 @@
      iken i < dizi_al(p.a_cs, v) { eğer birim_uyumsuz(p, h, dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i)) { ver doğru; } i = i + 1; }
      ver yanlış;
  }
@@ -55,3 +47,12 @@
      eğer dizi_al(p.a_tk, v) != TK_TEKLI { ver yanlış; }
      ver metin_baslar(dizi_al(p.a_deg, v), "&") ve (kurucu_dugumu(p, v) >= 0);
  }
+@@ -30374,6 +30396,8 @@
+             eğer gz { dizi_ekle(a0, tam_tur(p, av, 0)); dizi_ekle(ag, tam_dogal(p, av)); }
+             değilse { dizi_ekle(ag, kapanis_param_tam(p, av)); dizi_ekle(a0, dizi_al(ag, i - 1)); }
+         } değilse eğer (av == p.tb_haric) veya (once ve (sonra veya sayi_literal_mi(p, av))) { dizi_ekle(ag, "?"); dizi_ekle(a0, "?"); }
++        // Yalnız çağrı argümanında genişliği bütün diziden çıkar. Metot alıcısının yerleşimi ayrı hesaplanır.
++        değilse eğer (p.lit_jok == yanlış) ve (dizi_sayi_onceligi(p, av) == 2) { dizi_ekle(a0, "?"); dizi_ekle(ag, "Dizi<tam64>"); }
+         değilse { dizi_ekle(a0, tam_tur(p, av, 0)); dizi_ekle(ag, tam_dogal(p, av)); }
+         eğer guclu { eğer metin_icerir(a0[i - 1], "#") { a0[i - 1] = "?"; } }   // `[Ck::Y, Ck::V(1)]` kanıt değil
+         i = i + 1;
