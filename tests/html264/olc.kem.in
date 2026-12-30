@@ -1,0 +1,43 @@
+kullan test::kullanici::tarayici::gezin::{ Capa, metin_sayfa };
+kullan drivers::uygulama::html_metin::{ HtmlBelge, HtmlSatir, html_belge_satirlari };
+
+// Girdi kopyasını süreye katma. Kıyas sayfaları NUL içermez.
+genel işlev kopya264(s: metin) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = dizi_olustur(metin_uzunluk(s));
+    için c: metin_baytlari(s) { dizi_ekle(b,c olarak dtam8); }
+    ver b;
+}
+genel işlev ac264(b: Dizi<dtam8>) -> Dizi<HtmlBelge> {
+    değişken id: Dizi<Capa> = [];
+    değişken sonuc: Dizi<HtmlBelge> = [];
+    dizi_ekle(sonuc,metin_sayfa(b,id));
+    ver sonuc;
+}
+genel işlev satir264(d: Dizi<HtmlBelge>) -> Dizi<HtmlSatir> {
+    değişken belge: HtmlBelge=d[0];
+    ver html_belge_satirlari(&belge,67);
+}
+genel işlev harf264(d: Dizi<HtmlBelge>) -> tam32 { ver dizi_boyut(d[0].harfler); }
+genel işlev say264(s: Dizi<HtmlSatir>) -> tam32 { ver dizi_boyut(s); }
+
+// Masaüstü gibi yalnız görünür hücreleri oku. PSF çizimi QEMU'da.
+genel işlev kay264(d: Dizi<HtmlBelge>, s: Dizi<HtmlSatir>) -> tam64 {
+    değişken b: HtmlBelge=d[0];
+    değişken toplam: tam64=0;
+    değişken k: tam32=0;
+    iken k<128 {
+        değişken ilk: tam32=(dizi_boyut(s)-16)*k/127;
+        değişken y: tam32=ilk;
+        iken y<ilk+16 {
+            değişken sat: HtmlSatir=s[y];
+            değişken i: tam32=sat.bas;
+            iken i<sat.son {
+                toplam=toplam+(b.harfler[i].kod olarak tam64);
+                i=i+1;
+            }
+            y=y+1;
+        }
+        k=k+1;
+    }
+    ver toplam;
+}

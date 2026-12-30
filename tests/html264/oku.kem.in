@@ -1,0 +1,21 @@
+kullan test::kullanici::tarayici::gezin::{ Capa, metin_sayfa };
+kullan drivers::uygulama::html_metin::{ HtmlBelge, html_belge_satirlari };
+
+// Kâhin bütün kodları, biçimleri, hedefleri ve satır uçlarını karşılaştırır.
+işlev main() -> tam32 {
+    değişken f=dosya_ac("-","okuma");
+    değişken b: Dizi<dtam8> = [];
+    değişken x: tam32=dosya_bayt_oku(f);
+    iken x>=0 { dizi_ekle(b,x olarak dtam8); x=dosya_bayt_oku(f); }
+    dosya_kapat(f);
+    değişken id: Dizi<Capa> = [];
+    değişken d: HtmlBelge=metin_sayfa(b,id);
+    yazdir_metin(d.baslik);
+    için adres: d.baglar { yazdir_metin(adres); }
+    için a: id { yazdir_metin(a.ad); yazdir_tam(a.yer); }
+    için h: d.harfler { yazdir_tam(h.kod); yazdir_tam(h.bicim); yazdir_tam(h.bag); }
+    için en: [31,79] {
+        için s: html_belge_satirlari(&d,en) { yazdir_tam(s.bas); yazdir_tam(s.son); }
+    }
+    ver 0;
+}
