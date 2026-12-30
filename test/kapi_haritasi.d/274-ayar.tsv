@@ -1,0 +1,4 @@
+tests/ayar274/*	calistir_arm_surucu_ssh
++tests/drivers/mk/274-ayar.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
+docs/drivers/codex274*	calistir_belge_baglari
+otomasyon/chatgpt/codex274*	calistir_belge_baglari
