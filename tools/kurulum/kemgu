@@ -10,6 +10,15 @@ import komut
 
 
 def ana(args):
+    if not args or args in (["-h"], ["--help"]):
+        print("""KEMGU · Linux ilk saat
+  kemgu surum
+  kemgu bicim DOSYA [--denetle | --yaz]
+  kemgu denetle DOSYA
+  kemgu [--gelistir] calistir DOSYA
+  kemgu [--gelistir] derle DOSYA -o PROGRAM
+  kemgu --lsp""")
+        return 0
     if args[:1] == ["bicim"]:
         import bicim
         bicim.KEMGU = KOK / "bin/kemgu"

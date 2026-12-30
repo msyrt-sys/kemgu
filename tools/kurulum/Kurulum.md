@@ -26,6 +26,7 @@ export PATH="$HOME/.local/kemgu:$PATH"
 kemgu surum
 ```
 
+Komutları hatırlamak için `kemgu --help` yaz.
 Yeni terminal açtığında yalnız `export PATH` satırını tekrarla.
 Kurucu kabuk ayarlarını değiştirmez. Var olan yabancı dosyayı veya
 bağı korur. Başka bir hedef seçersen komut yolunu da ona göre ayarla.

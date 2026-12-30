@@ -45,12 +45,17 @@ def ac(ilk, diger, dizin):
     ozet = "".join(f"{sha256((kok / ad).read_bytes()).hexdigest()}  {ad}\n"
                    for ad in sorted(dosyalar - {"SHA256SUMS"}))
     dogrula(ozet.encode() == (kok / "SHA256SUMS").read_bytes(), "Özet veya liste farklı")
-    kitaplik = {p.relative_to(KOK).as_posix() for d in ("stdlib", "kütüphane")
-                for p in (KOK / d).rglob("*.kem")}
+    izlenen = subprocess.check_output(["git", "ls-files", "-z", "--",
+                                       "stdlib", "kütüphane"], cwd=KOK)
+    kitaplik = {ad for ad in izlenen.decode().split("\0") if ad.endswith(".kem")}
+    dogrula(kitaplik and kitaplik == {ad for ad in dosyalar if ad.startswith(("stdlib/", "kütüphane/"))},
+            "Kitaplık listesi farklı")
+    for ad in kitaplik:
+        dogrula((kok / ad).read_bytes() == (KOK / ad).read_bytes(), ad)
     gerekli = {"bin/kemgu", "kemgu", "runtime/kdl_runtime.o", "editor/kemgu.vsix",
                "bicim.py", "ornekler/ilk.kem", "ornekler/sirala.kem",
                "ornekler/proje/ana.kem", "ornekler/proje/tutar.kem"}
-    dogrula(gerekli | kitaplik <= dosyalar, (gerekli | kitaplik) - dosyalar)
+    dogrula(gerekli <= dosyalar, gerekli - dosyalar)
     print(f"Arşiv OK · {len(dosyalar)} dosya · {len(kitaplik)} modül · {ilk.stat().st_size} bayt")
     return kok
 
@@ -139,6 +144,9 @@ def araclar(kok, dizin, ortam):
     kaynak = kok / "ornekler/ilk.kem"
     program = dizin / "program"
     program.write_bytes(b"eski")
+    yardim = kos(dizin, dar, kemgu, "--help")
+    dogrula(all(ad in yardim for ad in (b"bicim", b"denetle", b"calistir", b"derle", b"--lsp")),
+            "Eksik komut yardımı")
     dogrula(kos(dizin, dar, kemgu, "denetle", kaynak).startswith(b"OK:"), "Clang olmadan denetim")
     bozuk = dizin / "giriş.kem"
     bozuk.write_bytes("işlev main()->tam32{\nyazdir_tam(3 * 7);\nver 0;\n}\n".encode())
