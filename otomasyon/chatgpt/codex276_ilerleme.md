@@ -11,3 +11,7 @@ ekine göre yalnız kendi kapıları koşulur.
   ve ARM64 profili. Girdi ve hazırlık ayırmaları zaman dışında.
   Seçici eşlenmeyen yeni dosyalarda test_tumu seçti. lig265 (1 sn)
   ve lig217 (15 sn) geçti, atlama yok. 01.24.
+- [x] 2 · 18 satırda iki profilin toplamını ve dinamik sayaçların
+  çıktı karmalarını doğruladım. Geniş açma denemesi Sobel'de komutları
+  iki kattan fazla artırdı. ARM64 Clang coldcc kabul etmedi. İkisi de
+  elendi. Seçici test_tumu, çalıştırılmadı. 01.26.
