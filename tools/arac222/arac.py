@@ -2,30 +2,30 @@
 import argparse
 import os
 import shutil
-import paket
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 from time import perf_counter_ns
 
+import paket
+from bagla import bagla
 from bicim import KEMGU, KOK
 
 ARAC = Path(__file__).resolve().parent
 
 
-def derle(kaynak, hedef, kok=KOK):
+def derle(kaynak, hedef, kok=KOK, kayit=None):
     ir = hedef.with_suffix(".ll")
     with ir.open("wb") as cikti:
         subprocess.run([KEMGU, "--llvm", kaynak], cwd=kok, check=True, stdout=cikti)
-    subprocess.run(["clang", "-O0", "-fuse-ld=lld", ir, KOK / "build/kdl_runtime.o",
-                    "-o", hedef], check=True)
+    bagla(ir, hedef, kayit)
 
 
 def dene(kaynak, dizin):
     # Keşif ve çağrı gövdesi KEMGU'da. Konak, süreçleri ve tekdüze saati sağlar.
     bul = dizin / "bul"
-    derle(ARAC / "dene.kem", bul)
+    derle(ARAC / "dene.kem", bul, kayit=KOK / "build/arac222-bul.bin")
     tablo = dizin / "belirtecler"
     veri = kaynak.read_bytes()
     tablo.write_bytes(subprocess.check_output([KEMGU, "--token"], input=veri))
@@ -80,7 +80,7 @@ def ana():
         hedef.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=hedef) as gecici:
             program = Path(gecici) / "program"
-            derle(ana, program, dizin)
+            derle(ana, program, dizin, hedef / ".arac222-ana.bin")
             os.replace(program, hedef / ad)
         print("Derlendi", hedef / ad)
 
