@@ -53,13 +53,28 @@ işlev main() -> tam32 {
 görevli sonucunu gördün. Bu kadar küçük bir işte görev kurmanın maliyeti
 toplamayı aşabilir. İş büyüdüğünde önce sonuçları, sonra süreleri karşılaştır.
 
-## Alıştırma
+Birleştirmeden önce kanalı oku. Gönderici dolu kanalda beklerken
+onu birleştirmeye çalışırsan iki taraf da bekleyebilir.
+[Kanalları yeniden incele](07-gorev.md).
 
-Sınırı 5'ten 6'ya taşı. Hangi iki çağrıyı daha değiştirmen gerekir?
-Sol iş 1…5'i, sağ iş 6…8'i alır. Sağ işin hem normal hem de hata
-kolundaki başlangıcını 6 yap. İkinci satır sabit kalsın. İki sonuç yine
-eşit olmalı. Bir sonucu beklerken veri de alacaksan
-[kanalın dolmasını](07-gorev.md) hesaba kat. Gönderici dolu kanalda
-beklerken onu birleştirmeye çalışırsan iki taraf da bekleyebilir.
+## Alıştırma 1
+
+Bölme sınırını 5’ten 6’ya taşı. Sağ görevin başlayamadığı yolu da güncelle.
+İki toplam eşit kalıyor mu?
+
+[Çözümü aç](cozumler.md#ders-19-1)
+
+## Alıştırma 2
+
+Sol işin aralığı boşsa iki parçanın toplamı ne olur?
+
+[Çözümü aç](cozumler.md#ders-19-2)
+
+## Alıştırma 3
+
+Kapasitesi bir olan kanaldan önce 10, sonra 26 al.
+Gönderici ikinci sayıyı yazarken bekleyebilir. Hangi adımı sona bırakırsın?
+
+[Çözümü aç](cozumler.md#ders-19-3)
 
 [Sonraki bölüm · C'den geçiş](20-c.md)

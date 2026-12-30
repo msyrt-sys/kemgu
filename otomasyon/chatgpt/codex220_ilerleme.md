@@ -16,3 +16,12 @@ paralel koşum eki gereği başlatmadım. Doğrudan bölüm denetimi için
   başlık, her iki kipte 231 doğrudan ret ve dört farklı ilk tanı,
   235 başarılı düzeltme. Kaynağa eklenen kod, çift başlık, farklı
   ilk tanı, hatalı ret ve bozuk düzeltme denetimleri kırmızı.
+- 09.13 · İkinci seçimde belge envanteri başlığı kırmızıydı.
+  Ortak beş sütunlu biçim ve beş yeni belgeyle düzeldi. Seçimi
+  `make -j2 test_secili TABAN=e19e1e199` ile yineledim. Konak
+  şemsiyesinde `calistir_hiz185` 81 yerine 83 vektör saklaması
+  saydı. Tek başına `python3 -B tests/hiz185/kapi.py sirala` da
+  aynı yerde durdu. Kapsam dışındaki sayacı değiştirmedim.
+  Ayrı kitap koşusu üçer çözüm aradı. 12 çözüm eklendi.
+  `calistir_kitap` 156 koşum (README dahil), 72 ret, sıfır parça.
+  `calistir_belge_baglari` ve `calistir_kapi_kayit` geçti.

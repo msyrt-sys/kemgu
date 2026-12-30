@@ -51,9 +51,22 @@ Kaynak sahipliğini taşırken Rust'taki kapsam sonu temizliğine güvenme.
 [Tek kullanımlık değerler](05-tekkez.md) dersinde her dönüş yolunda
 kaynağı nasıl teslim edeceğini görebilirsin.
 
-## Alıştırma
+## Alıştırma 1
 
-Sınırdaki −273 değerini de dene. `<` yerine `<=` yazarsan
-hangi geçerli kaydı kaybedersin?
+−273 değerini de dene. `<` yerine `<=` yazarsan hangi geçerli kaydı kaybedersin?
+
+[Çözümü aç](cozumler.md#ders-21-1)
+
+## Alıştırma 2
+
+Boş ölçümü önce yerel bir ada bağla. Türü nasıl belirtirsin?
+
+[Çözümü aç](cozumler.md#ders-21-2)
+
+## Alıştırma 3
+
+İçteki seçeneği kaldır. Eksik ölçümle sınır dışı ölçümü iki farklı hata olarak bildir.
+
+[Çözümü aç](cozumler.md#ders-21-3)
 
 [Sonraki bölüm · Çekirdekte KEMGU](22-cekirdek.md)

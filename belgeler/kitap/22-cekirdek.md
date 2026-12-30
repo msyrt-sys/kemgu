@@ -38,12 +38,26 @@ bellek ayırmayı işleyicinin dışında tut. `gerçekzamanlı` işaretinin
 işlemciye bağlıdır. Gerçek bir kesmenin gecikmesini ölçmek için
 aygıta ve zamanlayıcıya da bakmak gerekir.
 
-## Alıştırma
+[Çekirdek mimarisini](../KEMGU_OS_Mimari.md) incele. Ardından
+[sanal makinede](../kurulum/qemu.md) seri kabuğu açarak girdi yolunu izle.
 
-Durum sözcüğünün üçüncü bitini de kur. 4, 5, 6 ve 7 için sonuçlar
-sırayla 0, 1, −1 ve −1 kalmalı. Bu bitin karar üzerinde etkisi yok.
-[Çekirdek mimarisini](../KEMGU_OS_Mimari.md) incele.
-Ardından [sanal makinede](../kurulum/qemu.md) seri kabuğu açarak
-girdi yolunu izle.
+## Alıştırma 1
+
+Üçüncü biti de kur. 4, 5, 6 ve 7 için karar nasıl değişir?
+
+[Çözümü aç](cozumler.md#ders-22-1)
+
+## Alıştırma 2
+
+Sekiz olası durumun kaçında taşma var? Sayımı işleyicinin dışında tut.
+
+[Çözümü aç](cozumler.md#ders-22-2)
+
+## Alıştırma 3
+
+Yeni aygıt hazır bilgisini üçüncü bitte taşıyor. Taşma biti aynı kalıyor.
+Eski aygıtla farklı sonuç veren iki girdi bul.
+
+[Çözümü aç](cozumler.md#ders-22-3)
 
 [İlk bölüme dön](01-baslangic.md)
