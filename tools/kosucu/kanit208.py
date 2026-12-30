@@ -66,10 +66,24 @@ def gunluk(kapi, metin):
     print(kapi, 'günlük tam')
 
 
+def arm56(once, sonra):
+    def programlar(metin):
+        sayi, = re.findall(r'^DALGA56 ARM OK \S+ \S+ (\d+)$', metin, re.M)
+        isimler = re.findall(r'^ARM56 (\S+ \S+) \d+ \d+$', metin, re.M)
+        if not isimler or len(isimler) != int(sayi) or len(set(isimler)) != len(isimler):
+            raise ValueError('ARM56 kayıt sayısı tutarsız')
+        return Counter(isimler)
+    eski, yeni = programlar(once), programlar(sonra)
+    if eski != yeni:
+        raise ValueError(f'ARM56 eksik {eski-yeni}, fazla {yeni-eski}')
+    print('ARM56 program adları eşit', len(eski))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--taban', required=True)
     p.add_argument('--gunluk', nargs=2, action='append', default=[], metavar=('GRUP', 'DOSYA'))
+    p.add_argument('--arm56', nargs=2, type=Path, metavar=('ÖNCE', 'SONRA'))
     a = p.parse_args()
     dizin = KOK/'build/kanit208'
     dizin.mkdir(parents=True, exist_ok=True)
@@ -91,6 +105,8 @@ def main():
                 for isim, n in sorted(adlar_.items()):
                     print(tur, json.dumps(isim, ensure_ascii=False), n, sep='\t', file=f)
     karsilastir(once, sonra)
+    if a.arm56:
+        arm56(*(y.read_text(encoding='utf-8', errors='replace') for y in a.arm56))
     for kapi_adi, yol in a.gunluk:
         gunluk(kapi_adi, Path(yol).read_text(encoding='utf-8', errors='replace'))
 

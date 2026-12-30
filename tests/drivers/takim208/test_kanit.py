@@ -30,3 +30,13 @@ class Kanit(unittest.TestCase):
         for yanlis in ('', metin*2, metin.replace('#2:', '#1:'), metin.replace('ps2 6 ', 'ps2 1 ')):
             with self.assertRaises(ValueError):
                 gunluk('ps2', yanlis)
+
+    def test_arm56(self):
+        from kanit208 import arm56
+        a = 'ARM56 der ilk 123 456\n'
+        b = 'ARM56 der son 123 456\n'
+        bitis = 'DALGA56 ARM OK der kvm 2\n'
+        arm56(a+b+bitis, b+a+bitis)
+        for yanlis in (a+a+bitis, b+bitis, a+'ARM56 der farklı 123 456\n'+bitis):
+            with self.assertRaises(ValueError):
+                arm56(a+b+bitis, yanlis)

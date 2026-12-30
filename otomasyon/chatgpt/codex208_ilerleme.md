@@ -47,3 +47,7 @@ Tarihsel ARM imajında bilinmeyen gömülü dosyayı ve kapalı önbellek kipini
 `calistir_arm_masa_eslik calistir_arm_mcs_ilerleme calistir_arm_zaman_orani calistir_arm_smp_kilit calistir_arm_smp_paralel` birlikte -k ile 291,81 sn. Yalnız 104 önkoşulu kırmızı. MCS 4×100/100. Paralel asal 2,853 kat, CPU 0,79 nedeniyle kâhin ÖLÇÜLEMEDİ kaydetti. İkinci bir bağımsız ölçüm planlandı.
 
 Model eski ve yeni süreleri ayırıyor. Eski koşucuya da kesinti93'ün erken başlatılması eklendi. Kurulumun iki 512 MiB konuğu için mevcut ek pay korunuyor. 208 21/21, 182 22/22, 3,16 sn.
+
+## Kapı ve belge denetimi
+
+208 22/22. ARM56 program adı kıyası, eksik ve çift ad denetimi eklendi. 178 ve kapı kaydı geçti. İlk belge kontrolü envanter kapsamını aştığım için kırmızıydı. Yalnız okur belgelerini sayan envantere araştırma notunu eklememek gerektiğinden önceki dalgalar gibi sadece başlık bırakıldı. Belge bağları ve 154 tekrarı geçti (5,79 sn).
