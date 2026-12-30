@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 import zlib
 
-sys.path[:0] = ['tests/masa261', 'tests/masa248']
+sys.path[:0] = ['tests/masa261', 'tests/masa248', 'tests/html264']
+from duzen import Duzen, KITAP
 from masa import ALT_F4, ENTER, END, HOME, ctrl, KAYNAK, bekle, degis, eklenti, kaynak, m, oku
 import olc248
 
@@ -57,6 +58,9 @@ def hucre(y, s, renk=None):
     return ' ve '.join(kosul)
 
 
+KITAPLAR = {p.name: p.read_bytes() for p in sorted(KITAP.glob('*.html'))}
+
+
 def olaylar():
     yield 'resim', [ac('ekran.png', 'GORUNTULEYICI')], 't.galeri.bolge!=0 ve t.kutu.tur==0'
     yield 'ilk_kapat', [ALT_F4], 'm.odak==1'
@@ -85,6 +89,17 @@ def olaylar():
     yield 'f3', [HOME, 61], 't.web.eslesme_bas>0 ve t.web.kaydir==web_son_satir(&t)'
     yield 'yok', [ctrl('f'), 'zz', ENTER], 't.web.eslesme_bas<0 ve kag_esit(t.web.ileti,"Eşleşme bulunamadı")'
     yield 'html_kapat', [ALT_F4], 'm.odak==1'
+    assert len(KITAPLAR) >= 46
+    for i, (ad, veri) in enumerate(KITAPLAR.items()):
+        d = Duzen(veri.decode())
+        assert d.harf and d.baslik and '"' not in d.baslik
+        yol = '/ev/is/'+ad
+        girdi = [ac(ad)] if not i else [ALT_F4, ac(ad)]
+        yield f'kitap{i}', girdi, (
+            f't.web.bolge!=0 ve t.pid==0 ve kag_esit(web_adres(&t.web),"{yol}") ve '
+            f'kag_esit(t.web.belge.baslik,"{d.baslik}") ve dizi_boyut(t.web.belge.harfler)=={len(d.harf)} ve '
+            f'dizi_boyut(t.web.belge.baglar)=={len(d.bag)} ve t.web.govde_boy=={len(veri)}')
+    yield 'kitap_kapat', [ALT_F4], 'm.odak==1'
 
 
 def program(s, dizi):
@@ -95,7 +110,16 @@ def program(s, dizi):
     for i, (ad, _, _) in enumerate(dizi):
         yer = f'kag_satir("RET261 {ad}"); }}'
         s = degis(s, yer, yer+f' bellek248({i},is);')
-    return s
+    # Dalga 207 sayacı en çok 64 aralık tutar. Kitaplık açılışlarının
+    # toplamını say, ayrı sayfa denetimlerini ve RAM satırlarını koru.
+    i = s.index('kag_satir("OK261 kitap0")')
+    j = s.index('kag_satir("OK261 kitap_kapat")')
+    son = s.rindex('masa_profil_saat();', 0, i)
+    s = s[:son]+s[son:j].replace('masa_profil_saat();', '', len(KITAPLAR))+s[j:]
+    i = s.index('ac135=MENU_TARAYICI;', s.index('yol135="/ev/is/'+next(iter(KITAPLAR))+'"'))
+    j = s.index('eğer ac135!=0', i)
+    assert s[i:j].count('masa_profil_saat();') == len(KITAPLAR)
+    return s[:i]+s[i:j].replace('masa_profil_saat();', '')+s[j:]
 
 
 def derle(w, arm, s):
@@ -111,12 +135,13 @@ def derle(w, arm, s):
 def konuk(w, arm, pc, elf, adlar):
     resim = png()
     assert len(resim) > 2**20
-    veri = {'is': {'ekran.png': resim, 'kesik.png': resim[:-1], 'buyuk.htm': HTML},
+    veri = {'is': {**KITAPLAR, 'ekran.png': resim, 'kesik.png': resim[:-1], 'buyuk.htm': HTML},
             # Ş harfinin ikinci baytı 1 MiB sınırının ötesinde.
             'ara': {'uzun.txt': b'x'*(2**20-1)+'Şafak'.encode()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'},
             'bin' if arm else '': {'masaustu.elf': elf}}
-    ek, say = eklenti(w, adlar)
+    sayilan = adlar[:adlar.index('kitap0')]+['kitaplik']
+    ek, say = eklenti(w, sayilan)
     if arm:
         disk = m.disk_kur(w, veri, yonetici=True)
         vm = m.kabuk_ac(w/'q', Path('build/kem_os.img').resolve(), True, disk=disk,
@@ -150,7 +175,7 @@ def konuk(w, arm, pc, elf, adlar):
     assert [a for _, a in durum] == adlar, durum
     ram = [tuple(map(int, r)) for r in re.findall(rb'RAM248 (\d+) (\d+) (\d+)\n', b)]
     assert [i for i, _, _ in ram] == list(range(len(adlar)))
-    for ad, (n, agir) in zip(adlar, say(), strict=True):
+    for ad, (n, agir) in zip(sayilan, say(), strict=True):
         assert n > 0, ad
         print('IS273', w.name, ad, n, agir)
     return [a for sonuc, a in durum if sonuc == 'RET'], dict(zip(adlar, ram, strict=True))

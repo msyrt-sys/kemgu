@@ -39,3 +39,12 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
   3.125.040 bayt. Tepe ARM 4.538.576, PC 4.702.416 bayt. Kaydırma
   boyunca sabit doluluk, kapatınca sırasıyla 991.696 ve 1.155.536.
   ARM açılış 124.167.436, PgDn 4.020.087, End 3.911.118 komut.
+
+## 5 · 01.36
+
+- Her mimaride 70/70. Kitaplıktaki 46 belgenin her biri Dosyalar
+  açma yoluyla yeni pencerede. Başlık, adres, gövde baytı, harf ve
+  bağlantı sayısı bağımsız Python HTMLParser ile karşılaştırıldı.
+- Dalga 207 sayacı 64 aralığı aşınca QEMU eklentisi başlatılamadı.
+  Kitaplığı tek ölçüm aralığına aldım. 46 ayrı içerik ve RAM denetimi
+  duruyor. Soğuk iki ELF derlemesi dahil 61,69 sn, süre hedefi açık.
