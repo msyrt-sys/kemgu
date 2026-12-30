@@ -274,6 +274,10 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 30 {
         eğer dizi_boyut(y.baytlar) != s.parca*s.blok_bayt { ver nvme_hata(s,"nvme kisa veri"); }
         // İlk geçerli DMA yanıtında bütün okumanın boyu hâlâ kalan kadardır.
+        // Tek parçanın doğrulanmış BellekOku görüntüsü zaten sonuç dizisi.
+        eğer s.tamamlanan==0 ve s.parca==s.kalan {
+            s.sonuc=y.baytlar; ver tamamlandi(s);
+        }
         eğer s.tamamlanan==0 { s.sonuc=dizi_olustur(s.kalan*s.blok_bayt); }
         bayt_ekle(s.sonuc,y.baytlar,0,dizi_boyut(y.baytlar));
         ver tamamlandi(s);

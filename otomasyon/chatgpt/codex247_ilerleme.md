@@ -45,3 +45,9 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   tavan, sekiz QEMU, kayıtlı özetle 100.000 model isteği, iki kipte
   1.000 virtio isteği. NVMe ilk durum okumasını geri koydum, aynı make
   kapısı yoklama testinde exit=4 ile kırmızı. Kaynak geri alındı.
+- [x] Ek tur 2 · 17.59–18.01. Seçici 225 hedef önerdi, ortak takım
+  çalıştırılmadı. Bekleme dışındaki en pahalı üç satır USB O/Y ve AHCI O.
+  Tek parçalı okuma için doğrulanmış DMA görüntüsünü devrettim. USB'de
+  kullanılmayan CDB alanı yerine boş dizi kullandım. CBW bayt döngüsünün
+  değişimi %3 altıydı ve geri alındı. 16 test, 100.000 karşılaştırma
+  geçti. Sabit maliyet tavanlarını eski ölçümlerin 20/20'si aştı.

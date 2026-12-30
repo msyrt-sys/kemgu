@@ -242,6 +242,10 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
         }
         değilse {
             // Çerçeve hedefine giden doğrudan DMA bu adıma girmez.
+            // Tek parçanın doğrulanmış BellekOku görüntüsü zaten sonuç dizisi.
+            eğer s.tamamlanan==0 ve s.parca==s.kalan {
+                s.sonuc=y.baytlar; ver tamamlandi(s);
+            }
             eğer s.tamamlanan==0 { s.sonuc=dizi_olustur(s.kalan*s.blok_bayt); }
             bayt_ekle(s.sonuc,y.baytlar,0,s.bayt);
         }

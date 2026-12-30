@@ -81,9 +81,17 @@ def olcum(ad, tekrar=1, eski=False):
                 yield (ad, 'OY'[i], *evre, sum(evre), oku, yaz, tur, us)
 
 
-def denetle(r):
+# Yükle değişen beklemeyi ayrı tut. Tavanların altında bir miktar
+# derleyici payı var, tek parçalık ek kopya bu paya sığmıyor.
+TAVAN = {('nvme', 'O'): 7500, ('ahci', 'O'): 8400, ('usb', 'O'): 12200,
+         ('usb', 'Y'): 10850}
+
+
+def denetle(r, eski=False):
     ad, yon, hazir, zil, bekle, bitir, toplam, oku, yaz, tur, us = r
     assert min(hazir, zil, bekle, bitir) > 0 and toplam == sum(r[2:6]), ('evre', r)
+    if not eski and (ad, yon) in TAVAN:
+        assert toplam-bekle <= TAVAN[ad, yon], ('sabit', r)
     assert yaz == dict(nvme=2, ahci=2, usb=6, virtio=1)[ad], ('zil', r)
     assert (8*tur <= us <= 1000*tur if ad != 'virtio' else us == 0), ('süre', r)
     assert (oku >= 1 if ad in ('ahci', 'nvme') else oku == 0), ('yazmaç', r)
@@ -93,7 +101,7 @@ def calistir(adlar, tekrar=1, eski=False):
     print('aygıt\työn\thazırlık\tzil\tbekleme\ttamamlama\tham\toku\tyaz\ttur\tus')
     for ad in adlar:
         for r in olcum(ad, tekrar, eski):
-            denetle(r)
+            denetle(r, eski)
             print(*r, sep='\t', flush=True)
 
 

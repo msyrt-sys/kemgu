@@ -15,7 +15,13 @@ def reddet(neden, denetle, *args):
 
 
 def evre_boz(r, denetle):
+    from evre import TAVAN
     denetle(r)
+    if r[:2] in TAVAN:
+        b = list(r)
+        b[2] += TAVAN[r[:2]]
+        b[6] += TAVAN[r[:2]]
+        reddet('sabit', denetle, b)
     for i, neden in [(2, 'evre'), (3, 'evre'), (4, 'evre'), (5, 'evre'), (6, 'evre'),
                      (7, 'yazmaç'), (8, 'zil'), (10, 'süre')]:
         b = list(r)
