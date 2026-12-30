@@ -26,5 +26,16 @@ def rapor(d, ad):
                   ' '.join(f'{f}={t}' for t, f in agir[:10]), sep='\t')
 
 
+def dokum(d):
+    print('mimari\tsimge\t'+'\t'.join(f'{ad}_{k}' for ad in ('ilk','son') for k in ADET))
+    for m in ('arm64', 'x86_64'):
+        sutun = [v for ad in ('ilk', 'son') for v in sec(d, ad, m).values()]
+        for f in sorted(set().union(*sutun)):
+            print(m, f, *(v.get(f, 0) for v in sutun), sep='\t')
+
+
 if __name__ == '__main__':
-    rapor(Path(sys.argv[1]), sys.argv[2])
+    if sys.argv[2] == 'dokum':
+        dokum(Path(sys.argv[1]))
+    else:
+        rapor(Path(sys.argv[1]), sys.argv[2])
