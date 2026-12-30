@@ -27,6 +27,43 @@ işlev mat_blok_isci(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<kesirli64>,
         değişken son = ilk+boy;
         eğer n-ilk < boy { son = n; }
         değişken i = 0;
+        // Sağ şeridi iki komşu satıra birden uygula.
+        iken i <= m-2 {
+            değişken j = 0;
+            iken j <= p-8 {
+                değişken t = i*p+j;
+                değişken s0: vektör<kesirli64, 8> = vektor_yukle(c,t);
+                değişken s1: vektör<kesirli64, 8> = vektor_yukle(c,t+p);
+                değişken k = ilk;
+                iken k < son {
+                    değişken x0: vektör<kesirli64, 8> = vektor_doldur(a[i*n+k]);
+                    değişken x1: vektör<kesirli64, 8> = vektor_doldur(a[i*n+k+n]);
+                    değişken y: vektör<kesirli64, 8> = vektor_yukle(b,k*p+j);
+                    s0 = s0+x0*y;
+                    s1 = s1+x1*y;
+                    k = k+1;
+                }
+                vektor_sakla(c,t,s0);
+                vektor_sakla(c,t+p,s1);
+                j = j+8;
+            }
+            iken j < p {
+                değişken t = i*p+j;
+                değişken s0 = c[t];
+                değişken s1 = c[t+p];
+                değişken k = ilk;
+                iken k < son {
+                    değişken y = b[k*p+j];
+                    s0 = s0+a[i*n+k]*y;
+                    s1 = s1+a[i*n+k+n]*y;
+                    k = k+1;
+                }
+                c[t] = s0;
+                c[t+p] = s1;
+                j = j+1;
+            }
+            i = i+2;
+        }
         iken i < m {
             değişken j = 0;
             iken j <= p-8 {
@@ -104,6 +141,17 @@ işlev mat_kok(x: kesirli64) -> kesirli64 {
 // Alt üçgende L, üstte U. Sonda her adımın takas ettiği satır.
 işlev mat_ayir(a: Dizi<kesirli64>, t: tam32, n: tam32, kok: mantıksal) -> mantıksal {
     değişken k = 0;
+    eğer kok {
+        iken k < n {
+            değişken j = k+1;
+            iken j < n {
+                eğer a[t+k*n+j] != a[t+j*n+k] { ver yanlış; }
+                j = j+1;
+            }
+            k = k+1;
+        }
+        k = 0;
+    }
     iken k < n {
         değişken i = k+1;
         değişken h = t+k*n;
@@ -111,11 +159,6 @@ işlev mat_ayir(a: Dizi<kesirli64>, t: tam32, n: tam32, kok: mantıksal) -> mant
             değişken d = a[h+k];
             eğer değil (d > 0.0 ve d-d == 0.0) { ver yanlış; }
             a[h+k] = mat_kok(d);
-            iken i < n {
-                eğer a[h+i] != a[t+i*n+k] { ver yanlış; }
-                a[h+i] = 0.0;
-                i = i+1;
-            }
         } değilse {
             değişken r = k;
             iken i < n {
@@ -142,6 +185,8 @@ işlev mat_ayir(a: Dizi<kesirli64>, t: tam32, n: tam32, kok: mantıksal) -> mant
         iken i < n {
             değişken q = t+i*n;
             a[q+k] = a[q+k]/a[h+k];
+            // Üst satır geçici olarak L sütununun ardışık kopyasıdır.
+            eğer kok { a[h+i] = a[q+k]; }
             i = i+1;
         }
         i = k+1;
@@ -149,12 +194,14 @@ işlev mat_ayir(a: Dizi<kesirli64>, t: tam32, n: tam32, kok: mantıksal) -> mant
             değişken q = t+i*n;
             değişken x = a[q+k];
             değişken j = k+1;
-            eğer kok {
-                iken j < n { a[q+j] = a[q+j]-x*a[t+j*n+k]; j = j+1; }
-            } değilse {
-                iken j < n { a[q+j] = a[q+j]-x*a[h+j]; j = j+1; }
-            }
+            değişken son = n;
+            eğer kok { son = i+1; }
+            iken j < son { a[q+j] = a[q+j]-x*a[h+j]; j = j+1; }
             i = i+1;
+        }
+        eğer kok {
+            i = k+1;
+            iken i < n { a[h+i] = 0.0; i = i+1; }
         }
         k = k+1;
     }

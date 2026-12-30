@@ -37,3 +37,8 @@ Seçim önce çalıştırmasız okunur. Üretilmiş dosyalar sonda tek commit al
    Cholesky 693049 ns ve 4093 çift karmaşık FFT 593576 ns. Aynı FFT
    çekirdeğini kullanan gerçek giriş 579176 ns. İlk ölçüm bu commit'te
    tests/hesap228/kiyas.py ile tekrarlanabilir.
+   Bölüm kapısı geçti. Seçili takım altın çıktıda 25 yeni kayıtla durdu.
+
+7. 11.11 · İkinci tur. İki satırla sağ şerit paylaşımı 730169 ns,
+   Cholesky'de alt üçgen ve geçici üst satır 246707 ns, Horner ile
+   karmaşık 4093 FFT 475750 ns. Üçünde de %3 eşiği aşıldı.

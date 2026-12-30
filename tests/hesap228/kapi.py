@@ -80,7 +80,7 @@ def matris():
     return v, {
         "csr_carp": ("+x*b[h+k]", "-x*b[h+k]"),
         "csr_iki_carp": ("+x*b[r]", "-x*b[r]"),
-        "mat_blok_carp": ("s = s+x*y;", "s = s-x*y;"),
+        "mat_blok_carp": ("s1 = s1+x1*y;", "s1 = s1-x1*y;"),
         "mat_lu": ("x > y { r = i;", "x < y { r = i;"),
         "mat_cholesky": ("a[h+k] = mat_kok(d);", "a[h+k] = d;"),
         "mat_coz": ("x/a[t+i*n+i]", "x*a[t+i*n+i]"),
