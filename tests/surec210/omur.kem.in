@@ -1,0 +1,17 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(128);
+    değişken i: tam64=0;
+    değişken adet: tam64=kag_sayi(sis_argv(argv,1),2000);
+    değişken bos: tam64=0;
+    iken i<adet {
+        değişken pid: tam64=sis_baslat("/ev/bin/bos.elf",0);
+        eğer pid<1 veya sis_bekle(pid,p)!=0 veya sis_alan(p,0)!=0 veya sis_alan(p,1)!=0 { ver 51; }
+        eğer sis_sistem_olcum(p,48)!=0 { ver 52; }
+        eğer i==0 { bos=sis_alan(p,4); }
+        eğer bos<=0 veya sis_alan(p,4)!=bos { ver 53; }
+        i=i+1;
+    }
+    kag_satir(metin_birlestir("BOS210 ",tam_metin(bos)));
+    kag_satir(metin_birlestir("OMUR210 ",tam_metin(i)));
+    ver 0;
+}

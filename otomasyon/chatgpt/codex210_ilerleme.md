@@ -19,3 +19,9 @@ yalnız ilgili kapılar çalıştırılır.
    bekleyince 6,18 sn içinde iki mimaride QMP 2 vCPU, 12 kirletme ve
    iki canlı PID doğrulandı. Ortak RX, ayrı 520/4610 RW sayfa, koruma,
    çekirdek erişimi ve derlenmiş TLB sırası geçti. Seçici test_tumu verdi.
+
+4. 2 vCPU, 16+16 ısınma ve 2000 tur. QMP boş/canlı/tepe ARM
+   3584/1523952/1876080, PC 44400/1738448/1980480 sabit. İlk PC
+   ölçümünde ikinci kabuk çağrısında tepe +65584, canlı farkı sıfırdı.
+   İki eş uzunlukta ısınma komutundan sonra tepe de birebir aynı.
+   Her toplamada ABI sayacı sabit. Seçici test_tumu verdi. 9,52 sn.

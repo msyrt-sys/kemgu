@@ -10,6 +10,7 @@ from time import monotonic
 
 from olc210 import D, derle207, oku, kabuk_ac, pc_ac, SeriAkis, Console
 from bekle import bekle
+import omur
 from smp_kahin import bellek, semboller
 
 ALT, HEAP, SON, YIGIN, UST = 0x54200000, 0x54600000, 0x54e00000, 0x54f00000, 0x55000000
@@ -167,7 +168,9 @@ def kos(arm):
         if not arm:
             s = s.replace('/ev/', '/diskler/usb0p2/')
         elf = derle207(w, arm, {'k': oku(D/'kardes.kem.in'), 'e': s})
+        elf.update(omur.program(w, arm))
         with ac(w, arm, elf) as konuk:
+            omur.dene(arm, *konuk)
             kardes(arm, elf['k.elf'], *konuk)
 
 
