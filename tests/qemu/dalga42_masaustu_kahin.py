@@ -11,7 +11,7 @@ from time import perf_counter
 import zlib
 
 import gorunum139 as r
-from bekle import bekle, tik_bekle
+from bekle import EkranIzi, bekle, tik_bekle
 from dalga12_kahin import boot
 from dalga33_pencere_kahin import BASLIK, CUBUK_ARKA, GEN, KENAR, ODAK, YUK, dugme, git, kare, uygulamayi_kapat, yazi
 from psf_kahin import font_yukle, glif_ciz, screendump
@@ -617,6 +617,7 @@ def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, 
         bas = 16*olcek if istem else 0
         hedef = hedef[:3*bas] + CIZGI.to_bytes(3, 'big')*(gen-bas) + hedef[3*gen:]
     yol = c.w / 'uygulama-hucre.ppm'
+    iz = EkranIzi(c.p, hedef, gen * 3)
 
     def olc():
         ekran_gen, _, veri = screendump(c.q.f, yol, c.q.response)
@@ -625,9 +626,11 @@ def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, 
                                for s in range(aday, aday + yuk))
             if olculen == hedef:
                 return aday
+            iz.gozle(olculen)
         return None
 
-    deger = bekle(f'Masaüstü hücreleri {metin!r} ({x}, {y})', olc, sure=sure, surec=c.p)
+    deger = bekle(f'Masaüstü hücreleri {metin!r} ({x}, {y})', olc,
+                  lambda aday: aday is not None, sure=sure, surec=c.p, ilerleme=iz)
     return deger, yol
 
 

@@ -22,7 +22,7 @@ from masa103 import Masa, pencere as isindir
 from uefi_kabuk_kahin import keys
 from smp_kahin import bellek, sayac
 from struct import unpack, unpack_from
-from bekle import bekle, konuk_izle
+from bekle import bekle
 from masa_eslik import kilit_kontrol
 from surec_elf import derle
 from surec_imaj import kurulu_esp, dosyali_fat
@@ -110,7 +110,6 @@ def giris(w, img, elf):
             'sistem': {'kullanicilar': kayit('ada', 1000, 42, 'deneme43')}}
     disk = disk_kur(w, veri)
     with kabuk_ac(w/'ilk', img, True, disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
-        konuk_izle(s.surec, q.call, w/'ilk/seri')
         s.komut('echo kapali', b'HATA giris gerekli\n')
         s.yaz(b'giris ada\n')
         s.bekle(b'PAROLA\n')
