@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from urllib.parse import unquote
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path("tools/belge").resolve())]
 from kitap import kirmizi
@@ -31,7 +32,7 @@ def satirlar(s, beklenen):
     modul = ""
     for satir in s.splitlines():
         if satir.startswith("## ["):
-            modul = satir[4:].split("]")[0]
+            modul = unquote(satir.split("](../../")[1][:-1])
         if not re.match(r"^`\w+` \|", satir):
             continue
         isim, anlam, sure, panik, ornek = satir.split(" | ")
@@ -51,7 +52,7 @@ def satirlar(s, beklenen):
         bedel, durur = maliyet[Path(modul).stem + "." + ad]
         if bedel != sure or (durur and panik == "—"):
             raise ValueError(f"Maliyet veya panik farklı {kimlik}")
-        m = re.fullmatch(r"\[`(.+?)`\]\(\.\./\.\./(.+)#L(\d+)\)", ornek)
+        m = re.fullmatch(r"\[`(.+?)`\]\(\.\./\.\./(.+)\) · satır (\d+)", ornek)
         if not m or Path(m[2]) not in dict(testler(modul)):
             raise ValueError(f"Örnek yolu farklı {kimlik}")
         metin = oku(m[2]).splitlines()
