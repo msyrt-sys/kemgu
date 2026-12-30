@@ -30,3 +30,15 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
   geniş adresle 1,40 kat. codex225_uc.tsv 41 tekrarlı karşılaştırma.
 - build/d225/b2 ile lig680 geçti. 27 işlev, 29 değer ve 12 aile.
   Seçici test_tumu gösterdi, çalıştırılmadı. Bozmalar bölüm 4'te.
+
+## 3 · 10.09–10.14
+
+- Kalan zinciri, özyinelemede göze genişliği, ardışık yazma, küçük
+  yaprak çağrısı, kırpma ve azalan indis geçti. 61 tekrarda büyük
+  kazançlar sırasıyla 1,46 / 1,16 ve 1,18 / 1,07 / 1,08 / 1,14 /
+  1,24 kat. 34 × 2 sonuç ve sayaç codex225_ara.tsv.
+- Huffman iç döngüsünde her uç için en büyük artışı öne alma
+  521402 → 581496 komut ve 17873 → 18961 ns. Geri alındı.
+  tests/lig217/cikis.py büyük satranç 243243 → 237483 ns,
+  B-ağacı geriledi. %5 tavanını geçmeyen doğrudan çıkış yazılmadı.
+- build/d225/b3 ile lig680 geçti. Seçici yine test_tumu.

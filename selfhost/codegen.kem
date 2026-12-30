@@ -706,6 +706,8 @@ yapı Ayr {
     bas_kp: tam32;   // [D-1716] yayılan `f$bas` kopyasının başlığı taşınan parametresi
     glg_ad: metin; glg_k: tam64; glg_t: metin; glg_y: metin; glg_a: metin;   // [D-1714] gölgelenen göze: dizinin yolu ("" = yok) · indis · tip · yuva · adres
     serpme: tam32; serpme_no: tam32;   // [D-1712] dört kat serpilecek `iken` düğümü · yazılan döngü üstverisi sayısı
+    dz_kirp: mantıksal;
+    dz_kalan: Dizi<tam32>;   // İşaretsiz kalanın kanıtlanmış düğümleri
     dz_ara: Dizi<tam32>;   // Kapıda doğrulanmış yerel indis bildirimleri
     onl_artis: tam32;   // Yalnız hızlı kopyada, son adımı da sarmayan sayaç toplamasının düğümü.
     onl_sd: tam32; onl_sr: metin; onl_st: metin;   // [D-1605] sayılı döngünün alan sınırı: düğüm · kapıda okunan değer · tipi
@@ -12412,6 +12414,10 @@ işlev ici_boy_bak(b: metin, genel_ad: metin) -> tam32 {
 }
 işlev ici_yardimcilar(p: &değişken Ayr) -> tam32 {
     değişken n: tam32 = dizi_boyut(p.ici_ad);
+    eğer p.dz_kirp {
+        ysat("declare i32 @llvm.smin.i32(i32, i32)");
+        ysat("declare i32 @llvm.smax.i32(i32, i32)");
+    }
     eğer (n == 0) ve (p.ici_esit == 0) ve (p.bg_var == 0) { ver 0; }
     eğer p.ici_esit == 1 { ici_esit_yaz(); }
     değişken q: tam32 = 0;
@@ -14305,6 +14311,102 @@ işlev dz_cift(p: &değişken Ayr, idx: tam32, q: &değişken Onl, once: metin) 
     p.dz_ara = [p.cocuk[p.a_cb[s.govde]], p.cocuk[p.a_cb[s.govde]+1]];
     dz_cift_gez(p, &değişken s, s.govde);
     ver s.k;
+}
+
+// Birbirini besleyen pozitif kalanlar. İlk toplam bir diziden,
+// sonrakiler hemen önceki kalandan beslenir. İlk tur da dahil her
+// toplam en çok INT_MAX. Başarısız giriş eski srem yoluna döner.
+işlev dz_kalan(p: &değişken Ayr, g: tam32, q: &Onl, once: metin, eski: metin) -> metin {
+    eğer (p.a_cs[g] < 3) veya (p.a_cs[g] > 6) veya (p.cg_fn < 0) veya (p.lam_govde != 0) { ver once; }
+    değişken yer: Dizi<tam32> = []; değişken adlar: Dizi<metin> = []; değişken bolen: Dizi<tam64> = [];
+    değişken i = 0; değişken y = 0 - 1;
+    iken i+1 < p.a_cs[g] {
+        değişken n = p.cocuk[p.a_cb[g]+i];
+        eğer p.a_tk[n] != TK_ATAMA { ver once; }
+        değişken a = p.cocuk[p.a_cb[n]]; değişken e = son_cocuk(p, n); değişken ad = p.a_deg[a];
+        eğer (p.a_tk[a] != TK_TANIMLAYICI) veya (cg_ara(p, ad) < 0) veya (metin_esit(cg_var_tip_bul(p, ad), "i32") == yanlış)
+            veya (cg_var_isz_bul(p, ad) != 0) veya (dz_bir(q.ata, ad) == yanlış) veya (p.a_tk[e] != TK_IKILI)
+            veya (metin_esit(p.a_deg[e], "%") == yanlış) veya (onl_literal(p, son_cocuk(p, e)) == yanlış) { ver once; }
+        değişken m = lit_deger(p.a_deg[son_cocuk(p, e)]);
+        değişken t = p.cocuk[p.a_cb[e]];
+        eğer (m < 2) veya (p.a_tk[t] != TK_IKILI) veya (metin_esit(p.a_deg[t], "+") == yanlış)
+            veya (dz_ad(p, p.cocuk[p.a_cb[t]], ad) == yanlış) { ver once; }
+        değişken r = son_cocuk(p, t);
+        eğer i == 0 {
+            değişken j = onl_bul(p, r); y = dz_taban(p, r);
+            eğer (j < 0) veya (y < 0) veya (metin_esit(p.onl_t[j], "i32") == yanlış) { ver once; }
+        } değilse eğer (dz_ad(p, r, adlar[i-1]) == yanlış) veya (bolen[i-1]+m > 2147483649) { ver once; }
+        dizi_ekle(yer, e); dizi_ekle(adlar, ad); dizi_ekle(bolen, m); i = i+1;
+    }
+    eğer dz_yalin(p, p.cg_fn) == yanlış { ver once; }
+    değişken k = once; i = 0;
+    iken i < dizi_boyut(yer) {
+        k = onl_ve(p, k, "icmp ult i64", onl_sayac(p, adlar[i], 0), tam64_str(bolen[i]));
+        i = i+1;
+    }
+    p.dz_kalan = yer;
+    ver dz_tara(p, y, tam64_str(2147483649 - bolen[0]), k, eski);
+}
+// j >= x[i] döngüsünde j ve j-x[i]. Yalnız yalın, değişmeyen
+// tam32 adlar. Başlık, i ve ayrıklık doğrulanmadan x[i] okunmaz.
+işlev dz_az_gez(p: &değişken Ayr, n: tam32, i: metin, j: metin, x: tam32, yer: Dizi<tam32>, yaz: Dizi<tam32>) -> mantıksal {
+    değişken cb = p.a_cb[n];
+    eğer p.a_tk[n] == TK_ATAMA {
+        değişken a = p.cocuk[cb];
+        eğer p.a_tk[a] == TK_INDEKS { dizi_ekle(yaz, a); }
+    }
+    eğer p.a_tk[n] == TK_INDEKS {
+        eğer (dz_taban(p, n) < 0) veya (metin_esit(ll_eleman_tip(p, alici_soy(p, alici_tn(p, p.cocuk[cb]))), "i32") == yanlış) { ver yanlış; }
+        değişken r = son_cocuk(p, n);
+        eğer (dz_ad(p, r, i) veya dz_ad(p, r, j)) == yanlış {
+            eğer (p.a_tk[r] != TK_IKILI) veya (metin_esit(p.a_deg[r], "-") == yanlış) veya (dz_ad(p, p.cocuk[p.a_cb[r]], j) == yanlış)
+                veya (dz_taban(p, son_cocuk(p, r)) != x) veya (dz_ad(p, son_cocuk(p, son_cocuk(p, r)), i) == yanlış) { ver yanlış; }
+        }
+        dizi_ekle(yer, n); ver doğru;
+    }
+    değişken a = 0;
+    iken a < p.a_cs[n] { eğer dz_az_gez(p, p.cocuk[cb+a], i, j, x, yer, yaz) == yanlış { ver yanlış; } a = a+1; }
+    ver doğru;
+}
+işlev dz_azalan(p: &değişken Ayr, idx: tam32, once: metin, eski: metin) -> metin {
+    değişken c = p.cocuk[p.a_cb[idx]]; değişken g = son_cocuk(p, idx);
+    eğer (p.a_tk[c] != TK_IKILI) veya (metin_esit(p.a_deg[c], ">=") == yanlış) veya (p.cg_fn < 0) veya (p.lam_govde != 0)
+        veya (p.a_tk[p.cocuk[p.a_cb[c]]] != TK_TANIMLAYICI) veya (p.a_tk[g] != TK_BLOK) veya (p.a_cs[g] < 2) { ver once; }
+    değişken h = son_cocuk(p, c); değişken x = dz_taban(p, h);
+    eğer (x < 0) veya (p.a_tk[son_cocuk(p, h)] != TK_TANIMLAYICI) veya (cg_var_eisz_bul(p, p.a_deg[p.cocuk[p.a_cb[h]]]) != 0) { ver once; }
+    değişken i = p.a_deg[son_cocuk(p, h)]; değişken j = p.a_deg[p.cocuk[p.a_cb[c]]];
+    eğer (cg_ara(p, i) < 0) veya (cg_ara(p, j) < 0) veya (metin_esit(cg_var_tip_bul(p, i), "i32") == yanlış)
+        veya (metin_esit(cg_var_tip_bul(p, j), "i32") == yanlış) veya (cg_var_isz_bul(p, j) != 0)
+        veya (srt_gecis(p, g, i, doğru) != 0) veya (srt_gecis(p, g, j, doğru) != 1)
+        veya (gk_dug(p, g, TK_IKEN) >= 1000000) veya (gk_dug(p, g, TK_CAGRI) >= 1000000) veya (dz_yalin(p, p.cg_fn) == yanlış) { ver once; }
+    değişken a = son_cocuk(p, g);
+    eğer p.a_tk[a] != TK_ATAMA { ver once; }
+    değişken adim = srt_birikim(p, a);
+    eğer (adim < 0) veya (dz_ad(p, p.cocuk[p.a_cb[a]], j) == yanlış) veya (metin_esit(p.a_deg[son_cocuk(p, a)], "-") == yanlış)
+        veya (onl_literal(p, adim) == yanlış) veya (lit_deger(p.a_deg[adim]) != 1) { ver once; }
+    değişken yer: Dizi<tam32> = []; değişken yaz: Dizi<tam32> = [];
+    eğer (dz_az_gez(p, idx, i, j, x, yer, yaz) == yanlış) veya (dizi_boyut(yaz) == 0) { ver once; }
+    değişken u = onl_sayac(p, i, 1); değişken v = onl_sayac(p, j, 1); değişken k = once;
+    için n: yer {
+        değişken y = dz_taban(p, n); değişken s = v;
+        eğer dz_ad(p, son_cocuk(p, n), i) { s = u; }
+        k = onl_ve(p, k, "icmp slt i64", s, onl_genis(p, p.gk_n[y], 0));
+    }
+    için w: yaz { k = dz_ayrik(p, x, dz_taban(p, w), k); }
+    değişken gir = yeni_label(p);
+    gk_dallan(p, k, gir, eski); etiket_yaz(p, gir);
+    değişken ob = dizi_boyut(p.onl_n); dz_kaydet(p, h);
+    değişken agirlik = onl_genis(p, onl_oku(p, ob), 0);
+    değişken fark = onl_is(p, "sub i64", "0", agirlik);
+    için n: yer {
+        eğer n != h {
+            değişken m = dizi_boyut(p.onl_n); dz_kaydet(p, n);
+            eğer p.a_tk[son_cocuk(p, n)] == TK_IKILI {
+                dizi_yaz(p.onl_b, m, fark); dizi_yaz(p.onl_sy, m, j); dizi_yaz(p.onl_isz, m, 0); dizi_yaz(p.onl_k, m, 1);
+            }
+        }
+    }
+    ver onl_is(p, "icmp sgt i64", agirlik, "0");
 }
 
 işlev onl_sifir(t: metin) -> metin { eğer metin_uzunluk(t) == 0 { ver "0"; } ver t; }
@@ -17707,7 +17809,9 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                 yaz_str(dizi_al(argt, jv)); yaz_str(" "); yaz_str(dizi_al(args, jv));
                 jv = jv + 1;
             }
-            yaz_str(")"); yb(10);
+            yaz_str(")");
+            eğer (kullanici == 1) ve (callee_rho == 1) ve dz_gom(p, idx, fname) { yaz_str(" alwaysinline"); }
+            yb(10);
             p.son_tip = "void";
             ver "0";
         }
@@ -17982,6 +18086,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             eğer metin_esit(op, "%") { z = ""; }
         }
         değişken mnem: metin = ll_ikili(op, bisz);
+        eğer dizi_boyut(p.dz_kalan) > 0 { için e: p.dz_kalan { eğer e == idx { mnem = "urem"; } } }
         eğer idx == p.onl_artis { mnem = "add nsw"; }
         eğer kesirli_ll_mi(optip) { mnem = ll_ikili_f(op); }
         değişken rs: metin = iki_islem(p, mnem, optip, sol, sag);
@@ -18932,6 +19037,85 @@ işlev icin_uret(p: &değişken Ayr, idx: tam32, kp: metin, nr: metin, ia: metin
 // Deyim → IR.
 // `ver`den sonraki deyimlere ulaşılmaz ve üretilmezler: `ret`in ardından gelen komut LLVM'de adsız yeni blok açar, yazmaç
 // numaraları kayar ve geçerli program bağlanmaz (C derleyicisi de atlıyordu).
+// Aynı blokta k, k+1, ... indislerine yazılan sabitler. Başlık ve
+// genişlik dış kapıda. Son göze sığmazsa eski yazma sırası korunur.
+işlev dz_yazi(p: &değişken Ayr, cb: tam32, adet: tam32) -> tam32 {
+    değişken ilk = p.cocuk[cb];
+    eğer (adet < 2) veya (p.a_tk[ilk] != TK_ATAMA) veya (p.gk_kap) veya (dizi_boyut(p.gk_ad) == 0)
+        veya (acik_konak_mi(p) == yanlış) veya (p.cg_fn < 0) veya (p.lam_govde != 0) { ver 0; }
+    değişken n = p.cocuk[p.a_cb[ilk]]; değişken y = dz_taban(p, n);
+    eğer (y < 0) veya (onl_bul(p, n) >= 0) veya (onl_literal(p, son_cocuk(p, ilk)) == yanlış) { ver 0; }
+    değişken j = son_cocuk(p, n); değişken ad = p.a_deg[j];
+    eğer (p.a_tk[j] != TK_TANIMLAYICI) veya (cg_ara(p, ad) < 0) veya (metin_esit(cg_var_tip_bul(p, ad), "i32") == yanlış)
+        veya (metin_esit(ll_eleman_tip(p, alici_soy(p, alici_tn(p, p.cocuk[p.a_cb[n]]))), "i32") == yanlış) { ver 0; }
+    değişken say = 1; değişken sur = doğru;
+    iken sur ve (say < adet) ve (say < 16) {
+        değişken a = p.cocuk[cb+say]; sur = yanlış;
+        eğer (p.a_tk[a] == TK_ATAMA) ve onl_literal(p, son_cocuk(p, a)) {
+            değişken h = p.cocuk[p.a_cb[a]];
+            eğer (dz_taban(p, h) == y) ve (onl_bul(p, h) < 0) {
+                değişken r = son_cocuk(p, h);
+                eğer (p.a_tk[r] == TK_IKILI) ve metin_esit(p.a_deg[r], "+") ve dz_ad(p, p.cocuk[p.a_cb[r]], ad)
+                    ve onl_literal(p, son_cocuk(p, r)) ve (lit_deger(p.a_deg[son_cocuk(p, r)]) == (say olarak tam64)) {
+                    say = say+1; sur = doğru;
+                }
+            }
+        }
+    }
+    eğer (say < 2) veya (dz_yalin(p, p.cg_fn) == yanlış) { ver 0; }
+    değişken uzak = onl_is(p, "add i64", onl_sayac(p, ad, 1), tam64_str((say-1) olarak tam64));
+    değişken hiz = yeni_label(p); değişken eski = yeni_label(p); değişken bit = yeni_label(p);
+    gk_dallan(p, onl_is(p, "icmp slt i64", uzak, onl_genis(p, p.gk_n[y], 0)), hiz, eski);
+    etiket_yaz(p, hiz);
+    değişken ob = dizi_boyut(p.onl_n); değişken i = 0;
+    iken i < say {
+        değişken a = p.cocuk[cb+i]; dz_kaydet(p, p.cocuk[p.a_cb[a]]);
+        deyim_uret(p, a); i = i+1;
+    }
+    onl_kapat(p, ob); br_to(p, bit); etiket_yaz(p, eski);
+    i = 0;
+    iken i < say { deyim_uret(p, p.cocuk[cb+i]); i = i+1; }
+    br_to(p, bit); etiket_yaz(p, bit);
+    ver say;
+}
+// İşaretli tam32 yerelin sabit üst ve alt sınırları. İki karşılaştırma
+// da aynı değişkeni sınır değerine atar. Araya başka deyim giremez.
+işlev dz_sinir(p: &değişken Ayr, n: tam32, ad: metin, op: metin) -> metin {
+    eğer (p.a_tk[n] != TK_EGER) veya (p.a_cs[n] != 2) { ver ""; }
+    değişken c = p.cocuk[p.a_cb[n]]; değişken g = son_cocuk(p, n);
+    eğer (p.a_tk[c] != TK_IKILI) veya (metin_esit(p.a_deg[c], op) == yanlış) veya (dz_ad(p, p.cocuk[p.a_cb[c]], ad) == yanlış)
+        veya (p.a_tk[g] != TK_BLOK) veya (p.a_cs[g] != 1) { ver ""; }
+    değişken a = son_cocuk(p, g);
+    eğer (p.a_tk[a] != TK_ATAMA) veya (dz_ad(p, p.cocuk[p.a_cb[a]], ad) == yanlış) { ver ""; }
+    değişken x = son_cocuk(p, c); değişken y = son_cocuk(p, a); değişken is = "";
+    eğer metin_esit(op, "<") {
+        eğer (p.a_tk[x] != TK_TEKLI) veya (p.a_tk[y] != TK_TEKLI) veya (metin_esit(p.a_deg[x], "neg") == yanlış)
+            veya (metin_esit(p.a_deg[y], "neg") == yanlış) { ver ""; }
+        x = son_cocuk(p, x); y = son_cocuk(p, y); is = "-";
+    }
+    eğer onl_literal(p, x) ve onl_literal(p, y) ve (lit_deger(p.a_deg[x]) == lit_deger(p.a_deg[y])) {
+        ver metin_birlestir(is, tam64_str(lit_deger(p.a_deg[x])));
+    }
+    ver "";
+}
+işlev dz_kirp(p: &değişken Ayr, a: tam32, b: tam32) -> mantıksal {
+    eğer (p.a_tk[b] != TK_EGER) veya (p.ici_hiz == yanlış) veya (acik_konak_mi(p) == yanlış) veya (p.dongu_d < 1)
+        veya (p.cg_fn < 0) veya (p.lam_govde != 0) { ver yanlış; }
+    değişken c = p.cocuk[p.a_cb[a]];
+    eğer p.a_tk[c] != TK_IKILI { ver yanlış; }
+    değişken ad = p.a_deg[p.cocuk[p.a_cb[c]]];
+    eğer (cg_ara(p, ad) < 0) veya (cg_var_isz_bul(p, ad) != 0) veya (metin_esit(cg_var_tip_bul(p, ad), "i32") == yanlış) { ver yanlış; }
+    değişken ust = dz_sinir(p, a, ad, ">"); değişken alt = dz_sinir(p, b, ad, "<");
+    eğer (metin_uzunluk(ust) == 0) veya (metin_uzunluk(alt) == 0) veya (dz_yalin(p, p.cg_fn) == yanlış) { ver yanlış; }
+    p.dz_kirp = doğru;
+    değişken x = ifade_uret(p, p.cocuk[p.a_cb[c]]);
+    değişken y = reg_str(yeni_reg(p)); değişken z = reg_str(yeni_reg(p));
+    yaz_str("  "); yaz_str(y); yaz_str(" = call i32 @llvm.smin.i32(i32 "); yaz_str(x); yaz_str(", i32 "); yaz_str(ust); ysat(")");
+    yaz_str("  "); yaz_str(z); yaz_str(" = call i32 @llvm.smax.i32(i32 "); yaz_str(y); yaz_str(", i32 "); yaz_str(alt); ysat(")");
+    yaz_str("  store i32 "); yaz_str(z); yaz_str(", ptr "); ysat(cg_var_bul(p, ad));
+    ver doğru;
+}
+
 işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer p.bb_term == 1 { ver 0; }
     değişken ad: metin = dizi_al(p.a_ad, idx);
@@ -18944,7 +19128,15 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         // kapat (shadow geri-al). eğer/iken/güvensiz gövdeleri de BLOK → bu yoldan kapsamlanır.
         değişken kapsam_bas: tam32 = dizi_boyut(p.cg_ad);
         değişken i: tam32 = 0;
-        iken i < cs { deyim_uret(p, dizi_al(p.cocuk, cb + i)); i = i + 1; }
+        iken i < cs {
+            değişken a = p.cocuk[cb+i]; değişken say = 0;
+            eğer (i+1 < cs) ve (p.bb_term == 0) {
+                eğer (p.a_tk[a] == TK_EGER) ve dz_kirp(p, a, p.cocuk[cb+i+1]) { say = 2; }
+                eğer p.a_tk[a] == TK_ATAMA { say = dz_yazi(p, cb+i, cs-i); }
+            }
+            eğer say == 0 { deyim_uret(p, a); say = 1; }
+            i = i+say;
+        }
         eğer dizi_boyut(p.kanal_bl) > 0 { kanal_blok_bitti(p, idx); }   // [D-1625]
         cg_kapsam_kapat(p, kapsam_bas);
         ver 0;
@@ -19154,9 +19346,18 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken kosulsuz: mantıksal = metin_uzunluk(k) == 0;   // okunan başlıklar iki kopyada da geçerli
         değişken edn: Dizi<tam32> = p.ekl_dn;
         eğer (dizi_boyut(dq.sn) > 0) veya dq.ekler { k = onl_kapi(p, &değişken dq, k); }
+        eğer sayili ve acik_konak_mi(p) ve (metin_uzunluk(Leski) > 0) {
+            k = dz_kalan(p, son_cocuk(p, idx), &dq, k, Leski);
+        }
         eğer (dq.ekler == yanlış) ve acik_konak_mi(p) ve (dizi_boyut(dq.sn) == 0) {
             değişken k0: metin = k;
-            eğer dq.sayili { k = dz_cift(p, idx, &değişken dq, k); }
+            eğer dq.sayili {
+                k = dz_cift(p, idx, &değişken dq, k);
+            }
+            eğer (dq.sayili == yanlış) ve metin_esit(p.a_deg[p.cocuk[p.a_cb[idx]]], ">=") {
+                eğer metin_uzunluk(Leski) == 0 { Leski = yeni_label(p); }
+                k = dz_azalan(p, idx, k, Leski);
+            }
             eğer (gb == 0) ve (p.cg_fn >= 0) ve (p.lam_govde == 0) ve (dizi_boyut(dq.yad) > 0) ve (dq.sayili == yanlış)
                 ve (metin_uzunluk(k) > 0) ve (gk_dug(p, son_cocuk(p, idx), TK_IKEN) >= 1000000) {
                 eğer metin_uzunluk(Leski) == 0 { Leski = yeni_label(p); }
@@ -19206,6 +19407,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         // vektörleşeceğine LLVM karar verir, sıra ve sonuç değişmez.
         eğer dq.sayili ve (dq.ekler == yanlış) ve acik_konak_mi(p) ve goze_yazar_mi(p, son_cocuk(p, idx)) { p.serpme = idx; }
         iken_uret(p, idx);
+        eğer dizi_boyut(p.dz_kalan) > 0 { p.dz_kalan = []; }
         eğer dizi_boyut(p.dz_ara) > 0 { p.dz_ara = []; }
         p.serpme = 0 - 1;
         p.onl_artis = 0 - 1;
@@ -21872,6 +22074,83 @@ işlev bas_dugum(p: &değişken Ayr, n: tam32, ad: metin) -> tam32 {   // gövde
     }
     ver 0 - 1;
 }
+// Diziye yalnız [] ile erişen sayısal gövde. Çağrı yok veya yalnız
+// aynı diziyi aynı sırada alan özyineleme. Yerel ad ya da parametre
+// dışında değer yok. Dolaylı başlık değişimi ve tahliye yok.
+işlev dz_govde(p: &değişken Ayr, n: tam32, f: metin, ad: metin, sira: tam32, yer: Dizi<metin>) -> tam32 {
+    değişken t = p.a_tk[n]; değişken cb = p.a_cb[n]; değişken i = 0; değişken kez = 0;
+    eğer (t == TK_TAM) veya (t == TK_MANTIKSAL) { ver 0; }
+    eğer t == TK_TANIMLAYICI {
+        eğer metin_esit(p.a_deg[n], ad) veya (gk_var(yer, p.a_deg[n]) == yanlış) { ver -1; }
+        ver 0;
+    }
+    eğer t == TK_DEGISKEN {
+        eğer (p.a_cs[n] != 1) veya gk_var(yer, p.a_deg[n]) veya metin_esit(p.a_deg[n], f) { ver -1; }
+        değişken say = dz_govde(p, p.cocuk[cb], f, ad, sira, yer);
+        dizi_ekle(yer, p.a_deg[n]); ver say;
+    }
+    değilse eğer (t == TK_INDEKS) ve dz_ad(p, p.cocuk[cb], ad) { i = 1; }
+    değilse eğer t == TK_CAGRI {
+        eğer (sira < 0) veya (p.a_cs[n] <= sira+1) veya (dz_ad(p, p.cocuk[cb], f) == yanlış)
+            veya (dz_ad(p, p.cocuk[cb+sira+1], ad) == yanlış) { ver -1; }
+        kez = 1; i = 1;
+    }
+    değilse eğer t == TK_IKEN {
+        eğer (p.a_tk[p.cocuk[cb]] != TK_IKILI) veya (gk_dug(p, son_cocuk(p, n), TK_IKEN) >= 1000000) { ver -1; }
+    }
+    değilse eğer ((t == TK_BLOK) veya (t == TK_EGER) veya (t == TK_ATAMA) veya (t == TK_IKILI) veya (t == TK_INDEKS) veya (t == TK_VER)) == yanlış { ver -1; }
+    iken i < p.a_cs[n] {
+        eğer (t != TK_CAGRI) veya (i != sira+1) {
+            değişken bag = yer;
+            eğer p.a_tk[p.cocuk[cb+i]] == TK_BLOK { bag = kisa_m(yer, dizi_boyut(yer)); }
+            değişken say = dz_govde(p, p.cocuk[cb+i], f, ad, sira, bag);
+            eğer say < 0 { ver -1; }
+            kez = kez+say;
+        }
+        i = i+1;
+    }
+    ver kez;
+}
+işlev dz_yaprak(p: &değişken Ayr, idx: tam32, sira: tam32) -> mantıksal {
+    değişken g = fn_govde_bul(p, idx);
+    eğer (g < 0) veya generic_dugum_mu(p, idx) veya (metin_uzunluk(p.mod_onek) > 0) veya (gk_dug(p, g, 0 - 1) > 400) { ver yanlış; }
+    değişken ad = ""; değişken f = p.a_deg[idx];
+    değişken yer: Dizi<metin> = []; değişken i = 0;
+    iken i < p.a_cs[idx] {
+        değişken a = p.cocuk[p.a_cb[idx]+i];
+        eğer p.a_tk[a] == TK_PARAMETRE {
+            eğer (p.a_cs[a] != 1) veya metin_esit(p.a_deg[a], f) { ver yanlış; }
+            değişken t = p.cocuk[p.a_cb[a]];
+            eğer p.a_tk[t] == TK_TIP_DIZI {
+                eğer dizi_boyut(yer) == sira { ad = p.a_deg[a]; }
+                t = p.cocuk[p.a_cb[t]];
+            }
+            eğer (p.a_tk[t] != TK_TIP_BASIT) veya (metin_esit(p.a_deg[t], "tam32") == yanlış) { ver yanlış; }
+            dizi_ekle(yer, p.a_deg[a]);
+        }
+        i = i+1;
+    }
+    eğer sira >= 0 {
+        eğer (metin_uzunluk(ad) == 0) veya (fn_dugum_bul(p, f) != idx) veya (srt_gecis(p, g, ad, yanlış) < 4) { ver yanlış; }
+    }
+    değişken say = dz_govde(p, g, f, ad, sira, yer);
+    eğer sira < 0 { ver say == 0; }
+    ver say > 0;
+}
+// En çok 96 düğümlü çağrısız yardımcının yalnız sabit girdili
+// döngü içi çağrısını göm. Diğer çağrı yerleri LLVM'ye kalır.
+işlev dz_gom(p: &değişken Ayr, idx: tam32, f: metin) -> mantıksal {
+    eğer (p.dongu_d < 1) veya (acik_konak_mi(p) == yanlış) veya (p.a_cs[idx] < 2) { ver yanlış; }
+    değişken fn = fn_dugum_bul(p, f);
+    eğer (fn < 0) veya (p.a_tk[fn] != TK_ISLEV) veya (gk_dug(p, fn, TK_CAGRI) > 96) { ver yanlış; }
+    değişken i = 1;
+    iken i < p.a_cs[idx] {
+        eğer onl_literal(p, p.cocuk[p.a_cb[idx]+i]) ve (lit_deger(p.a_deg[p.cocuk[p.a_cb[idx]+i]]) > 0) { ver dz_yaprak(p, fn, 0 - 1); }
+        i = i+1;
+    }
+    ver yanlış;
+}
+
 işlev bas_param(p: &değişken Ayr, idx: tam32) -> tam32 {   // başlığı taşınacak parametrenin sırası; -1 yok
     eğer (acik_konak_mi(p) == yanlış) veya (p.bt_kp >= 0) veya (p.ko_yer >= 0) veya (metin_uzunluk(p.fn_ad_zorla) > 0) veya (metin_uzunluk(p.rho_yerel) > 0) { ver 0 - 1; }
     değişken g: tam32 = fn_govde_bul(p, idx);
@@ -21891,7 +22170,17 @@ işlev bas_param(p: &değişken Ayr, idx: tam32) -> tam32 {   // başlığı ta�
         }
         i = i + 1;
     }
-    ver 0 - 1;
+    // İkinci seçim: sayısal gövdede en sık kullanılan dizi.
+    değişken en = 0; değişken secim = 0 - 1; i = 0;
+    iken i < k {
+        değişken a = bas_ad(p, idx, i);
+        eğer bas_dugum(p, g, a) >= 0 {
+            değişken kez = srt_gecis(p, g, a, yanlış);
+            eğer (kez > en) ve dz_yaprak(p, idx, i) { en = kez; secim = i; }
+        }
+        i = i+1;
+    }
+    ver secim;
 }
 işlev bas_ad(p: &değişken Ayr, idx: tam32, k: tam32) -> metin {
     değişken s: tam32 = 0;
@@ -47978,7 +48267,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         ko_sira: [], ko_yer: 0 - 1, ko_lam: "",
         tp_yad: [], tp_ad: [], tp_pending: [], mono_sp: [], mono_si: [], mono_stn: [], nu_ad: [], nu_tk: [], nu_tn: [], nu_dn: [], nu_tip: [], nuh_k: [], nuh_kap: 0, nuh_boy: 0, nuy_ad: [], nuy_on: [], nuy_k: [], nuy_kap: 0, nuy_snr: [], nuy_son: [], g_sabit_mo: [], ozm_oz: [], ozm_ad: [], ozm_vs: [], uyg_tam: [], uyg_sn: [], uyg_nd: [], uyg_yn: [], umd_nd: [], ugp_bl: [], bs_ad: [], bs_tn: [], bs_sat: [], bs_sut: [], tpc_sat: [], tpc_sut: [], snr_k: [], fs_sn: [], kes_sn: [], oz_dug: [], oz_onek: [], vm_met: [], vm_tok: [], vm_kop: [], vm_oz: [], cg_fn: 0 - 1, mono_mangled: [], mono_yad: [], mono_fields: [], ma_bas: [], ma_abas: [], ma_arg: [], ma_el: [], ma_el2: [], ma_ic: [], ma_derin: 0, tnb_ad: [], tnb_nd: [], tni_kay: [], tni_nd: [], cg_itn: [], lb_tn: [], cur_ret_tn: 0 - 1, kes_fn: [], kes_uh: [], kes_sp: [], kes_si: [], kes_sm: [], kes_onek: [], fs_node: [], fs_ad: [], fs_sp: [], fs_si: [], fs_sm: [], fs_emit: [], fs_onek: [], bek_pointee: "", fn_ad_zorla: "", hedef_mim: "x86_64", hedef_triple: "",
         yapi_ad: [], yapi_abase: [], yapi_acount: [], alan_ad: [], alan_tip: [], alan_tn: [], t14_muaf: [], bir_a: [], bir_b: [], bir_r: [], ob_t: [], ob_b: [], ob_c: [], ac_bel: bel_bos(), ac_h: [], m4_bel: bel_bos(), alan_elem: [], alan_tnode: [],
-        g_isim: [], simge_cak: [], vek_dek: [], vek_dek_imza: [], vek_dek_tip: [], vek_dz: 0, ici_esit: 0, ici_acik: yanlış, ici_konak: yanlış, ici_hiz: yanlış, ici_birik: yanlış, ici_uc: yanlış, ici_tur: yanlış, ici_oz: "", ici_ad: [], ici_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, vky_n: [], vky_t: [], bos_el: [], sab_dn: [], sabh_k: [], sabh_kap: 0, sabh_boy: 0, rt_im: [], rt_ik: [], rt_sn: [], rt_sd: [], rt_onek: "", rt_sira: [], rt_ad: [], rt_nonek: [], g_kuresel_ad: [], g_kuresel_tip: [], g_kuresel_tn: [], g_sabit_tn: [], yd_kip: 0, yd_pt: [], ith_ad: [], ith_tn: [], tb_haric: 0 - 1, tb_guclu: yanlış, tb_once: yanlış, ysr_ad: [], ysr_nd: [], ekl_dn: [], ekl_ad: [], ekl_hd: [], ekl_v: [], ekl_y: [], gk_ad: [], gk_hd: [], gk_ek: [], gk_n: [], gk_v: [], gk_st: [], gk_kap: yanlış, uyum_var: yanlış, zx_gen: "", zx_dar: "", dis_sim: yanlış, srt_no: 0, kl_n: [], kl_r: [], kl_ok: [], kl_c: [], gk_genis: yanlış, gk_kul: yanlış, gk_bil: [], bas_kp: 0 - 1, glg_ad: "", glg_k: 0, glg_t: "", glg_y: "", glg_a: "", serpme: 0 - 1, serpme_no: 0, dz_ara: [], onl_artis: 0 - 1, onl_sd: 0 - 1, onl_sr: "", onl_st: "", onl_n: [], onl_v: [], onl_b: [], onl_k: [], onl_t: [], onl_sy: [], onl_isz: [], lit_jok: yanlış, snr_dogal: yanlış, sb_n: [], sb_t: [], sb_i: 0, sb_var: yanlış, sl_n: [], sl_ad: [], sl_t: [], kur_n: 0 - 1, kur_t: "", dogal_bag: yanlış, yd_ad: [], yd_dt: [], yd_k: [], lam_onek: [], lam_uh: [], lam_ugh: [], lam_fn: [], lam_yayilan: 0, lam_ic: [], lam_ic_n: 0, gsh_k: [], gsh_kap: 0, gsh_boy: 0, klh_k: [], klh_kap: 0, klh_boy: 0, pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_temiz: [], rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, sab_ad: [], kur_ad: [], si_ad: [], si_yol: [], si_nok: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], kref: [], kref_dg: [], kref_sfn: [], kref_dfn: [], kref_fn: [], blok_bas: 0, ek_i: [], ek_ad: [], td_bas: [], td_son: [], td_yol: [], mg_yol: [], vek_var: 0, coz_im: [], coz_ir: [], cys_im: [], cys_oz: [], cys_n: 0, kendin_tip: "", kendin_tn: 0 - 1, ik_ad: [], ik_tip: [], tcag: 0, tio_a: [], tio_c: [], tio_h: [], tio_r: [], itb_a: [], itb_c: [], itb_h: [], itb_b: [], itb_r: [], tb_bas: 0, dgh_k: [], dgh_kap: 0, dgh_boy: 0, adn_ad: [], adn_k: [], adn_kap: 0, adn_ilk: [], adn_son: [], adn_et: [], adn_cg: [], yer_no: [], yer_snr: [], et_n: 0, et_onc: [], cgv_no: [], cgv_onc: [],
+        g_isim: [], simge_cak: [], vek_dek: [], vek_dek_imza: [], vek_dek_tip: [], vek_dz: 0, ici_esit: 0, ici_acik: yanlış, ici_konak: yanlış, ici_hiz: yanlış, ici_birik: yanlış, ici_uc: yanlış, ici_tur: yanlış, ici_oz: "", ici_ad: [], ici_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, vky_n: [], vky_t: [], bos_el: [], sab_dn: [], sabh_k: [], sabh_kap: 0, sabh_boy: 0, rt_im: [], rt_ik: [], rt_sn: [], rt_sd: [], rt_onek: "", rt_sira: [], rt_ad: [], rt_nonek: [], g_kuresel_ad: [], g_kuresel_tip: [], g_kuresel_tn: [], g_sabit_tn: [], yd_kip: 0, yd_pt: [], ith_ad: [], ith_tn: [], tb_haric: 0 - 1, tb_guclu: yanlış, tb_once: yanlış, ysr_ad: [], ysr_nd: [], ekl_dn: [], ekl_ad: [], ekl_hd: [], ekl_v: [], ekl_y: [], gk_ad: [], gk_hd: [], gk_ek: [], gk_n: [], gk_v: [], gk_st: [], gk_kap: yanlış, uyum_var: yanlış, zx_gen: "", zx_dar: "", dis_sim: yanlış, srt_no: 0, kl_n: [], kl_r: [], kl_ok: [], kl_c: [], gk_genis: yanlış, gk_kul: yanlış, gk_bil: [], bas_kp: 0 - 1, glg_ad: "", glg_k: 0, glg_t: "", glg_y: "", glg_a: "", serpme: 0 - 1, serpme_no: 0, dz_kirp: yanlış, dz_kalan: [], dz_ara: [], onl_artis: 0 - 1, onl_sd: 0 - 1, onl_sr: "", onl_st: "", onl_n: [], onl_v: [], onl_b: [], onl_k: [], onl_t: [], onl_sy: [], onl_isz: [], lit_jok: yanlış, snr_dogal: yanlış, sb_n: [], sb_t: [], sb_i: 0, sb_var: yanlış, sl_n: [], sl_ad: [], sl_t: [], kur_n: 0 - 1, kur_t: "", dogal_bag: yanlış, yd_ad: [], yd_dt: [], yd_k: [], lam_onek: [], lam_uh: [], lam_ugh: [], lam_fn: [], lam_yayilan: 0, lam_ic: [], lam_ic_n: 0, gsh_k: [], gsh_kap: 0, gsh_boy: 0, klh_k: [], klh_kap: 0, klh_boy: 0, pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_temiz: [], rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, sab_ad: [], kur_ad: [], si_ad: [], si_yol: [], si_nok: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], kref: [], kref_dg: [], kref_sfn: [], kref_dfn: [], kref_fn: [], blok_bas: 0, ek_i: [], ek_ad: [], td_bas: [], td_son: [], td_yol: [], mg_yol: [], vek_var: 0, coz_im: [], coz_ir: [], cys_im: [], cys_oz: [], cys_n: 0, kendin_tip: "", kendin_tn: 0 - 1, ik_ad: [], ik_tip: [], tcag: 0, tio_a: [], tio_c: [], tio_h: [], tio_r: [], itb_a: [], itb_c: [], itb_h: [], itb_b: [], itb_r: [], tb_bas: 0, dgh_k: [], dgh_kap: 0, dgh_boy: 0, adn_ad: [], adn_k: [], adn_kap: 0, adn_ilk: [], adn_son: [], adn_et: [], adn_cg: [], yer_no: [], yer_snr: [], et_n: 0, et_onc: [], cgv_no: [], cgv_onc: [],
         ydh_k: [], ydh_kap: 0, ydh_boy: 0, tbh_k: [], tbh_kap: 0, tbh_boy: 0, pah_k: [], pah_kap: 0, pah_boy: 0, kyh_k: [], kyh_kap: 0, kyh_boy: 0, kih_k: [], kih_kap: 0, kih_boy: 0, tfc_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, krf_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, krg_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mks_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mks_f: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mks_s: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mks_d: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, umx_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, fgd_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mts_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mxa_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mxm_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, uyo_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, uyn_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, uyt_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, ozo_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mts_ad: [], mxa_ad: [], mxa_m: [], mxa_u: [], mxa_n: 0, mxa_jok: 0, uyo_ad: [], uyo_jok: [], fsa_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, fse_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, tnb_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, yay_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, bkn_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mono_alt: 0, kgr_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, gnd_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, lmd_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, tni_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, cvh_k: [], cvh_kap: 0, cvh_boy: 0, cvh_snr: [], cvh_son: [], cvc_k: [], cvc_snr: [], cvc_son: [], cvc_sira: [], cvc_ofs: [], cch_k: [], cch_kap: 0, cch_boy: 0, ala_bas: [], ala_kap: [], ala_say: [], ala_k: [], kyg_kok: 0 - 1, kyg_say: 0, kyg_h: [], kyg_dok: [], kyg_d: [], kyg_sn: [],
         eb_ad: "", tb_e: [], lamd_e: [], lamd_es: [], lamd_b: [], om_eski: 0, tp_odak: "", tp_sahip: "", adas_n: 0 - 1, adas_b: yanlış, adas_m: [], sa_ic: yanlış, sa_k: [], sa_v: [], sa_d: yanlış, sa_geri: yanlış, sb_ic: yanlış, sb_k: [], sb_v: [], sb_g: [], sb_no: 0, sb_d: yanlış, sb_geri: yanlış, eb_c: 0 - 1, eb_n: 0, eb_t: 0, eb_r: 0, fgs_n: 0, ugp_akt: [], agp_ilk: 0, agp_fn: 0 - 2, agp_ad: [], gpk_ad: [], gpk_n: 0, itd_tn: [], fku: [], fku_n: 0 - 1, sbh_k: [], sbh_kap: 0, sbh_boy: 0, sbh_ad: [], sbh_tip: [], tpg: [], tpg_bl: [], tpg_acik: 0, tb_dn: [], tb_ad: [], tb_tip: [], lamd_tam: [], lamd_n: [], lamd_t: [], sb_ad: [], sb_tip: [], ci_kok: 0 - 2, ci_ad: [], ci_k: [], gyb_n: [], gyb_t: [], gt_ic: 0, gyl_dugum: 0 - 1, kps_yol: "", kps_ad: [], kps_tam: [], kps_fn: [], fi_ad: "", fi_i: 0 - 1, fi_n: 0 - 1, govde_atla: 0, temiz_yol: "", tmz: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], uyg_hep: [], uyg_tok: [], vt_tok: 0 - 1, vt_u: 0 - 1, vt_ad: [], vt_ar: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], g42_spec: "", dsy_des: [], dsy_yol: [], ty_tn: [], ty_yol: [], yo_lit: [], yo_yol: [], ugh_tn: 0 - 1, cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
