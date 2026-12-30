@@ -30,3 +30,12 @@ sonrası 1191776 bayt. Bu aşamada sürükleme komut kazancı yok.
 Kopya, dolgu, gri yuvarlama bozmaları sırasıyla 51, 52, 53 ile reddedildi.
 ARM64 TCG genis.py, aynı yükte 1157902 → 669892, 2494648 → 1079102,
 2097159 → 1638409 komut. Seçici yine test_tumu, başlatılmadı.
+
+## 4 • Metin
+
+09.08 • 256 glif satırı deseni ve son görünür sütun, seçimsiz tek satır
+kaydırmada kod ve renklerin taşınması. ARM64 belge 18385598 → 15234031,
+kaydırma 6935338 → 6077201 komut. 31752 bayt hücre taşındı.
+12 RGB eşliği. Ayrı ELF bozmaları yanlış satır kaynağı (138,196), önbellek
+isabetinde sıfır en (136,632), boş glif (52,51) noktalarında kırmızı.
+Seçici test_tumu önerdi, çalıştırılmadı.

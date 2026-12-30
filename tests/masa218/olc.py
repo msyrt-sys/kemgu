@@ -63,6 +63,9 @@ def kaynak(s, rgb):
     s = degis(s, yer, 'sayac218(1,(g*h) olarak tam64); '+yer)
     yer = 'no=no+1; hedef=hedef+32; x=x+8;'
     s = degis(s, yer, 'sayac218(1,8); '+yer)
+    if 'işlev belge_satir_tasi(' in s:
+        yer = 'değişken boy: tam32=(n-1)*gen;'
+        s = degis(s, yer, yer+' sayac218(1,(boy*3) olarak tam64);')
     yer = 'değişken kalan: tam32=a.yuk;'
     s = degis(s, yer, 'sayac218(2,(a.gen*a.yuk) olarak tam64); '+yer)
     s += '''
@@ -84,14 +87,26 @@ def kaynak(s, rgb):
     ac = degis(ac, 'ac135,"/ev/is"', 'ac135,cwd218')
     bekleme = kalip[kalip.index('değişken bekle135'):kalip.index('\n                }\n            }')]
     if rgb:
+        # Kâhinde satır boyu ve glif önbelleğine başvurma.
+        s += """
+küresel değişken tam218_acik: mantıksal=yanlış;
+işlev tam218_mi() -> mantıksal { güvensiz { ver tam218_acik; } }
+"""
+        s = degis(s, 'eğer olcek==1 ve bas==x ve son==x+8 {', 'eğer değil tam218_mi() ve olcek==1 ve bas==x ve son==x+8 {')
+        s = degis(s, 'eğer t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet', 'eğer tam218_mi() veya t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet')
         # İkinci sunum bütün gövdeyi izsiz çizer. Ölçüm penceresi kapalıdır.
         bekleme += """
                 değişken iz218: tam64=h.iz;
-                h.iz=0;
+                h.iz=0; güvensiz { tam218_acik=doğru; }
+                değişken t218: MasaTerminal=dizi_al(oturumlar,m.odak-1);
+                eğer t218.tur==MENU_DUZENLE {
+                    belge_satirlar(&değişken t218,is);
+                    dizi_yaz(oturumlar,m.odak-1,t218);
+                }
                 masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                 eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
                     değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 77; }
-                h.iz=iz218;
+                h.iz=iz218; güvensiz { tam218_acik=yanlış; }
                 sis_metin("TAM218 "); kag_satir(masa_izleme_sayi(sira135,yazi218));
                 """ + bekleme.replace('bekle135', 'tam218')
         ac = degis(ac, 'masa_hasar_fark(', 'm.giris=0; masa_hasar_fark(')
