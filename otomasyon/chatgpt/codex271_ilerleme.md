@@ -22,3 +22,9 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    baytı gösterdi. Ctrl+C ön planda 143, komut satırında 130. Eski
    alti.txt korundu. İki konuk 29,83 sn, 30/30 ve FAT 17/17. Başlangıç
    yazısını derlemede, sayacı ve iki çıkış kodunu beklentide bozma 4/4 kırmızı.
+4. 00.13 · QMP set_link kapalıyken 35 konuk tıkı. Gövdenin kalanını
+   15. tıktan sonra verdim, 20 tık boyunca bitiş gelmedi. Yeniden açınca
+   hem aynı indirme hem yeni GET geçti. 20,22 sn, iki FAT 19/19.
+   Bağlantıyı açık bırakma erken tamamlamada, sonraki gövdeyi ters
+   gönderme FAT okumada reddedildi. Haritasız seçici test_tumu istedi,
+   çalıştırılmadı.

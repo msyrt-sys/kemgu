@@ -21,6 +21,8 @@ BOZMALAR = [
     ("senaryo", "indir bayt {len(veri)}", "indir bayt {len(veri)+1}", "AssertionError: ('ilerleme'"),
     ("senaryo", "c.bitir(), 143", "c.bitir(), 130", "AssertionError: ('indir', '^C"),
     ("senaryo", "== '130\\n'", "== '143\\n'", "AssertionError"),
+    ("senaryo", "'up': False", "'up': True", "AssertionError: ('hat kapalı'"),
+    ("senaryo", "s.sendall(yanit(ON))", "s.sendall(yanit(ON[::-1]))", "AssertionError: sonra"),
 ]
 
 

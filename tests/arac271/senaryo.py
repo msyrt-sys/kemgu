@@ -126,6 +126,7 @@ def dene(c, es):
     dosya['yavas'] = TAM
     assert len(isler) == 30
     ilerleme(c, es, dosya)
+    kablo(c, es, dosya)
     assert c.komut('sync') == ''
     print(c.ad, '30/30')
     return isler, dosya
@@ -163,3 +164,28 @@ def ilerleme(c, es, dosya):
     assert c.bitir().endswith('^C\n')
     assert c.komut('echo $?') == '130\n'
     print(c.ad, 'ilerleme ve kesme doğru')
+
+
+def kablo(c, es, dosya):
+    c.basla(f'baslat indir {URL}/kablo veri/kablo')
+    with istek(es, '/kablo') as s:
+        s.sendall(yanit(ON, boy=len(TAM)))
+        c.beklet(5)
+        c.q.call('set_link', {'name': 'nic', 'up': False})
+        try:
+            c.beklet(15)
+            s.sendall(TAM[len(ON):])
+            c.beklet(20)
+            b = c.seri.kalan + c.seri.cikti.read()
+            assert not b, ('hat kapalı', b)
+        finally:
+            c.q.call('set_link', {'name': 'nic', 'up': True})
+        b = c.bitir()
+        print(c.ad, 'kablo', repr(b))
+        assert sonuc(c, 'indir', b, 0) == tamam(TAM)+'\n'
+    dosya['kablo'] = TAM
+    c.basla(f'baslat indir {URL}/sonra veri/sonra')
+    with istek(es, '/sonra') as s:
+        s.sendall(yanit(ON))
+        assert sonuc(c, 'indir', c.bitir(), 0) == tamam(ON)+'\n'
+    dosya['sonra'] = ON
