@@ -34,3 +34,9 @@ başlatacağından yalnız bölüm kapılarını çalıştırıyorum.
    kapasite denetlendi. Bölge karşılaştırmasını etkisiz yapmak kapıyı
    kırdı. 4096 baytta 12000 dönüş 1,860 → 1,252 ms. Kurucudan ilk
    deneme ve sonraki iki kuşağın IR karşılaştırması geçti.
+
+6. 09.08 · Seçim tam takım. G653 taban kapılarında atlama yok.
+   llvm_test 321/321, üretken 300 + 3000 ve karma 120 + 1200,
+   eşdeğer 745 kaynak, 4102 varyant, 20446 yer, 0 hata. G610 için
+   C214-001 örneği hem denetimde hem nesne üretiminde kabul edildi.
+   Tanı değişikliği yapılmadı.
