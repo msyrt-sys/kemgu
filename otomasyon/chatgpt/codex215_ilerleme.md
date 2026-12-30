@@ -19,3 +19,8 @@ Elle çalıştırılan ikililer sinirli.sh kapsamında, make en çok iki işli.
   Ters çevirmeyi ve üst baytı bozanlar kırmızı. NaN bozması önce sessizdi, iki artan
   parçanın arasına NaN koyunca 22. turda kırmızı oldu. Seçici tam takıma düştü.
   Genel sıralama metinle T003 veriyor. Bayt sırasını metin karşılaştırıcısında ele alıyorum.
+- [x] 4 · 09.05 · 1.000.000 tur ve sekiz bozma geçti. Kısa yokluk araması, ilk bayt,
+  I/i, bölme, liste, tekrar ve UTF-8 genişletme. 32 KiB liste 36,98×, tekrar 1,71×,
+  bölme 1,47×. Uzun aramada koşulsuz yerleşik yokluk denemesi 0,25×, kaldırıldı.
+  Seçici tam takıma düştü. Önceden boyutlandırılan tamponun yanında son metin
+  kopyası var. Genel tek ayırma açık.

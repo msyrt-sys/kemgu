@@ -18,3 +18,6 @@ if(!strcmp(tip,"liste")){
 if(!strcmp(tip,"tam"))snprintf(s,boy,"%lld",tamsayi215(n));
 if(!strcmp(tip,"kesir"))snprintf(s,boy,"%.15g",kesir215(n));
 if(!strcmp(tip,"satir202"))for(int j=7;j<boy;j+=8)s[j]=10;
+if(!strcmp(tip,"onek"))t[0]='z';
+if(!strcmp(tip,"harf215"))for(int j=0;j<boy;j++)s[j]="aBcDeFgHjKLmNOPqRs"[j%18];
+if(!strcmp(tip,"utf215"))for(int j=0;j<boy-1;j+=512){s[j]=0xc3;s[j+1]=0xa7;}

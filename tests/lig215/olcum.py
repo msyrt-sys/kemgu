@@ -16,8 +16,8 @@ IS = lig.IS
 GRUP = {
     'dizi': 'tablo.kur tablo.zincir eslem.bul dizi.benzersiz sirali.hizli_sirala sirali.artan sirali.ters',
     'sayi': 'istatistik.sirala',
-    'metin': '''metin.cift metin.yok metin.bol_metin metin.kucukharf metin.buyukharf
-        metin.kod_noktalari metin.tekrarla metin.birlestir_liste json.json_ayristir
+    'metin': '''metin.cift metin.yok metin.uzun metin.sozluk metin.buyuk_i metin.bol_metin metin.kucukharf metin.buyukharf
+        metin.kod_noktalari metin.karma metin.tekrarla metin.birlestir_liste json.json_ayristir
         json.tam_oku json.tam_yaz json.kesir_oku json.kesir_yaz regex.ara regex.yok''',
     'dosya': 'dosya.cok_satir',
 }
@@ -54,6 +54,14 @@ def isler():
         IS['metin.'+ad] = k, 'S p=memmem(s,strlen(s),"Z31",3);DON(p?p-s:YOK);','o',g
     for ad in ['buyukharf','kucukharf']:
         IS['metin.'+ad] = IS['metin.'+ad][0], f'DON(harf215(b,s,{int(ad=="buyukharf")}));','s','harf'
+    IS['metin.karma'] = (*IS['metin.kod_noktalari'][:3],'utf215')
+    IS['metin.buyuk_i'] = IS['metin.buyukharf']
+    IS['metin.buyukharf'] = (*IS['metin.buyukharf'][:3],'harf215')
+    IS['metin.kucukharf'] = (*IS['metin.kucukharf'][:3],'harf215')
+    IS['metin.sozluk'] = ('ver sozluk_karsilastir(s,t) olarak tam64;',
+        'int k=strcmp(s,t);DON((k>0)-(k<0));','i','onek')
+    IS['metin.uzun'] = (k.replace('Z31','programlama'),
+        'S p=memmem(s,strlen(s),"programlama",11);DON(p?p-s:YOK);','o','harf')
     IS['metin.birlestir_liste'] = IS['metin.birlestir_liste'][0], 'DON(liste215(b,x));','s','liste'
     IS['metin.tekrarla'] = 'ver tekrarla(s,16);','DON(tekrar215(b,s,16));','s','harf'
     IS['regex.yok'] = (*IS['regex.ara'][:3], 'harf')

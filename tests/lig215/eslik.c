@@ -26,6 +26,16 @@ static int parcalar(D *x,D *y){
     for(int j=0;j<x->n;j++)if(strcmp(((S*)x->v)[j],((S*)y->v)[j]))return 0;
     return 1;
 }
+#ifdef METIN
+CIFT(int,ilk215,S,S);
+CIFT(int,sozluk_karsilastir,S,S);
+CIFT(S,kucukharf,S);
+CIFT(S,buyukharf,S);
+CIFT(D*,bol_metin,S,S);
+CIFT(S,birlestir_liste,D*,S);
+CIFT(S,tekrarla,S,int);
+CIFT(D*,kod_noktalari,S);
+#endif
 #ifdef SAYI
 CIFT(D*,sirala215,D*);
 CIFT(D*,kesir215,D*);
@@ -103,6 +113,38 @@ int main(int argc,char **argv){
         D x={v,n,n,4,NULL},y={w,n,n,4,NULL},u={f,n,n,8,NULL},z={g,n,n,8,NULL};
         BAK(sirala215,sirala215(b,&x)==&x&&eski_sirala215(a,&y)==&y&&ayni(&x,&y));
         BAK(kesir215,kesir215(b,&u)==&u&&eski_kesir215(a,&z)==&z&&ayni(&u,&z));
+#endif
+#ifdef METIN
+        char s[1025],p[64];S l[16];
+        n=i%37==0?512+sec()%513:sec()%257;
+        if(i<5)n=i;
+        int m=i%3==0?1:sec()%40;
+        for(int j=0;j<n;j++){
+            unsigned r=sec();
+            s[j]=i%3==0?(char)(1+r%255):i%3==1?"aAbBcD"[r%6]:'a'+r%26;
+        }
+        if(n>32){
+            if(i%7==0)s[0]='I';
+            if(i%7==1)s[0]='i';
+            if(i%7==2)memcpy(s+4,"İıçĞ",8);
+            if(i%7==3)memcpy(s+14,"\xed\xa0\x80",3);
+            if(i%7==4)memcpy(s+n-3,"\xf0\x80\x81",3);
+        }
+        s[n]=0;
+        for(int j=0;j<m;j++)p[j]='a'+sec()%5;
+        if(m<=n&&i%4==1)memcpy(p,s+sec()%(n-m+1),m);
+        p[m]=0;
+        AYNI(ilk215,s,p);
+        AYNI(sozluk_karsilastir,s,p);
+        MET(kucukharf,s);MET(buyukharf,s);
+        BAK(bol_metin,parcalar(bol_metin(b,s,p),eski_bol_metin(a,s,p)));
+        int k=sec()%17;
+        for(int j=0;j<k;j++)l[j]=s+sec()%(n+1);
+        D d={l,k,k,sizeof(S),NULL};
+        MET(birlestir_liste,&d,p);
+        int adet215=(int)(sec()%38)-2;
+        MET(tekrarla,s,adet215);
+        DIZIES(kod_noktalari,s);
 #endif
         kdl_bolge_serbest(a);kdl_bolge_serbest(b);
     }

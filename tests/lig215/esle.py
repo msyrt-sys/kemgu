@@ -7,6 +7,12 @@ import tempfile
 from olcum import KOK, MODUL, degistir, lig
 
 KOD = {
+    'metin': '''
+işlev ilk215(s: metin, p: metin) -> tam32 {
+    eşleş indeks(s,p) { değer(j) => { ver j; } hiç => { ver -1; } }
+    ver -2;
+}
+''',
     'sayi': '''
 işlev sirala215(x: Dizi<tam32>) -> Dizi<tam32> { ver hizli_sirala(x); }
 işlev kesir215(x: Dizi<kesirli64>) -> Dizi<kesirli64> { ver hizli_sirala(x); }
@@ -22,7 +28,17 @@ işlev uyem215(x: Dizi<metin>, y: metin) -> mantıksal { ver icerir(x,y); }
 işlev uyef215(x: Dizi<kesirli64>, y: kesirli64) -> mantıksal { ver icerir(x,y); }
 ''',
 }
-BOZ = {'sayi': [
+BOZ = {'metin': [
+    ('ilk215','metin_bayt(s, 127) == 0 ve değil metin_icerir(s, alt) { ver hiç;',
+     'metin_bayt(s, 127) == 0 ve değil metin_icerir(s, alt) { ver değer(0);'),
+    ('sozluk_karsilastir','ilk < öteki { ver -1;', 'ilk < öteki { ver 1;'),
+    ('kucukharf','metin_duz_harf(s, 73)','metin_duz_harf(s, 105)'),
+    ('buyukharf','metin_duz_harf(s, 105)','metin_duz_harf(s, 73)'),
+    ('bol_metin','baş = i + 1;\n                i = baş;', 'baş = i;\n                i = i + 1;'),
+    ('birlestir_liste','dizi_ekle(d, kaynak[i]);','dizi_ekle(d, kaynak[0]);'),
+    ('tekrarla','tur < n {\n                değişken i = 0;', 'tur < n - 1 {\n                değişken i = 0;'),
+    ('kod_noktalari','vektor_min(v) >= 0 { son = dene; }','vektor_min(v) >= 0 { son = dene - 1; dene = son + 1; i = i + 1; }'),
+], 'sayi': [
     ('sirala215','xs[sağ] = t;', 'xs[sağ] = xs[sol];'),
     ('kesir215','xs[j - 1] <= xs[j]', 'değil (xs[j] < xs[j - 1])'),
     ('ist_sirala_kopya','konum, 24, 128);','konum, 24, 0);'),
