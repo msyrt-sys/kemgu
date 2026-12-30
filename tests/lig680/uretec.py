@@ -307,6 +307,145 @@ class U:
     ver r;
 }}'''
 
+    # --- koşulda okunan gözenin gölgesi: yazmalar o gözeye denk gelebilir, dizinin iki adı olabilir ---
+    def golge(s, f):
+        z = s.z
+        q, o = s.sec(('c', 'e'), ('e', 'c'), ('c', 'c'), ('h', 'h'))
+        k = z.choice([0, 0, 1, 2, 7])
+        tip = 'tam64' if q == 'h' else 'tam32'
+        sg = f'(s olarak {tip})'
+        ix = lambda: s.sec(f'({s.sec("s", "i", "s*3", "s+m")}) & 7', str(k), 's', 's % 3', f'{k}+s%2', 'n-1-s', f'{q}[{k}] & 3' if q != 'h' else 's & 1')
+        dg = lambda: s.sec(f'{q}[{k}] - 1', f'{o}[{ix()}]', f'{q}[{k}] ^ {o}[{ix()}]', f'(s*5) olarak {tip}', f'{q}[{k}] / 2', '0')
+        yz = lambda: f'{s.sec(q, o)}[{ix()}] = {dg()};'
+        ic = f"""değişken i: tam32 = {s.sec('0', '1', 's & 3')}; değişken j: tam32 = {s.sec('7', '5', f'n - 1', 'm')};
+        iken i < j {{ değişken t: {tip} = {q}[i]; {q}[i] = {q}[j]; {q}[j] = t; {s.sec('', '', f'eğer {q}[i] > {o}[j] {{ {q}[i] = {o}[j]; }}')} i = i + 1; j = j - {s.sec(1, 1, 1, 2)}; }}"""
+        duz = f'değişken i: tam32 = {s.sec(0, 1, "s & 1")};'
+        son = f'iken i < 4 {{ {q}[i] = {q}[i] - 1; i = i + 1; }}'
+        gol = f'değişken {q}: Dizi<{tip}> = {o};' if q != o else ''
+        ek = s.sec('', '', '', f'eğer {q}[{k}] % 5 == 3 {{ {yz()} }}', f'eğer s == 9 {{ ver ({q}[{k}] olarak tam64) + 5; }}', f'eğer s % 4 == 1 {{ {q}[{k}] = 4; }} değilse {{ {yz()} }}', son, gol,
+                   f'dizi_yaz({q}, {k}, {q}[{k}] - 1);', f'{s.sec("a", "b")}[{ix()}] = 1.5;', f'{s.sec("c", "h")}[{ix()}] = 3;', f'iken i < 5 {{ {q}[i] = {o}[i + 1]; i = i + 1; }}')
+        ks = s.sec(f'{q}[{k}] {s.sec("!=", ">", "<")} {s.sec("0", "3", sg)}', f'{q}[{k}] + {q}[{k}] % 3 > {sg}', f'{sg} < {q}[{k}]')
+        return f"""dışa işlev is{f}{IMZA}
+    değişken s: tam32 = 0;
+    değişken r: tam64 = 0;
+    iken {f'{ks} ve s < 60' if z.random() < .6 else f's < 60 ve {ks}'} {{
+        {s.sec(ic, duz, duz)}
+        {yz()}
+        {ek}
+        {s.sec('', yz())}
+        r = r * 31 + (({s.sec(q, q, o)}[{s.sec(k, k, 2)}] + (i olarak {tip})) olarak tam64);
+        s = s + 1;
+    }}
+    {q}[{k}] = 6;
+    r = r * 31 + ({q}[{k}] olarak tam64);
+    ver r * 100 + (s olarak tam64);
+}}"""
+
+    # --- iki uçtan yaklaşan indis: uçlar dışarıda, adım ikişer, ek atama, adres ---
+    def ikiuc(s, f):
+        z = s.z
+        p, q = s.sec(('c', 'c'), ('c', 'e'), ('e', 'e'), ('h', 'h'), ('a', 'b'))
+        i0 = s.sec('0', '0', 'm', 'm - 2', '-1', 't')
+        j0 = s.sec('n - 1', 'n - 1', 'n', 'n - 2', 'n + 1', 'm + t', '2147483647' if p == 'h' else '399')
+        ai, aj = s.sec(*['i = i + 1;']*7, 'i = i + 2;', 'i = 1 + i;'), s.sec(*['j = j - 1;']*7, 'j = j - 2;', 'j = j + 1;')
+        kos = s.sec('i < j', 'i < j', 'j > i', 'i <= j', 'i < j ve t < 9', 'i != j')
+        x, y = s.sec('i', 'i', 'j'), s.sec('j', 'j', 'i')
+        gv = s.sec(f'değişken v = {p}[{x}]; {p}[{x}] = {q}[{y}]; {q}[{y}] = v;', f'eğer {p}[{x}] < {q}[{y}] {{ r = r + 1; }}',
+                   f'eğer {p}[{x}] != {q}[{y}] {{ {p}[{x}] = {q}[{y}]; }}', f'{p}[{x}] = {q}[{y}];')
+        ek = s.sec('', '', '', '', 'i = i + 1;', 'i = i + 1;', 'i = i + 1;', 'eğer t == 2 { j = j - 1; }', 'eğer t == 1 { i = 90000; }', 'ek32(&değişken i);', 'j.artir();', 'değişken w: tam32 = 0; iken w < 2 { j = j - 1; w = w + 1; }',
+                   'değişken y: &değişken tam32 = &değişken j; güvensiz { *y = *y + 3; }')
+        if z.random() < .15:
+            aj, ek = 'değişken w: tam32 = 0; iken w < 9 { j = j - 1; w = w + 1; }', ''
+            gv = s.sec(gv, '') + aj + gv.replace('v', 'v2')
+            aj = ''
+        sir = [gv, ai, aj, ek]
+        if z.random() < .3:
+            z.shuffle(sir)
+        if z.random() < .25:
+            sir = [f'eğer {p}[{x}] > {q}[{y}] {{ {ai} }} değilse {{ {aj} {gv} }}', ek]
+        c = '\n            '
+        return f"""dışa işlev is{f}{IMZA}
+    değişken t: tam32 = 0;
+    değişken r: tam64 = 0;
+    iken t < 4 {{
+        değişken i: tam32 = {i0};
+        değişken j: tam32 = {j0};
+        değişken son: tam32 = 0;
+        iken ({kos}) ve son < 900 {{
+            {c.join(sir)}
+            son = son + 1;
+        }}
+        r = r * 100 + ((i * 3 + j) olarak tam64);
+        t = t + 1;
+    }}
+    ver r;
+}}"""
+
+    # --- toplu eklemede yapı ve seçimlik öğe ---
+    def ekle(s, f):
+        z = s.z
+        tur = s.sec('Uc', 'Uc', 'Ic', 'Me', 'sec')
+        ix = lambda: s.sec('i', 'i', 'i', 'i+1', 'i/2', 'n-1-i')
+        uc = lambda: f'Uc {{ x: {s.sec("i", f"c[{ix()}]", "i*m")}, y: {s.sec("0.5", f"a[{ix()}]")}, z: {s.sec("i % 3 == 1", f"c[{ix()}] > 4", "doğru")} }}'
+        yp = {'Uc': uc, 'Ic': lambda: f'Ic {{ u: {uc()}, v: {s.sec("7", f"h[{ix()}]")} }}', 'Me': lambda: f'Me {{ m: {s.sec(chr(34) + "abc" + chr(34), "tam_metin(i olarak tam64)")}, x: {ix()} }}', 'sec': lambda: s.sec('hiç', f'değer({s.sec("i", f"c[{ix()}]")})', f'değer(c[{ix()}])')}[tur]
+        tip = 'seçimlik<tam32>' if tur == 'sec' else tur
+        oku = {'Uc': 'k(p1[q])', 'Me': '((metin_uzunluk(p1[q].m) * 100 + p1[q].x) olarak tam64)', 'Ic': '(k(p1[q].u) * 7 + p1[q].v)', 'sec': 'ks(p1[q])'}[tur]
+        yer = ('dizi_olustur(en)', 'dizi_olustur(en + en)', 'dizi_olustur(en + 3)')
+        ilk = f'değişken g0: {tip} = {"değer(3)" if tur == "sec" else "ilk" + tur + "()"};'
+        gv = [s.sec(f'dizi_ekle(p1, {yp()});', f'değişken w: {tip} = {yp()}; dizi_ekle(p1, w);', f'dizi_ekle(p1, g0); g0 = {yp()};')]
+        gv += [s.sec('', '', f'dizi_ekle(p2, {yp()});', f'dizi_ekle(p1, {yp()});', 'eğer i % 3 == 0 { dizi_ekle(p2, g0); }', 'eğer dizi_boyut(p1) > 9 { ver 5; }',
+                     f'g0 = p1[dizi_boyut(p1) - 1];', 'p2 = p1;', f'e[{ix()}] = i;', 'dizi_ekle(p3, i);')]
+        return f"""dışa işlev is{f}{IMZA}
+    değişken en: tam32 = n;
+    eğer en < 0 {{ en = 0; }}
+    değişken p1: Dizi<{tip}> = {s.sec('[]', *yer)};
+    değişken p2: Dizi<{tip}> = {s.sec('[]', yer[0], 'p1', 'p1')};
+    değişken p3: Dizi<tam32> = [];
+    {ilk}
+    değişken i: tam32 = {s.sec(0, 0, 1)};
+    iken i < n {{
+        {chr(10).join(gv)}
+        i = i + 1;
+    }}
+    değişken r: tam64 = (dizi_boyut(p1) + dizi_boyut(p2) * 100 + dizi_boyut(p3)) olarak tam64;
+    değişken q: tam32 = 0;
+    iken q < dizi_boyut(p1) {{ r = r * 31 + {oku}; q = q + 1; }}
+    q = 0;
+    iken q < dizi_boyut(p2) {{ r = r * 31 + {oku.replace('p1', 'p2')}; q = q + 1; }}
+    ver r;
+}}"""
+
+    # --- salt okunur özyineleme: başlık parametrede; yazan, büyüten, başka dizi geçiren ikizler ---
+    def bas(s, f):
+        z = s.z
+        q, o, tip = s.sec(('c', 'e', 'tam32'), ('e', 'c', 'tam32'), ('h', 'h', 'tam64'))
+        d = s.sec('d', 'd', 'd', 'd', 'd', 'd', 'd', 'x')
+        alt = s.sec('i + 1', 'i * 2 + 1', 'i - 1', 'i / 2 - 1', '(d[i] olarak tam32) % 50')
+        alt2 = s.sec('i + 2', 'i * 2 + 2', 'i + 7')
+        oku = s.sec('d[i]', 'dizi_al(d, i)', 'd[i] + d[0]', f'd[i / 2] ^ (dizi_boyut(d) olarak {tip})')
+        ek = s.sec(*['']*8, f'd[i / 2] = 5;', 'dizi_ekle(d, 7);', 'dizi_ekle(x, 7);', 'değişken w: tam32 = 0; iken w < 3 { r = r + (x[w] olarak tam64); w = w + 1; }',
+                   f'x = d;', f'd = x;', 'değişken b: &değişken tam32 = &değişken i; güvensiz { *b = *b ^ 1; }', 'i.artir();', f'eğer i == 3 {{ d = dizi_olustur(2); }}',
+                   f'değişken y: {tip} = d[i]; r = r + (y olarak tam64);')
+        dur = s.sec(f'(i >= n) veya (k <= 0)', '(i < 0) veya (i >= dizi_boyut(d)) veya (k <= 0)', 'k <= 0')
+        iki = s.sec('', f'eğer (r & 1) == 0 {{ r = r - g{f}({d}, x, {alt2}, n, k - 2); }}', f'eşleş i % 3 {{ 0 => {{ r = r + g{f}(d, {s.sec("x", "x", "d")}, {alt2}, n, k - 3); }} _ => {{ r = r + 1; }} }}')
+        return f"""işlev g{f}(d: Dizi<{tip}>, x: Dizi<{tip}>, i: tam32, n: tam32, k: tam32) -> tam64 {{
+    eğer {dur} {{ ver (i olarak tam64) * 3; }}
+    değişken r: tam64 = ({oku}) olarak tam64;
+    {ek}
+    r = r * 5 + g{f}({d}, x, {alt}, n, k - 1);
+    {iki}
+    ver r + (dizi_boyut(d) olarak tam64) + (d[{s.sec('i', '0')}] olarak tam64);
+}}
+dışa işlev is{f}{IMZA}
+    değişken u: Dizi<{tip}> = [];   // büyüyebilen kopyalar: koşucunun tamponu bölgede değildir
+    değişken v: Dizi<{tip}> = [];
+    için y: {q} {{ dizi_ekle(u, y); }}
+    için y: {o} {{ dizi_ekle(v, y); }}
+    {s.sec('', '', 'v = u;')}
+    değişken t: tam64 = g{f}(u, v, {s.sec('0', '0', '1', 'm', 'n - 1')}, n, 9) * 3 + g{f}(v, u, 0, n, m);
+    ver t * 7 + ((dizi_boyut(u) + dizi_boyut(v)) olarak tam64);
+}}"""
+
     # --- kalan yinelemesi ---
     def kalan(s, f):
         z = s.z
@@ -376,6 +515,15 @@ ELLE = [
     # maskeli döngüde iç döngü: duran şerit iç döngüyü bitiremez
     'değişken r: kesirli64 = 1.0; değişken k: tam32 = 0; iken k < i % 3 { değişken z: tam32 = k; iken z != i % 3 { r = r * 0.5 + 1.0; z = z + 1; } k = k + 1; } b[i] = r;',
 ]
+YAPI = """yapı Uc { x: tam32; y: kesirli64; z: mantıksal; }
+yapı Ic { u: Uc; v: tam64; }
+yapı Me { m: metin; x: tam32; }
+işlev ilkMe() -> Me { ver Me { m: "q", x: 1 }; }
+işlev k(u: Uc) -> tam64 { değişken r: tam64 = (u.x olarak tam64) * 5 + ((u.y * 64.0) olarak tam64); eğer u.z { r = r + 1; } ver r; }
+işlev ks(s: seçimlik<tam32>) -> tam64 { eşleş s { değer(v) => { ver v olarak tam64; } hiç => { ver 77; } } }
+işlev ilkUc() -> Uc { ver Uc { x: 1, y: 0.25, z: doğru }; }
+işlev ilkIc() -> Ic { ver Ic { u: ilkUc(), v: 9 }; }
+"""
 KAPALI = '\ngerçekzamanlı işlev kapat680() -> tam32 { ver 1; }\n'   # bu programda bütün hız kuralları kapalıdır
 
 
@@ -383,7 +531,7 @@ def program(tohum, tur, adet):
     u = U(f'{tohum}-{tur}')
     if tur == 'elle':
         return ''.join(f'dışa işlev is{i}{IMZA} değişken i: tam32 = {(tohum + i) % 3}; iken i < n {{ {ELLE[i % len(ELLE)]} i = i + 1; }} ver i olarak tam64; }}\n' for i in range(adet))
-    return EK + '\n'.join(getattr(u, tur)(i) for i in range(adet)) + '\n'
+    return EK + (YAPI if tur == 'ekle' else '') + '\n'.join(getattr(u, tur)(i) for i in range(adet)) + '\n'
 
 
 def tablo(adet):

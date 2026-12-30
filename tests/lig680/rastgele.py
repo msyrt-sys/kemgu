@@ -13,7 +13,7 @@ from uretec import KAPALI, program, tablo
 KOK = Path(__file__).resolve().parent
 ADET = 12
 ADIM_IZ = r' = load (i32|i64), ptr \S+\n  \S+ = zext i1 \S+ to \1\n  \S+ = (?:add|sub) \1 '
-TURLER = ('elle', 'serit', 'yazma', 'kalan', 'ilerle', 'kopya', 'uyum', 'adim')
+TURLER = ('elle', 'serit', 'yazma', 'kalan', 'ilerle', 'kopya', 'uyum', 'adim', 'golge', 'ikiuc', 'ekle', 'bas')
 
 
 def ir_uret(derleyici, f):
@@ -51,6 +51,9 @@ def dene(d, tohum, tur, derleyici, rt, kosucu, asan=True):
             'kalan': ll[0].count('.y = phi') + ll[0].count('.0 = phi i64'),
             'ilerle': len(re.findall(r'icmp slt i64 \S+, 2147[34]\d{5}$', ll[0], re.M)),
             'uyum': ll[0].count('call i64 @llvm.cttz.i64'), 'adim': len(re.findall(ADIM_IZ, ll[0])),
+            'golge': ll[0].count('icmp eq ptr') - ll[1].count('icmp eq ptr'), 'ikiuc': ll[0].count(', !tbaa') - ll[1].count(', !tbaa'),
+            'ekle': len(re.findall(r'call void @"?kdl\.eklk\S*\(ptr \S+ i64 \S+ [%{]', ll[0])),
+            'bas': ll[0].count('$bas(ptr %rho, ptr %a0'),
             'kopya': ll[0].count('load <4 x i64>')//2}[tur]
     yaz(d/'acik.ll', ll[0])
     yaz(d/'kapali.ll', ll[1])

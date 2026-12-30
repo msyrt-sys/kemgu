@@ -47,6 +47,31 @@ BOZ = [
     ('adim', 'adım boyu', ' veya (lit_deger(p.a_deg[e]) != 1) { ver yanlış; }\n    değişken k = c;', ' { ver yanlış; }\n    değişken k = c;'),
     ('adim', 'tek deyim', 'veya (p.a_cs[g] != 1) veya (p.a_tk[c] != TK_IKILI) { ver yanlış; }\n    değişken a', 'veya (p.a_tk[c] != TK_IKILI) { ver yanlış; }\n    değişken a'),
     ('adim', 'önceki bağlaç', '        kosul_dallan(p, p.cocuk[p.a_cb[c]], ara, Lson);\n        etiket_yaz(p, ara);\n        sbn', '        br_to(p, ara);\n        etiket_yaz(p, ara);\n        sbn'),
+    ('golge', 'kanıtlı yazma', '    glg_yaz(p, v, g);\n', ''),
+    ('golge', 'denetimli yazma', '                glg_yaz(p, vy2, ga);\n', ''),
+    ('golge', 'adres', 'onl_is(p, "icmp eq ptr", a, p.glg_a)', 'onl_is(p, "icmp ne ptr", a, "null")'),
+    ('golge', 'öğe tipi', '            eğer metin_esit(ll_eleman_tip(p, alici_soy(p, alici_tn(p, b))), t) == yanlış { ver 100; }\n', ''),
+    ('golge', 'hangi göze', 'ver (lit_deger(p.a_deg[i]) == p.glg_k) ve metin_esit(gk_yol', 'ver metin_esit(gk_yol'),
+    ('golge', 'hangi dizi', ' == p.glg_k) ve metin_esit(gk_yol(p, p.cocuk[p.a_cb[n]]), p.glg_ad);', ' == p.glg_k);'),
+    ('golge', 'dizi_yaz', '        eğer metin_esit(p.a_deg[p.cocuk[cb]], "dizi_yaz") veya metin_esit(p.a_deg[p.cocuk[cb]], "dizi_ekle") { ver 100; }\n', ''),
+    ('golge', 'sayılı iç döngü', 'eğer dar veya (gk_sira(p, b) < 0) { ver 100; }', 'eğer gk_sira(p, b) < 0 { ver 100; }'),
+    ('golge', 'koşullu yazma', ' veya (dizi_boyut(p.onl_n) == 0) veya (metin_uzunluk(p.glg_ad) > 0) { ver yanlış; }', ' veya (dizi_boyut(p.onl_n) == 0) { ver yanlış; }'),
+    ('golge', 'ilk okuma', 'srt_dal(p, onl_is(p, "icmp ugt i32", p.gk_n[s], tam64_str(k)), Lvar, Lson);', 'srt_dal(p, onl_is(p, "icmp ne i32", p.gk_n[s], "-7"), Lvar, Lson);'),
+    ('golge', 'kapanış', '    eğer glg { p.glg_ad = ""; }\n', ''),
+    ('ikiuc', 'alt uç', 'değişken k: metin = onl_ve(p, once, "icmp sge i64", onl_sayac(p, a, 0), "0");', 'değişken k: metin = once;'),
+    ('ikiuc', 'üst uç', '            k = onl_ve(p, k, "icmp slt i64", j0, onl_genis(p, p.gk_n[y], 1));\n', ''),
+    ('ikiuc', 'her dizinin boyu', '        eğer gk_var(boylar, p.gk_n[y]) == yanlış {', '        eğer dizi_boyut(boylar) == 0 {'),
+    ('ikiuc', 'artan bir kez', '(iki_ata(p, g, a, "+", yanlış) != 1) veya ', '(iki_ata(p, g, a, "+", yanlış) < 1) veya '),
+    ('ikiuc', 'azalan bir kez', ' veya (iki_ata(p, g, b, "-", yanlış) != 1) { ver once; }', ' veya (iki_ata(p, g, b, "-", yanlış) < 1) { ver once; }'),
+    ('ikiuc', 'adım', ' veya (lit_deger(p.a_deg[r]) != 1) { ver 100; }\n        ver 1;', ' { ver 100; }\n        ver 1;'),
+    ('ikiuc', 'yön', 'eğer (metin_esit(p.a_deg[e], op) == yanlış) veya (p.a_tk[l]', 'eğer (p.a_tk[l]'),
+    ('ikiuc', 'iç döngüde atama', 'eğer ic veya (p.a_tk[e] != TK_IKILI) { ver 100; }', 'eğer p.a_tk[e] != TK_IKILI { ver 100; }'),
+    ('ikiuc', 'koşul', '    değilse eğer metin_esit(p.a_deg[c], "<") == yanlış { ver once; }\n    eğer (p.a_tk[l] != TK_TANIMLAYICI) veya (p.a_tk[r]', '    eğer (p.a_tk[l] != TK_TANIMLAYICI) veya (p.a_tk[r]'),
+    ('bas', 'geçen dizi', '        eğer (p.a_tk[a] != TK_TANIMLAYICI) veya (metin_esit(p.a_deg[a], ad) == yanlış) { ver 0 - 1000000; }\n        i = 1;', '        i = 1;'),
+    ('bas', 'yeniden atama', '    eğer t == TK_TANIMLAYICI { eğer metin_esit(p.a_deg[n], ad) veya metin_esit(p.a_deg[n], f) { ver 0 - 1000000; } ver 0; }', '    eğer t == TK_TANIMLAYICI { ver 0; }'),
+    ('bas', 'başka çağrı', '        değilse eğer (metin_esit(p.a_deg[c], "dizi_al") veya metin_esit(p.a_deg[c], "dizi_boyut")) == yanlış { ver 0 - 1000000; }', '        değilse eğer (metin_esit(p.a_deg[c], "dizi_al") veya metin_esit(p.a_deg[c], "dizi_ekle") veya metin_esit(p.a_deg[c], "dizi_boyut")) == yanlış { ver 0 - 1000000; }'),
+    ('ekle', 'iki ad', '            için b: p.ekl_hd { k = onl_ve(p, k, "icmp ne ptr", hd, b); }\n', ''),
+    ('ekle', 'yer', 'tur, tam64_str(kez olarak tam64)));', 'tur, "1"));'),
 ]
 
 
@@ -70,7 +95,8 @@ def hepsi(kurucu, adet, sec=()):
             cc('-O0', d/'boz.ll', RUNTIME, '-lm', '-o', d/'bozuk')
             for t in range(adet):
                 try:
-                    dene(d, t, tur, d/'bozuk', d/'rt.o', d/'kosucu.o')
+                    if dene(d, t, tur, d/'bozuk', d/'rt.o', d/'kosucu.o') is None and tur in ('golge', 'ikiuc', 'ekle', 'bas'):
+                        raise ValueError('derleyici düştü')   # sağlam derleyici bu türlerin bütün programlarını derler
                 except (ValueError, sp.TimeoutExpired) as h:
                     print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\n', ' ')[:110], flush=True)
                     break

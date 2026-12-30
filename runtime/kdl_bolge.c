@@ -36,6 +36,7 @@ void *memset(void *, int, size_t);
 #endif
 
 #define KDL_BOLGE_HIZA       16u               /* tahsis hizalaması (>= max_align_t) */
+#define KDL_BOLGE_BUYUK      4096u             /* bu boydan sonra 64 baytlık hizalama */
 #define KDL_BOLGE_VARSAYILAN (64u * 1024u)     /* varsayılan blok = 64 KB */
 
 typedef struct KdlBolgeBlok {
@@ -222,6 +223,10 @@ static void *blok_bellek(uint64_t n) { return malloc((size_t)n); }
 static KdlBolgeBlok *blok_olustur(uint64_t kap) {
     /* sizeof(header) + kap size_t'te taşmasın (kap çok büyükse). */
     if (kap > (uint64_t)(SIZE_MAX - sizeof(KdlBolgeBlok))) return NULL;
+#ifdef KDL_BUYUK_SAYFA
+    /* [D-1710] 1 MB'ı aşan blok bütün bir büyük sayfa olur; kalan yer bölgenin sonraki ayırmalarına kalır. */
+    if (kap >= KDL_BUYUK_SAYFA / 2 && kap < KDL_BUYUK_SAYFA - sizeof(KdlBolgeBlok)) kap = KDL_BUYUK_SAYFA - sizeof(KdlBolgeBlok);
+#endif
     KdlBolgeBlok *blk = (KdlBolgeBlok *)blok_bellek((uint64_t)sizeof(KdlBolgeBlok) + kap);
     if (!blk) return NULL;
     blk->sonraki = NULL;
@@ -295,12 +300,15 @@ void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {
     uint64_t hn = hiza_yukari(n);
     if (hn < n) return NULL;                 /* hizalama taşması */
 
-    /* 1) Aktif blokta yer var mı? Başlangıç adresini 16'ya hizala. */
+    /* [D-1711] Büyük tampon önbellek satırında başlar: iki satıra bölünen vektör okuması azalır (isi 512: %12). */
+    const uint32_t hiza = hn >= KDL_BOLGE_BUYUK ? 64u : KDL_BOLGE_HIZA;
+
+    /* 1) Aktif blokta yer var mı? Başlangıç adresini hizala. */
     KdlBolgeBlok *blok = b->bas;
     if (blok) {
         uintptr_t base = (uintptr_t)blok->veri;
         uintptr_t cur  = base + (uintptr_t)blok->kullanilan;
-        uintptr_t ahiz = (cur + (KDL_BOLGE_HIZA - 1)) & ~(uintptr_t)(KDL_BOLGE_HIZA - 1);
+        uintptr_t ahiz = (cur + (hiza - 1)) & ~(uintptr_t)(hiza - 1);
         uint64_t pad   = (uint64_t)(ahiz - cur);          /* ahiz >= cur */
         uint64_t kalan = blok->kapasite - blok->kullanilan;  /* kullanilan <= kapasite */
         if (pad <= kalan && hn <= kalan - pad) {
@@ -309,8 +317,8 @@ void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {
         }
     }
 
-    /* 2) Yeni blok: hn + en kötü hizalama payı (16) garantili sığsın. */
-    uint64_t kap = hn + KDL_BOLGE_HIZA;
+    /* 2) Yeni blok: hn + en kötü hizalama payı garantili sığsın. */
+    uint64_t kap = hn + hiza;
     if (kap < hn) return NULL;                /* taşma */
     uint64_t en_az = b->ilk_kap ? b->ilk_kap : KDL_BOLGE_VARSAYILAN;
     b->ilk_kap = 0;
@@ -324,8 +332,8 @@ void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {
     b->blok_sayisi++;
 
     uintptr_t base = (uintptr_t)yeni->veri;
-    uintptr_t ahiz = (base + (KDL_BOLGE_HIZA - 1)) & ~(uintptr_t)(KDL_BOLGE_HIZA - 1);
-    uint64_t pad   = (uint64_t)(ahiz - base);             /* <= 15 < kap - hn */
+    uintptr_t ahiz = (base + (hiza - 1)) & ~(uintptr_t)(hiza - 1);
+    uint64_t pad   = (uint64_t)(ahiz - base);             /* < hiza = kap - hn */
     yeni->kullanilan = pad + hn;
     return (void *)ahiz;
 }
