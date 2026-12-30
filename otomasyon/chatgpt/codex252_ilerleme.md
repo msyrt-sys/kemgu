@@ -30,3 +30,6 @@ tam, geniş ve dayanıklılık takımları çalıştırılmadı.
    Eksi üç bölü iki KEMGU’da −1, Python’da −2 ölçüldü. Seçim
    163 belgenin bağlarını ve 9/9 kolu geçti, aynı haritada durdu.
    Üçüncü bölümden itibaren seçim seri, `make -j1 test_secili TABAN=22f568a38`.
+5. **19.31 · İletiler** — C252-001…003 için küçük örnekler, çıktılar
+   ve yama önerileri. Üçü de tek tanıyla 1, düzeltmeleri 0 verdi.
+   Seçimde 163 belge ve 9/9 geçti, yüzey haritası yenilemeyi bekliyor.
