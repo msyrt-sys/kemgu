@@ -430,6 +430,9 @@ tests/hiz195/incele185.py	25	?	aday	degistir(p / \"kapi.py\", ad + \"h?\", ad + 
 tests/hiz195/kapi.py	93	?	aday	ll = derle(d, \"boz_\" + ad, metin.replace(once, sonra))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz195/secmeli.py	15	?	aday	return s.replace(ESKI, \"grup_baslangic(h, boy)\") + \"\\n\" + oku(KOK / \"grup.kem.in\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz195/secmeli.py	57	?	aday	if s.count(eski) != 1 or kos(d, \"dar\", s.replace(eski, \"alt\")+govde) == bekle:	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/http249/eslik.py	36	?	aday	oku = oku.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/http249/eslik.py	95	?	aday	bozuk = calistir(w, kod.replace('s.kapat=h.kapat;', 's.kapat=yanlış;'), veri)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/http249/olc249.py	32	?	aday	kod = kod.replace(ara, 'qemu_plugin_tb_n_insns(tb) + ((uint64_t)(alt && pc == tablo[alt].bas) << 32));')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/boz.py	21	?	aday	kem.write_bytes(kaynak.replace(eski, yeni).encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/dene.py	47	?	aday	kaynak = kaynak.replace(r\"\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/dene.py	48	?	aday	dogru = dogru.replace(r\"\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
