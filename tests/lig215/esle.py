@@ -8,6 +8,30 @@ from olcum import KOK, MODUL, degistir, lig
 
 MODUL = dict(MODUL,metin='metin',json='json',regex='regex')
 KOD = {
+    'regex': '''
+işlev ara215(p: metin, s: metin) -> tam64 {
+    eşleş derle(p) {
+        tamam(q) => {
+            değişken r = q;
+            eşleş ara(&değişken r,s) {
+                değer(z) => { ver (z.baslangic olarak tam64)*4294967296 + (z.uzunluk olarak tam64); }
+                hiç => { ver -1; }
+            }
+        }
+        hata(h) => { ver -2; }
+    }
+    ver -3;
+}
+''',
+    'dosya': '''
+işlev satir215(yol: metin) -> Dizi<metin> {
+    eşleş oku_satirlar(yol) {
+        tamam(r) => { dizi_ekle(r,"tamam"); ver r; }
+        hata(h) => { ver ["hata",h]; }
+    }
+    ver [];
+}
+''',
     'json': '''
 işlev yaz215(x: tam64) -> metin { ver yaz(JsonDeger::Sayi(x)); }
 işlev oku215(s: metin) -> metin {
@@ -52,7 +76,14 @@ işlev uyem215(x: Dizi<metin>, y: metin) -> mantıksal { ver icerir(x,y); }
 işlev uyef215(x: Dizi<kesirli64>, y: kesirli64) -> mantıksal { ver icerir(x,y); }
 ''',
 }
-BOZ = {'json': [
+BOZ = {
+    'dosya': [
+        ('satir215','vektor_esit(v, lf) | vektor_esit(v, nul)','vektor_esit(v, lf)'),
+        ('satir215','(m & 255) == 0 { i = i + 8;', '(m & 255) == 0 { i = i + 9;'),
+    ],
+    'regex': [('ara215','vektor_veya_azalt(d) { i = i + 32;', 'vektor_veya_azalt(d) { i = i + 48;')],
+    'json': [
+    ('oku215','metin_baytlardan(b, 1, n - 2)','metin_baytlardan(b, 0, n - 2)'),
     ('yaz215','d[i] = çift[k * 2 + 1];\n    eğer k >=', 'd[i] = 48;\n    eğer k >='),
     ('oku215','son == 8 ve ilk == bas','son == 7 ve ilk == bas'),
     ('oku215','ilk != 0 { m = 0 - m; }','ilk != 0 { m = m; }'),

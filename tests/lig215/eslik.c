@@ -26,6 +26,13 @@ static int parcalar(D *x,D *y){
     for(int j=0;j<x->n;j++)if(strcmp(((S*)x->v)[j],((S*)y->v)[j]))return 0;
     return 1;
 }
+#ifdef REGEX
+CIFT(int64_t,ara215,S,S);
+#endif
+#ifdef DOSYA
+#include <unistd.h>
+CIFT(D*,satir215,S);
+#endif
 #ifdef JSON
 CIFT(S,yaz215,int64_t);
 CIFT(S,oku215,S);
@@ -64,6 +71,10 @@ CIFT(_Bool,tablo_sil,D*,int);
 int main(int argc,char **argv){
     if(argc!=2||atoi(argv[1])<=0)return 2;
     int adet=atoi(argv[1]);
+#ifdef DOSYA
+    FILE *dosya=fopen("satirlar","wb");
+    if(!dosya)abort();
+#endif
     for(int i=0;i<adet;i++){
         int n=i<70?i:sec()%97;
         KdlBolge *a=kdl_bolge_olustur(),*b=kdl_bolge_olustur();
@@ -189,8 +200,40 @@ int main(int argc,char **argv){
         q[n+1]='"';q[n+2]=0;
         MET(oku215,q);
 #endif
+#ifdef REGEX
+        S desenler[]={"a[2-7]","X[0-9]{2}","x[A-Z]a","a[bc]","[abc]b","x+","(",
+                      "(a[2-7])","a[2-7]{3}","^a","ç","z","","Z[0-9]{2}","a[ab]{62}"};
+        char s[1025];
+        n=sec()%513;
+        S p=desenler[sec()%(sizeof desenler/sizeof *desenler)];
+        for(int j=0;j<n;j++)s[j]=i%3==0?1+sec()%255:i%3==1?'b':"abXx12z"[sec()%7];
+        if(n>=64&&i%4==1){
+            int yer=sec()%(n-2);
+            p="Z[0-9]{2}";
+            memcpy(s+yer,"Z71",3);
+        }
+        s[n]=0;
+        AYNI(ara215,p,s);
+#endif
+#ifdef DOSYA
+        static char buf[65538];
+        n=i<2?i:i<5?65531+i:sec()%513;
+        for(int j=0;j<n;j++){
+            unsigned r=sec();
+            buf[j]=r%9==0?10:r%11==0?13:1+(r%255);
+        }
+        if(n&&i%5==0)buf[sec()%n]=0;
+        if(i==7){n=65;memset(buf,'a',n);buf[11]=0;}
+        if(i==8){n=65;memset(buf,'a',n);buf[9]=10;}
+        if(fseek(dosya,0,SEEK_SET)||fwrite(buf,1,n,dosya)!=(size_t)n||
+            fflush(dosya)||ftruncate(fileno(dosya),n))abort();
+        BAK(satir215,parcalar(satir215(b,"satirlar"),eski_satir215(a,"satirlar")));
+#endif
         kdl_bolge_serbest(a);kdl_bolge_serbest(b);
     }
+#ifdef DOSYA
+    if(fclose(dosya))abort();
+#endif
     printf("EŞLİK OK %s %d\n",argv[0],adet);
     return 0;
 }

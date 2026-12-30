@@ -24,7 +24,12 @@ Elle çalıştırılan ikililer sinirli.sh kapsamında, make en çok iki işli.
   bölme 1,47×. Uzun aramada koşulsuz yerleşik yokluk denemesi 0,25×, kaldırıldı.
   Seçici tam takıma düştü. Önceden boyutlandırılan tamponun yanında son metin
   kopyası var. Genel tek ayırma açık.
-- [x] 5 · 09.08 · 1.000.000 tur, beş bozma. Basamak çifti, tam64 sınırı, tam ve kesirli
+- [x] 5 · 09.07 · 1.000.000 tur, beş bozma. Basamak çifti, tam64 sınırı, tam ve kesirli
   işaretler, nokta konumu kırmızı. Sonlu değerlerde strtod ile bit eşliği de geçti.
   Büyük tamsayı yazımı 1,58×, 19 hane okuma 2,30×, kesirli yazma 1,64–2,72×.
   Seçici tam takıma düştü.
+- [x] 6 · 09.09 · JSON, regex ve dosyada 1.000.000'ar tur. Yalın dilim başlangıcı,
+  regex üçüncü parçası, dosyada NUL ve LF atlama kırmızı. LF'den bir önceye inmek
+  sessizdi, çünkü sonraki döngü LF'yi buluyor. Bir sonrasına inmek 65533 baytta kırmızı.
+  Regex ilk deneme 32 KiB 0,79×, onu kaldırıp mevcut yükleri dörde ayırdım (1,08×).
+  32 KiB kısa satır 1,24×, JSON 1,17×. Seçici tam takıma düştü.

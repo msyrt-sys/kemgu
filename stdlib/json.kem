@@ -976,6 +976,13 @@ genel işlev json_ayristir(girdi: metin) -> sonuç<JsonDeger, metin> {
     eğer n >= 18 ve b[0] == 34 ve b[n - 1] == 34 ve json_yalin(b, 1, n - 1, doğru) {
         ver tamam(JsonDeger::Metin(metin_baytlardan(b, 1, n - 2)));
     }
+    ver ja_genel(girdi);
+}
+
+// Yapıya konan dizi kaçabilir. Genel yolu ayırarak tekil sayı ve
+// yalın dizgide salt okunur metin görünümünü koru.
+işlev ja_genel(girdi: metin) -> sonuç<JsonDeger, metin> {
+    değişken b = metin_baytlari(girdi);
     değişken a: JsonAyristirici = JsonAyristirici {
         boy: dizi_boyut(b), baytlar: b, dizin: ja_dizin(b), poz: 0, derinlik: 0
     };
