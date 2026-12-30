@@ -981,7 +981,7 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
     değişken i: tam32 = 0;
     // ASCII önekini tek sayılı döngüde genişlet.
     değişken sınır = 0;
-    değişken tara = L >= 512;
+    değişken tara = doğru;
     iken tara ve sınır <= L - 64 {
         değişken blok: vektör<tam8, 64> = vektor_yukle(bayt, sınır);
         eğer vektor_min(blok) >= 0 { sınır = sınır + 64; }
@@ -989,7 +989,10 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
     }
     // Tam ASCII önekini tek seferde genişlet.
     değişken dene = sınır;
-    iken L < 512 ve dene == sınır ve sınır <= L - 16 {
+    // İlk karma bloğun başında tekil çözücüye geç. Sonraki
+    // bayttan itibaren yeni bir ASCII dizisi başlayabilir.
+    eğer değil tara { dene = sınır + 1; }
+    iken L < 64 ve dene == sınır ve sınır <= L - 16 {
         değişken parça: vektör<tam8, 16> = vektor_yukle(bayt, sınır);
         dene = sınır + 16;
         eğer vektor_min(parça) >= 0 { sınır = dene; }
@@ -1008,6 +1011,11 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
                 değişken v: vektör<tam8, 16> = vektor_yukle(bayt, son);
                 dene = son + 16;
                 eğer vektor_min(v) >= 0 { son = dene; }
+            }
+            // Tam grup bulunmuşsa son kısa parçanın tümünü tek seferde doğrula.
+            eğer son > i ve L - son < 16 ve L == dizi_boyut(bayt) {
+                değişken kuyruk: vektör<tam8, 16> = vektor_yukle(bayt, L - 16);
+                eğer vektor_min(kuyruk) >= 0 { son = L; }
             }
             // Son ASCII kuyruğunu da aynı döngüye kat.
             iken son < L ve bayt[son] >= 0 { son = son + 1; }

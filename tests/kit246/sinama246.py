@@ -5,7 +5,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kit237"))
-from sinama import D, I, P, S, bagla, bolge, derle, es, hazirla, kaynak, kirmizi, lig
+from sinama import D, I, P, S, bagla, bolge, derle, es, hazirla, kaynak, kirmizi, lig, oku
 
 
 def sayi(lib):
@@ -62,7 +62,26 @@ def tablo(lib):
                         es("değer", al(b, a, x), m[x]+1 if x in m else 2**32)
 
 
+def metin(lib):
+    noktalar = bagla(lib, "kod_noktalari", D, P, S)
+    with bolge(lib) as b:
+        for n in (0, 15, 16, 17, 31, 32, 63, 64, 65, 79, 80, 127, 128, 129, 511, 512):
+            es("ASCII", oku(noktalar(b, b"a"*n)), [ord("a")]*n)
+            for i in range(n):
+                s = b"a"*i + bytes([255]) + b"b"*(n-i-1)
+                es("karma", oku(noktalar(b, s)), list(map(ord, s.decode(errors="replace"))))
+        for i in range(16):
+            for harf in ("ç", "€", "🌍"):
+                for s in (harf+"z"*(64+i), harf+"z"*48+harf+"z"*i):
+                    es("kuyruk", oku(noktalar(b, s.encode())), list(map(ord, s)))
+
+
 GRUP = {
+    "metin": (metin, "", [
+        ("karma", "vektor_min(blok) >= 0 { sınır", "doğru { sınır"),
+        ("karma", "vektor_min(kuyruk) >= 0 { son", "doğru { son"),
+        ("karma", "dene = sınır + 1;", "sınır = sınır + 1;"),
+    ]),
     "dizi": (tablo, "", [
         ("değer", "ver değer(t[1 + k + bas]);", "ver değer(t[1 + bas]);"),
         ("değer", "k, bas, bas + 1);", "k, bas, bas + 2);"),
