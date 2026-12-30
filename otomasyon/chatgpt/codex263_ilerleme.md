@@ -68,3 +68,7 @@ rc=0 sn=1194 atlama=0
 - [x] Üçüncü tur 23.01 · Aynı üç alanda kur.sh zaman damgası,
   yenilenmiş özetle bozuk ELF bölüm tablosu ve değiştirilmiş ilk
   örnek. İkinci turda 0/3, üçüncüde 3/3. Toplam arşiv retleri 12.
+- [x] 23.01 · Çapraz arşivin ilk hali bağlama için ayrı komut
+  istiyordu. Artık aynı kur.sh bağlama adımını başlatıyor. ARM64'te
+  x86_64 arşivinin kurulması hedefe yazmadan reddedildi.
+  Geçici yerli nesneyle bağlama, ilk örnek ve kaldırma yeniden geçti.

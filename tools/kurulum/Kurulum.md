@@ -13,11 +13,10 @@ Sınanan ortam ARM64 ve Clang 18.1.3.
 
 ## x86_64 çapraz arşivi
 
-Bu arşivde derleyici bir ELF nesnesidir. Aşağıdaki kurulum bloğunda
-`kur.sh` satırı yerine `python3 -IB "$paket/bagla.py" --hedef "$HOME/.local/kemgu"`
-çalıştır. Bu adım çalışma zamanını yerel C başlıklarıyla derler,
-derleyiciyi bağlar ve aynı kurucuyu çağırır. Kaldırma komutu değişmez.
-ARM64 üzerinde yalnız ELF denetimi yapıldı.
+Çapraz arşivde derleyici bir ELF nesnesidir. Aşağıdaki `kur.sh`
+çalışma zamanını yerel C başlıklarıyla derler ve derleyiciyi bağlar.
+Bunun için x86_64 Linux gerekir. ARM64 konakta nesnenin ELF biçimi
+denetlendi. x86_64 Linux üzerinde çalıştırma henüz doğrulanmadı.
 
 ## Arşivi aç ve kur
 

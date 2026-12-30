@@ -23,6 +23,8 @@ def hazirla(ara):
         (ara / ad).parent.mkdir(parents=True, exist_ok=True)
         (ara / ad).write_bytes(veri)
         dosyalar.add(ad)
+    (ara / "kurucu.sh").replace(ara / "kur.sh")
+    dosyalar.remove("kurucu.sh")
     subprocess.run(["clang", "-std=c11", "-O3", "-c", "runtime/kdl_runtime.c",
                     "-o", "runtime/kdl_runtime.o"], cwd=ara, check=True)
     subprocess.run(["clang", "-fuse-ld=lld", "bin/kemgu.o", "runtime/kdl_runtime.o",

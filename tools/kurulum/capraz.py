@@ -53,6 +53,8 @@ def uret(dizin):
     with TemporaryDirectory(dir=dizin) as td:
         ara = Path(td)
         paket = ortak()
+        paket["kurucu.sh"] = (0o644, paket["kur.sh"][1])
+        paket["kur.sh"] = (0o755, oku("tools/kurulum/kur-capraz.sh"))
         paket["bin/kemgu.o"] = (0o644, nesne(ara))
         for ad in KAYNAKLAR:
             paket["runtime/" + ad] = (0o644, oku("runtime/" + ad))

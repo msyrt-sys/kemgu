@@ -22,6 +22,8 @@ def arsiv_denetle(yol):
     if len(ham) > TAVAN:
         raise ValueError("Arşiv boyutu sınırı aşıldı")
     kaynak = ortak()
+    kaynak["kurucu.sh"] = (0o644, kaynak["kur.sh"][1])
+    kaynak["kur.sh"] = (0o755, oku("tools/kurulum/kur-capraz.sh"))
     kaynak["bagla.py"] = (0o644, oku("tools/kurulum/bagla.py"))
     for ad in KAYNAKLAR:
         kaynak["runtime/" + ad] = (0o644, oku("runtime/" + ad))

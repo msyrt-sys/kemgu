@@ -35,14 +35,18 @@ def dene(yol, ara):
     print("ELF64 x86_64 Linux OK · main · 3 ret")
     yerli = platform.machine() == "x86_64"
     qemu = shutil.which("qemu-x86_64") or shutil.which("qemu-x86_64-static")
-    if not yerli and not qemu:
-        print("qemu-user yok, ELF denetlendi")
-        return
     with tarfile.open(yol) as tar:
         tar.extractall(ara, filter="data")
     kok = ara / AD
+    if not yerli:
+        ret = subprocess.run([kok / "kur.sh", "--hedef", ara / "hedef"], capture_output=True)
+        if ret.returncode != 1 or b"x86_64 Linux" not in ret.stderr or (ara / "hedef").exists():
+            raise ValueError("Yanlış konak reddedilmedi")
+        if not qemu:
+            print("qemu-user yok, ELF ve yanlış konak reddi denetlendi")
+            return
     if yerli:
-        subprocess.run([sys.executable, "-IB", kok / "bagla.py", "--hedef", ara / "hedef"], check=True)
+        subprocess.run([kok / "kur.sh", "--hedef", ara / "hedef"], check=True)
         komut = [ara / "hedef/kemgu", "denetle"]
     else:
         gcc = shutil.which("x86_64-linux-gnu-gcc")
