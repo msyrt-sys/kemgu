@@ -1,5 +1,5 @@
 // Python: hex(0x44000000 + (16<<20)) < hex(0x49000000). İmajları QEMU yükler.
-kullan drivers::ortak::bayt::{ bayt_sifir, bayt_adres };
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_adres, oku_le32, yaz_u8 };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_super };
 kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku };
@@ -34,6 +34,13 @@ işlev yaz251(a: tam64,o: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
 işlev ham251(a: tam64,o: tam64,p: tam64,n: tam32) -> sonuç<mantıksal,metin> { ver hata("ham"); }
 işlev esitle251(a: tam64) -> sonuç<mantıksal,metin> { ver tamam(doğru); }
 
+işlev bos_bit(gd: Dizi<dtam8>,o: tam32) -> tam64 {
+    değişken b: Dizi<dtam8> = kopya(EX+oku_le32(gd,o)*4096,4096);
+    değişken i: tam32=0;
+    iken i<32768 ve ((b[i/8] olarak tam32)&(1<<(i%8)))!=0 { i=i+1; }
+    ver i olarak tam64;
+}
+
 işlev ext251(s: Ext2Super,d: metin,son: metin,n: tam32) -> tam32 {
     değişken hedef: Dizi<metin> = [d,son];
     değişken ust: Dizi<metin> = [d];
@@ -50,10 +57,20 @@ işlev ext251(s: Ext2Super,d: metin,son: metin,n: tam32) -> tam32 {
         ayrac251();
         eğer dizi_boyut(xs)!=n+2 veya değil metin_esit(xs[n+1].ad,son) { ver hata251("ext liste"); }
     } } } } } }
+    // Tek gruplu imajda en küçük boş inode ve veri bloku.
+    değişken gd: Dizi<dtam8> = kopya(EX+4096,32);
+    değişken ino: tam64=bos_bit(gd,4)+1;
+    değişken blok: tam64=bos_bit(gd,0);
     ayrac251();
     eşleş ext2_dosya_akisi(EX,oku251,yaz251,esitle251,s,yeni,veri,ham251,doğru) {
         hata(e)=>{ ayrac251(); eğer n!=5000 veya değil metin_esit(e,"ext2 dizin yazma siniri") {ver hata251(e);} bildir(e); }
         tamam(v)=>{ ayrac251(); }
+    }
+    eğer n!=5000 {
+        eşleş ext2_yol(EX,oku251,s,yeni) { hata(e)=>{ver hata251(e);} tamam(no)=>{
+        eşleş ext2_inode_oku(EX,oku251,s,no) { hata(e)=>{ver hata251(e);} tamam(ip)=>{
+            eğer no!=ino veya oku_le32(ip.veri,0)!=blok {ver hata251("ilk bos");}
+        } } } }
     }
     ayrac251();
     eşleş ext2_dizin_isle(EX,oku251,yaz251,esitle251,s,yeni,Ext2DizinIslem::DosyaSil,1700000000) {
@@ -76,13 +93,18 @@ işlev fat251(b: Dizi<dtam8>,d: metin,son: metin,n: tam32) -> tam32 {
         ayrac251();
         eğer dizi_boyut(xs)!=n+2 veya değil metin_esit(xs[n+1].ad,son) {ver hata251("fat liste");}
     } }
+    değişken bos: tam64=oku_le32(b,512+488);
     ayrac251();
     eşleş dosya_yaz(b,yeni,veri) { hata(e)=>{ver hata251(e);} tamam(v)=>{ayrac251();} }
+    // Python: 2 nokta kaydı + 3*n yuva. Yeni adın 2 LFN ve 1 kısa yuvası var.
+    eğer (2+3*n+15)/16!=(2+3*n+3+15)/16 { bos=bos-1; }
+    eğer oku_le32(b,512+488)!=bos-1 veya oku_le32(b,7*512+488)!=bos-1 {ver hata251("FSInfo");}
     eşleş dosya_oku(b,yeni) { hata(e)=>{ver hata251(e);} tamam(v)=>{
         eğer dizi_boyut(v)!=1 veya v[0]!=42 {ver hata251("yeni veri");}
     } }
     ayrac251();
     eşleş dosya_sil(b,yeni) { hata(e)=>{ver hata251(e);} tamam(v)=>{ayrac251();} }
+    eğer oku_le32(b,512+488)!=bos veya oku_le32(b,7*512+488)!=bos {ver hata251("FSInfo");}
     eşleş dosya_oku(b,yeni) {
         hata(e)=>{eğer değil metin_esit(e,"bulunamadi") {ver hata251(e);}}
         tamam(v)=>{ver hata251("silinmedi");}

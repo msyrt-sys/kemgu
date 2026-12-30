@@ -1,5 +1,5 @@
 // Bellek içi FAT32 yazıcısı: bütün hata denetimleri değişikliklerden önce yapılır.
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ustune, bayt_esit, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
 kullan drivers::ortak::utf8::{ utf8_coz, utf16le_kodla };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
 kullan drivers::fs::fat32_kayit::{ kayit_verisi, uzun_ad_gecerli };
@@ -16,11 +16,27 @@ işlev fsinfo_yenile(imaj: Dizi<dtam8>, b: Fat32Bpb) {
     değişken bos: tam64 = 0;
     değişken sonraki: tam64 = 4294967295;
     değişken k: tam64 = 2;
+    // imaj_bpb birinci tablonun tüm kümeleri içerdiğini doğruladı.
+    değişken yer: tam32=b.ayrilmis*b.sektor_bayt+8;
+    // Tamamı sıfırsa 512 bayttaki 128 kümenin tamamı boştur.
+    değişken sifir: Dizi<dtam8> = bayt_sifir(512);
+    değişken grup: Dizi<dtam8> = bayt_sifir(512);
     iken k < b.kume_sayisi + 2 {
-        eğer imaj_fat_oku(imaj, b, k) == 0 {
-            bos = bos + 1; eğer sonraki == 4294967295 { sonraki = k; }
+        değişken son: tam64=k+128;
+        eğer son>b.kume_sayisi+2 { son=b.kume_sayisi+2; }
+        değişken dene: mantıksal=son-k==128 ve oku_le32(imaj,yer)==0;
+        eğer dene { bayt_ustune(grup,0,imaj,yer,512); }
+        eğer dene ve bayt_esit(grup,sifir) {
+            eğer sonraki==4294967295 { sonraki=k; }
+            bos=bos+128; k=son; yer=yer+512;
+        } değilse {
+            iken k<son {
+                eğer (oku_le32(imaj,yer)&268435455)==0 {
+                    bos=bos+1; eğer sonraki==4294967295 { sonraki=k; }
+                }
+                k=k+1; yer=yer+4;
+            }
         }
-        k = k + 1;
     }
     değişken o: tam32 = b.fsinfo * b.sektor_bayt;
     yaz_le32(imaj, o + 488, bos); yaz_le32(imaj, o + 492, sonraki);

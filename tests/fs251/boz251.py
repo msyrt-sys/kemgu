@@ -6,6 +6,9 @@ BOZ = [
     ('ext2_dizin', 'eğer j<dizi_boyut(kalan) { mevcut=', 'eğer yanlış { mevcut=', 'bulunamadi'),
     ('ext2_dizin', 'eğer dizi_boyut(kalan)>0 { mevcut=', 'eğer yanlış { mevcut=', 'bulunamadi'),
     ('fat32_yaz', 'i = k.bas;', 'i = k.son + 1;', 'bozuk zincir'),
+    ('ext2_degisim', 'i=(i/8+1)*8;', 'i=(i/8+5)*8;', 'ilk bos'),
+    ('fat32_yaz', 'bos=bos+128;', 'bos=bos+127;', 'FSInfo'),
+    ('fat32_yaz', 'eğer dene ve bayt_esit(grup,sifir)', 'eğer son-k==128', 'FSInfo'),
 ]
 
 

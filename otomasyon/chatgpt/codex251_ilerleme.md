@@ -16,3 +16,9 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   dizin, nokta, ELOOP ve yazılan bayt denetimleri eklendi. 24 pencere ve
   iki fsck geçti. boz251 0–3 üç bulunamadi, bir bozuk zincir verdi.
   Seçici test_tumu önerdi.
+- [x] 3 · 19.26–19.28. Dolu bitmap baytlarını geçmek ext2 D1 oluşturmayı
+  1.260.273 → 984.789 komuta indirdi. FAT32 D1 oluşturmada tekil bayt
+  sınaması 3.374.248, sıfır grubunu karşılaştırma 704.752. İlk FSInfo
+  denetimi D100'ün 302/304 dolu yuvasını hesaba katmıyordu. Üç yuvalı
+  yeni adın dizin uzatması ve silmeden sonra kalan kümesi de denetleniyor.
+  İki fsck, 24 pencere, boz251 4–6 ilk bos, FSInfo, FSInfo. Seçici test_tumu.

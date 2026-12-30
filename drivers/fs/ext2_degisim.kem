@@ -230,8 +230,10 @@ genel işlev ext2_ayir(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32)
                     eğer g==imlec/grup_boyu { i=(imlec%grup_boyu) olarak tam32; }
                     değişken n: tam32 = ext2_grup_boy(t.s,inode,g) olarak tam32;
                     iken i<n {
+                        // İmleç baytın ortasında olsa da dolu baytta aday yoktur.
+                        iken i<n ve b[i/8]==255 { i=(i/8+1)*8; }
                         değişken no: tam64 = ilk+g*grup_boyu+(i olarak tam64);
-                        eğer no>=en_kucuk ve ext2_bit(b,i,doğru) {
+                        eğer i<n ve no>=en_kucuk ve ext2_bit(b,i,doğru) {
                             eşleş ext2_say(t,oku,inode,g,tablo,ofs,-1) { hata(e) => { ver hata(e); } tamam(v) => {
                                 eğer inode { t.inode_imlec=no-ilk+1; }
                                 değilse { t.blok_imlec=no-ilk+1; }
