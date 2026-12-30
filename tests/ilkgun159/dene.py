@@ -80,7 +80,7 @@ def dene(derleyici, yol):
     satirlar = re.findall(r'ver "([^"]+)";', govde)
     if len(satirlar) != len(iletiler) or set(satirlar) != iletiler:
         raise ValueError(("sınanmayan öneri", set(satirlar) ^ iletiler))
-    if say != {"öneri": 53, "koru": 16, "tip": 11, "artık": 4}:
+    if say != {"öneri": 56, "koru": 16, "tip": 11, "artık": 4}:
         raise ValueError(say)
     # Bağlam belirsizse genel tanı kalsın. Ayrı belirteçlerden ve geçerli
     # kullanıcı adlarından yabancı dil işleci veya anahtar sözcük türetme.
