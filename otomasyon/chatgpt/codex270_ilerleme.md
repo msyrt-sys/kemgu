@@ -1,0 +1,14 @@
+# Dalga 270 ilerleme
+
+31 Aralık 2026 TSİ. Başlangıç 00.03, taban h0/k121 (0cb08bb52),
+görev 4020bd864. Seri QEMU TCG, make -j1, elle deneyler sinirli.sh altında.
+Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği kapsam dışı.
+
+1. 00.08 · Taban calistir_masa261 48/48 ve ikinci açılış geçti.
+   Üretim ELF ARM64 1.369.392, x86_64 1.556.168 bayt.
+   İlk test 1024 / 1,25 için 820 sütun bekliyordu. Son fiziksel
+   piksel 1023, karşılığı 818 olduğundan 819 sütun var. Beklentiyi
+   düzeltip erken çıkış tanısı ekledim. İkinci koşu 29,27 sn, 399/400.
+   62. açılışta RET270 62 17, Dosyalar düğme indisi 7. Seçici
+   (python3 -B tools/kapi/kapi_secici.py --taban 0cb08bb52) test_tumu
+   önerdi, çalıştırılmadı.

@@ -1,0 +1,29 @@
+            eğer sira270>0 {
+                değişken tur270: tam32=dizi_al(turler270,(sira270-1)%20);
+                değişken hata270: tam32=alan270(&değişken m,&değişken h,oturumlar,tur270,erisim.sistem.arayuz_olcegi,olay);
+                eğer hata270!=0 {
+                    sis_metin("RET270 "); sis_metin(tam_metin(sira270 olarak tam64)); sis_metin(" ");
+                    kag_satir(tam_metin(hata270 olarak tam64));
+                }
+                eğer değil pnc_kimlik_kapat(&değişken m,2) { kag_satir("DUR270 82"); ver 82; }
+            }
+            eğer sira270%20==0 {
+                sis_metin("DIZI270 "); kag_satir(tam_metin(sira270 olarak tam64));
+                eğer sira270==400 { kag_satir("BITTI270"); ver 0; }
+                değişken kip270: tam32=sira270/80;
+                değişken g270: tam32=dizi_al(genler270,kip270);
+                değişken y270: tam32=dizi_al(yukler270,kip270);
+                değişken o270: tam32=dizi_al(oranlar270,(sira270/20)%4);
+                erisim.sistem.arayuz_olcegi=o270;
+                erisim.ekran_degisti=doğru;
+                eğer değil boyut270(&değişken m,&değişken erisim,is,g270 olarak tam64,y270 olarak tam64) { kag_satir("DUR270 83"); ver 83; }
+                eğer m.gen!=(g270-1)*100/o270+1 veya m.yuk!=((y270-1)*100/o270+1)/16*16-24 { kag_satir("DUR270 84"); ver 84; }
+            }
+            değişken tur270: tam32=dizi_al(turler270,sira270%20);
+            değişken yol270: metin="";
+            eğer tur270==MENU_GORUNTULEYICI { yol270="/ev/is/a.png"; }
+            eğer tur270==MENU_DUZENLE veya tur270==MENU_YARDIM veya tur270==MENU_LLVM { yol270="/ev/is/not.txt"; }
+            eğer değil masa_uygulama_ac(&değişken m,oturumlar,tur270,"/ev/is",yol270,is,erisim) { kag_satir("DUR270 85"); ver 85; }
+            h.adet=0;
+            sira270=sira270+1;
+            term_sayi_koy(olay,0,0);
