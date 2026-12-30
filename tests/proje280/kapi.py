@@ -108,6 +108,58 @@ def projeler(oturum):
     dogrula(not beklenen, f"Eksik adımlar {list(beklenen)}")
 
 
+def yanlis(oturum):
+    bas = monotonic()
+    sayi = 0
+    for args in [(), ("",), ("-1",), ("12a",), ("1000000",), ("1", "2"), ("3\n",)]:
+        r = oturum.kos("./arac/program", *args)
+        dogrula((r.returncode, r.stdout, r.stderr) ==
+                (1, "Bir ile altı basamak arasında bir doğal sayı ver.\n", ""), r)
+        sayi += 1
+
+    kaynak = oturum.oda / "arac/ana.kem"
+    once = kaynak.read_bytes()
+    for args, ileti in [
+        (["denetle", "eksik.kem"], f"Kaynak bulunamadı: {oturum.oda}/eksik.kem"),
+        (["derle", "arac/ana.kem"], "Kullanım: kemgu "),
+        (["derle", "arac/ana.kem", "-o", "arac/ana.kem"],
+         "Çıktı, kaynak dosyası veya simgesel bağ olamaz."),
+        (["derle", "arac/ana.kem", "-o", "arac"],
+         "Çıktı bir dizin olamaz. -o ile bir dosya adı verin."),
+    ]:
+        r = oturum.kos("kemgu", *args)
+        dogrula(r.returncode == 1 and not r.stdout and r.stderr.startswith(ileti)
+                and len(r.stderr.splitlines()) == 1 and kaynak.read_bytes() == once, r)
+        sayi += 1
+
+    # Derleme başarısızsa önceki çalışan ürün olduğu gibi kalmalı.
+    yol = oturum.oda / "hesap/yanlis.kem"
+    program = oturum.oda / "hesap/program"
+    once = program.read_bytes()
+    for kod, metin, satir, sutun in [
+        ("T040", "kullan kayip;\nişlev main() -> tam32 { ver 0; }", 1, 1),
+        ("T041", "kullan tutar;\nişlev main() -> tam32 { ver tutar::indirim(30); }", 2, 35),
+        ("T002", "işlev main() -> tam32 { ver yok; }", 1, 30),
+        ("T020", 'işlev main() -> tam32 { ver "aa"; }', 1, 26),
+    ]:
+        yol.write_text(metin + "\n", encoding="utf-8", newline="")
+        r = oturum.kos("kemgu", "denetle", yol)
+        dogrula(r.returncode == 1 and r.stdout == f"HATA: {yol} — toplam 1 hata.\n"
+                and re.findall(r"^hata\[(\w+)\]:", r.stderr, re.M) == [kod]
+                and f"  --> {yol}:{satir}:{sutun}\n" in r.stderr, r)
+        r = oturum.kos("kemgu", "derle", yol, "-o", program)
+        tani = f"{kod} {satir} {sutun}\n"
+        # C280-001 düzelince tek satır da geçerli.
+        dogrula(r.returncode == 1 and not r.stdout and
+                (r.stderr == tani or (kod == "T040" and r.stderr == tani * 2))
+                and program.read_bytes() == once, r)
+        print("Ret", repr(r.stderr))
+        sayi += 1
+    dogrula(sayi == 15, sayi)
+    oturum.adim("./hesap/program", "27\n36\n")
+    print(f"Yanlış kullanım {sayi}/15 · {monotonic()-bas:.2f} sn")
+
+
 def ana():
     bas = monotonic()
     with TemporaryDirectory(prefix="proje280-", dir="/tmp") as td:
@@ -119,6 +171,7 @@ def ana():
         oturum = Oturum(oda)
         ilk(oturum)
         projeler(oturum)
+        yanlis(oturum)
     print(f"PROJE280 OK · {monotonic()-bas:.2f} sn")
 
 

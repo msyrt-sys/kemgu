@@ -29,3 +29,12 @@ kullanıldı. Tam takım seçilirse çalıştırma yerine bölüm kapısı koşu
   Beklenen değerlerle ikisi de uyuşmadı. Yuvarlama payı 6 olunca
   17 üründe hâlâ 3 çıktı. Bu sessiz bozma ek havuzda yeniden sınanacak.
 - Seçici henüz eşlenmemiş kapı ve envanter için test_tumu seçti.
+
+## 3 · 02.43 · Yanlış kullanım
+
+- 4,60 sn, retler 0,73 sn. Yedi hatalı araç girdisi, kaynak ve hedef
+  için dört yanlış çağrı, dört kaynak tanısı. T040, T041, T002, T020
+  için hem denetleme hem derleme çıkış 1. Son çalışan ikili korundu.
+- Üç bozma üç kırmızı. Yedi basamağa izin verince 166667 yazdı.
+  Mevcut kaynağı denetleyince ve tanımsız adı 0 yapınca OK döndü.
+- C280-001 çift T040, C280-002 eksik yardım. Seçim yine test_tumu.
