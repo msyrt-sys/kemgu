@@ -39,3 +39,56 @@ seçtiğinde paralel koşum eki gereği test_secili çalıştırılmıyor.
   ölçümle birebir eşleşti. Seçici test_tumu.
 
 [Ölçümler ve tekrarlama komutları](../../docs/drivers/codex277_bulgular.md).
+
+## Korpus
+
+256 ayrı bayt için --token eşliği geçti. 5.789 izlenen kaynakta
+--check sonuçları eşit, 3.503 kabul ve 2.286 ret. İlk IR tarama
+çağrısında eski betik -I ile komşu olc modülünü bulamadı. -B ile
+yeniden başlatılan tarama aşağıdaki 17.367 çiftin tamamını bitirdi.
+Çıkış kodu, stdout ve stderr karşılaştırıldı. Fark ve atlama yok.
+
+| Hedef | Aynı IR | Aynı ret |
+|---|---:|---:|
+| Konak | 3.496 | 2.293 |
+| arm64 | 3.496 | 2.293 |
+| x86_64-none | 3.482 | 2.307 |
+
+## Kapanış
+
+16 kapının her biri tek hedefli make -j1 ile geçti. Günlüklerde
+atlama yok. Altın sonuç kapısında bu çalışma ağacının x86 QEMU
+çağrılarını flock ile tekilleştirdim. Liste yalnız koşulan hedefleri
+içeriyor. Kapı kayıt denetimi diğer takımların tanımlarını da okuyor.
+
+| Kapı | sn | Sonuç |
+|---|---:|---|
+| calistir_codegen_bootstrap | 16 | İki kuşak aynı |
+| calistir_derhiz250 | 22 | 5 tavan, 25 kanca bozması |
+| calistir_lig276 | 1 | 102 satır, 24.000 girdi, 80 panik |
+| calistir_tani269 | 7 | 264 ret, 40 onarım, 39 bozma |
+| calistir_altin_cikti | 5 | 4.634 satır, sıfır fark |
+| calistir_altin_sonuc | 86 | 4.092 satır, 5 üyelik ve 7 sonuç bozması |
+| calistir_chatgpt_kopru | 77 | Kart ve 323 test |
+| calistir_derhiz277 | 3 | 6 tavan, 2 IR, 1 tanı |
+| calistir_tarif_tasinabilir | 1 | 247 dosya |
+| calistir_kapi_kapsam | 1 | 631 çağrı kalıbı, 631 giriş |
+| calistir_belge_baglari | 1 | 163 belge |
+| calistir_sabotaj158 | 3 | 1.230 kayıt, statik çözülemeyen 501, sıfır hata |
+| calistir_kapi_kayit | 3 | 1.425 canlı satır, 1.084 kapı, 94 istisna |
+| calistir_kapi178 | 3 | 10 test ve 4 bozma |
+| calistir_uretilenler | 6 | 65 dosya güncel |
+| lint | 10 | Uyarısız |
+
+Harita satırının kaynakları önce commit edildi. İlk salt okuma
+denetiminde sabotaj envanteri ve kapı yüzey haritası bayattı.
+python3 -B tools/sabotaj/denetle.py --yaz ve make -j1 uretilenler_yenile
+ile yenilendi. Yeni dolaylı bozma satırı statik olarak çözülemedi.
+Beş bozma ayrıca derlenip çalıştırıldı. Sabotaj158 geniş koşum kaydı
+olmadığını bildirdi. Yerleşim ve kayıt yaşı doğrulanmadı. Paralel
+koşum eki gereği tam, geniş ve dayanıklılık takımları koşturulmadı.
+
+31 Aralık 02.52 TSİ, yaklaşık 14 dakika. Görev commit'inden sonra 23
+yolun tamamı kapsam içinde. h0/k121 farkında ek olarak Claude'un
+görev dosyası var. Bu dosyada değişiklik yok. Dal codex/dalga277.
+Yalnız yerel commit. Birleştirme, rebase, push, PR ve ağ erişimi yok.
