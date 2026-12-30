@@ -91,6 +91,12 @@ genel işlev ters_sirali_mi<T>(xs: Dizi<T>) -> mantıksal {
 // Lexicographic dizi karşılaştırma — sözlük sırası. -1: a < b, 0: eşit, +1: a > b.
 // Eleman eşitse daha kısa olan küçük (prefix kuralı). karsilastir<T> kullanır.
 genel işlev dizi_karsilastir<T>(a: Dizi<T>, b: Dizi<T>) -> tam32 {
+    // Kısa, eşit dizide sıralama döngüsüne girmeden bitir.
+    eğer dizi_boyut(a) <= 16 ve dizi_esit_mi(a, b) { ver 0; }
+    ver dizi_sozluk_sirasi(a, b);
+}
+
+işlev dizi_sozluk_sirasi<T>(a: Dizi<T>, b: Dizi<T>) -> tam32 {
     değişken na: tam32 = dizi_uzunluk(a);
     değişken nb: tam32 = dizi_uzunluk(b);
     değişken i: tam32 = 0;
@@ -121,6 +127,15 @@ genel işlev dizi_esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
     değişken n: tam32 = dizi_uzunluk(a);
     eğer n != dizi_uzunluk(b) { ver yanlış; }
     değişken i: tam32 = 0;
+    // Tek bloğa sığan dizide bir karşılaştırma döngüsü yeter.
+    eğer n <= 16 {
+        değişken eşit = doğru;
+        iken i < n {
+            eğer değil (a[i] == b[i]) { eşit = yanlış; }
+            i = i + 1;
+        }
+        ver eşit;
+    }
     // On altı 16'lık bloğun indirgemesini birleştir.
     iken i <= n - 256 {
         değişken son = i + 256;
@@ -132,7 +147,9 @@ genel işlev dizi_esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
         eğer değil eşit { ver yanlış; }
     }
     // T metin veya karakter de olabilir. Blokta aynı genel eşitliği kullan.
-    iken i <= n - 16 {
+    iken i < n {
+        // Son parça kısa kaldıysa son tam blokla örtüştür.
+        eğer i > n - 16 { i = n - 16; }
         değişken son = i + 16;
         değişken eşit = doğru;
         iken i < son {
@@ -140,10 +157,6 @@ genel işlev dizi_esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
             i = i + 1;
         }
         eğer değil eşit { ver yanlış; }
-    }
-    iken i < n {
-        eğer değil (a[i] == b[i]) { ver yanlış; }
-        i = i + 1;
     }
     ver doğru;
 }

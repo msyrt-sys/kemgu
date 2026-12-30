@@ -276,6 +276,15 @@ genel işlev esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
     değişken nb: tam32 = uzunluk(b);
     eğer na != nb { ver yanlış; }
     değişken i: tam32 = 0;
+    // Tek bloğa sığan dizide bir karşılaştırma döngüsü yeter.
+    eğer na <= 16 {
+        değişken eşit = doğru;
+        iken i < na {
+            eğer a[i] != b[i] { eşit = yanlış; }
+            i = i + 1;
+        }
+        ver eşit;
+    }
     // On altı 16'lık bloğun indirgemesini birleştir.
     iken i <= na - 256 {
         değişken son = i + 256;
@@ -287,7 +296,9 @@ genel işlev esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
         eğer değil eşit { ver yanlış; }
     }
     // T metin veya karakter de olabilir. Blokta aynı genel eşitliği kullan.
-    iken i <= na - 16 {
+    iken i < na {
+        // Son parça kısa kaldıysa son tam blokla örtüştür.
+        eğer i > na - 16 { i = na - 16; }
         değişken son = i + 16;
         değişken eşit = doğru;
         iken i < son {
@@ -295,10 +306,6 @@ genel işlev esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
             i = i + 1;
         }
         eğer değil eşit { ver yanlış; }
-    }
-    iken i < na {
-        eğer a[i] != b[i] { ver yanlış; }
-        i = i + 1;
     }
     ver doğru;
 }

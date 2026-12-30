@@ -29,7 +29,10 @@ def dene(d, adet):
             'build/kdl_runtime.o','-lm','-o',exe],check=True,timeout=45)
     sp.run([exe,str(adet)],check=True,timeout=180)
     import resource
-    resource.setrlimit(resource.RLIMIT_CORE,(0,resource.getrlimit(resource.RLIMIT_CORE)[1]))
+    # panik182.sh ile aynı sınır. Boru kullanan Linux'ta sıfır bile
+    # döküm yardımcısını başlatır ve beklenen SIGABRT gecikebilir.
+    _, ust = resource.getrlimit(resource.RLIMIT_CORE)
+    resource.setrlimit(resource.RLIMIT_CORE, (1 if ust else 0, ust))
     panik=[]
     for kip in ('0','1'):
         p=sp.run([exe,'panik',kip],capture_output=True,timeout=5)

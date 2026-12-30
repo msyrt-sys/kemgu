@@ -655,11 +655,17 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
         değişken op: Dizi<tam32> = dizi_olustur(n + 1);
         değişken x: Dizi<tam32> = dizi_olustur(n + 1);
         değişken y: Dizi<tam32> = dizi_olustur(n + 1);
-        için b: bayt {
-            dizi_ekle(op, 0);
-            dizi_ekle(x, b olarak tam32);
-            dizi_ekle(y, 0);
+        değişken j = 0;
+        // Düz desende op ve y sıfırdır. İkişer komut doldur,
+        // baytları ayrı sayılı döngüde genişlet.
+        iken j <= n - 2 {
+            dizi_ekle(op, 0); dizi_ekle(op, 0);
+            dizi_ekle(y, 0); dizi_ekle(y, 0);
+            j = j + 2;
         }
+        eğer j < n { dizi_ekle(op, 0); dizi_ekle(y, 0); }
+        j = 0;
+        iken j < n { dizi_ekle(x, bayt[j] olarak tam32); j = j + 1; }
         dizi_ekle(op, 4);
         dizi_ekle(x, 0);
         dizi_ekle(y, 0);

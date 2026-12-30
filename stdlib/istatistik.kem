@@ -101,9 +101,20 @@ genel işlev ist_en_sik(xs: Dizi<tam32>) -> seçimlik<tam32> {
     // görüleni seçmek için ikinci geçiş özgün sıradadır.
     değişken alt = xs[0];
     değişken üst = alt;
-    için x: xs {
+    değişken konum = 0;
+    iken konum <= n - 16 {
+        değişken v: vektör<tam32, 16> = vektor_yukle(xs, konum);
+        değişken küçük = vektor_min(v);
+        değişken büyük = vektor_max(v);
+        eğer küçük < alt { alt = küçük; }
+        eğer büyük > üst { üst = büyük; }
+        konum = konum + 16;
+    }
+    iken konum < n {
+        değişken x = xs[konum];
         eğer x < alt { alt = x; }
         eğer x > üst { üst = x; }
+        konum = konum + 1;
     }
     değişken fark = (üst olarak tam64) - (alt olarak tam64);
     eğer fark < (n olarak tam64) ve fark < 65536 {
