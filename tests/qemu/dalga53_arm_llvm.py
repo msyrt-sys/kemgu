@@ -42,7 +42,7 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     derleyici_kaynak.write_bytes(surucu.read_bytes() + giris.read_bytes())
     # Derleyici 2 MB'lık süreç penceresinde havuzun (KAT_LLVM_HEAP) altına sığmalı: hız değil boyut.
     # Ortak dizileri ayrı işlevlere toplamak kodu 157 KB küçültür; -Oz bunu IR girdisinde kendiliğinden yapmaz.
-    ek = (*kullanici_bayraklari(True), '-Oz', '-mllvm', '-enable-machine-outliner=always')
+    ek = ('-Oz', '-mllvm', '-enable-machine-outliner=always')
     arac_nesne = nesne(w, derleyici, arac_kaynak, 'arac', ek=ek)
     surucu_nesne = nesne(w, derleyici, derleyici_kaynak, 'surucu', ek=ek)
     subprocess.run([arac('llvm-objcopy'), '--keep-global-symbol', 'kemgu_arm_llvm_main', surucu_nesne], check=True)
@@ -52,7 +52,7 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     for kaynak in (KEMGU_KESIR_ABI, KEMGU_ONDALIK):
         sonuc = w / (kaynak.stem + '.o')
         subprocess.run([arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib',
-                        '-O2', '-ffunction-sections', '-fdata-sections', *ek,
+                        '-O2', '-ffunction-sections', '-fdata-sections', *kullanici_bayraklari(True), *ek,
                         '-c', kaynak, '-o', sonuc], check=True)
         nesneler.append(sonuc)
     elf = w / 'kemgu.elf'

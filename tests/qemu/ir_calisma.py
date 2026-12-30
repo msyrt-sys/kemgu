@@ -4,7 +4,7 @@ import re
 import shutil
 import subprocess
 
-from surec_elf import ir_nesne
+from surec_elf import ir_nesne, kullanici_bayraklari
 
 # Yalnız bu girişler bağlayıcının kökü ve konuk çağrı hedefi olabilir.
 BOLGE = {'kdl_bolge_olustur': 1, 'kdl_global_bolge_al': 2,
@@ -56,13 +56,13 @@ def hazirla(w, d, ortak, arm=False, *, masa=False):
     ir.write_bytes(calistir('awk', '-f', 'test/strip_defined_declares.awk', ham))
     nesne, elf, veri = (w / ('rt.' + u) for u in ('o', 'elf', 'bin'))
     ir_nesne(ir, nesne, arm)
-    # Yalnız bu sayısal paket donanım FP kullanır. Çağrı sınırı tamsayıdır.
+    # Sayısal paketin çağrı sınırı tamsayıdır.
     ek = []
     for ad in ('ir_kesir', 'kemgu_ondalik'):
         ek.append(w / (ad + '.o'))
         calistir('clang', '-target', hedef, '-ffreestanding', '-nostdlib', '-O2',
                  '-Wall', '-Wextra', '-Werror', '-ffunction-sections', '-fdata-sections',
-                 *(('-Dsis_cik=ir_cikis',) if arm else ('-msse2', '-mno-red-zone')),
+                 *kullanici_bayraklari(arm), '-Dsis_cik=ir_cikis' if arm else '-mno-red-zone',
                  '-c', 'test/kullanici/' + ad + '.c', '-o', ek[-1])
     betik = w / 'rt.ld'
     betik.write_text(f'''ENTRY(ir_kur)

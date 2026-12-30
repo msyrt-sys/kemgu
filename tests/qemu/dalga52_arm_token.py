@@ -12,7 +12,7 @@ from arm_smp_kahin import makine
 from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga52_kemgu_kahin import KAYNAKLAR
-from surec_elf import KEMGU_LEXER
+from surec_elf import KEMGU_LEXER, kullanici_bayraklari
 from qemu_arm import hizlandirici
 
 RUNTIME = Path("runtime/mimari/arm64/kullanici/kem_token.kem")
@@ -34,7 +34,7 @@ def nesne(w, derleyici, kaynak, ad, *, ek=()):
     sonuc = w / f"{ad}.o"
     komut = [arac("clang"), "-target", "aarch64-unknown-none", "-ffreestanding", "-nostdlib",
              "-O2", "-Wno-override-module", "-ffunction-sections", "-fdata-sections",
-             *ek, "-x", "ir", ir, "-c", "-o", sonuc]
+             *kullanici_bayraklari(True), *ek, "-x", "ir", ir, "-c", "-o", sonuc]
     deney_nesne.derle(kaynak, derleyici, ("arm64", False), ir, sonuc, komut)
     return sonuc
 

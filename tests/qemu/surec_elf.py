@@ -214,7 +214,10 @@ def ir_parcalari(w, derleyici, kaynak, birlesik, ortak, arm):
 # (kemgu'nun C parçaları, objcopy ve IR düzeltmeleri) bu dosyanın özeti kapsar.
 # Çekirdek tariflerinin BM_X86 ve BM_A64_EL0 kısıtları bağımsızdır.
 def kullanici_bayraklari(arm):
-    return ("-mgeneral-regs-only",)
+    # Konak CPU'su hedefi genişletmesin. SSE2, LFENCE içselini de karşılar.
+    if arm:
+        return ("-march=armv8-a+simd",)
+    return ("-march=x86-64", "-msse2", "-mno-avx", "-mno-ssse3")
 
 
 IR_BAYRAKLARI = ("-ffreestanding", "-nostdlib", "-O2",
@@ -452,12 +455,6 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, ke
         subprocess.run([derleyici, "--llvm", *tahliye, "--mimari", mim, birlesik], stdout=cikti, check=True)
     with ir.open("wb") as cikti:
         subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
-    if not arm and Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar", "tls", "tls_probe", "indir", "sunucu"}:
-        # LFENCE genel yazmaçlarla çalışır. LLVM SSE2 içseli -mgeneral-regs-only
-        # hedefinde seçilemez, aynı donanım çitini bu hedefte açıkça kodla.
-        kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",
-                                      b'call void asm sideeffect "lfence", "~{memory}"()')
-        ir.write_bytes(kod)
     ir_nesne(ir, nesne, arm)
     nesneler = [nesne]
     if Path(kaynak).stem == "ir_elf":

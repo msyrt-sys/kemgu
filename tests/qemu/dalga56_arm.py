@@ -19,7 +19,6 @@ from dalga56_sinir import konak_panik, sinirlar
 from ir_calisma import calistir, hazirla
 from qemu_arm import hizlandirici
 from smp_kahin import bellek
-from surec_elf import kullanici_bayraklari
 
 PARCA = Path('test/kullanici/parcalar')
 TABAN = 0x54000000
@@ -61,7 +60,7 @@ def derle(w, d, kapasite=65536):
     parcalar = [*ORTAK, PARCA / 'ir_elf.kem', PARCA / 'ir_arm64.kem', PARCA / 'ir_arm_giris.kem']
     sinir = f'sabit IR_GIRDI: tam64={kapasite};\n'.encode()
     arac.write_bytes(sinir + b'\n'.join(p.read_bytes() for p in parcalar) + hazirla(w, d, ORTAK, True))
-    kod = nesne(w, d, arac, 'ir', ek=kullanici_bayraklari(True))
+    kod = nesne(w, d, arac, 'ir')
     girdi = girdi_nesnesi(w, 'girdi', kapasite)
     elf = w / 'ir.elf'
     calistir('ld.lld', '-m', 'aarch64linux', '-z', 'max-page-size=4096', '-T', 'linker/user-aarch64.ld',

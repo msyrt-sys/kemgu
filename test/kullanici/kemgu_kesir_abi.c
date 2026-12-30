@@ -1,5 +1,5 @@
 /* Konuk LLVM sürücüsünün kes_float_yuvarla yolu için sonlu binary64.
- * -mgeneral-regs-only ile sayılar genel yazmaçlarda bit olarak geçer.
+ * Tamsayı imzalarıyla sayılar genel yazmaçlarda bit olarak geçer.
  * Buradaki dar ABI yalnız ikinin kuvvetiyle ölçeklemeyi, tam temsil
  * edilebilen farkı ve 24 bitlik mantis dönüşümünü kullanır.
  */
