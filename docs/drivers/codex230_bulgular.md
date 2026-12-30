@@ -1,8 +1,8 @@
-- x86_64 VirtIO ilk 16 MiB alışında 4,5401 → 4,3802 komut/bayt ölçüldü. Gönderim farkı %3'ün altında.
+- x86_64 VirtIO ortancasında 16 MiB alış %3,55 daha az, kısa bağlantılar %4,75 daha çok komut kullandı.
 - 1400 baytlık TCP alımında ARM64 11928 → 3405, x86_64 9575 → 3250 komut/paket kullandı.
 - 100.000 kesitte eski, tek ve iki tamponlu toplam eşit. 100.000 TCP başlığının her birinde tek bit bozması reddedildi.
 - G672 açık. Türlü yuva deneyi daha hızlı, ancak gerçek bağ tablosunun bulunduğu kabuk kapsam dışında.
-- VirtIO zaten toplu çalışıyor. Ek bildirim bastırma deneyi ölçüm eşiğini geçmedi.
+- VirtIO zaten toplu çalışıyor. ARM64 ağ testi geçti, üst kapıda [C230-001](codex230_yamalar/README.md) açık.
 
 # Dalga 230 ağ yığını
 
@@ -14,6 +14,15 @@ kullanıyor. Her pencerede çekirdek ve kullanıcı toplamını ve en çok
 komut çalıştıran beş simgeyi ayrı yazıyor. İçeri açılan işlevler çağıranda
 sayılır. Zamanlayıcı kesmeleri de toplamda. İşlerin sırası ve miktarı sabit.
 Aşağıdaki ilk üç turda da aynı kullanıcı programı çalıştı.
+
+[İşlev başına tam döküm](codex230_komut.tsv) son imajın ayrıca alınmış
+bir ölçümüdür. Her iki mimaride 12 pencerenin her birinde tüm simgelerin
+toplamı çekirdek ve kullanıcı sayaçlarının toplamıyla eşleşti. 379 satır,
+pencere başına bir işlevin tüm çağrılarını gösteriyor. `_y` gönderim,
+`_a` alış, `tls` AES-GCM ve `cha` ChaCha20 kayıtlarını belirtir.
+Sıfır o mimaride o simgeye komut yazılmadığı anlamına gelir. Kesmeler
+nedeniyle bu tekrarda TCP alışına ARM64'te 639, x86_64'te 1371 ek
+çekirdek komutu girdi.
 
 | Komut/paket | ARM64 taban | 1 | 2 | Son | x86_64 taban | 1 | 2 | Son |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -76,7 +85,8 @@ ve `runtime/mimari/arm64/kem_vfs_hw.kem` de izinli alan dışında.
 `tcp_al` çağrısı, pencere, sıra ve dolu halka sonucu aynı. İlk ölçümde
 alanı yerel değişkene alıp geri yazma ve doğrudan alana başvurma
 ARM64'te sırasıyla 524 ve 333, x86_64'te 591 ve 352 komut/dilim tuttu.
-Deney, ham adresli gerçek tablonun maliyetini ortadan kaldırmıyor.
+Son sürümde aynı çiftler 535 → 342 ve 592 → 365 oldu. Deney, ham adresli
+gerçek tablonun maliyetini ortadan kaldırmıyor.
 
 Aşağıdaki küçük denemede `build/codegen --llvm` T022 döndürdü. Doğrudan
 `artir(p)` T001, `artir(p olarak &değişken Bag)` E002 verdi. Önceki
@@ -151,11 +161,34 @@ komut. Tek bir isteğin iki yönü için kısa bağ sütunu ikiyle çarpılır.
 | TCP başlığı dahil | 4,3802 | 7,2824 | 8727 | 65870 |
 | Linux, kayıtlı | 4,10 | 9,26 | 18320 | 92559 |
 
+İlk taban ve son ölçüme aynı ELF'lerle iki çift daha ekledim. İkinci
+çiftte son imaj önce çalıştı. Taban ve son çekirdek SHA-256 önekleri
+`95df31dc0aa2` ve `08dafbeb3da7`. Altı koşumda da düşen paket yok ve
+veri özeti aynı. Ara denemeler ortancaya girmedi.
+
+| İmaj | Al | Yaz | Yankı | Kısa bağ |
+|---|---:|---:|---:|---:|
+| Taban tekrar 1 | 4,5439 | 7,5561 | 9393 | 69836 |
+| Son tekrar 1 | 4,3810 | 7,3558 | 8728 | 69774 |
+| Son tekrar 2 | 4,3824 | 7,2879 | 8833 | 64200 |
+| Taban tekrar 2 | 4,5423 | 7,4143 | 9054 | 60692 |
+| Taban ortancası | 4,5423 | 7,4243 | 9054 | 62883 |
+| Son ortancası | 4,3810 | 7,2879 | 8728 | 65870 |
+| Komut değişimi | −%3,55 | −%1,84 | −%3,61 | +%4,75 |
+
+Alışta son imajın en yüksek değeri bile tabanın en düşüğünden %3'ten
+fazla aşağıda. Gönderimdeki fark %3 eşiğinin altında. Kısa bağlantılarda
+ortanca **geriledi**. İki yön birlikte 125.767 → 131.740 komut/istek.
+Dağılımlar örtüşüyor. 1000 kısa bağ boyunca `ag_tcp_girdi` her taban
+koşumunda 10.074.500, son imajda 9.999.500 komut kullandı. Buna karşılık
+`ag_tcp_adim` tabanda 29,64–37,58 milyon, son imajda 32,90–37,70 milyon
+arasında değişti. Üç çiftle gerilemenin nedenini ayıramadım.
+
 Bu çalışma ağacının `build/` dizininde x86 Linux imajı yoktu. Ağdan
-imaj indirmedim. Son satır [aynı deneyin Dalga 213 ölçümü](codex213_bulgular.md).
-İlk son imajın komut sayısını bu tarihsel Linux değerine böldüğümde
-sırayla 1,068 / 0,786 / 0,476 / 0,712 buldum. Aynı koşumda yeni Linux
-ölçümü veya ARM64 Linux konuk oranı elde edilmedi.
+imaj indirmedim. İlk tablonun son satırı [Dalga 213 ölçümü](codex213_bulgular.md).
+Son ortancanın bu tarihsel Linux değerine oranı sırayla 1,069 / 0,787 /
+0,476 / 0,712. Aynı koşumda yeni Linux ölçümü veya ARM64 Linux konuk
+oranı elde edilmedi.
 
 ## 6. Kapı ve ek turlar
 
@@ -171,7 +204,10 @@ aktarımıyla dört bildirim sayacı bozmasını ekler. TLS ve SSH tavanları
 karşılaştırıp kopyalanan her baytı denetliyor. Ayrıca [100.000 TCP
 başlığında](../../tests/ag230/baslik.kem.in) eski alan okuması, gönderilen
 değerler ve yeni çözümleme eşit olmalı. Ardından her başlığın pencere
-alanında bir bit değiştirilince -2 bekleniyor. Üretim gövdelerinin ayrı
+alanında bir bit değiştirilince -2 bekleniyor. Konak denetimine ek olarak
+`--eslik` ile aynı iki gövdeyi ARM64 ve
+x86_64 kullanıcı ELF'lerinde de çalıştırdım. Her iki konukta hem başlık
+hem tampon deneyi 100.000 örnekle geçti. Üretim gövdelerinin ayrı
 kopyalarında şu bozmalar derlendi ve beklenen kodu verdi.
 
 | Bozma | Çıkış |
@@ -182,6 +218,11 @@ kopyalarında şu bozmalar derlendi ve beklenen kodu verdi.
 | İleri örtüşme, hedef kayması, ağ sırası | 36, 35, 38 |
 | Toplam şeridi, tek sınır, iki kez ön ek | 33, 34, 34 |
 | İlk değer tavanı, ikinci aralık hatası | 30, 31 |
+
+Mevcut `tcp_kayip_test`, `tcp_sack_test`, `tcp_akis196_test`,
+`tcp_secenek_test` ve `tcp_test` köprüde geçti. Dalga 213 ayrıca E1000
+kayıp ve sıra deneyinde içeriği doğruladı. Dalga 105'te 16 açık akışın
+biri yarıda kapanırken diğer 15 yanıt doğru geldi.
 
 İkinci turda TCP halkası kopyası, alan okuması ve Ethernet yazımı öne çıktı.
 Sıkışık kopyayı önce 32 bayta çıkardım. Hedef kaynak içinde ilerideyse
@@ -214,7 +255,8 @@ s=/home/msyrt/sinirli.sh
 $s make -j2 -f Makefile -f tests/drivers/Makefile.drivers onbellek197_pc calistir_kem_os_arm build/kdl_runtime.o build/kdl_runtime_mmio.o
 $s make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1 calistir_ag230
 $s python3 -B tests/ag230/kapi.py --pc
-$s python3 -B tests/ag230/olc230.py --kayit
+OLC_N=65536 $s python3 -B tests/ag230/olc230.py --kayit
+$s python3 -B tests/ag230/olc230.py --eslik
 $s python3 -B tests/ag230/olc230.py --yuva --bol
 $s python3 -B tests/ag230/aktar230.py
 $s python3 -B tests/ag227/linux.py 15

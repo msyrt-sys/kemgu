@@ -49,3 +49,29 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
 - İki ayrı tampon · 64 farklı bölme, 1400 bayt. Önce birleştirme ve
   doğrudan sağlama ARM64 3075 → 2291, x86_64 2937 → 2125 komut.
   Her iki ölçüm için eşit maliyet ve sıfır sayaç bozmaları kapıya eklendi.
+
+## Kapanış ölçümleri
+
+- İlk çifte iki çapraz tekrar eklendi. Aynı taban ve son ELF'leriyle
+  6 × (16 MiB/yön + 1000 kısa bağ). SHA-256 altı kez aynı, düşen paket
+  sıfır. Ortanca al/yaz 4,5423/7,4243 → 4,3810/7,2879 komut/bayt.
+  Alış −%3,55. Yazma −%1,84, eşik altında. Açık bağda yankı −%3,61.
+  Kısa bağ yönü 62883 → 65870 komut, +%4,75. Gerilemenin nedeni
+  ayrıştırılamadı. Tekrarlar ve dağılım [raporda](../../docs/drivers/codex230_bulgular.md).
+- `tests/ag230/kapi.py --pc` 27,65 sn. Her iki mimaride altı paket
+  penceresi, yerinde yuva ve iki tampon deneyi geçti. VirtIO 512 KiB/yön,
+  sekiz kısa bağ, 780 RX/0 bildirim, 436 TX/80 bildirim. 15 ayrı gövde
+  bozması, 17 × 2 sayaç bozması ve dört halka bozması reddedildi.
+- `tests/ag230/olc230.py --eslik` konaktan bağımsız olarak ARM64 ve
+  x86_64 QEMU'da da geçti. Her mimaride 100.000 başlık, 100.000 tek bit
+  bozması, 100.000 kesit. `OLC_N=65536` ile 24 pencerede 379 işlev
+  satırı, 24 toplam da simgelerle birebir eşit.
+- [C230-001](../../docs/drivers/codex230_yamalar/README.md) ARM64 konuk
+  derleyicisinin IR girdili ELF'inde 96 baytlık .bss havuzla çakıştı.
+  Ağsız bağımsız derlemede aynı ELF. Taban girdileri aynı. Kaynaklar
+  kapsam dışı. G672 de açık. Derleyiciye ve kabuğa dokunulmadı.
+- Harita kaydından sonra `tools/kapi/kapi_secici.py --taban 699d706f7`
+  214 hedef seçti. Paralel koşum eki gereği yalnız görev kapıları ve köprü
+  çalıştırıldı. `test_secili` ve toplu takımlar çalıştırılmadı.
+  Belge envanteri yalnız başlık içeriyor. Kök ve belgeler altında yeni
+  bağımsız el kitabı yok.
