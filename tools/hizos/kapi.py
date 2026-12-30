@@ -23,8 +23,8 @@ def denetle(s):
         assert k['rgb'] == beklenen[ad], (ad, k['rgb'])
         tavan(ad+'.piksel', k['piksel'], kat*k['degisen'])
     tavan('kaydir.govde', s['kaydir']['govde'], 4_000_000)
-    # is.elf yükleri ve yeni pencere. python3 -c "print(10+3+2048+256)"
-    assert s['baslat']['sayfa'] == 2317, s['baslat']
+    # is.elf yükleri ve yeni pencere. python3 -c "print(11+3+2048+256)"
+    assert s['baslat']['sayfa'] == 2318, s['baslat']
     tavan('tcp_tur.konsol', s['tcp_tur']['konsol'], 9_000_000)
     asamalar = ('ovmf_efi', 'cekirdek', 'tarama', 'masaustu')
     a = s['acilis']

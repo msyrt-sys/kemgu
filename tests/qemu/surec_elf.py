@@ -27,7 +27,6 @@ SAYFA = 4096
 ORTAK = (
     "runtime/kem_heap.kem",
     "runtime/kem_dizi_genis.kem",
-    "runtime/kem_tur.kem",
     "runtime/mimari/x86_64/kullanici/kem_metin_elf.kem",
     "runtime/kullanici/ortak/kem_sis.kem",
     "runtime/kullanici/x86_64/kem_kapi.kem",
@@ -35,6 +34,7 @@ ORTAK = (
     "runtime/mimari/x86_64/kullanici/kem_surec_abi.kem",
     "runtime/kullanici/ortak/kem_ag.kem",
     "runtime/kullanici/ortak/kem_basla.kem",
+    "runtime/kem_tur.kem",   # sonda: ir_calisma.hazirla baştan sayar
 )
 KEMGU_LEXER = Path("selfhost/lexer.kem")
 KEMGU_SURUCU = Path("selfhost/codegen.kem")
