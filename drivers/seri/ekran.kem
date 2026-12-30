@@ -1,0 +1,118 @@
+// UART genişlik bildirmez. COLUMNS geçerli değilse klasik 80 sütun.
+// Konumlar UTF-8 baytı değil, istem dahil terminal hücresi sayar.
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_ariyor, satir_arama_ekrani };
+kullan drivers::ortak::utf8::{ utf8_coz };
+
+genel yapı SeriEkran {
+    genel en: tam32; genel son: tam32; genel satir: tam32;
+}
+genel yapı SeriCizim {
+    genel bas: metin; genel kodlar: Dizi<tam32>; genel bitis: metin;
+}
+işlev seri_en(s: metin) -> tam32 {
+    değişken n: tam32=0; değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken b: tam32=metin_bayt(s,i) olarak tam32;
+        eğer b<48 veya b>57 veya n>100 { ver 80; }
+        n=n*10+b-48; i=i+1;
+    }
+    eğer n<16 veya n>1000 { ver 80; }
+    ver n;
+}
+genel işlev seri_ekran_yeni(s: metin,istem: tam32) -> SeriEkran {
+    ver SeriEkran {en:seri_en(s),son:istem,satir:0};
+}
+
+// Temel birleşen işaretler, CJK, Hangıl, tam enli harfler ve piktogramlar.
+// Python: [hex(ord(k)) for k in '界🙂́'].
+işlev seri_ilerle(n: tam32,k: tam32,en: tam32) -> tam32 {
+    eğer k<768 { ver n+1; }
+    eğer k<=879 veya k==8205 veya (k>=65024 ve k<=65039) { ver n; }
+    eğer (k>=4352 ve k<=4447) veya (k>=11904 ve k<=42191 ve k!=12351) veya
+         (k>=44032 ve k<=55203) veya (k>=63744 ve k<=64255) veya
+         (k>=65281 ve k<=65376) veya (k>=127744 ve k<=129791) veya
+         (k>=131072 ve k<=262141) {
+        eğer n%en==en-1 { ver n+3; }
+        ver n+2;
+    }
+    ver n+1;
+}
+
+// Sağ kenardaki son harf henüz satır atlatmaz. Sonraki yazı sarar.
+işlev seri_sira(n: tam32,en: tam32) -> tam32 {
+    eğer n==0 { ver 0; }
+    ver (n-1)/en;
+}
+genel işlev seri_ekle(e: &değişken SeriEkran,k: tam32) {
+    e.son=seri_ilerle(e.son,k,e.en);
+    e.satir=seri_sira(e.son,e.en);
+}
+işlev seri_csi(n: tam32,son: metin) -> metin {
+    ver metin_birlestir(metin_birlestir(kod_metin(27),"["),metin_birlestir(tam_metin(n olarak tam64),son));
+}
+genel işlev seri_bitir(e: &SeriEkran) -> metin {
+    değişken fark: tam32=seri_sira(e.son,e.en)-e.satir;
+    eğer fark>0 { ver seri_csi(fark,"B"); }
+    ver "";
+}
+// Adayların ilkini girdi satırına bitiştirme. Liste bitince yeniden
+// çizim önceki satırlara çıkmamalı.
+genel işlev seri_liste(e: &değişken SeriEkran) -> metin {
+    değişken git: metin=seri_bitir(e);
+    e.son=0; e.satir=0;
+    ver metin_birlestir(git,kod_metin(10));
+}
+işlev seri_konum(eski: tam32,yeni: tam32,x: tam32) -> metin {
+    değişken hareket: metin="";
+    eğer eski>yeni { hareket=seri_csi(eski-yeni,"A"); }
+    eğer eski<yeni { hareket=seri_csi(yeni-eski,"B"); }
+    ver metin_birlestir(hareket,seri_csi(x+1,"G"));
+}
+genel işlev seri_ciz(e: &değişken SeriEkran,istem: metin,s: &SatirDuzenleyici,tus: tam32) -> SeriCizim {
+    değişken kodlar: Dizi<tam32> = s.kodlar;
+    değişken imlec: tam32=s.imlec;
+    eğer satir_ariyor(*s) { kodlar=satir_arama_ekrani(*s); imlec=dizi_boyut(kodlar); }
+    değişken n: tam32=0;
+    için k: utf8_coz(istem) { n=seri_ilerle(n,k,e.en); }
+    değişken hedef: tam32=n;
+    değişken i: tam32=0;
+    için k: kodlar {
+        n=seri_ilerle(n,k,e.en); i=i+1;
+        eğer i==imlec { hedef=n; }
+    }
+    // Uzun satırın sonuna eklerken önceki fiziksel satırları gönderme.
+    // Tek satırlık PC yankısı, seri istemcilerin tuş onayını korur.
+    eğer imlec==i ve i>0 ve değil satir_ariyor(*s) {
+        değişken son: tam32=dizi_al(kodlar,i-1);
+        eğer tus==0 ve e.son>=e.en ve seri_ilerle(e.son,son,e.en)==n {
+            seri_ekle(e,son);
+            ver SeriCizim {bas:kod_metin(son),kodlar:[],bitis:""};
+        }
+        // Önceki satıra geçmeyen tek hücrelik silme. Kenarda bekleyen
+        // sarmayı ve çift hücreli harfleri tam çizim ele alır.
+        eğer tus==14 ve n>=e.en ve n==e.son-1 ve n%e.en!=0 ve e.son%e.en!=0 {
+            e.son=n;
+            ver SeriCizim {bas:metin_birlestir(kod_metin(8),metin_birlestir(" ",kod_metin(8))),kodlar:[],bitis:""};
+        }
+    }
+    // İmleç hareketinde metin değişmez. Sağ uçta bekleyen sarmayı
+    // yeniden kurmak için tam sütunla biten son karakteri tekrar yaz.
+    eğer (tus==331 veya tus==333 veya tus==30 veya tus==18) ve
+         e.son==n ve (hedef<n veya hedef%e.en!=0) ve değil satir_ariyor(*s) {
+        değişken git: metin=seri_konum(e.satir,hedef/e.en,hedef%e.en);
+        e.satir=hedef/e.en;
+        ver SeriCizim {bas:git,kodlar:[],bitis:""};
+    }
+    değişken bas: metin=kod_metin(13);
+    eğer e.satir>0 { bas=metin_birlestir(bas,seri_csi(e.satir,"A")); }
+    eğer e.son>e.en { bas=metin_birlestir(bas,seri_csi(0,"J")); }
+    değilse { bas=metin_birlestir(bas,seri_csi(2,"K")); }
+    bas=metin_birlestir(bas,istem);
+    e.son=n; e.satir=seri_sira(n,e.en);
+    değişken bitis: metin="";
+    eğer hedef<n {
+        bitis=seri_konum(e.satir,hedef/e.en,hedef%e.en);
+        e.satir=hedef/e.en;
+    }
+    ver SeriCizim {bas:bas,kodlar:kodlar,bitis:bitis};
+}

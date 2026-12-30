@@ -191,39 +191,36 @@ def oturum(mimari, komut, say, es):
 
 
 def tuslar(mimari, gonder, incele):
-    # PL011'in satır düzenleyicisi yalnız geri silme ve Ctrl+C alır.
-    # İki uçta da aynı UTF-8 karakterler, ASCII düzeltme ve iptal.
     dizi = [
         ('echo ÇĞİÖŞÜçğıöşüx\x7f', 'ÇĞİÖŞÜçğıöşü'),
         ('echo hatali\x03', '^C'),
         ('echo $?', '130'),
+        ('echo ağaçş\x7f', 'ağaç'),
+        ('echo aç\x1b[Dğa', 'ağaç'),
+        ('echo çizgi eski', 'çizgi eski'),
+        ('echo çizgi yeni', 'çizgi yeni'),
+        ('\x1b[A', 'çizgi yeni'),
+        ('\x12çizgi\x12', 'çizgi eski'),
+        ('echo kesX\x1b[D\x0b', 'kes'),
+        ('ech\t tamam', 'tamam'),
+        ('cat veri/ren\t', METIN),
+        ('echo sözcük | baslat gre\t sözcük', 'sözcük'),
+        ('gecmis ara', 'HATA gecmis ara <metin>'),
+        ('echo $?', '1'),
+        ('echo sifir', 'sifir'),
+        ('!999', 'HATA gecmis numarasi yok'),
+        ('echo $?', '1'),
+        ('echo yeniden', 'yeniden'),
+        ('!-1', 'yeniden'),
+        ('geçmiş ara yok259zz', 'HATA gecmis eslesme yok'),
+        ('echo $?', '1'),
+        ('kosul 1 = 2', ''),
+        ('gecmis ara çizgi yeni', None),
+        ('echo $?', '0'),
     ]
     if mimari == 'x86_64':
-        dizi += [
-            ('echo ağaçş\x7f', 'ağaç'),
-            ('echo aç\x1b[Dğa', 'ağaç'),
-            ('echo çizgi eski', 'çizgi eski'),
-            ('echo çizgi yeni', 'çizgi yeni'),
-            ('\x1b[A', 'çizgi yeni'),
-            ('\x12çizgi\x12', 'çizgi eski'),
-            ('echo kesX\x1b[D\x0b', 'kes'),
-            ('ech\t tamam', 'tamam'),
-            ('cat veri/ren\t', METIN),
-            ('echo sözcük | baslat gre\t sözcük', 'sözcük'),
-            ('baslat < liste', 'HATA baslat <ad> [arguman]'),
-            ('gecmis ara', 'HATA gecmis ara <metin>'),
-            ('echo $?', '1'),
-            ('echo sifir', 'sifir'),
-            ('!999', 'HATA gecmis numarasi yok'),
-            ('echo $?', '1'),
-            ('echo yeniden', 'yeniden'),
-            ('!-1', 'yeniden'),
-            ('geçmiş ara yok259zz', 'HATA gecmis eslesme yok'),
-            ('echo $?', '1'),
-            ('kosul 1 = 2', ''),
-            ('gecmis ara çizgi yeni', None),
-            ('echo $?', '0'),
-        ]
+        # PC yönlendirme tanısı, seri düzenlemeden bağımsız.
+        dizi.insert(13, ('baslat < liste', 'HATA baslat <ad> [arguman]'))
     hata = []
     for i, (tus, hedef) in enumerate(dizi, 1):
         b = gonder(tus)
@@ -262,7 +259,9 @@ def kos(w, arm, pc, olc, incele, es):
 
             def gonder(tus):
                 c.yaz(tus.encode()+(b'' if tus.endswith('\x03') else b'\n'))
-                b = c.bekle(ISTEM)[:-len(ISTEM)]
+                b = c.bekle(b'\n'+ISTEM)[:-len(ISTEM)]
+                if tus.startswith('\x12'):
+                    assert "ara 'çizgi': echo çizgi eski".encode() in b, b
                 return b[-3:] if tus.endswith('\x03') else b.split(b'\n', 1)[1]
 
             hatalar.extend(tuslar(mimari, gonder, incele))
