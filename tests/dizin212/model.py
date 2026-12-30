@@ -44,8 +44,33 @@ def kos(w):
         p.write_text(s, encoding='utf-8', newline='')
 
 
+def etiket(w):
+    arm = Path('runtime/mimari/arm64')
+    b = (arm/'kem_blok_hw.kem').read_text(encoding='utf-8')
+    v = (arm/'kem_vfs_hw.kem').read_text(encoding='utf-8')
+    s = (b[b.index('sabit AB_YUVA:'):b.index('işlev ab_parcali_oku(')]
+         + v[v.index('işlev av_ustveri_yenile('):v.index('işlev av_fat_planla(')]
+         + (D/'etiket.kem.in').read_text(encoding='utf-8'))
+    for kod, eski, yeni in (
+        (0, None, None),
+        (22, 'o.etiket[et+1]==yazim', 'doğru'),
+        (23, 'o.etiket[et+2]==nesil', 'doğru'),
+        (24, 'o.etiket[et+3]==bag', 'doğru'),
+        (26, 'o.etiket[et]= -1;', 'o.etiket[et]=l;'),
+        (28, 'o.etiket[i+1]==once', 'doğru'),
+    ):
+        if eski:
+            assert s.count(eski)==1
+        (w/'etiket.kem').write_text(s.replace(eski,yeni) if eski else s, encoding='utf-8', newline='')
+        program = derle(w, 'etiket.kem', 'etiket'+str(kod))
+        r = subprocess.run([program], timeout=5)
+        assert r.returncode==kod, (kod,r)
+        print('DIZIN212', 'RED' if kod else 'OK', 'etiket',kod)
+
+
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('Denetimler kapalı')
     with TemporaryDirectory(dir='build', prefix='m212-') as td:
         kos(Path(td).resolve())
+        etiket(Path(td).resolve())

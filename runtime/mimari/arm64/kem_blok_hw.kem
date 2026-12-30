@@ -39,17 +39,20 @@ işlev ab_kapasite(base: tam64) -> tam64 {
     ver 0;
 }
 
-// Her bağlı disk kendi 64 KiB okuma alanını taşır. Yalnız BSP kullanır.
-// Etiketler tam LBA, yazma sayacı ve aygıt yapılandırma neslidir.
-// Çakışma yalnız bir yuvayı düşürür. Kullanıcıya hiçbir zaman bu diziyi verme.
-sabit AB_YUVA: tam32=128;
-// Eksik veri asla başarılı bir dosya okuması olarak yayımlanmaz.
+// Bağ başına 256 * (512 + 5*8) = 141312 bayt ve iki dizi başlığı.
+// Her yuvada mutlak LBA, yazım, aygıt nesli, bağ sürümü ve doğrulanmış
+// üstveri işareti bulunur. Tek sahip BSP. Planlara ayrı dizi döndürülür.
+sabit AB_YUVA: tam32=256;
 yapı AbOkuma { etiket: Dizi<tam64>; veri: Dizi<dtam8>; }
+işlev ab_etiket(lba: tam64) -> tam32 {
+    ver ((lba%(AB_YUVA olarak tam64)) olarak tam32)*5;
+}
+işlev ab_gecerli(o: AbOkuma,lba: tam64,yazim: tam64,nesil: tam64,bag: tam64) -> mantıksal {
+    değişken et: tam32=ab_etiket(lba);
+    ver o.etiket[et]==lba ve o.etiket[et+1]==yazim ve o.etiket[et+2]==nesil ve o.etiket[et+3]==bag;
+}
 // Hata değeri ilk başarısız parçadan önce eksiksiz okunan sektör sayısıdır.
 işlev ab_parcali_oku(base: tam64,bas: tam64,adet: tam32) -> sonuç<Dizi<dtam8>,tam32> {
-    ver ab_pencereli_oku(base,bas,adet,hiç);
-}
-işlev ab_pencereli_oku(base: tam64,bas: tam64,adet: tam32,pencere: seçimlik<AbOkuma>) -> sonuç<Dizi<dtam8>,tam32> {
     değişken kap: tam64=ab_kapasite(base);
     eğer bas<0 veya adet<=0 veya adet>4096 veya (adet olarak tam64)>kap-bas { ver hata(-1); }
     değişken sinir: tam32=ab_parca_siniri(base);
@@ -59,24 +62,8 @@ işlev ab_pencereli_oku(base: tam64,bas: tam64,adet: tam32,pencere: seçimlik<Ab
     iken i<adet {
         değişken n: tam32=adet-i;
         eğer n>sinir { n=sinir; }
-        değişken yuva_no: tam32=(bas%(AB_YUVA olarak tam64)) olarak tam32;
-        değişken et: tam32=yuva_no*3;
-        değişken yazim: tam64=0;
-        değişken nesil: tam32=0;
         güvensiz {
             eğer vblk_kilitli { ver hata(i); }
-            // Kapasite, parça sınırı ve kilit isabette de denetlenir.
-            eğer adet==1 {
-                eşleş pencere { hiç=>{} değer(o)=>{
-                    yazim=vblk_yazim;
-                    nesil=vblk_o32(base+252);
-                    eğer o.etiket[et]==bas ve o.etiket[et+1]==yazim ve o.etiket[et+2]==(nesil olarak tam64) {
-                        değişken k: tam32=0;
-                        iken k<512 { dizi_ekle(veri,o.veri[yuva_no*512+k]); k=k+1; }
-                        ver tamam(veri);
-                    }
-                } }
-            }
             değişken yuva: tam64=((vblk_o16(vblk_dma+DO_USED+2) olarak tam64)&7)*8;
             eğer vblk_zincir(base,bas+(i olarak tam64),0,n*512)!=0 { ver hata(i); }
             // used.len içine durum baytı da girer.
@@ -84,16 +71,6 @@ işlev ab_pencereli_oku(base: tam64,bas: tam64,adet: tam32,pencere: seçimlik<Ab
         }
         değişken j: tam32=0;
         iken j<n*512 { dizi_ekle(veri,vblk_data_oku(j)); j=j+1; }
-        // Yalnız başarılı, tam boyda biten istek önbelleğe girer.
-        eğer adet==1 {
-            eşleş pencere { hiç=>{} değer(o)=>{
-                j=0;
-                iken j<512 { o.veri[yuva_no*512+j]=veri[j]; j=j+1; }
-                o.etiket[et]=bas;
-                o.etiket[et+1]=yazim;
-                o.etiket[et+2]=nesil olarak tam64;
-            } }
-        }
         i=i+n;
     }
     ver tamam(veri);
