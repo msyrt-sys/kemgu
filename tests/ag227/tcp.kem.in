@@ -1,0 +1,45 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+işlev tam227(s: &değişken TcpBag,b: Dizi<dtam8>,seq: tam64,ms: tam64) {
+    değişken n: tam32=tcp_bas_yaz(b,0,1460,2,1,20,10,seq,501,16,32768);
+    değişken v: TcpBaslik=tcp_baslik(b,0,n,2,1);
+    tcp_al(s,&v,b,0,ms);
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> =bayt_sifir(1500);
+    // Python struct.pack('>HHIIBBHHHBBBBII', ...) ve RFC 1071.
+    değişken beklenen: Dizi<dtam8> =[190,239,129,128,254,220,186,152,136,119,102,85,128,24,255,251,71,122,0,0,1,1,8,10,255,255,255,255,1,35,69,103];
+    eğer tcp_sec_yaz(b,1,0,1,2,48879,33152,4275878552,2289526357,24,65531,-1,4294967295,19088743)!=32 { ver 60; }
+    değişken j: tam32=0;
+    iken j<32 { eğer b[j+1]!=beklenen[j] { ver 60; } j=j+1; }
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,500,bayt_sifir(131072),bayt_sifir(8192));
+    s.olcek_iste=2; s.gecikmeli=doğru;
+    tcp_aktif(&değişken s,0);
+    değişken n: tam32=tcp_cikar(&değişken s,b,0,1);
+    değişken v: TcpBaslik=tcp_baslik(b,0,n,1,2);
+    eğer v.h!=28 veya v.pencere!=65535 veya v.olcek!=2 { ver 61; }
+    n=tcp_sec_yaz(b,0,0,2,1,20,10,100,501,18,32768,3,-1,0);
+    v=tcp_baslik(b,0,n,2,1);
+    tcp_al(&değişken s,&v,b,0,2);
+    n=tcp_cikar(&değişken s,b,0,3);
+    v=tcp_baslik(b,0,n,1,2);
+    eğer v.h!=20 veya v.pencere!=32768 veya s.pencere!=32768 { ver 62; }
+    tam227(&değişken s,b,101,100);
+    eğer tcp_cikar(&değişken s,b,0,124)!=0 veya s.pencere!=262144 { ver 63; }
+    n=tcp_cikar(&değişken s,b,0,125);
+    v=tcp_baslik(b,0,n,1,2);
+    // Python: (131072-1460)//4, 101+1460.
+    eğer v.pencere!=32403 veya v.ack!=1561 { ver 64; }
+    tam227(&değişken s,b,1561,130);
+    eğer tcp_cikar(&değişken s,b,0,130)!=0 { ver 65; }
+    tam227(&değişken s,b,3021,131);
+    eğer tcp_cikar(&değişken s,b,0,131)!=20 { ver 66; }
+    // Python: 101+3*1460 = 4481. Boşluk, yineleme ve boşluğun kapanması.
+    tam227(&değişken s,b,5941,132);
+    eğer tcp_cikar(&değişken s,b,0,132)!=20 veya s.beklenen!=4481 { ver 67; }
+    tam227(&değişken s,b,5941,133);
+    eğer tcp_cikar(&değişken s,b,0,133)!=20 veya s.beklenen!=4481 { ver 68; }
+    tam227(&değişken s,b,4481,134);
+    eğer tcp_cikar(&değişken s,b,0,134)!=20 veya s.beklenen!=7401 veya s.rx_boy!=7300 { ver 69; }
+    ver 0;
+}
