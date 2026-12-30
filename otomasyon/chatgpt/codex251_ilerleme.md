@@ -59,3 +59,10 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   İlk belge denetiminde dalga raporlarını envantere fazla yazmıştım.
   Araç yalnız kök ve belgeler/ Markdown dosyalarını kapsıyor. Bunlara
   ekleme olmadığı için envanterde yalnız sütun başlıkları kaldı.
+- [x] 19.44–19.50. f9872d63d ile son 50 × 1000 adım, tek QEMU.
+  Her dilimde iki sürümün üç imajı ve yazma izi cmp eşit. 300 çıkış
+  fsck temiz. Python modeli 13.094 oluşturma, 24.714 okuma, 12.192
+  silme hesapladı. 50 dilimde de iki FAT ile debugfs ad ve içerikleri
+  modele uydu. 945.652.504 bayt ham izde 212.330 + 137.887 yazma
+  ve 77.662 + 84.092 boşaltma. Tekrar oynatma ve ilk turla her
+  tohumun olay sayıları eşit. calistir_belge_baglari tekrar geçti.

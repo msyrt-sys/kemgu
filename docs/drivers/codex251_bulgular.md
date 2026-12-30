@@ -4,7 +4,7 @@
 - ext2 D5000 açma 34.192.398 → 4.023.106, FAT32 D5000 açma 32.577.708 → 17.720.650 komuta indi.
 - Linux ortancasına göre en büyük fark FAT32 D1 silmede kaldı (4,28 kat).
 - ext2 D5000 oluşturma ve silme iki sürümde de 12 doğrudan blok sınırına takıldı.
-- Kısa kapı 24 pencere, 100 işlem ve 21 bozmayı 5,98 saniyede doğruladı.
+- 50.000 işlemde üç imaj ve yazma izi tabanla aynı kaldı. 300 çıkış fsck denetimi temizdi.
 
 ## Karşılaştırmanın kapsamı
 
@@ -118,7 +118,8 @@ Son turda ext2 D1 açma ve D100 silme ikinci tura göre sırasıyla
 boş inode ve blok, FSInfo kopyaları, eski ipucu, karma grup, seyrek
 küme, Türkçe harf, bozuk UTF-8, bağ çevrimi ve değiştirme sırasında
 eski blokun korunması ayrı ayrı denetleniyor. 60 saniye içinde
-21 denetim bozması reddedildi. Boşaltmayı önceki yazmanın önüne
+21 denetim bozması reddedildi. Son ölçümde 100 işlem ve 24 pencere
+5,98 saniye sürdü. Boşaltmayı önceki yazmanın önüne
 taşıyan bozma son imajı ve toplam olay sayılarını koruyor. Sıra
 denetimi bu değişimi yakalıyor. Ayrı `boz251.py` deneyi sürücülerin
 geçici kopyasında 17 değişikliğin her biri için beklenen hata satırını
@@ -134,8 +135,22 @@ uzunluğunu, tüm verisini ve her boşaltmayı saklıyor. FAT sektör yolu
 çalışma zamanının `av_esitle` gövdesini RAM'e bağlı yazıcıyla çalıştırıyor.
 FAT imaj yolunun ayrıca boşaltma çağrısı yok.
 
-İlk turun 50.000 adımında her dilim sonunda üç imaj ve ham iz
-tabanla bayt bayt aynıydı. Konakta yazmalar yeniden oynatıldı.
+İlk tur ve son sürüm (`f9872d63d`) ayrı ayrı tabanla karşılaştırıldı.
+Her ikisinde de 50.000 işlem sonunda, her bin adımda üç tam imaj ve
+ham iz `cmp` ile bayt bayt aynı çıktı. Son koşunun 300 çıkış imajı da
+fsck denetimini geçti. Python modeli 13.094 oluşturma, 24.714 okuma
+ve 12.192 silme hesapladı. Her dilimin sonunda hem iki FAT imajından
+hem de ext2'den (`debugfs rdump`) okunan tüm D1 ad ve içerikleri
+modelle eşleşti. Konakta iz yeniden oynatılınca aynı imajlar oluştu.
+
+| Yol | Yazma | Boşaltma |
+|---|---:|---:|
+| ext2 | 212.330 | 77.662 |
+| FAT32 sektör | 137.887 | 84.092 |
+| Toplam | 350.217 | 161.754 |
+
+Her sürümün 50 dilimine ait izlerin toplamı 945.652.504 bayt.
+Burada tek bir kesintisiz 50.000 adımlık durum birikimi sınanmadı.
 Uzun koşu kısa kapıya bağlı değil.
 
 ## Yeniden üretme
