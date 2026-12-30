@@ -1,5 +1,5 @@
 // RFC 4253 aktarım katmanının sınırlı paket ve dizgi kodlaması.
-kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, imza_esit };
+kullan drivers::ortak::bayt::{ bayt_sinirda, oku_u8, imza_esit, bayt_ekle };
 
 genel sabit SSH_PAKET_SINIR: tam32 = 35000;
 genel sabit SSH_HATA_SURUM: metin = "SSH sürümü uyuşmuyor. Sunucu SSH-2 desteklemeli.";
@@ -57,8 +57,8 @@ genel işlev ssh_dort_oku(b: Dizi<dtam8>, ofs: tam32) -> tam32 {
 genel işlev ssh_aralik(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> Dizi<dtam8> {
     değişken s: Dizi<dtam8> = [];
     eğer değil bayt_sinirda(b,ofs,n) { ver s; }
-    değişken i: tam32=0;
-    iken i<n { dizi_ekle(s,dizi_al(b,ofs+i)); i=i+1; }
+    s=dizi_olustur(n);
+    bayt_ekle(s,b,ofs,n);
     ver s;
 }
 genel işlev ssh_dize_ekle(b: Dizi<dtam8>, v: Dizi<dtam8>) {
@@ -85,8 +85,9 @@ genel işlev ssh_paket_hizali(yuk: Dizi<dtam8>, dolgu: Dizi<dtam8>, hiza: tam32,
     değişken p: tam32=hiza-((n+5-haric)%hiza);
     eğer p<4 { p=p+hiza; }
     eğer n+p+1>SSH_PAKET_SINIR veya dizi_boyut(dolgu)<p { ver b; }
+    b=dizi_olustur(n+p+5);
     ssh_dort(b,n+p+1); dizi_ekle(b,p olarak dtam8);
-    için x: yuk { dizi_ekle(b,x); }
+    bayt_ekle(b,yuk,0,n);
     değişken i: tam32=0;
     iken i<p { dizi_ekle(b,dizi_al(dolgu,i)); i=i+1; }
     ver b;

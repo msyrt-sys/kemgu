@@ -1,8 +1,8 @@
 // RFC 4253 ve OpenSSH ChaCha20-Poly1305 paket koruması.
 kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, ssh_aralik, ssh_dort_oku, ssh_paket_yuku_hizali };
 kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt, ssh_gizli_sifirla };
-kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_dort, aes_uclar };
-kullan drivers::ortak::bayt::{ oku_u8 };
+kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_blok, aes_ctr_dort, aes_uclar };
+kullan drivers::ortak::bayt::{ oku_u8, bayt_ekle };
 kullan stdlib::kripto::karma::{ hmac_sha256 };
 kullan stdlib::kripto::sifre::{ poly1305_esit, sifre_le32 };
 
@@ -80,8 +80,11 @@ işlev ssh_chacha_etiket(s: SshSifre, sira: tam64, b: Dizi<dtam8>) -> Dizi<sabit
 
 işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
     değişken n: tam32=dizi_boyut(b);
-    değişken d: Dizi<dtam8> =dizi_olustur(n);
-    değişken w: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(16);
+    değişken d: Dizi<dtam8> =dizi_olustur(n+32);
+    eğer n%16!=0 { ver d; }
+    değişken boy: tam32=16;
+    eğer n==16 { boy=4; }
+    değişken w: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(boy);
     değişken say: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(4);
     değişken j: tam32=0;
     iken j<4 { say[j]=aes_uclar(sifre_le32(s.iv,j*4)); j=j+1; }
@@ -104,7 +107,7 @@ işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
             }
             blok=blok+1;
         }
-        aes_ctr_dort(s.aes,w);
+        eğer boy==4 { aes_ctr_blok(s.aes,w); } değilse { aes_ctr_dort(s.aes,w); }
         j=0;
         iken j<16*adet {
             değişken a: sabitsüre<dtam32> =w[j/4]>>(8*(j%4));
@@ -191,7 +194,10 @@ genel işlev ssh_sifre_yuk(s: SshSifre, sira: tam64, bas: Dizi<dtam8>, bas_acik:
     }
     eğer s.kip==2 ve dizi_boyut(bas_acik)==16 ve (n+4)%16==0 ve g==n+20 {
         değişken kalan: tam32=n-12;
-        için x: ssh_aes_akis(s,ssh_aralik(govde,0,kalan)) { dizi_ekle(acik,x); }
+        değişken son: Dizi<dtam8> =ssh_aes_akis(s,ssh_aralik(govde,0,kalan));
+        acik=dizi_olustur(n+4);
+        bayt_ekle(acik,bas_acik,0,16);
+        bayt_ekle(acik,son,0,kalan);
         değişken etiket: Dizi<dtam8> =[];
         ssh_sifre_ekle(etiket,ssh_hmac(s,sira,acik),yanlış);
         değişken fark: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);

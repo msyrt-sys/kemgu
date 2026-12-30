@@ -13,3 +13,5 @@ Taban c80b60498 (h0/k119-onar e8e6b8111 üstündeki görev). İnsansız yerel ko
 5. 11.10 · İlk tur uçtan uca ölçüm geçti. Her yönde 16.777.216 bayt ve aynı özet. SSH taşıması 2287,012/2210,045 → 479,546/402,129. TCP 4,5493/7,7022 → 4,5399/7,4243. Ağ QEMU VirtIO ile sınırlandırılmış yerel sunucu. Seçici test_tumu nedeniyle çağrılmadı.
 
 6. 11.11 · calistir_ag227 yeşil. Hazır çekirdekle kapı gövdesi 7,14 sn. 11 ARM penceresi, 22 sayaç bozması, 23 ayrı derlenen kaynak bozması. x86_64 denetimi aynı betikte --pc ile ayrıca koşuluyor. Seçim test_tumu, çalıştırılmadı.
+
+Ek tur 2 · 11.12 · İlk turun en pahalı üç yolu genel GCM, CTR başlık ve SSH alımı. AES anahtar açılımı ve turlar bütünüyle sabitsüre sözcüklerinde. Tek blokta kısa hazırlık, paket kesitlerinde toplu ekleme. ARM64 498/419/319, x86_64 686/565/376. Genel GCM'de x86_64 farkı kazanç sayılmadı. İki mimari ve tüm vektör/bozma takımı geçti.

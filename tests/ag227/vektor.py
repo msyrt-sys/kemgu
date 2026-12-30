@@ -29,7 +29,7 @@ def aes(w):
         kod += f'    eğer değil dort227(hex("{k.hex()}"),hex("{b.hex()}"),hex("{c.hex()}")) {{ ver {n}; }}\n'
     kod += '    ver 0;\n}\n'
     boz(w, 'dort', kod, [
-        ('kutu', 't45: dtam64=t42^t41', 't45: dtam64=t42^t40', 16),
+        ('kutu', 't45: sabitsüre<dtam64> =t42^t41', 't45: sabitsüre<dtam64> =t42^t40', 16),
         ('satir', '0x0000030000000300', '0x0000030000000200', 16),
         ('sutun', 'aes_karsi(d1)^d0^d7;', 'aes_karsi(d1)^d0^d6;', 16),
         ('ust', 'b7:aes_cift_sozcuk(v,7)', 'b7:aes_cift_sozcuk(v,6)', 16),
