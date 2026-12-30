@@ -1,0 +1,10 @@
+işlev kat(a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) {
+    değişken i = 0;
+    iken i < n {
+        değişken j = 0;
+        değişken t = a[i];
+        iken j < n { t = t + b[j]; j = j + 1; }
+        z[i+n] = t;
+        i = i + 1;
+    }
+}

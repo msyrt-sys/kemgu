@@ -50,3 +50,8 @@ ekine göre yalnız kendi kapıları koşulur.
   2/4 açma isteği, üçüncü turda hot ve 64 bayt hizalama. 2 × 9
   satırda K ve C sayaçları son tabloyla birebir aynı, bütün çıktı
   karmaları eşit. İki işe birden yarayan ek kural çıkmadı. 01.40.
+- [x] Ek doğrulama · 5.789 kaynakta tanı eşliği, 3.503 kabul, 2.286 ret.
+  3.477 aynı IR, 19 farklı konak IR'ı ve 7 ortak üretim reddi.
+  C kâhinine ASan/UBSan, KEMGU işlevlerine ASan eklenen kopyalarda
+  taban ve son ikili 12.000 girdi ve 40 panik izini ayrı ayrı geçti.
+  C276-001 on satırda tekrarlandı. 01.41.
