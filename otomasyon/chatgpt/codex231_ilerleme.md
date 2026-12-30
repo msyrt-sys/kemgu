@@ -47,3 +47,9 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    çift yazıyor. ARM açılış 8517927 → 7062780, taşıma 5475004 → 4758440,
    belge 10125521 → 9955059 (%3 altı). Hazır çekirdek, yeni ELF'lerle
    ARM 43,39 sn, PC 37,17 sn. Her iki kapı ve 10000 olay geçti. Seçici test_tumu.
+
+8. 12.57 — Üçüncü tur. Açılış, belge ve taşıma için döngü açma,
+   yüzeyi dışarı alma ve iz indisi denemesi %3 altında kaldı, çıkarıldı.
+   Menü etiketinde ortak renk tablosu ve harf başına tek çözüm kaldı.
+   x86 menü 506628 → 147751. İki kapı geçti. Seçici test_tumu.
+   Ölçüm ELF'i sığdı, ayrıca derlenen üretim x86 ELF'i 1596840 çıktı.

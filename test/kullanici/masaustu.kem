@@ -1796,6 +1796,22 @@ sabit MASA_GLIF_EK: tam64=272;
     term_sayi_koy(p,0,1);
     ver p+16;
 }
+// Yüzeyde sekiz piksel ve on altı satır doğrulandıktan sonra çağrılır.
+çıplak işlev masa_renkli_harf(p: tam64,adim: tam64,tablo: tam64,glif: tam64) {
+    değişken j: tam32=0;
+    iken j<16 {
+        değişken b: tam64=0;
+        eğer glif!=0 { b=sis_bayt_al(glif+(j olarak tam64)) olarak tam64; }
+        değişken sol: tam64=(b>>4)*2;
+        değişken sag: tam64=(b&15)*2;
+        term_sayi_koy(p,0,sis_alan(tablo,sol));
+        term_sayi_koy(p,1,sis_alan(tablo,sol+1));
+        term_sayi_koy(p,2,sis_alan(tablo,sag));
+        term_sayi_koy(p,3,sis_alan(tablo,sag+1));
+        p=p+adim;
+        j=j+1;
+    }
+}
 // Çubuk etiketinde kırpılmamış 8×16 glif sabit. Tema ve kırpma
 // alanlarını değiştirmeden glif adresini on altı satır için bir kez çöz.
 işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> tam32 {
@@ -1830,18 +1846,8 @@ işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> t
         değişken j: tam32=0;
         eğer hizli {
             değişken p: tam64=ilk+(hucre olarak tam64)*4;
-            iken j<16 {
-                değişken b: tam64=0;
-                eğer glif!=0 { b=sis_bayt_al(glif+(j olarak tam64)) olarak tam64; }
-                değişken sol: tam64=(b>>4)*2;
-                değişken sag: tam64=(b&15)*2;
-                term_sayi_koy(p,0,sis_alan(tablo,sol));
-                term_sayi_koy(p,1,sis_alan(tablo,sol+1));
-                term_sayi_koy(p,2,sis_alan(tablo,sag));
-                term_sayi_koy(p,3,sis_alan(tablo,sag+1));
-                p=p+adim;
-                j=j+1;
-            }
+            masa_renkli_harf(p,adim,tablo,glif);
+            j=16;
         }
         iken j<16 {
             değişken b: tam32=0;
@@ -3708,15 +3714,30 @@ işlev masa_menu_ciz(h: &değişken MasaHasar,m: &PencereMasa,menu: &MasaMenu,fa
         eğer i==menu.secim { renk=SECIM; on=BEYAZ; }
         eğer tum veya (secim_farki ve (i==menu.secim veya i==h.menu_secim)) veya (bas-pay<h.menu_son ve bas+yuk>h.menu_ilk) {
             değişken d: Yuzey=yuzey_bagla(h.taban,h.kapasite,MENU_GEN,yuk+pay,MENU_GEN);
-            değişken y: tam32=0-pay;
-            iken y<yuk {
-                değişken sat: tam64=yuzey_satir_kodu(d,y+pay);
-                değişken z: tam32=renk;
-                eğer y<0 { z=BOLME; }
-                eğer y== -MENU_ARA { z=CIZGI; }
-                masa_satir_doldur(sat,0,MENU_GEN,z);
-                masa_etiket(&ic,sat,MENU_PAY,y-(yuk-SATIR)/2,yazi,on);
-                y=y+1;
+            değişken ilk: tam64=yuzey_alan_adresi(d,MENU_PAY,pay+(yuk-SATIR)/2,dizi_boyut(yazi)*HUCRE,SATIR);
+            eğer yuk>=SATIR ve ilk!=0 ve (ilk&7)==0 {
+                masa_doldur(d,0,pay,MENU_GEN,yuk,renk);
+                eğer pay>0 {
+                    masa_doldur(d,0,0,MENU_GEN,1,CIZGI);
+                    masa_doldur(d,0,1,MENU_GEN,pay-1,BOLME);
+                }
+                değişken tablo: tam64=masa_glif_tablosu(ic.glifler,on olarak tam64,renk olarak tam64);
+                için kod: yazi {
+                    değişken glif: tam64=masa_harf_adresi(&ic,kod);
+                    eğer glif!=0 { masa_renkli_harf(ilk,(MENU_GEN*4) olarak tam64,tablo,glif); }
+                    ilk=ilk+32;
+                }
+            } değilse {
+                değişken y: tam32=0-pay;
+                iken y<yuk {
+                    değişken sat: tam64=yuzey_satir_kodu(d,y+pay);
+                    değişken z: tam32=renk;
+                    eğer y<0 { z=BOLME; }
+                    eğer y== -MENU_ARA { z=CIZGI; }
+                    masa_satir_doldur(sat,0,MENU_GEN,z);
+                    masa_etiket(&ic,sat,MENU_PAY,y-(yuk-SATIR)/2,yazi,on);
+                    y=y+1;
+                }
             }
             term_sayi_koy(h.istek,0,sol olarak tam64); term_sayi_koy(h.istek,1,(bas-pay) olarak tam64);
             term_sayi_koy(h.istek,2,MENU_GEN olarak tam64); term_sayi_koy(h.istek,3,(yuk+pay) olarak tam64);
