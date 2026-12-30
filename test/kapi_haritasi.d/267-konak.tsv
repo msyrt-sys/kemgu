@@ -1,0 +1,7 @@
+tests/konak267/*	calistir_konak267
+tests/hiz195/nesne267.py	calistir_konak267 calistir_surucu_konak
++tests/drivers/mk/267-konak.mk	calistir_konak267 calistir_surucu_konak calistir_kapi_kayit
++tests/arac222/depo.py	calistir_konak267
++tests/hiz195/ortak.py	calistir_konak267
+docs/drivers/codex267*	calistir_konak267 calistir_belge_baglari
+otomasyon/chatgpt/codex267*	calistir_belge_baglari

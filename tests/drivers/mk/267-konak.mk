@@ -1,3 +1,17 @@
+ifndef KONAK267_DAHIL
+KONAK267_DAHIL := 1
+
+.PHONY: calistir_konak267
+ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
+test_tumu kapi_sinifi_diger: calistir_konak267
+calistir_konak267: | $(BUILD)
+	@timeout 30 python3 -IB -X utf8 tests/konak267/kapi.py
+else
+calistir_konak267:
+	+$(MAKE) -f Makefile $@
+endif
+endif
+
 # Sürücü alt yapımında 110 üzerinden ve jokerle okunabilir. Kök yapımda
 # bu hedefleri tanımlamak sürücü tariflerini gölgeler.
 ifneq ($(and $(filter Makefile,$(MAKEFILE_LIST)),$(filter tests/drivers/Makefile.drivers,$(MAKEFILE_LIST))),)
