@@ -1,11 +1,21 @@
+kullan drivers::ortak::bayt::{ yaz_le16, yaz_le32 };
 // Ağ sırası. Çağıran protokol önce gerçek çerçeve boyunu doğrular.
 // Çerçeve önceden ayrılır. Alan okuma, yazma ve sağlama döngüleri bellek ayırmaz.
 genel çıplak işlev ag_b8(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (dizi_al(b,i) olarak tam32)&255; }
+// Ortak yazıcı sıkışık dizide aralığı bir kez denetler.
+// Ağ sırasına çevirirken hizalama koşulu yoktur.
+çıplak işlev ag_ters32(x: dtam32) -> tam64 {
+    ver ((x>>24)|((x>>8)&0xff00)|((x&0xff00)<<8)|(x<<24)) olarak tam64;
+}
 genel çıplak işlev ag_be16(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (ag_b8(b,i)<<8)|ag_b8(b,i+1); }
 genel çıplak işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 { ver ((ag_be16(b,i) olarak tam64)<<16)|(ag_be16(b,i+2) olarak tam64); }
 genel çıplak işlev ag_y8(b: Dizi<dtam8>,i: tam32,v: tam64) { dizi_yaz(b,i,((v&255) olarak tam32) olarak dtam8); }
-genel çıplak işlev ag_y16(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y8(b,i,v>>8); ag_y8(b,i+1,v); }
-genel çıplak işlev ag_y32(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y16(b,i,v>>16); ag_y16(b,i+2,v); }
+genel çıplak işlev ag_y16(b: Dizi<dtam8>,i: tam32,v: tam64) {
+    yaz_le16(b,i,((v>>8)&255)|((v&255)<<8));
+}
+genel çıplak işlev ag_y32(b: Dizi<dtam8>,i: tam32,v: tam64) {
+    yaz_le32(b,i,ag_ters32(v olarak dtam32));
+}
 // Dizi başlığındaki gerçek hücre boyunu doğrula. İstenen genişlik tutmazsa doğrudan adres verme.
 çıplak işlev ag_dizi_adres(dizi: Dizi<dtam8>,boy: tam32) -> tam64 {
     değişken tutamac: *tam64 = (&dizi) olarak *tam64;

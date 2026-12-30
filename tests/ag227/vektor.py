@@ -46,7 +46,6 @@ def ssh(w):
     ])
 
 
-
 def gcm(w):
     import random
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -72,6 +71,21 @@ def gcm(w):
     ])
 
 
+def tcp(w):
+    kod = oku('drivers/ag/tcp.kem')+'\n'+oku(D/'tcp.kem.in')
+    boz(w, 'tcp', kod, [
+        ('port', '((sp olarak tam64)<<16)', '((sp olarak tam64)<<15)', 60),
+        ('bayrak', '((fl&255) olarak tam64)<<16', '((fl&255) olarak tam64)<<17', 60),
+        ('damga', '0x0101080a', '0x01010809', 60),
+        ('syn', 'fl==2 { olcek=s.olcek_iste;', 'fl==2 { olcek= -1;', 61),
+        ('biz', 'win=win>>s.biz_olcek;', 'win=win>>1;', 62),
+        ('es', 'ilan=ilan<<s.es_olcek;', 'ilan=ilan<<2;', 63),
+        ('vade', 's.ack_ms=ms+25;', 's.ack_ms=ms+500;', 64),
+        ('ikinci', 's.ack_ms=0; s.onay=doğru;', 's.ack_ms=0; s.onay=yanlış;', 66),
+        ('delik', 's.onay veya s.sira_disi veya atla>0', 's.onay veya atla>0', 69),
+    ])
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
@@ -80,5 +94,6 @@ if __name__ == '__main__':
         aes(w)
         ssh(w)
         gcm(w)
+        tcp(w)
         for ad in ('ag/ssh_sifre', 'ag/tls_kripto', 'blok/aes_xts'):
             dene(w, ad.split('/')[1], oku(f'tests/drivers/{ad}_test.kem'))
