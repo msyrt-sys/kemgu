@@ -81,11 +81,38 @@ def cift(cg, ad):
     kabul(cg, iyi)
 
 
+def komsular(cg):
+    # Aynı adı taşıyan gerçek yapı örneğini yabancı dal sanma.
+    kabul(cg, "yapı else { x: tam32; } işlev f() { eğer doğru {} else { x: 1 }; }")
+    s = "işlev f(){ eğer doğru {} else { yazdir_tam(2); } değişken n = ; }"
+    red(cg, s, [konum(s, "P131", "(2)"), konum(s, "P010", ";")], ("'değilse'",))
+    # Kurucu doğruysa yük uyuşmazlığı için kurucuyu değiştirtme.
+    s = SEC.replace("tamam(2)", 'değer("x")')
+    if "Yardım" in red(cg, s, [konum(s, "T020", "ver")], ("dönüş tipine",)):
+        raise ValueError("Doğru kurucuya yanlış öneri")
+    s = ("işlev f() { değişken d: Dizi<tam32> = [1]; eşleş görev_başlat(|| dizi_al(d, 0)) "
+         "{ tamam(g) => { dizi_ekle(d, 2); görev_birleştir(g); } hata(x) => {} } }")
+    red(cg, s, [konum(s, "L002", "d, 2")], ("görev veya kanala taşındı",))
+    kabul(cg, s.replace("dizi_ekle(d, 2); ", ""))
+    with TemporaryDirectory(dir="build") as td:
+        d = Path(td)
+        ana = d / "ana.kem"
+        ana.write_text("kullan m::{S}; işlev f(a: S) { a.gizli; }", encoding="utf-8", newline="")
+        for on, rc in [("", 1), ("genel ", 0)]:
+            (d / "m.kem").write_text("genel yapı S { " + on + "gizli: tam32; }",
+                                     encoding="utf-8", newline="")
+            p = subprocess.run([cg, "--check", ana], capture_output=True, encoding="utf-8", timeout=5)
+            if (p.returncode != rc or (not rc and p.stderr) or
+                    (rc and not p.stderr.startswith("hata[T045]: S.gizli dışarıya kapalı."))):
+                raise ValueError(f"Alan görünürlüğü {on} {p.stderr}")
+
+
 def denetle(cg):
     for ad in CIFTLER:
         cift(cg, ad)
     s = ATAMA + " ver;"
     red(cg, s, [konum(s, "P131", "= 3"), konum(s, "P001", "ver")], ("'değilse'",))
+    komsular(cg)
     print(f"KUSUR256 · {len(CIFTLER)} çift, bağımsız P001 korundu")
 
 
