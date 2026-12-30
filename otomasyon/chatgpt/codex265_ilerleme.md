@@ -33,3 +33,5 @@ paralel koşum eki gereği bu seçimi yürütmedim.
 - 22.42 · Bölüm 5. 15 eski programın ARM64 ve x86_64 Linux -O3
   nesneleri 30/30 bayt bayt eşit. ARM64 için ayrıca 45/45 çıktı
   doğrulandı. x86_64 için yerli hız veya yürütme ölçümü yok.
+- 22.42 · Bölüm 6. lig265 kısa kapı 0,90 sn. Dalga 217 gibi
+  sürücü konak şemsiyesi ve derleyici sınıfı üzerinden bağlandı.
