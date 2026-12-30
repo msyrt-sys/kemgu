@@ -623,8 +623,8 @@ test/cg_korpus/cg_dongu_alan_metin.kem	36fc0efbd50bebfc99a6d2bcb5a27da0ba93d5392
 test/cg_korpus/cg_dongu_alan_metin.kem	=	bölge	-	-	-	{"dizi":"CGG","ortam":""}
 test/cg_korpus/cg_dongu_alan_metin.kem	=	yapı	-	-	-	{"imza":["main:i32","sec:{i8,%D}","sizli:i32"],"volatile":0}
 test/cg_korpus/cg_dongu_alan_metin.kem	=	çalışma	42	boş	[]	-
-test/cg_korpus/cg_dongu_kacis.kem	4b3071cb4887e675cf62665d71eedf345d55d196e1f9dd61908a52e712c24702	bölge	-	-	-	{"dizi":"CYYGGGGYGGGGGGGG","ortam":""}
-test/cg_korpus/cg_dongu_kacis.kem	=	yapı	-	-	-	{"imza":["bul:ptr","ic_ice:i32","it:i32","main:i32","sakla:i32","say:i32","tampon:i32","yaz_r:i32","yeni:ptr"],"volatile":1}
+test/cg_korpus/cg_dongu_kacis.kem	bfe77832ccbb8516f2c0e78e59b9bd7eff9d92aafead5e668cdfe22114ff39fd	bölge	-	-	-	{"dizi":"CYYGGGGYGGGGGGGG","ortam":""}
+test/cg_korpus/cg_dongu_kacis.kem	=	yapı	-	-	-	{"imza":["bul:ptr","ic_ice:i32","it:i32","main:i32","sakla:i32","say:i32","tampon:i32","yaz_r:i32","yeni:ptr"],"volatile":0}
 test/cg_korpus/cg_dongu_kacis.kem	=	çalışma	42	8cbe9af7cd6e537ddf250bb2454415ec71437f937c11f0cf5fd7035833adbb65	["49","g7","g0"]	-
 test/cg_korpus/cg_dongu_kanal.kem	f000d949ed1e004c3e07ab7f3ab6c046d1039d838580c9e4edda28d3c2dd2f05	bölge	-	-	-	{"dizi":"","ortam":"H"}
 test/cg_korpus/cg_dongu_kanal.kem	=	yapı	-	-	-	{"imza":["doldur:i32","erken:i32","lambda_0:i64","main:i32","yap:ptr"],"volatile":0}

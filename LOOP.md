@@ -7451,3 +7451,11 @@
 - [ ] G622 [M] (birikme): dışarıdaki diziyi ya da yapıyı kullanıcı işlevine veren sayılı döngü kapalı sayılmaz (çağrılan saklayabilir); parametresini saklamayan işlev kanıtı gerekir.
 - [ ] G623 (birikme): D-1622, D-1624, D-1625 çekirdekte kapalı.
 - **30.12 · ARM64 KEMGU-OS içindeki derleyici** D-1620…D-1625 ile havuz sınırını 239 bayt aştı; `KAT_LLVM_HEAP` 0x54120000 (havuz 768 KiB). Her büyümede 64 KiB alınıyor; kalıcı çözüm G541.
+- **30.12 · D-1637 (düzeltme):** D-1621'in "iç dizisi kopabilir" kuralı kabuğun ana döngüsünü de kapatmıştı: 150 turda 0 tahliye, çekirdek
+  belleği tur başına büyüyordu. Kural çıplak hedefte sorulmaz; `kabuk` ve `kb_oku_tus` yine tahliyelidir (kabuk belleği 1.968.160 →
+  1.976.368 bayt, sabit). Konakta kural aynen durur.
+- [ ] G635 [Y]: çıplak hedefte, `&` parametrenin iç dizisi döngüde koparılırsa çağıran, işlev döndükten sonra bırakılmış öğeye bakabilir
+  (D-1621'den önceki davranış, ana dalda da var). Çözüm: tur bölgesi açılırken o an erişilen iç dizileri kök olarak saklamak; o zaman kural
+  konakta da kalkar ve döngüler kapanmaz.
+- **30.12 · tr_TR yerelinde `[a-z]` "i" harfini kapsamaz:** G6'da `birikme` kapısı 15 kipin 7'sini koşuyordu. `Makefile` artık
+  `LC_COLLATE=C` verir.
