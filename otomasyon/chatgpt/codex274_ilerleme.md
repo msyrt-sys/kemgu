@@ -50,3 +50,7 @@ Seçici için görev commit'i kullanıldı. Şemsiye veya tam takım
 Ek tur 2 · 01.38 · ARM64 TCG 12 tuş. Satır uzunluğu tek kez alındı.
 F11 23.920 → 16.403, F8 18.646 → 12.756, %125 18.515 → 11.828.
 Dört açılış, FAT ve bozuk imaj geçti. 31,51 sn.
+
+Ek tur 3 · 01.38 · Önceki turun en pahalı üç tuşu F11, F8 ve F7.
+Mevcut bayt kopyasıyla sırasıyla 11.839, 9.222 ve 9.462 komut.
+Dört ARM64 açılışı 20,02 sn. PC ELF 1.564.816 bayt.

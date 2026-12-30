@@ -4430,11 +4430,9 @@ işlev masa_sistem_kaydet(a: &değişken MasaErisim,deger: SistemAyarlari,is: ta
         ortak.us=a.ortak_klavye==1; ortak.f=a.ortak_klavye==2;
     }
     için yazi: ayar_satirlar(ortak) {
-        değişken uzunluk: tam32=metin_uzunluk(yazi);
-        değişken i: tam32=0;
-        iken i<uzunluk {
-            sis_bayt_koy(is+boy,metin_bayt(yazi,i) olarak tam32); boy=boy+1; i=i+1;
-        }
+        değişken uzunluk: tam64=metin_uzunluk(yazi) olarak tam64;
+        masa_bayt_kopyala(is+boy,sis_metin_adres(yazi),uzunluk);
+        boy=boy+uzunluk;
         sis_bayt_koy(is+boy,10); boy=boy+1;
     }
     değişken ek: tam32=deger.arayuz_olcegi;
@@ -5928,7 +5926,7 @@ işlev web_ustveri(w: &değişken MasaWeb) {
     w.omur=sure_oku(metin_kes(s,1,i-1));
     masa_metin_yaz(web_onbellek(w,2),metin_kes(s,i+1,n-i-1));
 }
-işlev web_paket_kopyala(hedef: tam64,kaynak: tam64,n: tam64) {
+işlev masa_bayt_kopyala(hedef: tam64,kaynak: tam64,n: tam64) {
     değişken i: tam64=0;
     iken i<n { sis_bayt_koy(hedef+i,sis_bayt_al(kaynak+i)); i=i+1; }
 }
@@ -5936,7 +5934,7 @@ işlev web_isabet(t: &değişken MasaTerminal,is: tam64,p: tam64) {
     t.web.yakin_son=p;
     masa_metin_yaz(t.web.yanit,sis_dize(p+160));
     t.web.govde_boy=sis_alan(p,0) olarak tam32;
-    web_paket_kopyala(t.web.govde,p+160+web_url_boy(),sis_alan(p,0));
+    masa_bayt_kopyala(t.web.govde,p+160+web_url_boy(),sis_alan(p,0));
     web_paket_ac(t,is,yanlış);
 }
 işlev web_onbellege_yaz(w: &değişken MasaWeb,is: tam64) {
@@ -5954,7 +5952,7 @@ işlev web_onbellege_yaz(w: &değişken MasaWeb,is: tam64) {
     kag_koy(p,0,w.govde_boy olarak tam64); kag_koy(p,1,an); kag_koy(p,2,an+(w.omur olarak tam64));
     masa_metin_yaz(p+24,sis_dize(web_onbellek(w,2)));
     masa_metin_yaz(p+160,adres);
-    web_paket_kopyala(p+160+web_url_boy(),w.govde,w.govde_boy olarak tam64);
+    masa_bayt_kopyala(p+160+web_url_boy(),w.govde,w.govde_boy olarak tam64);
     w.yakin_son=p;
 }
 
