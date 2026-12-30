@@ -84,6 +84,13 @@ def derle(k, yanlis, dogru):
                     nesne(k, p.stdout, Path(td))
 
 
+def sinirlar(d):
+    # Her iki ret sınırında bir öğe eksiltmek kabul için yeterli olmalı.
+    for k, oge in [("P073", "1+"), ("T052", ", A256")]:
+        yanlis, _ = d[k]
+        derle(k, yanlis, yanlis.replace(oge, "", 1))
+
+
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from kitap import kirmizi
@@ -92,6 +99,7 @@ if __name__ == "__main__":
     d = oku(s, kaynak)
     for k, cift in d.items():
         derle(k, *cift)
+    sinirlar(d)
     print(f"{len(d)} çift · {len(d)-len(ONCE)} doğrudan · {len(ONCE)} ayrı ilk tanı · üç kip · tek tanı · ARM64 nesneleri")
     kirmizi(lambda: oku(s, kaynak + '\nsekil_hata(p, idx, "YENI999");'), "Sözlük kapsamı")
     kirmizi(lambda: oku(s.replace("### T001", "### T002"), kaynak), "yinelenmiş")
@@ -105,3 +113,5 @@ if __name__ == "__main__":
                              [["T040", "1", "1"], ["T040", "2", "1"]]), "konum farklı")
     a, b = d["P263"]
     kirmizi(lambda: derle("P263", a, b.replace("~{x0}", "x0")), "nesne üretilemedi")
+    fazla = d["P073"][0].replace("1+", "1+1+", 1)
+    kirmizi(lambda: sinirlar({**d, "P073": (fazla, d["P073"][1])}), "düzeltme geçersiz")
