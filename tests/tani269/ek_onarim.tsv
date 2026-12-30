@@ -1,0 +1,25 @@
+örnek	eski	yeni
+DT-BEL-006#2	ver 0;	imha(b); ver 0;
+DT-BEL-006#3	tekkez_olustur(7);	tekkez_olustur(7); imha(b);
+desen-dusus-ret	yazdir_tam(0);	imha(b);
+S33b	yazdir_tam(1);	eşleş s { değer(b) => { imha(b); } hiç => {} }
+S33c	yazdir_tam(1);	eşleş s { C::A(b) => { imha(b); } C::B => {} }
+S34	yazdir_tam(0);	görev_birleştir(g);
+isimsiz-ret	k.r;	değişken b = k.r; imha(b);
+parca-ret	kur().x;	değişken k = kur(); imha(k);
+desen-lineer-yuk-ret	K::A => { }	K::A(b) => { imha(b); }
+DT-TIP-003#5	sabitsüre<tam8>	sabitsüre<tam64>
+örtük-ret	sabitsüre<tam8>	sabitsüre<tam64>
+vektör-dönüşüm-ret	vektör<tam8,2>	vektör<tam64,2>
+S17	olarak tam8	olarak dtam64
+S17b	olarak dtam16	olarak tam64
+K3-sıra	'a' < 'b'	('a' olarak tam32) < ('b' olarak tam32)
+sayı-ret	"2"	2
+bölüm-ret	"2"	2
+DT-TIP-008#7	vektör<tam64, 4>	vektör<tam32, 4>
+DT-TIP-011#2	"dört"	4
+cesit-ret	n::V::A	m::V::A
+desen-cift-basvuru-ret	eşleş rr	eşleş *rr
+desen-turu-ret	hiç =>	3 =>
+kopya-dizi-ret	[yanlış]	[0]
+üye-ret	"2"	2
