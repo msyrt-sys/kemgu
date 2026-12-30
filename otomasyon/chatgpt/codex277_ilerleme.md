@@ -1,0 +1,10 @@
+# Dalga 277 · Yerel ölçüm
+
+31 Aralık 02.38 TSİ. Taban h0/k121 (e27680137), görev 261344753.
+ARM64 Linux, sinirli.sh, en çok -j2. Seçiciyi her bölümde önce
+tools/kapi/kapi_secici.py --taban h0/k121 ile denetliyorum. Tam takımı
+seçtiğinde paralel koşum eki gereği test_secili çalıştırılmıyor.
+
+- [x] 1 · 02.40. Tohumun yeniden ürettiği IR mevcut yapımla eşit.
+  38 girdide yedi evre, sayaçlı ve asıl ikilinin IR ve tanıları eşit.
+  Seçici test_tumu. calistir_lig276 geçti.
