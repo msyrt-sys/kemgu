@@ -7,6 +7,8 @@ BELGE = KOK.parents[1]/'docs/drivers'
 EK = 'canta satranc topo lz4 sobel lru bagac kara oncelik olay kume arama lu ses seyrek fark fft'.split()
 DENEY = {
     'lig': KOLLAR,
+    'tur2': 'K R RG RGZ D DA SD STB SGTB'.split(),
+    'tur3': 'K P C'.split(),
     'ir': 'K S G H T A U I F SGHTAUIF'.split(),
     'ince': 'K R W D E M B ST SG SA STA'.split(),
     'ek': 'K Y SY STY STYB V Z VZ SGVZ'.split(),
@@ -37,7 +39,10 @@ def denetle(ad, kollar, satir, taban):
 def kontrol():
     taban = oku_tablo('lig')
     for ad, kollar in DENEY.items():
-        for anahtar, satir in oku_tablo(ad, EK if ad == 'ek' else ISLER).items():
+        isler = EK if ad == 'ek' else ISLER
+        if ad in ('tur2', 'tur3'):
+            isler = ['seyrek', 'fark', 'fft']
+        for anahtar, satir in oku_tablo(ad, isler).items():
             denetle(ad, kollar, satir, taban[anahtar])
     for anahtar, satir in oku_tablo('profil').items():
         for k in ('K', 'C'):

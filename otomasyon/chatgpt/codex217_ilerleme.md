@@ -38,3 +38,14 @@ K yeniden ölçüldü. İlk ek koşumda nonnull yanlışlıkla store üzerinde d
 tablo.py 102 taban, 102+102+51 deney ve 102 profil satırını doğruladı.
 Her değişkenin her tekrarı ve ayrı sayaçlı kopyası tam çıktıyı denetledi.
 Seçim test_tumu. Ürüne dönüşüm uygulanmadı.
+
+## Ek havuz
+
+09.14 · Büyük K/C sırasıyla seyrek, fark ve FFT. İkinci turda sekiz
+IR kopyası ve K, üçüncüde K, ön denetimli kopya ve C. Üç boy, 41 tekrar.
+Ön denetim dahil büyük boy hızlanmaları sırasıyla 2,12×, 2,54×, 1,54×.
+İlk sayaç deseni sekiz yuvayı eşlediği için üretim durdu. Geri kenar ve
+hedef yükü ile sınırlandırınca yalnız beş sayaç kaldı. LLVM yerleşim
+uyarısından sonra aynı hedefin Clang yerleşimiyle koşum yenilendi.
+koruma_sina.c temiz 0, geçersiz sütun, taşan sayaç ve ikinin kuvveti
+olmayan boyu kabul eden üç bozma 2, 6, 9. tablo.py yeşil. Seçim test_tumu.
