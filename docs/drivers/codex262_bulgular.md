@@ -78,8 +78,10 @@ dört konuğu tek 60 saniyelik sınırda çalıştırmak için
 dışında. [Koşucu](../../tests/seri262/seri.py) TCG ve tek vCPU kullanır.
 Her konuğun yeni FAT imajı ve soketi build altında. Aynı anda tek
 QEMU çalışır. [Hücre denetimi](../../tests/seri262/terminal.py) canlı
-seri çıktıyı işler. [Konak testi](../../tests/seri262/ortak_test.kem)
+seri çıktıyı işler. [Konak testi](../../tests/seri262/ortak_test.kem.in)
 ortak öneki, kapasite reddini ve sütun ayarını denetler.
+[Üreteç](../../tests/seri262/ortak.py) beklenen önekleri Python ile
+hesaplar. Test kaynağı koşuma özel build dizininde oluşur.
 
 Her mimaride ayrı bir açılışta iki hesap kullanılır. Çıkış ve giriş
 arasında geçmiş taşınmaz. PC parola alanı için QEMU klavyesi, ARM64

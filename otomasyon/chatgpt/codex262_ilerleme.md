@@ -124,3 +124,13 @@ calistir_seri262 130/130 ve 11 hücre denetimi her iki tarafta geçti.
 kopyasında Dalga 14 ortak öneğine bir harf ekleme ve 25 kapasite
 bozmaları birlikte derlendi. İlk denetim sütun 15'te fazla e buldu,
 rc=1. Bu koşum kapasiteye ulaşmadan durdu.
+
+## Konak örneklerinin üretimi · 23.09
+
+Kök grafiği özyinelemeli alt make'i izleyemediği için üretilenler
+denetimi ortak_test.kem dosyasına tüketici bulamadı, rc=2.
+Dalga 223 gibi .kem.in şablonuna geçtim. Bir, iki ve üç kod noktalı
+Türkçe ortak önekleri, imleçleri ve sınırları Python hesaplıyor.
+Üretilen kaynağı dogrula.sh geçirdi. Üç ayrı modül bozması aynı
+kaynakla 3, 5 ve 8 döndürdü. Şablon ve üreteç seri262 önkoşulu,
+aynı 60 saniyelik sürede çalışıyor.

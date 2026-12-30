@@ -1,26 +1,32 @@
-// Python: os.path.commonprefix(["çilek","çiçek"]), len("echo çi son").
+// Ortak önek, imleç ve kapasiteyi ortak.py Python dizilerinden hesaplar.
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_metni };
 kullan drivers::ortak::utf8::{ utf8_coz };
 kullan drivers::seri::kabuk::{ seri_satir_yeni };
 kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_uygula };
 kullan drivers::seri::ekran::{ SeriEkran, seri_ekran_yeni };
 
-işlev main() -> tam32 {
+işlev dene(a: metin,b: metin,girdi: metin,hedef: metin,imlec: tam32,sinir: tam32) -> tam32 {
     değişken s: SatirDuzenleyici=seri_satir_yeni();
-    s.kodlar=utf8_coz("echo ç son"); s.imlec=6;
+    s.kodlar=utf8_coz(girdi); s.imlec=6;
     değişken yer: TabYeri=tab_yeri(&s);
     değişken bulunan: Dizi<metin> = [];
-    eşleş tab_uygula(&değişken s,yer.ayr,yanlış,["çilek","çiçek","ayva"],bulunan) {
+    eşleş tab_uygula(&değişken s,yer.ayr,yanlış,[a,b,"ayva"],bulunan) {
         hata(e)=>{ver 1;} tamam(v)=>{eğer değil v {ver 2;}}
     }
-    eğer dizi_boyut(bulunan)!=2 veya s.imlec!=7 veya değil metin_esit(satir_metni(s),"echo çi son") { ver 3; }
+    eğer dizi_boyut(bulunan)!=2 veya s.imlec!=imlec veya değil metin_esit(satir_metni(s),hedef) { ver 3; }
     // Tamamlamanın kapasiteyi aşması taslağı değiştirmemeli.
-    s.kod_siniri=11;
+    s.kod_siniri=sinir;
     bulunan=[];
-    eşleş tab_uygula(&değişken s,yer.ayr,yanlış,["çilek"],bulunan) {
+    eşleş tab_uygula(&değişken s,yer.ayr,yanlış,[a],bulunan) {
         hata(e)=>{eğer değil metin_esit(e,"komut uzun") {ver 4;}} tamam(v)=>{ver 5;}
     }
-    eğer s.imlec!=7 veya değil metin_esit(satir_metni(s),"echo çi son") { ver 6; }
+    eğer s.imlec!=imlec veya değil metin_esit(satir_metni(s),hedef) { ver 6; }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken sonuc: tam32=0;
+$deneyler
     değişken e: SeriEkran=seri_ekran_yeni("24",0);
     eğer e.en!=24 { ver 7; }
     için gen: ["","0","15","-3","32x","1001","9999999999999"] {
