@@ -11,3 +11,4 @@ Bozmalar tek eşleşme sayılarak uygulandı, her seferinde özgün baytlar geri
 - [x] 16.09.21 · 3 · Gerçek Clang 18, eksik Clang, 14.0 ve okunamayan sürüm, eksik LLD. Denetleme Clang olmadan geçti. 15→14 eşiği, eksik araç ve sürüm tanısı bozmaları ayrı ayrı rc=1. Seçim test_tumu.
 - [x] 16.10.53 · 4 · Landlock altında 17 kılavuz satırı, 42/42, 1/3, 27/36 ve kaldırma sonrası proje geçti. Yanlış giriş dosyası 1/3/42 ile, dolu ev yalıtım hatasıyla rc=1. Seçim test_tumu. İlk Gün öncesi belge154 atölyede 7 hatayla kırmızı.
 - [x] 16.11.49 · 5 · VSIX dosya listesi, dil ve gramer, kullanıcı ayarı, kurulu sunucuyla initialize ve shutdown geçti. Yanlış dil, yanlış yol ve LSP yerine sürüm yanıtı ayrı ayrı rc=1. Seçim test_tumu.
+- [x] 16.12.09 · 6 · Sürücü alt yapımından 4,43 sn, 66 üye. tutar.kem adını bozunca make rc=2, eksik yol bildirildi. Harita denetimi kayıt sonrasında.

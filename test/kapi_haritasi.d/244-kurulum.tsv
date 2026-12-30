@@ -1,0 +1,9 @@
+tools/kurulum/*	calistir_surucu_konak
+tests/kurulum244/*	calistir_surucu_konak
++tests/drivers/mk/244-kurulum.mk	calistir_surucu_konak calistir_kapi_kayit
++belgeler/Ilk_Gun.md	calistir_surucu_konak calistir_belge_baglari
++tools/surum/kemgu	calistir_surucu_konak
++tools/surum/kur.sh	calistir_surucu_konak
++tools/surum/paketle.py	calistir_surucu_konak
++tools/surum/vsix.py	calistir_surucu_konak
++tools/arac222/bicim.py	calistir_surucu_konak
