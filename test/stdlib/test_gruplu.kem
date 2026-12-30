@@ -1,0 +1,21 @@
+// Aynı parmak izli anahtarlarla dolgu, silme, güncelleme ve doluluk.
+işlev main() -> tam32 {
+    değişken t: Gruplu = grup_olustur(17);
+    değişken i = 0;
+    iken i < 17 {
+        eğer grup_koy(t, i*256, i) != 1 { ver 1; }
+        i = i + 1;
+    }
+    eğer grup_koy(t, -1, 8) != -1 veya grup_sil(t, -1) { ver 2; }
+    eğer değil grup_sil(t, 0) veya grup_var(t, 0) { ver 3; }
+    eğer grup_koy(t, 4096, -3) != 0 veya grup_koy(t, -1, 7) != 1 { ver 4; }
+    eşleş grup_bul(t, 4096) {
+        değer(v) => { eğer v != -3 { ver 5; } }
+        hiç => { ver 6; }
+    }
+    eşleş grup_bul(t, 0) { değer(_) => { ver 7; } hiç => { } }
+    değişken a = grup_benzersiz([-2, 1, -2, 0, 1]);
+    eğer dizi_boyut(a) != 3 veya a[0] != -2 veya a[1] != 1 veya a[2] != 0 { ver 8; }
+    eğer dizi_boyut(grup_benzersiz([])) != 0 { ver 9; }
+    ver 0;
+}

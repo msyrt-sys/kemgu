@@ -1,0 +1,249 @@
+kullan stdlib::sirali::{ hizli_sirala };
+kullan stdlib::matris::{ mat_carp, mat_gecerli_mi };
+
+// C185-003: işçiye yalnız kendi satırları ve sağ tarafın özel kopyası
+// gider. Her dalda bir görev, ana işçiyle birlikte en çok sekiz koşucu.
+işlev mat_satirlar(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32, pay: tam32) -> Dizi<tam32> {
+    eğer pay <= 1 veya m < 64 veya (m olarak tam64) * (n olarak tam64) * (p olarak tam64) < 8388608 {
+        ver mat_carp(a, b, m, n, p);
+    }
+    değişken orta = m / 2;
+    değişken sol = parcala(a, 0, orta*n);
+    değişken sag = parcala(a, orta*n, m*n);
+    değişken kopya = parcala(b, 0, n*p);
+    eşleş görev_başlat(|| mat_satirlar(sag, kopya, m-orta, n, p, pay/2)) {
+        tamam(g) => {
+            değişken ilk = mat_satirlar(sol, b, orta, n, p, pay/2);
+            değişken son: Dizi<tam32> = görev_birleştir(g);
+            değişken c: Dizi<tam32> = dizi_olustur(m*p);
+            için x: ilk { dizi_ekle(c, x); }
+            için y: son { dizi_ekle(c, y); }
+            ver c;
+        }
+        hata(_) => { ver mat_carp(a, b, m, n, p); }
+    }
+}
+
+// Görevli yol açıkça seçilir. Küçük veya geçersiz biçim tek çekirdeğe gider.
+genel işlev mat_carp_paralel(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32) -> Dizi<tam32> {
+    eğer değil mat_gecerli_mi(a, m, n) veya değil mat_gecerli_mi(b, n, p)
+        veya (m olarak tam64) * (p olarak tam64) > 2147483647 {
+        ver mat_carp(a, b, m, n, p);
+    }
+    // Sağ kopyanın bedelini yeterli satıra yay. 512 satırda iki,
+    // 1024 satırda dört, 2048 ve üstünde sekiz koşucuya izin ver.
+    değişken pay = 2;
+    eğer m >= 1024 { pay = 4; }
+    eğer m >= 2048 { pay = 8; }
+    ver mat_satirlar(a, b, m, n, p, pay);
+}
+
+// C185-002: sabit indisli yerleştirmeler LLVM'de şerit permütasyonuna
+// dönüşür. Üç katman (01,23), (02,13), (12). Aynı anahtarlar ayırt edilmez.
+işlev sirala_dort(v: vektör<tam32, 4>) -> vektör<tam32, 4> {
+    değişken x = v;
+    değişken y = vektor_eleman_yerlestir(x, 0, vektor_eleman(x, 1));
+    y = vektor_eleman_yerlestir(y, 1, vektor_eleman(x, 0));
+    y = vektor_eleman_yerlestir(y, 2, vektor_eleman(x, 3));
+    y = vektor_eleman_yerlestir(y, 3, vektor_eleman(x, 2));
+    değişken k = vektor_kucuk(x, y);
+    k = vektor_eleman_yerlestir(k, 1, vektor_eleman(k, 0));
+    k = vektor_eleman_yerlestir(k, 3, vektor_eleman(k, 2));
+    x = vektor_sec(k, x, y);
+    y = vektor_eleman_yerlestir(x, 0, vektor_eleman(x, 2));
+    y = vektor_eleman_yerlestir(y, 1, vektor_eleman(x, 3));
+    y = vektor_eleman_yerlestir(y, 2, vektor_eleman(x, 0));
+    y = vektor_eleman_yerlestir(y, 3, vektor_eleman(x, 1));
+    k = vektor_kucuk(x, y);
+    k = vektor_eleman_yerlestir(k, 2, vektor_eleman(k, 0));
+    k = vektor_eleman_yerlestir(k, 3, vektor_eleman(k, 1));
+    x = vektor_sec(k, x, y);
+    y = vektor_eleman_yerlestir(x, 1, vektor_eleman(x, 2));
+    y = vektor_eleman_yerlestir(y, 2, vektor_eleman(x, 1));
+    k = vektor_kucuk(x, y);
+    k = vektor_eleman_yerlestir(k, 2, vektor_eleman(k, 1));
+    ver vektor_sec(k, x, y);
+}
+
+// LSD: son baytta işaret bitini tersle. Her tur soldan sağa kararlı dağıtır.
+işlev taban_gecis(a: Dizi<tam32>, b: Dizi<tam32>, sayac: Dizi<tam32>, bit: tam32, isaret: tam32) {
+    değişken i = 0;
+    iken i < 256 { sayac[i] = 0; i = i + 1; }
+    için x: a {
+        değişken k = ((x >> bit) & 255) ^ isaret;
+        sayac[k] = sayac[k] + 1;
+    }
+    değişken bas = 0;
+    i = 0;
+    iken i < 256 {
+        değişken n = sayac[i];
+        sayac[i] = bas;
+        bas = bas + n;
+        i = i + 1;
+    }
+    için x: a {
+        değişken k = ((x >> bit) & 255) ^ isaret;
+        değişken yer = sayac[k];
+        b[yer] = x;
+        sayac[k] = yer + 1;
+    }
+}
+
+işlev sirala_tam(a: Dizi<tam32>) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    eğer n == 4 {
+        değişken v: vektör<tam32, 4> = vektor_yukle(a, 0);
+        vektor_sakla(a, 0, sirala_dort(v));
+        ver a;
+    }
+    eğer n < 256 { ver hizli_sirala(a); }
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    değişken sayac: Dizi<tam32> = dizi_olustur(256);
+    değişken i = 0;
+    iken i < 256 { dizi_ekle(sayac, 0); i = i + 1; }
+    i = 0;
+    iken i < n { dizi_ekle(b, 0); i = i + 1; }
+    taban_gecis(a, b, sayac, 0, 0);
+    taban_gecis(b, a, sayac, 8, 0);
+    taban_gecis(a, b, sayac, 16, 0);
+    taban_gecis(b, a, sayac, 24, 128);
+    ver a;
+}
+
+// Alt ağaçlar sıralama ve birleştirmeyi eşzamanlı yürütür.
+// Eşit anahtarda soldan al. Başlatma başarısızsa özgün dizi hazırdır.
+işlev sirala_dallar(a: Dizi<tam32>, pay: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    eğer n < 131072 veya pay == 1 { ver sirala_tam(a); }
+    değişken sol = parcala(a, 0, n/2);
+    değişken sag = parcala(a, n/2, n);
+    eşleş görev_başlat(|| sirala_dallar(sag, pay-pay/2)) {
+        tamam(g) => {
+            değişken ilk = sirala_dallar(sol, pay/2);
+            değişken son: Dizi<tam32> = görev_birleştir(g);
+            // İki yarı ayrı depoda. Birleştirme doğrudan bu dalın
+            // girdi dizisine yazılabilir, üçüncü dizi ve son kopya gerekmez.
+            değişken i = 0;
+            değişken j = 0;
+            iken i < n/2 ve j < n-n/2 {
+                değişken x = ilk[i];
+                değişken y = son[j];
+                eğer x <= y { a[i+j] = x; i = i + 1; }
+                değilse { a[i+j] = y; j = j + 1; }
+            }
+            iken i < n/2 { a[i+j] = ilk[i]; i = i + 1; }
+            iken j < n-n/2 { a[i+j] = son[j]; j = j + 1; }
+            ver a;
+        }
+        hata(_) => { ver sirala_tam(a); }
+    }
+}
+
+// [bas, bitis) aralığını ayrı depoya al. Çağıranın dizisi değişmez.
+// C185-005: eski tohumda son adı dizi modülündeki işlevle çakışıyor.
+genel işlev parcala(a: Dizi<tam32>, bas: tam32, bitis: tam32) -> Dizi<tam32> {
+    değişken i = bas;
+    değişken n = bitis;
+    eğer i < 0 { i = 0; }
+    eğer n > dizi_boyut(a) { n = dizi_boyut(a); }
+    eğer n <= i { ver []; }
+    değişken b: Dizi<tam32> = dizi_olustur(n - i);
+    iken i < n { dizi_ekle(b, a[i]); i = i + 1; }
+    ver b;
+}
+
+// Pay ana işçiyi içerir. Aşırı genişlik kaynak tüketimini büyütmesin.
+işlev pay_sinirla(p: tam32) -> tam32 {
+    eğer p < 1 { ver 1; }
+    eğer p > 16 { ver 16; }
+    ver p;
+}
+
+genel işlev sirala(a: Dizi<tam32>, pay: tam32) -> Dizi<tam32> {
+    ver sirala_dallar(a, pay_sinirla(pay));
+}
+
+// Her geri çağrı aynı girdi için aynı değeri vermeli. Dizi yakalayan
+// kapanış birden çok işçiye kopyalanamaz (L002).
+genel işlev esle(a: Dizi<tam32>, f: işlev(tam32) -> tam32, pay: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    değişken p = pay_sinirla(pay);
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    eğer p > 1 ve n >= 8192 {
+        değişken sag = parcala(a, n/2, n);
+        eşleş görev_başlat(|| esle(sag, f, p-p/2)) {
+            tamam(g) => {
+                değişken sol = esle(parcala(a, 0, n/2), f, p/2);
+                değişken son: Dizi<tam32> = görev_birleştir(g);
+                için x: sol { dizi_ekle(b, x); }
+                için y: son { dizi_ekle(b, y); }
+                ver b;
+            }
+            hata(_) => { }
+        }
+    }
+    için x: a { dizi_ekle(b, f(x)); }
+    ver b;
+}
+
+// Birleştirme sırası soldan sağa. İşlem birleşmeli, birim iki yanlı olmalı.
+genel işlev indirge(a: Dizi<tam32>, birim: tam32, f: işlev(tam32, tam32) -> tam32, pay: tam32) -> tam32 {
+    değişken n = dizi_boyut(a);
+    değişken p = pay_sinirla(pay);
+    eğer p > 1 ve n >= 8192 {
+        değişken sag = parcala(a, n/2, n);
+        eşleş görev_başlat(|| indirge(sag, birim, f, p-p/2)) {
+            tamam(g) => {
+                değişken sol = indirge(parcala(a, 0, n/2), birim, f, p/2);
+                değişken son: tam32 = görev_birleştir(g);
+                ver f(sol, son);
+            }
+            hata(_) => { }
+        }
+    }
+    değişken s = birim;
+    için x: a { s = f(s, x); }
+    ver s;
+}
+
+// Kapsayıcı tarama. Sağ yarıdaki her önekin soluna sol toplamı ekle.
+genel işlev tara(a: Dizi<tam32>, birim: tam32, f: işlev(tam32, tam32) -> tam32, pay: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    değişken p = pay_sinirla(pay);
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    eğer p > 1 ve n >= 8192 {
+        değişken sag = parcala(a, n/2, n);
+        eşleş görev_başlat(|| tara(sag, birim, f, p-p/2)) {
+            tamam(g) => {
+                değişken sol = tara(parcala(a, 0, n/2), birim, f, p/2);
+                değişken son: Dizi<tam32> = görev_birleştir(g);
+                değişken ek = sol[n/2-1];
+                için x: sol { dizi_ekle(b, x); }
+                için y: son { dizi_ekle(b, f(ek, y)); }
+                ver b;
+            }
+            hata(_) => { }
+        }
+    }
+    değişken s = birim;
+    için x: a { s = f(s, x); dizi_ekle(b, s); }
+    ver b;
+}
+
+// Kesirli toplama birleşmeli değildir. Yaprakların sınırları ve
+// toplamların sırası paydan bağımsızdır. Son parça kısa olabilir.
+genel işlev kesirli_topla(a: Dizi<kesirli64>) -> kesirli64 {
+    değişken s: kesirli64 = 0.0;
+    değişken i = 0;
+    iken i < dizi_boyut(a) {
+        değişken t: kesirli64 = 0.0;
+        değişken k = 0;
+        iken k < 1024 ve i < dizi_boyut(a) {
+            t = t + a[i];
+            i = i + 1;
+            k = k + 1;
+        }
+        s = s + t;
+    }
+    ver s;
+}
