@@ -1,5 +1,4 @@
 tests/masa218/*	calistir_arm_surucu_ssh calistir_x86_surucu_seri
-+test/kullanici/masaustu.kem	calistir_arm_surucu_ssh calistir_x86_surucu_seri
 +drivers/ekran/yazi_gri.kem	calistir_arm_surucu_ssh calistir_x86_surucu_seri
 +tests/drivers/mk/218-masa.mk	calistir_arm_surucu_ssh calistir_x86_surucu_seri calistir_kapi_kayit
 docs/drivers/codex218*	calistir_belge_baglari
