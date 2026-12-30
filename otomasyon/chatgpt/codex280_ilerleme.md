@@ -65,3 +65,15 @@ kullanıldı. Tam takım seçilirse çalıştırma yerine bölüm kapısı koşu
   5,80 sn. Ayrı 280-proje.mk içinde, konak şemsiyesine bağlı.
   Kılavuzda tek çarpanı 8 yapınca aynı hedef rc 2, program rc 0 ve
   yanlış 21. Geri alma bayt bayt doğrulandı.
+
+Harita, işaret ettiği dosyalar commit edildikten sonra denetlendi.
+Proje 7,41 sn. 1426 canlı satır, 1084 kapı, 94 gerekçeli istisna.
+Seçici 8 hedefe indi. Aralarında ilgisiz deneyleri de çağıran
+calistir_surucu_konak var. Paralel ek gereği bu şemsiyeyi çalıştırmadım.
+
+## Ek havuz · 02.48 · İlk iki tur
+
+- Her projede üç ayrı, derlenebilir hesap bozması. İlk tur üç projede
+  de 1/3, toplam 3/9. Üçü de aynı ölçüde geride.
+- Aynı dokuz bozmada ikinci tur 6/9. Sıfır ürün, sıfır koli ve 18 ürün
+  ile her proje birer ek hata buldu. Yeni 9/9 şartı hâlâ kırmızı.

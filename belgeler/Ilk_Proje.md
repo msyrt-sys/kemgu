@@ -96,6 +96,7 @@ cat > arac/sina.kem <<'KEM'
 kullan koli::{koli_say};
 işlev main() -> tam32 {
     eğer koli_say(17) != 3 { ver 1; }
+    eğer koli_say(0) != 0 { ver 1; }
     yazdir_metin("Koli geçti");
     ver 0;
 }
@@ -142,6 +143,7 @@ cat > kitaplik/sina.kem <<'KEM'
 kullan fiyat::{ucret};
 işlev main() -> tam32 {
     eğer ucret(2) != 19 { ver 1; }
+    eğer ucret(0) != 5 { ver 1; }
     yazdir_metin("Fiyat geçti");
     ver 0;
 }
@@ -177,6 +179,7 @@ kullan koli::{koli_say};
 kullan fiyat::{ucret};
 işlev main() -> tam32 {
     eğer ucret(koli_say(19)) != 33 { ver 1; }
+    eğer ucret(koli_say(18)) != 26 { ver 1; }
     yazdir_metin("Sevkiyat geçti");
     ver 0;
 }
