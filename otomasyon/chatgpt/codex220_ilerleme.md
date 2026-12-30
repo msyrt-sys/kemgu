@@ -25,3 +25,8 @@ paralel koşum eki gereği başlatmadım. Doğrudan bölüm denetimi için
   Ayrı kitap koşusu üçer çözüm aradı. 12 çözüm eklendi.
   `calistir_kitap` 156 koşum (README dahil), 72 ret, sıfır parça.
   `calistir_belge_baglari` ve `calistir_kapi_kayit` geçti.
+- 09.14 · 3. Başvuru. 417 genel işlevin sınamadaki çağrısı ve
+  kaynak satırı, iki şablondaki 13 işlevin birlikte derlenmesi geçti.
+  İlk matris çağrısında aynı diziyi iki kere geçirmek L002 verdi.
+  İkinci matrisi ayrı kurdum. Altı bozma kırmızı. Bağ denetimi
+  geçici modül adını depo dosyası sandı, yazımı düzelttim.

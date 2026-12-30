@@ -10,5 +10,6 @@ else
 belge220: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -IB -X utf8 tests/belge220/kitap.py
 	@python3 -IB -X utf8 tests/belge220/tani.py
+	@python3 -IB -X utf8 tests/belge220/kitaplik.py
 endif
 endif

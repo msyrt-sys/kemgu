@@ -43,7 +43,8 @@ işlev main() -> tam32 {
 Bu dört şeridin sonuncusu 3 numaralıdır. Şeritlerin tipi aynıdır.
 Şerit sayısı 2, 4, 8, 16, 32 veya 64 olabilir.
 [İmza ve maliyet dizininde](../stdlib/README.md) her modülün önkoşuluna
-ve onu kullanan testlere bakabilirsin.
+ve onu kullanan testlere bakabilirsin. [Çağrı rehberi](../stdlib/Cagrilar.md)
+örnekleri ve panik koşullarını yan yana gösterir.
 
 Şerit sayısını onaltılık, ikilik veya alt çizgili sayı olarak da
 yazabilirsin. Burada üç gösterim de dört şerit bildirir.

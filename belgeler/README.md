@@ -69,6 +69,7 @@ Dilin hangi birleşimlerde ölçüldüğü [doğruluk matrisinde](../docs/driver
 
 ### Standart kütüphane
 
+- [İşlev çağrıları ve panik koşulları](stdlib/Cagrilar.md)
 - [Standart kütüphane sözleşmeleri](stdlib/README.md)
 - [Diziler](stdlib/dizi.md)
 - [Dosya işlemleri](stdlib/dosya.md)

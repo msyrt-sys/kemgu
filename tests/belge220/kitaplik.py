@@ -1,0 +1,103 @@
+"""Genel işlev envanteri, kaynak satırları ve şablon çağrıları."""
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path("tools/belge").resolve())]
+from kitap import kirmizi
+from stdlib import imzalar, oku, temizle, testler
+
+REHBER = Path("belgeler/stdlib/Cagrilar.md")
+
+
+def envanter():
+    for p in sorted(Path("stdlib").rglob("*.kem*")):
+        if p.name.endswith((".kem", ".kem.in")):
+            for tur, ad, _ in imzalar(temizle(oku(p))):
+                if tur == "işlev":
+                    yield p.as_posix(), ad
+
+
+def satirlar(s, beklenen):
+    maliyet = {}
+    for satir in oku("tools/belge/sozlesme.tsv").splitlines():
+        k, _, hata, sure = satir.split("\t")
+        maliyet[k] = (sure, "panik" in hata)
+    gorulen = set()
+    ek = {}
+    modul = ""
+    for satir in s.splitlines():
+        if satir.startswith("## ["):
+            modul = satir[4:].split("]")[0]
+        if not re.match(r"^`\w+` \|", satir):
+            continue
+        isim, anlam, sure, panik, ornek = satir.split(" | ")
+        ad = isim.strip("`")
+        kimlik = (modul, ad)
+        if kimlik in gorulen or kimlik not in beklenen:
+            raise ValueError(f"Geçersiz işlev {kimlik}")
+        gorulen.add(kimlik)
+        if (not anlam.endswith((".", "?")) or not re.search(r"\w", anlam)
+                or not re.fullmatch(r"O\([\w·√²+() ]+\)", sure) or not panik.strip()):
+            raise ValueError(f"Eksik açıklama {kimlik}")
+        if modul.endswith(".in"):
+            ek[ad] = ornek.strip("`")
+            if not ek[ad].startswith(ad + "("):
+                raise ValueError(f"Şablon çağrısı farklı {ad}")
+            continue
+        bedel, durur = maliyet[Path(modul).stem + "." + ad]
+        if bedel != sure or (durur and panik == "—"):
+            raise ValueError(f"Maliyet veya panik farklı {kimlik}")
+        m = re.fullmatch(r"\[`(.+?)`\]\(\.\./\.\./(.+)#L(\d+)\)", ornek)
+        if not m or Path(m[2]) not in dict(testler(modul)):
+            raise ValueError(f"Örnek yolu farklı {kimlik}")
+        metin = oku(m[2]).splitlines()
+        c = m[1].replace(r"\|", "|")
+        no = int(m[3]) - 1
+        if (not c.startswith(ad + "(") or not c.endswith(")") or not 0 <= no < len(metin)
+                or not re.search(rf"\b{ad}\(", metin[no].split("//")[0])
+                or c not in " ".join(" ".join(metin[no:no+20]).split())):
+            raise ValueError(f"Örnek çağrısı farklı {kimlik}")
+    if gorulen != beklenen:
+        raise ValueError(f"İşlev kapsamı farklı {sorted(beklenen - gorulen)}")
+    return ek
+
+
+def sablonlar(ek):
+    with tempfile.TemporaryDirectory(dir="build") as td:
+        yollar = []
+        for p in sorted(Path("stdlib").glob("*.kem.in")):
+            shutil.copyfile(p, Path(td) / p.stem)
+            yollar.append("kullan " + Path(p.stem).stem + "::*;")
+        satirlar = [*yollar, "işlev main() -> tam32 {", "değişken a: Dizi<tam32> = [2, 1, 2, 3];",
+                    "değişken b: Dizi<tam32> = [1, 0, 0, 1];", "değişken t = " + ek["grup_olustur"] + ";"]
+        for ad, c in ek.items():
+            if ad != "grup_olustur":
+                satirlar.append(c + ";")
+        p = Path(td) / "ornek.kem"
+        p.write_bytes("\n".join([*satirlar, "ver 0; }"]).encode())
+        r = subprocess.run(["build/codegen", "--llvm", p], check=True, stdout=subprocess.PIPE, timeout=30)
+        if not r.stdout.startswith(b"target triple"):
+            raise ValueError("Şablonların ara kodu eksik")
+
+
+if __name__ == "__main__":
+    s = oku(REHBER)
+    anahtarlar = set(envanter())
+    ek = satirlar(s, anahtarlar)
+    sablonlar(ek)
+    print(len(anahtarlar) - len(ek), "bağlı çağrı,", len(ek), "derlenen şablon çağrısı")
+    kirmizi(lambda: satirlar(s, anahtarlar | {("stdlib/ag.kem", "yeni")}), "İşlev kapsamı")
+    for eski, yeni, iz in [
+        ("TCP bağlantısı açar.", "", "Eksik açıklama"),
+        ("TCP bağlantısı açar. | O(n)", "TCP bağlantısı açar. | O(1)", "Maliyet veya panik"),
+        ("n > 46 |", "— |", "Maliyet veya panik"),
+        ('gonder(b, "X")', 'gonder(b, "Z")', "Örnek çağrısı"),
+        ("grup_bul(t, 7)", "grup_var(t, 7)", "Şablon çağrısı"),
+    ]:
+        if s.count(eski) != 1:
+            raise ValueError(eski)
+        kirmizi(lambda: satirlar(s.replace(eski, yeni), anahtarlar), iz)
