@@ -110,6 +110,14 @@ def omur(c, q, w, img, tekrar):
     print('Soket iadesi', tekrar, 'tur', ilk, '→', ilk+2, '→', soketler())
 
 
+def dhcp_al(seri, surec):
+    """DHCP OK isteğin gönderildiğini söyler. Süreç, adres kiralanmadan da açılabilir."""
+    b = seri_komut(seri, 'ag dhcp')
+    assert b'DHCP OK' in b, b
+    bekle('DHCP kirası', lambda: seri_komut(seri, 'ag durum'),
+          lambda b: b'DHCP 3 ip 10.0.2.15' in b, sure=20, surec=surec, aralik=.1)
+
+
 def istemciler(adlar, calistir, http):
     if 'cozumle' in adlar:
         calistir('cozumle localhost', b'127.0.0.1\n')
@@ -139,8 +147,7 @@ def x86(w, derleyici, adlar):
             with ser.open('rb') as f:
                 f.seek(0, 2)
                 seri = SeriAkis(p, f)
-                dhcp = seri_komut(seri, 'ag dhcp')
-                assert b'DHCP OK' in dhcp, dhcp
+                dhcp_al(seri, p)
 
                 def calistir(komut, cikti):
                     b = seri_komut(seri, 'baslat '+komut)

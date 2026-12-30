@@ -814,6 +814,8 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
     tuz = '0123456789abcdef0123456789abcdef'
     ozet = sha256((tuz+parola).encode()).hexdigest()
     fikstur['sistem'] = {'kullanicilar': f'yonetici:0:0:/ev:{tuz}:{ozet}\n'.encode()}
+    # Parlaklık 100, ekran 3×5 saniye boşta kalınca kararır.
+    fikstur['ayarlar']['ekran'] = bytes([100, 3])
     veri_yukle(w, veri, fikstur)
     with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -839,6 +841,10 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
         c.input(parola)
         uygulama_hucre(c, *gorunum139.hucre(satir=1), 'masa-kaydi')
         c.input('echo acildi')
+        uygulama_hucre(c, *gorunum139.hucre(satir=3), 'acildi')
+        # Ekran uykusu ekranı siler. Uyanınca değişmemiş kareler de yeniden gönderilmeli.
+        uygulama_hucre(c, *gorunum139.hucre(satir=3), ' '*6, on=0, arka=0, sure=60)
+        c.vurus('shift')
         uygulama_hucre(c, *gorunum139.hucre(satir=3), 'acildi')
         assert parola.encode() not in c.output() and b'yanlis43' not in c.output()
         kapat(c, konum)

@@ -6,7 +6,7 @@ from struct import unpack_from
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
-from ag104 import (CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, imajlar,
+from ag104 import (dhcp_al, CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, imajlar,
                    kabuk_ac, seri_komut)
 from arm_kabuk_parite import ISTEM
 from bekle import bekle
@@ -178,7 +178,7 @@ def kos(w, arm, adlar, adet, adim, kip, *, ek_veri=None, hazirlayici=None, **olc
             f.seek(0, 2)
             s = SeriAkis(p, f)
             if 'sunucu' in adlar:
-                assert b'DHCP OK' in seri_komut(s, 'ag dhcp')
+                dhcp_al(s, p)
 
             def bitir():
                 b = s.bekle(b'KABUK_HAZIR\n', 15)

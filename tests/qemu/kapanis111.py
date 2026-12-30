@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
-from ag104 import CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, derle, imajlar, kabuk_ac, seri_komut
+from ag104 import dhcp_al, CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, derle, imajlar, kabuk_ac, seri_komut
 from arm_kabuk_parite import ISTEM
 from hizmet111 import baglan
 from http111 import VERI, iste, kesitler, yanit
@@ -115,7 +115,7 @@ def kos(w, arm, n, kip):
             with ser.open('rb') as f:
                 f.seek(0, 2)
                 s = SeriAkis(p, f)
-                assert b'DHCP OK' in seri_komut(s, 'ag dhcp')
+                dhcp_al(s, p)
                 seri_komut(s, 'cd /diskler/usb0p2/bin')
                 if kip != 'sunucu':
                     kes(s, False)

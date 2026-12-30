@@ -7511,3 +7511,8 @@
   yakaladığı dizi taşıyan işlevde alınır.
 - **30.12 · tr_TR yerelinde `[a-z]` "i" harfini kapsamaz:** G6'da `birikme` kapısı 15 kipin 7'sini koşuyordu. `Makefile` artık
   `LC_COLLATE=C` verir.
+- [x] C208-001 [Y] → **D-1639 (30.12):** masaüstü ekranı bileştiricinin dışında sildiğinde (kilit, ekran uykusu, kip değişimi) hücre izi
+  geçersiz sayılmıyordu: dalga 200'ün "değişmeyen şerit gönderilmez" kuralı silinmiş ekranı güncel sanıyor, kilit açılınca terminal
+  gelmiyordu (ARM ve x86). Bütün silmeler `masa_ekran_sil`den geçer. `dalga43-kilit` artık ekran uykusundan uyanmayı da ölçer.
+- **30.12 · `ag dhcp` "DHCP OK"i isteği gönderince yazar:** süreç açma hızlanınca (dalga 210) `ag104`te `nc` adresten önce koştu (-99).
+  `dhcp_al` kirayı bekler; aynı eksik `ag105`, `kapanis111`, `hizmet111` ve `omur140`ta da vardı.

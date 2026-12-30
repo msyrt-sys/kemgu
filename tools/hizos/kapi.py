@@ -23,8 +23,8 @@ def denetle(s):
         assert k['rgb'] == beklenen[ad], (ad, k['rgb'])
         tavan(ad+'.piksel', k['piksel'], kat*k['degisen'])
     tavan('kaydir.govde', s['kaydir']['govde'], 1_500_000)
-    # is.elf yükleri ve yeni pencere. python3 -c "print(10+3+2048+256)"
-    assert s['baslat']['sayfa'] == 2317, s['baslat']
+    # is.elf yükleri ve yeni pencere: kuruluş 7+3+2048+256, kapanışta 10 tablo sayfası (dalga 210'dan önce memset'ti, sayılmazdı).
+    assert s['baslat']['sayfa'] == 7+3+2048+256+10, s['baslat']
     tavan('tcp_tur.konsol', s['tcp_tur']['konsol'], 9_000_000)
     asamalar = ('ovmf_efi', 'cekirdek', 'tarama', 'masaustu')
     a = s['acilis']

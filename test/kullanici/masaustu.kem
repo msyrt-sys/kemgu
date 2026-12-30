@@ -1597,11 +1597,17 @@ işlev masa_fontu() -> MasaIcerik {
         ver *ptr;
     }
 }
+// Ekran bileştiricinin dışında silinince iz ekranla uyuşmaz: eşit sayılan kareler gönderilmez, kilitten ya da ekran
+// uykusundan dönüşte eski görüntü kalırdı. Masaüstünde ekranı silen tek yol budur.
+işlev masa_ekran_sil(renk: tam64) -> tam64 {
+    güvensiz { masa_iz_gecersiz=doğru; }
+    ver sis_ekran_temizle(renk);
+}
 işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
     güvensiz {
         // Panel katmanı bileştiricinin dışından yazılıyor. Saat ise
         // masa yüzeyinin altında, saniye geçişi izi geçersiz kılmaz.
-        eğer masa_oran!=100 veya y*16<((masa_fiz_yuk-MASA_CUBUK_YUK) olarak tam64) {
+        eğer masa_oran!=100 veya masa_fiz_yuk==0 veya y*16<((masa_fiz_yuk-MASA_CUBUK_YUK) olarak tam64) {
             masa_iz_gecersiz=doğru;
         }
         eğer masa_oran==100 veya masa_font_baglam==0 { ver sis_hucre(y,x,s,on,arka); }
@@ -3651,7 +3657,7 @@ işlev masa_kilit_ciz(m: &PencereMasa,adet: tam32,ileti: metin) -> mantıksal {
         masa_panel_satir(m,8,"Parolanı unuttuysan yöneticine başvur",yanlış);
 }
 işlev masa_kilit_ekran(m: &PencereMasa,olay: tam64,tampon: tam64) -> mantıksal {
-    eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 { ver yanlış; }
+    eğer masa_ekran_sil(PNC_ARKA olarak tam64)!=0 { ver yanlış; }
     değişken boy: tam32=0;
     değişken adet: tam32=0;
     değişken ileti: metin="";
@@ -3967,7 +3973,7 @@ işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,
     // Son hücre satırı saat ve düğmeler için eksiksiz kalır.
     pnc_masa_boyutla(m,mantik_gen,mantik_yuk/16*16-MASA_CUBUK_YUK);
     güvensiz { masa_simgeleri_sigar(masa_font_baglam,m); }
-    ver sis_ekran_temizle(PNC_ARKA olarak tam64)==0;
+    ver masa_ekran_sil(PNC_ARKA olarak tam64)==0;
 }
 işlev masa_efi_oku(is: tam64) -> metin {
     değişken fd: tam64=sis_ac("/EFI/KEMGU/AYAR.TXT",0);
@@ -9126,7 +9132,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     eğer (erisim.kipler&4)!=0 ve ayir_gen<1920 { ayir_gen=1920; }
     eğer (erisim.kipler&32)!=0 { ayir_gen=MASA_EN_GEN; }
     değişken h: MasaHasar=masa_hasar_kur(&m,is+512,ayir_gen);
-    eğer (denetimler ve h.taban==0) veya sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 { ver 3; }
+    eğer (denetimler ve h.taban==0) veya masa_ekran_sil(PNC_ARKA olarak tam64)!=0 { ver 3; }
     eğer h.taban!=0 {
         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
         eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
@@ -9217,7 +9223,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     iken doğru {
         eğer oturum ve (guc_ekran veya sis_tik()-son_girdi>=(100*erisim.bos_sn) olarak tam64) {
             guc_ekran=yanlış;
-            eğer sis_ekran_temizle(0)!=0 { ver 3; }
+            eğer masa_ekran_sil(0)!=0 { ver 3; }
             değişken uyandi: mantıksal=yanlış;
             iken değil uyandi {
                 eğer sis_terminal_olay(olay,250)<0 { ver 3; }
@@ -10741,7 +10747,7 @@ işlev masa_izleme(olay: tam64,z: &değişken IzlemePencere) -> tam64 {
     güvensiz { baglam=(z olarak *IzlemePencere) olarak tam64; }
     değişken taban: tam64=olay+64;
     değişken olcum: tam64=taban+(MASA_GEN olarak tam64)*4;
-    eğer sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 veya değil masa_izleme_ciz(&m,taban,baglam) { ver 3; }
+    eğer masa_ekran_sil(PNC_ARKA olarak tam64)!=0 veya değil masa_izleme_ciz(&m,taban,baglam) { ver 3; }
     iken m.odak>=0 {
         eğer sis_sistem_olcum(olcum,48)!=0 { ver 3; }
         değişken ornek: IzlemeSayac=IzlemeSayac{ms:sis_alan(olcum,0),tik:sis_alan(olcum,1),bos:sis_alan(olcum,2),
@@ -10819,7 +10825,7 @@ işlev masa_ilk_alan(p: tam64,g: &değişken MasaIlkGorunum,adim: tam32,ad: meti
     iken doğru {
         değişken renk: IlkAcilisPalet=ilk_acilis_palet(g.karsit);
         eğer yeniden {
-            sis_ekran_temizle(renk.arka olarak tam64);
+            masa_ekran_sil(renk.arka olarak tam64);
             masa_ilk_hucre(p+224,g,2,"İlk açılış",renk.vurgu_on,renk.baslik);
             masa_ilk_hucre(p+224,g,4,ad,renk.on,renk.arka);
             masa_ilk_hucre(p+224,g,6,aciklama,renk.aciklama,renk.arka);

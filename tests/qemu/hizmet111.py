@@ -13,7 +13,7 @@ from time import monotonic
 
 from bekle import bekle, konuk_izle
 
-from ag104 import CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, derle, imajlar, kabuk_ac, seri_komut
+from ag104 import dhcp_al, CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, derle, imajlar, kabuk_ac, seri_komut
 from arm_kabuk_parite import ISTEM
 from http111 import VERI, iste, yanit
 from smp_kahin import sayac, semboller
@@ -175,7 +175,7 @@ def x86(w, elf, derleyici):
         with ser.open('rb') as f:
             f.seek(0, 2)
             seri = SeriAkis(p, f)
-            assert b'DHCP OK' in seri_komut(seri, 'ag dhcp')
+            dhcp_al(seri, p)
             seri_komut(seri, 'cd /diskler/usb0p2/bin')
             ham = b'sunucu http /diskler/usb0p2/bin'
             for i, tus in enumerate(ham, 1):
