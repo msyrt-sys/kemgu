@@ -322,6 +322,7 @@ function etkinlestir(v, baglam, spawn) {
             const {data} = await kayit.belirtecler;
             if (acik.get(uri) !== kayit || kayit.surum !== d.version) return [];
             const adlar = [];
+            let golgeOlabilir = false;
             let line = 0, character = 0;
             for (let j = 0; j < data.length; j += 5) {
                 line += data[j];
@@ -331,8 +332,13 @@ function etkinlestir(v, baglam, spawn) {
                 const bitis = character + ad.length;
                 if (s.slice(character, bitis) !== ad) continue;
                 const secim = kayit.secimler.find(x => x.i === line && x.bas <= character && bitis <= x.son);
-                if (!secim && (/(?:\.|::)\s*$/.test(s.slice(0, character)) ||
-                    !/^\s*\(/.test(s.slice(bitis)))) continue;
+                if (!secim) {
+                    // Tüm geçişler çağrıysa aynı adla yerel bildirim olamaz.
+                    // Bir bağ adayı varsa gölgeyi tek tek sunucuya çözdür.
+                    const on = s.slice(0, character), son = s.slice(bitis);
+                    if (!/^\s*\(/.test(son) || /işlev\s+$/.test(on)) golgeOlabilir = true;
+                    if (/(?:\.|::)\s*$/.test(on) || /^\s*:(?!:)/.test(son)) continue;
+                }
                 const range = {start: {line, character}, end: {line, character: bitis}};
                 adlar.push({uri, range, modul: secim?.modul});
             }
@@ -341,7 +347,7 @@ function etkinlestir(v, baglam, spawn) {
             const yol = path.join(path.dirname(d.uri.fsPath), kaynak[0].modul + '.kem');
             const yan = [...acik.values()].find(x => x.d.uri.fsPath === yol);
             if (!yan) return [];
-            return [{yan, adlar}];
+            return [{yan, adlar, golgeOlabilir}];
         }
 
         async function gezin(kayit, p, tur, ek, normal) {
@@ -365,7 +371,8 @@ function etkinlestir(v, baglam, spawn) {
                     x.range.start.line === p.line && x.range.start.character <= p.character &&
                     p.character <= x.range.end.character));
                 if (!bag) return tur === 'definition' ? null : normal();
-                const simgeler = await iste('textDocument/documentSymbol', {textDocument: {uri: bag.yan.uri}});
+                bag.yan.simgeler ??= iste('textDocument/documentSymbol', {textDocument: {uri: bag.yan.uri}});
+                const simgeler = await bag.yan.simgeler;
                 const aday = simgeler.filter(x => x.name === ad && x.kind === 12);
                 if (aday.length !== 1) return normal();
                 hedef = {uri: bag.yan.uri, range: aday[0].selectionRange};
@@ -386,10 +393,10 @@ function etkinlestir(v, baglam, spawn) {
                 }
             }
             const sonuc = await sor(tur, hedef.uri, yer, ek);
-            for (const {adlar} of ilgili) {
+            for (const {adlar, golgeOlabilir} of ilgili) {
                 for (const x of adlar) {
                     // Yerel bağ ve başka modülün aynı adlı işlevi korunur.
-                    if (!x.modul && await sor('definition', x.uri, x.range.start)) continue;
+                    if (golgeOlabilir && !x.modul && await sor('definition', x.uri, x.range.start)) continue;
                     if (tur === 'references') {
                         if (!sonuc.some(y => y.uri === x.uri && ayni(y.range.start, x.range.start)))
                             sonuc.push({uri: x.uri, range: x.range});

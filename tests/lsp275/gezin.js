@@ -28,7 +28,8 @@ const sirala = liste => liste.map(x => JSON.stringify(x)).sort();
 async function dene() {
     const yan = dosya('yan', 'genel işlev ölç() -> tam32 { ver 7; }');
     const a = dosya('bir', 'kullan yan; işlev f() -> tam32 { yazdir("😀 ölç"); ver yan::ölç(); }');
-    const b = dosya('iki', 'kullan yan::{ölç};\n// ölç()\nişlev g() -> tam32 { ver ölç(); }');
+    const b = dosya('iki', 'kullan yan::{ölç};\n// ölç()\nişlev t(ölç: işlev() -> tam32) -> tam32 { ver ölç(); }\n' +
+        'işlev x() -> tam32 { değişken a = ölç; ver a(); }\nişlev g() -> tam32 { ver ölç(); }');
     const c = dosya('üç', 'işlev ölç() -> tam32 { ver 5; }');
     const o = ortam(yan, process.argv[3]);
     const {v, alan, olaylar} = o;
@@ -54,7 +55,8 @@ async function dene() {
         }
         const hedef = yer(yan, yan.metin.indexOf('ölç'));
         const liste = [hedef, yer(a, a.metin.lastIndexOf('ölç')),
-            yer(b, b.metin.indexOf('ölç')), yer(b, b.metin.lastIndexOf('ölç'))];
+            yer(b, b.metin.indexOf('ölç')), yer(b, b.metin.indexOf('ölç;')),
+            yer(b, b.metin.lastIndexOf('ölç'))];
         const parcalar = new Map();
         const secim = await v.tanim.provideDefinition(b, liste[2].start);
         assert.deepEqual(secim && duz(secim), hedef, 'seçmeli tanım');

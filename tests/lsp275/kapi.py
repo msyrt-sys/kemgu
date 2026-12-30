@@ -32,6 +32,7 @@ TANI = [
 
 
 GEZIN = [
+    ("golgeOlabilir && !x.modul", "false && !x.modul", "başvuru kümesi"),
     ("if (tur === 'definition') return hedef;", "if (tur === 'definition') return null;", "seçmeli tanım"),
     ("sonuc.push({uri: x.uri, range: x.range});", "void 0;", "başvuru kümesi"),
     ("liste.push({range: x.range, newText: ek.newName});", "void 0;", "adlandırma kümesi"),

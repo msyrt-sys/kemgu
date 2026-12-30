@@ -37,3 +37,10 @@ Elde başlatılan deneyler /home/msyrt/sinirli.sh altında.
 6. 01.30 · make -j2 -f Makefile -f tests/drivers/Makefile.drivers
    calistir_lsp275 ilk koşum 9,453 sn. 16 ayrı çalışan istemci
    bozması beklenen iddiayı düşürdü. Süre sınırı 60 sn.
+
+Ek tur 2 · 01.32 · taskset -c 8 python3 -IB tests/lsp275/ek.py
+ile 500 çağrıda tanım, başvuru ve adlandırma istekleri en az
+3/504/504 → 2/3/3. Süreler 3,499/416,755/400,570 ms'den
+3,966/9,622/6,115 ms'ye geldi. Tanım süresinde kazanç yok.
+İşlev değerini de kapsayan beş konumda gölgelenen parametre ve
+çağrısı korunuyor. Gölge çözümünü kapatma kırmızı.
