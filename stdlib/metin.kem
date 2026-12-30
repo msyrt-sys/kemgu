@@ -314,6 +314,15 @@ işlev metin_ilk_aday(d: Dizi<tam8>, ilk_bayt: tam8, son_bayt: tam8, m: tam32) -
             eğer vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) { ver baş; }
             baş = baş + 16;
         }
+        // Dört ve daha uzun desenlerde örtüşen son blok da boşsa
+        // KMP önekini kurma. Kısa desenin tekil kuyruğu daha ucuz.
+        eğer m > 3 ve baş <= sınır {
+            değişken x: vektör<tam8, 16> = vektor_yukle(d, sınır - 15);
+            değişken y: vektör<tam8, 16> = vektor_yukle(d, sınır + m - 16);
+            eğer değil vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) {
+                ver sınır + 1;
+            }
+        }
     }
     ver baş;
 }
@@ -508,28 +517,11 @@ işlev metin_coklu_indeks(s: metin, alt: metin, m: tam32) -> seçimlik<tam32> {
         }
         ver hiç;
     }
-    // Kısa metinde iki ucu da tutan bir aday yoksa önek tablosu
-    // gereksiz. Son 16 başlangıcı örtüşen bir yükle tamamla.
+    // Örtüşen son blokla tüm başlangıçlar elenirse KMP kurma.
     eğer m <= 128 ve metin_bayt(s, 127) == 0 {
         değişken d = metin_baytlari(s);
-        değişken son = dizi_boyut(d) - m;
-        eğer son < 0 { ver hiç; }
-        eğer son >= 15 {
-            değişken a: vektör<tam8, 16> = vektor_doldur(metin_bayt(alt, 0));
-            değişken b: vektör<tam8, 16> = vektor_doldur(metin_bayt(alt, m - 1));
-            değişken i = 0;
-            değişken tara = doğru;
-            iken tara {
-                değişken x: vektör<tam8, 16> = vektor_yukle(d, i);
-                değişken y: vektör<tam8, 16> = vektor_yukle(d, i + m - 1);
-                eğer vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) { tara = yanlış; }
-                değilse {
-                    eğer i == son - 15 { ver hiç; }
-                    i = i + 16;
-                    eğer i > son - 15 { i = son - 15; }
-                }
-            }
-        }
+        değişken aday = metin_ilk_aday(d, metin_bayt(alt, 0), metin_bayt(alt, m - 1), m);
+        eğer aday > dizi_boyut(d) - m { ver hiç; }
     }
     // Kısa metinde yokluğu doğrudan sınamak önek kurulumundan ucuz.
     eğer metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver hiç; }

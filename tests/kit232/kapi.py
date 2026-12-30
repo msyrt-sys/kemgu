@@ -17,7 +17,7 @@ TAVAN = {
              "dizi_kume_ekle$ptr": 463, "eslem_bul_ya_da$i32$i32": 259},
     "metin": {"metin_dort": 5, "metin_dortlu": 33, "metin_yinele": 35,
               "tekrarla": 256, "metin_liste_ekle": 92, "birlestir_liste": 282,
-              "metin_coklu_indeks": 381, "sozluk_karsilastir": 191},
+              "metin_ilk_aday": 102, "metin_coklu_indeks": 381, "sozluk_karsilastir": 191},
     "json": {"json_yalin": 252, "ja_yalin_kesir": 145, "ja_uzun_tam": 298,
              "json_ayristir": 372},
     "dosya": {"oku_satirlar": 432},
@@ -37,7 +37,8 @@ BOZ = {
         ("tekrar", "r = metin_birlestir(r, s);", 'r = metin_birlestir(r, "");'),
         ("liste", "r = metin_birlestir(r, ayrac);", 'r = metin_birlestir(r, "");'),
         ("sözlük", "ikinci < diğer { ver -1;", "ikinci < diğer { ver 1;"),
-        ("indeks", "i == son - 15 { ver hiç; }", "i == son - 15 { ver değer(0); }"),
+        ("indeks", "aday > dizi_boyut(d) - m { ver hiç; }", "aday > dizi_boyut(d) - m { ver değer(0); }"),
+        ("indeks", "değil vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b))", "doğru"),
     ],
     "json": [
         ("red", "m = m * 1000 +", "m = m * 100 +"),
@@ -104,7 +105,8 @@ def kapi(d):
     s = lig.oku("docs/drivers/codex232_sira.tsv")
     siralama(s)
     kirmizi("sıra", siralama, s.rsplit("\n", 2)[0])
-    lig_denetle(lig.oku("docs/drivers/codex232_ilk.tsv"))
+    for ad in ("ilk", "lig"):
+        lig_denetle(lig.oku(f"docs/drivers/codex232_{ad}.tsv"))
     hazirla(d)
     for ad in KOD:
         kod = kaynak(ad)

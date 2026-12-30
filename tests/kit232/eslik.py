@@ -163,6 +163,9 @@ def metinler(lib, r, tur, yol):
     liste = bagla(lib, "birlestir_liste", S, P, D, S)
     sozluk = bagla(lib, "sozluk_karsilastir", I, P, S, S)
     ara = bagla(lib, "ara232", I, P, S, S)
+    say = bagla(lib, "say", I, P, S, S)
+    with bolge(lib) as b:
+        es("indeks", ara(b, b"a"*60+b"sonu", b"sonu"), 60)
     for j in range(tur):
         with bolge(lib) as b:
             n = [0, 1, 2, 15, 16, 31, 32, 64, 126, 127, 128, 129, 256, 4096, 4097][j % 15]
@@ -175,6 +178,8 @@ def metinler(lib, r, tur, yol):
             for t in (s, s[:1]+b"z", s[:-1], s+b"x", b"", b"a"*7, s[-5:], s[15:26]):
                 es("sözlük", sozluk(b, s, t), (s > t)-(s < t))
                 es("indeks", ara(b, s, t), s.find(t))
+                if len(t) >= 4:
+                    es("sayı", say(b, s, t), s.count(t))
 
 
 def sayilar(lib, r, tur, yol):
