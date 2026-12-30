@@ -27,6 +27,10 @@ def _kilit(kayit, ortak):
 def derle(kaynak, derleyici, secenekler, ir, nesne, komut, *, ortak=False):
     # Her seferinde KEMGU ve süzgeçler yeniden çalışır. Yalnız clang -c paylaşılır.
     dizin = os.environ.get("KEMGU_ARM_DENEY_DEPO")
+    # Bağımsız kapılar arasında yalnız süzülmüş IR'dan üretilen nesneyi
+    # paylaş. Kaynak üretimi ve bağlama her çağrıda yeniden yapılır.
+    if dizin and os.name == "posix" and os.getenv("KEMGU_ARM_NESNE_PAYLAS") == "1":
+        dizin = Path(os.getenv("KEMGU_CEKIRDEK_ONBELLEK_KOK", "build/cekirdek_onbellek")) / "arm243"
     if ortak and os.name == "posix" and os.environ.get("KEMGU_TAM_TAKIM") == "1":
         dizin = Path(os.environ.get("KEMGU_CEKIRDEK_ONBELLEK_KOK", "build/cekirdek_onbellek")) / "arm"
     else:
@@ -53,7 +57,7 @@ def derle(kaynak, derleyici, secenekler, ir, nesne, komut, *, ortak=False):
     araclar = [Path(shutil.which(str(a)) or a).resolve() for a in (derleyici, komut[0])]
     girdi = [arg, list(secenekler), [str(a) for a in araclar], modul_ozeti(Path(kaynak))]
     ozet = hashlib.sha256(json.dumps(girdi).encode("ascii"))
-    for yol in [*araclar, Path(kaynak), Path("test/strip_defined_declares.awk"), *ekler]:
+    for yol in [*araclar, Path(__file__), Path(kaynak), Path("test/strip_defined_declares.awk"), *ekler]:
         ozet.update(hashlib.sha256(yol.read_bytes()).digest())
     ozet.update(hashlib.sha256(veri).digest())
     ad = ozet.hexdigest()

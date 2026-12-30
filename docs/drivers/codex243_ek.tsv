@@ -1,0 +1,10 @@
+kapı	tur	imaj_sn	açılış_sn	iş_sn	kapanış_sn	toplam_sn	konuk	seri	tepe	çıkış
+calistir_surucu_konak	önce	0.000	0.000	619.499	0.000	619.499	0	0	0	2
+calistir_surucu_konak	sonra	0.000	0.000	534.457	0.000	534.457	0	0	0	2
+calistir_surucu_konak	üçüncü	0.000	0.000	485.314	0.000	485.314	0	0	0	2
+calistir_x86_surucu_seri	önce	20.941	52.654	444.219	6.275	524.089	35	33	1	2
+calistir_x86_surucu_seri	sonra	21.178	54.308	331.436	5.775	412.697	35	33	1	2
+calistir_x86_surucu_seri	üçüncü	23.320	54.754	335.466	6.990	420.530	35	33	1	2
+kurulum_komutlari	önce	414.826	0.575	102.134	0.315	517.849	10	7	1	0
+kurulum_komutlari	sonra	453.529	0.779	163.418	0.300	618.026	10	7	1	0
+kurulum_komutlari	üçüncü	404.521	0.611	104.631	0.283	510.047	10	7	1	0
