@@ -87,7 +87,65 @@ def donusum():
     return v, {"fft_gercek": ("dizi_ekle(a,x); dizi_ekle(a,0.0)", "dizi_ekle(a,x); dizi_ekle(a,1.0)"),
                "fft_karmasik": ("c[2*m-j+1] = y", "c[2*m-j+1] = 0.0-y")}
 
+def goruntu():
+    r = random.Random(230)
+    v = []
+    for w,h in [(1,1), (1,4), (4,1), (2,2), (7,9), (17,19), (31,4)]:
+        for tepe in (16,256):
+            a = [r.randrange(tepe) for _ in range(w*h)]
+            def al(x,y):
+                return a[min(h-1,max(0,y))*w+min(w-1,max(0,x))]
+            komsu = [[al(x+i,y+j) for j in (-1,0,1) for i in (-1,0,1)]
+                     for y in range(h) for x in range(w)]
+            def egim(k):
+                return min(255, sum(abs(sum(x*y for x,y in zip(k,yon))) for yon in
+                                    [(-1,0,1,-2,0,2,-1,0,1), (-1,-2,-1,0,0,0,1,2,1)]))
+            v.append(("sobel",(a,w,h),[egim(k) for k in komsu]))
+            v.append(("bulaniklastir",(a,w,h),[round(sum(k)/9) for k in komsu]))
+            en, boy = r.randint(1,30), r.randint(1,23)
+            v.append(("olcekle",(a,w,h,en,boy),
+                      [al(x*w//en,y*h//boy) for y in range(boy) for x in range(en)]))
+            rgb = [r.randrange(256) for _ in range(3*w*h)]
+            v.append(("rgb_gri",(rgb,),[(299*x+587*y+114*z+500)//1000
+                                        for x,y,z in zip(*[iter(rgb)]*3)]))
+    for ad, ek in [("sobel",()),("bulaniklastir",()),("olcekle",(1,1))]:
+        v.extend([(ad,([0],2,1,*ek),1),(ad,([-1],1,1,*ek),2)])
+    v.extend([("olcekle",([1],1,1,65536,65536),1),("rgb_gri",([1],),1),
+              ("rgb_gri",([256,0,1],),2)])
+    return v, {"sobel": ("s = x+y;", "s = x;"), "bulaniklastir": ("(s+4)/9", "s/9"),
+               "olcekle": ("a[y*w+x]", "a[y*w]"), "rgb_gri": ("299*a[i]", "114*a[i]")}
+
+def ses():
+    from fractions import Fraction
+    r = random.Random(231)
+    v = []
+    def doy(x):
+        return min(32767,max(-32768,x))
+    for n in (0,1,2,4,8,15,33,129,257):
+        a = [r.randint(-32768,32767) for _ in range(n)]
+        b = [r.randint(-32768,32767) for _ in range(n)]
+        v.append(("ses_karistir",(a,b),[doy(x+y) for x,y in zip(a,b)]))
+        for k in (1,3,32):
+            d = [r.randint(-32768,32767) for _ in range(k)]
+            v.append(("ses_suz",(a,d),[doy(int(Fraction(sum(x*y for x,y in zip(a[i::-1],d)),32768)))
+                                       for i in range(n)]))
+        for g,c in [(48000,44100),(1,3),(5,1),(2147483647,2147483646)]:
+            s = []
+            for i in range(math.ceil(Fraction(n*c,g))):
+                t = Fraction(i*g,c)
+                j = int(t)
+                s.append(int(a[j]+(t-j)*(a[min(n-1,j+1)]-a[j])))
+            v.append(("ses_ornekle",(a,g,c),s))
+    v.extend([("ses_karistir",([1],[]),1), ("ses_karistir",([32768],[0]),2),
+              ("ses_karistir",([-32768,32767],[-1,1]),[-32768,32767]),
+              ("ses_suz",([1],[]),1), ("ses_suz",([1],[-32769]),2),
+              ("ses_suz",([-32768]*4,[-32768]*4),[32767]*4),
+              ("ses_ornekle",([1],0,1),1), ("ses_ornekle",([1,2],1,2147483647),1),
+              ("ses_ornekle",([32768],1,1),2)])
+    return v, {"ses_karistir": ("a[i]+b[i]", "a[i]-b[i]"), "ses_suz": ("toplam/32768", "toplam/16384"),
+               "ses_ornekle": ("y*r", "x*r")}
+
 if __name__ == "__main__":
-    for ad, hazirla in [("fft", donusum), ("seyrek", matris)]:
+    for ad, hazirla in [("fft", donusum), ("goruntu", goruntu), ("ses", ses), ("seyrek", matris)]:
         if len(sys.argv) == 1 or ad in sys.argv or sys.argv[1:] == ["--boz"]:
             sina(ad, *hazirla(), "--boz" in sys.argv)

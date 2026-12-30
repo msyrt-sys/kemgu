@@ -1,0 +1,69 @@
+// Tek kanal PCM16, örnek başına bir tam32. Hata 1 biçim veya hız,
+// 2 örnek veya katsayı aralığı. Kesirler sıfıra doğru kesilir.
+işlev pcm_gecerli(a: Dizi<tam32>) -> mantıksal {
+    için x: a { eğer x < -32768 veya x > 32767 { ver yanlış; } }
+    ver doğru;
+}
+
+işlev pcm_kirp(x: tam64) -> tam32 {
+    eğer x > 32767 { ver 32767; }
+    eğer x < -32768 { ver -32768; }
+    ver x olarak tam32;
+}
+
+genel işlev ses_karistir(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32> {
+    değişken n = dizi_boyut(a);
+    eğer n != dizi_boyut(b) { ver hata(1); }
+    eğer değil pcm_gecerli(a) veya değil pcm_gecerli(b) { ver hata(2); }
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(d,pcm_kirp((a[i]+b[i]) olarak tam64));
+        i = i+1;
+    }
+    ver tamam(d);
+}
+
+// Nedensel FIR. Geçmiş sıfır. En çok 2³¹-1 adet 2³⁰ büyüklüğünde terim.
+genel işlev ses_suz(a: Dizi<tam32>, katsayi: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32> {
+    değişken n = dizi_boyut(a);
+    değişken k = dizi_boyut(katsayi);
+    eğer k == 0 { ver hata(1); }
+    eğer değil pcm_gecerli(a) veya değil pcm_gecerli(katsayi) { ver hata(2); }
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        değişken toplam: tam64 = 0;
+        değişken j = 0;
+        iken j < k ve j <= i {
+            toplam = toplam+((a[i-j]*katsayi[j]) olarak tam64);
+            j = j+1;
+        }
+        dizi_ekle(d,pcm_kirp(toplam/32768));
+        i = i+1;
+    }
+    ver tamam(d);
+}
+
+// Doğrusal ara değer, son örnek sabit. Hız azaltmadan önce gerekirse süz.
+genel işlev ses_ornekle(a: Dizi<tam32>, giris: tam32, cikis: tam32) -> sonuç<Dizi<tam32>, tam32> {
+    eğer giris <= 0 veya cikis <= 0 { ver hata(1); }
+    değişken n = dizi_boyut(a);
+    değişken g = giris olarak tam64;
+    değişken c = cikis olarak tam64;
+    değişken boy = ((n olarak tam64)*c+g-1)/g;
+    eğer boy > 2147483647 { ver hata(1); }
+    eğer değil pcm_gecerli(a) { ver hata(2); }
+    değişken d: Dizi<tam32> = dizi_olustur(boy olarak tam32);
+    değişken t: tam64 = 0;
+    iken dizi_boyut(d) < (boy olarak tam32) {
+        değişken j = (t/c) olarak tam32;
+        değişken r = t%c;
+        değişken x = a[j] olarak tam64;
+        değişken y = x;
+        eğer j+1 < n { y = a[j+1] olarak tam64; }
+        dizi_ekle(d,((x*(c-r)+y*r)/c) olarak tam32);
+        t = t+g;
+    }
+    ver tamam(d);
+}

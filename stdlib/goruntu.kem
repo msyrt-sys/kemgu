@@ -1,0 +1,90 @@
+// Satır öncelikli gri8 veya ardışık RGB8. Her kanal bir tam32.
+// Hata 1 biçim, 2 kanal aralığı. Kenar piksellerini tekrarla.
+işlev piksel_gecerli(a: Dizi<tam32>) -> mantıksal {
+    için x: a { eğer x < 0 veya x > 255 { ver yanlış; } }
+    ver doğru;
+}
+
+işlev gri_boy(a: Dizi<tam32>, w: tam32, h: tam32) -> mantıksal {
+    ver w > 0 ve h > 0 ve (w olarak tam64)*(h olarak tam64) == (dizi_boyut(a) olarak tam64);
+}
+
+işlev gri_komsu(a: Dizi<tam32>, w: tam32, h: tam32, kenar: mantıksal) -> sonuç<Dizi<tam32>, tam32> {
+    eğer değil gri_boy(a,w,h) { ver hata(1); }
+    eğer değil piksel_gecerli(a) { ver hata(2); }
+    değişken d: Dizi<tam32> = dizi_olustur(w*h);
+    değişken i = 0;
+    iken i < h {
+        değişken m = i*w;
+        değişken u = m;
+        değişken v = m;
+        eğer i > 0 { u = m-w; }
+        eğer i+1 < h { v = m+w; }
+        değişken j = 0;
+        iken j < w {
+            değişken l = j;
+            değişken r = j;
+            eğer j > 0 { l = j-1; }
+            eğer j+1 < w { r = j+1; }
+            değişken ul = a[u+l];
+            değişken ur = a[u+r];
+            değişken vl = a[v+l];
+            değişken vr = a[v+r];
+            eğer kenar {
+                değişken x = ur-ul+2*(a[m+r]-a[m+l])+vr-vl;
+                değişken y = vl-ul+2*(a[v+j]-a[u+j])+vr-ur;
+                eğer x < 0 { x = 0-x; }
+                eğer y < 0 { y = 0-y; }
+                değişken s = x+y;
+                eğer s > 255 { s = 255; }
+                dizi_ekle(d,s);
+            } değilse {
+                değişken s = ul+ur+vl+vr+a[u+j]+a[v+j]+a[m+l]+a[m+r]+a[m+j];
+                dizi_ekle(d,(s+4)/9);
+            }
+            j = j+1;
+        }
+        i = i+1;
+    }
+    ver tamam(d);
+}
+
+genel işlev bulaniklastir(a: Dizi<tam32>, w: tam32, h: tam32) -> sonuç<Dizi<tam32>, tam32> {
+    ver gri_komsu(a,w,h,yanlış);
+}
+
+genel işlev sobel(a: Dizi<tam32>, w: tam32, h: tam32) -> sonuç<Dizi<tam32>, tam32> {
+    ver gri_komsu(a,w,h,doğru);
+}
+
+genel işlev olcekle(a: Dizi<tam32>, w: tam32, h: tam32, en: tam32, boy: tam32) -> sonuç<Dizi<tam32>, tam32> {
+    eğer değil gri_boy(a,w,h) veya en <= 0 veya boy <= 0
+        veya (en olarak tam64)*(boy olarak tam64) > 2147483647 { ver hata(1); }
+    eğer değil piksel_gecerli(a) { ver hata(2); }
+    değişken d: Dizi<tam32> = dizi_olustur(en*boy);
+    değişken i = 0;
+    iken i < boy {
+        değişken y = ((i olarak tam64)*(h olarak tam64)/(boy olarak tam64)) olarak tam32;
+        değişken j = 0;
+        iken j < en {
+            değişken x = ((j olarak tam64)*(w olarak tam64)/(en olarak tam64)) olarak tam32;
+            dizi_ekle(d,a[y*w+x]);
+            j = j+1;
+        }
+        i = i+1;
+    }
+    ver tamam(d);
+}
+
+genel işlev rgb_gri(a: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32> {
+    değişken n = dizi_boyut(a);
+    eğer n == 0 veya n%3 != 0 { ver hata(1); }
+    eğer değil piksel_gecerli(a) { ver hata(2); }
+    değişken d: Dizi<tam32> = dizi_olustur(n/3);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(d,(299*a[i]+587*a[i+1]+114*a[i+2]+500)/1000);
+        i = i+3;
+    }
+    ver tamam(d);
+}
