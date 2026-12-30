@@ -9,3 +9,7 @@ Seçici tam takıma genişlerse yalnız adı verilen hedefler çalıştırılır
    17 yankı, 32 KiB ve 4 MiB bayt karşılaştırması. Eklentiye dosya
    adı yol= ile verildi. PC'de bağlantı için sanal geçit ayarlandı.
    Son turda çocuğun iadesi ölçüme karışmasın diye EOF beklendi.
+
+2. 03.13 · İlk beş simge ve mimari farklar belgelendi. Bölüm 1 ve 2'de
+   seçici ccfc445e2 için eşlenmeyen yeni yollardan test_tumu seçti.
+   Paralel koşum eki nedeniyle çalıştırılmadı.
