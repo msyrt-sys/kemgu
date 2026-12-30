@@ -68,4 +68,5 @@ lint100: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@$(D100_BETIK) konak $(D100_YOLLAR) -- tests/qemu/sabotaj100.py --imlec
 endif
 include tests/drivers/mk/102-masaustu.mk
+include tests/drivers/mk/240-masa.mk
 endif
