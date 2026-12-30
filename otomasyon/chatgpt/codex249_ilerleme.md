@@ -16,3 +16,7 @@ tam, geniş ve dayanıklılık takımları kapalı. Seçicinin çıktısı önce
   iç içe gruplama 3953 → 3933 ile elendi, tek biriktirici 3533.
   Mikro 7 sn, QEMU 14 sn, istemci 46968 ve 17 kopya. http_test geçti.
   Bozmalar sırayla 11–18, sağlam 0. Seçici test_tumu.
+- 17.54 · 3. Düz yolda 11038 → 1664 komut. Sayfa 91 → 78, dosya
+  892 → 877 memcpy. Yüzde ve yüksek baytlar eski çözücüde. Sınırlar ve
+  hata sırası için 19–25 kırmızı, http_test yeşil. Mikro 6 sn, QEMU
+  18 sn. Seçici test_tumu.

@@ -21,6 +21,13 @@ def denetle(w):
         ('denetim', 'c<32 veya c==127 { ver yanlış;', 'c<32 { ver yanlış;', 16),
         ('boy', 'i==14 ve http_es', 'i==15 ve http_es', 17),
         ('ek', 'r=metin_birlestir(r,ek);', '', 18),
+        ('son', 'metin_kes(hedef,1,son-1)', 'metin_kes(hedef,1,son)', 19),
+        ('bilesen', 'i==bas ve i<n ve c!=63 { ver hata("bos yol bileseni"); }\n            eğer i-bas', 'yanlış { ver hata("bos yol bileseni"); }\n            eğer i-bas', 20),
+        ('nokta', 'bit==46 veya bit==32', 'bit==32', 21),
+        ('yasak', 'http_dosya_yasak(c)', 'yanlış', 22),
+        ('kodlu', 'c==37 veya c>=128', 'c>=128', 23),
+        ('tam', 'i-bas>255', 'i-bas>=255', 24),
+        ('uzun', 'i-bas>255', 'i-bas>256', 25),
     ])
 
 

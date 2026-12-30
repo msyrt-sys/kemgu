@@ -348,10 +348,37 @@ işlev http_istek_ekli(yol: metin,yetkili: metin,kod: metin,ek: metin) -> metin 
     r=metin_birlestir(r,son);
     ver r;
 }
+işlev http_dosya_yasak(b: tam32) -> mantıksal {
+    ver b<32 veya b==127 veya b==92 veya b==58 veya b==42 veya b==63 veya b==34 veya b==60 veya b==62 veya b==124;
+}
 // Hedef başındaki tek eğik çizgi HTTP origin-form parçasıdır. VFS'ye göreli ad döner.
 genel işlev http_goreli(hedef: metin) -> sonuç<metin,metin> {
     değişken n: tam32=metin_uzunluk(hedef);
     eğer n<1 veya n>1024 veya http_bayt(hedef,0)!=47 { ver hata("gecersiz hedef"); }
+    // Düz ASCII yolda ayraçlar zaten hedefte. Bileşenleri yeniden
+    // kodlamak yerine sınırlarını doğrula, sorgusuz yolu bir kez kes.
+    değişken bas: tam32=1; değişken i: tam32=1; değişken son: tam32=1;
+    iken i<=n {
+        değişken c: tam32=47; eğer i<n { c=http_bayt(hedef,i); }
+        eğer c==47 veya c==63 {
+            eğer i==bas ve i<n ve c!=63 { ver hata("bos yol bileseni"); }
+            eğer i-bas>255 { ver hata("uzun yol bileseni"); }
+            eğer i>bas {
+                değişken bit: tam32=http_bayt(hedef,i-1);
+                eğer bit==46 veya bit==32 { ver hata("yol bileseni"); }
+                son=i;
+            }
+            eğer c==63 veya i==n { ver tamam(metin_kes(hedef,1,son-1)); }
+            bas=i+1;
+        } değilse {
+            eğer c==37 veya c>=128 { ver http_kodlu_yol(hedef,n); }
+            eğer http_dosya_yasak(c) { ver hata("dosya adi"); }
+        }
+        i=i+1;
+    }
+    ver hata("gecersiz hedef");
+}
+işlev http_kodlu_yol(hedef: metin,n: tam32) -> sonuç<metin,metin> {
     değişken yol: metin=""; değişken bas: tam32=1; değişken i: tam32=1;
     iken i<=n {
         değişken c: tam32=47; eğer i<n { c=http_bayt(hedef,i); }
@@ -369,7 +396,7 @@ genel işlev http_goreli(hedef: metin) -> sonuç<metin,metin> {
                     eğer b==47 veya b==37 { ver hata("kodlu ayirac"); }
                     j=j+2;
                 }
-                eğer b<32 veya b==127 veya b==92 veya b==58 veya b==42 veya b==63 veya b==34 veya b==60 veya b==62 veya b==124 { ver hata("dosya adi"); }
+                eğer http_dosya_yasak(b) { ver hata("dosya adi"); }
                 dizi_ekle(baytlar,b olarak dtam8);
                 j=j+1;
             }

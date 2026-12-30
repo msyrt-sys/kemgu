@@ -15,5 +15,14 @@ işlev main() -> tam32 {
         s=metin_birlestir(metin_birlestir(s,satir),son);
     }
     eğer http_indirme_istegi("/abc","ornek",23)!=s { ver 18; }
+    eşleş http_goreli("/aa/b/?q") { hata(e)=>{ver 19;} tamam(y)=>{eğer y!="aa/b" {ver 19;}} }
+    eşleş http_goreli("/a//b") { hata(e)=>{} tamam(y)=>{ver 20;} }
+    eşleş http_goreli("/a./b") { hata(e)=>{} tamam(y)=>{ver 21;} }
+    eşleş http_goreli("/a:b") { hata(e)=>{} tamam(y)=>{ver 22;} }
+    eşleş http_goreli("/a/%2F") { hata(e)=>{} tamam(y)=>{ver 23;} }
+    değişken ad: metin="/"; değişken k: tam32=0;
+    iken k<255 { ad=metin_birlestir(ad,"x"); k=k+1; }
+    eşleş http_goreli(ad) { hata(e)=>{ver 24;} tamam(y)=>{} }
+    eşleş http_goreli(metin_birlestir(ad,"x")) { hata(e)=>{} tamam(y)=>{ver 25;} }
     ver 0;
 }
