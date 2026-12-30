@@ -29,3 +29,9 @@ ekine göre yalnız kendi kapıları koşulur.
   takıma çıktı. Kurucu ile sınanan üç bağımsız bozma yalnız kendi
   izini düşürdü. İlk kapalı kip denemesi tabanda da yazk buldu.
   Üç erişim biçimini birlikte arayan ölçümle tekrar geçti. 01.32.
+- [x] 4 · CPU 18, bir ısınma ve yedi ölçüm. Lig LLVM üretimi 8,05 →
+  9,23 ms. Clang 810 → 881 ms. Lig ikilisi +72 bayt. Kendi kaynağında
+  LLVM üretimi 449 → 447 ms, eşik altı. Derleyici ikilisi +200 bayt.
+  Seçici test_tumu. Kök yapımın ilk günlük yolu hatalıydı. Dizin
+  oluşturulduktan sonra yapım 261 sn, sabit nokta 15 sn. İki kuşak
+  377.743 satır eşit, 754 tanı eşit (624 hatalı). 01.34.
