@@ -14,3 +14,7 @@ Komut paletinde **KEMGU: Bu dosyayı denetle** ve **KEMGU: Bu dosyayı
 çalıştır** bulunur. İkisi de dosyayı kaydeder. Çalıştırma için sürüm
 paketindeki başlatıcı, clang ve lld gerekir. Yalnızca güvendiğiniz
 programları çalıştırın.
+
+Ctrl+Boşluk ile aynı belgedeki adları ve anahtar sözcükleri tamamlayın.
+Örneğin işlev parçasında Tab ile adı, parametreleri ve dönüş tipini girip
+gövdeye geçebilirsiniz. Etkin belge açılışta önceliklidir.

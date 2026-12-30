@@ -27,6 +27,41 @@ function konum(p) {
     return {line: p.line, character: p.character};
 }
 
+// Sözcük tamamlamasını ve düzenlenebilir alanlarını aynı öğede sun.
+const parcalar = new Map(Object.entries({
+    'boş': '', 'bölge': '', 'delege': '($1, $2)', 'değer': '($1)',
+    'değil': ' $1', 'değilse': ' {\n\t$0\n}', 'değişken': ' $1: $2 = $3;',
+    'doğru': '', 'dışa': ' işlev $1() -> $2 {\n\t$0\n}', 'eğer': ' $1 {\n\t$0\n}',
+    'eşleş': ' $1 {\n\t$2 => { $0 }\n}', 'genel': ' işlev $1() -> $2 {\n\t$0\n}',
+    'geri_al': '($1);', 'gerçekzamanlı': ' işlev $1() -> $2 {\n\t$0\n}',
+    'görev': '<$1>', 'güvensiz': ' {\n\t$0\n}', 'hata': '($1)', 'hiç': '',
+    'iken': ' $1 {\n\t$0\n}', 'imha': '($1);', 'için': ' $1: $2 {\n\t$0\n}',
+    'işlev': ' $1($2) -> $3 {\n\t$0\n}', 'kanal': '<$1>', 'kendin': '',
+    'kullan': ' $1;', 'küresel': ' değişken $1: $2 = $3;', 'modül': ' $1 {\n\t$0\n}',
+    'olarak': ' $1', 'sabit': ' $1: $2 = $3;', 'sabitsüre': '<$1>',
+    'satıriçi_asm': ' { mimari: $1 şablon: "$2" }', 'seçimlik': '<$1>',
+    'sonuç': '<$1, $2>', 'tamam': '($1)', 'tekkez': '<$1>', 'uygula': ' $1 için $2 {\n\t$0\n}',
+    've': ' $1', 'vektör': '<$1, $2>', 'ver': ' $1;', 'veya': ' $1', 'yanlış': '',
+    'yapı': ' $1 {\n\t$2: $3;\n}', 'yetki': '<$1>', 'çeşit': ' $1 {\n\t$0\n}',
+    'çıplak': ' işlev $1() -> $2 {\n\t$0\n}', 'özellik': ' $1 {\n\t$0\n}'
+}));
+
+function tamamlamalar(v, liste) {
+    const sonuc = [];
+    for (const [ad, ek] of parcalar) {
+        const oge = new v.CompletionItem(ad, v.CompletionItemKind.Snippet);
+        oge.insertText = new v.SnippetString(ad + (ek || '$0'));
+        sonuc.push(oge);
+    }
+    for (const {label, kind, detail} of liste.items) {
+        if (parcalar.has(label)) continue;
+        const oge = new v.CompletionItem(label, kind - 1);
+        oge.detail = detail;
+        sonuc.push(oge);
+    }
+    return sonuc;
+}
+
 function etkinlestir(v, baglam, spawn) {
     const alan = v.workspace;
     if (!alan.isTrusted) return;
@@ -297,11 +332,7 @@ function etkinlestir(v, baglam, spawn) {
         async provideCompletionItems(d, p, iptal) {
             const liste = await oturum.sor(d, p, 'completion', {}, iptal);
             if (!liste) return;
-            return liste.items.map(({label, kind, detail}) => {
-                const oge = new v.CompletionItem(label, kind - 1);
-                oge.detail = detail;
-                return oge;
-            });
+            return tamamlamalar(v, liste);
         }
     }, '.'));
     baslat();
@@ -314,4 +345,4 @@ function etkinlestir(v, baglam, spawn) {
     return durdur;
 }
 
-module.exports = {etkinlestir, okuyucu};
+module.exports = {etkinlestir, okuyucu, tamamlamalar};
