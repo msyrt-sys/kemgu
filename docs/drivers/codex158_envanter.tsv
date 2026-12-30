@@ -839,6 +839,7 @@ tests/surec210/boz.py	61	?	aday	s = s.replace(eski, yeni)	?	?	?	?	?	Dolaylı ça
 tests/surec210/olc210.py	38	?	aday	s = s.replace('    ver 0;', '    kag_satir(metin_birlestir(\"hz \",tam_metin(kz_cntfrq())));\\n    ver 0;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/surec210/olc210.py	40	?	aday	saat = olc.parca('runtime/mimari/x86_64/kem_pci_hw.kem', 'bm_tsc_oku').replace('bm_tsc_oku', 'masa_profil_saat')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/surec210/olc210.py	41	?	aday	s = s.replace('/ev/', '/diskler/usb0p2/')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/takim233/test_bozma.py	24	?	aday	exec(compile(metin.replace(eski, yeni), str(yol), 'exec'), vars(kopya))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/vektor194/sinama.py	98	?	aday	bozuk = metin.replace(\"tablo194:\", \"tablo194:\\n\\t\" + ek + \"\\n\", 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/vektor205/ag205.py	70	?	aday	kod = (saat(arm)+OKU(D/'ag.kem.in').replace('@AD@', ad)+	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/vektor205/ag205.py	71	?	aday	OKU(D/(ad+'.kem.in')).replace('@PIN@', pin))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
