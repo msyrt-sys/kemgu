@@ -33,3 +33,7 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
 - [x] 14.46 · 6. calistir_aygit238 ilk koşusu 9,17 sn. Alt make ile
   calistir_usb_yuk önkoşulu. 100 bin istek, 24 TCG penceresi, 132 bozma.
   Harita en son denetlenecek.
+- [x] 14.47 · Ek tur 2. İlk üç yüksek maliyetli okumada kapasiteyi başta
+  ayırdım. Üç tekrarda 1 MiB NVMe 1.347.892, AHCI 1.321.308, USB
+  1.456.478 komuta indi. 14+1 test yeşil. Ek Dalga 174 yoklama sınaması
+  AHCI adımı değiştiğinden rc 6 verdi, düzeltme ayrı kayıtta.

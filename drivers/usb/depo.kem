@@ -166,9 +166,8 @@ işlev parca_baslat(s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
 genel işlev usb_depo_cerceve(s: &değişken UsbDepo, lba: tam64, adet: tam32,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
     eğer s.evre != 100 veya lba < 0 veya lba >= s.kapasite veya adet < 1 veya (adet olarak tam64) > s.kapasite-lba veya adet > 16777216/s.blok_bayt { ver hata("usb okuma araligi"); }
     s.cerceve_hedefi=adres; s.deneme=0; s.is=10; eğer yaz { s.is=11; } s.lba=lba; s.kalan=adet; s.konum=0; s.sonuc=[];
-    // Tek BOT okumasının doğrulanmış uzunluğu biliniyor. Dönen dizi
-    // yine bağımsız, çok parçalı ve doğrudan DMA yolları değişmez.
-    eğer değil yaz ve adres==0 ve adet<=65536/s.blok_bayt {
+    // Sonuç bütün parçaları alacak. Doğrudan DMA için dizi ayırma.
+    eğer değil yaz ve adres==0 {
         s.sonuc=dizi_olustur(adet*s.blok_bayt);
     }
     ver parca_baslat(s);
