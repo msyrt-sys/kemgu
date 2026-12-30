@@ -2,7 +2,7 @@ On proje tek KEMGU komut satırı girişinde çalışıyor.
 57 Python karşılaştırması hem tek çağrıda hem çerçeveli akışta geçti.
 Yerel HTTP için beş TCP alışverişi, günlük için sekiz açılış doğrulandı.
 İlk ve son koşuda sıkıştırma 5634 → 453 µs, arama 1118 → 542 µs, depo 514 → 175 µs.
-Arama ve depo bu yüklerde Python'dan daha uzun sürüyor. TCP taşıması Python'a bağlı.
+Örnek kapısı geçti. Seçili takım, tabanda da tekrarlanan Hız185 sayaç farkında durdu.
 
 # Dalga 234 ölçümleri
 
@@ -69,3 +69,12 @@ Derleyici kusuru doğrulanmadı. Kolaylık açısından en çok kodu,
 kalıcı metin anahtarları ve yasal hamlelerin şah denetimi gerektirdi.
 Depo tek yazıcı varsayar. Günlüğün yeniden okunması ve sabit kova sayısı
 büyüme sınırlarıdır. Aramada eşleşmeyen satırlar için de metin ayrılır.
+
+## Kapanış
+
+[Hız185 sayaç farkı ve yama önerisi](codex234_yamalar/C234-005.md)
+tabandaki seçili takım hatasını 17 virgülle gösteriyor. Doğrudan istenen
+kapılar geçti. Geniş takım çalıştırılmadığı için sabotaj158 yerleşim
+uyarısı verdi. Statik araç bozma betiğindeki iki dinamik değiştirmeyi
+aday olarak kaydediyor. [Betik](../../tests/ornek234/boz.py) her değişimin
+tekil olduğunu ve çalıştırılan kopyanın doğru çıkış kodunu ayrıca sınar.
