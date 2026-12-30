@@ -19,3 +19,43 @@ Ek tur 2 · 11.12 · İlk turun en pahalı üç yolu genel GCM, CTR başlık ve 
 Ek tur 3 · 11.14 · Genel GCM için iki aşamalı AES satır kaydırma denemesi geriledi ve çıkarıldı. Kalıcı dört sözcüklü sayaç, sözcükle XOR ve TLS tek çıktı tamponu. İki mimaride 22 pencere ve 44 sayaç bozması, 23 kaynak bozması, vektörler yeşil. 16 MiB SSH al/yaz 361,034/375,766. Linux karşılaştırması CPU 15 üzerinde tamamlandı.
 
 11.20 · Son ölçüm programının beş bağımsız yanıtı için birer bitlik bozma ekledim. Blok 9, CTR 18, GCM 12, Poly1305 13 ve ChaCha20-Poly1305 15 kodlarıyla durdu. `tests/ag227/kapi.py --pc build/onbellek197_pc` iki mimaride 13,45 saniyede geçti. Toplam 22 pencere, 44 sayaç bozması ve 28 ayrı derlenen bozma. Genel AES-GCM'nin dokuz vektörü ile yanlış etiket ve boyut denetimleri de geçti.
+
+## Kapanış · 11.26
+
+Görev kapıları ve köprü dahil 18 ayrı hedefin 16'sı geçti. Son koşumlar
+aşağıda. Komutların başında `/home/msyrt/sinirli.sh make -j1` var.
+`calistir_ag227`, `calistir_aktarim213`, `calistir_ag199`, `calistir_ct_bariyer`
+ve `calistir_kapi178` için ayrıca `-f Makefile -f tests/drivers/Makefile.drivers`
+kullandım. ARM imajını son sürücü kaynaklarından yeniden kurdum ve kapılara
+`D84_ARM_HAZIR=1` verdim. TCG ve yerel kilit ile aynı anda tek QEMU çalıştı.
+Paralel koşum eki gereği tam, geniş ve dayanıklılık takımlarını çalıştırmadım.
+Harita kaydından sonraki seçici 210'dan fazla hedef içerdiği için yalnız
+istenen kapıları koştum.
+
+| Hedef | Sonuç | Saniye |
+|---|---|---:|
+| `calistir_ag227` | geçti | 8 |
+| `calistir_aktarim213` | geçti | 37 |
+| `calistir_ag104` | geçti | 62 |
+| `calistir_ag105` | geçti | 14 |
+| `calistir_ag199` | geçti | 14 |
+| `calistir_ct_bariyer` | geçti | 0 |
+| `calistir_kripto_kosum` | geçti | 67 |
+| `calistir_kem_os_arm_ag` | C227-001 | 129 |
+| `calistir_arm_oturum104` | geçti | 52 |
+| `calistir_sabotaj158` | geçti | 2 |
+| `calistir_chatgpt_kopru` | C227-002 | 24 |
+| `calistir_kapi_kayit` | geçti | 4 |
+| `calistir_kapi178` | geçti | 2 |
+| `calistir_tarif_tasinabilir` | geçti | 0 |
+| `calistir_kapi_kapsam` | geçti | 1 |
+| `calistir_uretilenler` | geçti | 5 |
+| `calistir_belge_baglari` | geçti | 1 |
+| `lint` | geçti | 2 |
+
+- C227-001 için ayrı derleme aynı ELF'i ve aynı 96 baytlık çakışmayı verdi. ARM ağ adımındaki TCP, HTTP, DHCP, ARP ve ping geçti.
+- C227-002 nedeniyle köprüde ilk hatadan sonraki 151 testi aynı doğrulayıcıyla ayrıca koştum. Özgün 323 dosyanın 322'si geçti. Yalnız `tests/drivers/ortak/utf8_test.kem` kaldı. Geçici kopyadaki ad değişikliği kapı sonucu sayılmadı.
+- [İki tekrar ve yama önerileri](../../docs/drivers/codex227_yamalar/README.md) ile [ölçüm raporu](../../docs/drivers/codex227_bulgular.md) kaydedildi. Kapsam dışındaki kabuk, derleyici, çalışma zamanı ve testler değişmedi.
+- Kapı seçicisinde Dalga 177 ile çakışan TCP deseni düzeltildi. 1134 canlı harita satırı, 1035 farklı kapı, 631 çağrı kalıbı. Sabotaj envanterinde 1055 kayıt, 328 çözülemeyen kayıt ve sıfır hata bildirildi.
+- Belge envanteri yalnız kök ve `belgeler/` altındaki Markdown dosyalarını sayıyor. İlk denetimde reddedilen iki iç rapor satırını çıkardım. Dalga 227 envanteri başlıkla kaldı. Belge kapısı ve iki iç raporun yerel bağlantıları geçti.
+- `uretilenler_yenile` 65 dosyadan yalnız `belgeler/KAPI_YUZEY_HARITASI.md` dosyasını yeniledi. Sonraki denetimde 65 dosya güncel.

@@ -1,3 +1,1 @@
 yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
-docs/drivers/codex227_bulgular.md	sürücü geliştiricisi	İki mimari, 22 ölçüm ve 16 MiB çift yönlü aktarım	kalsın	OpenSSL, QEMU, VirtIO, SSH, TLS
-docs/drivers/codex227_yamalar/README.md	derleyici geliştiricisi	ARM ELF yerleşimi ve yerel çağrı parametre sayısı	kalsın	LLVM

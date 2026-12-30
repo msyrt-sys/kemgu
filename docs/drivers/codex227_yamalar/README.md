@@ -24,7 +24,7 @@ durdu. Salt okunur bölüm sonu 0x5411fecf. Sayfa hizalı RW bölümünün aral�
 Araç ve sürücü girdilerini `c80b60498` kaynaklarından bellekte birleştirip
 hata dizinindeki iki kaynakla bayt bayt karşılaştırdım. Konak şablonu, iki C
 girdisi, bağlama betiği ve ilgili deney betikleri de aynı. Aynı nesnelerle
-yeniden bağlama birebir aynı ELF'i verdi. Bu program ağ sürücülerini almıyor.
+yeniden bağlama ve ayrı dizinde sıfırdan araç derlemesi birebir aynı ELF'i verdi. Bu program ağ sürücülerini almıyor.
 
 Yama önerisi olarak `runtime/mimari/arm64/kullanici/kem_llvm.kem` içindeki
 `KAT_LLVM_HEAP` başlangıcını bir sayfa ileri, 0x54121000 adresine taşımayı
