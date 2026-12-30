@@ -78,3 +78,41 @@ son yenilenecek. Kayıt, kapsam ve tarif denetimi 4 sn, rc=0.
 içeriği bellekte okunarak belge154'ün aynı yedi hatası doğrulandı.
 `tests/belge154/sabotaj.py` ayrı koşuldu, rc=0. Kapi178 10 test ve
 4 bozma, dil tanımı ve belge bağları geçti.
+
+## Teslim ölçümleri
+
+- 14.51 · `tools/sabotaj/denetle.py --yaz` yalnız bu dalgadan altı
+  aday ekledi. Dördü tanı biçimi, ad ve çıktı metni dönüşümleri.
+  İkisi ret örneği üretimi. Araç dolaylı çağrılarda adet doğrulayamıyor.
+  `make -j1 uretilenler_yenile` 65 türevden yalnız kapı yüzeyini
+  değiştirdi. Sayı 464 → 465. Üretilenler denetiminde 0 bayat dosya.
+- 14.52 · Kapanışta uygunluk kapısı 22,16 sn. İki bağımsız TSV
+  özeti bayt bayt aynı. 1733 ayrı bağ ve 583 özet satırı. 297 çıkış 0,
+  bir çıkış 7, 18 SIGABRT. Tanımın ilk 73632 baytı tabanla aynı.
+  `calistir_dil_tanimi` 40 kural, 153 doğrulama, 173 ret/kabul
+  çifti ve modüllerle 350 hüküm. `calistir_kapi_kayit` 1188 canlı
+  satır, 1043 farklı kapı. `calistir_kapi178` 10 test ve 4 bozma.
+  `calistir_kapi_kapsam` 631/631. `calistir_tarif_tasinabilir`
+  206 dosya. `calistir_sabotaj158` 23 test, 1082 kayıt, 355
+  çözülemeyen kayıt, 0 hata. Geniş takımın ölçüm kaydı bulunmadığından
+  yerleşim ve yaş doğrulanmadı. Bu takımı başlatmadım.
+- `make -j1 -f tests/drivers/Makefile.drivers lint` 10 sn, rc=0.
+  İlk kapanışta belge envanterine mükerrer satır koyduğum için
+  belge bağları ve seçici durdu. Envanter yalnız kök ve belgeler
+  altındaki yeni Markdown dosyalarını kabul ediyor. Tanım zaten
+  codex85'te kayıtlı. Bu nedenle codex239_belgeler.tsv, 171'deki
+  gibi yalnız başlık içeriyor. Düzeltmeden sonra 160 belge,
+  58 tarihsel/dış ad ve 40 kısa ad geçti.
+- `calistir_belge154` doğrudan tekrar 5 sn, rc=2. Yalnız
+  C239-003'teki yedi taban hatası kaldı. C239-002 için üç ayrı
+  ölçümde de bölme sayaçları tabanda ve çalışma dalında 0/0/1.
+  Bu iki bulgu derleyici ayrışmalarından ayrı tutuldu.
+- 14.56 · Yenilemeden sonra `make -j1 test_secili TABAN=h0/k119-onar`
+  224 sn, rc=2, atlama 0. QEMU BELGE15 8 kaynak ve 178 komut,
+  `calistir_chatgpt_kopru` dil kartı + 323 sürücü testi geçti. Ek
+  dalga99 biçim testiyle 325 CHATGPT_DOGRULA OK satırı sayıldı.
+  Belgeler, dil tanımı, kapı kaydı, seçici, sabotaj158 ve senaryo167
+  sonrasında konak şemsiyesi yine yalnız HIZ175'te durdu. Dolayısıyla
+  uygunluk kapısı ayrıca doğrudan ölçüldü.
+- 14.57 · Görev commit'ine göre 22 yol izinli. Dal değişmedi,
+  tam takım, geniş takım, dayanıklılık takımı, push ve PR yok.
