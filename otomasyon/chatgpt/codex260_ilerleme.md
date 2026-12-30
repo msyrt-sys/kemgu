@@ -21,3 +21,13 @@ Tabandaki her kaynak yeni dosyanın tam öneki, eklenen dolu satırların tümü
 `///` ile başlıyor. 37/37 değişen modülün `--llvm` çıktısı bayt bayt aynı.
 Eski sözleşme aracı hâlâ 464/464. Seçici yalnız `test_tumu` istediği için
 `make test_secili` çalıştırılmadı. Aynı ön denetim sonraki bölümlerde de geçerli.
+
+## 3 · Çalıştırma
+
+21.08 TSİ. `/home/msyrt/sinirli.sh python3 -B tests/basvuru260/kapi.py` 7,38 sn.
+37 IR, 46 ayrı tip denetimi, LLVM üretimi, bağlama ve koşum geçti.
+45 programın standart çıktısı, boş hata akışı ve çıkış 0, birinin SIGABRT
+ve iki hata satırı doğrulandı. Ağ için yerel TCP sunucusu X alıp Y döndü.
+Her ikili kendi geçici dizininde çalıştı. `boz.py` 10 kırmızı verdi.
+Bir çağrıyı doğru sabitine çevirip yorumda bırakmak çıktıyı değiştirmedi,
+ama ad kapsamı bunu reddetti. Seçim yalnız tam takım, çalıştırılmadı.
