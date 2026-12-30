@@ -58,3 +58,9 @@ taşıma, oluşturma ve silme. Açma yerine tam içerik okumayı ölçtüm.
 `calistir_ext258` ilk koşu 11,30 sn. 35 + 92 kesinti, bozuk imajda üç
 ret, 128 rastgele işlem, 20 komut penceresi, beş ölçüm bozması geçti.
 60 sn sınırını aşabilecek uzun zincir ve sürücü kopyası deneyleri ayrıdır.
+
+## Ek havuz, ikinci tur
+
+Hedef ad bir kez baytlara çevriliyor. Doğrulanmış kaydın diskteki
+inode'u boş yuvayı ayırıyor. D5000 taşıma 6.675.310, oluşturma
+3.616.772, silme 3.590.863 komuta indi. EXT258 11,18 sn, FS251 geçti.

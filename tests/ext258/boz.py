@@ -4,7 +4,7 @@ from dene import Path, TemporaryDirectory, hazirla, buyume, degisim
 BOZ = [
     (degisim, 'yer.blok,EXT2_YAMA_VERI', 'yer.blok,EXT2_YAMA_DIZIN', 'erken bırakma'),
     (degisim, 'eski.blok,EXT2_YAMA_KAYNAK', 'eski.blok,EXT2_YAMA_VERI', 'kaynak sırası'),
-    (degisim, 'g.sonraki-i-ayir>=ext2_ad_kayit(ad)', 'g.inode!=0 ve g.sonraki-i-ayir>=ext2_ad_kayit(ad)', 'yuva yeniden kullanılmadı'),
+    (degisim, 'g.sonraki-i-ayir>=gereken', 'oku_le32(b,i)!=0 ve g.sonraki-i-ayir>=gereken', 'yuva yeniden kullanılmadı'),
     (degisim, 'eğer yer.inode!=0 { ver hata("var"); }\n                        değişken tur',
      'eğer yanlış { ver hata("var"); }\n                        değişken tur', 'ret bekleniyordu'),
     (buyume, 'n=n-12;', 'n=n-11;', 'ext2 eksik dizin tablosu'),

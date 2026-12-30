@@ -1,5 +1,5 @@
 // DOSYA ve dizin meta verisi yalnız hazırlık başarılı olduktan sonra yayımlanır.
-kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, ext2_girdi, ext2_inode };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, ext2_hedef, ext2_girdi_sec, ext2_inode };
 kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_blok_no };
 kullan drivers::fs::ext3_gunluk::{ ext3_nitelik_yayinla };
@@ -88,6 +88,8 @@ işlev ext2_yer(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> son
     değişken k: tam64 = (boy/4) olarak tam64;
     değişken adet: tam64 = ebeveyn.boyut/(boy olarak tam64);
     eğer adet>12+k+k*k { ver hata("ext2 uclu dolayli blok desteklenmiyor"); }
+    değişken hedef: Dizi<dtam8> = ext2_hedef(ad);
+    değişken gereken: tam32 = ext2_ad_kayit(ad);
     değişken bos: Ext2DizinYer = Ext2DizinYer {inode:0,blok:0,ofs:0,ayir:0};
     değişken j: tam32 = 0;
     iken (j olarak tam64)<adet {
@@ -103,14 +105,18 @@ işlev ext2_yer(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> son
         eşleş gor { hata(e) => { ver hata(e); } tamam(b) => {
             değişken i: tam32 = 0;
             iken i<boy {
-                eşleş ext2_girdi(t.s,b,i) { hata(e) => { ver hata(e); } tamam(g) => {
-                    değişken ayir: tam32 = 0;
-                    eğer g.inode!=0 {
-                        eğer metin_esit(g.ad,ad) { ver tamam(Ext2DizinYer {inode:g.inode,blok:blok,ofs:i,ayir:0}); }
-                        ayir=ext2_ad_kayit(g.ad);
+                eşleş ext2_girdi_sec(t.s,b,i,hedef,yanlış) { hata(e) => { ver hata(e); } tamam(g) => {
+                    eğer g.inode!=0 ve metin_esit(g.ad,ad) {
+                        ver tamam(Ext2DizinYer {inode:g.inode,blok:blok,ofs:i,ayir:0});
                     }
-                    eğer bos.blok==0 ve g.sonraki-i-ayir>=ext2_ad_kayit(ad) {
-                        bos=Ext2DizinYer {inode:0,blok:blok,ofs:i,ayir:ayir};
+                    // Eşleşmeyen ASCII ad da sonuçta sıfır inode verir. Gerçek
+                    // boşluğu doğrulanmış disk kaydından ayır, aramayı sürdür.
+                    eğer bos.blok==0 ve g.sonraki-i>=gereken {
+                        değişken ayir: tam32 = 0;
+                        eğer oku_le32(b,i)!=0 { ayir=(11+(b[i+6] olarak tam32))&-4; }
+                        eğer g.sonraki-i-ayir>=gereken {
+                            bos=Ext2DizinYer {inode:0,blok:blok,ofs:i,ayir:ayir};
+                        }
                     }
                     i=g.sonraki;
                 } }
