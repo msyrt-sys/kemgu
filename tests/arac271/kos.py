@@ -102,6 +102,7 @@ if __name__ == '__main__':
     if a.pc and not a.pc.resolve().is_relative_to(Path('build').resolve()):
         parser.error('Çekirdek build altında olmalı')
     os.environ.update(KEMGU_HIZLANDIRICI='tcg', KEMGU_ELF_ONBELLEK='1')
+    sonuclar = {}
     bas = monotonic()
     for ad in ([a.tek] if a.tek else ['arm64', 'x86_64']):
         print(ad, round(monotonic()-bas, 2))
@@ -111,5 +112,9 @@ if __name__ == '__main__':
             es.settimeout(6)
             with konuk(Path(td).resolve(), ad == 'arm64', a.pc, es.getsockname()[1], a.olc) as c:
                 print('hazır', round(monotonic()-bas, 2))
-                isler, c.dosya = dene(c, es)
+                sonuclar[ad], c.dosya = dene(c, es)
+    if not a.tek:
+        arm, pc = sonuclar['arm64'], sonuclar['x86_64']
+        assert arm == pc, ('mimari farkı', [k for k in arm.keys() | pc.keys() if arm.get(k) != pc.get(k)])
+        print('İleti ve kod eşliği', len(arm))
     print('ARAC271 OK', round(monotonic()-bas, 2), 'sn')

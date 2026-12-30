@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from gzip import compress
 from http import HTTPStatus
+from http.client import HTTPConnection
 import re
 
 URL = 'http://10.0.2.100'
@@ -45,6 +46,7 @@ def tamam(veri):
 def dene(c, es):
     assert c.komut('cd /ev') == ''
     assert c.komut('ag ayarla 10.0.2.15/24 10.0.2.2') == 'AG AYAR OK\n'
+    sunucu(c)
     isler = {}
     dosya = VERI.copy()
 
@@ -127,6 +129,7 @@ def dene(c, es):
     assert len(isler) == 30
     ilerleme(c, es, dosya)
     kablo(c, es, dosya)
+    sunucu(c)
     assert c.komut('sync') == ''
     print(c.ad, '30/30')
     return isler, dosya
@@ -189,3 +192,25 @@ def kablo(c, es, dosya):
         s.sendall(yanit(ON))
         assert sonuc(c, 'indir', c.bitir(), 0) == tamam(ON)+'\n'
     dosya['sonra'] = ON
+
+
+def sunucu(c):
+    bilgi = c.q.call('human-monitor-command', {'command-line': 'info usernet'})
+    port = int(re.search(r'TCP\[HOST_FORWARD\]\s+\d+\s+127\.0\.0\.1\s+(\d+)\s+10\.0\.2\.15\s+8080\b', bilgi)[1])
+    c.basla('baslat sunucu http /ev/veri')
+    ilk = c.seri.bekle(b'\n', 10)
+    assert ilk == b'HTTP dinliyor 8080\n', ilk
+    h = HTTPConnection('127.0.0.1', port, timeout=6)
+    try:
+        for yol, kod, beklenen in [('iki.txt', 200, ON), ('yok.txt', 404, b'')]:
+            h.request('GET', '/'+yol)
+            r = h.getresponse()
+            assert r.status == kod and r.getheader('Content-Length') == str(len(beklenen)), (yol, r.status)
+            assert r.read() == beklenen, yol
+            satir = c.seri.bekle(b'\n', 5)
+            assert satir == f'HTTP {kod} {HTTPStatus(kod).phrase} GET /ev/veri/{yol}\n'.encode(), satir
+    finally:
+        h.close()
+    c.seri.gonder(b'\x03')
+    assert sonuc(c, 'sunucu', c.bitir(), 143) == '^C\n'
+    print(c.ad, 'sunucu 200, 404, Ctrl+C')

@@ -28,3 +28,11 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    Bağlantıyı açık bırakma erken tamamlamada, sonraki gövdeyi ters
    gönderme FAT okumada reddedildi. Haritasız seçici test_tumu istedi,
    çalıştırılmadı.
+5. 00.17 · ARM64 ve x86_64 ileti ve kod eşliği 30/30, 23,58 sn.
+   İki tarafta önce ve sonra sunucu 200, 404 ve Ctrl+C. İlk ARM
+   son açılışı sessiz başarısızdı, tanı eklenince -105 ölçüldü.
+   Yalnız döngüyü kaldırmak bir koşuda sessiz kaldı. İlk soket
+   sonucunu -105 yapınca 7,00 sn içinde başarı, yeniden denemeyi
+   de kapatınca kırmızı. Yalnız PC DNS kaydı ve sunulan gövde
+   ayrı ayrı bozulunca doğru yerde ret. C271-002 açık, C271-003
+   uygulandı.

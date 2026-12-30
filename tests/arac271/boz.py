@@ -23,6 +23,12 @@ BOZMALAR = [
     ("senaryo", "== '130\\n'", "== '143\\n'", "AssertionError"),
     ("senaryo", "'up': False", "'up': True", "AssertionError: ('hat kapalı'"),
     ("senaryo", "s.sendall(yanit(ON))", "s.sendall(yanit(ON[::-1]))", "AssertionError: sonra"),
+    # Önce ilk soket çağrısını geçici ENOBUFS yap. Aynı akış yeniden
+    # deneme kapalıyken aşağıdaki dinleme tanısıyla durmalı.
+    ("sunucu", "değişken fd: tam64=kag_dinle(port,1,8);", "değişken fd: tam64= -105;", "ARAC271 OK"),
+    ("sunucu", "deneme<20", "deneme<0", "AssertionError: b'Port dinlenemedi."),
+    ("kos", "arm, pc = sonuclar", "sonuclar['x86_64']['dns'] = ('', 0)\n        arm, pc = sonuclar", "AssertionError: ('mimari farkı', ['dns'])"),
+    ("senaryo", "('iki.txt', 200, ON)", "('iki.txt', 200, ON[::-1])", "AssertionError: iki.txt"),
 ]
 
 
@@ -41,17 +47,25 @@ def boz(ad, eski, yeni, iz):
                 s = s.replace(yer, f"(Path('{td}/{ad}.kem') if ad=='{ad}' else {yer})")
             if p.stem == ad:
                 assert s.count(eski) == 1, eski
+                if eski == 'deneme<20':
+                    yer = 'değişken fd: tam64=kag_dinle(port,1,8);'
+                    assert s.count(yer) == 1
+                    s = s.replace(yer, 'değişken fd: tam64= -105;')
                 s = s.replace(eski, yeni)
             (Path(td)/p.name).write_text(s, encoding='utf-8', newline='')
-        r = subprocess.run([sys.executable, '-B', str(Path(td)/'kos.py'), '--tek', 'arm64'],
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+        kip = sys.argv[1:] if ad == 'kos' else ['--tek', 'arm64']
+        r = subprocess.run([sys.executable, '-B', str(Path(td)/'kos.py'), *kip],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=150)
         son = r.stdout.decode().splitlines()[-1]
-        assert r.returncode == 1 and son.startswith(iz), (eski, r.returncode, son)
-        print('RED', eski, son[:100], flush=True)
+        rc = 0 if iz == 'ARAC271 OK' else 1
+        assert r.returncode == rc and son.startswith(iz), (eski, r.returncode, son)
+        print('RED' if rc else 'KABUL', eski, son[:100], flush=True)
 
 
 if __name__ == '__main__':
     import os
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
     os.environ['KEMGU_ELF_ONBELLEK'] = '1'
     for b in BOZMALAR:
         boz(*b)

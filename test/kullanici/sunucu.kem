@@ -386,7 +386,20 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64=kag_ayir(8*HS_ISTEMCI_BOY+256); eğer p==0 { ver 1; }
     eğer sis_bilgi(kok,p)<0 veya sis_alan(p,1)==0 { kag_satir("sunucu dizin bulunamadi"); ver 1; }
     eğer metin_uzunluk(cgi)>0 ve (sis_bilgi(cgi,p)<0 veya sis_alan(p,1)==0) { kag_satir("CGI dizin bulunamadi"); ver 1; }
-    değişken fd: tam64=kag_dinle(port,1,8); eğer fd<0 { ver 1; } sis_soket_secenek(fd,1,1);
+    değişken fd: tam64=kag_dinle(port,1,8);
+    // Kapanan TCP yuvaları kısa süre meşgul kalabilir. Yalnız geçici
+    // tampon yokluğunda dene, dolu port ve adres hatalarını bekletme.
+    değişken deneme: tam32=0;
+    iken fd== -105 ve deneme<20 {
+        eğer sis_uyu(250)<0 { ver 1; }
+        fd=kag_dinle(port,1,8);
+        deneme=deneme+1;
+    }
+    eğer fd<0 {
+        kag_satir(metin_birlestir("Port dinlenemedi. Ağ ayarını ve portun boş olduğunu denetleyin. Hata ",tam_metin(fd)));
+        ver 1;
+    }
+    sis_soket_secenek(fd,1,1);
     değişken xs: Dizi<HsIstemci> = []; değişken i: tam32=0;
     iken i<8 { dizi_ekle(xs,hs_yeni(p+256+(i olarak tam64)*HS_ISTEMCI_BOY)); i=i+1; }
     kag_satir(metin_birlestir("HTTP dinliyor ",tam_metin(port)));
