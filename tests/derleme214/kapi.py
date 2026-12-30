@@ -128,6 +128,26 @@ class Kapi(unittest.TestCase):
         ir, _ = self.kos("--llvm", 0, p, ["--mimari", "x86_64-none"])
         self.assertNotIn(b"@kdl.son_metin", ir)
 
+    def test_buyume(self):
+        # Dolu ilk tampon ile bir veya daha çok büyümeden sonra dolan tamponu karşılaştır.
+        kaplar = (-1, 0, 1, 2, 3, 4, 5, 7, 8, 15, 16, 31, 32, 63)
+        kod = Path("test/cg_korpus/cg_dalga214_metin.kem").read_text(encoding="utf-8")
+        kod = kod.split("işlev main()")[0] + """
+işlev dene214(k: tam32) -> tam32 {
+    değişken n: tam32 = 0;
+    iken n < 70 { yazdir(uret214(k, n)); n = n + 1; }
+    ver 0;
+}
+işlev main() -> tam32 {
+"""
+        kod += "".join(f"dene214({k if k >= 0 else '0 - 1'});\n" for k in kaplar)
+        self.p.write_text(kod + "ver 42; }", encoding="utf-8", newline="")
+        bek = b"".join(bytes(range(65, 65 + n)) + b"\n" for n in range(70))
+        for ek in ([], ["--tahliye"]):
+            ir, _ = self.kos("--llvm", 0, ek=ek)
+            self.assertIn(b"call ptr @kdl.son_metin(", self.govde(ir, "uret214"))
+            self.calistir(ir, bek * len(kaplar))
+
     def test_genislikler(self):
         # Tam32 taşıyıcısında işaret değişimi ve 64 bit öğenin kırpılmasını ayırt et.
         tipler = [(f"{on}tam{b}", (1 << (b - (on == ""))) - 1)
