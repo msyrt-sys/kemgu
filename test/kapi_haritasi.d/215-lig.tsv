@@ -1,0 +1,4 @@
+tests/lig215/*	calistir_surucu_konak calistir_stdlib_check
++tests/drivers/mk/215-lig.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex215*	calistir_belge_baglari
+otomasyon/chatgpt/codex215*	calistir_belge_baglari

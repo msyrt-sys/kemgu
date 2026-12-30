@@ -841,15 +841,25 @@ işlev rx_sabit_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8
     // Sabit ASCII deseninde ilk komut tek baytsa aday içermeyen
     // blokları atla. Sınırı aşan canlı bir eşleşme asla atlanmaz.
     değişken tara = değil capali ve r.op[0] == 0;
-    değişken hedef: vektör<tam8, 32> = vektor_doldur(r.a[0] olarak tam8);
+    değişken hedef: vektör<tam8, 16> = vektor_doldur(r.a[0] olarak tam8);
     değişken dene = ilk;
     iken i < son {
         iken tara ve durum == 0 ve i >= dene ve son - i >= 64 {
             değişken v: vektör<tam8, 64> = vektor_yukle(b, i);
             dene = i + 64;
-            // Adayın konumu gerekmiyor. İki yarıyı tek maskeye indir.
-            değişken m = vektor_esit(vektor_alt(v), hedef) | vektor_esit(vektor_ust(v), hedef);
-            eğer değil vektor_veya_azalt(vektor_alt(m) | vektor_ust(m)) { i = dene; }
+            // İlk adaya kadar durum sıfır. Geçiş tablosuna ancak
+            // zorunlu baytı içeren ilk parçadan itibaren bak.
+            değişken sol = vektor_alt(v);
+            değişken sağ = vektor_ust(v);
+            değişken a = vektor_esit(vektor_alt(sol), hedef);
+            değişken c = vektor_esit(vektor_ust(sol), hedef);
+            değişken d = vektor_esit(vektor_alt(sağ), hedef);
+            değişken e = vektor_esit(vektor_ust(sağ), hedef);
+            eğer değil vektor_veya_azalt((a | c) | (d | e)) { i = dene; }
+            değilse eğer değil vektor_veya_azalt(a | c) {
+                eğer vektor_veya_azalt(d) { i = i + 32; }
+                değilse { i = i + 48; }
+            } değilse eğer değil vektor_veya_azalt(a) { i = i + 16; }
         }
         eğer i == son { ver; }
         değişken c = b[i] olarak tam32;

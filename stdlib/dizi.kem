@@ -65,8 +65,33 @@ genel işlev al<T>(xs: Dizi<T>, i: tam32) -> seçimlik<T> {
 
 // İçerir mi (eşit eleman var mı).
 genel işlev icerir<T>(xs: Dizi<T>, hedef: T) -> mantıksal {
-    için x: xs {
-        eğer x == hedef { ver doğru; }
+    // On altı karşılaştırmayı tek karar altında topla. T için yalnız
+    // eşitlik gerekir, metin ve kesirli türlerin kuralları değişmez.
+    değişken n = dizi_boyut(xs);
+    değişken i = 0;
+    iken i <= n - 16 {
+        değişken a = xs[i + 0] == hedef;
+        değişken b = xs[i + 1] == hedef;
+        değişken c = xs[i + 2] == hedef;
+        değişken d = xs[i + 3] == hedef;
+        değişken e = xs[i + 4] == hedef;
+        değişken f = xs[i + 5] == hedef;
+        değişken g = xs[i + 6] == hedef;
+        değişken h = xs[i + 7] == hedef;
+        değişken j = xs[i + 8] == hedef;
+        değişken k = xs[i + 9] == hedef;
+        değişken l = xs[i + 10] == hedef;
+        değişken m = xs[i + 11] == hedef;
+        değişken o = xs[i + 12] == hedef;
+        değişken p = xs[i + 13] == hedef;
+        değişken q = xs[i + 14] == hedef;
+        değişken r = xs[i + 15] == hedef;
+        eğer a veya b veya c veya d veya e veya f veya g veya h veya j veya k veya l veya m veya o veya p veya q veya r { ver doğru; }
+        i = i + 16;
+    }
+    iken i < n {
+        eğer xs[i] == hedef { ver doğru; }
+        i = i + 1;
     }
     ver yanlış;
 }
@@ -414,6 +439,17 @@ işlev dizi_kume_ekle<T>(sonuc: Dizi<T>, xs: Dizi<T>) {
 // Benzersiz — yinelenen elemanları çıkar (ilk görülen korunur). T == destekli.
 // O(n²) — küçük diziler için. Hash-set tabanlı sürüm constraint sistemi sonrası.
 genel işlev benzersiz<T>(xs: Dizi<T>) -> Dizi<T> {
+    // Kısa dizide grup hazırlığı yapmadan doğrudan ekle.
+    değişken n = dizi_boyut(xs);
+    eğer n <= 16 {
+        değişken kısa: Dizi<T> = dizi_olustur(n);
+        için x: xs {
+            değişken i = 0;
+            iken i < dizi_boyut(kısa) ve değil (kısa[i] == x) { i = i + 1; }
+            eğer i == dizi_boyut(kısa) { dizi_ekle(kısa, x); }
+        }
+        ver kısa;
+    }
     değişken sonuc: Dizi<T> = dizi_olustur(0);
     dizi_kume_ekle(sonuc, xs);
     ver sonuc;

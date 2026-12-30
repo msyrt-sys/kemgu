@@ -59,26 +59,29 @@ genel işlev eslem_gecerli_mi<K, V>(ks: Dizi<K>, vs: Dizi<V>) -> mantıksal {
 // Anahtarın konumu — yoksa hiç. O(n).
 genel işlev eslem_indeks<K>(ks: Dizi<K>, k: K) -> seçimlik<tam32> {
     değişken i: tam32 = 0;
-    // On altı anahtarda bir döngü sınaması. İlk eşleşmede dur, kuyruğu tek tek tara.
+    // Sekiz anahtarı birlikte karşılaştır. İlk eşleşen grupta
+    // konumu soldan sağa çözerek yinelenen anahtarların sırasını koru.
     değişken boy = dizi_boyut(ks);
-    iken i <= boy - 16 {
-        eğer ks[i] == k { ver değer(i); }
-        eğer ks[i + 1] == k { ver değer(i + 1); }
-        eğer ks[i + 2] == k { ver değer(i + 2); }
-        eğer ks[i + 3] == k { ver değer(i + 3); }
-        eğer ks[i + 4] == k { ver değer(i + 4); }
-        eğer ks[i + 5] == k { ver değer(i + 5); }
-        eğer ks[i + 6] == k { ver değer(i + 6); }
-        eğer ks[i + 7] == k { ver değer(i + 7); }
-        eğer ks[i + 8] == k { ver değer(i + 8); }
-        eğer ks[i + 9] == k { ver değer(i + 9); }
-        eğer ks[i + 10] == k { ver değer(i + 10); }
-        eğer ks[i + 11] == k { ver değer(i + 11); }
-        eğer ks[i + 12] == k { ver değer(i + 12); }
-        eğer ks[i + 13] == k { ver değer(i + 13); }
-        eğer ks[i + 14] == k { ver değer(i + 14); }
-        eğer ks[i + 15] == k { ver değer(i + 15); }
-        i = i + 16;
+    iken i <= boy - 8 {
+        değişken a = ks[i] == k;
+        değişken b = ks[i + 1] == k;
+        değişken c = ks[i + 2] == k;
+        değişken d = ks[i + 3] == k;
+        değişken e = ks[i + 4] == k;
+        değişken f = ks[i + 5] == k;
+        değişken g = ks[i + 6] == k;
+        değişken h = ks[i + 7] == k;
+        eğer a veya b veya c veya d veya e veya f veya g veya h {
+            eğer a { ver değer(i); }
+            eğer b { ver değer(i + 1); }
+            eğer c { ver değer(i + 2); }
+            eğer d { ver değer(i + 3); }
+            eğer e { ver değer(i + 4); }
+            eğer f { ver değer(i + 5); }
+            eğer g { ver değer(i + 6); }
+            ver değer(i + 7);
+        }
+        i = i + 8;
     }
     iken i < boy {
         eğer ks[i] == k { ver değer(i); }

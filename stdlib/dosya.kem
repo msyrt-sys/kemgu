@@ -253,17 +253,39 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
         baytlar = dosya_baytlari(veri, dizi_boyut(veri));
     }
     değişken n = dizi_boyut(baytlar);
-    değişken satirlar: Dizi<metin> = [];
-    değişken bas = 0;
-    değişken i = 0;
-    değişken dene = 0;
+    // İlk bölümdeki satır sıklığı yalnız kapasite ipucudur.
     değişken lf: vektör<tam8, 16> = vektor_doldur(10);
     değişken nul: vektör<tam8, 16> = vektor_doldur(0);
-    iken i < n {
-        iken i >= dene ve i <= n - 16 {
+    değişken i = 0;
+    değişken adet = 0;
+    eğer n >= 256 ve n <= 1048576 {
+        değişken birler: vektör<tam8, 16> = vektor_doldur(1);
+        değişken say = nul;
+        iken i < 128 {
             değişken v: vektör<tam8, 16> = vektor_yukle(baytlar, i);
-            dene = i + 16;
-            eğer değil vektor_veya_azalt(vektor_esit(v, lf) | vektor_esit(v, nul)) { i = dene; }
+            say = say + vektor_sec(vektor_esit(v, lf), birler, nul);
+            i = i + 16;
+        }
+        adet = ((vektor_topla(say) olarak tam32) & 255) * n / 128;
+    }
+    değişken satirlar: Dizi<metin> = dizi_olustur(adet);
+    değişken bas = 0;
+    i = 0;
+    iken i < n {
+        // Her grupta yalnız LF veya NUL taşıyan konumlara in.
+        değişken ara = doğru;
+        iken ara ve i <= n - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(baytlar, i);
+            değişken olay = vektor_esit(v, lf) | vektor_esit(v, nul);
+            eğer değil vektor_veya_azalt(olay) { i = i + 16; }
+            değilse {
+                değişken m = vektor_maske(olay) olarak tam32;
+                eğer (m & 255) == 0 { i = i + 8; m = m >> 8; }
+                eğer (m & 15) == 0 { i = i + 4; m = m >> 4; }
+                eğer (m & 3) == 0 { i = i + 2; m = m >> 2; }
+                eğer (m & 1) == 0 { i = i + 1; }
+                ara = yanlış;
+            }
         }
         eğer i < n {
             eğer baytlar[i] == 0 { ver hata("dosyada NUL bayti var"); }

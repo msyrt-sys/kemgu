@@ -109,7 +109,30 @@ işlev tablo_yokla(t: Dizi<tam32>, anahtar: tam32, k: tam32) -> tam32 {
     değişken yuva = bas;
     değişken son = k;
     değişken isaret = 1 + 2 * k;
+    // İlk yuvada biten aramada grup hazırlama.
+    eğer k > 0 {
+        değişken ilk = t[isaret + yuva];
+        eğer ilk == 0 { ver -1; }
+        eğer ilk == 1 ve t[1 + yuva] == anahtar { ver yuva; }
+        yuva = yuva + 1;
+    }
+    // Yalnız tam bir tabloda ileri oku. Boş yuva veya canlı eşleşme
+    // içeren grubun sırasını aşağıdaki tekil döngü belirler.
+    değişken toplu = k >= 16 ve k <= 715827882 ve 3 * k < dizi_boyut(t);
     iken son > 0 {
+        eğer toplu {
+            değişken hedef: vektör<tam32, 16> = vektor_doldur(anahtar);
+            değişken sıfırlar: vektör<tam32, 16> = vektor_doldur(0);
+            değişken canlı: vektör<tam32, 16> = vektor_doldur(1);
+            değişken sür = doğru;
+            iken sür ve yuva <= son - 16 {
+                değişken h: vektör<tam32, 16> = vektor_yukle(t, isaret + yuva);
+                değişken a: vektör<tam32, 16> = vektor_yukle(t, 1 + yuva);
+                değişken eş = vektor_esit(h, canlı) & vektor_esit(a, hedef);
+                eğer vektor_veya_azalt(eş | vektor_esit(h, sıfırlar)) { sür = yanlış; }
+                değilse { yuva = yuva + 16; }
+            }
+        }
         iken yuva < son {
             değişken durum = t[isaret + yuva];
             eğer durum == 1 {
