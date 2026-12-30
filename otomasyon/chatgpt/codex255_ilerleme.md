@@ -6,3 +6,10 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
 - [x] 1 · 19.19–19.22 · taskset -c 8, üç açış, her açışta T002 üret ve düzelt.
   40.000 satırda en az ms sırasıyla 60,282 / 43,729 / 15,767 / 16,093.
   Beklenen T002 → T003 kopyasında gerçek T002 ile çıkış 1. Asıl ölçüm 0.
+  LSP168 eğim 0,00 B/adım, kapi_secici geçti. h0/k120 seçimi calistir_surucu_konak
+  üzerinden G6_157 dahil ortak gruba uzanıyor. Paralel ek gereği test_secili
+  yerine seçim listesini denetleyip bölüm kapılarını doğrudan çalıştırıyorum.
+- [x] 2 · 19.22 · artimli.py 2/2. 40.000 satırda tek satır düzenlemesi 2 tarama.
+  İlk PYTHONPATH deneyi özgün modülü yükledi, üçü de sessiz kaldı. Kopyayı
+  önce yükleyip __file__ doğrulayınca erken kesme, UTF-16 genişliği ve
+  koşulsuz tarama ayrı ayrı 1 verdi (sonuncuda 39.930 satır).
