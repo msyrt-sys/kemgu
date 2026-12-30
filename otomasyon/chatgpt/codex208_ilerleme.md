@@ -27,3 +27,7 @@ PS/2 iki işçiyle 182,62 sn, 10 ayrı tur ve 3 parça geçti. MCS artık UART v
 ## 6. Adların korunması
 
 Boru 9/9, 251,17 sn. `kanit208.py --taban 4ede3f827` 436 önceki kapı + yalnız 208, 238 senaryo çağrısı (228 tekil), 239 tam takım bozması (235 tekil) buldu. Değişen satır numaraları kimlikten çıkarıldı. Bu karşılaştırma tarif ve envanter üzerindedir. Gerçek günlükte borunun altı senaryosu, dokuz parçası ve PS/2'nin on turu karşılaştırıldı. Eksik, fazla ve aynı sayıda farklı ad kopyaları reddedildi. 208 + kayıt geçti (3,70 sn).
+
+## 7. Bozmalar
+
+Aynı kâhin önce sağlam, sonra bellekte tek değişiklikle çalıştı. Parça listesinin denetimini kaldırma, bayrağı anahtardan çıkarma, aynı boydaki bayat ürüne damga sormama ve 17 çıkışını yutma ayrı ayrı kırmızı. Sözdizimi ya da yükleme hatası bozma başarısı sayılmıyor. 208 17/17, 1,48 sn.

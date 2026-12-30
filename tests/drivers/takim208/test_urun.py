@@ -73,3 +73,17 @@ class Urun(unittest.TestCase):
             with patch('ir_calisma._paket', side_effect=AssertionError('ikinci üretim')):
                 self.assertEqual(hazirla(w, CODEGEN, ORTAK), ilk)
                 self.assertEqual((w/'paket.o').read_bytes(), paket)
+
+    def test_bayat(self):
+        with TemporaryDirectory(dir=KOK/'build') as td:
+            def uret(d):
+                (d/'imaj').write_bytes(b'AA')
+
+            def oku():
+                return urun208.ortak(Path(td), 'ab'*32, ('imaj',), uret)
+
+            imaj = oku()/'imaj'
+            self.assertEqual(imaj.read_bytes(), b'AA')
+            imaj.write_bytes(b'AB')
+            with self.assertRaisesRegex(ValueError, 'Bayat'):
+                oku()
