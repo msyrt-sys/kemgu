@@ -178,14 +178,85 @@ işlev bm_pci_bul(sinif: tam32, alt_sinif: tam32, prog_if: tam32) -> sonuç<tam3
 çıplak işlev kdl_metin_esit(a: *tam8, b: *tam8) -> mantıksal {
     eğer (a olarak tam64) == (b olarak tam64) { ver doğru; }
     eğer (a olarak tam64) == 0 veya (b olarak tam64) == 0 { ver yanlış; }
-    değişken i: tam64 = 0;
-    iken doğru {
-        değişken pa: *dtam8 = ((a olarak tam64)+i) olarak *dtam8;
-        değişken pb: *dtam8 = ((b olarak tam64)+i) olarak *dtam8;
-        eğer *pa != *pb { ver yanlış; }
-        eğer *pa == (0 olarak dtam8) { ver doğru; }
+    // Bir sonraki 4 KiB sınırına iki tarafta da sığan sözcükleri tara.
+    // (x-0x01..)&~x&0x80.. ilk sıfır baytının üst bitini işaretler.
+    // Ödünç sonraki baytları etkileyebilir, yalnız en düşük işareti kullan.
+    // Kısa ayrım için ilk dört baytı sırayla dene. RCX, sığan son
+    // sözcük başlangıcına göre işaretli ofsettir. İlk farklı bit, ilk
+    // NUL baytının üst bitinden sonra ise iki metin eşittir.
+    değişken i: tam64=0;
+    iken i<4 {
+        değişken pa: *tam8=((a olarak tam64)+i) olarak *tam8;
+        değişken pb: *tam8=((b olarak tam64)+i) olarak *tam8;
+        eğer *pa!=*pb { ver yanlış; }
+        eğer *pa==0 { ver doğru; }
         i=i+1;
-    } ver yanlış;
+    }
+    değişken esit: tam64=0;
+    değişken son_a: tam64=0;
+    değişken son_b: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64 şablon:r#"movabsq $$0xfefefefefefefeff,%r8
+movabsq $$0x8080808080808080,%r9
+1:
+movl %edi,%ecx
+andl $$4095,%ecx
+movl %esi,%edx
+andl $$4095,%edx
+cmpl %edx,%ecx
+cmovbl %edx,%ecx
+subq $$4088,%rcx
+jg 2f
+subq %rcx,%rdi
+subq %rcx,%rsi
+6:
+movq (%rdi,%rcx),%rax
+movq (%rsi,%rcx),%r10
+cmpq %r10,%rax
+jne 7f
+leaq (%rax,%r8),%rdx
+notq %rax
+andq %rdx,%rax
+testq %r9,%rax
+jnz 3f
+addq $$8,%rcx
+jle 6b
+addq %rcx,%rdi
+addq %rcx,%rsi
+jmp 1b
+2:
+movb (%rdi),%al
+cmpb (%rsi),%al
+jne 4f
+testb %al,%al
+jz 3f
+incq %rdi
+incq %rsi
+jmp 1b
+7:
+xorq %rax,%r10
+leaq (%rax,%r8),%rdx
+notq %rax
+andq %rdx,%rax
+andq %r9,%rax
+jz 4f
+bsfq %rax,%rax
+bsfq %r10,%r10
+cmpq %r10,%rax
+jae 4f
+3:
+movq $$1,$0
+jmp 5f
+4:
+xorq $0,$0
+5:"#
+        çıktı("={rax}",&esit) çıktı("={rdi}",&son_a) çıktı("={rsi}",&son_b)
+        girdi("1",a olarak tam64) girdi("2",b olarak tam64)
+        bozulan("~{rcx}")
+        bozulan("~{rdx}") bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}")
+        bozulan("~{cc}") bozulan("~{memory}")
+    } }
+    ver esit==1;
 }
 çıplak işlev kdl_metin_kes_b(kem_bolge: *tam8, s: *tam8, baslangic: tam32, uzunluk: tam32) -> *tam8 {
     eğer (s olarak tam64) == 0 { ver s; }
@@ -195,7 +266,7 @@ işlev bm_pci_bul(sinif: tam32, alt_sinif: tam32, prog_if: tam32) -> sonuç<tam3
     eğer uzunluk < 0 veya uzunluk > kalan { uzunluk=kalan; }
     değişken out: *tam8 = kdl_bolge_ayir(kem_bolge,(uzunluk olarak tam64)+1);
     eğer (out olarak tam64) == 0 { ver out; }
-    memcpy(out,((s olarak tam64)+(baslangic olarak tam64)) olarak *tam8,uzunluk olarak tam64);
+    kxm_tasi(out olarak tam64,(s olarak tam64)+(baslangic olarak tam64),uzunluk olarak tam64);
     kem_bayt_yaz((out olarak tam64)+(uzunluk olarak tam64),0);
     ver out;
 }

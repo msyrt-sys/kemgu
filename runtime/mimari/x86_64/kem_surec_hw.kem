@@ -116,8 +116,16 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     değişken i: tam64 = 0;
     iken i < 4096 {
         // Kopyalanan çekirdek dalları yalnız gözetmen.
-        kxm_y64(hedef + i, kxm_o64(kaynak + i) & (0 - 5));
-        i = i + 8;
+        // Tek turda bir önbellek satırı. Her 64 bit girdiden U/S bitini sil.
+        kxm_y64(hedef+i,    kxm_o64(kaynak+i)    & (0-5));
+        kxm_y64(hedef+i+8,  kxm_o64(kaynak+i+8)  & (0-5));
+        kxm_y64(hedef+i+16, kxm_o64(kaynak+i+16) & (0-5));
+        kxm_y64(hedef+i+24, kxm_o64(kaynak+i+24) & (0-5));
+        kxm_y64(hedef+i+32, kxm_o64(kaynak+i+32) & (0-5));
+        kxm_y64(hedef+i+40, kxm_o64(kaynak+i+40) & (0-5));
+        kxm_y64(hedef+i+48, kxm_o64(kaynak+i+48) & (0-5));
+        kxm_y64(hedef+i+56, kxm_o64(kaynak+i+56) & (0-5));
+        i = i + 64;
     }
 }
 
@@ -369,11 +377,12 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
 }
 çıplak işlev kxs_dilim(baglam: tam64) -> tam64 {
     değişken sonuc: tam64 = 0;
+    // RDI hem giriş hem ölü çıktı. LLVM çağrıdan sonra eski değeri kullanamaz.
+    değişken artik: tam64=0;
     güvensiz {
         satıriçi_asm {
             mimari: x86_64
-            şablon: r#"movq $1, %rdi
-subq $$128, %rsp
+            şablon: r#"subq $$128, %rsp
 pushfq
 cli
 swapgs
@@ -383,7 +392,7 @@ popfq
 addq $$128, %rsp
 movq kdl_dilim_etkin(%rip), $0
 movq $$0, kdl_dilim_etkin(%rip)"#
-            çıktı("={rax}",&sonuc) girdi("r",baglam) bozulan("~{rdi}")
+            çıktı("={rax}",&sonuc) çıktı("={rdi}",&artik) girdi("1",baglam)
             bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{rsi}")
             bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
             bozulan("~{memory}") bozulan("~{cc}")
@@ -407,7 +416,7 @@ cli"# bozulan("~{memory}") } }
 }
 çıplak işlev kxs_fp_kur(yuva: tam64) {
     değişken p: tam64=kxs_fp_adres(yuva);
-    memset(p olarak *tam8,0,512);
+    kxm_doldur(p,0,512);
     // İlk dilimde tüm veri yazmaçları sıfır, FCW ve MXCSR varsayılan.
     kxm_y64(p,895);
     kxm_y64(p+24,8064);
@@ -620,12 +629,15 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
     cikti.hata_kodu=kxm_o64(kayit+KXS_HATA_OFS);
     cikti.rip=kxm_o64(kayit+KXS_RIP_OFS);
     cikti.cr2=kxm_o64(kayit+KXS_CR2_OFS);
-    memset(kayit olarak *tam8,0,KXS_KAYIT_BOYU);
+    kxm_doldur(kayit,0,KXS_KAYIT_BOYU);
 }
 
 // Yalnız gözetmen belleğindeki kayıt kullanılır. TSS.RSP0 önceki
 // değeriyle geri yüklenir. Kesme koçanı GS'deki yerel dönüş adresine gelir.
 çıplak işlev kxs_smp_gir(kayit: tam64) {
+    // Girişi doğrudan RDI'ye bağla. Aksi halde LLVM kayıt adresini
+    // RBX ile taşıyor ve aşağıdaki altı saklamaya bir çift daha ekliyor.
+    değişken artik: tam64=0;
     güvensiz {
         satıriçi_asm {
             mimari: x86_64
@@ -638,7 +650,6 @@ pushq %r12
 pushq %r13
 pushq %r14
 pushq %r15
-movq $0,%rdi
 movq %rsp,%gs:144
 leaq 2f(%rip),%rax
 movq %rax,%gs:152
@@ -679,7 +690,7 @@ popq %rbp
 popq %rbx
 popfq
 addq $$128,%rsp"#
-            girdi("r",kayit) bozulan("~{rax}") bozulan("~{rdi}") bozulan("~{rsi}")
+            çıktı("={rdi}",&artik) girdi("0",kayit) bozulan("~{rax}") bozulan("~{rsi}")
             bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{r8}") bozulan("~{r9}")
             bozulan("~{r10}") bozulan("~{r11}") bozulan("~{memory}") bozulan("~{cc}")
         }
