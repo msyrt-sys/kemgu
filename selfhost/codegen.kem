@@ -24468,17 +24468,33 @@ işlev fs_ornek_emit(p: &değişken Ayr, ilk: tam32) -> tam32 {
 // ============================================================================
 // [D-856] E4y: tanı listesini bas — aynı (kod, satır, sütun) yalnız BİR kez (C hata_raporla aynası; ayrıştırıcı ve
 // tip tanıları). Liste KAYITTA değil BASKIDA süzülür: "argümanda hata var mı" sayımı (D-791) th_kod büyümesine dayanır.
+// İlk kaydı tut. Karma yalnız başlangıç yuvasıdır, çakışmada bütün alanları karşılaştır.
+// İnsan çıktısında yalnız T040 dosyaya göre ayrılır. Döküm ve LSP boş dosya listesi verir.
+işlev tani_tekrar(t: Dizi<tam32>, kod: Dizi<metin>, sat: Dizi<tam32>, sut: Dizi<tam32>, dos: Dizi<metin>, i: tam32) -> mantıksal {
+    değişken k: metin = dizi_al(kod, i);
+    değişken s: tam32 = dizi_al(sat, i);
+    değişken u: tam32 = dizi_al(sut, i);
+    değişken ayir: mantıksal = (dizi_boyut(dos) > 0) ve metin_esit(k, "T040");
+    değişken h: tam32 = s * 65599 + u + (fh_ozet(k) olarak tam32);
+    eğer ayir { h = h + (fh_ozet(dizi_al(dos, i)) olarak tam32); }
+    değişken maske: tam32 = dizi_boyut(t) - 1;   // kh_bos_tablo iki kuvveti, yarıdan fazlası boş
+    değişken b: tam32 = h & maske;
+    iken dizi_al(t, b) != 0 {
+        değişken j: tam32 = dizi_al(t, b) - 1;
+        eğer (dizi_al(sat, j) == s) ve (dizi_al(sut, j) == u) ve metin_esit(dizi_al(kod, j), k) {
+            eğer (ayir == yanlış) veya metin_esit(dizi_al(dos, i), dizi_al(dos, j)) { ver doğru; }
+        }
+        b = (b + 1) & maske;
+    }
+    dizi_yaz(t, b, i + 1);
+    ver yanlış;
+}
 işlev tani_listesi_yaz(kod: Dizi<metin>, sat: Dizi<tam32>, sut: Dizi<tam32>) -> tam32 {
+    değişken t: Dizi<tam32> = kh_bos_tablo(dizi_boyut(kod));
+    değişken dos: Dizi<metin> = [];
     değişken i: tam32 = 0;
     iken i < dizi_boyut(kod) {
-        değişken tekrar: mantıksal = yanlış;
-        değişken j: tam32 = 0;
-        iken j < i {
-            eğer dizi_al(sat, j) == dizi_al(sat, i) ve dizi_al(sut, j) == dizi_al(sut, i)
-                 ve metin_esit(dizi_al(kod, j), dizi_al(kod, i)) { tekrar = doğru; }
-            j = j + 1;
-        }
-        eğer değil tekrar {
+        eğer tani_tekrar(t, kod, sat, sut, dos, i) == yanlış {
             yaz_str(dizi_al(kod, i)); yb(9);
             yaz_tam(dizi_al(sat, i)); yb(9);
             yaz_tam(dizi_al(sut, i)); yb(10);
@@ -24837,11 +24853,16 @@ işlev tani_ek_tasi(p: &değişken Ayr, mp: &değişken Ayr, i: tam32) -> tam32 
     ver 0;
 }
 // `n`. satırın (1'den) metni; yoksa "".
-işlev kaynak_satiri(b: Dizi<tam8>, n: tam32) -> metin {
-    değişken i: tam32 = 0;
-    değişken s: tam32 = 1;
+işlev kaynak_satiri(b: Dizi<tam8>, bas: Dizi<tam32>, n: tam32) -> metin {
+    // Satır başlarını istenen yere dek bir kez bul. Geriye giden tanı da aynı dizini kullanır.
     değişken uz: tam32 = dizi_boyut(b);
-    iken (s < n) ve (i < uz) { eğer satir_sonu_mu(b, i) { s = s + 1; } i = i + 1; }
+    değişken i: tam32 = dizi_al(bas, dizi_boyut(bas) - 1);
+    iken (dizi_boyut(bas) < n) ve (i < uz) {
+        eğer satir_sonu_mu(b, i) { dizi_ekle(bas, i + 1); }
+        i = i + 1;
+    }
+    eğer n <= 1 { i = 0; }
+    değilse eğer n <= dizi_boyut(bas) { i = dizi_al(bas, n - 1); }
     değişken j: tam32 = i;
     iken (j < uz) ve (kb(b, j) != 10) ve (kb(b, j) != 13) ve (kb(b, j) != 192) { j = j + 1; }   // 192: geçersiz UTF-8, C98-004
     ver metin_baytlardan(b, i, j - i);
@@ -24853,14 +24874,14 @@ işlev bosluk_metni(n: tam32) -> metin {
     ver r;
 }
 // C `raporla_ic` biçimi (stderr): `hata[KOD]: ileti` · `--> dosya:satır:sütun` · kaynak satırı · `^`.
-işlev tani_insan(kod: metin, ileti: metin, yol: metin, b: Dizi<tam8>, sat: tam32, sut: tam32) -> tam32 {
+işlev tani_insan(kod: metin, ileti: metin, yol: metin, b: Dizi<tam8>, bas: Dizi<tam32>, sat: tam32, sut: tam32) -> tam32 {
     değişken no: metin = tam64_str(sat olarak tam64);
     değişken gir: metin = bosluk_metni(metin_uzunluk(no) + 1);
     yazdir_hata(metin_birlestir(metin_birlestir("hata[", kod), metin_birlestir("]: ", ileti)));
     yazdir_hata(metin_birlestir(metin_birlestir(gir, "--> "), metin_birlestir(metin_birlestir(yol, ":"),
         metin_birlestir(metin_birlestir(no, ":"), tam64_str(sut olarak tam64)))));
     yazdir_hata(metin_birlestir(gir, "|"));
-    yazdir_hata(metin_birlestir(metin_birlestir(no, " | "), kaynak_satiri(b, sat)));
+    yazdir_hata(metin_birlestir(metin_birlestir(no, " | "), kaynak_satiri(b, bas, sat)));
     yazdir_hata(metin_birlestir(metin_birlestir(gir, "|"), metin_birlestir(bosluk_metni(sut), "^")));
     yazdir_hata("");
     ver 0;
@@ -24881,21 +24902,20 @@ işlev tani_insan_listesi(p: &değişken Ayr, yol: metin, kod: Dizi<metin>, sat:
     değişken kisa: Dizi<metin> = [];
     değişken acik: tam32 = 0 - 1;            // baytları elde tutulan modül aralığı
     değişken mb: Dizi<tam8> = [];
+    değişken g_bas: Dizi<tam32> = [0];
+    değişken m_bas: Dizi<tam32> = [0];
+    değişken t: Dizi<tam32> = kh_bos_tablo(dizi_boyut(kod));
+    değişken dosya: Dizi<metin> = [];
     iken i < dizi_boyut(kod) {
-        değişken tekrar: mantıksal = yanlış;
+        eğer metin_esit(dizi_al(kod, i), "T040") { dizi_ekle(dosya, tani_dosyasi(p, i)); }
+        değilse { dizi_ekle(dosya, ""); }
+        değişken tekrar: mantıksal = tani_tekrar(t, kod, sat, sut, dosya, i);
         eğer metin_esit(dizi_al(kod, i), "L013") {
             değişken e: tam32 = 0;
             iken e < dizi_boyut(p.ek_i) {
                 eğer (dizi_al(p.ek_i, e) == i) ve (metin_uzunluk(dizi_al(p.ek_ad, e)) == 0) { tekrar = doğru; }
                 e = e + 1;
             }
-        }
-        değişken j: tam32 = 0;
-        iken j < i {
-            eğer dizi_al(sat, j) == dizi_al(sat, i) ve dizi_al(sut, j) == dizi_al(sut, i)
-                 ve metin_esit(dizi_al(kod, j), dizi_al(kod, i))
-                 ve (metin_esit(dizi_al(kod, i), "T040") == yanlış veya metin_esit(tani_dosyasi(p, i), tani_dosyasi(p, j))) { tekrar = doğru; }
-            j = j + 1;
         }
         eğer değil tekrar {
             değişken m: tam32 = 0 - 1;
@@ -24916,16 +24936,17 @@ işlev tani_insan_listesi(p: &değişken Ayr, yol: metin, kod: Dizi<metin>, sat:
                 eğer m >= 0 { dos = dizi_al(p.td_yol, m); }
                 dizi_ekle(kisa, metin_agac_birlestir(["  ", dizi_al(kod, i), " ", ad, " ", dos, ":",
                     tam64_str(dizi_al(sat, i) olarak tam64), ":", tam64_str(dizi_al(sut, i) olarak tam64)]));
-            } değilse eğer m < 0 { tani_insan(dizi_al(kod, i), tani_iletisi(p, dizi_al(kod, i), i), yol, gb, dizi_al(sat, i), dizi_al(sut, i)); }
+            } değilse eğer m < 0 { tani_insan(dizi_al(kod, i), tani_iletisi(p, dizi_al(kod, i), i), yol, gb, g_bas, dizi_al(sat, i), dizi_al(sut, i)); }
             değilse {
                 eğer m != acik {
                     değişken dos: metin = dizi_al(p.td_yol, m);
                     değişken a: tam32 = dz_ilk(&değişken p.arsiv.x, p.arsiv.yol, dos);
                     eğer a >= 0 { mb = metin_baytlari(dizi_al(p.arsiv.ic, a)); }
                     değilse { mb = metin_baytlari(kaynak_oku(dos)); }
+                    m_bas = [0];
                     acik = m;
                 }
-                tani_insan(dizi_al(kod, i), tani_iletisi(p, dizi_al(kod, i), i), dizi_al(p.td_yol, m), mb, dizi_al(sat, i), dizi_al(sut, i));
+                tani_insan(dizi_al(kod, i), tani_iletisi(p, dizi_al(kod, i), i), dizi_al(p.td_yol, m), mb, m_bas, dizi_al(sat, i), dizi_al(sut, i));
             }
             say = say + 1;
         }
@@ -47945,15 +47966,11 @@ işlev ls_tanilar(uri: metin, icerik: metin, acik: LsKaynak) -> tam32 {
     ls_yaz(&değişken y, ",'diagnostics':[");
     değişken say: tam32 = 0;
     değişken i: tam32 = 0;
+    değişken t: Dizi<tam32> = kh_bos_tablo(dizi_boyut(kod));
+    değişken dos: Dizi<metin> = [];
     iken i < dizi_boyut(kod) {
-        değişken atla: mantıksal = yanlış;
+        değişken atla: mantıksal = tani_tekrar(t, kod, sat, sut, dos, i);
         değişken q: tam32 = 0;
-        iken q < i {   // [D-856] aynı tanı bir kez
-            eğer (dizi_al(sat, q) == dizi_al(sat, i)) ve (dizi_al(sut, q) == dizi_al(sut, i))
-              ve metin_esit(dizi_al(kod, q), dizi_al(kod, i)) { atla = doğru; }
-            q = q + 1;
-        }
-        q = 0;
         iken q < dizi_boyut(p.td_bas) {   // ithal edilen modülün tanısı bu belgeye ait değil
             eğer (i >= dizi_al(p.td_bas, q)) ve (i < dizi_al(p.td_son, q)) { atla = doğru; }
             q = q + 1;

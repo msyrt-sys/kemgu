@@ -11,3 +11,9 @@ başlatacağından yalnız bölüm kapılarını çalıştırıyorum.
    tanı 11,814/34,483/114,349/416,180 ms. İlk ölçümde Python'un RSS tabanı
    küçük süreçlere yansıdı. GNU time ile çocuk sürecin tepesini ayrı aldım.
    50 derlemede 1864 örnek, kh_ara 255. perf izin vermedi.
+
+2. 09.01 · Seçim tam takım. Kurucudan derlenen aday ve taban, 754 dosyada
+   iki kipte eşit (durum ve iki akış). İki kapı testi geçti. Yineleme
+   denetimini kapatmak 45 dosyayı ve T022 testini, satır başını bir
+   geriden almak karışık satır sonları testini kırdı. Sabotajlar yalnız
+   build içindeki kopyalarda. T022 dökümünde stderr iki, stdout tek kayıt.
