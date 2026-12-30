@@ -35,3 +35,9 @@ ekine göre yalnız kendi kapıları koşulur.
   Seçici test_tumu. Kök yapımın ilk günlük yolu hatalıydı. Dizin
   oluşturulduktan sonra yapım 261 sn, sabit nokta 15 sn. İki kuşak
   377.743 satır eşit, 754 tanı eşit (624 hatalı). 01.34.
+- [x] 5 · Yedi seride 34 × 3 çıktı eşit. Sayaçta 18 düşüş, 84 eşitlik,
+  sıfır artış. LTO kurulurken aynı kurucu IR'ından bağlanan -O0
+  derleyiciyle üretilen lig IR'ı son build/kemgu ile bayt bayt aynı.
+  Ek yerleşim deneyi 102 satır. Sürelerde iki büyük boy farkı
+  yerleşime bağlı. Seçici test_tumu. lig265, lig217 ve lig198 yeni
+  ikiliyle de geçti. 01.38.
