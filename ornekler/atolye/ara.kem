@@ -1,8 +1,10 @@
 kullan test::ornekler::programlar::ortak::*;
 
+kullan stdlib::metin::{bol_metin};
+
 // İlk satır sabit arama metni. Sonraki satırların kaynak numarasını koru.
 genel işlev ara(s: metin) -> sonuç<metin, metin> {
-    değişken satirlar = ayir(s, 10);
+    değişken satirlar = bol_metin(s, satir());
     değişken n = dizi_boyut(satirlar);
     eğer n < 2 veya satirlar[0] == "" { ver hata("boş desen veya eksik LF"); }
     değişken i = 1;

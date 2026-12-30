@@ -1,10 +1,34 @@
 kullan test::ornekler::programlar::ortak::*;
 kullan stdlib::dosya::{ekle};
-kullan stdlib::eslem::{eslem_koy, eslem_bul_ya_da};
+
+// Kova başı ve zincir bağlantısı bir fazla indis taşır. Sıfır son demektir.
+// Çakışan adlar aynı zincirdedir, eşitliği daima tam metinle denetle.
+yapı Defter {
+    bas: Dizi<tam32>;
+    sonraki: Dizi<tam32>;
+    adlar: Dizi<metin>;
+    degerler: Dizi<metin>;
+}
+
+işlev konum(d: Defter, ad: metin, ekle_mi: mantıksal) -> tam32 {
+    değişken k = 0;
+    için b: metin_baytlari(ad) { k = (k * 31 + ((b olarak tam32) & 255)) % 257; }
+    değişken i = d.bas[k];
+    iken i != 0 {
+        eğer d.adlar[i - 1] == ad { ver i - 1; }
+        i = d.sonraki[i - 1];
+    }
+    eğer değil ekle_mi { ver -1; }
+    dizi_ekle(d.sonraki, d.bas[k]);
+    dizi_ekle(d.adlar, ad);
+    dizi_ekle(d.degerler, "");
+    dizi_yaz(d.bas, k, dizi_boyut(d.adlar));
+    ver dizi_boyut(d.adlar) - 1;
+}
 
 // Her satır bir işlem. Boş değer tutulmadığı için silinen kayda
 // boş metin yazmak yeterli. Var olan anahtar yeniden kullanılabilir.
-işlev oynat(s: metin, eski: mantıksal, adlar: Dizi<metin>, degerler: Dizi<metin>,
+işlev oynat(s: metin, eski: mantıksal, d: Defter,
              kayit: Dizi<metin>) -> sonuç<metin, metin> {
     değişken cikti = "";
     değişken satirlar = ayir(s, 10);
@@ -17,7 +41,9 @@ işlev oynat(s: metin, eski: mantıksal, adlar: Dizi<metin>, degerler: Dizi<meti
         değişken n = dizi_boyut(a);
         eğer n < 2 veya a[1] == "" { ver hata("anahtar"); }
         eğer a[0] == "al" ve n == 2 ve değil eski {
-            değişken v = eslem_bul_ya_da(adlar, degerler, a[1], "");
+            değişken j = konum(d, a[1], yanlış);
+            değişken v = "";
+            eğer j >= 0 { v = d.degerler[j]; }
             eğer cikti != "" { cikti = metin_birlestir(cikti, satir()); }
             eğer v == "" { v = "-"; }
             cikti = metin_birlestir(cikti, v);
@@ -28,7 +54,8 @@ işlev oynat(s: metin, eski: mantıksal, adlar: Dizi<metin>, degerler: Dizi<meti
             } değilse eğer a[0] != "sil" veya n != 2 {
                 ver hata("işlem");
             }
-            eslem_koy(adlar, degerler, a[1], v);
+            değişken j = konum(d, a[1], doğru);
+            dizi_yaz(d.degerler, j, v);
             eğer değil eski { dizi_ekle(kayit, t); }
         }
     }
@@ -40,6 +67,10 @@ işlev oynat(s: metin, eski: mantıksal, adlar: Dizi<metin>, degerler: Dizi<meti
 genel işlev gunluk(yol: metin, s: metin) -> sonuç<metin, metin> {
     değişken adlar: Dizi<metin> = [];
     değişken degerler: Dizi<metin> = [];
+    değişken bas: Dizi<tam32> = [];
+    değişken sonraki: Dizi<tam32> = [];
+    iken dizi_boyut(bas) < 257 { dizi_ekle(bas, 0); }
+    değişken d = Defter { bas: bas, sonraki: sonraki, adlar: adlar, degerler: degerler };
     değişken kayit: Dizi<metin> = [];
     değişken boy = 0;
     eğer yol != "" {
@@ -48,14 +79,14 @@ genel işlev gunluk(yol: metin, s: metin) -> sonuç<metin, metin> {
             tamam(t) => {
                 boy = metin_uzunluk(t);
                 eğer boy > 0 ve değil metin_biter(t, satir()) { ver hata("yarım kayıt"); }
-                eşleş oynat(t, doğru, adlar, degerler, kayit) {
+                eşleş oynat(t, doğru, d, kayit) {
                     hata(m) => { ver hata(m); }
                     tamam(x) => {}
                 }
             }
         }
     }
-    değişken cevap = oynat(s, yanlış, adlar, degerler, kayit);
+    değişken cevap = oynat(s, yanlış, d, kayit);
     eşleş cevap {
         hata(m) => { ver hata(m); }
         tamam(x) => {

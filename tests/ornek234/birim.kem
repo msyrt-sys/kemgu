@@ -48,6 +48,9 @@ işlev main() -> tam32 {
     eğer değil red(istek(ek("/", lf))) { ver 45; }
     eğer değil esit(gunluk("", uc("koy a b", lf, "al a")), "b") { ver 51; }
     eğer değil red(gunluk("", "koy a")) { ver 52; }
+    // 8 ve 20 aynı kovada. Python ile (50 * 31 + 48) % 257 == ord("8").
+    değişken cift = uc("koy 8 ilk", lf, "koy 20 son");
+    eğer değil esit(gunluk("", uc(cift, lf, "al 8")), "ilk") { ver 53; }
     eğer değil esit(sik("çç:"), "2:ç1::") { ver 61; }
     eğer değil esit(coz("2:ç1::"), "çç:") { ver 62; }
     eğer değil red(coz("0:a")) { ver 63; }

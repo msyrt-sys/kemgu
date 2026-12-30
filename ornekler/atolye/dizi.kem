@@ -5,14 +5,15 @@ kullan stdlib::metin::{cp_bayt_sayisi};
 // Son karakter sayı veya iki nokta olsa bile sınır bellidir.
 genel işlev sik(s: metin) -> sonuç<metin, metin> {
     değişken i = 0;
-    değişken n = metin_uzunluk(s);
+    değişken d = metin_baytlari(s);
+    değişken n = dizi_boyut(d);
     değişken t = "";
     iken i < n {
-        değişken boy = cp_bayt_sayisi(bayt(s, i));
-        değişken harf = metin_kes(s, i, boy);
+        değişken boy = cp_bayt_sayisi((d[i] olarak tam32) & 255);
+        değişken harf = metin_baytlardan(d, i, boy);
         değişken adet = 1;
         i = i + boy;
-        iken i + boy <= n ve metin_kes(s, i, boy) == harf {
+        iken i + boy <= n ve metin_baytlardan(d, i, boy) == harf {
             adet = adet + 1;
             i = i + boy;
         }
