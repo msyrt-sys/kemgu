@@ -22,6 +22,7 @@ BOZ = [
     ('kalan', 'başlangıç aralığı', 'q.ok = onl_is(p, "icmp ult i64", s0, tam64_str(q.c));', 'q.ok = onl_is(p, "icmp ne i64", s0, "-77");'),
     ('kalan', 'taşma', ' ve ((ust - q.b) / q.a >= q.c - 1)', ''),
     ('kalan', 'adres', '\n                    ve (kal_adresli(p, p.cg_fn, q.ad) == yanlış)', ''),
+    ('kalan', 'yöntem alıcısı', '    eğer (k == TK_ERISIM) ve (p.a_tk[p.cocuk[p.a_cb[n]]] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[p.cocuk[p.a_cb[n]]], ad) { ver doğru; }\n', ''),
     ('kalan', 'çarpan sınırı', 'eğer q.c >= 2642245 {', 'eğer q.c >= 26422450 {'),
     ('ilerle', 'uzaklık', '            k = onl_ve(p, k, "icmp sle i64", v, e0);\n', ''),
     ('ilerle', 'alt uç', '            k = onl_ve(p, k, "icmp sge i64", v, "0");\n', ''),
