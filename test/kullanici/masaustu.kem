@@ -33,7 +33,7 @@ kullan drivers::duzenle::islem::{ DuGecmis, DuEslesme, du_gecmis, du_duzelt_sini
 kullan drivers::duzenle::renk::{ DuRenkDurumu, DuRenkAlani, du_renk_durumu, du_renkler };
 kullan drivers::uygulama::html_metin::{ HtmlBelge, HtmlHarf, HtmlSatir, HTML_BASLIK, HTML_KALIN, HTML_EGIK, HTML_KOD,
     html_belge_bos, html_belge_satirlari };
-kullan drivers::ortak::bayt::{ imza_esit, bayt_adres, bayt_sifir };
+kullan drivers::ortak::bayt::{ imza_esit, bayt_adres, bayt_sifir, bayt_ekle };
 kullan test::kullanici::tarayici::kaynak::{ ara, harf, kucult };
 kullan drivers::ag::http::{ http_url_tls };
 kullan drivers::ag::arayuz::{ ag_model_adi };
@@ -6024,6 +6024,11 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64,w: &değişken WebAkis,id: metin) -> 
                 bos=yanlış;
                 eğer c==9 { c=32; }
                 dizi_ekle(v,c olarak dtam8);
+                // Etiket, varlık veya boşluğa kadar değişmeden kalacak
+                // diziyi tek seferde taşı. UTF-8 baytları aynen geçer.
+                değişken bas: tam32=i;
+                iken i<n ve b[i]>32 ve b[i]!=60 ve b[i]!=38 { i=i+1; }
+                eğer i>bas { bayt_ekle(v,b,bas,i-bas); }
             }
         }
     }
@@ -6036,7 +6041,8 @@ sabit WEB_GRUP: tam32=32;
 işlev web_satir_sonu(v: Dizi<dtam8>,bas: tam32,gen: tam32) -> tam32 {
     değişken i: tam32=bas;
     değişken x: tam32=0;
-    iken i<dizi_boyut(v) ve i-bas<4*gen {
+    değişken son: tam32=masa_alt(dizi_boyut(v),bas+4*gen);
+    iken i<son {
         değişken c: tam32=v[i] olarak tam32;
         eğer c==10 { ver i+1; }
         eğer (c&192)!=128 {
@@ -7265,6 +7271,7 @@ işlev arama_icerik(a: &değişken AramaTarama,yol: metin,is: tam64) -> mantıks
     eğer fd<0 { ver yanlış; }
     eğer boy>65536 ve değil masa_okuma_akisi(fd,boy) { a.limit=doğru; sis_kapat(fd); ver yanlış; }
     a.kalan=a.kalan-boy;
+    değişken ilk: tam32=a.kodlar[0];
     değişken akis: BulAkis=BulAkis {kod:0,eksik:0,enaz:0,eslesme:0};
     iken boy>0 {
         değişken n: tam64=masa_alt(16384,boy olarak tam32) olarak tam64;
@@ -7274,7 +7281,8 @@ işlev arama_icerik(a: &değişken AramaTarama,yol: metin,is: tam64) -> mantıks
         değişken i: tam64=0;
         iken i<k {
             değişken c: tam32=sis_bayt_al(is+i);
-            eğer (akis.eksik!=0 veya akis.eslesme!=0 veya c>=128 veya bul_harf(c)==a.kodlar[0]) ve
+            eğer (akis.eksik!=0 veya akis.eslesme!=0 veya c>=128 veya c==ilk veya
+                (c>=65 ve c<=90 ve bul_harf(c)==ilk)) ve
                 bul_akis_adimi(&değişken akis,a.kodlar,a.on_ek,c) {
                 sis_kapat(fd); ver doğru;
             }

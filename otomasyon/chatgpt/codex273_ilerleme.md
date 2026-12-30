@@ -66,3 +66,15 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
   108.165.151 / 4.435.919 komut. HTML ek 2.797.232 bayt.
 - PC 1.556.720. Dalga 268'in hata ekleme noktasına yeni hedef
   adresini aktardım. 41/41, asıl dosyanın tam kopyası geçti.
+
+## Üçüncü tur · 01.43
+
+- İki mimaride 70/70, 51,25 sn. ARM 79.639.580 / 88.601.038 /
+  4.005.269, PC 84.194.898 / 91.258.471 / 4.332.872 komut.
+  Aramada ASCII büyük harf dışında katlama yok, HTML'de düz UTF-8
+  aralıklarını toplu ekleme ve önceden hesaplanmış satır sınırı var.
+- Çizimde son biçimi tutma farede %3 altı. 7.000 bağlantılı ek
+  örnekte Home+PgDn 6.803.672 → 6.783.841, End 3.396.238 →
+  3.386.170. Bu deneme kaldırıldı. Aynı ölçümde açılışın
+  152.026.568 komutu kem_nul_ara içindeydi. Eklenti 64 aralığı
+  aşmadı. Bozuk ARM ELF'i 59/70, beklenen 11 ret.
