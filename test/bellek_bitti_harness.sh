@@ -77,13 +77,8 @@ else : > "$W/uc/izinsiz"; chmod 000 "$W/uc/izinsiz"; dene uclar 0 "" "$W/uc izin
 # [D-1118] Kanal kapasitesi iki çalışma zamanında aynı: kapasite kadar ileti sığar, bir fazlası bekler (124 = süre doldu).
 kur kanal
 cekirdek_kur kanal kanal
-for k in kanal cekirdek_kanal; do
-    for olcu in "0 16 0" "0 17 124" "-5 16 0" "-5 17 124" "1 1 0" "1 2 124" "40 40 0" "40 41 124"; do
-        read -r istenen adet bek <<< "$olcu"
-        timeout 3 "$W/$k" "$istenen" "$adet"; rc=$?; n=$((n+1))
-        [ $rc = "$bek" ] || { echo "  🔴 $k kapasite=$istenen ileti=$adet: çıkış $rc ($bek beklenir)"; hata=1; }
-    done
-done
+python3 -B tools/kosucu/paralel233.py calistir_bellek_bitti "$W" "${KEMGU_KANAL_IS:-1}" || hata=1
+n=$((n+16))
 kur karakter; dene karakter 0 ""
 [ "$(od -An -tx1 "$W/cikti" | tr -d ' \n')" = 000a410a ] || { echo "  🔴 karakter: $(od -An -tx1 "$W/cikti")"; hata=1; }
 kur soket
