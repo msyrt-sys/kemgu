@@ -1,0 +1,12 @@
+# Dalga 279 ilerleme
+
+31 Aralık 2026, TSİ. Başlangıç 02.38, h0/k121 e27680137, görev b35c7efb5.
+Tek QEMU, make -j1, /home/msyrt/sinirli.sh. Seçimi her bölümde önce
+python3 -B tools/kapi/kapi_secici.py --taban h0/k121 ile incele.
+Yalnız dar seçimde make test_secili TABAN=h0/k121 çalıştır.
+Paralel koşum eki gereği üç takım da çalıştırılmadı.
+
+- 1 · 02.41 · calistir_kem_os_arm geçti. TCG iki ilk kare ve ilk olay
+  geçti. 34 pencere, 33.674.044 ve 51.825.747 etkin komut. Değişmemiş
+  calistir_acilis223 ARM64 çekirdek boyunda kırmızı (2261160 > 2250000).
+  İlk seçimde yeni TSV eşlenmediğinden tam takım engellendi.
