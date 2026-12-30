@@ -1,0 +1,32 @@
+işlev hesapla(n: tam32) -> tam64 {
+    değişken toplam: tam64 = 0;
+    değişken y: tam32 = 0;
+    iken y < n {
+        değişken b: kesirli64 = 2.0 * ((y) olarak kesirli64) / ((n) olarak kesirli64) - 1.0;
+        değişken x: tam32 = 0;
+        iken x < n {
+            değişken a: kesirli64 = 3.0 * ((x) olarak kesirli64) / ((n) olarak kesirli64) - 2.0;
+            değişken u: kesirli64 = 0.0;
+            değişken v: kesirli64 = 0.0;
+            değişken tur: tam32 = 0;
+            iken tur < 80 ve u*u + v*v <= 4.0 {
+                değişken yeni: kesirli64 = u*u - v*v + a;
+                v = 2.0*u*v + b;
+                u = yeni;
+                tur = tur + 1;
+            }
+            toplam = toplam + ((tur) olarak tam64) * ((1 + x % 29) olarak tam64);
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    ver toplam;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 4096 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

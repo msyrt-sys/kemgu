@@ -1,0 +1,78 @@
+işlev hesapla(n: tam32) -> tam64 {
+    değişken kaynak: Dizi<dtam8> = dizi_olustur(n);
+    değişken paket: Dizi<dtam8> = dizi_olustur(2*n);
+    değişken açılan: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken x: tam32 = (i % 29) * 7;
+        eğer i % 113 == 0 { x = i % 251; }
+        dizi_ekle(kaynak, ((x) olarak dtam8));
+        dizi_ekle(açılan, 0);
+        i = i + 1;
+    }
+    değişken boy: tam32 = 0;
+    i = 0;
+    iken i < n {
+        değişken uzak: tam32 = 0;
+        değişken uzun: tam32 = 0;
+        değişken d: tam32 = 1;
+        iken d <= 64 ve d <= i {
+            değişken k: tam32 = 0;
+            iken k < 255 ve i+k < n ve kaynak[i+k] == kaynak[i+k-d] {
+                k = k + 1;
+            }
+            eğer k > uzun {
+                uzun = k;
+                uzak = d;
+            }
+            d = d + 1;
+        }
+        // Sıfır uzaklık tek düz baytı gösterir.
+        eğer uzun < 3 {
+            dizi_ekle(paket, 0);
+            dizi_ekle(paket, kaynak[i]);
+            i = i + 1;
+        }
+        değilse {
+            dizi_ekle(paket, ((uzak) olarak dtam8));
+            dizi_ekle(paket, ((uzun) olarak dtam8));
+            i = i + uzun;
+        }
+        boy = boy + 2;
+    }
+    değişken p: tam32 = 0;
+    i = 0;
+    iken p < boy {
+        değişken geri: tam32 = ((paket[p]) olarak tam32);
+        değişken sayı: tam32 = ((paket[p+1]) olarak tam32);
+        eğer geri == 0 {
+            açılan[i] = ((sayı) olarak dtam8);
+            i = i + 1;
+        }
+        değilse {
+            değişken j: tam32 = 0;
+            iken j < sayı {
+                açılan[i] = açılan[i-geri];
+                i = i + 1;
+                j = j + 1;
+            }
+        }
+        p = p + 2;
+    }
+    değişken toplam: tam64 = ((boy) olarak tam64);
+    i = 0;
+    iken i < n {
+        eğer kaynak[i] != açılan[i] { toplam = -1; }
+        eğer toplam >= 0 { toplam = toplam + ((açılan[i]) olarak tam64) * ((1 + i % 43) olarak tam64); }
+        i = i + 1;
+    }
+    ver toplam;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 4194304 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}
