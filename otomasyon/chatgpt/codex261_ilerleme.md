@@ -32,3 +32,11 @@ Elle deneylerde `/home/msyrt/sinirli.sh`, TCG ve ELF önbelleği açık.
    aynı pencere sırasını kullanıyor. Tab, Enter, geri getirme ve iki
    köşeye sürükleme geçti. 48/48 ve sekiz RGB çifti, 29,08 sn.
    Seçici test_tumu.
+
+6. 21.06 · calistir_masa261 31,47 sn (çekirdek dahil), 48/48 ve FAT.
+   Önkoşulun seri kaydında RAM ≤1 GiB nedeniyle üst bellek satırı
+   atlandı. Yeni kapıda atlama yok. İlk bozma denemesinde Home
+   kutuda süzüldü, iç işleyicideki bozma sessiz kaldı. Seçimi onay
+   açılırken düşüren bozmayla yedi değişiklik on ret üretti (28,46 sn).
+   basa_sec, sona_sec, tavan, asagi, pid, kilit, yakin, ters, ters_sar,
+   ileri_sar. İlk tam ölçüm 48/48, 29,37 sn.
