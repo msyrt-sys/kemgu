@@ -1,5 +1,6 @@
 """Her maddeye bağlanan bütün sonuçları tek bir koşumdan raporla."""
 import csv
+import ayrisma
 from tempfile import NamedTemporaryFile
 
 
@@ -17,6 +18,7 @@ def satirlar(veri, tablo, olcum):
 
 def rapor(veri, tablo, olcum):
     satir = list(satirlar(veri, tablo, olcum))
+    satir.append((ayrisma.MADDE, veri[ayrisma.MADDE], "ayrışma", "C239-001", *olcum["C239-001"]))
     if {s[0] for s in satir} != veri.keys() or not satir:
         raise ValueError("Sonuç tablosunda eksik madde")
     with NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir="build",

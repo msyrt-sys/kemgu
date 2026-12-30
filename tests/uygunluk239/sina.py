@@ -1,17 +1,15 @@
 """Madde çiftlerinin tamamını hem insan hem makine tanısıyla doğrula."""
 from pathlib import Path
 import re
-import shutil
-import subprocess
 import tempfile
 import time
 
 from madde import DIZIN, TANIM, dogrula
-from tanik import katalog
+from tanik import DER, katalog, kos
+import ayrisma
 from kahin import beklenti, karsilastir, calistir
 from rapor import rapor
 
-DER = shutil.which("build/codegen")
 TABLO = DIZIN / "ornek.tsv"
 
 
@@ -39,10 +37,6 @@ def baglar(veri, metin, kat):
     if tablo.keys() != veri.keys():
         raise ValueError(f"Madde ile örnek farklı {sorted(veri.keys() ^ tablo.keys())}")
     return tablo
-
-
-def kos(*komut, **ek):
-    return subprocess.run(komut, timeout=8, capture_output=True, **ek)
 
 
 def yaz(dizin, o):
@@ -149,6 +143,7 @@ def denetle():
                 hatalar.append(f"{ad} {hata}")
     if hatalar:
         raise ValueError("\n".join(hatalar))
+    olcum["C239-001"] = ayrisma.dene()
     rapor(veri, tablo, olcum)
     print(f"{sayi} yürütme, {panik} beklenen panik")
     print(f"{len(tablo)} madde, {len(iyi)} kabul, {len(kotu)} ret, {time.monotonic()-bas:.2f} sn")

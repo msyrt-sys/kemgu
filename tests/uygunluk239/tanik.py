@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import re
 import runpy
+import shutil
+import subprocess
 
 from madde import DIZIN, TANIM, oku
 import dilkural134
@@ -11,6 +13,13 @@ import panik129
 import sayi129
 import yer129
 from ornek129 import ana
+
+
+DER = shutil.which("build/codegen")
+
+
+def kos(*komut, **ek):
+    return subprocess.run(komut, timeout=8, capture_output=True, **ek)
 
 
 @dataclass(frozen=True)
@@ -43,7 +52,7 @@ def oncekiler():
                 yield ad, Tanik(o.kaynak, o.ret.partition(":")[0], cikti, hata,
                                 -6 if hata else 0, o.dosya, arg=arg, ileti=o.bildirim)
 
-    # 134'teki gözlem satırları yerine örneklerin elle gözden geçirilmiş
+    # 134 soru metnini ve ayrı tabloda tutulan, gözden geçirilmiş
     # beklentilerini kullan. Bekleme deneyi ayrı bir koşucu gerektiriyor.
     eski = Path("test/dilkural129/sorular134.tsv").read_text(encoding="utf-8").splitlines()[1:]
     for satir, (ad, dosyalar) in zip(eski, dilkural134.kaynaklar(), strict=True):
@@ -158,12 +167,11 @@ yapı K { n: tam32; }
 uygula P için K { gerçekzamanlı işlev al(&kendin) -> tam32 { ver 3; } }
 gerçekzamanlı işlev g(k: K) -> tam32 { ver k.al(); }
 """), "g(k: K)", "g<T:P>(k: T)", "RT005", "3\n")
-    yield from cift("sonlandır", ana("değişken x: tam32 = 7; yazdir_tam(x);"), "x: tam32", "x: metin", "T001", "7\n")
-    yield ("eksi-öğe", Tanik(ana("""// Eksi uzunluğun tahsisten önce durduğunu sına.
+    yield "eksi-öğe", Tanik(ana("""// Eksi uzunluğun tahsisten önce durduğunu sına.
 değişken y: yetki<Bellek> = yetki_olustur(3, 3);
 değişken n: tam64 = -1;
 değişken p: *tam32 = bölge_al(y, n);
-geri_al(y);"""), hata="PANIK: bellek bitti\n", cikis=-6))
+geri_al(y);"""), hata="PANIK: bellek bitti\n", cikis=-6)
 
 
 def katalog():

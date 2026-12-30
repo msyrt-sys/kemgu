@@ -2,6 +2,7 @@
 from dataclasses import replace
 from subprocess import CompletedProcess
 from rapor import satirlar
+from ayrisma import ayir
 import unittest
 
 from kahin import beklenti, karsilastir
@@ -49,6 +50,11 @@ class Bozma(unittest.TestCase):
     def test_atlanan(self):
         with self.assertRaisesRegex(ValueError, "ölçülmedi"):
             list(satirlar(self.veri, self.bag, {}))
+
+    def test_ayrisma(self):
+        for a, b in (("T001", "T001"), ("kabul", "kabul"), ("T002", "T001")):
+            with self.assertRaisesRegex(ValueError, "C239-001"):
+                ayir(a, b)
 
     def test_konum(self):
         ir = CompletedProcess([], 1, b"", b"T001 1 3\n")

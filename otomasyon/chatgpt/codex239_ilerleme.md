@@ -31,3 +31,8 @@ Başlangıç 14.31 TSİ. Ölçümler yalnız bu ağacın build dizininde.
    satır ve sütunlar da dökümle karşılaştırılıyor. LLVM'nin aynı konumu
    yeniden yazabildiği görüldü. Ayrı konumlar ve ilk görülme sırası
    korunuyor, --check ve --checkdump için tekrarlar da zorunlu.
+5. 14.43 · C239-001, iki modülde özdeş içerik ile yalnız LF
+   farkının --check, --checkdump ve --llvm sonuçları. Önceki
+   C129-002 ile aynı sınıf. 21,03 sn, ayrışmayla 1668 bağ.
+   İki girdiye aynı hükmü vermek veya ilgisiz bir ret kodu üretmek
+   kırmızı. Bölüm 3 seçili koşumu 137 sn, rc=2, atlama 0, HIZ175.
