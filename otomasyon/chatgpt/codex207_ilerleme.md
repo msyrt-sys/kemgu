@@ -19,3 +19,8 @@ Seçici tam takıma genişlerse yalnız adı verilen hedefler çalıştırılır
    1 bayt 15012 → 14346 → 4848 komut. Geçersiz değiştirilebilir
    başvuru T022 verdi. Kayıt okumada mevcut başvuru şekli kullanıldı.
    Genel boş çağrı ve UDP ara sürümde geriledi, ağ adımında ele alınıyor.
+
+3b. 03.22 · Başvuru ile FD okuma, yerel UDP, TCP halka yazısı ve
+   kesit bütçesi. 4 MiB 428863685 → 114905277, ayrık başlıkla
+   110944886. UDP 1526 → 956. Tüm pencereler ve veri denetimleri
+   geçti. Seçici test_tumu seçti, paralel ek uyarınca koşulmadı.
