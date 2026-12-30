@@ -1,0 +1,63 @@
+// Dört yuva, 16 bit sarması, ilk iki iadeden sonra iki yeni tamamlanma.
+// Python: [(65534+i)%4 for i in range(4)] = [2,3,0,1].
+sabit ag_dma: tam64=0;
+sabit ag_bar: tam64=4096;
+sabit ag_vrx_bildir: tam64=8192;
+sabit ag_vrx_adet: tam32=4;
+sabit AG_V_AVAIL: tam64=512;
+sabit AG_V_USED: tam64=584;
+sabit AG_RX_BUF: tam64=45056;
+küresel değişken ag_vrx_gorulen: tam32=65534;
+küresel değişken ag_rx_bildirim: tam64=0;
+küresel değişken ag_atilan: tam64=0;
+küresel değişken ek213: tam32=2;
+küresel değişken sus213: tam32=0;
+küresel değişken engel213: tam32=0;
+küresel değişken sira213: tam64=0;
+küresel değişken ilan213: tam32=0;
+küresel değişken iade213: tam64=0;
+küresel değişken bozuk213: tam32=0;
+küresel değişken dur213: tam32=0;
+çıplak işlev kem_dma_bariyeri() { engel213=engel213+1; }
+çıplak işlev vblk_o16(a: tam64) -> dtam16 {
+    eğer a==AG_V_USED {
+        eğer engel213!=4 veya ilan213!=1 { bozuk213=1; }
+        ver sus213 olarak dtam16;
+    }
+    eğer ag_vrx_gorulen==65534 { ver 0 olarak dtam16; }
+    ver ek213 olarak dtam16;
+}
+çıplak işlev kem_mmio_oku32(a: tam64) -> tam64 {
+    değişken j: tam64=(a-AG_V_USED-4)/8;
+    eğer (a&4)!=0 {
+        eğer (j<2 ve engel213!=2) veya (j>=2 ve engel213!=1) { bozuk213=2; }
+        ver 3-j;
+    }
+    eğer j==3 { ver 25; }
+    ver 72;
+}
+çıplak işlev vblk_y16(a: tam64,v: dtam16) {
+    eğer a==AG_V_AVAIL+2 {
+        eğer engel213!=3 veya (v olarak tam32)!=6 { bozuk213=3; }
+        ilan213=ilan213+1;
+    } değilse eğer a!=ag_vrx_bildir { iade213=iade213*10+(v olarak tam64); }
+}
+çıplak işlev kem_fiz_yaz8(a: tam64,v: tam32) { dur213=v; }
+çıplak işlev ag_l3_girdi(a: tam64,n: tam32) { sira213=sira213*10+(a-AG_RX_BUF-12)/2048; }
+çıplak işlev ag_rx_raporla(a: tam64,n: tam32,adet: tam64,bayt: tam64) {
+    eğer ek213==2 ve (adet!=3 veya bayt!=180 veya n!=60) { bozuk213=4; }
+}
+işlev main() -> tam32 {
+    güvensiz {
+        ag_vrx();
+        eğer sira213!=132 veya ag_vrx_gorulen!=2 veya ag_atilan!=1 veya iade213!=1032 { ver 31; }
+        eğer bozuk213!=0 veya ilan213!=1 veya ag_rx_bildirim!=1 { ver 32; }
+        ag_vrx_gorulen=65534; sus213=1; engel213=0; ilan213=0;
+        ag_vrx();
+        eğer ilan213!=1 veya ag_rx_bildirim!=1 veya bozuk213!=0 { ver 33; }
+        ag_vrx_gorulen=65534; ek213=3; engel213=0; ilan213=0;
+        ag_vrx();
+        eğer dur213!=143 veya ilan213!=0 { ver 34; }
+    }
+    ver 0;
+}

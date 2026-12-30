@@ -9,3 +9,9 @@ Seçici önce yalnız listelenir. Kendi kapıları ve ortak denetimler seri.
   1000 kısa bağ. VirtIO PC önce 53,5669 / 10,4882, E1000 önce
   53,5377 / 10,3394, Linux VirtIO 4,0991 / 9,2618 komut/bayt.
   Üçü aynı SHA-256. Harita öncesi seçici test_tumu dedi, çalıştırılmadı.
+- [x] 2 · 04.43. E1000 zaten DD bitene kadar tarayıp bir RDT yazıyor.
+  VirtIO yeni tamamlanmaları aynı kredi içinde topluyor. 512 KiB
+  QEMU turunda 784 RX, sıfır düşme, NO_NOTIFY ile 66 yerine 0 RX zili.
+  Üretim gövdesi modelde geçti. Erken bitiş, eksik bariyer, koşulsuz
+  zil ve fazla kredi bozmaları sırasıyla 31, 32, 33, 34 döndü.
+  Linux E1000 ek denemesinde eth0 için SIOCSIFADDR başarısız.

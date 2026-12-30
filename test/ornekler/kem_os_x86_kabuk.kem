@@ -3936,6 +3936,8 @@ işlev ag_vrx() {
         }
         eğer biten==0 { ver; }
         kem_dma_bariyeri();
+        // İadeleri yayımlamadan önce aynı halkada arkadan gelenleri de
+        // al. Aygıta yeni kredi vermediğimizden bütçe bir halka ile sınırlı.
         iken tur<biten {
             değişken sira: tam64 = (ag_vrx_gorulen%ag_vrx_adet) olarak tam64;
             değişken p: tam64 = a+AG_V_USED+4+sira*8;
@@ -3951,11 +3953,24 @@ işlev ag_vrx() {
             } değilse { ag_atilan=ag_atilan+1; }
             vblk_y16(a+AG_V_AVAIL+4+sira*2,(id olarak tam32) olarak dtam16);
             ag_vrx_gorulen=(ag_vrx_gorulen+1)&65535; tur=tur+1;
+            eğer tur==biten ve tur<ag_vrx_adet {
+                değişken ek: tam32=((vblk_o16(a+AG_V_USED+2) olarak tam32)-ag_vrx_gorulen)&65535;
+                eğer ek>ag_vrx_adet-tur {
+                    ag_rx_raporla(son,son_boy,adet,bayt);
+                    ag_atilan=ag_atilan+1; kem_fiz_yaz8(ag_bar+20,143); ver;
+                }
+                eğer ek>0 { kem_dma_bariyeri(); biten=biten+ek; }
+            }
         }
         eğer tur>0 {
             ag_rx_raporla(son,son_boy,adet,bayt);
             kem_dma_bariyeri(); vblk_y16(a+AG_V_AVAIL+2,((ag_vrx_gorulen+ag_vrx_adet)&65535) olarak dtam16);
-            kem_dma_bariyeri(); vblk_y16(ag_vrx_bildir,0 olarak dtam16); ag_rx_bildirim=ag_rx_bildirim+1;
+            // EVENT_IDX anlaşılmadı. İndeksi görünür kıldıktan sonra
+            // used.flags içindeki NO_NOTIFY bitine bak.
+            kem_dma_bariyeri();
+            eğer ((vblk_o16(a+AG_V_USED) olarak tam32)&1)==0 {
+                vblk_y16(ag_vrx_bildir,0 olarak dtam16); ag_rx_bildirim=ag_rx_bildirim+1;
+            }
         }
     }
 }
