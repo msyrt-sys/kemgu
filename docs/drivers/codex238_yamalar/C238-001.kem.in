@@ -1,0 +1,3 @@
+// fd.kem.in içindeki yalın aygıtın önbellek izi yok.
+işlev kv_iz_isit(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) {}
+işlev kv_iz_kaydet(d: &değişken KabukDisk,k: KabukBag,f: &FatSektor) {}

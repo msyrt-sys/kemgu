@@ -26,9 +26,10 @@ işlev aktar238(bar: tam64,s: &değişken DURUM,n: tam32,yaz: mantıksal) -> son
     değişken veri: Dizi<dtam8> = [];
     eğer yaz { veri=desen238(n); }
     değişken say: Say238=bos238();
+    değişken lba: tam64=2048+((n/512) olarak tam64);
     ayrac238();
     eğer yaz {
-        eşleş SURUCU_yaz(s,4096,veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş SURUCU_yaz(s,lba,veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     } değilse {
         eşleş SURUCU_oku(s,0,n/512) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     }

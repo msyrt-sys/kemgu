@@ -6,7 +6,7 @@ işlev vaktar238(bar: tam64,n: tam32,yaz: mantıksal) -> mantıksal {
     değişken veri: Dizi<dtam8> = dizi_olustur(n);
     değişken lba: tam64=0;
     değişken tip: tam32=0;
-    eğer yaz { veri=desen238(n); lba=4096; tip=1; }
+    eğer yaz { veri=desen238(n); lba=2048+((n/512) olarak tam64); tip=1; }
     değişken i: tam32=0;
     değişken adet: tam64=0;
     ayrac238();

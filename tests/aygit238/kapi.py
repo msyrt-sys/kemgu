@@ -1,4 +1,5 @@
 """Kısa kapı. Yerel Git ve dışarıdan sağlanan Linux imajı gerektirmez."""
+from collections import Counter
 import struct
 from time import monotonic
 
@@ -6,40 +7,50 @@ from esle import TUR, esle, denetle
 from olc import D, AYGIT, BOY, oku, olc
 
 
+BOZMA = Counter()
+
+
 def red(neden, fn, *args):
     try:
         fn(*args)
     except AssertionError as e:
         assert e.args[0][0] == neden, e
-        return 1
+        BOZMA[neden] += 1
+        return
     raise AssertionError(('sessiz bozma', neden))
 
 
 def iz_boz(ad, tohum, adet, iz, disk, flush):
-    # Geçerli ilk komutun LBA'sı ile imajı ve sayacı birbirinden ayrı boz.
+    # İlk komutu, ilk veri yazısını ve ilk okuma sonucunu ayrı ayrı boz.
     konum = 0
-    b = bytearray(iz)
-    while True:
-        adres, boy = struct.unpack_from('<II', b, konum)
+    yer = {}
+    while len(yer) < 3:
+        adres, boy = struct.unpack_from('<II', iz, konum)
         konum += 8
         if ad == 'nvme' and 73728 <= adres < 77824:
-            b[konum+40] ^= 1
-            break
-        if ad == 'ahci' and adres == 69632:
-            b[konum+4] ^= 1
-            break
-        if ad == 'usb' and adres == 131072 and boy == 31:
-            b[konum+20] ^= 1
-            break
+            yer.setdefault('sıra', konum+40)
+        elif ad == 'ahci' and adres == 69632:
+            yer.setdefault('sıra', konum+4)
+        elif ad == 'usb' and adres == 131072 and boy == 31:
+            yer.setdefault('sıra', konum+20)
+        elif adres == 0 and boy:
+            yer.setdefault('okuma', konum)
+        elif adres == {'nvme': 81920, 'ahci': 73728, 'usb': 131072}[ad]:
+            yer.setdefault('yazma', konum)
         konum += boy
-    red('sıra', denetle, ad, tohum, adet, b, disk, flush)
+    for neden, i in yer.items():
+        b = bytearray(iz)
+        b[i] ^= 1
+        red(neden, denetle, ad, tohum, adet, b, disk, flush)
     red('imaj', denetle, ad, tohum, adet, iz, disk[:-1]+bytes([disk[-1]^1]), flush)
     red('son', denetle, ad, tohum, adet, iz, disk, flush+1)
 
 
 def sinir(ad, r, n, yon):
     assert (r['ad'], r['boy'], r['yon']) == (ad, n, yon), ('sıra', ad)
-    assert r['simge'].get('ayrac238', 0) and r['ham'] >= r['islem'] > 0, ('simge', ad)
+    assert r['simge'].get('ayrac238', 0) == 5 and r['ham'] >= r['islem'] > 0, ('simge', ad)
+    alt, ust = (0, 0) if ad == 'virtio' else (8, 1000)
+    assert r['tur'] >= 0 and alt*r['tur'] <= r['us'] <= ust*r['tur'], ('bekleme', ad)
     parca = (n+65535)//65536
     if ad == 'virtio':
         parca = (n+16383)//16384
@@ -49,7 +60,13 @@ def sinir(ad, r, n, yon):
     alt = dict(nvme=1, ahci=6, usb=0, virtio=0)[ad]*parca
     ek = dict(nvme=1, ahci=3, usb=0, virtio=0)[ad]*r['tur']
     assert alt <= r['oku'] <= alt+ek, ('durum', ad, r)
-    assert r['islem'] <= 10000000, ('komut', ad, r)
+    # Bekleme çağrısının dışındaki durum makinesi işi de turla büyür.
+    tavan = {4096: 24000, 65536: 106000, 1048576: 1800000}[n]
+    if ad != 'virtio':
+        tavan += 1500*r['tur']
+        if yon == 'Y' and parca == 1:
+            assert not r['simge'].get('drivers.ortak.bayt.bayt_ekle'), ('kopya', ad)
+    assert r['islem'] <= tavan, ('komut', ad, r)
 
 
 def ozet_denetle(ad, ozet, beklenen):
@@ -58,6 +75,7 @@ def ozet_denetle(ad, ozet, beklenen):
 
 def kapi():
     bas = monotonic()
+    BOZMA.clear()
     beklenen = dict(l.split('\t') for l in oku(D/'taban.tsv').splitlines())
     assert beklenen.keys() == TUR.keys()
     adet = 0
@@ -74,11 +92,16 @@ def kapi():
             n, yon = BOY[i//2], 'OY'[i%2]
             sinir(ad, r, n, yon)
             for neden, boz in [('sıra', dict(boy=n+1)), ('simge', dict(simge={})),
+                               ('bekleme', dict(us=1000*r['tur']+1)),
                                ('zil', dict(yaz=r['yaz']-1)), ('durum', dict(oku=-1)),
                                ('komut', dict(ham=10000001, islem=10000001))]:
                 red(neden, sinir, ad, r | boz, n, yon)
+            if ad != 'virtio' and yon == 'Y' and n <= 65536:
+                simge = r['simge'] | {'drivers.ortak.bayt.bayt_ekle': 1}
+                red('kopya', sinir, ad, r | dict(simge=simge), n, yon)
             print(ad, n, yon, r['islem'], r['oku'], r['yaz'], r['tur'], r['us'])
-    print(f'AYGIT238 OK {adet} istek, 24 pencere, 132 bozma, {monotonic()-bas:.2f} sn')
+    print('Reddedilen bozmalar', dict(BOZMA))
+    print(f'AYGIT238 OK {adet} istek, 24 pencere, {sum(BOZMA.values())} bozma, {monotonic()-bas:.2f} sn')
 
 
 if __name__ == '__main__':

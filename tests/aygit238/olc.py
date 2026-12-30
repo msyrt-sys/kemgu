@@ -1,12 +1,15 @@
 """QEMU 8 TCG, tek vCPU. Dalga 207'nin iki saat okuması arasındaki simge sayacı."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import struct
 import subprocess as sp
 import sys
 from tempfile import TemporaryDirectory
+
+from surum import suruculer
 
 D = Path(__file__).resolve().parent
 sys.path.insert(0, str(D.parent/'qemu'))
@@ -66,9 +69,12 @@ def kaynak(ad):
     return s+ilk+istek+son
 
 
-def derle(w, ad):
+def derle(w, ad, taban):
+    suruculer(w, taban)
+    (w/'runtime').symlink_to(Path('runtime').resolve(), target_is_directory=True)
     yaz(w/'k.kem', kaynak(ad))
-    ir = sp.check_output(['build/codegen', '--llvm', '--mimari', 'x86_64-none', w/'k.kem'])
+    ir = sp.check_output([Path('build/codegen').resolve(), '--llvm', '--mimari',
+                          'x86_64-none', 'k.kem'], cwd=w)
     ir = sp.check_output(['awk', '-f', 'test/strip_defined_declares.awk'], input=ir).decode('utf-8')
     # Sadece işareti ayrı simgede tut. Saat okuması başka yollarda da var.
     ir, n = re.subn(r'^(define .*@ayrac238\(.*\) noredzone) \{', r'\1 noinline {', ir, flags=re.M)
@@ -133,14 +139,19 @@ def imajlar():
     b = bytearray(n*4)
     b[:n] = bytes((i*13+i//512+5)&255 for i in range(131072))*8
     once = bytes(b)
-    b[2*n:3*n] = bytes((i*7+i//512+11+n//4096)&255 for i in range(131072))*8
+    # Üç yazmanın tamamı son imajda ayrı ayrı görülebilmeli.
+    for boy in BOY:
+        bas = n+boy
+        b[bas:bas+boy] = bytes((i*7+i//512+11+boy//4096)&255 for i in range(boy))
     return once, bytes(b)
 
 
 def calistir(w, argv, imaj, son, linux=False):
     (w/'disk.img').write_bytes(imaj)
     seri = w/'seri'
-    with seri.open('wb') as f, sp.Popen(argv, stdout=f, stdin=sp.DEVNULL) as p:
+    # TCG eklentisi için dıştaki QEMU sarmalayıcısında da aynı kipi seç.
+    ortam = dict(os.environ, KEMGU_HIZLANDIRICI='tcg')
+    with seri.open('wb') as f, sp.Popen(argv, stdout=f, stdin=sp.DEVNULL, env=ortam) as p:
         try:
             b = bekle('aygit238', seri.read_bytes,
                       lambda b: son in b or b'HATA' in b or b'Kernel panic' in b,
@@ -148,7 +159,12 @@ def calistir(w, argv, imaj, son, linux=False):
             assert son in b and b'HATA' not in b, b[-800:]
         finally:
             p.terminate()
-            p.wait(timeout=5)
+            try:
+                p.wait(timeout=5)
+            except sp.TimeoutExpired:
+                p.kill()
+                p.wait()
+                raise
     return b
 
 
@@ -173,10 +189,10 @@ def dene(w, ad, tablo, imaj, beklenen):
     return sonuc
 
 
-def olc(ad, tekrar=1):
+def olc(ad, tekrar=1, taban=False):
     with TemporaryDirectory(dir='build', prefix='a238-') as td:
         w = Path(td)
-        tablo, aralik = derle(w, ad)
+        tablo, aralik = derle(w, ad, taban)
         sayac(w, tablo, aralik)
         once, sonra = imajlar()
         for _ in range(tekrar):
@@ -187,7 +203,8 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('ad', nargs='*')
     p.add_argument('-n', type=int, default=1)
+    p.add_argument('--taban', action='store_true')
     a = p.parse_args()
     for ad in a.ad or AYGIT:
-        for tur in olc(ad, a.n):
+        for tur in olc(ad, a.n, a.taban):
             print(json.dumps(tur), flush=True)

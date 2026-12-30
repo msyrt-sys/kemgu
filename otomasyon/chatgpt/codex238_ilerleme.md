@@ -44,3 +44,15 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
 - [x] 14.49 · Ek tur 3. Tek parçalık yazma girdisini kopyalamadan ilettim.
   64 KiB NVMe 76.595 → 58.041, AHCI 74.754 → 55.512, USB 82.979 →
   67.024 komut. 14+1 test, dokuz QEMU ve esle.py (5,64 sn) yeşil.
+- [x] 14.49–14.52 · calistir_kem_os_arm 30 sn (beş açılışta üst bellek
+  için RAM ≤1 GiB iletileri), calistir_yazma229 21 sn, calistir_yazma209
+  6 sn ve calistir_acilis223 83 sn geçti. Hazır ARM kapısını aynı sırada
+  D84_ARM_HAZIR=1 ile kullandım. Açılışta yedi tavan bozması reddedildi.
+- [x] 14.52–14.55 · calistir_aygit238 11,03 sn, calistir_usb_yuk 77 sn
+  geçti. C238-001 yama önerisi hem dogrula.sh hem özgün fd() ile yeşil.
+  İlk ölçümde üç boyutun hedef LBA'sı aynıydı. Son imajda üçünü de ayrı
+  sınamak için yazmaları ayırdım. Taban artık --taban ile geçici dizinde
+  kuruluyor. Sınırları ilk 72 taban penceresine uygulayınca 18 gereksiz
+  kopya ve 9 komut aşımı yakalandı. Son 72 örneğin tamamı geçti.
+  Veri yazma ve okuma sonucunu ayrı bozan altı ek sınama da kırmızı.
+  Eski/yeni izlerini 100.000 istekte yeniden karşılaştırdım.

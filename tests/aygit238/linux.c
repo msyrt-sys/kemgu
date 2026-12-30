@@ -40,7 +40,7 @@ void _start(void) {
             veri[i]=i*7+i/512+11+n/4096;
         }
         ayrac();
-        r=cagri(18,fd,(long)veri,n,2097152,0);
+        r=cagri(18,fd,(long)veri,n,1048576+n,0);
         ayrac();
         DENE(r==n && !C(74,fd,0,0));
     }

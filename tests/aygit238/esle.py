@@ -12,8 +12,8 @@ from olc import D, oku, yaz
 sys.path.insert(0, str(D.parent/'oshiz220'))
 from ortak import derle
 
-TABAN = '10cf8788746eea2899bafe0aa0d8c5759d3bc7ff'
-KAYNAK = ('nvme/komut', 'nvme/cekirdek', 'ahci/komut', 'ahci/cekirdek', 'usb/depo', 'usb/xhci_trb')
+from surum import suruculer
+
 TUR = {
     'nvme': ('NvmeDurum', 'SahteNvme', '65536,4'),
     'ahci': ('AhciDurum', 'SahteAhci', '65536,-1'),
@@ -23,12 +23,8 @@ TUR = {
 
 def kur(w, ad, adet, eski):
     w.mkdir()
-    shutil.copytree('drivers', w/'drivers')
+    suruculer(w, eski)
     shutil.copytree(Path('tests/drivers')/ad, w/'tests/drivers'/ad)
-    if eski:
-        for yol in KAYNAK:
-            p = Path('drivers')/(yol+'.kem')
-            (w/p).write_bytes(sp.check_output(['git', 'show', f'{TABAN}:{p}']))
     durum, sahte, ayar = TUR[ad]
     yanit = 'sahte_'+('depo' if ad == 'usb' else ad)
     metin = oku(D/'iz.kem.in')
