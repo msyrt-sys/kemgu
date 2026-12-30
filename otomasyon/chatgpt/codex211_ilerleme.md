@@ -12,3 +12,11 @@ Tur sonlarını topladıktan sonra üç sonuç ayrıştı. Küçük bilinen
 örneklerde 8 vezir 92, fannkuch(8) sağlama 1616 ve tepe 22.
 İlk `make -j2 test_secili TABAN=b8a894750` rc 2 verdi. Kayıt
 henüz izlenmeyen yolları göremedi, yüzey haritası bayat bulundu.
+
+## 2. Taban ölçümü
+
+04.22 · CPU 19. Donanım sayacı kapalı (paranoid 4). 45 × 3 kol,
+bir ısınma ve yedi örnek, 135 sayaçlı koşu ayrıca eşit. Saat ve tepe
+RSS için tools/hiz/sayac.c kullanıldı. İlk bölümün ikinci seçimi
+kök grafiğin alt yapımdaki .kem girdilerini görmediğini de gösterdi.
+172 düzeninde tek dosyalık .kem.in girdileri doğrudan derleniyor.
