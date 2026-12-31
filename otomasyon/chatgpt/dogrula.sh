@@ -35,6 +35,7 @@ PY
   python3 -B -X utf8 tests/ornek234/denetle.py "$KEMGU" || exit 1
   python3 -B -X utf8 tests/tutar266/denetle.py "$KEMGU" || exit 1
   python3 -B -X utf8 tests/kilavuz252/denetle.py "$KEMGU" || exit 1
+  python3 -B -X utf8 tests/tur291/denetle.py "$KEMGU" || exit 1
   gunluk=(test/ornekler/gunluk122/*/ana.kem)
   [ "${#gunluk[@]}" -eq 30 ] || { echo "HATA: 30 günlük örnek bekleniyor"; exit 1; }
   for kaynak in "${gunluk[@]}"; do

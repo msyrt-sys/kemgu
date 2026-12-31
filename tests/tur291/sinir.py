@@ -13,7 +13,7 @@ DURUMLAR = {
 
 def dene(kok, yurut):
     for n, (kosul, girdiler, hesap) in DURUMLAR.items():
-        kod = Path(f"ornekler/tur/{n}/cozum.kem").read_text(encoding="utf-8")
+        kod = Path(f"ornekler/tur/{n}-cozum.kem").read_text(encoding="utf-8")
         ders = Path(f"belgeler/tur/{n}.md").read_text(encoding="utf-8")
         atama = f"= {girdiler[0]};"
         if kod.count(atama) != 1 or kod.count(kosul) != 1:

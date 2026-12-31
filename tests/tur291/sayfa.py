@@ -31,8 +31,7 @@ def bag(m):
     if yol.endswith(".md"):
         hedef = yol[:-3]
     else:
-        n, kaynak = yol.split("/")[-2:]
-        hedef = n + kaynak.removesuffix(".kem")
+        hedef = Path(yol).stem.replace("-", "")
     return f'<a href="#{hedef}">{ad}</a>'
 
 
@@ -71,7 +70,7 @@ def parcalar():
         yield "</section>"
     for n in DERSLER:
         for dosya, isim in [("basla", "Başlangıç"), ("cozum", "Çözüm")]:
-            kod = Path("ornekler/tur", n, dosya + ".kem").read_text(encoding="utf-8")
+            kod = Path("ornekler/tur", f"{n}-{dosya}.kem").read_text(encoding="utf-8")
             yield f'<section id="{n}{dosya}"><h2>{n} · {isim}</h2>'
             yield f"<pre><code>{escape(kod, quote=False)}</code></pre>"
             yield f'<p><a href="#{n}">Derse dön</a> · <a href="#README">Dizin</a></p></section>'

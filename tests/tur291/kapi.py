@@ -125,7 +125,7 @@ def dersler(kok):
         yollar = re.findall(r"\[(Başlangıç|Çözüm)\]\(([^)]+)\) `([^`\n]+)`", m)
         iste(len(yollar) == 2 and yollar[0][2] != yollar[1][2], ("alıştırma", n))
         for (ad, yol, hedef), (etiket, dosya) in zip(yollar, [("Başlangıç", "basla"), ("Çözüm", "cozum")]):
-            iste(ad == etiket and yol == f"../../ornekler/tur/{n}/{dosya}.kem", ("bağ", n))
+            iste(ad == etiket and yol == f"../../ornekler/tur/{n}-{dosya}.kem", ("bağ", n))
             kaynak = oku(BELGE / yol)
             calistir(kok / f"{n}-{dosya}", kaynak, hedef, n, dosya == "basla")
         yanlislar(kok, n, m, kaynak, retler[2*i:2*i+2])

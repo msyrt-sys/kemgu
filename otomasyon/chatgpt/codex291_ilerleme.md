@@ -86,3 +86,13 @@ tutulan 14. derste koşulu yanlış yapma hâlâ sessiz kaldı.
 16/16 oldu. Dizi tipinin Markdown içinde etiket gibi okunmasını
 önlemek için dil öğelerini kod olarak işaretledim. Konak 12,59 sn,
 HTML 42.923 bayt, 79 sütunda en çok 20 satır. 194 belge geçti.
+
+## Kapsam düzeltmesi · 05.31
+
+İlk calistir_uretilenler 50 kaynağı kapsam dışında buldu. Kök
+graf yalnız sürücü alt yapımındaki önkoşulları görmüyor. Kaynakları
+içerikleri aynı kalacak şekilde ornekler/tur altında topladım.
+Köprüye mevcut örneklerle aynı yöntemle bir çağrı ekledim. Kendi
+yolunda 50 kaynak tip denetiminden geçti. Boş dizin 50 eksikle
+reddedildi. İkinci denetimde yalnız yüzey haritası bayat kaldı.
+Konak 13,44 sn ve belge bağları geçti. HTML baytları değişmedi.
