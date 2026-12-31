@@ -22,3 +22,7 @@ Seçiciye çalışma yetkisi verilmedi. İlk iki dosyada
   PC testinde indir.elf veri bölümünden bulunamadı. UEFI hazırlayıcısının
   indirme istemcisini ESP'ye koyan seçeneğiyle istekler geçti.
   QMP hem serbest listeyi hem genel bölgenin kullanılan kısmını ölçüyor.
+- 03.52–03.57 · 3. bölüm. C284-001 için istek, geçmiş ve kapatma
+  ayrıldı. Taban ARM64 ve x86_64 koşularında genel bölge 68.648 ve
+  71.848 bayt arttı. Düzeltme sonrasında iki tam iş gününde artış sıfır,
+  her birinde 153 HTTP isteği ve FAT içeriği doğru.

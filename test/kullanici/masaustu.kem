@@ -167,6 +167,7 @@ işlev web_mi(tur: tam32) -> mantıksal { ver tur==MENU_TARAYICI veya tur==MENU_
 // Pencerenin değişmez boş görünümü sayfa bölgesinden uzun yaşar.
 // Sayfa açılırken her alanın yerini o sayfanın kendi dizisi alır.
 yapı MasaBosSayfa {
+    izler: Dizi<WebIz>;
     html: Dizi<dtam8>; form: Formlar; okuma: Dizi<Okuma>; kaynak: Dizi<dtam8>;
     paket: Dizi<Paket>; belge: HtmlBelge; satirlar: Dizi<HtmlSatir>;
 }
@@ -5638,10 +5639,10 @@ işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam
 }
 
 işlev web_bos() -> MasaWeb {
-    değişken bos: MasaBosSayfa=MasaBosSayfa {html:[],form:bos_form(),okuma:[],kaynak:[],paket:[Paket {html:[],stiller:[],resimler:[],cerez:[],tani:0,kip:0}],belge:html_belge_bos(),satirlar:[]};
+    değişken bos: MasaBosSayfa=MasaBosSayfa {izler:[],html:[],form:bos_form(),okuma:[],kaynak:[],paket:[Paket {html:[],stiller:[],resimler:[],cerez:[],tani:0,kip:0}],belge:html_belge_bos(),satirlar:[]};
     // Boş sayfanın dizileri tek yuvada kalsın. Olay başına bütün
     // alanları MasaTerminal ile yeniden taşımaya gerek yok.
-    ver MasaWeb {izler:[],bos:[bos],sorun:0,indirme:0,aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:bos.html,sade:0,yakin:1,bag_odak:-1,hedef:0,konumlar:[],kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos.form,uyari:yanlış,tuval:0,yuk:0,okuma:bos.okuma,paket:bos.paket,kaynak:bos.kaynak,bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
+    ver MasaWeb {izler:bos.izler,bos:[bos],sorun:0,indirme:0,aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:bos.html,sade:0,yakin:1,bag_odak:-1,hedef:0,konumlar:[],kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos.form,uyari:yanlış,tuval:0,yuk:0,okuma:bos.okuma,paket:bos.paket,kaynak:bos.kaynak,bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
         bas:0,konum:0,adet:0,kaydir:0,
         girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:bos.belge,
         aranan:0,eslesme_bas:-1,eslesme_son:-1,
@@ -5653,7 +5654,7 @@ işlev web_sayfa_birak(w: &değişken MasaWeb) {
         eğer w.bolge!=0 { kdl_bolge_serbest(w.bolge olarak *tam8); w.bolge=0; }
     }
     değişken bos: MasaBosSayfa=w.bos[0];
-    w.izler=[]; w.hedef=0; w.acilan=0; w.ham_html=bos.html; w.bag_odak= -1; w.kayit_onay=yanlış; w.capa=0; w.uc=0; w.form=bos.form; w.uyari=yanlış;
+    w.izler=bos.izler; w.hedef=0; w.acilan=0; w.ham_html=bos.html; w.bag_odak= -1; w.kayit_onay=yanlış; w.capa=0; w.uc=0; w.form=bos.form; w.uyari=yanlış;
     w.okuma=bos.okuma; w.kaynak=bos.kaynak; w.paket=bos.paket; w.yuk=0;
     w.belge=bos.belge; w.satirlar=bos.satirlar; w.kaydir=0; w.sol_kay=0; w.plan_gen=0;
     w.eslesme_bas= -1; w.eslesme_son= -1;
@@ -6319,7 +6320,17 @@ işlev web_buyuk_ciz(t: &değişken MasaTerminal,gen: tam32,yuk: tam32) {
 işlev web_konum_yaz(w: &değişken MasaWeb) {
     eğer w.tuval==0 ve w.adet>0 { dizi_yaz(w.konumlar,(w.bas+w.konum)%WEB_GECMIS,w.kaydir); }
 }
+yapı MasaWebIstek { url: metin; ekle: mantıksal; post: mantıksal; govde: metin; }
+sabit MASA_BOLGE_WEB_ISTEK: tam32=108;
+// URL çözümünün, komut dizisinin ve başlıkların ömrü çocuk başlayınca
+// biter. Adres geçmişi pencerenin kendi tamponunda saklanır.
 işlev web_iste(t: &değişken MasaTerminal,url: metin,ekle: mantıksal,is: tam64,post: mantıksal,govde: metin) {
+    değişken istek: MasaWebIstek=MasaWebIstek {url:url,ekle:ekle,post:post,govde:govde};
+    eğer değil masa_gecici_uygula(t,is,MASA_BOLGE_WEB_ISTEK,hiç,değer(istek)) {
+        t.web.ileti="Bellek yetersiz";
+    }
+}
+işlev web_iste_icerik(t: &değişken MasaTerminal,url: metin,ekle: mantıksal,is: tam64,post: mantıksal,govde: metin) {
     eğer t.pid!=0 veya t.web.bellek==0 { ver; }
     değişken yerel: mantıksal=t.web.tuval==0 ve web_yerel(url);
     eğer metin_uzunluk(url)>URL_BOY { t.web.ileti="Adres çok uzun"; ver; }
@@ -6470,7 +6481,9 @@ yapı MasaDizinOkuma {
     yol: metin; is: tam64; liste: seçimlik<Dizi<MasaDosyaGirdi>>; bolge: tam64; uzanti: metin;
 }
 sabit MASA_BOLGE_DIZIN: tam64=100;
-yapı MasaGeciciCizim { terminal: tam64; is: tam64; ayar: seçimlik<MasaErisim>; }
+yapı MasaGeciciCizim {
+    terminal: tam64; is: tam64; ayar: seçimlik<MasaErisim>; istek: seçimlik<MasaWebIstek>;
+}
 yapı MasaGeciciTus { terminal: tam64; tus: TusHamOlay; }
 sabit MASA_BOLGE_TUS: tam64=101;
 sabit MASA_BOLGE_BELGE: tam64=102;
@@ -6576,6 +6589,12 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                         değer(a)=>{masa_erisim_ayar_icerik(&değişken oturum,a);}
                     }
                 }
+                değilse eğer tur==MASA_BOLGE_WEB_ISTEK olarak tam64 {
+                    eşleş (*p).istek {
+                        hiç=>{ver;}
+                        değer(a)=>{web_iste_icerik(&değişken oturum,a.url,a.ekle,(*p).is,a.post,a.govde);}
+                    }
+                }
                 değilse eğer tur==MASA_BOLGE_WEB_CIZ olarak tam64 { web_ciz_icerik(&değişken oturum); }
                 değilse eğer tur==MENU_IZLEYICI olarak tam64 { masa_izleme_ciz_icerik(&değişken oturum,(*p).is); }
                 değilse eğer tur==MENU_TAKVIM olarak tam64 { masa_takvim_ciz_icerik(&değişken oturum,(*p).is); }
@@ -6587,15 +6606,16 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
         }
     }
 }
-işlev masa_gecici_islem(ham: tam64,tur: tam64) {
+işlev masa_gecici_islem(ham: tam64,tur: tam64) -> mantıksal {
     güvensiz {
         değişken b: *tam8=kdl_bolge_olustur();
-        eğer (b olarak tam64)==0 { ver; }
+        eğer (b olarak tam64)==0 { ver yanlış; }
         değişken once: tam64=kem_global_bolge;
         kem_global_bolge=b olarak tam64;
         masa_uygulama_cagir(b,ham,tur);
         kem_global_bolge=once;
         kdl_bolge_serbest(b);
+        ver doğru;
     }
 }
 işlev term_girdi_tus(t: &değişken MasaTerminal,tus: TusHamOlay) {
@@ -6605,9 +6625,13 @@ işlev term_girdi_tus(t: &değişken MasaTerminal,tus: TusHamOlay) {
     }
 }
 işlev masa_gecici_ciz(t: &değişken MasaTerminal,is: tam64,tur: tam32,ayar: seçimlik<MasaErisim>) {
+    masa_gecici_uygula(t,is,tur,ayar,hiç);
+}
+işlev masa_gecici_uygula(t: &değişken MasaTerminal,is: tam64,tur: tam32,ayar: seçimlik<MasaErisim>,
+    istek: seçimlik<MasaWebIstek>) -> mantıksal {
     güvensiz {
-        değişken a: MasaGeciciCizim=MasaGeciciCizim {terminal:(t olarak *MasaTerminal) olarak tam64,is:is,ayar:ayar};
-        masa_gecici_islem((&a) olarak *MasaGeciciCizim olarak tam64,tur olarak tam64);
+        değişken a: MasaGeciciCizim=MasaGeciciCizim {terminal:(t olarak *MasaTerminal) olarak tam64,is:is,ayar:ayar,istek:istek};
+        ver masa_gecici_islem((&a) olarak *MasaGeciciCizim olarak tam64,tur olarak tam64);
     }
 }
 işlev web_paket_ac(t: &değişken MasaTerminal,is: tam64,geri: mantıksal) {
@@ -6619,9 +6643,13 @@ işlev web_paket_ac(t: &değişken MasaTerminal,is: tam64,geri: mantıksal) {
                 değişken once: tam64=kem_global_bolge;
                 kem_global_bolge=bolge olarak tam64;
                 masa_uygulama_cagir(bolge,(&değişken t.web) olarak *MasaWeb olarak tam64,MENU_TARAYICI olarak tam64);
+                // Geçmişteki adreslerin doğrulama kopyaları sayfayla bırakılır.
+                eğer t.web.bolge!=0 {
+                    t.web.ileti="";
+                    eğer değil geri { web_kayit_ekle(&değişken t.web,WEB_ZIYARETLER,is); }
+                }
                 kem_global_bolge=once;
                 eğer t.web.bolge==0 { kdl_bolge_serbest(bolge); }
-                değilse { t.web.ileti=""; eğer değil geri { web_kayit_ekle(&değişken t.web,WEB_ZIYARETLER,is); } }
             }
         }
     t.web.yeniden_ac=yanlış;
