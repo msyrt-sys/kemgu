@@ -8337,6 +8337,43 @@ işlev belge_yer_var(kapasite: tam64,boy: tam64,html: mantıksal) -> mantıksal 
     belge_tampon_birak(veri);
     ver dizin!=0 ve (değil html veya plan!=0) ve alan!=0 ve cizim!=0;
 }
+// Görüntüde son kod noktası kırpılsa da okunan tüm öneki karşılaştır.
+işlev belge_onek_ayni(once: Dizi<dtam8>,sonra: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(once)>dizi_boyut(sonra) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(once) {
+        eğer once[i]!=sonra[i] { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+// FAT zamanı tek başına aynı boydaki iki sürümü ayıramaz. Yeni bir
+// tanımlayıcıyla yolu yeniden aç. İkinci kopya için yalnız iş tamponu yeter.
+işlev belge_dogrula(yol: metin,is: tam64,veri: Dizi<dtam8>,boy: tam32) -> tam64 {
+    eğer boy==0 { ver 0; }
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<0 { eğer fd== -2 { ver -116; } ver fd; }
+    değişken bas: tam32=0;
+    iken bas<boy {
+        değişken adet: tam32=masa_alt(16384,boy-bas);
+        değişken n: tam64=sis_oku(fd,is,adet olarak tam64);
+        eğer n<=0 veya n>(adet olarak tam64) {
+            sis_kapat(fd);
+            eğer n==0 veya n== -2 { ver -116; }
+            eğer n<0 { ver n; }
+            ver -5;
+        }
+        değişken i: tam32=0;
+        iken i<(n olarak tam32) {
+            eğer (veri[bas+i] olarak tam32)!=sis_bayt_al(is+(i olarak tam64)) {
+                sis_kapat(fd); ver -116;
+            }
+            i=i+1;
+        }
+        bas=bas+(n olarak tam32);
+    }
+    ver sis_kapat(fd);
+}
 // ARM64 okuma akışı bir MiB ile sınırlı. Normal oku çağrısı FAT
 // imlecini parçalar arasında korur. Pozitif dönüş yalnız önizlemedir.
 işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal,ilk: mantıksal,once: tam64) -> tam64 {
@@ -8397,6 +8434,10 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     }
     değişken sonuc: tam64=sis_kapat(fd);
     eğer sonuc<0 { ver sonuc; }
+    eğer değil onizleme {
+        sonuc=belge_dogrula(yol,is,t.veri,t.boy);
+        eğer sonuc<0 { ver sonuc; }
+    }
     değişken son: tam64=belge_damga(yol,is);
     eğer son== -19 { ver son; }
     eğer son!=damga { ver -116; }
@@ -8944,6 +8985,8 @@ işlev belge_duzenle_ac(t: &değişken MasaTerminal,yol: metin,is: tam64,birak: 
         b.onizleme=değil birak ve değil t.belge.onizleme;
         eğer t.belge.onizleme ve değil birak { b.damga=t.belge.damga; }
         değişken r: tam64=belge_yukle(&değişken b,yol,is,doğru);
+        eğer r==0 ve değil birak ve t.belge.onizleme ve
+            değil belge_onek_ayni(t.belge.t.veri,b.t.veri) { r= -116; }
         eğer r<0 {
             eğer değil birak { t.belge=belge_yeni(numara,katla); }
             t.belge.ileti=belge_acma_hatasi(r);
