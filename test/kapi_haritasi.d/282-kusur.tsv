@@ -1,0 +1,4 @@
+tests/kusur282/*	calistir_surucu_konak
++tests/drivers/mk/282-kusur.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex282*	calistir_belge_baglari
+otomasyon/chatgpt/codex282*	calistir_belge_baglari

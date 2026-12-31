@@ -12,6 +12,10 @@ def dene(cg):
         (d / "yan.kem").write_text(
             "genel işlev topla(x: tam32) -> işlev(tam32) -> tam32 { ver |y: tam32| x+y; }\n",
             encoding="utf-8", newline="")
+        # Aynı kapanış kendi biriminde eski bağlamasını korumalı.
+        yerel = sp.check_output([cg, "--llvm", d / "yan.kem"], timeout=8)
+        if len(re.findall(rb"^define i32 @lambda_\d+\(", yerel, re.M)) != 1:
+            raise ValueError("Ana birimin simgesi değişti")
         ana = d / "ana.kem"
         for sonuc in ("0", "f(2)"):
             s = "kullan yan; işlev main() -> tam32 { "
