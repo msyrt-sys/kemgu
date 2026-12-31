@@ -65,3 +65,12 @@ Tavanları mimari başına birer komut indirince yalnız hedeflenen
 altı satır kırmızı oldu. Tohumdan kurulan ipucusuz bozma geçerli
 LLVM ve doğru çıktı verdi. Yapı kapısı ve ondan bağımsız ARM64'te
 iki, x86_64'te beş komut sınaması düştü. Make ve kayıt sonucu aşağıda.
+
+## Ek havuz 2 · 05.25–05.27
+
+Adayın C'ye göre ARM64 komut oranında en gerideki üç iş JSON,
+sayı ve tarama. İki ve dört açma denendi. İlk ölçücü dış döngü de
+açılınca iki başlık bulup durdu. Bütün iç kopyaları ayrı dolaşarak
+yeniden ölçtüm. Dörtlü açma %11,21, %3,57 ve %4,08 artış verdi.
+Hiçbir açma isteği ürüne girmedi. LTO ve -O0 üreticilerinin deney
+tabloları eşleşti. Seçici test_tumu, koşulmadı.
