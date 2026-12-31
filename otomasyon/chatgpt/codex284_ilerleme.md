@@ -53,3 +53,29 @@ Seçiciye çalışma yetkisi verilmedi. İlk iki dosyada
   100 dilim, 14 kaynak ve 3 saat bozması. RGB 12/12, tek piksel
   bozması yakalandı. 04.09'da son kısa kapı ve 248, 254, tus141
   yeniden başlatıldı.
+- 04.09–04.11 · Son seri sınama rc=0. calistir_uzun284 geçti
+  (11,388 sn QEMU, 14 bozma, 9 istek). calistir_masa248 ve
+  calistir_masa254 yeniden geçti. masa141_tus_arm gerçek aygıt
+  yolunda 20, 200 ve 2.000 basma, bırakma ve yazma, sıfır hata.
+- 04.11 · Harita ve işaret ettiği dosyalar commit edildikten sonra
+  seçicinin önizlemesinde 13 hedef vardı. İki mimarinin şemsiye
+  hedefleri de seçildi. Son paralel koşum ekine göre test_secili
+  üzerinden bu gruplar çalıştırılmadı. Dalga kapıları ve köprü
+  doğrudan koşuldu.
+- 04.11 · En sonda bir kez `python3 -B tools/sabotaj/denetle.py --yaz`
+  ve `make -j1 uretilenler_yenile` geçti. İki çıktı ayrı son
+  commit'te. calistir_sabotaj158, calistir_kapi_kayit, calistir_kapi178,
+  calistir_kapi_kapsam, calistir_uretilenler, calistir_belge_baglari,
+  calistir_tarif_tasinabilir ve lint aynı seri çağrıda rc=0.
+  65 türev güncel, 1.448 canlı harita satırı. Sabotaj158'de
+  1.254 kayıt, 0 hata. Statik araç 525 kaydı çözemedi. Bunların
+  sekizi yeni dinamik kaynak eklemeleri. QEMU sırasında her ekleme
+  tekil eşleşmeyle sınandı. Geniş koşum kaydı bulunmadığı için
+  yerleşim ve yaş doğrulanamadı uyarısı var.
+- Yaklaşık 29 dakika. Altı bölüm, ek iki tur ve bir uygulama bulgusu.
+  Tuş başına kullanıcı komutu sabit. ARM64 süre artışının kaynağı
+  kesinleşmedi. Derleyici kusuru görülmedi. Dalın başlangıç commit'i
+  61f992328 esas alındı. Yerel h0/k121 referansı çalışma sırasında
+  ilerlediğinden doğrudan o adla fark almak başka işleri de gösteriyor.
+  Kapsam denetimi ve `git diff --check 61f992328` temiz.
+  Birleştirme, push ve PR yapılmadı.
