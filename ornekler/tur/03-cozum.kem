@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken koltuk: tam32 = 9;
+    yazdir_tam(koltuk);
+    ver 0;
+}

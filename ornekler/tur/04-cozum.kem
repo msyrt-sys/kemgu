@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken dolu: tam32 = 11;
+    yazdir_tam(dolu + 4);
+    ver 0;
+}

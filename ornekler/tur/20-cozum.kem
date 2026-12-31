@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken hatlar = [4, 7, 12];
+    yazdir_tam(hatlar[2]);
+    ver 0;
+}

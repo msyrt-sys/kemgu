@@ -1,0 +1,7 @@
+işlev pay(adet: tam32, kişi: tam32) -> tam32 {
+    ver adet / kişi;
+}
+işlev main() -> tam32 {
+    yazdir_tam(pay(5, 21));
+    ver 0;
+}

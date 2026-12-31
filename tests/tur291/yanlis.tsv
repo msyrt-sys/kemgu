@@ -1,0 +1,51 @@
+ders	çözümdeki parça	tanı:satır:sütun	ilk ileti
+01	"Geç"	T002:2:18	Geç bu kapsamda tanımlı değil
+01	yazdir_metin	T002:2:5	Ad bu kapsamda tanımlı değil: yazdır_metin
+02	23	T001:2:16	Tipler uyuşmuyor: beklenen tam32, bulunan metin
+02	yazdir_tam(23)	T010:2:15	yazdir_tam için argüman sayısı yanlış
+03	(koltuk)	T002:3:16	sıra bu kapsamda tanımlı değil
+03	= 9	T001:2:5	Tipler uyuşmuyor: beklenen tam32, bulunan metin
+04	dolu + 4	T003:3:21	İşlem sayı gerektiriyor
+04	dolu + 4	T010:3:15	yazdir_tam için argüman sayısı yanlış
+05	puan = puan + 3	P101:3:10	'+=' ile atama yapılamaz
+05	puan = puan	T002:3:12	Ad bu kapsamda tanımlı değil: Puan
+06	paket * 6	P122:3:22	Çağrı kapanmadı
+06	paket * 6	T003:3:22	İşlem sayı gerektiriyor
+07	adet / 4	T003:3:21	İşlem sayı gerektiriyor
+07	adet / 4	T002:3:23	kutu bu kapsamda tanımlı değil
+08	adet % 4	P122:3:21	Çağrı kapanmadı
+08	adet % 4	T003:3:21	İşlem sayı gerektiriyor
+09	"Çarşı"	T002:2:31	Çarşı bu kapsamda tanımlı değil
+09	(durak)	T002:3:18	Ad bu kapsamda tanımlı değil: Durak
+10	metin_uzunluk(ad)	T001:3:30	Tipler uyuşmuyor: beklenen metin, bulunan tam32
+10	metin_uzunluk(ad)	T010:3:29	metin_uzunluk için argüman sayısı yanlış
+11	eğer doğru	T021:2:5	Koşul mantıksal değil
+11	eğer doğru	T021:2:5	Koşul mantıksal değil
+12	yaş < 13	T003:3:16	İşlem sayı gerektiriyor
+12	yaş < 13	T021:3:5	Koşul mantıksal değil
+13	stok < 5	T001:3:5	Tipler uyuşmuyor: beklenen mantıksal, bulunan metin
+13	stok < 5	T001:3:5	Tipler uyuşmuyor: beklenen mantıksal, bulunan tam32
+14	tutar < 40	T002:3:19	sınır bu kapsamda tanımlı değil
+14	değilse	P131:4:24	'else' koşulun ikinci dalını başlatmaz
+15	8 < saat	T003:3:13	İşlem sayı gerektiriyor
+15	ve saat < 18	T004:3:20	Mantıksal değer bekleniyor
+16	i = i + 2	P101:4:11	'+=' ile atama yapılamaz
+16	iken i < 6	T021:3:5	Koşul mantıksal değil
+17	ver n * 3	T020:1:38	Dönüş tipi uyuşmuyor: beklenen tam32, bulunan metin
+17	üç_kat(5)	T010:3:24	üç_kat için argüman sayısı yanlış
+18	21, 5	T010:5:19	pay için argüman sayısı yanlış
+18	21, 5	T001:5:24	Tipler uyuşmuyor: beklenen tam32, bulunan metin
+19	"Gar"	T002:3:23	Gar bu kapsamda tanımlı değil
+19	= 8	T001:4:16	Tipler uyuşmuyor: beklenen tam32, bulunan metin
+20	hatlar[2]	T005:3:22	Dizi indisi tamsayı değil
+20	hatlar[2]	T001:3:16	Tipler uyuşmuyor: beklenen tam32, bulunan Dizi<tam32>
+21	yük: Dizi<tam32>	G003:3:27	Yığındaki dizi Dizi<T> olarak geçirilemez
+21	dizi_boyut(yük)	T010:3:26	Argüman sayısı yanlış
+22	ölçüm: akım	P201:4:20,P070:4:23	'in' döngü değişkenini diziden ayırmaz
+22	+ ölçüm	T003:4:45	İşlem sayı gerektiriyor
+23	0 =>	P220:4:11	Eşleşme kolunda ok eksik
+23	eşleş kat	T002:3:13	Kat bu kapsamda tanımlı değil
+24	= hiç	T001:2:5	Tipler uyuşmuyor: beklenen seçimlik<tam32>, bulunan metin
+24	= hiç	T001:2:5	Tipler uyuşmuyor
+25	hata("Dolu")	T001:2:5	Tipler uyuşmuyor
+25	hata("Dolu")	T001:2:5	Tipler uyuşmuyor

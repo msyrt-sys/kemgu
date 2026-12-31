@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    eğer doğru { yazdir_metin("Geç"); }
+    yazdir_tam(2);
+    ver 0;
+}

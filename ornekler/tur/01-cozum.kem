@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    yazdir_metin("Geç");
+    ver 0;
+}

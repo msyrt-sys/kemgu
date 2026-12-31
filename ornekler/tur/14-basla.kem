@@ -1,0 +1,6 @@
+işlev main() -> tam32 {
+    değişken tutar: tam32 = 40;
+    eğer tutar < 50 { yazdir_metin("Ücretli"); }
+    değilse { yazdir_metin("Ücretsiz"); }
+    ver 0;
+}

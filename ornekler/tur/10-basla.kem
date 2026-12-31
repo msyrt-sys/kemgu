@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken ad: metin = "İğde";
+    yazdir_tam(metin_uzunluk("ad"));
+    ver 0;
+}

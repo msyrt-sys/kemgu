@@ -1,0 +1,7 @@
+işlev main() -> tam32 {
+    değişken stok: tam32 = 4;
+    değişken az: mantıksal = stok < 5;
+    eğer az { yazdir_metin("Sipariş"); }
+    yazdir_tam(stok);
+    ver 0;
+}

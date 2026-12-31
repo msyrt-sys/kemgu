@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken sıra: tam32 = 2;
+    yazdir_tam(sıra);
+    ver 0;
+}
