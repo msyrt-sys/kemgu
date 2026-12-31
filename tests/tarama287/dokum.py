@@ -24,14 +24,14 @@ def yollar(g, x86):
             dis.add(len(komut))
         elif s and not s.startswith('.') and not s.endswith(':'):
             komut.append(s)
-    if len(bas) != 1:
+    if not bas:
         raise ValueError(('Döngü başlığı', bas))
 
     def gez(i, iz):
-        if i in dis or i == len(komut):
+        if i in dis or i == len(komut) or (iz and i in bas and i != iz[0]):
             return
         if i in iz:
-            if i == bas[0]:
+            if i == iz[0]:
                 yield [komut[j] for j in iz]
             return
         op = komut[i].split()[0]
@@ -42,7 +42,14 @@ def yollar(g, x86):
         if op not in ('jmp', 'b'):
             yield from gez(i+1, iz+[i])
 
-    return list(gez(bas[0], []))
+    # Dış döngü açıldığında aynı iç döngünün birden fazla kopyası olur.
+    izler = []
+    for ilk in bas:
+        yollar = list(gez(ilk, []))
+        if not yollar:
+            raise ValueError(('Geri kenar bulunamadı', ilk))
+        izler.extend(yollar)
+    return izler
 
 
 def yukler(iz, x86):

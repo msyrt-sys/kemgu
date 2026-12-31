@@ -56,3 +56,12 @@ En kısa öz derleme IR süresi 442,22→454,31 ms (+%2,73).
 Beş tarama LLVM 1,928→1,945 ms, nesne 25,398→25,404 ms.
 İlk nesne serisindeki +%14,53 sonraki üç seride tekrarlanmadı.
 Derleyici +64 B, beş işin IR'si +645 B. Seçici test_tumu, koşulmadı.
+
+## 6. Komut kapısı · 05.24–05.28
+
+Son derleyici ile kapi.py 1,65 sn. 12 tavan, -O0/-O2/-O3'te
+61.445'er eşlik, üç ikiz, iki çıplak hedef ve iki kapalı niteleyici.
+Tavanları mimari başına birer komut indirince yalnız hedeflenen
+altı satır kırmızı oldu. Tohumdan kurulan ipucusuz bozma geçerli
+LLVM ve doğru çıktı verdi. Yapı kapısı ve ondan bağımsız ARM64'te
+iki, x86_64'te beş komut sınaması düştü. Make ve kayıt sonucu aşağıda.

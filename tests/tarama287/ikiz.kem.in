@@ -1,0 +1,27 @@
+// Boy sorulmuyor. İlk geçişte her yeni konum taramayı ilerletir.
+işlev tek287(m: metin, n: tam32) -> tam32 {
+    değişken s = 0;
+    değişken i = 0;
+    iken i < n {
+        s = s + (metin_bayt(m, i) olarak tam32);
+        i = i + 1;
+    }
+    ver s;
+}
+
+// Boy sorusu okumadan sonra. İpucu bu yolda doğruluk varsayımı olamaz.
+işlev gec287(m: metin, n: tam32) -> tam32 {
+    değişken s = 0;
+    değişken i = 0;
+    iken i < n {
+        s = s + (metin_bayt(m, i) olarak tam32);
+        i = i + 1;
+    }
+    ver s + metin_uzunluk(m);
+}
+
+// Döngüsüz ikiz.
+işlev duz287(m: metin, i: tam32) -> tam32 {
+    değişken n = metin_uzunluk(m);
+    ver n + (metin_bayt(m, i) olarak tam32);
+}
