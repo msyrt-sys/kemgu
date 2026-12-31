@@ -95,10 +95,11 @@ __attribute__((destructor)) static void son(void) { printf("%llu\\n", komut287);
     for ad, (sonuc, k, c) in zip(ISLER+['tarama'], satirlar, strict=True):
         if min(k, c) <= 0:
             raise ValueError(ad)
-        print(ad, sonuc, k, c, f'{k/c:.5f}', sep='\t')
+    return dict(zip(ISLER+['tarama'], satirlar, strict=True))
 
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir='build', prefix='olc287-') as td:
         d = Path(td)
-        dinamik(d, uret(d, sys.argv[1]), sys.argv[2:])
+        for ad, (sonuc, k, c) in dinamik(d, uret(d, sys.argv[1]), sys.argv[2:]).items():
+            print(ad, sonuc, k, c, f'{k/c:.5f}', sep='\t')

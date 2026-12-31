@@ -36,3 +36,12 @@ tek IR farkı triple. [Lig](../../docs/drivers/codex287_lig.tsv)
 34 × 3 çıktı ve ARM64 komut eşliği, aynı kaynakta birebir LLVM.
 Ölçümde eski kurucunun LLVM çıktısından hızlı bağlanan -O0 aday
 kullanıldı. Seçici selfhost/* için test_tumu verdi, başlatılmadı.
+
+## 4. Dal kararı · 05.22–05.24
+
+[Üç Clang düzeni](../../docs/drivers/codex287_dal.tsv) aynı IR ve
+çıktılarla karşılaştırıldı. Dalsız dönüşümü zorlamak taramada ARM
+komutlarını %26,39 artırdı. Dalları koruyan deney sözcükte ARM'de
+%18,31 düşüş, x86'da iki yükte 27→32 verdi. İki hedefte en az
+%3 düşüş ve başka işte artış yok koşulunu genel bir bayrak değişimi
+karşılamadı. Seçici test_tumu, yalnız bölüm deneyi koşuldu.
