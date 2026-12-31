@@ -29,34 +29,35 @@ def denetle(s):
 
 
 def main():
-    kaynak = Path("tests/noalias600/ornek.kem")
     exe = ".exe" if os.name == "nt" else ""
     kem = Path("build/kemgu"+exe)
-    ir = kos(kem, "--llvm", kaynak)
-    denetle(sozler(ir))
-    denetle(sozler(kos(kem, "--llvm", "--tahliye-yok", kaynak)))
-    for yabanci in ("arm64", "x86_64"):   # çıplak hedefte söz yok
-        if " noalias %a" in kos(kem, "--llvm", "--mimari", yabanci if yabanci == "arm64" else "x86_64-none", kaynak):
-            raise ValueError(("çıplak hedefte söz var", yabanci))
     with tempfile.TemporaryDirectory(prefix="noalias600-") as t:
+        d = Path(t)
+        kaynak = d/"ornek.kem"
+        kaynak.write_bytes(Path("tests/noalias600/ornek.kem.in").read_bytes())
+        ir = kos(kem, "--llvm", kaynak)
+        denetle(sozler(ir))
+        denetle(sozler(kos(kem, "--llvm", "--tahliye-yok", kaynak)))
+        for yabanci in ("arm64", "x86_64"):   # çıplak hedefte söz yok
+            if " noalias %a" in kos(kem, "--llvm", "--mimari", yabanci if yabanci == "arm64" else "x86_64-none", kaynak):
+                raise ValueError(("çıplak hedefte söz var", yabanci))
         for o in ("-O0", "-O3"):
-            d = Path(t)
             (d/"o.ll").write_text(ir, encoding="utf-8", newline="\n")
             kos(CC, o, "-w", "-x", "ir", d/"o.ll", "-x", "none", "build/kdl_runtime.o", "-lm", "-o", d/("o"+exe))
             c = kos(d/("o"+exe)).split()
             if c != BEKLENEN:
                 raise ValueError((o, c))
-    # Denetçi iki yöndeki bozmayı da görmeli.
-    for eski, yeni in (("@yok_ham(ptr %rho, ptr %a0", "@yok_ham(ptr %rho, ptr noalias %a0"),
-                       ("@ok_alan(ptr %rho, ptr noalias", "@ok_alan(ptr %rho, ptr")):
-        if ir.count(eski) != 1:
-            raise ValueError(eski)
-        try:
-            denetle(sozler(ir.replace(eski, yeni)))
-        except ValueError:
-            continue
-        raise ValueError(("bozma görülmedi", eski))
-    print("noalias600: 8 sözlü, 12 sözsüz, iki düzeyde aynı çıktı")
+        # Denetçi iki yöndeki bozmayı da görmeli.
+        for eski, yeni in (("@yok_ham(ptr %rho, ptr %a0", "@yok_ham(ptr %rho, ptr noalias %a0"),
+                           ("@ok_alan(ptr %rho, ptr noalias", "@ok_alan(ptr %rho, ptr")):
+            if ir.count(eski) != 1:
+                raise ValueError(eski)
+            try:
+                denetle(sozler(ir.replace(eski, yeni)))
+            except ValueError:
+                continue
+            raise ValueError(("bozma görülmedi", eski))
+        print("noalias600: 8 sözlü, 12 sözsüz, iki düzeyde aynı çıktı")
 
 
 main()

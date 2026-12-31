@@ -671,7 +671,7 @@ tests/masa261/masa.py	182	?	aday	return degis(s, 'değilse { r=sis_terminal_olay
 tests/matris163/bozma.py	29	?	aday	metin = metin.replace(satir, '    return olcu(t, a) + int(d.ad == \"yerel/tam8/oku\")\\n')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	38	?	aday	DAR.replace(\"i32\", \"i8\")),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	52	?	aday	return kaynak.replace(govde[0], yeni, 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/noalias600/kapi.py	55	?	aday	denetle(sozler(ir.replace(eski, yeni)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/noalias600/kapi.py	56	?	aday	denetle(sozler(ir.replace(eski, yeni)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/olcek270/gop.py	45	?	aday	s = degis(s, 'sira270: tam32= -7;', 'sira270: tam32=0;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/olcek270/gop.py	46	?	aday	s = degis(s, oku(DIZIN/'gecis.kem.in'), '            eğer doğru {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/olcek270/gop.py	47	?	aday	s = degis(s, 'sira270==400', 'sira270==80')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
