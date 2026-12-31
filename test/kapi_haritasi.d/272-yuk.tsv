@@ -1,0 +1,4 @@
+tests/yuk272/*	calistir_x86_surucu_seri
+tests/drivers/ag/dinle272.py	calistir_x86_surucu_seri
++tests/qemu/seri_akis.*	calistir_x86_surucu_seri
++tests/qemu/calisma_dizini.*	calistir_x86_surucu_seri
