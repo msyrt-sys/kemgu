@@ -56,3 +56,20 @@ metin istemi sanıldığından tam çizim araç çubuğunu değiştiriyordu.
 birer satır eksiltilince dört başlık karesinde (860, 120), dört
 düğme karesinde (506, 425) fark görüldü. Kare çifti başına
 3.072.000 RGB baytı, 62 sn (asıl ve bozuk konuk birlikte).
+
+03.04 · Yol166 ilk denemede masa_yurut içinde üçüncü
+masa_tus_yolla noktasını reddetti. E ve H tek gönderimde birleştirildi.
+Denetleyiciye dokunulmadı. 35/35 grup ve durum programı geçti.
+
+03.06 · ARM64 Shift+PrintScreen denemesinde iki klavye olayı
+kayıp sayıldı (C278-003). Super+Shift+F12 yoluyla klavyeden sürükleme,
+seçim kenarı ve FAT'taki ekran_001.png geçti. PNG boyutu 65 × 17.
+Yeni kapıda altı grup ve 13 RGB kontrolü var. İki çalıştırma da
+8 sn sürdü. Üretim ELF'leri x86_64 1.569.352, ARM64 1.375.088 bayt.
+
+03.07 · Başlangıçtaki Ayarlar karesini ilk sayaçtan önce bütünüyle
+çizip üç turu aynı araçla tekrarladım. 0f1bce13e, 10d29525f ve
+son masaüstü kaynağı (04d1b3dc1) sırasıyla 51.913.546, 24.144.837,
+2.838.117 komut verdi. Toplam 39/39 iş, 81 sn. Ön kayıtlardaki
+küçük farklar kazanç olarak sayılmadı. Sonuç tablosu yeniden
+ölçülen değerleri kullanıyor.
