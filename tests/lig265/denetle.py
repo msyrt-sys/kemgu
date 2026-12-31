@@ -36,7 +36,8 @@ def izler(ir):
     return (s.count('add nsw i32') == 1 and 'icmp sle i64' in s and
             bool(re.search(r'add nsw i32 %\d+, 1\n', s)) and
             bool(re.search(r'add i32 %\d+, 1\n', s)),
-            all(re.search(r'select i1 %\d+, i32 ' + c + r', i32 %', k) for c in ('13', '-7')),
+            # D-1731: iki yanlı kırpma art arda iki select yerine doğrudan smin ve smax olur.
+            all(re.search(r'@llvm\.' + f + r'\.i32\(i32 %\d+, i32 ' + c + r'\)', k) for f, c in (('smin', '13'), ('smax', '-7'))),
             bool(re.search(r'call void @ekle265\(.*\) alwaysinline', t)))
 
 
@@ -115,7 +116,7 @@ def kapi(d, ikili):
             raise ValueError(kip)
     # Kırpma üst sınırını bir azalt. Bozulmuş IR derlenmeli ve yalnız
     # beklenen çıktı sınamasında düşmeli.
-    degisik, adet = re.subn(r'(select i1 %\d+, i32 )13,', r'\g<1>12,', ir)
+    degisik, adet = re.subn(r'(@llvm\.smin\.i32\(i32 %\d+, i32 )13\)', r'\g<1>12)', ir)
     if not adet or sonuc(bagla(d, degisik, '-O3')) != (3, b'', b''):
         raise ValueError('Bozma beklenen sonucu ayırt etmedi')
     print('KIRMIZI kırpma 13 → 12, çıkış 3')
