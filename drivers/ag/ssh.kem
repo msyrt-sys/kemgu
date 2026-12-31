@@ -134,8 +134,11 @@ işlev ssh_kexinit_liste(cerez: Dizi<dtam8>,sifre: metin,mac: metin,kex: metin,k
 genel işlev ssh_kexinit_kip(cerez: Dizi<dtam8>,sifre: metin,mac: metin) -> Dizi<dtam8> {
     ver ssh_kexinit_liste(cerez,sifre,mac,"curve25519-sha256,curve25519-sha256@libssh.org","ssh-ed25519");
 }
-genel işlev ssh_kexinit_genis(cerez: Dizi<dtam8>,sifre: metin,mac: metin) -> Dizi<dtam8> {
-    ver ssh_kexinit_liste(cerez,sifre,mac,"curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256",
+// OpenSSH PROTOCOL 1.10. İstemci sıkı değişimi yalnız ilk KEXINIT'te duyurur (Terrapin, CVE-2023-48795).
+genel işlev ssh_kexinit_genis(cerez: Dizi<dtam8>,sifre: metin,mac: metin,ilk: mantıksal) -> Dizi<dtam8> {
+    değişken kex: metin="curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256";
+    eğer ilk { kex="curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,kex-strict-c-v00@openssh.com"; }
+    ver ssh_kexinit_liste(cerez,sifre,mac,kex,
         "ssh-ed25519,ecdsa-sha2-nistp256");
 }
 genel işlev ssh_kexinit(cerez: Dizi<dtam8>) -> Dizi<dtam8> {
@@ -201,6 +204,13 @@ genel işlev ssh_kex_sec_genis(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıks
         (değil ssh_ilk(listeler[0],kex) veya değil ssh_ilk(listeler[1],konak));
     değişken kip: SshKip=SshKip {gelen:gelen,giden:giden,tahmini_atla:atla};
     ver tamam(SshAnlasma {kip:kip,kex_p256:kex_p256,konak_p256:konak_p256});
+}
+
+genel işlev ssh_kex_siki(b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(b)<62 { ver yanlış; }
+    değişken s: SshOkuyucu=SshOkuyucu {b:b,konum:17};
+    değişken liste: Dizi<dtam8> =ssh_dize_al(&değişken s);
+    ver s.konum>=0 ve ssh_liste(liste,"kex-strict-s-v00@openssh.com");
 }
 
 genel işlev ssh_kex_sec(b: Dizi<dtam8>,chacha: mantıksal,aes: mantıksal) -> sonuç<SshKip,metin> {

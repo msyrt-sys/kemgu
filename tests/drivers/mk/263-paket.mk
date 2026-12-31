@@ -15,7 +15,8 @@ paket263:
 	@python3 -IB -X utf8 tools/kurulum/imaj.py
 yinele263:
 	@python3 -IB -X utf8 tests/paket263/ayni.py
-ifeq ($(shell command -v qemu-system-x86_64 >/dev/null && command -v qemu-system-aarch64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd && test -r /usr/share/OVMF/OVMF_VARS_4M.fd && echo var),var)
+PAKET263_ARAC := $(shell command -v qemu-system-x86_64 >/dev/null && command -v qemu-system-aarch64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd && test -r /usr/share/OVMF/OVMF_VARS_4M.fd && echo var)
+ifeq ($(PAKET263_ARAC),var)
 calistir_paket263: $(BUILD)/kemgu$(EXE)
 	@timeout 60 python3 -IB -X utf8 tests/paket263/kapi.py
 else

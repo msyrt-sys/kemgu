@@ -1,6 +1,7 @@
 """İmzalı PXE, yeniden bağlanabilen seri uç ve salt okunur aygıt sayaçları."""
 import argparse
 from contextlib import contextmanager
+from time import monotonic
 from functools import lru_cache
 from io import BytesIO
 from unittest.mock import patch
@@ -150,23 +151,36 @@ class Masa139(masa108.Masa):
 
         for yer in [(x, y, 160, 56)] + ([(x+8, y+96, len(PID)*8, 16)] if liste else []):
             assert bolge(asil, *yer) == bolge(hedef, *yer), (ad, yer)
-        if adim == 'Dosyalar':
-            hucre(x+8, y+64, 'Diskler', r.ALT)
-            hucre(x+168, y+64, '/ram', r.ALT)
-            hucre(x+168, y+80, metin, r.SECIM if sec else r.IC, r.BEYAZ if sec else r.ON)
-        elif adim == 'Düzenle':
-            if metin:
-                hucre(x+64, y+64, metin)
-            hucre(x+64+len(metin)*8, y+64, ' ', r.ODAK)
-        elif adim == 'Görüntüleyici':
-            assert self.resim_hazir(asil, p), ad
-        elif adim == 'Ayarlar':
-            hucre(x+16, y+68, 'Yazı', r.SECIM, r.BEYAZ)
-            hucre(x+248, y+92, 'Karşıt' if karsit else 'Normal',
-                  0 if karsit else r.IC, r.BEYAZ if karsit else r.ON)
-        elif ad == 'Komut':
-            hucre(x+8, y+64, '> '+metin)
-            hucre(x+8, y+80, 'ok')
+        def icerik():
+            if adim == 'Dosyalar':
+                hucre(x+8, y+64, 'Diskler', r.ALT)
+                hucre(x+168, y+64, '/ram', r.ALT)
+                hucre(x+168, y+80, metin, r.SECIM if sec else r.IC, r.BEYAZ if sec else r.ON)
+            elif adim == 'Düzenle':
+                if metin:
+                    hucre(x+64, y+64, metin)
+                hucre(x+64+len(metin)*8, y+64, ' ', r.ODAK)
+            elif adim == 'Görüntüleyici':
+                assert self.resim_hazir(asil, p), ad
+            elif adim == 'Ayarlar':
+                hucre(x+16, y+68, 'Yazı', r.SECIM, r.BEYAZ)
+                hucre(x+248, y+92, 'Karşıt' if karsit else 'Normal',
+                      0 if karsit else r.IC, r.BEYAZ if karsit else r.ON)
+            elif ad == 'Komut':
+                hucre(x+8, y+64, '> '+metin)
+                hucre(x+8, y+80, 'ok')
+
+        # Başlık çizilmişken içerik bir kare geride olabilir. Komut satırı da
+        # ancak komut bitince ayraçsız çizilir. İçerik uyana dek kareyi tazele.
+        son = monotonic()+15
+        while True:
+            try:
+                icerik()
+                break
+            except AssertionError:
+                if monotonic() > son:
+                    raise
+            asil, gelen = self.kare(ad, p, liste, hedef, veri)
         ortak = gelen
         if liste and self.z == 1:
             # Canlı CPU ve C0 yüzdeleri iki makinede eşzamanlı değildir.

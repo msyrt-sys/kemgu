@@ -14,8 +14,9 @@ dalga39-sha384-p256: dalga39-derleyiciler
 .PHONY: dalga39-der-x509
 test-drivers: dalga39-der-x509
 
-dalga39-der-x509: dalga39-derleyiciler
+dalga39-der-x509: dalga39-derleyiciler $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	python3 tests/drivers/kripto/dalga39_x509_kahin.py
+	python3 -B tests/drivers/kripto/ad_kisit_kahin.py $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 
 .PHONY: dalga39-zincir
 test-drivers: dalga39-zincir

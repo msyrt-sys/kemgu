@@ -5422,7 +5422,7 @@ işlev av_tcp_kur(v: &değişken AvElfAg,k: tam64,mac: tam64,ip: tam64,port: tam
     güvensiz {
         değişken p: *SkKayit=k olarak *SkKayit;
         değişken s: SkKayit=*p;
-        değişken b: TcpBag=tcp_yeni(v.ag.l3.ip,ip,port,es,arm_ag_sayac()&4294967295,
+        değişken b: TcpBag=tcp_yeni(v.ag.l3.ip,ip,port,es,ag_giz_sira(v.ag.l3.ip,ip,port,es),
             av_halka_dizi(kg_oku64(k+AV_HALKA_RX)),av_halka_dizi(kg_oku64(k+AV_HALKA_TX)));
         arm_ag_tcp_secenek(&değişken v.ag,&değişken b);
         b.nagle=s.nagle; b.canli_ms=s.canli; b.canli_son=arm_ag_ms(&değişken v.ag);

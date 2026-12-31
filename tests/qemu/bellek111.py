@@ -111,9 +111,9 @@ def olc(w, q, seri, p, say, komut, baslat, bitir, adet, adlar, *, c=None, sim=No
         bitir()
         assert say()[1] == bos, (ad, bos, say())
 
-    # x86 kabuğu 512 KiB eşikli tahliyeyle çalışır. İlk devri de
-    # görmeden alınan tepe farkı, serbest listeyi sızıntı sayar.
-    isinma = 1024 if not arm and adet >= 1000 else min(adet, ISINMA)
+    # Kabuk eşikli tahliyeyle çalışır. İlk devri de görmeden alınan
+    # tepe farkı, serbest listeyi sızıntı sayar.
+    isinma = 1024 if adet >= 1000 else min(adet, ISINMA)
     for i in range(isinma+adet):
         if i == isinma:
             ilk = say()

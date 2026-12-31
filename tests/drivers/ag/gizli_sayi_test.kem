@@ -1,0 +1,32 @@
+kullan drivers::ag::gizli_sayi::{ gs_ozet, gs_tcp_sira, gs_istek, gs_kimlik, gs_kapi, gs_sozcuk };
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = [7,6,5,4,3,2,1,0,15,14,13,12,11,10,9,8];
+    değişken k0: dtam64=gs_sozcuk(b,0); değişken k1: dtam64=gs_sozcuk(b,8);
+    eğer k0!=0x0706050403020100 veya k1!=0x0f0e0d0c0b0a0908 { ver 1; }
+    // SipHash-2-4 yayımlanmış 16 bayt vektörü (Aumasson ve Bernstein).
+    eğer gs_ozet(k0,k1,k0,k1)!=0x3f2acc7f57c29bdb { ver 2; }
+    değişken a: tam64=gs_tcp_sira(k0,k1,3221225986,3221225985,50000,80,4000);
+    // Aynı dörtlü: yalnız saat kadar ilerler. Uç, kapı ya da tohum değişince ilişkisizdir.
+    eğer ((gs_tcp_sira(k0,k1,3221225986,3221225985,50000,80,8000)-a)&4294967295)!=1000 { ver 3; }
+    değişken i: tam32=1;
+    iken i<=64 {
+        değişken c: tam64=(gs_tcp_sira(k0,k1,3221225986,3221225985,50000+i,80,4000)-a)&4294967295;
+        değişken d: tam64=(gs_tcp_sira(k0,k1,3221225986,3221225985+(i olarak tam64),50000,80,4000)-a)&4294967295;
+        değişken e: tam64=(gs_tcp_sira(k0^(i olarak dtam64),k1,3221225986,3221225985,50000,80,4000)-a)&4294967295;
+        eğer c<1048576 veya d<1048576 veya e<1048576 { ver 4; }
+        i=i+1;
+    }
+    // Kapı kimlikten türetilemez; ardışık istekler yinelenmez ve sınırda kalır.
+    değişken turemis: tam32=0; değişken ayni: tam32=0; değişken once: tam64= -1;
+    i=0;
+    iken i<256 {
+        değişken x: tam64=gs_istek(k0,k1,i olarak tam64,4000);
+        değişken kimlik: tam32=gs_kimlik(x); değişken kapi: tam32=gs_kapi(x);
+        eğer kimlik<0 veya kimlik>65535 veya kapi<49152 veya kapi>65535 { ver 5; }
+        eğer kapi==49152+(kimlik&16383) { turemis=turemis+1; }
+        eğer x==once { ayni=ayni+1; }
+        once=x; i=i+1;
+    }
+    eğer turemis>2 veya ayni!=0 { ver 6; }
+    ver 0;
+}
