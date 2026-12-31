@@ -219,19 +219,28 @@ işlev json_metin_boy(s: metin) -> tam64 {
 işlev json_onek_boy(b: Dizi<tam8>, n: tam32) -> tam64 {
     değişken boy = (n olarak tam64) + 2;
     değişken i = 0;
+    // Her kısa kaçış bir, öteki denetim baytları beş ek bayt.
+    değişken bir: vektör<tam8, 16> = vektor_doldur(1);
+    değişken beş: vektör<tam8, 16> = vektor_doldur(5);
+    değişken sıfır: vektör<tam8, 16> = vektor_doldur(0);
+    değişken sekme: vektör<tam8, 16> = vektor_doldur(9);
+    değişken satır: vektör<tam8, 16> = vektor_doldur(10);
+    değişken dönüş: vektör<tam8, 16> = vektor_doldur(13);
+    değişken tırnak: vektör<tam8, 16> = vektor_doldur(34);
+    değişken bölü: vektör<tam8, 16> = vektor_doldur(92);
+    iken i <= n - 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
+        değişken kısa = vektor_esit(v, sekme) | vektor_esit(v, satır) | vektor_esit(v, dönüş)
+            | vektor_esit(v, tırnak) | vektor_esit(v, bölü);
+        değişken ek = vektor_sec(json_kacislar(v), vektor_sec(kısa, bir, beş), sıfır);
+        boy = boy + (vektor_topla(ek) olarak tam64);
+        i = i + 16;
+    }
     iken i < n {
-        değişken son = n;
-        eğer n - i >= 16 {
-            son = i + 16;
-            değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
-            eğer değil vektor_veya_azalt(json_kacislar(v)) { i = son; }
-        }
-        iken i < son {
-            değişken x = b[i];
-            eğer x == 34 veya x == 92 veya x == 9 veya x == 10 veya x == 13 { boy = boy + 1; }
-            değilse eğer x >= 0 ve x < 32 { boy = boy + 5; }
-            i = i + 1;
-        }
+        değişken x = b[i];
+        eğer x == 34 veya x == 92 veya x == 9 veya x == 10 veya x == 13 { boy = boy + 1; }
+        değilse eğer x >= 0 ve x < 32 { boy = boy + 5; }
+        i = i + 1;
     }
     ver boy;
 }
@@ -691,18 +700,19 @@ işlev ja_metin_kacisli(a: &değişken JsonAyristirici, bas: tam32) -> sonuç<Js
             eğer ja_bitti(a) { ver hata("kacis yarim kaldi"); }
             değişken k: tam32 = ja_bak(a);
             a.poz = a.poz + 1;
-            eğer k == 34 { json_ekle(sonuc, tirnak()); }
-            değilse { eğer k == 92 { json_ekle(sonuc, ters_bolu()); }
-            değilse { eğer k == 47 { json_ekle(sonuc, "/"); }
-            değilse { eğer k == 110 { json_ekle(sonuc, satir_sonu()); }
-            değilse { eğer k == 116 { json_ekle(sonuc, sekme()); }
-            değilse { eğer k == 114 { json_ekle(sonuc, satir_basi()); }
+            // Kısa kaçışın değeri tek bayt. Ara metin oluşturmadan ekle.
+            eğer k == 34 { dizi_ekle(sonuc, 34); }
+            değilse { eğer k == 92 { dizi_ekle(sonuc, 92); }
+            değilse { eğer k == 47 { dizi_ekle(sonuc, 47); }
+            değilse { eğer k == 110 { dizi_ekle(sonuc, 10); }
+            değilse { eğer k == 116 { dizi_ekle(sonuc, 9); }
+            değilse { eğer k == 114 { dizi_ekle(sonuc, 13); }
             // [D-458] `\b` ve `\f` KOLLARI EKSİKTİ: başlık yorumu ikisini de
             // "desteklenir" diye sayıyordu ama hiçbir kol 98/102 değildi →
             // geçerli JSON reddediliyordu. Belgeyi koda uydurmak yerine EKSİK
             // KOLLAR eklendi (JSON standardı ikisini de gerektirir).
-            değilse { eğer k == 98 { json_ekle(sonuc, geri_sil()); }
-            değilse { eğer k == 102 { json_ekle(sonuc, sayfa_ileri()); }
+            değilse { eğer k == 98 { dizi_ekle(sonuc, 8); }
+            değilse { eğer k == 102 { dizi_ekle(sonuc, 12); }
             değilse { eğer k == 117 {
                 // [D-458] `\uXXXX`. Vekil çifti aritmetiği SAF KEMGU'dadır;
                 // yerleşik (`kod_metin`) yalnız TEK kod noktasını kodlar.
@@ -732,19 +742,17 @@ işlev ja_metin_kacisli(a: &değişken JsonAyristirici, bas: tam32) -> sonuç<Js
                 ver hata("desteklenmeyen kacis");
             } } } } } } } } }
         } değilse {
-            değişken en = 1;
-            // İşaretli tam8: üst biti dolu baytlar negatif. ASCII dışı
-            // kod noktası için en çok dört baytı doğrulamak yeterli.
-            eğer b < 32 {
-                en = ja_genislik(a.baytlar, a.poz);
+            // ja_bak işaretli baytı zaten okudu. Yalın ASCII için
+            // aynı konumu yeniden okuma. UTF-8 ve denetim baytlarını doğrula.
+            eğer b >= 32 {
+                dizi_ekle(sonuc, b olarak tam8);
+                a.poz = a.poz + 1;
+            } değilse {
+                değişken en = ja_genislik(a.baytlar, a.poz);
+                eğer en == 0 { ver hata("geçersiz UTF-8 veya denetim baytı"); }
+                json_aralik(sonuc, a.baytlar, a.poz, a.poz + en);
+                a.poz = a.poz + en;
             }
-            eğer en == 0 { ver hata("geçersiz UTF-8 veya denetim baytı"); }
-            değişken j = 0;
-            iken j < en {
-                dizi_ekle(sonuc, dizi_al(a.baytlar, a.poz + j));
-                j = j + 1;
-            }
-            a.poz = a.poz + en;
         }
     }
     ver hata("ulasilmaz");
@@ -784,10 +792,6 @@ işlev ja_hex4(a: &değişken JsonAyristirici) -> tam32 {
 }
 
 genel işlev satir_sonu() -> metin { ver kod_metin(10); }
-işlev sekme() -> metin { ver kod_metin(9); }
-işlev satir_basi() -> metin { ver kod_metin(13); }
-işlev geri_sil() -> metin { ver kod_metin(8); }    // \b
-işlev sayfa_ileri() -> metin { ver kod_metin(12); } // \f
 
 işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     // [D-460] Sayının BAŞLANGIÇ konumu: ondalık çıkarsa ham metni buradan

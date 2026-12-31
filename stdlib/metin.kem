@@ -327,6 +327,21 @@ işlev metin_ilk_aday(d: Dizi<tam8>, ilk_bayt: tam8, son_bayt: tam8, m: tam32) -
     ver baş;
 }
 
+// Ortak önek tablosu yalnız boş olmayan desende kurulur.
+işlev metin_onek_tablosu(p: Dizi<tam8>, m: tam32) -> Dizi<tam32> {
+    değişken önek: Dizi<tam32> = dizi_olustur(m);
+    dizi_ekle(önek, 0);
+    değişken j = 0;
+    değişken i = 1;
+    iken i < m {
+        iken j > 0 ve p[i] != p[j] { j = önek[j - 1]; }
+        eğer p[i] == p[j] { j = j + 1; }
+        dizi_ekle(önek, j);
+        i = i + 1;
+    }
+    ver önek;
+}
+
 // Knuth–Morris–Pratt. Eşleşme bozulunca yeniden denenebilecek en uzun
 // öz öneke dön. Her iki taramada da kaynak işaretçisi geri gitmez.
 işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: mantıksal, aday: tam32) -> Dizi<tam32> {
@@ -338,18 +353,9 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
     değişken baş = aday;
     eğer baş < 0 { baş = metin_ilk_aday(d, p[0], p[m - 1], m); }
     eğer baş > dizi_boyut(d) - m { ver yerler; }
-    değişken önek: Dizi<tam32> = dizi_olustur(m);
-    dizi_ekle(önek, 0);
+    değişken önek = metin_onek_tablosu(p, m);
     değişken j = 0;
-    değişken i = 1;
-    iken i < m {
-        iken j > 0 ve p[i] != p[j] { j = önek[j - 1]; }
-        eğer p[i] == p[j] { j = j + 1; }
-        dizi_ekle(önek, j);
-        i = i + 1;
-    }
-    j = 0;
-    i = baş;
+    değişken i = baş;
     iken i < dizi_boyut(d) {
         iken j > 0 ve d[i] != p[j] { j = önek[j - 1]; }
         eğer d[i] == p[j] { j = j + 1; }
@@ -557,7 +563,8 @@ genel işlev indeks(s: metin, alt: metin) -> seçimlik<tam32> {
 
 // Say — `alt` alt metninin örtüşmeyen geçiş sayısı. Boş alt -> 0.
 genel işlev say(s: metin, alt: metin) -> tam32 {
-    eğer metin_uzunluk(alt) == 1 {
+    değişken m = metin_uzunluk(alt);
+    eğer m == 1 {
         değişken aranan = metin_bayt(alt, 0);
         değişken adet = 0;
         değişken d = metin_baytlari(s);
@@ -588,7 +595,31 @@ genel işlev say(s: metin, alt: metin) -> tam32 {
         }
         ver adet;
     }
-    ver dizi_boyut(bul_tum(s, alt));
+    // Çok baytlı desende KMP yalnız adedi tutar. Eşleşen konumlar
+    // saklanmaz. Tam eşleşmede sıfıra dönerek örtüşmeyi dışla.
+    eğer m == 0 { ver 0; }
+    değişken d = metin_baytlari(s);
+    değişken n = dizi_boyut(d);
+    eğer m > n { ver 0; }
+    değişken p = metin_baytlari(alt);
+    değişken i = metin_ilk_aday(d, p[0], p[m - 1], m);
+    eğer i > n - m { ver 0; }
+    değişken önek = metin_onek_tablosu(p, m);
+    değişken j = 0;
+    değişken adet = 0;
+    değişken ilk = p[0];
+    iken i < n {
+        eğer j == 0 {
+            iken i < n ve d[i] != ilk { i = i + 1; }
+            eğer i == n { ver adet; }
+        }
+        değişken b = d[i];
+        iken j > 0 ve b != p[j] { j = önek[j - 1]; }
+        eğer b == p[j] { j = j + 1; }
+        eğer j == m { adet = adet + 1; j = 0; }
+        i = i + 1;
+    }
+    ver adet;
 }
 
 // Ön_ek_kaldir — `on` ile başlıyorsa o ön eki sil; değilse aynen ver.
@@ -801,20 +832,15 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
         }
     }
     iken i < L {
-        değişken u: tam32 = metin_bayt(s, i) olarak tam32;
-        eğer u < 0 { u = u + 256; }
-        değişken cu: tam32 = cp_bayt_sayisi(u);
-        eğer cu == 1 {
-            eğer değil ascii_harf_mi(u) { ver yanlış; }
+        değişken u = (metin_bayt(s, i) olarak tam32) & 255;
+        eğer ascii_harf_mi(u) {
             i = i + 1;
-        } değilse eğer cu == 2 {
-            eğer i + 1 >= L { ver yanlış; }
-            değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
-            eğer b1 < 0 { b1 = b1 + 256; }
+        } değilse {
+            // Türkçe harflerin ilk baytı yalnız C3, C4 veya C5 olabilir.
+            eğer u < 195 veya u > 197 veya i + 1 >= L { ver yanlış; }
+            değişken b1 = (metin_bayt(s, i + 1) olarak tam32) & 255;
             eğer değil tr_harf_2byte(u, b1) { ver yanlış; }
             i = i + 2;
-        } değilse {
-            ver yanlış;
         }
     }
     ver doğru;
@@ -869,18 +895,34 @@ işlev bosluk_bayt_mi(u: tam32) -> mantıksal {
     ver u == 32 veya u == 9 veya u == 10 veya u == 13;
 }
 
+// Her şeritte tekil taramadaki dört bayttan biri bulunmalı.
+işlev metin_bos_blok(v: vektör<tam8, 16>) -> mantıksal {
+    değişken boşluk: vektör<tam8, 16> = vektor_doldur(32);
+    değişken sekme: vektör<tam8, 16> = vektor_doldur(9);
+    değişken satır: vektör<tam8, 16> = vektor_doldur(10);
+    değişken dönüş: vektör<tam8, 16> = vektor_doldur(13);
+    ver vektor_ve_azalt(vektor_esit(v, boşluk) | vektor_esit(v, sekme)
+        | vektor_esit(v, satır) | vektor_esit(v, dönüş));
+}
+
 // [D-731] kirp_sol — baştaki boşluk baytlarını at.
 genel işlev kirp_sol(s: metin) -> metin {
     değişken L: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;
-    // Yalnız düz boşluk bloklarını geç. Karışık blokta dört eski kuralı uygula.
     eğer L >= 128 {
         değişken d = metin_baytlari(s);
+        // Düz boşluk dizisinde tek karşılaştırmalı yolu koru.
         değişken bos: vektör<tam8, 16> = vektor_doldur(32);
         değişken tara = doğru;
         iken tara ve i <= L - 16 {
             değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
             eğer vektor_ve_azalt(vektor_esit(v, bos)) { i = i + 16; }
+            değilse { tara = yanlış; }
+        }
+        tara = doğru;
+        iken tara ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer metin_bos_blok(v) { i = i + 16; }
             değilse { tara = yanlış; }
         }
     }
@@ -897,14 +939,20 @@ genel işlev kirp_sol(s: metin) -> metin {
 genel işlev kirp_sag(s: metin) -> metin {
     değişken L: tam32 = metin_uzunluk(s);
     değişken son: tam32 = L;
-    // Yalnız düz boşluk bloklarını geç. Karışık blokta dört eski kuralı uygula.
     eğer L >= 128 {
         değişken d = metin_baytlari(s);
+        // Düz boşluk dizisinde tek karşılaştırmalı yolu koru.
         değişken bos: vektör<tam8, 16> = vektor_doldur(32);
         değişken tara = doğru;
         iken tara ve son >= 16 {
             değişken v: vektör<tam8, 16> = vektor_yukle(d, son - 16);
             eğer vektor_ve_azalt(vektor_esit(v, bos)) { son = son - 16; }
+            değilse { tara = yanlış; }
+        }
+        tara = doğru;
+        iken tara ve son >= 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, son - 16);
+            eğer metin_bos_blok(v) { son = son - 16; }
             değilse { tara = yanlış; }
         }
     }

@@ -701,7 +701,11 @@ genel işlev fark<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
 
 // Pozisyonlar — hedef değere eşit elemanların TÜM indeksleri (yoksa boş dizi).
 genel işlev pozisyonlar<T>(xs: Dizi<T>, hedef: T) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    // Her öğe en çok bir konum verir. Seyrek eşleşmelerde ilk
+    // isteği bir bölge bloğuyla (64 KiB) sınırla.
+    değişken yer = dizi_boyut(xs);
+    eğer yer > 16384 { yer = 16384; }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(yer);
     değişken i: tam32 = 0;
     için x: xs {
         eğer x == hedef { dizi_ekle(sonuc, i); }
