@@ -10462,7 +10462,9 @@ işlev masa_oturum_coz(p: tam64,n: tam64) -> seçimlik<MasaOturumKaydi> {
     değişken son: tam64=24+adet*MASA_OTURUM_PENCERE;
     eğer n!=son+8 veya sis_alan(p+son,0)!=masa_oturum_crc(p,son) { ver hiç; }
     değişken ws: Dizi<MasaOturumPencere> = dizi_olustur(adet olarak tam32);
+    // Tek pencereli uygulamalar ikinci kez açılmaz, yinelenen kayıt dizini kaydırırdı.
     değişken muzik_var: mantıksal=yanlış;
+    değişken yardim_var: mantıksal=yanlış;
     değişken j: tam64=0;
     iken j<adet {
         değişken a: tam64=p+24+j*MASA_OTURUM_PENCERE;
@@ -10470,6 +10472,10 @@ işlev masa_oturum_coz(p: tam64,n: tam64) -> seçimlik<MasaOturumKaydi> {
         eğer tur==(MENU_MUZIK olarak tam64) {
             eğer muzik_var { ver hiç; }
             muzik_var=doğru;
+        }
+        eğer tur==(MENU_YARDIM olarak tam64) {
+            eğer yardim_var { ver hiç; }
+            yardim_var=doğru;
         }
         değişken x: tam64=sis_alan(a,1); değişken y: tam64=sis_alan(a,2);
         değişken g: tam64=sis_alan(a,3); değişken h: tam64=sis_alan(a,4);

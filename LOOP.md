@@ -7672,3 +7672,6 @@
 - **30.12 · D-1723 (hız, FAT):** yeni plan, son planların FAT ve kök sektörlerinden önbellekte GEÇERLİ olanlarla başlar (32 yuvalık iz); geçerliliğe aygıtın önbelleği karar verir. Yazma ve FLUSH sayısı aynı.
 - **30.12 · D-1724 (ölçüm):** 1000 oluşturma ARM 1046 → 479 M (Linux 529), PC 2324 → 908 M; 1000 silme ARM 354 → 209 M (Linux 197), PC 987 → 411 M; 32 rastgele yazma ARM 42,9 → 21,0 M (Linux 2,9).
 - [ ] G720 [M] (hız): G641 tasarımı hazır, yazılmadı: AES için 64 bitlik bit dilimli dört blok (S-kutusu devresi 256 girdide doğrulandı), GHASH için delikli çarpma. `aes_ctr_anahtar`ın dönüş tipi değişir (SSH, GCM, XTS çağıranları).
+- [ ] G730 [S] (sınama): `masa_oturum_coz` yinelenen Yardım kaydını artık reddediyor (iki kayıt girişte dizin dışı erişimle masaüstünü düşürüyordu, EVREN bulgusu). CRC'si geçerli bozuk kayıt üreten otomatik sınama yok.
+- [ ] G731 [S] (hız): `tests/hiz172` tarama işi x86'da C'nin 1,5 katı. Dalga 287'nin kazancı yalnız ARM64'te ölçüldü, HP'de yeniden ölç.
+- [ ] G732 [S] (hız): `tests/hiz172` liste işi x86'da 142 → 164 ms (paket 117 → 118). Yeni döngü daha kısa, yavaşlamanın nedeni ölçülmedi.
