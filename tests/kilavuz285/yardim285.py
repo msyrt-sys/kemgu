@@ -47,6 +47,12 @@ def masa(s, html):
 
 
 def denetle(html, kaynak):
+    # Hem yardım hem de tanınmayan komut yolu kısa listeyi gösterir.
+    govde = kaynak.partition('işlev term_komut(')[2].partition('\n}')[0]
+    adlar = set(re.findall(r'term_ad_mi\(s,bas_ad,i,"(\w+)"\)', govde)) - {'yardim'}
+    listeler = re.findall(r'term_satir\(t,"Komutlar: ([^"]+)"\)', govde)
+    if not adlar or not listeler or any(sorted(x.split()) != sorted(adlar) for x in listeler):
+        raise ValueError('Terminal listesi komutlarla uyuşmuyor')
     if rehber(html) != html:
         raise ValueError('Seri yardım bayat')
     if masa(kaynak, html) != kaynak:

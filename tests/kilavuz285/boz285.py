@@ -39,6 +39,19 @@ def olc():
         toplam += len(ret)
         if len(ret) != len(dizi):
             raise AssertionError((ad, 'Kaçan bozma', [x for x, _ in dizi if x not in ret]))
+    # Tur karşılaştırmasından ayrı olarak son komutu ve dağıtıcıyı tek tek boz.
+    for eski, yeni in [('calistir ssh indir', 'calistir ssh al'), ('term_ad_mi(s,bas_ad,i,"ls")',
+                                                               'term_ad_mi(s,bas_ad,i,"dizin")')]:
+        if eski not in kaynak:
+            raise ValueError('Terminal bozma noktası yok')
+        try:
+            dogrula(html, kaynak.replace(eski, yeni, 1))
+        except ValueError as hata:
+            if 'Terminal listesi' not in str(hata):
+                raise
+        else:
+            raise AssertionError('Terminal listesi bozuldu ama kabul edildi')
+    print('TERMINAL285 2/2')
     return toplam
 
 
