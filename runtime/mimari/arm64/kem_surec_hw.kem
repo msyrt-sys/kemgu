@@ -727,7 +727,7 @@ isb"# bozulan("~{memory}") } }
 // [D-1612] Dosya bütün olarak okunmaz: her 64 KiB kendi geçici bölgesinde diskten sürecin sayfalarına geçer. 1,4 MB'lık
 // masaüstü bütün okunurken çekirdek yığınından 7 MB alıyordu.
 sabit AEL_PARCA: tam64=65536;
-yapı AelParca { cocuk: mantıksal; yol: KabukYol; dosya: DizinGirdisi; s: ElfSegment; r: tam64; bas: tam64; hata_yeri: tam64; }
+yapı AelParca { iz: AfdElfIz; cocuk: mantıksal; yol: KabukYol; dosya: DizinGirdisi; s: ElfSegment; r: tam64; bas: tam64; hata_yeri: tam64; }
 işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
     değişken s: ElfSegment=p.s;
     değişken i: tam64=p.bas;
@@ -762,7 +762,7 @@ işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
             eğer dizi_boyut(b)==0 {
                 a=0;
                 değişken e: metin="dosya kisa okuma";
-                eşleş afd_elf_parca(d,p.yol,p.dosya,s.dosya_ofseti+p.bas,n olarak tam32) {
+                eşleş afd_elf_izli(d,p.yol,p.dosya,s.dosya_ofseti+p.bas,n olarak tam32,&değişken p.iz,doğru) {
                     hata(h)=>{e=h;} tamam(v)=>{b=v;}
                 }
                 eğer (dizi_boyut(b) olarak tam64)!=n {
@@ -886,7 +886,7 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
             değişken r: tam64=ael_yeni(pid);
             eğer r==0 { ver hata("surec icin RAM yetmedi"); }
             değişken h: Dizi<dtam8> = dizi_olustur(256);
-            değişken parca: AelParca=AelParca {cocuk:cocuk,yol:y,dosya:g,s:dizi_al(e.yuklemeler,0),r:r,bas:0,hata_yeri:0};
+            değişken parca: AelParca=AelParca {iz:afd_elf_bos_iz(),cocuk:cocuk,yol:y,dosya:g,s:dizi_al(e.yuklemeler,0),r:r,bas:0,hata_yeri:0};
             güvensiz { değişken hp: *tam64=(&h) olarak *tam64; parca.hata_yeri=kg_oku64(*hp); }
             afd_kopyala(parca.hata_yeri,"ELF sayfa veya argv siniri");
             eğer değil ael_yukle(d,&değişken parca,e,argv,ortam) {
