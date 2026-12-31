@@ -1,0 +1,13 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -47662,4 +47662,4 @@
+         değişken ust: tam32 = dizi_al(ku, i);
+-        // D-362 T040: modül dosyası bulunamadı. C İKİ KEZ raporlar — ana.c'de
+-        // iki yükleme geçişi var; parite için ikisi de. ÖNKOŞUL: runtime'ın
++        // C282-008 Bir eksik modül için tek konum bildir.
++        // ÖNKOŞUL: runtime'ın
+         // UTF-8 yol desteği (D-362 kdl_fopen_utf8) — yoksa `kütüphane/`
+@@ -47682,3 +47682,2 @@
+         } değilse eğer myr < 0 {
+-            tani_ek(p, p.yuk_neden); sekil_hata(p, c, "T040");
+             tani_ek(p, p.yuk_neden); sekil_hata(p, c, "T040");
