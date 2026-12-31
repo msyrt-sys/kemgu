@@ -24006,12 +24006,13 @@ işlev na_bildir(z: &değişken Nal, f: tam32, ad: metin, tur: tam32, pn: tam32)
 }
 işlev na_param_yuvasi(p: &değişken Ayr, z: &değişken Nal, f: tam32, k: tam32) -> tam32 {   // f'nin k'inci parametresi
     değişken i: tam32 = 0;
-    değişken j: tam32 = 0;
-    iken i < dizi_al(p.a_cs, f) {
-        değişken c: tam32 = na_cocuk(p, f, i);
-        eğer dizi_al(p.a_tk, c) == TK_PARAMETRE {
-            eğer j == k { ver na_yuva(z, f, dizi_al(p.a_deg, c), yanlış); }
-            j = j + 1;
+    değişken cs: tam32 = dizi_al(p.a_cs, f);
+    iken i < cs {   // parametreler ardışık kardeştir: ilkinden k ileri
+        eğer dizi_al(p.a_tk, na_cocuk(p, f, i)) == TK_PARAMETRE {
+            eğer i + k >= cs { ver 0 - 1; }
+            değişken c: tam32 = na_cocuk(p, f, i + k);
+            eğer dizi_al(p.a_tk, c) == TK_PARAMETRE { ver dizi_al(z.bas, c); }
+            ver 0 - 1;
         }
         i = i + 1;
     }
@@ -24118,7 +24119,12 @@ işlev na_kur(p: &değişken Ayr) -> tam32 {
     n = 0;
     iken n < nn {
         değişken i: tam32 = 0;
-        iken i < dizi_al(p.a_cs, n) { dizi_yaz(z.ust, na_cocuk(p, n, i), n); i = i + 1; }
+        değişken cag: mantıksal = dizi_al(p.a_tk, n) == TK_CAGRI;
+        iken i < dizi_al(p.a_cs, n) {
+            dizi_yaz(z.ust, na_cocuk(p, n, i), n);
+            eğer cag { dizi_yaz(z.bas, na_cocuk(p, n, i), i); }   // argümanın sırası
+            i = i + 1;
+        }
         n = n + 1;
     }
     n = 0;
@@ -24140,7 +24146,7 @@ işlev na_kur(p: &değişken Ayr) -> tam32 {
                     eğer dizi_al(p.a_tk, t) == TK_TIP_REFERANS { eğer metin_esit(dizi_al(p.a_deg, t), "degisken") { tur = 2; } değilse { tur = 3; } }
                     değilse eğer na_yapi_tipi(p, t) { tur = 1; }
                 }
-                na_bildir(&değişken z, u, dizi_al(p.a_deg, n), tur, n);
+                dizi_yaz(z.bas, n, na_bildir(&değişken z, u, dizi_al(p.a_deg, n), tur, n));   // `bas`: işlevde zincir başı, parametrede yuva, argümanda sıra
             }
         }
         n = n + 1;
@@ -24207,10 +24213,7 @@ işlev na_kur(p: &değişken Ayr) -> tam32 {
                             değişken cg: tam32 = dizi_al(z.ust, arg);
                             değişken sira: tam32 = 0;
                             eğer (cg >= 0) ve (lam == yanlış) {
-                                eğer dizi_al(p.a_tk, cg) == TK_CAGRI {
-                                    değişken i: tam32 = 1;
-                                    iken i < dizi_al(p.a_cs, cg) { eğer na_cocuk(p, cg, i) == arg { sira = i; } i = i + 1; }
-                                }
+                                eğer dizi_al(p.a_tk, cg) == TK_CAGRI { sira = dizi_al(z.bas, arg); }
                             }
                             eğer sira > 0 { na_gecis(p, &değişken z, ym, f, y, cg, sira); } değilse { dizi_yaz(z.kac, y, 1); }
                         }
@@ -24284,6 +24287,10 @@ işlev na_kur(p: &değişken Ayr) -> tam32 {
 işlev na_soz_mu(p: &değişken Ayr, idx: tam32, c: tam32, ozel: tam32) -> mantıksal {   // `idx` işlevinin `c` parametresi
     eğer (acik_konak_mi(p) == yanlış) veya (ic_simge_mi(p, idx, ozel) == yanlış) { ver yanlış; }
     eğer (p.ko_yer >= 0) veya (p.bt_kp >= 0) veya (p.bas_kp >= 0) veya (metin_uzunluk(p.fn_ad_zorla) > 0) { ver yanlış; }
+    // Yalnız `&değişken` parametre söz alabilir; tablo başka programda hiç kurulmaz.
+    eğer dizi_al(p.a_cs, c) == 0 { ver yanlış; }
+    değişken t: tam32 = na_cocuk(p, c, 0);
+    eğer (dizi_al(p.a_tk, t) != TK_TIP_REFERANS) veya (metin_esit(dizi_al(p.a_deg, t), "degisken") == yanlış) { ver yanlış; }
     eğer p.na_hz == 0 { na_kur(p); }
     ver dzt_ilk(&değişken p.na_x, p.na_p, c) >= 0;
 }
@@ -37588,20 +37595,25 @@ işlev cagri_yol_cakisma(p: &değişken Ayr, idx: tam32, ad: metin, ofs: tam32) 
     değişken cb: tam32 = dizi_al(p.a_cb, idx);
     değişken cs: tam32 = dizi_al(p.a_cs, idx);
     // Yazan yol yoksa çakışma da yoktur; çağrıların çoğu burada biter.
-    değişken yazan: tam32 = 0;
+    değişken ilk: tam32 = 0 - 1;
+    değişken sonu: tam32 = 0;
     değişken i: tam32 = 1 - ofs;
-    iken (i < cs) ve (yazan == 0) {
+    iken i < cs {
         değişken t: tam32 = cakisma_turu(p, cb, ad, ofs, i);
-        eğer (t == 2) veya (t == 4) { yazan = 1; }
+        eğer (t == 2) veya (t == 4) { eğer ilk < 0 { ilk = i; } sonu = i + 1; }
         i = i + 1;
     }
-    eğer yazan == 0 { ver 0; }
+    eğer ilk < 0 { ver 0; }
     i = 2 - ofs;
     iken i < cs {
         değişken t: tam32 = cakisma_turu(p, cb, ad, ofs, i);
         değişken n: tam32 = cakisma_yeri(p, cb, i, t);
-        değişken j: tam32 = 1 - ofs;
-        iken (j < i) ve (t > 0) {
+        // Yazmayan yol yalnız yazanlarla çakışır: onların aralığını gez.
+        değişken j: tam32 = ilk;
+        değişken u1: tam32 = sonu;
+        eğer (t == 2) veya (t == 4) { j = 1 - ofs; u1 = i; }
+        eğer u1 > i { u1 = i; }
+        iken (j < u1) ve (t > 0) {
             değişken u: tam32 = cakisma_turu(p, cb, ad, ofs, j);
             eğer (u > 0) ve ((t == 2) veya (t == 4) veya (u == 2) veya (u == 4)) {
                 değişken m: tam32 = cakisma_yeri(p, cb, j, u);
