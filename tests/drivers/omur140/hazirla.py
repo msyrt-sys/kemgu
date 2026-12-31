@@ -45,7 +45,6 @@ def kaynak(w, ad, adet, adim):
     else:
         s = bellek111.kaynak(ad, adet)
         if ad == 'masaustu':
-            s = degis(s, 'term_yeni("/ev",doğru)', 'term_yeni("/ev",doğru,TERM_SUTUN,TERM_SATIR)')
             s = degis(s, 'term_bolgeleri_birak(&değişken t);\n            ver 0;',
                       '''değişken sonuc140: tam64=izle140(&değişken t,p);
             term_bolgeleri_birak(&değişken t);

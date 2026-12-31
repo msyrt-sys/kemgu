@@ -394,11 +394,10 @@ tests/drivers/omur140/hazirla.py	32	test/kullanici/ssh.kem	hazırlanmış	işlev
 tests/drivers/omur140/hazirla.py	42	runtime/kullanici/ortak/kem_ssh_kanal.kem	hazırlanmış	ssh_yaz(s,b)	ilet140(s,b)	1	calistir_omur140	tam	evet	-
 tests/drivers/omur140/hazirla.py	42	runtime/kullanici/ortak/kem_ssh_yon.kem	hazırlanmış	sis_al(fd,s.tampon,n)	1	1	calistir_omur140	tam	evet	-
 tests/drivers/omur140/hazirla.py	42	runtime/kullanici/ortak/kem_ssh_yon.kem	hazırlanmış	ssh_yon_bekle(s,fd,p,maske)	hazir140(s,p)	1	calistir_omur140	tam	evet	-
-tests/drivers/omur140/hazirla.py	48	test/kullanici/masaustu.kem	hazırlanmış	term_yeni(\"/ev\",doğru)	term_yeni(\"/ev\",doğru,TERM_SUTUN,TERM_SATIR)	1	calistir_omur140	tam	evet	-
-tests/drivers/omur140/hazirla.py	49	test/kullanici/masaustu.kem	hazırlanmış	term_bolgeleri_birak(&değişken t);\n            ver 0;	değişken sonuc140: tam64=izle140(&değişken t,p);\n            term_bolgeleri_birak(&değişken t);\n            eğer sonuc140!=0 { ver sonuc140; }\n            ver hasar140(p);	1	calistir_omur140	tam	evet	-
-tests/drivers/omur140/hazirla.py	74	test/kullanici/nc.kem	hazırlanmış	olcu_dur(i,p);\n    iken i<ISINMA111+ADET111 {	iken doğru { olcu_dur(i,p); eğer i==SON140 { ver 0; }	1	calistir_omur140	tam	evet	-
-tests/drivers/omur140/hazirla.py	76	test/kullanici/nc.kem	hazırlanmış	i=i+1; olcu_dur(i,p);	i=i+1;	1	calistir_omur140	tam	evet	-
-tests/drivers/omur140/hazirla.py	78	tests/qemu/bellek111.kem.in	hazırlanmış	n!=ISINMA111 ve n!=ISINMA111+ADET111	(n<ISINMA111 veya (n-ISINMA111)%10!=0)	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	48	test/kullanici/masaustu.kem	hazırlanmış	term_bolgeleri_birak(&değişken t);\n            ver 0;	değişken sonuc140: tam64=izle140(&değişken t,p);\n            term_bolgeleri_birak(&değişken t);\n            eğer sonuc140!=0 { ver sonuc140; }\n            ver hasar140(p);	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	73	test/kullanici/nc.kem	hazırlanmış	olcu_dur(i,p);\n    iken i<ISINMA111+ADET111 {	iken doğru { olcu_dur(i,p); eğer i==SON140 { ver 0; }	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	75	test/kullanici/nc.kem	hazırlanmış	i=i+1; olcu_dur(i,p);	i=i+1;	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	77	tests/qemu/bellek111.kem.in	hazırlanmış	n!=ISINMA111 ve n!=ISINMA111+ADET111	(n<ISINMA111 veya (n-ISINMA111)%10!=0)	1	calistir_omur140	tam	evet	-
 tests/drivers/omur140/yon.py	90	runtime/kullanici/ortak/kem_ssh_yon.kem	-	ssh_yon_kabul(s,l,p)	istemci140()	1	calistir_omur140	tam	evet	-
 tests/drivers/omur151/boz.py	45	test/kullanici/dosyalar.kem	-	ver metin_kes(sis_dize(kayit),0,boy olarak tam32);	güvensiz {\n        değişken p: tam64=malloc(boy+1) olarak tam64;\n        eğer p==0 { sis_cik(12); }\n        değişken i: tam64=0;\n        iken i<boy { sis_bayt_koy(p+i,sis_bayt_al(kayit+i)); i=i+1; }\n        sis_bayt_koy(p+boy,0); ver sis_dize(p);\n    }	1	omur151_boz	dışarıda	evet	-
 tests/drivers/omur151/boz.py	46	test/kullanici/dosyalar.kem	-	ver metin_kes(sis_dize(kayit),0,boy olarak tam32);	ver sis_dize(kayit);	1	omur151_boz	dışarıda	evet	-
@@ -998,10 +997,10 @@ tests/qemu/sabotaj108.py	47	build/kem_os_comb.kem	-	ekran.son=kg_oku64(zaman);		
 tests/qemu/sabotaj108.py	48	build/kem_os_comb.kem	-	ael_ac(d,y,argv,ael_ortam(r),pid,doğru)	ael_ac(d,y,argv,[],pid,doğru)	1	calistir_arm_sabotaj108	dayanıklılık	evet	-
 tests/qemu/sabotaj108.py	49	build/kem_os_comb.kem	-	eğer av_paket_sahibi==r { av_paket_sahibi=0; }		1	calistir_arm_sabotaj108	dayanıklılık	evet	-
 tests/qemu/sabotaj108.py	53	build/kem_os_comb.kem	av_ag_bekle	t+8	s+24	2	calistir_arm_sabotaj108	dayanıklılık	evet	-
-tests/qemu/sabotaj108.py	78	tests/qemu/dalga62.py	liste	Şule	Şula	1	calistir_sabotaj108	dayanıklılık	evet	-
-tests/qemu/sabotaj108.py	84	test/kullanici/masaustu.kem	-	değil (ham_mod==4 ve (ham_kod==331 veya ham_kod==333) ve m.odak>=1 ve web_mi(dizi_al(oturumlar,m.odak-1).tur))	doğru	1	calistir_sabotaj108	dayanıklılık	evet	-
-tests/qemu/sabotaj108.py	90	test/kullanici/masaustu.kem	-	kod==46 ve değil t.uzak	kod==46	1	calistir_sabotaj108	dayanıklılık	evet	-
-tests/qemu/sabotaj108.py	94	test/ornekler/kem_os_x86_kabuk.kem	-	KS_PROGRAM_ONBELLEK_BOYU: tam64 = 1572864;	KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;	1	calistir_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	79	tests/qemu/dalga62.py	liste	Şule	Şula	1	calistir_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	85	test/kullanici/masaustu.kem	-	değil (ham_mod==4 ve (ham_kod==331 veya ham_kod==333) ve m.odak>=1 ve web_mi(dizi_al(oturumlar,m.odak-1).tur))	doğru	1	calistir_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	91	test/kullanici/masaustu.kem	-	kod==46 ve değil t.uzak	kod==46	1	calistir_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	95	test/ornekler/kem_os_x86_kabuk.kem	-	KS_PROGRAM_ONBELLEK_BOYU: tam64 = 1572864;	KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;	1	calistir_sabotaj108	dayanıklılık	evet	-
 tests/qemu/sabotaj109.py	55	test/kullanici/masaustu.kem	-	Yer açıp Ctrl+S ile kaydedin	Kaydetme hatası -28	1	calistir_sabotaj109	dayanıklılık	evet	-
 tests/qemu/sabotaj109.py	67	build/kem_os_comb.kem	-	eğer a.ar.bagli ve değil bagli {	eğer yanlış {	1	calistir_sabotaj109	dayanıklılık	evet	-
 tests/qemu/tus141.py	20	test/kullanici/masaustu.kem	-	    değişken guc_menu: MasaMenu=menu;	\n    değişken bas141: tam32=0;\n    değişken birak141: tam32=0;\n    değişken yaz141: tam32=0;\n    değişken hata141: tam32=0;\n    değişken son141: tam32= -1;\n    değişken guc_menu: MasaMenu=menu;	1	calistir_masa141	tam	evet	-
