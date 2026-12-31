@@ -11,7 +11,7 @@ from gunluk import Console, HAZIR, SeriAkis, boot, derle, imajlar, kabuk_ac, say
 D = Path(__file__).parent
 ADET = {'liste': 2000, 'tam': 2046, 'fazla': 2047}
 BUYUK = {ad: (b'a'*63+b'\n')*4096+b'z' for ad in ('duzen.txt', 'metin.txt', 'veri.bin')}
-BEKLENEN = '2000\n2046\n-1\nSON\n0\n-116\n-116\n-116\nSON283\n'
+BEKLENEN = 'AG283\n2000\n2046\n-1\nSON\n0\n-116\n-116\n-116\nSON283\n'
 
 
 def kaynak():
@@ -34,7 +34,12 @@ def kaynak():
 
 
 def kod():
-    return (D/'konuk.kem.in').read_text(encoding='utf-8')+kaynak()
+    http = Path('runtime/kullanici/ortak/kem_http.kem').read_text(encoding='utf-8')
+    i = http.index('işlev kh_bagla_bekle(')
+    bekle = http[i:http.index('\n}', i)+2]
+    bekle = bekle.replace('HttpUrl', 'tam64').replace('kh_bagla(u)', 'bagla283(u)')
+    bekle = bekle.replace('sis_uyu(', 'bekle283(u,')
+    return bekle+'\n'+(D/'konuk.kem.in').read_text(encoding='utf-8')+kaynak()
 
 
 def oturum(q, komut, arm, say):
@@ -63,6 +68,8 @@ def kos(w, pc=None):
     elf = {'kusur.elf': (w/'kusur.elf').read_bytes()}
     veri = {ad: {f'ç{i:04}.txt': b'' for i in range(n)} for ad, n in ADET.items()}
     belgeler = {ad+'.txt': b'a'*65537 for ad in ('es', 'ilk', 'orta', 'son')}
+    belgeler['ham.bin'] = bytes(range(256))*256+b'\xff'
+    belgeler['sifir.txt'] = b'a'*65536+b'\0'
     belgeler.update(BUYUK)
     ek, say = sayac(w)
     if arm:
@@ -108,6 +115,10 @@ def kos(w, pc=None):
     return sonuc
 
 
+def eslik(arm, pc):
+    assert arm == pc, ('mimari farkı', arm, pc)
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
@@ -116,5 +127,5 @@ if __name__ == '__main__':
         w = Path(td).resolve()
         arm = kos(w/'arm')
         pc = kos(w/'pc', Path(sys.argv[1]))
-        assert arm == pc
+        eslik(arm, pc)
     print('KUSUR283 OK', round(monotonic()-bas, 2))

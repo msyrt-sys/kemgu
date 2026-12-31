@@ -34,8 +34,15 @@ def olc(w):
     for tur, adlar in [('elenen', nesne.keys()-imaj.keys()), ('kalan', imaj.keys())]:
         print(tur, len(adlar), sorted(((nesne[a], a) for a in adlar), reverse=True)[:10])
     sinir(son.stat().st_size)
+    print('MASA283', son.stat().st_size, 'kalan', TAVAN-son.stat().st_size)
 
 
 if __name__ == '__main__':
     with TemporaryDirectory(dir='build', prefix='boy283-') as td:
-        olc(Path(td))
+        if '--sinir' in sys.argv:
+            son = Path(td)/'masaustu.elf'
+            elf.derle(elf.CODEGEN, KAYNAK, son)
+            sinir(son.stat().st_size)
+            print('MASA283', son.stat().st_size, 'kalan', TAVAN-son.stat().st_size)
+        else:
+            olc(Path(td))

@@ -25,6 +25,22 @@ işlev yaz283(yol: metin) -> mantıksal {
     değişken n: tam64=sis_yaz(fd,sis_metin_adres("son"),3);
     ver sis_kapat(fd)==0 ve n==3 ve sis_esitle()==0;
 }
+// Üretim bekleme döngüsüne bağlantı ve saat yerine iki sayaç ver.
+işlev bagla283(u: tam64) -> tam64 {
+    değişken i: tam64=sis_alan(u,0);
+    kag_koy(u,0,i+1);
+    eğer i>=sis_alan(u,1) { ver 42; }
+    ver sis_alan(u,2);
+}
+işlev bekle283(u: tam64,ms: tam64) -> tam64 {
+    kag_koy(u,3,sis_alan(u,3)+ms);
+    ver sis_alan(u,4);
+}
+işlev ag283(u: tam64,hata_adedi: tam64,kod: tam64,uyku: tam64,butce: tam32,son: tam64,sayi: tam64,ms: tam64) -> mantıksal {
+    kag_koy(u,0,0); kag_koy(u,1,hata_adedi); kag_koy(u,2,kod);
+    kag_koy(u,3,0); kag_koy(u,4,uyku);
+    ver kh_bagla_bekle(u,butce)==son ve sis_alan(u,0)==sayi ve sis_alan(u,3)==ms;
+}
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64=kag_ayir(16384);
     eğer p==0 { ver 90; }
@@ -47,10 +63,16 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         kag_satir(tam_metin(t.boy olarak tam64));
         ver 0;
     }
+    eğer değil ag283(p,1,-105,0,20,42,2,250) { ver 81; }
+    eğer değil ag283(p,22,-105,0,20,-105,21,5000) { ver 82; }
+    eğer değil ag283(p,1,-104,0,20,-104,1,0) { ver 83; }
+    eğer değil ag283(p,1,-105,-4,20,-4,1,250) { ver 84; }
+    eğer değil ag283(p,1,-105,0,0,-105,1,0) { ver 85; }
+    kag_satir("AG283");
     kag_satir(tam_metin(liste283("/ev/liste",p)));
     kag_satir(tam_metin(liste283("/ev/tam",p)));
     kag_satir(tam_metin(liste283("/ev/fazla",p)));
-    eğer yaz283("/ev/liste/ç1999.txt") { kag_satir("SON"); }
+    eğer yaz283("/ev/liste/Ç1999.TXT") { kag_satir("SON"); }
     eğer yaz283("/ev/tam/uzun_ad_olmaz.txt") { kag_satir("TASTI"); }
     eğer yaz283("/ev/fazla/ç2046.txt") { kag_satir("FAZLA"); }
     için yol: ["/ev/is/es.txt","/ev/is/ilk.txt","/ev/is/orta.txt","/ev/is/son.txt"] {
@@ -59,6 +81,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         eğer t.boy!=65537 { ver 91; }
         kag_satir(tam_metin(r));
     }
+    değişken ham: DuTampon=du_bos();
+    eğer belge_veri_oku(&değişken ham,"/ev/is/ham.bin",p,4194304,yanlış,yanlış,0)!=0 veya
+        ham.boy!=65537 veya ((ham.veri[65536] olarak tam32)&255)!=255 { ver 95; }
+    değişken sifir: DuTampon=du_bos();
+    eğer belge_veri_oku(&değişken sifir,"/ev/is/sifir.txt",p,4194304,doğru,yanlış,0)!= -22 { ver 96; }
     kag_satir("SON283");
     ver 0;
 }
