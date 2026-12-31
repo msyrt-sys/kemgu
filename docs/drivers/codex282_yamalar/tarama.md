@@ -29,6 +29,7 @@ Kod bloklarını ayrı dosyalarda, .kem.in dosyalarını doğrudan
 | C198-002/003, C202-002/003 | kes_r ve kapasite_ayarla çağrıları, parça okuma çalışma zamanında | Orta, çalışma zamanı ve ABI kapsam dışı |
 | C200-001/002, C264-005 | İndis daraltması ve iki ayrı işaretçi okuması | Kural, orta. Bellek erişimlerini birleştirme |
 | C204-001/002 | ic_ice iç erişimde genel yol, kısa döngüde ön denetim | Büyük, kural. Maliyet eşiği için yeni ölçüm gerekir |
+| 211 takma ad ve sahiplik | kaydır ile topla kabul, sırasıyla 18.025 ve 13.752 IR baytı | Büyük, kural. Aynı tamponun bir önceki yazmasını ve büyüme sonrasını koru |
 | C214-001, C220-007 | x86 bilinmeyen bozulan ve ARM x0 kabul. İkinci kısıt Clang'da geçersiz | Orta, kural |
 | C217-001…011 | ornekler.kem.in on bir gövde üretir. Ayrıntı aşağıda | Hız |
 | C220-001…004 | r#, açık işlev, tipsiz kapanış, dosya düzeyi ver ilk kodları L013, P071, P013, P001 | Sözlük, yeni tanı kural olur |
@@ -37,7 +38,8 @@ Kod bloklarını ayrı dosyalarda, .kem.in dosyalarını doğrudan
 | C226-001, C237-001 | benzersiz ve genel eşitlik taraması | Büyük, yalnız eşitlikten karma işlevi çıkarılamaz |
 | C226-002, C217-004 | kova ve kalan işaretli kalan üretiyor | Orta, negatif değerler mümkün |
 | C227-002, C228-003, C229-001 | Adaş çağrıda bölge var, D-1704 | Kapalı |
-| C234-001…003, C235-014, C241-001, C243-003, C252-001…003 | P010 iki cümle. T020 kurucu, T009 K.sayi, L002 ikinci imhayı kaldırma önerisi | 235/256 ile kapanmış |
+| C230-001 ve C233-008 | 2.599 bayt girdiyle konuk ARM64 LLVM ELF yerleşim denetimi geçti | İkinci ortaklaştırma turuyla kapanmış |
+| C234-001…003, C235-014, C256-001…004, C241-001, C243-003, C252-001…003 | P010 iki cümle. T020 kurucu, T009 K.sayi, L002 ikinci imhayı kaldırma önerisi | 235/256 ile kapanmış |
 | C237-002/004 | biriktir çağrısı ve üç ayrı yazma | Büyük, tahsis ve panik sırası |
 | C239-001 | ayrisma.py aynı içerikte kabul, tek LF eklenince T001 | Orta, kural |
 | C245-001/002, C250-001 | Toplam ve iki çıplak işlev kabul. Önbellek ve ikili arama var. Her artışta ayırma deneme sürümündeydi | Kapalı |
@@ -58,7 +60,7 @@ ile aynı sınıf kullanıldı.
 
 [221 örnekleri](../../../tests/yama221/ornekler.py) ve
 [koşucu](../../../tests/yama221/kapi.py) ile ETKI'nin 52, SABIT'in
-22 girdisi ve 33 yakın ret taban beklentisinde. 520m ayrıca kabul.
+22 girdisi ve 33 yakın ret taban beklentisinde. 417d ve 421b yakın retleri T001. 520m ayrıca kabul.
 235-001…012 ve 256 incelemesi aynı adayları yineliyor.
 
 | C221 | Tanık ve taban | Boy ve karar |
@@ -77,3 +79,17 @@ ile aynı sınıf kullanıldı.
 | 016 | 520/s üretimde gösterilen tip bilinmiyor, 520m kabul | Orta, kural |
 | 017 | 523 altı T014, 523c T020 | Orta, kural |
 | 018 | 524 T001, 524l L001 | Büyük, kural |
+
+## Kapsam ayrımları
+
+- C195-002/003, C220-005 ve C221-020…022 sayaç, komut kümesi ve
+  ölçüm aracı kayıtları. Bunlar için derleyiciye özel desen eklenmedi.
+- C230-001 için [C233-008 tekrarı](../codex233_yamalar/C233-008.md)
+  önbelleksiz ve QEMU açmadan çalıştı. Dalga tabanı ve son kaynağın
+  eski tohumla kurulan sürümünde ELF 1.824.856 bayt, son yük bölümü
+  0x54114000 adresinde 96 bayt. İzin ve havuz denetimi geçti.
+- C234-004 kitaplık üzerinden U+0000, C263-001 çapraz Linux
+  bağlama ortamı, C275-001 harici sunucu. Bu bileşenler değiştirilmedi.
+- C256-005 çift T040 ile C256-006 doğrusal desen yukarıda aynı
+  tanıkla birleştirildi. C269'un mevcut tanı çiftleri kendi kapısında
+  sınandı. Açık beş örneği ayrıca [282 tanıkları](taniklar.md) kapsıyor.
