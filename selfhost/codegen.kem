@@ -25830,6 +25830,19 @@ işlev tani_ipucu(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
     ver "";
 }
 işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> TaniIletisi {
+    // Bağlama özgü notu hem terminalde hem dil sunucusunda başlıktan ayrı tut.
+    eğer metin_esit(kod, "T012") {
+        değişken j = tani_ek_bas(p, i);
+        iken (j < dizi_boyut(p.ek_i)) ve (dizi_al(p.ek_i, j) == i) {
+            değişken s = dizi_al(p.ek_ad, j);
+            eğer metin_baslar(s, "Not: ") {
+                değişken baslik = tani_metni(kod);
+                eğer j > tani_ek_bas(p, i) { baslik = tani_baslik(p, kod, i); }
+                ver TaniIletisi { baslik: baslik, yardim: metin_birlestir("  ", s) };
+            }
+            j = j + 1;
+        }
+    }
     değişken ek = tani_ipucu(p, kod, i);
     eğer metin_uzunluk(ek) > 0 { ver TaniIletisi { baslik: tani_metni(kod), yardim: metin_birlestir("  Yardım: ", ek) }; }
     değişken notlar: metin = "";
@@ -38700,6 +38713,16 @@ işlev desen_yapi_dogrula(p: &değişken Ayr, des: tam32) -> tam32 {
     }
     değişken yi: tam32 = yapi_idx_bul(p, yad);
     eğer (listelenen != dizi_al(p.yapi_acount, yi)) ve (dugumde_hata_var(p, des, "T024") == yanlış) {
+        // İlk eksik alanı bildirim sırasından al. Fazla alan varsa eksik ad uydurma.
+        değişken j = 0;
+        iken j < dizi_al(p.yapi_acount, yi) {
+            değişken ad = dizi_al(p.alan_ad, dizi_al(p.yapi_abase, yi) + j);
+            eğer rho_desen_yapi_baglar(p, des, ad) == yanlış {
+                tani_ek(p, metin_agac_birlestir(["Not: ", yazilan_ad(yad), ".", ad, " alanını desene ekleyin."]));
+                j = dizi_al(p.yapi_acount, yi);
+            }
+            j = j + 1;
+        }
         dizi_ekle(p.th_kod, "T012");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, des));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, des));
@@ -42168,6 +42191,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 k = k + 1;
             }
             eğer bulundu == yanlış {
+                tani_ek(p, metin_agac_birlestir(["Not: ", yazilan_ad(tad), ".", fn, " alanına değer verin."]));
                 dizi_ekle(p.th_kod, "T012");
                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
                 dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
