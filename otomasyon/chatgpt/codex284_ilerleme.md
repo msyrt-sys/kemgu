@@ -33,3 +33,8 @@ Seçiciye çalışma yetkisi verilmedi. İlk iki dosyada
   418.936 → 419.208 ile ilk ölçülen dilimde kırmızı (rc=1).
   Düzeltme ile 4 dilim, 9 istek, çıkışta 3.584 çerçeve ve
   0 soket, 12 yapay bozma, rc=0.
+- 03.57–04.02 · Ek havuz. İkinci turda komut, tarayıcı açılışı ve
+  belge açılışı ele alındı. Belge için yeniden boyutlama denemesi elendi.
+  Üçüncü turda aynı üç işlemin çizdiği karelerde toplu karşılaştırma
+  denendi ve elendi. Kalan iki iyileştirmeyle her iki mimaride 100/100,
+  153 istek ve FAT geçti. ARM64 tam çizim karşısında 12/12 RGB eşit.
