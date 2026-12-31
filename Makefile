@@ -5538,6 +5538,8 @@ calistir_bm_x86_tcp_kayip: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/
 
 .PHONY: calistir_bm_x86_tcp_secenek
 test_tumu: calistir_bm_x86_tcp_secenek
+# KVM alış bildirimlerini birleştirir ve sayaç sıfır kalır.
+calistir_bm_x86_tcp_secenek: private export KEMGU_HIZLANDIRICI := tcg
 calistir_bm_x86_tcp_secenek: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/bm_x86_nic_harness.sh secenek
 

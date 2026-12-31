@@ -3,6 +3,7 @@ X86ILKEL253_DAHIL := 1
 .PHONY: calistir_x86ilkel253
 calistir_seri_qmp: calistir_x86ilkel253
 ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
+calistir_x86ilkel253: private export KEMGU_HIZLANDIRICI := tcg
 calistir_x86ilkel253: $(BUILD)/kemgu$(EXE) $(wildcard tests/x86ilkel253/*) \
         runtime/mimari/x86_64/kem_mmu_hw.kem runtime/mimari/x86_64/kem_gc_yurut.kem \
         runtime/mimari/x86_64/kem_bellek_harita.kem runtime/mimari/x86_64/kem_surec_hw.kem \
