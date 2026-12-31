@@ -11596,11 +11596,12 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                     }
                 }
-            // Okuyucu ve tarayıcıda Alt+Sol/Sağ sayfa geçmişine aittir.
+            // Okuyucu ve tarayıcıda Alt+Sol/Sağ içerikte geçmişe, başlıkta taşımaya aittir.
             // Alt+Shift ile boyutlandırma ve dikey oklarla taşıma değişmez.
             } değilse eğer oturum ve (ham_mod==4 veya ham_mod==5) ve
                 (ham_kod==331 veya ham_kod==333 veya ham_kod==328 veya ham_kod==336) ve
-                değil (m.sekme==0 ve ham_mod==4 ve (ham_kod==331 veya ham_kod==333) ve m.odak>=1 ve web_mi(odak_tur)) {
+                (m.sekme!=0 veya
+                 değil (ham_mod==4 ve (ham_kod==331 veya ham_kod==333) ve m.odak>=1 ve web_mi(dizi_al(oturumlar,m.odak-1).tur))) {
                 dose_tusu=doğru;
                 eğer sis_alan(olay,3)==1 {
                     masa_hasar_izle(&değişken h,&m);
