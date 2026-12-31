@@ -9,7 +9,7 @@ extern int arf_masa_doldur(uint64_t, int, int, int);
 #endif
 
 int main(void) {
-    // Python ile sınırlar: 2*2*range(65) için en çok 1+64 piksel.
+    // İki hizalama, iki kaynak ve 65 uzunluk için 260 durum.
     _Alignas(16) uint32_t hedef[68], kaynak[68];
     for (int i=0; i<68; ++i) kaynak[i] = 0xaf123456u + i*0x10101u;
     for (int x=0; x<2; ++x) for (int y=0; y<2; ++y) for (int n=0; n<=64; ++n) {

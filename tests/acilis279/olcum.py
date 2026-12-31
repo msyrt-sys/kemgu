@@ -1,12 +1,11 @@
 """Tek vCPU ile kabuk, ELF ve ilk kare. Ön derleme ölçüm süresine girmez."""
-from argparse import ArgumentParser, SUPPRESS
+from argparse import ArgumentParser
 from pathlib import Path
-import subprocess
-import sys
 from tempfile import TemporaryDirectory
 
 from boyut import incele
-from olc import ARM, PC, eklenti, hazirla, olc, tablo
+from olc import ARM, PC, eklenti, hazirla, olc
+from parca import sinama
 
 
 def ayrintili(arm):
@@ -18,36 +17,56 @@ def ayrintili(arm):
                       ).replace('kxs_hazirla', f'ks_elf_plan {plan} kxs_hazirla ks_elf_aktar')
 
 
-def simgeler(w, adlar):
-    # Aynı addaki yerel simgeleri de topla. Toplam ve evre sırası olc.oku içinde doğrulanır.
-    say = {}
-    for satir in (w/'iz').read_text(encoding='ascii').splitlines():
-        if satir.startswith('#'):
-            _, i, n = satir.split()
-            ad = adlar[int(i)]
-            say[ad] = say.get(ad, 0)+int(n)
-    return say
-
-
 def olcum(arm, iz, say):
     isler = {k: n-b for k, (n, _, b, _) in iz.items() if k != 'firmware'}
     kabuk = 'av_kabuk' if arm else 'kabuk'
     ciz = 'av_elf_ekran' if arm else 'ksv_gop_satir'
     adlar = list(isler)
-    return {'kabuk': sum(isler[k] for k in adlar[:adlar.index(kabuk)]),
+    sonuc = {'kabuk': sum(isler[k] for k in adlar[:adlar.index(kabuk)]),
             'etkin': sum(isler.values()), 'ilk_kare': isler['elf.masa_yurut'],
             ciz: say.get(ciz, 0), 'elf64': say.get('drivers.elf.elf64.elf64_plan', 0)}
+    if arm:
+        sonuc['fat_plan'] = say.get('drivers.fs.fat32_sektor.fat_sektor_aralik_plani', 0)
+        sonuc['bayt_sifir'] = say.get('drivers.ortak.bayt.bayt_sifir_doldur', 0)
+    return sonuc
 
 
-def calistir(w, arm, sade, dok):
-    c = Path('build/kem_os.elf').resolve() if arm else w/'k.elf'
-    m = w/'masaustu.elf'
+def kontrol(deger, tavan):
+    assert deger.keys() == tavan.keys()
+    for ad, sinir in tavan.items():
+        if not 0 < deger[ad] <= sinir:
+            raise ValueError(ad, deger[ad], sinir)
+
+
+def dene(arm, deger):
+    # Tavanlar taban ve üç turdaki TCG bloklarından. Disk yoklaması toplamda değişebilir.
+    tavan = (dict(kabuk=5_000_000, etkin=32_500_000, ilk_kare=11_700_000,
+                  av_elf_ekran=900_000, elf64=1000, fat_plan=650_000,
+                  bayt_sifir=680_000) if arm else
+             dict(kabuk=20_000_000, etkin=56_000_000, ilk_kare=18_800_000,
+                  ksv_gop_satir=2_000_000, elf64=1000))
+    kontrol(deger, tavan)
+    for ad, sinir in tavan.items():
+        for bozuk in (0, sinir+1):
+            try:
+                kontrol({**deger, ad: bozuk}, tavan)
+            except ValueError as e:
+                assert e.args == (ad, bozuk, sinir)
+            else:
+                raise AssertionError((ad, bozuk))
+    print('ACILIS279 OK', 'ARM64' if arm else 'x86_64', 2*len(tavan), 'bozma reddedildi')
+
+
+def calistir(w, arm, c, m, sade, dok):
     evre = ayrintili(arm) if dok and not sade else None
-    iz = olc(w, arm, c, m, evreler=evre, sade=sade, ayrinti=dok)
-    _, adlar = tablo(w, arm, c, m)
-    say = simgeler(w, adlar)
+    say = {}
+    iz = olc(w, arm, c, m, evreler=evre, sade=sade, ayrinti=dok, say=say)
     deger = olcum(arm, iz, say)
     print('Etkin komut', deger)
+    if not sade:
+        dene(arm, deger)
+        if arm:
+            sinama(w, c, m)
     if dok:
         for yol in (c, m):
             print(yol.name, 'dosya, PT_LOAD, bellek', incele(yol)[:3])
@@ -60,17 +79,10 @@ if __name__ == '__main__':
     p.add_argument('mimari', choices=['arm', 'pc'])
     p.add_argument('--sade', action='store_true', help='İsteğe bağlı aygıtları çıkar')
     p.add_argument('--dok', action='store_true', help='Alt evreleri ve boyutları yaz')
-    p.add_argument('--hazir', type=Path, help=SUPPRESS)
     a = p.parse_args()
     arm = a.mimari == 'arm'
-    if a.hazir:
-        if Path("build").resolve() not in a.hazir.resolve().parents:
-            p.error("Ölçüm dizini build altında olmalı")
-        calistir(a.hazir, arm, a.sade, a.dok)
-    else:
-        with TemporaryDirectory(dir='build', prefix='a279-') as td:
-            w = Path(td).resolve()
-            eklenti(w)
-            hazirla(w, arm)
-            subprocess.run([sys.executable, '-B', '-u', '-X', 'utf8', __file__,
-                            *sys.argv[1:], '--hazir', w], check=True, timeout=30)
+    with TemporaryDirectory(dir='build', prefix='a279-') as td:
+        w = Path(td).resolve()
+        eklenti(w)
+        c, m = hazirla(w, arm)
+        calistir(w, arm, c, m, a.sade, a.dok)

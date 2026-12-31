@@ -53,7 +53,7 @@ def tablo(w, arm, cekirdek, masa, *, evreler=None):
     return adim, liste
 
 
-def oku(w, adim, liste):
+def oku(w, adim, liste, *, say=None):
     iz = []
     sicak = []
     for satir in (w/'iz').read_text(encoding='ascii').splitlines():
@@ -73,6 +73,9 @@ def oku(w, adim, liste):
         n, ns, b, bs = (s-t for s, t in zip(son, bas))
         assert 0 <= b <= n and n > 0 and 0 <= bs <= ns, (ad, n, ns, b, bs)
         sonuc[ad] = (n, ns/1e6, b, bs/1e6)
+    if say is not None:
+        for n, ad in sicak:
+            say[ad] = say.get(ad, 0)+n
     return sonuc, sorted(sicak, reverse=True)[:20]
 
 
@@ -89,7 +92,7 @@ def goster(mimari, sonuc, sicak, *, kayit=False, ayrinti=False):
 
 
 def olc(w, arm, cekirdek, masa, aygit=AG+SES, *, kayit=False, ayrinti=False,
-        evreler=None, sade=False):
+        evreler=None, sade=False, say=None):
     os.environ.update(KEMGU_HIZLANDIRICI='tcg', KEMGU_ARM_HIZ='tcg')
     adim, liste = tablo(w, arm, cekirdek, masa, evreler=evreler)
     ek = ('-plugin', f'{w}/say.so,sim={w}/sim,iz={w}/iz')
@@ -132,7 +135,7 @@ def olc(w, arm, cekirdek, masa, aygit=AG+SES, *, kayit=False, ayrinti=False,
             heap, bos = c.heap(), c.bos_cerceve()
     print('ARM64' if arm else 'x86_64', 'heap', heap, 'boş çerçeve', bos)
     assert heap > 0 and bos > 0
-    sonuc, sicak = oku(w, adim, liste)
+    sonuc, sicak = oku(w, adim, liste, say=say)
     goster('ARM64' if arm else 'x86_64', sonuc, sicak, kayit=kayit, ayrinti=ayrinti)
     return sonuc
 
