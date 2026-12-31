@@ -63,3 +63,11 @@ ORNEK += [
     ("T049", OZ.replace("al(", "al<T>(") + DOGRU.replace("al(", "al<T,U>(") + " }",
      "P.al için tip parametresi sayısı farklı.", "al<T,U>", "al<T>"),
 ]
+
+ORNEK += [
+    ("M001", KAT["DT-TIP-007#2"].kaynak, "hata dalı eksik.",
+     "ver n; }", "ver n; } hata(_) => { ver 0; }"),
+    ("M001", KAT["ic-desen-ret"].kaynak, "değer → V::Y dalı eksik.", "Y(2,5)", "Y(_,_)"),
+    ("M001", "işlev f(x: seçimlik<mantıksal>) { eşleş x { hiç => {} değer(doğru) => {} } }",
+     "değer → yanlış dalı eksik.", "değer(doğru)", "değer(_)"),
+]

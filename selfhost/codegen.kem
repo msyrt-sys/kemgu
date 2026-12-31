@@ -25831,7 +25831,7 @@ işlev tani_ipucu(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
 }
 işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> TaniIletisi {
     // Bağlama özgü notu hem terminalde hem dil sunucusunda başlıktan ayrı tut.
-    eğer metin_esit(kod, "T012") veya metin_esit(kod, "T049") {
+    eğer metin_esit(kod, "T012") veya metin_esit(kod, "T049") veya metin_esit(kod, "M001") {
         değişken j = tani_ek_bas(p, i);
         iken (j < dizi_boyut(p.ek_i)) ve (dizi_al(p.ek_i, j) == i) {
             değişken s = dizi_al(p.ek_ad, j);
@@ -37215,7 +37215,8 @@ işlev kurucu_sira(adlar: Dizi<metin>, t: Dizi<tam32>, k: metin) -> tam32 {   //
     iken i < dizi_boyut(adlar) { eğer metin_esit(dizi_al(adlar, i), k) { ver i; } i = i + 1; }
     ver 0 - 1;
 }
-işlev desen_kapsar(p: &değişken Ayr, s: Dizi<tam32>, n: tam32, w: tam32) -> mantıksal {
+// İz yalnız tanı isteyen çağrıda doludur. Kapsama kararına katılmaz.
+işlev desen_kapsar(p: &değişken Ayr, s: Dizi<tam32>, n: tam32, w: tam32, iz: Dizi<metin>) -> mantıksal {
     eğer n == 0 { ver yanlış; }
     eğer w == 0 { ver doğru; }
     değişken k: metin = "";
@@ -37275,13 +37276,29 @@ işlev desen_kapsar(p: &değişken Ayr, s: Dizi<tam32>, n: tam32, w: tam32) -> m
             iken j < w { dizi_ekle(y, dizi_al(s, i * w + j)); j = j + 1; }
             m = m + 1;
         }
-        eğer desen_kapsar(p, y, m, yc + w - 1) == yanlış { ver yanlış; }
+        eğer desen_kapsar(p, y, m, yc + w - 1, iz) == yanlış {
+            // Birden çok yükte sonraki sütun kardeş olabilir. Bu durumda yalnız ortak yolu göster.
+            eğer (w == 1) ve (dizi_boyut(iz) > 0) {
+                değişken ad = dizi_al(adlar, a);
+                eğer metin_esit(ad, "0") { ad = "yanlış"; }
+                eğer metin_esit(ad, "1") { ad = "doğru"; }
+                eğer (yc == 1) ve (metin_uzunluk(ad) > 0) ve (metin_uzunluk(dizi_al(iz, 0)) > 0) {
+                    ad = metin_agac_birlestir([ad, " → ", dizi_al(iz, 0)]);
+                }
+                dizi_yaz(iz, 0, ad);
+            }
+            ver yanlış;
+        }
         a = a + 1;
     }
     ver doğru;
 }
 // `eşleş`in ilk `son` kolu birlikte her değeri karşılıyor mu?
 işlev kollar_kapsar(p: &değişken Ayr, idx: tam32, son: tam32) -> mantıksal {
+    değişken iz: Dizi<metin> = [];
+    ver kollar_kapsar_iz(p, idx, son, iz);
+}
+işlev kollar_kapsar_iz(p: &değişken Ayr, idx: tam32, son: tam32, iz: Dizi<metin>) -> mantıksal {
     değişken s: Dizi<tam32> = [];
     değişken i: tam32 = 1;
     iken i < son {
@@ -37289,7 +37306,7 @@ işlev kollar_kapsar(p: &değişken Ayr, idx: tam32, son: tam32) -> mantıksal {
         eğer d >= 0 { dizi_ekle(s, d); }
         i = i + 1;
     }
-    ver desen_kapsar(p, s, dizi_boyut(s), 1);
+    ver desen_kapsar(p, s, dizi_boyut(s), 1, iz);
 }
 işlev m001_yaz(p: &değişken Ayr, idx: tam32) -> tam32 {
     dizi_ekle(p.th_kod, "M001");
@@ -37358,8 +37375,14 @@ işlev esles_duser(p: &değişken Ayr, idx: tam32) -> mantıksal {
 işlev m001_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken ec: tam32 = dizi_al(p.a_cs, idx);
     eğer ec < 1 { ver 0; }
-    eğer kollar_kapsar(p, idx, ec) { ver 0; }
-    eğer esles_kapali_mi(p, idx) { ver m001_yaz(p, idx); }
+    değişken iz: Dizi<metin> = [""];
+    eğer kollar_kapsar_iz(p, idx, ec, iz) { ver 0; }
+    eğer esles_kapali_mi(p, idx) {
+        eğer metin_uzunluk(dizi_al(iz, 0)) > 0 {
+            tani_ek(p, metin_agac_birlestir(["Not: ", dizi_al(iz, 0), " dalı eksik."]));
+        }
+        ver m001_yaz(p, idx);
+    }
     // [D-1543] Tutmayan sayı sessizce atlanıyordu. Düşen yol gerçektir: lineerlik onu dal saymayı sürdürür (`esles_duser`).
     eğer tamsayi_mi(tam_soy(tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))))) {
         tani_ek(p, "Eşleşme her sayıyı karşılamıyor. Sona '_' kolu ekleyin.");
