@@ -1,7 +1,6 @@
 """Bozmalar yalnız yeni modül kopyalarında. Derleme veya süreç hatası başarı sayılmaz."""
 from pathlib import Path
 
-from model import BOYLAR, ornek
 from olc import Fark, dene, derle, oku
 
 
@@ -43,8 +42,9 @@ def eslik(d):
 def agir(d):
     # Doğru çıktı korunur, yeterli ilk kapasite kaldırılınca yavaş kola düşer.
     s = kopya("dizi", ("Dizi<tam32> = dizi_olustur(yer);", "Dizi<tam32> = dizi_olustur(0);"))
-    exe = derle(d, "Y", False, {"dizi": s})["say"]
-    return dene(exe, "pozisyonlar", *ornek("pozisyonlar", BOYLAR[-1]))[0]
+    metin = kopya("metin", ("vektor_esit(v, bos)) { i = i + 16;", "vektor_esit(v, bos)) { i = i + 1;"),
+                  ("vektor_esit(v, bos)) { son = son - 16;", "vektor_esit(v, bos)) { son = son - 1;"))
+    return derle(d, "Y", False, {"dizi": s, "metin": metin})["say"]
 
 
 def json_boy(d):

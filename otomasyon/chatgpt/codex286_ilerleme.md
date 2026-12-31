@@ -66,3 +66,20 @@ Büyük girdide JSON okuma 2123142 → 1715943, yazma 1042393 → 811901,
 harf 417826 → 328534. Üç boyda kazanç. Kapı 9,19 sn, 447 sınır, 8 çıktı
 bozması, bir boy bozması (28 farklı bayt), bir tavan bozması. Seçim
 test_tumu, çalıştırılmadı.
+
+## Ek tur 3 · 03.59
+
+[Üçüncü deneme](../../docs/drivers/codex286_tur3.tsv) beş iş, önceki
+ve yeni üçlünün birleşimi. Ek değişikliklerin beşini de geri aldım.
+Düz boşluklar için tek karşılaştırma yolunu korudum. İki ek tavan
+bozması çalıştı. [Son ölçüm](../../docs/drivers/codex286_son.tsv) 60
+satır, 23 komut düşüşü, 37 eşitlik. Kapı 7,51 sn. 447 sınır, 127 iç
+boy, 8 çıktı, 1 boy ve 3 komut bozması. İlk seçim ve f577e24ab
+ile yinelenen seçim test_tumu, çalıştırılmadı.
+
+Ön denetimde harita 1448 canlı satır, 1089 kapı. Kapi178 10 test ve
+4 bozma, kapsam 631 kalıp, taşınabilirlik 252 dosya. Yüzey haritası
+ve sabotaj envanteri bayattı, bu nedenle lint önkoşulu da kırmızı.
+Paylaşılan h0/k121 3cb2b1db4'e ilerledi. İki taban arasında stdlib
+farkı yok. Kapsamda ilk taban f577e24ab, kendi farkımda görev
+commit'i 273796ff1 esas alındı.

@@ -45,13 +45,22 @@ def kapi(d):
     sinir(yerli)
     boz.eslik(d)
     boz.json_boy(d)
-    adet = boz.agir(d)
-    try:
-        denetle("pozisyonlar", adet, tavan["pozisyonlar"][-1])
-    except Asim as hata:
-        print("KIRMIZI aynı çıktı, komut tavanı", hata)
-    else:
-        raise ValueError("Yavaş kol tavanı aşmadı")
+    yavas = boz.agir(d)
+    # Karma boşluk kazanımı düz boşluk taramasını pahalılaştırmamalı.
+    # Taban 15517 ve 15519 komut. Tavan = taban * 103 // 100.
+    for ad, x, p, ust in [
+        ("pozisyonlar", *ornek("pozisyonlar", BOYLAR[-1]), tavan["pozisyonlar"][-1]),
+        ("kirp_sol", " "*16384+"x", "", 15517*103//100),
+        ("kirp_sag", "x"+" "*16384, "", 15519*103//100),
+    ]:
+        denetle(ad, dene(k, ad, x, p)[0], ust)
+        adet = dene(yavas, ad, x, p)[0]
+        try:
+            denetle(ad, adet, ust)
+        except Asim as hata:
+            print("KIRMIZI aynı çıktı, komut tavanı", hata)
+        else:
+            raise ValueError(("Yavaş kol tavanı aşmadı", ad))
 
 
 if __name__ == "__main__":

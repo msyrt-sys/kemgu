@@ -911,7 +911,15 @@ genel işlev kirp_sol(s: metin) -> metin {
     değişken i: tam32 = 0;
     eğer L >= 128 {
         değişken d = metin_baytlari(s);
+        // Düz boşluk dizisinde tek karşılaştırmalı yolu koru.
+        değişken bos: vektör<tam8, 16> = vektor_doldur(32);
         değişken tara = doğru;
+        iken tara ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_ve_azalt(vektor_esit(v, bos)) { i = i + 16; }
+            değilse { tara = yanlış; }
+        }
+        tara = doğru;
         iken tara ve i <= L - 16 {
             değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
             eğer metin_bos_blok(v) { i = i + 16; }
@@ -933,7 +941,15 @@ genel işlev kirp_sag(s: metin) -> metin {
     değişken son: tam32 = L;
     eğer L >= 128 {
         değişken d = metin_baytlari(s);
+        // Düz boşluk dizisinde tek karşılaştırmalı yolu koru.
+        değişken bos: vektör<tam8, 16> = vektor_doldur(32);
         değişken tara = doğru;
+        iken tara ve son >= 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, son - 16);
+            eğer vektor_ve_azalt(vektor_esit(v, bos)) { son = son - 16; }
+            değilse { tara = yanlış; }
+        }
+        tara = doğru;
         iken tara ve son >= 16 {
             değişken v: vektör<tam8, 16> = vektor_yukle(d, son - 16);
             eğer metin_bos_blok(v) { son = son - 16; }
