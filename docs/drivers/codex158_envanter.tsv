@@ -1036,6 +1036,14 @@ tests/tani269/kapi.py	58	?	aday	s = s.replace(eski, yeni)	?	?	?	?	?	Dolaylı ça
 tests/tani269/puan.py	22	?	aday	s = s.replace(eski, \"\" if yeni == \"∅\" else yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/tani269/puan.py	24	?	aday	s = s.replace(\"yaz(&d)\", \"yaz(d)\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/tani269/puan.py	48	?	aday	t = r.stderr.decode().replace(\"\\r\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tur291/kapi.py	39	?	aday	iste(cikti == (beklenen.replace(\" / \", \"\\n\") + \"\\n\").encode(),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tur291/kapi.py	53	?	aday	cikti = r.stdout.replace(b\"\\r\\n\", b\"\\n\") if EK else r.stdout	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tur291/kapi.py	72	?	aday	kaynak.write_text(cozum.replace(eski, parca), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tur291/sayfa.py	34	?	aday	hedef = Path(yol).stem.replace(\"-\", \"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tur291/sayfa.py	61	?	aday	s = s.replace(\"**Dene**\", \"<strong>Dene</strong>\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tur291/sinir.py	24	?	aday	kaynak = kod.replace(atama, f\"= {x};\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tur291/sinir.py	30	?	aday	for j, k in enumerate([kosul, \"doğru\", \"yanlış\", kosul.replace(\"<\", \"<=\"), kosul.replace(\"<\", \">=\")]):	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tur291/sinir.py	34	?	aday	p.write_text(kaynak.replace(kosul, k), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/tutar266/aritmetik.py	29	?	aday	(yer / \"denek.kem\").write_text(metin.replace(eski, yeni), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/tutar266/aritmetik.py	30	?	aday	kod = kod.replace(\"stdlib::\" + modul + \"::\", \"denek::\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/tutar266/aritmetik.py	42	?	aday	ayirt = r.returncode == 0 and r.stdout.replace(b\"\\r\\n\", b\"\\n\") == neden	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
