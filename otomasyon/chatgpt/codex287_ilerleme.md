@@ -84,3 +84,50 @@ birebir aynı. Ayrıca hiz172'nin 22 işinden 18'inde IR aynı. Kalan
 dördünde 123 tur × 11 ve 24 tohumları bağımsız kâhinle eşleşti.
 Birleştir, dosya ve JSON'da ARM64 komutları eşit. Tarama 62.948→57.344
 ve 62.912→57.311. Seçici test_tumu, koşulmadı.
+
+## Kapanış · 05.26–05.33
+
+İkili kurulduktan sonra her hedef ayrı çağrıldı. Aşağıdaki 19 hedefin
+son çıkışları sıfır. Günlüklerde atlanan kapı işareti yok. Komut
+`/home/msyrt/sinirli.sh make -j2 -f Makefile -f tests/drivers/Makefile.drivers HEDEF`.
+Altın sonuçta x86 QEMU çağrılarını bu ağacın build/d287/qemu.lock
+kilidiyle sıraya aldım. Süreler make dahil tam saniyeye yuvarlanmış
+kabuk sayacından. Ayrıntılı günlükler build/d287 altında.
+
+| Hedef | sn | Kanıt |
+|---|---:|---|
+| calistir_tarama287 | 3 | İç süre 1,97 / 60 sn, 12 tavan, 7 beklenen aşım |
+| calistir_lig276 | 1 | 102 satır, 3 üretim, 6 ikiz, 4 kapalı kip, 2 × 12.000 girdi, 2 × 40 panik |
+| calistir_lig217 | 16 | 34 iş ve bozma sınamaları |
+| calistir_kithiz286 | 8 | 20 × 3 iş |
+| calistir_derhiz277 | 3 | 6 tavan, 2 IR, 1 tanı |
+| calistir_kusur282 | 10 | 19 tanı, 4 adaş modül deneyi, 26 kırmızı tanık |
+| calistir_esdeger | 105 | 748 kaynak, 4.101 varyant, 20.609 yer, 0 hata |
+| calistir_codegen_bootstrap | 14 | 378.735 IR satırı aynı, 754 dosyada aynı tanı |
+| calistir_altin_cikti | 5 | 4.634 satır, 0 fark |
+| calistir_altin_sonuc | 83 | 4.092 satır, 5 üyelik/kaynak ve 7 sonuç bozması |
+| calistir_chatgpt_kopru | 78 | Dil kartı ve 323 test |
+| calistir_kapi_kayit | 4 | 1.470 canlı satır, 1.094 kapı ve 94 gerekçeli istisna |
+| calistir_kapi178 | 5 | 10 test ve 4 bozma |
+| calistir_kapi_kapsam | 2 | 631 kalıp, 631 giriş |
+| calistir_belge_baglari | 2 | 165 belge, 58 tarihsel/dış ad, 40 kısa ad |
+| calistir_tarif_tasinabilir | <1 | 257 dosya |
+| calistir_sabotaj158 | 3 | 1.278 kayıt, 549 çözülemedi, 0 hata |
+| calistir_uretilenler | 6 | 65 güncel, 0 yenilendi |
+| lint | 9 | Boşluk ve envanter kontrolleri temiz |
+
+İlk üretilenler denetimi yalnız belgeler/KAPI_YUZEY_HARITASI.md
+için çıkış 2 verdi. uretilenler_yenile ile kapı sayısı 515→516 oldu.
+Tek üretilen değişiklik bu dosya, son ayrı commit'te. Sabotaj158
+geniş koşum kaydı bulamadı, yaş ve kaynak farkı bilinmiyor. Kök
+veya belgeler altında yeni el yazımı genel belge yok. Belge envanteri
+bu yüzden yalnız başlıklı. İki örnek ayrıca opt -passes=verify ve
+ASan/UBSan ile bağlanan C kâhinleri üzerinden geçti.
+
+Harita hedefleri kaydedildikten sonra denetlendi. Bölüm 6 ve iki ek
+turda da seçim test_tumu idi. Tam, geniş ve dayanıklılık takımları
+başlatılmadı. Kayıt günlüklerindeki takım adları sayım içindir.
+Görev commit'i sonrası 28 dosya kapsam içinde. Dal değişmedi.
+Birleştirme, rebase, push ve PR yok. Toplam yaklaşık 20 dakika.
+[C287-001](../../docs/drivers/codex287_yamalar/README.md) yerleşim
+bulgusudur. Yeni doğruluk kusuru gözlenmedi.
