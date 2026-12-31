@@ -26,7 +26,8 @@ kullan drivers::seri::kabuk::{ SeriGirdi, seri_girdi_yeni, seri_satir_yeni, seri
 kullan drivers::pci::donanim::{ pci_donanim_adi, pci_bulunan, pci_beklenen, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
 kullan drivers::pci::surucu::{ pci_cavs_dsp, pci_surucu, pci_seri_komut, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
-kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
+kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, rastgele_x86_tohum, RASTGELE_RDRAND, RASTGELE_RDSEED };
+kullan drivers::ag::gizli_sayi::{ gs_tcp_sira, gs_istek, gs_kimlik, gs_kapi, gs_sozcuk };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf, BulAkis, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi } olarak kilavuz_ara;
 kullan drivers::ag::ipv4::{ ip4_sonraki, ip4_baslik, ip4_yaz };
@@ -5328,7 +5329,7 @@ işlev ag_cozumle_ek(ad: metin,tur: tam32) -> sonuç<mantıksal,metin> {
         eğer ag_bar==0 veya ag_l3_alan==0 veya ag_dns_tcp_sunucu==0 { ver hata("ag dns tcp once ayarlanmali"); }
         değişken l: *AgL3=ag_l3_alan olarak *AgL3;
         eğer (*l).ip==0 { ver hata("ag adresi yok"); }
-        değişken id: tam32=((ag_us()^ag_mac)&65535) olarak tam32;
+        değişken id: tam32=gs_kimlik(ag_giz_istek());
         değişken veri: Dizi<dtam8> = bayt_sifir(4098);
         eşleş ag_dns_tcp_isle((*l).ip,ag_dns_tcp_sunucu,id,isim,boy,tur,veri) {
             hata(e) => { ver hata(e); }
@@ -5372,8 +5373,8 @@ işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
         ag_dns_on_son=0;
         iken dene<3 {
             ag_dns_sunucu=dns_sunucu_sec(s.dns,s.dns2,ag_ayar_dns,ag_ayar_dns2,dene);
-            ag_dns_id=((ag_us()^ag_mac)&65535) olarak tam32;
-            ag_dns_port=49152+(ag_dns_id&16383); ag_dns_sonuc= -11;
+            değişken giz: tam64=ag_giz_istek();
+            ag_dns_id=gs_kimlik(giz); ag_dns_port=gs_kapi(giz); ag_dns_sonuc= -11;
             değişken n: tam32 = dns_sorgu(tx,42,ag_dns_id,isim,boy);
             n=ag_udp_cerceve(tx,(*l).ip,ag_dns_sunucu,ag_dns_port,53,n,0);
             değişken hop: tam64 = ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,ag_dns_sunucu);
@@ -5593,6 +5594,27 @@ işlev ag_tcp_kur() -> mantıksal {
         ag_tcp_alan=a; ver sk_kur();
     }
 }
+// Donanım kaynağı yoksa tohum modülü zaman titremesine düşer; ağ için panik gerekmez.
+küresel değişken ag_giz0: dtam64 = 0;
+küresel değişken ag_giz1: dtam64 = 0;
+küresel değişken ag_giz_sayac: tam64 = 0;
+işlev ag_giz_kur() {
+    güvensiz {
+        eğer ag_giz0!=0 veya ag_giz1!=0 { ver; }
+        eşleş rastgele_x86_tohum() {
+            tamam(b) => { ag_giz0=gs_sozcuk(b,0); ag_giz1=gs_sozcuk(b,8); }
+            hata(e) => { ag_giz0=(ag_us() olarak dtam64)|1; ag_giz1=ag_mac olarak dtam64; }
+        }
+    }
+}
+işlev ag_giz_sira(ip: tam64,es: tam64,port: tam32,ep: tam32) -> tam64 {
+    ag_giz_kur();
+    güvensiz { ver gs_tcp_sira(ag_giz0,ag_giz1,ip,es,port,ep,ag_us()); }
+}
+işlev ag_giz_istek() -> tam64 {
+    ag_giz_kur();
+    güvensiz { ag_giz_sayac=ag_giz_sayac+1; ver gs_istek(ag_giz0,ag_giz1,ag_giz_sayac,ag_us()); }
+}
 işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: mantıksal) -> tam64 {
     güvensiz {
         eğer ag_tcp_alan==0 { ver 0; } değişken i: tam32 = 0;
@@ -5621,7 +5643,7 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                 ag_dizi_baslik(k+512,k+1024,al_boyu,genislik);
                 ag_dizi_baslik(k+544,k+525312,131072,genislik);
                 ag_tcp_kim=ag_tcp_kim+1;
-                değişken b: TcpBag = tcp_yeni(ip,es,port,ep,(ag_us()*4+ag_tcp_kim*65537)&4294967295,ag_dizi8(k+512),ag_dizi8(k+544));
+                değişken b: TcpBag = tcp_yeni(ip,es,port,ep,ag_giz_sira(ip,es,port,ep),ag_dizi8(k+512),ag_dizi8(k+544));
                 b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.sack_iste=doğru; b.gecikmeli=ag_tcp_gecikmeli; b.nagle=ag_tcp_nagle; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
                 eğer aktif { tcp_aktif(&değişken b,ag_us()/1000); } değilse { b.durum=TCP_DINLE; }
                 *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
@@ -6563,7 +6585,7 @@ işlev ag_dns6(ad: metin,hedef: Ip6Adres) -> sonuç<Ip6Adres,metin> {
         değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
         değişken mac: tam64=ag_ip6_komsu_coz(tx,yerel,hedef);
         eğer mac==0 { ver hata("cozumle6 komsu zaman asimi"); }
-        değişken id: tam32=((ag_us()^ag_mac)&65535) olarak tam32;
+        değişken id: tam32=gs_kimlik(ag_giz_istek());
         değişken n: tam32=dns_sorgu_tur(tx,62,id,isim,boy,28);
         eğer n<0 { ver hata("cozumle6 sorgu boyu"); }
         ip6_yaz(tx,ag_mac,mac,yerel,hedef,17,64,n+8);

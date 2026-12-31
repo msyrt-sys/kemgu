@@ -511,8 +511,9 @@ işlev arm_ag_dns_udp(a: &değişken ArmAg,isim: Dizi<dtam8>,ad_boyu: tam32,dns:
     eğer dns==0 { ver r; }
     değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,dns);
     değişken mac: tam64=arm_ag_komsu(a,komsu); eğer mac<=0 { r.kod= -113; ver r; }
-    değişken id: tam32=(arm_ag_sayac()&65535) olarak tam32;
-    değişken port: tam32=49152+(id&16383);
+    değişken giz: tam64=ag_giz_istek();
+    değişken id: tam32=gs_kimlik(giz);
+    değişken port: tam32=gs_kapi(giz);
     değişken alan: Dizi<dtam8> = bayt_sifir(768);
     değişken boy: tam32=dns_sorgu(a.tx,42,id,isim,ad_boyu);
     değişken u: tam32=udp_yaz(a.tx,34,boy,a.l3.ip,dns,port,53);
@@ -547,7 +548,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
     değişken r: DnsA=DnsA {kod:-2,adres:0,ttl:0};
     eğer a.dns_tcp!=0 {
         değişken veri: Dizi<dtam8> =bayt_sifir(4098);
-        değişken id: tam32=(arm_ag_sayac()&65535) olarak tam32;
+        değişken id: tam32=gs_kimlik(ag_giz_istek());
         değişken n: tam32=arm_ag_dns_tcp(a,isim,boy,id,1,veri);
         eğer n<0 { ver n olarak tam64; }
         r=dns_cevap(veri,2,n,id,isim,bayt_sifir(768));
@@ -564,6 +565,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
 // Ağ modüllerinin bölme/sınır denetimleri ARM çekirdeğinin mevcut panik yolunu kullanır.
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
+kullan drivers::ag::gizli_sayi::{ gs_tcp_sira, gs_istek, gs_kimlik, gs_kapi, gs_sozcuk, gs_ozet };
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_sure, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPANIYOR, TCP_KAPALI, TCP_SURE_BEKLE };
 kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_son_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon,
     http_indirme_istegi, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER, http_crlf, http_goreli, http_gzip_kabul,
@@ -728,11 +730,45 @@ işlev arm_ag_tcp_secenek(a: &değişken ArmAg,s: &değişken TcpBag) {
 
 // ARM bağlamı aynı anda bir TCP akışı yürütür. Her bağlantıda indisler
 // tcp_yeni ile sıfırlanır, veri halkaları bağlam ömrü boyunca yeniden kullanılır.
+çıplak işlev arm_ag_us() -> tam64 {
+    değişken f: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"mrs $0, cntfrq_el0"# çıktı("=r",&f) } }
+    eğer f<1000000 { ver arm_ag_sayac(); }
+    ver arm_ag_sayac()/(f/1000000);
+}
+// Donanım kaynağı yoksa panik yerine saat titremesine düşer.
+küresel değişken ag_giz0: dtam64 = 0;
+küresel değişken ag_giz1: dtam64 = 0;
+küresel değişken ag_giz_sayac: tam64 = 0;
+işlev ag_giz_kur() {
+    güvensiz {
+        eğer ag_giz0!=0 veya ag_giz1!=0 { ver; }
+        eşleş gizli_arm_tohum() {
+            tamam(b) => { ag_giz0=gs_sozcuk(b,0); ag_giz1=gs_sozcuk(b,8); }
+            hata(e) => {
+                // Kaynak yok. Saat okuma aralıklarının titremesini özet üzerinden biriktir.
+                ag_giz0=1; değişken i: tam32=0;
+                iken i<256 {
+                    ag_giz1=gs_ozet(ag_giz0,ag_giz1,arm_ag_sayac() olarak dtam64,i olarak dtam64);
+                    ag_giz0=ag_giz0^(ag_giz1<<1)|1; i=i+1;
+                }
+            }
+        }
+    }
+}
+işlev ag_giz_sira(ip: tam64,es: tam64,port: tam32,ep: tam32) -> tam64 {
+    ag_giz_kur();
+    güvensiz { ver gs_tcp_sira(ag_giz0,ag_giz1,ip,es,port,ep,arm_ag_us()); }
+}
+işlev ag_giz_istek() -> tam64 {
+    ag_giz_kur();
+    güvensiz { ag_giz_sayac=ag_giz_sayac+1; ver gs_istek(ag_giz0,ag_giz1,ag_giz_sayac,arm_ag_us()); }
+}
 işlev arm_ag_tcp_yeni(a: &değişken ArmAg,ip: tam64,yerel: tam32,port: tam32) -> TcpBag {
     eğer dizi_boyut(a.tcp_rx)==0 {
         a.tcp_rx=bayt_sifir(ARM_TCP_HALKA); a.tcp_tx=bayt_sifir(ARM_TCP_HALKA); a.tcp_bayt=bayt_sifir(2048);
     }
-    değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,yerel,port,arm_ag_sayac()&4294967295,a.tcp_rx,a.tcp_tx);
+    değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,yerel,port,ag_giz_sira(a.l3.ip,ip,yerel,port),a.tcp_rx,a.tcp_tx);
     arm_ag_tcp_secenek(a,&değişken s);
     ver s;
 }
@@ -791,7 +827,7 @@ işlev arm_ag_dns_ek(a: &değişken ArmAg,ad: metin,tur: tam32) -> sonuç<metin,
     eğer boy<0 { ver hata("DNS adi veya adresi gecersiz"); }
     eğer a.dns_tcp==0 { ver hata("ag dns tcp once ayarlanmali"); }
     değişken veri: Dizi<dtam8> = bayt_sifir(4098);
-    değişken id: tam32=(arm_ag_sayac()&65535) olarak tam32;
+    değişken id: tam32=gs_kimlik(ag_giz_istek());
     değişken n: tam32=arm_ag_dns_tcp(a,isim,boy,id,tur,veri);
     eğer n== -90 { ver hata("DNS TCP eksik yanit"); }
     eğer n== -74 { ver hata("DNS TCP gecersiz yanit"); }
@@ -855,7 +891,7 @@ işlev arm_ag_tcp_kabul(a: &değişken ArmAg,ip: tam64,mac: tam64,v: &TcpBaslik)
     eğer dizi_boyut(a.gelen_rx)==0 {
         a.gelen_rx=bayt_sifir(ARM_TCP_HALKA); a.gelen_tx=bayt_sifir(ARM_TCP_HALKA); a.gelen_bayt=bayt_sifir(4096);
     }
-    değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,a.tcp_port,v.sp,arm_ag_sayac()&4294967295,a.gelen_rx,a.gelen_tx);
+    değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,a.tcp_port,v.sp,ag_giz_sira(a.l3.ip,ip,a.tcp_port,v.sp),a.gelen_rx,a.gelen_tx);
     arm_ag_tcp_secenek(a,&değişken s);
     s.durum=TCP_DINLE;
     tcp_al(&değişken s,v,a.rx,0,arm_ag_ms(a));

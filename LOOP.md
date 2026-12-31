@@ -7677,3 +7677,7 @@
 - [ ] G730 [S] (sınama): `masa_oturum_coz` yinelenen Yardım kaydını artık reddediyor (iki kayıt girişte dizin dışı erişimle masaüstünü düşürüyordu, EVREN bulgusu). CRC'si geçerli bozuk kayıt üreten otomatik sınama yok.
 - [ ] G731 [S] (hız): `tests/hiz172` tarama işi x86'da C'nin 1,5 katı. Dalga 287'nin kazancı yalnız ARM64'te ölçüldü, HP'de yeniden ölç.
 - [ ] G732 [S] (hız): `tests/hiz172` liste işi x86'da 142 → 164 ms (paket 117 → 118). Yeni döngü daha kısa, yavaşlamanın nedeni ölçülmedi.
+- **31.12 · D-1727 (güvenlik, ağ):** TCP ilk sırası saat ve sayaçtan, DNS kimliği saat ile MAC'ten, DNS kapısı kimlikten türüyordu; üçü de öngörülebilirdi. Artık açılışta alınan 128 bit gizli tohumla SipHash-2-4 (`drivers/ag/gizli_sayi.kem`, RFC 6528), iki mimaride. Donanım kaynağı yoksa saat titremesine düşer, panik vermez.
+- **31.12 · D-1728 (güvenlik, SSH):** istemci OpenSSH sıkı anahtar değişimini duyurur (Terrapin, CVE-2023-48795): ilk değişimde yan ileti ve KEXINIT öncesi paket bağlantıyı keser, her NEWKEYS'te sıra sıfırlanır. Önceden ChaCha20 ilk sırada ve korumasız sunuluyordu. `dalga37_ssh_qemu.py` araya IGNORE sokan sunucuyla sınar.
+- [ ] G740 [S] (güvenlik): `sk_port_sec` TCP istemci kapılarını sırayla veriyor (49152, 49153, …). RFC 6056 rastgele başlangıç ister.
+- [ ] G741 [S] (güvenlik): DHCP işlem kimliği saat ^ MAC. X509 kritik olmayan NameConstraints, HTTP çift Content-Length, DHCP seçenek 52/119 ve DNS TC yolu düşmanca girdiyle sınanmadı (`~/gemini_web/SONUC.md` listesi).
