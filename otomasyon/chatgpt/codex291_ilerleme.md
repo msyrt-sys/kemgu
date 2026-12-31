@@ -52,3 +52,11 @@ ilk hedefi 01 yerine 02 olunca sec ve git RET verdi, öteki dört
 adım geçti. calistir_html273 ayrıca ARM64 ve x86_64 için 74/74
 olay, hazırlık dahil 138 sn. Önkoşuldaki dört düşük RAM açılışında
 üst bellek atlandı. Dört başka iz bir sınamanın kendi sayacıydı.
+
+## 6 · 05.25 · Kapı
+
+calistir_tur291 ilk kez 7,18 sn, atlama yok. 01 çözümü Dur yazınca
+program 0, make 2 ve çıktı farkı. Kaynak bayt bayt geri alındı.
+calistir_tur291_arm aynı üst yapımın hazır ARM imajıyla 6/6 geçti
+(D84_ARM_HAZIR=1, imajı calistir_html273 kurdu). Seçim test_tumu.
+İki hedef ayrı 60 saniye sınırında, sırasıyla konak ve ARM altında.
