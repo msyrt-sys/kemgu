@@ -515,8 +515,9 @@ def sanal(w, arm, isler, disk, oku, net):
     else:
         sata = m.imaj(w, 'sata.img', 32*2048)
         ses = w/'ses.wav'
+        # QEMU geç uyanan ses arka ucunda 8 KB'lık tamponu atar (HP'de 4 sn ses 2 sn kaydedildi). use-timer=off atmaz.
         aygit = (*net, '-audiodev', f'wav,id=ses,path={ses},out.frequency=48000,out.channels=2,out.format=s16',
-                 '-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses')
+                 '-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses,use-timer=off')
         with m.boot(w, disk, disk, sata, **{**m.ACILIS, 'ag_aygitlari': aygit},
                     gop_coz=(1280, 800)) as (q, p, seri):
             c = m.acilis_konsolu(w, q, p, seri)

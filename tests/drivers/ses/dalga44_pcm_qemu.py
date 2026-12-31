@@ -78,7 +78,7 @@ def deney(kok, kip):
         "-device", "ich9-intel-hda,id=hda44,msi=on",
     ]
     if kip == "pcm":
-        komut += ["-device", "hda-output,audiodev=ses"]
+        komut += ["-device", "hda-output,audiodev=ses,use-timer=off"]
     with qemu_pty(kok, komut) as (surec, qmp, hedef):
         with (kok / f"hda-{kip}.jsonl").open("w", encoding="utf-8") as gunluk, SeriKosucu(hedef, gunluk) as seri:
             qmp.call("cont")
