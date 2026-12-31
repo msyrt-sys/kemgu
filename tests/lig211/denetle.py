@@ -1,5 +1,6 @@
 """Kısa kapı. Canlı iş ve sonuçlar denetlenir, süreye eşik konmaz."""
 from pathlib import Path
+import platform
 import subprocess as sp
 import sys
 import tempfile
@@ -107,6 +108,9 @@ def dene(d, kalibre):
         if {f.name.removesuffix(uzanti) for f in KOK.glob('*'+uzanti)} != SONUC.keys():
             raise ValueError(uzanti)
     tavan = {} if kalibre else dict(s.split() for s in oku(KOK/'tavan.tsv').splitlines())
+    if not kalibre and platform.machine() in ('x86_64', 'AMD64'):
+        # NEON'un vektöre aldığı iç döngüyü SSE2 taban kümesi skaler bırakıyor.
+        tavan['nukleotit'] = '10360000'
     if not kalibre and tavan.keys() != SONUC.keys():
         raise ValueError('Tavan kümesi eksik')
     for ad, nn in SONUC.items():
