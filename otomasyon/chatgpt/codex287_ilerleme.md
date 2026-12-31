@@ -23,3 +23,16 @@ ters bölü 92→91, bölü 47→46, boşluk 32→31 tek tek değişince
 Başlangıç ARM64 adetleri 46.099, 41.233, 44.312, 33.809, 34.960.
 Seçicinin ön izlemesi yeni tests/tarama287 yollarına test_tumu
 verdi. Paralel koşum eki gereği bu seçim çalıştırılmadı.
+
+## 3. Genel kural · 05.21–05.23
+
+Aynı ad için boy sorusu da varsa açık konak döngüsünün önbellek
+dalına mevcut !905 ipucu ekleniyor. [ARM64](../../docs/drivers/codex287_arm.tsv)
+tarama %8,91, JSON %7,22, yol %12,12 daha az komut. Yalnız !prof
+kaldırılmış derleyiciyi eski tohumdan kurdum. Kâhin geçti, altı
+sayım da tabana döndü. [x86](../../docs/drivers/codex287_mca.tsv)
+iki konak üreticisi ile ölçüldü. İki örnekte mimariler arasındaki
+tek IR farkı triple. [Lig](../../docs/drivers/codex287_lig.tsv)
+34 × 3 çıktı ve ARM64 komut eşliği, aynı kaynakta birebir LLVM.
+Ölçümde eski kurucunun LLVM çıktısından hızlı bağlanan -O0 aday
+kullanıldı. Seçici selfhost/* için test_tumu verdi, başlatılmadı.
