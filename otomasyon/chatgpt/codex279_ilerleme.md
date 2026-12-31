@@ -38,3 +38,21 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
   mimaride de ölçüldü. Piksel deneyi 2 × 260 durumu geçti ve iki eksik
   yazmayı yakaladı. calistir_kem_os_arm geçti (35 sn). Her tekrardaki
   iki atlama izi 1 GiB üstü RAM dalı ile örnek uygulamanın iç sayacı.
+- 6 · 03.00 · calistir_acilis279 iki mimari ve tek QEMU ile 11 sn,
+  0 atlama. Her biri sıfır ve tavan+1 ile bozulan 12 ölçü, toplam 24 ret.
+  İki piksel bozması derlendi ve beklenen hata işaretiyle döndü. Taban
+  ELF'lerinin simge tabloları tekrar üretildi, eski izler de reddedildi.
+  Haritadan önce bölüm 6 seçimi tam takıma düştü ve çalıştırılmadı.
+  İlgili dosyaların commit'inden sonra iki yinelenen desen düzeltildi,
+  seçici 25 hedefe indi. Paralel koşum ekine göre kendi kapılarıyla devam edildi.
+- 03.01 · calistir_acilis223 (35 sn), calistir_x86_masa100 (76 sn),
+  calistir_x86_akicilik89 (150 sn), calistir_x86ilkel253 (12 sn) geçti.
+  calistir_kapi_kayit, calistir_kapi_kapsam, calistir_kapi178,
+  calistir_tarif_tasinabilir ve calistir_belge_baglari geçti. Atlama yok.
+  calistir_sabotaj158 mevcut envanteri bayat buldu, yenileme kapanışta.
+- 03.03 · Son imajlarda olağan ve sade düzen tekrarlandı. İlk çapraz
+  tekrarda PC geçici dizininde EFI eksikti, bu seri hesaba katılmadı.
+  Tam tekrarda her mimaride taban, son, son, taban sırasıyla dört açılış.
+  Tüm tabanlar kapıda kırmızı, tüm son örnekler yeşil. Üretim dosyalarıyla
+  calistir_arm_fd (24 sn), calistir_arm_fat_kabuk (3 sn) ve ortak okuyucu
+  değişikliğinden sonra calistir_acilis223 (8 sn) tekrar geçti, atlama yok.
