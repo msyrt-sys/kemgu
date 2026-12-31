@@ -7,3 +7,9 @@
 - `/home/msyrt/sinirli.sh taskset -c 12-15 make -j1 calistir_kem_os_arm` geçti. Turların hepsinde aynı ARM ürünleri ve `D84_ARM_HAZIR=1` kullanıldı. Dört CPU, dört işçi, her yüklü çağrıda ilk 55 sn veya kapı bitene kadar. Ek yük yokken 40/45, yükte 40/45 geçti. 90 günlükte 0 ATLANDI. ARM şemsiyesi bir kez Süreç 210'da, dokuz kez Açılış 223'te kırıldı.
 - Aktarım 213'te model erken biterse üç konuk aynı anda başlatılabiliyor. İlk şemsiye bu alt hedefe ulaşmadan havuz iki işçiyle sınırlandı. İki seride de dört iş ve 120 sn sınırları aynı. İlk şemsiye 210'da durdu. Kalan dokuzunda AKTARIM213 OK.
 - Koşucu üç CPU'yu ve tekrarlanan ek hedefi rc=2 ile reddetti. Ölçüm dizisi `build/272/once`. İlk koşucu ile depoya konan sürümün make seçenekleri ve yük komutları aynı. Kalıcı sürüm her deney için yeni dizin açıyor ve kırmızı kapı varsa seri sonunda 1 döndürüyor.
+
+## 2 · Konuk ilerlemesi, 03.31–03.33
+
+- Sanal saatle ekransız ARM olayı 5 sn'de kesiliyordu, vCPU saatiyle 8. saniyede tamamlandı. ARM 900 ve USB ağ komutu 150 yerine durmuş konukta 15 sn'de kırmızı. Üç taban bozması ve üç düzeltilmiş örnek ölçüldü.
+- Süreç 210'da aynı QEMU'da 32 ayrı 16 çocukluk çevrim. Hazır satırı ile durdurulmuş iki boş vCPU arasında 23 kez 65.632 bayt geçici canlı fark, 9 kez sıfır. Bir bayt kalıcı fark bozması kırmızı. Aynı PID, çerçeve, canlı öbek, tepe ve kullanıcı ölçülerini karşılaştıran `calistir_surec210` ARM 3,39 ve PC 14,48 sn geçti. Öbek testi 3/3.
+- `olc.py` adı ölçüm modülüyle çakışmasın diye uzun koşucuya `yuk_kos.py` adı verildi. Harita satırları eklenmeden seçici tam takım istedi, başlatılmadı.
