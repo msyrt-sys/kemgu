@@ -28,7 +28,7 @@ class Kapsam(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # Platforma göre atlanan tarifleri de görebilmek için Linux ağacını oku.
-        with patch.dict(os.environ, KEMGU_TARIF_EK="OS=Linux PLATFORM=linux EXE="):
+        with patch.dict(os.environ, KEMGU_TARIF_EK="OS=Linux PLATFORM=linux EXE= PAKET263_ARAC=var"):
             cls.kok = tarifleri_oku(KOK)[KONAK].komut
             cls.agac = tarifleri_oku(KOK, "Makefile", SURUCU)
         satirlar = (DIZIN / "taban.tsv").read_text(encoding="utf-8").splitlines()

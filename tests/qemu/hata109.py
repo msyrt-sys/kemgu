@@ -87,7 +87,9 @@ def baski(m, c, i):
     hucre(c, x, y, ad, arka=ODAK if ortak else gorunum139.PNC_ODAK)
     komut(s, 'yaz koru once')
     komut(s, 'yaz gecici sil')
-    once = bos(s)
+    # Çekirdek biten derleyicinin temizlenmiş tek alanını sonraki aynı boy sürece saklar
+    # (`uefi_hazir_birak`). Baskı onu alacağından boş sayıyı önceki turdan karşılaştır.
+    once = c.bosta if i == 19 else bos(s)
     v = komut(s, '/ev/bin/baski.elf &')
     pid, = map(int, re.findall(rb'^pid=(\d+)$', v, re.M))
     if b'Baski hazir\n' not in v:
@@ -131,6 +133,8 @@ def baski(m, c, i):
         komut(s, f'sil f{j}')
     if i == 2:
         m.tus(31, 2)
+        m.yaz('not')   # Başarısız ilk kayıt adı benimsemez, yeniden sorulur.
+        m.tus(28)
         hucre(c, sol+8, alt, 'Kaydedildi', arka=ALT)
         komut(s, 'cat not', b'\nkaybolmasin\n')
         komut(s, 'sil not')
@@ -146,6 +150,7 @@ def baski(m, c, i):
     komut(s, 'df /ram', f'DF /ram {sayfa} 0 {sayfa} 4096\n'.encode())
     son = bos(s)
     assert son-az >= 1024, (ad, once, az, son)
+    c.bosta = son
     print(ad, 'boş çerçeve', once, az, son, flush=True)
 
 

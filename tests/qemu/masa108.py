@@ -1,6 +1,7 @@
 """İmzalı PXE, yeniden bağlanabilen seri uç ve salt okunur aygıt sayaçları."""
 import argparse
 from contextlib import contextmanager
+from time import monotonic
 from functools import lru_cache
 from io import BytesIO
 from unittest.mock import patch
@@ -165,7 +166,16 @@ class Masa139(masa108.Masa):
             hucre(x+248, y+92, 'Karşıt' if karsit else 'Normal',
                   0 if karsit else r.IC, r.BEYAZ if karsit else r.ON)
         elif ad == 'Komut':
-            hucre(x+8, y+64, '> '+metin)
+            # Üst ayraç yalnız etkin istemdedir. Komut bitip satır geçmişe inene dek bekle.
+            son = monotonic()+15
+            while True:
+                try:
+                    hucre(x+8, y+64, '> '+metin)
+                    break
+                except AssertionError:
+                    if monotonic() > son:
+                        raise
+                asil, gelen = self.kare(ad, p, liste, hedef, veri)
             hucre(x+8, y+80, 'ok')
         ortak = gelen
         if liste and self.z == 1:
