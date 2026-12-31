@@ -2,3 +2,4 @@ tests/kusur283/*	calistir_arm_surucu_ssh
 +tests/drivers/mk/283-kusur.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
 docs/drivers/codex283*	calistir_belge_baglari
 otomasyon/chatgpt/codex283*	calistir_belge_baglari
+runtime/kullanici/ortak/kem_http.kem	calistir_arm_surucu_ssh calistir_x86_surucu_seri
