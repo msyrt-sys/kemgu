@@ -79,3 +79,10 @@ Aynı üç çözümü bu kez sınırda çalıştırdım. 13 yaş, 5 stok, 8 ve 1
 saat girdileriyle küçük eşit hataları da yakalandı. Sonuç 4, 4, 3, 4.
 Seçim yine dokuz hedef. calistir_tur291 12,07 sn. Kontrol olarak
 tutulan 14. derste koşulu yanlış yapma hâlâ sessiz kaldı.
+
+## Son sınır · 05.28
+
+14. dersin 39 liralık girdisi yanlış sabitini yakaladı. Böylece
+16/16 oldu. Dizi tipinin Markdown içinde etiket gibi okunmasını
+önlemek için dil öğelerini kod olarak işaretledim. Konak 12,59 sn,
+HTML 42.923 bayt, 79 sütunda en çok 20 satır. 194 belge geçti.

@@ -60,8 +60,8 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="01">
 <h2>01 · İlk satır</h2>
-<p>Program main ile başlar. yazdir_metin tırnak içindeki yazıyı bir satıra basar.</p>
-<p>Her komutu noktalı virgülle bitir. ver 0 başarıyla çıkar.</p>
+<p>Program <code>main</code> ile başlar. <code>yazdir_metin</code> tırnak içindeki yazıyı tek satıra basar.</p>
+<p>Komutları noktalı virgülle bitir. <code>ver 0</code> programı başarıyla sonlandırır.</p>
 <pre><code>işlev main() -&gt; tam32 {
     yazdir_metin("Merhaba");
     ver 0;
@@ -76,7 +76,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="02">
 <h2>02 · Sayı yazdır</h2>
-<p>tam32 işaretli bir tam sayıdır. yazdir_tam bu sayıyı bir satıra basar.</p>
+<p><code>tam32</code> işaretli tam sayı tipidir. <code>yazdir_tam</code> bir sayıyı tek satıra basar.</p>
 <p>Sayıyı tırnak içine alırsan yazıya dönüşür.</p>
 <pre><code>işlev main() -&gt; tam32 {
     yazdir_tam(12);
@@ -92,7 +92,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="03">
 <h2>03 · Bir değere ad ver</h2>
-<p>değişken ile bir ad seç. İki noktadan sonra tipi, eşittenden sonra değeri yaz.</p>
+<p><code>değişken</code> ile bir ad seç. İki noktadan sonra tipi, eşittenden sonra değeri yaz.</p>
 <p>Adı kullandığında program o değeri okur.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken kat: tam32 = 4;
@@ -110,7 +110,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 <section id="04">
 <h2>04 · Toplama</h2>
 <p>Artı işareti iki sayıyı toplar. Önce parantezin içi hesaplanır,</p>
-<p>sonra yazdir_tam sonucu yazar.</p>
+<p>sonra <code>yazdir_tam</code> sonucu yazar.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken dolu: tam32 = 6;
     yazdir_tam(dolu + 2);
@@ -136,7 +136,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 }
 </code></pre>
 <p>Çıktı <code>6</code></p>
-<p><strong>Dene</strong> · Puanı üçle değiştirmek yerine eski puana üç ekle.</p>
+<p><strong>Dene</strong> · Eski puana üç ekle.</p>
 <p><a href="#05basla">Başlangıç</a> <code>3</code> → <a href="#05cozum">Çözüm</a> <code>10</code></p>
 <p>• <code>puan += 3</code> (P101) Güncellemeyi açık atamayla yaz.</p>
 <p>• <code>puan = Puan</code> (T002) Büyük harf başka bir ad başlatır.</p>
@@ -195,7 +195,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="09">
 <h2>09 · Metni sakla</h2>
-<p>metin tipindeki bir ada tırnak içinde yazı ver.</p>
+<p><code>metin</code> tipindeki bir ada tırnak içinde yazı ver.</p>
 <p>Adı tırnaksız yazarsan sakladığın yazıyı alırsın.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken durak: metin = "İskele";
@@ -212,7 +212,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="10">
 <h2>10 · Metnin bayt sayısı</h2>
-<p>metin_uzunluk UTF-8 baytlarını sayar. Ç iki bayt, a ve y birer bayt tutar.</p>
+<p><code>metin_uzunluk</code> UTF-8 baytlarını sayar. Ç iki bayt, a ve y birer bayt tutar.</p>
 <p>Bu yüzden Çay üç harf olsa da sonuç dörttür.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken ad: metin = "Çay";
@@ -229,7 +229,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="11">
 <h2>11 · Koşullu komut</h2>
-<p>eğer doğru ile çalışırsa süslü ayraçların içini yürütür. yanlış ile atlar.</p>
+<p><code>eğer</code> koşulu <code>doğru</code> ise ayraçların içini çalıştırır. <code>yanlış</code> ise atlar.</p>
 <p>Son satırdaki sayı her iki durumda da yazılır.</p>
 <pre><code>işlev main() -&gt; tam32 {
     eğer doğru { yazdir_metin("Hazır"); }
@@ -266,7 +266,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="13">
 <h2>13 · Koşulu sakla</h2>
-<p>mantıksal iki değer alır. doğru ve yanlış tırnaksız yazılır.</p>
+<p><code>mantıksal</code> iki değer alır. <code>doğru</code> ve <code>yanlış</code> tırnaksız yazılır.</p>
 <p>Karşılaştırma sonucunu bir ada bağlayıp koşulda kullanabilirsin.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken stok: tam32 = 1;
@@ -287,7 +287,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="14">
 <h2>14 · İkinci yol</h2>
-<p>değilse yalnız koşul yanlış olduğunda çalışır. İki yoldan biri seçilir.</p>
+<p><code>değilse</code> yalnız koşul yanlış olduğunda çalışır. İki yoldan biri seçilir.</p>
 <p>Eşik değeri de ikinci yola gider.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken tutar: tam32 = 80;
@@ -299,13 +299,14 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 <p>Çıktı <code>Ücretsiz</code></p>
 <p><strong>Dene</strong> · Kargo 40 liradan başlayarak ücretsiz. Eşiği düzelt ve sınırda dene.</p>
 <p><a href="#14basla">Başlangıç</a> <code>Ücretli</code> → <a href="#14cozum">Çözüm</a> <code>Ücretsiz</code></p>
+<p>Çözümde tutarı sınırın altına indir. <code>39</code> → <code>Ücretli</code></p>
 <p>• <code>tutar &lt; sınır</code> (T002) Tanımsız sınır yerine 40 yaz.</p>
 <p>• <code>else</code> (P131) İkinci kolu değilse ile başlat.</p>
 <p><a href="#13">Geri</a> · <a href="#README">Dizin</a> · <a href="#15">İleri</a></p>
 </section>
 <section id="15">
 <h2>15 · İki koşulu birleştir</h2>
-<p>ve iki taraf da doğruysa doğru verir.</p>
+<p><code>ve</code> ile bağlanan iki koşul da doğruysa sonuç doğru olur.</p>
 <p>Örnekte hem alt hem üst sınıra bakıyoruz.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken saat: tam32 = 12;
@@ -325,8 +326,8 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 </section>
 <section id="16">
 <h2>16 · Koşulla tekrarla</h2>
-<p>iken her turdan önce koşulu sınar. Sayaç artmazsa döngü bitmeyebilir.</p>
-<p>Burada i sınır değerine ulaşınca durur.</p>
+<p><code>iken</code> her turdan önce koşulu sınar. Sayaç artmazsa döngü bitmeyebilir.</p>
+<p>Burada <code>i</code> üçe ulaşınca durur.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken i: tam32 = 0;
     iken i &lt; 3 {
@@ -346,7 +347,7 @@ section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b4481
 <section id="17">
 <h2>17 · Bir işlev tanımla</h2>
 <p>Girdinin adı ve tipi paranteze gelir. Okun sağı dönüş tipidir.</p>
-<p>ver sonucu çağrının yapıldığı yere yollar.</p>
+<p><code>ver</code> sonucu çağrının yapıldığı yere yollar.</p>
 <pre><code>işlev iki_kat(n: tam32) -&gt; tam32 { ver n * 2; }
 işlev main() -&gt; tam32 {
     yazdir_tam(iki_kat(6));
@@ -417,7 +418,7 @@ işlev main() -&gt; tam32 {
 </section>
 <section id="21">
 <h2>21 · Öğeleri say</h2>
-<p>dizi_boyut öğe sayısını verir. Bunun için tipi Dizi&lt;tam32&gt; diye yaz.</p>
+<p><code>dizi_boyut</code> öğe sayısını verir. Bunun için tipi <code>Dizi&lt;tam32&gt;</code> diye yaz.</p>
 <p>Açılı ayraçlar içindeki tam32 her öğenin tipidir.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken yük: Dizi&lt;tam32&gt; = [9, 8];
@@ -434,7 +435,7 @@ işlev main() -&gt; tam32 {
 </section>
 <section id="22">
 <h2>22 · Her öğeyi gez</h2>
-<p>için sırayla her öğeyi geçici bir ada bağlar.</p>
+<p><code>için</code> sırayla her öğeyi geçici bir ada bağlar.</p>
 <p>Her turda bu değeri toplama ekle.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken akım = [2, 3];
@@ -453,7 +454,7 @@ işlev main() -&gt; tam32 {
 </section>
 <section id="23">
 <h2>23 · Değere göre yol seç</h2>
-<p>eşleş kolları sırayla dener. Okun solu aranacak değer, sağı yapılacak iştir.</p>
+<p><code>eşleş</code> kolları sırayla dener. Okun solu aranacak değer, sağı yapılacak iştir.</p>
 <p>Alt çizgi geriye kalan her değeri karşılar.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken kat: tam32 = 2;
@@ -473,8 +474,8 @@ işlev main() -&gt; tam32 {
 </section>
 <section id="24">
 <h2>24 · Değer olmayabilir</h2>
-<p>seçimlik bir değer saklayabilir ya da boş kalabilir.</p>
-<p>değer kolunda n sayıyı alır. hiç kolunda sayı yoktur.</p>
+<p><code>seçimlik</code> bir değer saklayabilir ya da boş kalabilir.</p>
+<p><code>değer</code> kolunda <code>n</code> sayıyı alır. <code>hiç</code> kolunda sayı yoktur.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken sıra: seçimlik&lt;tam32&gt; = değer(6);
     eşleş sıra {
@@ -493,8 +494,8 @@ işlev main() -&gt; tam32 {
 </section>
 <section id="25">
 <h2>25 · Hatanın nedenini taşı</h2>
-<p>sonuç içinde ilk tip başarıya, ikincisi hataya aittir.</p>
-<p>tamam sayıyı taşır. hata ise neyin yanlış gittiğini söyler.</p>
+<p><code>sonuç</code> içinde ilk tip başarıya, ikincisi hataya aittir.</p>
+<p><code>tamam</code> sayıyı taşır. <code>hata</code> ise neyin yanlış gittiğini söyler.</p>
 <pre><code>işlev main() -&gt; tam32 {
     değişken bilet: sonuç&lt;tam32, metin&gt; = tamam(12);
     eşleş bilet {

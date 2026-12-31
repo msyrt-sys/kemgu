@@ -6,7 +6,7 @@ from pathlib import Path
 DURUMLAR = {
     "12": ("yaş < 13", [12, 14, 13], lambda x: (["İndirim"] if x < 13 else []) + [str(x)]),
     "13": ("stok < 5", [4, 6, 5], lambda x: (["Sipariş"] if x < 5 else []) + [str(x)]),
-    "14": ("tutar < 40", [40], lambda x: ["Ücretsiz" if x >= 40 else "Ücretli"]),
+    "14": ("tutar < 40", [40, 39], lambda x: ["Ücretsiz" if x >= 40 else "Ücretli"]),
     "15": ("8 < saat ve saat < 18", [7, 9, 17, 8, 18], lambda x: ["Açık" if x in range(9, 18) else "Kapalı"]),
 }
 
@@ -38,5 +38,5 @@ def dene(kok, yurut):
                     fark.add(j)
             sayi.append(len(fark))
         print("SINIR", n, *sayi)
-        if len(fark) != (3 if n == "14" else 4):
+        if len(fark) != 4:
             raise ValueError(("ayırt edilemeyen koşul", n, fark))
