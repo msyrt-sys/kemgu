@@ -22,3 +22,12 @@ derslerdeki 50 yanlışı ayrı ayrı uyguladım. 50 kez çıkış 1,
 P070 geliyor. Üç bozma reddedildi. T002 yerine T003 tanı farkı,
 tırnağı geri koyma çıkış 0, aynı yanlışın tekrarı iki yanlış
 denetiminde durdu. Bağlar geçti. Seçim test_tumu.
+
+## 3 · 05.20 · Sıra
+
+6,44 sn. Derleyicinin --ast dökümünü 75 kez okudum. Türler, işleçler,
+yerleşik çağrılar, ikinci kol, parametre sayısı ve tip çıkarımı dahil
+kavramları ilk dersleriyle eşledim. Örnek ve çözüm kendi konusunu
+göstermeli. Başlangıç o konuyu eksik bırakabilir. Derlenen 02–25
+örnekleri önceki derse alındığında 24/24 erken kullanım reddedildi.
+Seçim test_tumu.

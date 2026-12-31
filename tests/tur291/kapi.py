@@ -1,4 +1,6 @@
 """Depo kökünde çalıştır. Örneği doğrudan okurun sayfasından al."""
+import sira
+
 import os
 from pathlib import Path
 import re
@@ -27,10 +29,12 @@ def kos(*komut, rc=0):
     return r
 
 
-def calistir(dizin, kod, beklenen):
+def calistir(dizin, kod, beklenen, n, baslangic=False):
     dizin.mkdir()
     kaynak = dizin / "ana.kem"
     kaynak.write_text(kod, encoding="utf-8", newline="")
+    kullanilan = sira.kavramlar(kos(KEMGU, "--ast", kaynak).stdout)
+    sira.denetle(n, kullanilan, baslangic)
     ir = dizin / "ana.ll"
     sonuc = kos(KEMGU, "--llvm", kaynak)
     iste(sonuc.stdout and not sonuc.stderr, (kaynak, sonuc.stderr))
@@ -41,7 +45,7 @@ def calistir(dizin, kod, beklenen):
     cikti = r.stdout.replace(b"\r\n", b"\n") if EK else r.stdout
     iste(not r.stderr and cikti == (beklenen.replace(" / ", "\n") + "\n").encode(),
          ("çıktı", dizin.name, beklenen, cikti, r.stderr))
-    return kaynak
+    return kullanilan
 
 
 def ornek(metin):
@@ -72,20 +76,28 @@ def dersler(kok):
     retler = oku(Path("tests/tur291/yanlis.tsv")).splitlines()[1:]
     iste(len(retler) == 50, "50 yanlış")
     dizin = oku(BELGE / "README.md")
-    iste(re.findall(r"\]\((\d+).md\)", dizin) == DERSLER, "dizin")
+    iste(re.findall(r"\]\((\d+)\.md\)", dizin) == DERSLER, "dizin")
     for i, n in enumerate(DERSLER):
         m = oku(BELGE / f"{n}.md")
         iste(m.startswith(f"# {n} · ") and m.count("**Dene**") == 1, n)
         kod, cikti = ornek(m)
-        calistir(kok / n, kod, cikti)
+        kullanilan = calistir(kok / n, kod, cikti, n)
+        # Bir önceki sayfaya aynen taşınmış, hâlâ derlenebilen örnek.
+        if i:
+            try:
+                sira.denetle(DERSLER[i-1], kullanilan, baslangic=True)
+            except ValueError as e:
+                iste(e.args[0][0] == "sıra" and e.args[0][3], e)
+            else:
+                raise ValueError(("erken kullanım kabul edildi", n))
         yollar = re.findall(r"\[(Başlangıç|Çözüm)\]\(([^)]+)\) `([^`\n]+)`", m)
         iste(len(yollar) == 2 and yollar[0][2] != yollar[1][2], ("alıştırma", n))
         for (ad, yol, hedef), (etiket, dosya) in zip(yollar, [("Başlangıç", "basla"), ("Çözüm", "cozum")]):
             iste(ad == etiket and yol == f"../../ornekler/tur/{n}/{dosya}.kem", ("bağ", n))
             kaynak = oku(BELGE / yol)
-            calistir(kok / f"{n}-{dosya}", kaynak, hedef)
+            calistir(kok / f"{n}-{dosya}", kaynak, hedef, n, dosya == "basla")
         yanlislar(kok, n, m, kaynak, retler[2*i:2*i+2])
-    print("25 örnek, 25 başlangıç, 25 çözüm, 50 ret OK")
+    print("25 örnek, 25 başlangıç, 25 çözüm, 50 ret, 24 erken kullanım reddi OK")
 
 
 if __name__ == "__main__":
