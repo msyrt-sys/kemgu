@@ -1,0 +1,6 @@
+işlev main() -> tam32 {
+    değişken yaş: tam32 = 12;
+    eğer yaş < 10 { yazdir_metin("İndirim"); }
+    yazdir_tam(yaş);
+    ver 0;
+}

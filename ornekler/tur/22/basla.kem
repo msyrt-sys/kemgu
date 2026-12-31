@@ -1,0 +1,7 @@
+işlev main() -> tam32 {
+    değişken akım = [3, 5, 9];
+    değişken toplam: tam32 = 0;
+    için ölçüm: akım { toplam = toplam + 1; }
+    yazdir_tam(toplam);
+    ver 0;
+}

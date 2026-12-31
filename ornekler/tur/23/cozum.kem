@@ -1,0 +1,8 @@
+işlev main() -> tam32 {
+    değişken kat: tam32 = 0;
+    eşleş kat {
+        0 => { yazdir_metin("Giriş"); }
+        _ => { yazdir_metin("Üst"); }
+    }
+    ver 0;
+}

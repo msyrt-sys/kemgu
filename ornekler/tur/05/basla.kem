@@ -1,0 +1,6 @@
+işlev main() -> tam32 {
+    değişken puan: tam32 = 7;
+    puan = 3;
+    yazdir_tam(puan);
+    ver 0;
+}

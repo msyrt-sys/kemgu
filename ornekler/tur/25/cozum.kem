@@ -1,0 +1,8 @@
+işlev main() -> tam32 {
+    değişken bilet: sonuç<tam32, metin> = hata("Dolu");
+    eşleş bilet {
+        tamam(no) => { yazdir_tam(no); }
+        hata(neden) => { yazdir_metin(neden); }
+    }
+    ver 0;
+}

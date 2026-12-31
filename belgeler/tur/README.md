@@ -8,7 +8,10 @@ kurduktan sonra dosyanı kaydettiğin dizinde şu komutu çalıştır.
 kemgu calistir dene.kem
 ```
 
-Sonra alıştırmayı aynı dosyada dene.
+Başlangıç bağlantısındaki programı aynı dosyaya kopyala. Çalıştır ve değiştir.
+Okun solunda ilk çıktıyı, sağında hedefi görürsün. Sonra çözümle karşılaştır.
+İki yanlışı ayrı ayrı denemek için çözümde ilgili parçayı listedekiyle değiştir.
+Parantezdeki kod ilk hata iletisine aittir.
 Çıktıda eğik çizgi yeni satırı gösterir. Noktalı virgül komutu bitirir.
 Her sayfadaki Dizin bağlantısıyla buraya dönebilirsin.
 

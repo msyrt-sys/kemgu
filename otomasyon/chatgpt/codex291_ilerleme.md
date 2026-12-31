@@ -13,3 +13,12 @@ okudum. Tam takım seçildiğinde yalnız bölüm kapısını çalıştırdım.
 denetimi reddetti. Belge bağları 191 belgeyle geçti. Seçim test_tumu.
 İlk denemede olmayan bir yazdırma adı T002 verdi. Koşulu doğrudan
 eğer içinde gösterdim. Dizi boyu için G003 önerisiyle açık tip ekledim.
+
+## 2 · 05.19 · Alıştırmalar
+
+6,49 sn, 75 programın çıkışı 0 ve çıktısı tam eşit. Çözümlere
+derslerdeki 50 yanlışı ayrı ayrı uyguladım. 50 kez çıkış 1,
+51 konum ve ilk iletiler eşleşti. 22. derste in için P201 ardından
+P070 geliyor. Üç bozma reddedildi. T002 yerine T003 tanı farkı,
+tırnağı geri koyma çıkış 0, aynı yanlışın tekrarı iki yanlış
+denetiminde durdu. Bağlar geçti. Seçim test_tumu.

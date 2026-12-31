@@ -1,0 +1,8 @@
+işlev main() -> tam32 {
+    değişken i: tam32 = 1;
+    iken i < 6 {
+        i = i + 2;
+    }
+    yazdir_tam(i);
+    ver 0;
+}

@@ -1,0 +1,5 @@
+işlev üç_kat(n: tam32) -> tam32 { ver n; }
+işlev main() -> tam32 {
+    yazdir_tam(üç_kat(5));
+    ver 0;
+}

@@ -50,15 +50,42 @@ def ornek(metin):
     return kod, cikti
 
 
+def yanlislar(kok, n, m, cozum, satirlar):
+    parcalar = re.findall(r"^- `([^`\n]+)` \(([A-Z]\d{3})\) (.+)$", m, re.M)
+    iste(len({p for p, _, _ in parcalar}) == 2, ("iki yanlış", n))
+    for j, ((parca, kod, aciklama), satir) in enumerate(zip(parcalar, satirlar, strict=True)):
+        ders, eski, yerler, ileti = satir.split("\t")
+        iste(n == ders and cozum.count(eski) == 1 and len(aciklama.split()) >= 3,
+             ("yanlış örneği", n, satir))
+        kaynak = kok / f"{n}-yanlis{j}.kem"
+        kaynak.write_text(cozum.replace(eski, parca), encoding="utf-8", newline="")
+        r = kos(KEMGU, "--check", kaynak, rc=1)
+        tani = r.stderr.decode()
+        basliklar = re.findall(r"^hata\[(\w+)\]: (.+)$", tani, re.M)
+        yer = re.findall(r"^  --> .+:(\d+:\d+)$", tani, re.M)
+        gelen = ",".join(k + ":" + y for (k, _), y in zip(basliklar, yer, strict=True))
+        iste(gelen == yerler and basliklar[0][0] == kod and basliklar[0][1].startswith(ileti),
+             ("tanı", n, parca, yerler, tani))
+
+
 def dersler(kok):
+    retler = oku(Path("tests/tur291/yanlis.tsv")).splitlines()[1:]
+    iste(len(retler) == 50, "50 yanlış")
     dizin = oku(BELGE / "README.md")
     iste(re.findall(r"\]\((\d+).md\)", dizin) == DERSLER, "dizin")
-    for n in DERSLER:
+    for i, n in enumerate(DERSLER):
         m = oku(BELGE / f"{n}.md")
         iste(m.startswith(f"# {n} · ") and m.count("**Dene**") == 1, n)
         kod, cikti = ornek(m)
         calistir(kok / n, kod, cikti)
-    print("25 örnek OK")
+        yollar = re.findall(r"\[(Başlangıç|Çözüm)\]\(([^)]+)\) `([^`\n]+)`", m)
+        iste(len(yollar) == 2 and yollar[0][2] != yollar[1][2], ("alıştırma", n))
+        for (ad, yol, hedef), (etiket, dosya) in zip(yollar, [("Başlangıç", "basla"), ("Çözüm", "cozum")]):
+            iste(ad == etiket and yol == f"../../ornekler/tur/{n}/{dosya}.kem", ("bağ", n))
+            kaynak = oku(BELGE / yol)
+            calistir(kok / f"{n}-{dosya}", kaynak, hedef)
+        yanlislar(kok, n, m, kaynak, retler[2*i:2*i+2])
+    print("25 örnek, 25 başlangıç, 25 çözüm, 50 ret OK")
 
 
 if __name__ == "__main__":

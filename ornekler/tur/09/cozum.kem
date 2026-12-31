@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken durak: metin = "Çarşı";
+    yazdir_metin(durak);
+    ver 0;
+}

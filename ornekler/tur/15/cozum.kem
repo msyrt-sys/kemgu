@@ -1,0 +1,6 @@
+işlev main() -> tam32 {
+    değişken saat: tam32 = 7;
+    eğer 8 < saat ve saat < 18 { yazdir_metin("Açık"); }
+    değilse { yazdir_metin("Kapalı"); }
+    ver 0;
+}

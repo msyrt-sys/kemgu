@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    yazdir_tam(8);
+    ver 0;
+}
