@@ -8363,9 +8363,18 @@ işlev belge_dogrula(yol: metin,is: tam64,veri: Dizi<dtam8>,boy: tam32) -> tam64
             eğer n<0 { ver n; }
             ver -5;
         }
-        değişken i: tam32=0;
-        iken i<(n olarak tam32) {
-            eğer (veri[bas+i] olarak tam32)!=sis_bayt_al(is+(i olarak tam64)) {
+        // Kısa okumadan sonra başlangıç hizasız olabilir. Yalnız iki
+        // adres de hizalıysa tam sözcükleri karşılaştır, kuyruğu baytla bitir.
+        değişken i: tam64=0;
+        değişken adres: tam64=bayt_adres(veri,bas,n olarak tam32);
+        eğer adres!=0 ve ((adres|is)&7)==0 {
+            iken i+8<=n {
+                eğer sis_alan(adres+i,0)!=sis_alan(is+i,0) { sis_kapat(fd); ver -116; }
+                i=i+8;
+            }
+        }
+        iken i<n {
+            eğer ((veri[bas+(i olarak tam32)] olarak tam32)&255)!=sis_bayt_al(is+i) {
                 sis_kapat(fd); ver -116;
             }
             i=i+1;
