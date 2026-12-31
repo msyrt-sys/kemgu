@@ -1,0 +1,17 @@
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n { dizi_ekle(a, 1); i = i + 1; }
+    i = 2;
+    iken i <= (n - 1) / i {
+        eğer a[i] == 1 {
+            değişken j = i * i;
+            iken j < n { a[j] = 0; j = j + i; }
+        }
+        i = i + 1;
+    }
+    değişken s: tam64 = 0;
+    i = t + 2;
+    iken i < n { s = s + (a[i] olarak tam64); i = i + 1; }
+    ver s;
+}

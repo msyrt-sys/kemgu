@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken p: &seçimlik<tam32> = &hiç;
+    eşleş p { hiç => { yazdir("yok"); } değer(_) => {} }
+    ver 0;
+}

@@ -1,0 +1,5 @@
+// [D-1544] Yalın adıyla görünmeyen sabit (düz `kullan`, özel) desendeki adı engellemez.
+kullan d1544_a;
+işlev main() -> tam32 {
+    eşleş 40 { 1 => { ver 0; } AZ => { eşleş 1 { 0 => { ver 0; } GIZLI => { ver AZ + GIZLI + d1544_a::AZ; } } } }
+}

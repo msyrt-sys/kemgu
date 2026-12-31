@@ -1,0 +1,3 @@
+// RET RT005 2 51 1719090876
+gerçekzamanlı işlev f(g: işlev() -> tam32) { g(); }
+gerçekzamanlı işlev g() -> tam32 { ver 1; }

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::sonuc · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::sonuc</h1>
+<p><a href="../../stdlib/sonuc.kem">Kaynak</a> · 26 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#tamam_yap">tamam_yap</a></li>
+<li><a href="#hata_yap">hata_yap</a></li>
+<li><a href="#basarili_mi">basarili_mi</a></li>
+<li><a href="#basarisiz_mi">basarisiz_mi</a></li>
+<li><a href="#ya_da">ya_da</a></li>
+<li><a href="#harita">harita</a></li>
+<li><a href="#harita_hata">harita_hata</a></li>
+<li><a href="#bagla">bagla</a></li>
+<li><a href="#sonuc_to_opsiyonel">sonuc_to_opsiyonel</a></li>
+<li><a href="#sonuc_hata_opsiyonel">sonuc_hata_opsiyonel</a></li>
+<li><a href="#opsiyonel_to_sonuc">opsiyonel_to_sonuc</a></li>
+<li><a href="#KSonuc">KSonuc</a></li>
+<li><a href="#k_tamam">k_tamam</a></li>
+<li><a href="#k_hata">k_hata</a></li>
+<li><a href="#k_basarili_mi">k_basarili_mi</a></li>
+<li><a href="#k_basarisiz_mi">k_basarisiz_mi</a></li>
+<li><a href="#k_ya_da">k_ya_da</a></li>
+<li><a href="#k_hata_ya_da">k_hata_ya_da</a></li>
+<li><a href="#k_secimlik">k_secimlik</a></li>
+<li><a href="#k_hata_secimlik">k_hata_secimlik</a></li>
+<li><a href="#k_harita_tam">k_harita_tam</a></li>
+<li><a href="#k_harita_hata_tam">k_harita_hata_tam</a></li>
+<li><a href="#k_bagla_tam">k_bagla_tam</a></li>
+<li><a href="#k_alternatif">k_alternatif</a></li>
+<li><a href="#k_dene_tam">k_dene_tam</a></li>
+<li><a href="#k_esit_mi">k_esit_mi</a></li>
+</ul>
+<article id="tamam_yap"><h3><a href="#tamam_yap">tamam_yap</a></h3>
+<p>d değerinden başarı sonucu kurar.</p><pre>genel işlev tamam_yap&lt;T, E&gt;(d: T) -&gt; sonuç&lt;T, E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hata tipi bağlamdan gelmeli.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="hata_yap"><h3><a href="#hata_yap">hata_yap</a></h3>
+<p>h değerinden hata sonucu kurar.</p><pre>genel işlev hata_yap&lt;T, E&gt;(h: E) -&gt; sonuç&lt;T, E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarı tipi bağlamdan gelmeli.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="basarili_mi"><h3><a href="#basarili_mi">basarili_mi</a></h3>
+<p>r’nin tamam kolunda olduğunu sınar.</p><pre>genel işlev basarili_mi&lt;T, E&gt;(r: sonuç&lt;T, E&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hatada yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="basarisiz_mi"><h3><a href="#basarisiz_mi">basarisiz_mi</a></h3>
+<p>r’nin hata kolunda olduğunu sınar.</p><pre>genel işlev basarisiz_mi&lt;T, E&gt;(r: sonuç&lt;T, E&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarıda yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ya_da"><h3><a href="#ya_da">ya_da</a></h3>
+<p>Başarı değerini veya hatada varsayilan değerini verir.</p><pre>genel işlev ya_da&lt;T, E&gt;(r: sonuç&lt;T, E&gt;, varsayilan: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hata bilgisi atılır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="harita"><h3><a href="#harita">harita</a></h3>
+<p>r’nin başarı değerini f ile dönüştürür.</p><pre>genel işlev harita&lt;T, U, E&gt;(r: sonuç&lt;T, E&gt;, f: işlev(T) -&gt; U) -&gt; sonuç&lt;U, E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hata değişmeden geçer.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="dizi.html#harita">dizi::harita</a> <a href="opsiyonel.html#harita">opsiyonel::harita</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="harita_hata"><h3><a href="#harita_hata">harita_hata</a></h3>
+<p>r’nin hata değerini f ile dönüştürür.</p><pre>genel işlev harita_hata&lt;T, E, F&gt;(r: sonuç&lt;T, E&gt;, f: işlev(E) -&gt; F) -&gt; sonuç&lt;T, F&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarı değişmeden geçer.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bagla"><h3><a href="#bagla">bagla</a></h3>
+<p>r başarılıysa f’nin sonucunu verir.</p><pre>genel işlev bagla&lt;T, U, E&gt;(r: sonuç&lt;T, E&gt;, f: işlev(T) -&gt; sonuç&lt;U, E&gt;) -&gt; sonuç&lt;U, E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hatada f çağrılmaz.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="opsiyonel.html#bagla">opsiyonel::bagla</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sonuc_to_opsiyonel"><h3><a href="#sonuc_to_opsiyonel">sonuc_to_opsiyonel</a></h3>
+<p>r’nin başarı değerini seçimliğe çevirir.</p><pre>genel işlev sonuc_to_opsiyonel&lt;T, E&gt;(r: sonuç&lt;T, E&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hatada hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sonuc_hata_opsiyonel"><h3><a href="#sonuc_hata_opsiyonel">sonuc_hata_opsiyonel</a></h3>
+<p>r’nin hatasını seçimliğe çevirir.</p><pre>genel işlev sonuc_hata_opsiyonel&lt;T, E&gt;(r: sonuç&lt;T, E&gt;) -&gt; seçimlik&lt;E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarıda hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="opsiyonel_to_sonuc"><h3><a href="#opsiyonel_to_sonuc">opsiyonel_to_sonuc</a></h3>
+<p>opt içeriğinden başarı sonucu üretir.</p><pre>genel işlev opsiyonel_to_sonuc&lt;T, E&gt;(opt: seçimlik&lt;T&gt;, hata_degeri: E) -&gt; sonuç&lt;T, E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa hata_degeri ile hata.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Başarı ve hatayı ayrı dönüştürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="KSonuc"><h3><a href="#KSonuc">KSonuc</a></h3>
+<p>Başarıyı veya hatayı iki seçimlik alanda taşıyan uyumluluk yapısıdır.</p><pre>genel yapı KSonuc&lt;T, E&gt; { deger_d: seçimlik&lt;T&gt;; hata_d: seçimlik&lt;E&gt;; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Alanlar kapalı, k_tamam veya k_hata kullan.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_tamam"><h3><a href="#k_tamam">k_tamam</a></h3>
+<p>d değerinden başarılı KSonuc kurar.</p><pre>genel işlev k_tamam&lt;T, E&gt;(d: T) -&gt; KSonuc&lt;T, E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hata tipi bağlamdan gelmeli.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_hata"><h3><a href="#k_hata">k_hata</a></h3>
+<p>h değerinden hatalı KSonuc kurar.</p><pre>genel işlev k_hata&lt;T, E&gt;(h: E) -&gt; KSonuc&lt;T, E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarı tipi bağlamdan gelmeli.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_basarili_mi"><h3><a href="#k_basarili_mi">k_basarili_mi</a></h3>
+<p>r içinde başarı değeri olduğunu sınar.</p><pre>genel işlev k_basarili_mi&lt;T, E&gt;(r: KSonuc&lt;T, E&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hatada yanlış.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_basarisiz_mi"><h3><a href="#k_basarisiz_mi">k_basarisiz_mi</a></h3>
+<p>r içinde hata olduğunu sınar.</p><pre>genel işlev k_basarisiz_mi&lt;T, E&gt;(r: KSonuc&lt;T, E&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarıda yanlış.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_ya_da"><h3><a href="#k_ya_da">k_ya_da</a></h3>
+<p>r içindeki başarı değerini açar.</p><pre>genel işlev k_ya_da&lt;T, E&gt;(r: KSonuc&lt;T, E&gt;, varsayilan: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hatada varsayilan.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_hata_ya_da"><h3><a href="#k_hata_ya_da">k_hata_ya_da</a></h3>
+<p>r içindeki hatayı açar.</p><pre>genel işlev k_hata_ya_da&lt;T, E&gt;(r: KSonuc&lt;T, E&gt;, varsayilan: E) -&gt; E</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarıda varsayilan.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_secimlik"><h3><a href="#k_secimlik">k_secimlik</a></h3>
+<p>r’nin başarı alanını okur.</p><pre>genel işlev k_secimlik&lt;T, E&gt;(r: KSonuc&lt;T, E&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hatada hiç.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_hata_secimlik"><h3><a href="#k_hata_secimlik">k_hata_secimlik</a></h3>
+<p>r’nin hata alanını okur.</p><pre>genel işlev k_hata_secimlik&lt;T, E&gt;(r: KSonuc&lt;T, E&gt;) -&gt; seçimlik&lt;E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarıda hiç.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_harita_tam"><h3><a href="#k_harita_tam">k_harita_tam</a></h3>
+<p>Başarı sayısını f ile dönüştürür.</p><pre>genel işlev k_harita_tam(r: KSonuc&lt;tam32, metin&gt;, f: işlev(tam32) -&gt; tam32) -&gt; KSonuc&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hata değişmeden geçer.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_harita_hata_tam"><h3><a href="#k_harita_hata_tam">k_harita_hata_tam</a></h3>
+<p>Hata metnini g ile dönüştürür.</p><pre>genel işlev k_harita_hata_tam(r: KSonuc&lt;tam32, metin&gt;, g: işlev(metin) -&gt; metin) -&gt; KSonuc&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarı değişmeden geçer.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_bagla_tam"><h3><a href="#k_bagla_tam">k_bagla_tam</a></h3>
+<p>Başarı sayısını f’ye verip sonucunu döndürür.</p><pre>genel işlev k_bagla_tam(r: KSonuc&lt;tam32, metin&gt;, f: işlev(tam32) -&gt; KSonuc&lt;tam32, metin&gt;) -&gt; KSonuc&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hatada f çağrılmaz.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_alternatif"><h3><a href="#k_alternatif">k_alternatif</a></h3>
+<p>a başarılıysa a’yı, aksi halde b’yi verir.</p><pre>genel işlev k_alternatif&lt;T, E&gt;(a: KSonuc&lt;T, E&gt;, b: KSonuc&lt;T, E&gt;) -&gt; KSonuc&lt;T, E&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İkisi de hatalıysa b’nin hatası.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_dene_tam"><h3><a href="#k_dene_tam">k_dene_tam</a></h3>
+<p>Başarı sayısını devam işlevine geçirir.</p><pre>genel işlev k_dene_tam(r: KSonuc&lt;tam32, metin&gt;, devam: işlev(tam32) -&gt; KSonuc&lt;tam32, metin&gt;) -&gt; KSonuc&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Hatada devam çağrılmaz.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="k_esit_mi"><h3><a href="#k_esit_mi">k_esit_mi</a></h3>
+<p>İki sonucun etiketini ve içeriğini karşılaştırır.</p><pre>genel işlev k_esit_mi&lt;T, E&gt;(a: KSonuc&lt;T, E&gt;, b: KSonuc&lt;T, E&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İki tip için de eşitlik tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Yapı tabanlı sonuçla çalışma</a> <a href="#KSonuc">KSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Başarı ve hatayı ayrı dönüştürme</h2>
+<div class="baglar"><a href="#tamam_yap">tamam_yap</a> <a href="#hata_yap">hata_yap</a> <a href="#basarili_mi">basarili_mi</a> <a href="#basarisiz_mi">basarisiz_mi</a> <a href="#ya_da">ya_da</a> <a href="#harita">harita</a> <a href="#harita_hata">harita_hata</a> <a href="#bagla">bagla</a> <a href="#sonuc_to_opsiyonel">sonuc_to_opsiyonel</a> <a href="#sonuc_hata_opsiyonel">sonuc_hata_opsiyonel</a> <a href="#opsiyonel_to_sonuc">opsiyonel_to_sonuc</a></div>
+<pre class="program"><code>kullan stdlib::sonuc::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev artir(n: tam32) -&gt; tam32 { ver n + 1; }
+işlev iki(n: tam32) -&gt; sonuç&lt;tam32, tam32&gt; { ver tamam(n * 2); }
+işlev main() -&gt; tam32 {
+    değişken a: sonuç&lt;tam32, tam32&gt; = tamam_yap(3);
+    değişken b: sonuç&lt;tam32, tam32&gt; = hata_yap(7);
+    durum(basarili_mi(a));
+    durum(basarisiz_mi(b));
+    yazdir_tam(ya_da(b, 42));
+    secim(sonuc_to_opsiyonel(harita(a, artir)));
+    secim(sonuc_hata_opsiyonel(harita_hata(b, artir)));
+    yazdir_tam(ya_da(bagla(a, iki), 0));
+    değişken s: seçimlik&lt;tam32&gt; = hiç;
+    secim(sonuc_hata_opsiyonel(opsiyonel_to_sonuc(s, 9)));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+evet
+42
+4
+8
+6
+9
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Yapı tabanlı sonuçla çalışma</h2>
+<div class="baglar"><a href="#KSonuc">KSonuc</a> <a href="#k_tamam">k_tamam</a> <a href="#k_hata">k_hata</a> <a href="#k_basarili_mi">k_basarili_mi</a> <a href="#k_basarisiz_mi">k_basarisiz_mi</a> <a href="#k_ya_da">k_ya_da</a> <a href="#k_hata_ya_da">k_hata_ya_da</a> <a href="#k_secimlik">k_secimlik</a> <a href="#k_hata_secimlik">k_hata_secimlik</a> <a href="#k_harita_tam">k_harita_tam</a> <a href="#k_harita_hata_tam">k_harita_hata_tam</a> <a href="#k_bagla_tam">k_bagla_tam</a> <a href="#k_alternatif">k_alternatif</a> <a href="#k_dene_tam">k_dene_tam</a> <a href="#k_esit_mi">k_esit_mi</a></div>
+<pre class="program"><code>kullan stdlib::sonuc::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev metin_sec(x: seçimlik&lt;metin&gt;) {
+    eşleş x { değer(s) =&gt; { yazdir_metin(s); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev artir(n: tam32) -&gt; tam32 { ver n + 1; }
+işlev iki(n: tam32) -&gt; KSonuc&lt;tam32, metin&gt; { ver k_tamam(n * 2); }
+işlev ekle(s: metin) -&gt; metin { ver metin_birlestir(s, &quot;!&quot;); }
+işlev main() -&gt; tam32 {
+    değişken a: KSonuc&lt;tam32, metin&gt; = k_tamam(3);
+    değişken b: KSonuc&lt;tam32, metin&gt; = k_hata(&quot;eksik&quot;);
+    durum(k_basarili_mi(a));
+    durum(k_basarisiz_mi(b));
+    yazdir_tam(k_ya_da(b, 5));
+    yazdir_metin(k_hata_ya_da(a, &quot;yok&quot;));
+    secim(k_secimlik(k_harita_tam(a, artir)));
+    metin_sec(k_hata_secimlik(k_harita_hata_tam(b, ekle)));
+    secim(k_secimlik(k_bagla_tam(a, iki)));
+    secim(k_secimlik(k_alternatif(b, a)));
+    secim(k_secimlik(k_dene_tam(a, iki)));
+    durum(k_esit_mi(a, b));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+evet
+5
+yok
+4
+eksik!
+6
+3
+6
+hayır
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

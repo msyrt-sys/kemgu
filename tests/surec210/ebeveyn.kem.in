@@ -1,0 +1,20 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(128);
+    değişken yol: metin="/ev/bin/k.elf";
+    değişken i: tam64=0;
+    iken i<12 {
+        değişken pid: tam64=sis_baslat(yol,0);
+        eğer pid<1 veya sis_bekle(pid,p)!=0 veya sis_alan(p,0)!=0 { ver 21; }
+        eğer sis_alan(p,1)!=0 { ver sis_alan(p,1); }
+        i=i+1;
+    }
+    kag_koy(p,0,sis_metin_adres(yol));
+    kag_koy(p,1,sis_metin_adres("bekle"));
+    kag_koy(p,2,0);
+    değişken a: tam64=sis_baslat(yol,p);
+    değişken b: tam64=sis_baslat(yol,p);
+    eğer a<1 veya b<=a { ver 22; }
+    kag_satir("KARDES210");
+    eğer sis_bekle(a,p)!=0 { ver 23; }
+    ver 24;
+}

@@ -1,0 +1,42 @@
+// [D-1620] Dizi döndüren görev bölgesinden bir şeyi BAŞKA yoldan da dışarı veriyor: bölge sonucunkine katılıp tur sonunda bırakılırsa
+// dışarıdaki göz serbest belleği gösterir (ASan heap-use-after-free). Sonuçlar bilerek tur bölgesinde ölür, kaçan sonra okunur.
+// RHO_BEKLE: 0,0,0,0,0,0
+// DONUS_BEKLE: 0,0,0,0,0,0
+yapı K { xs: Dizi<tam32>; }
+işlev koy(k: Dizi<Dizi<tam32>>, v: Dizi<tam32>) -> tam32 { k[0] = v; ver 0; }
+işlev buyut(d: Dizi<tam32>) -> tam32 { değişken i: tam32 = 0; iken i < 40 { dizi_ekle(d, 1); i = i + 1; } ver 0; }
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken kap: Dizi<Dizi<tam32>> = [[0]]; değişken kap2: Dizi<Dizi<tam32>> = kap;
+    değişken kab: Dizi<Dizi<tam32>> = [[0]]; değişken kab2: Dizi<Dizi<tam32>> = kab;
+    değişken buy: Dizi<tam32> = [1]; değişken buy2: Dizi<tam32> = buy;
+    değişken met: Dizi<metin> = ["a"]; değişken met2: Dizi<metin> = met;
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken gd: Dizi<Dizi<tam32>> = [[0]]; değişken gd2: Dizi<Dizi<tam32>> = gd;
+    değişken f = || { değişken y: Dizi<tam32> = [6]; dizi_yaz(gd, 0, y); ver 0; };
+    değişken i: tam32 = 0;
+    iken i < 1 {
+        eşleş görev_başlat(|| { değişken y: Dizi<tam32> = [6]; dizi_yaz(kap, 0, y); değişken r: Dizi<tam32> = [1]; ver r; }) {
+            tamam(g) => { değişken d: Dizi<tam32> = görev_birleştir(g); t = t + d[0]; } hata(_) => { ver 1; }
+        }
+        eşleş görev_başlat(|| { değişken y: Dizi<tam32> = [6]; koy(kab, y); değişken r: Dizi<tam32> = [1]; ver r; }) {
+            tamam(g) => { değişken d: Dizi<tam32> = görev_birleştir(g); t = t + d[0]; } hata(_) => { ver 2; }
+        }
+        eşleş görev_başlat(|| { buyut(buy); değişken r: Dizi<tam32> = [1]; ver r; }) {
+            tamam(g) => { değişken d: Dizi<tam32> = görev_birleştir(g); t = t + d[0]; } hata(_) => { ver 3; }
+        }
+        eşleş görev_başlat(|| { dizi_yaz(met, 0, tam_metin(1234)); değişken r: Dizi<tam32> = [1]; ver r; }) {
+            tamam(g) => { değişken d: Dizi<tam32> = görev_birleştir(g); t = t + d[0]; } hata(_) => { ver 4; }
+        }
+        eşleş görev_başlat(|| { değişken y: Dizi<tam32> = [6]; kanal_gönder(k, y); değişken r: Dizi<tam32> = [1]; ver r; }) {
+            tamam(g) => { değişken d: Dizi<tam32> = görev_birleştir(g); t = t + d[0]; } hata(_) => { ver 5; }
+        }
+        eşleş görev_başlat(|| { değişken z: tam32 = f(); değişken r: Dizi<tam32> = [1 + z]; ver r; }) {
+            tamam(g) => { değişken d: Dizi<tam32> = görev_birleştir(g); t = t + d[0]; } hata(_) => { ver 6; }
+        }
+        i = i + 1;
+    }
+    değişken gelen: Dizi<tam32> = kanal_al(k);
+    değişken a: Dizi<tam32> = kap2[0]; değişken b: Dizi<tam32> = kab2[0]; değişken c: Dizi<tam32> = gd2[0];
+    ver t + a[0] + b[0] + c[0] + gelen[0] + metin_uzunluk(met2[0]) + buy2[40] + 7;
+}

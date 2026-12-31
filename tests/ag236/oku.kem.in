@@ -1,0 +1,41 @@
+kullan drivers::ag::tcp::{ TcpBag, TCP_BAGLI, tcp_yeni, tcp_rx_ilan };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+yapı SkKayit { tur: tam32; tcp: tam64; durum: tam32; hata_kodu: tam32; }
+sabit PARCA_SINIR: tam32=16384;
+küresel değişken taban: tam64=0;
+küresel değişken uyanik: tam64=0;
+çıplak işlev ag_tcp_uyandir(a: tam64) { uyanik=a; }
+küresel değişken iz: tam64=0;
+çıplak işlev kxm_o64(a: tam64) -> tam64 {
+    eğer a==taban+608 { ver 7; }
+    eğer a==taban+512 { ver taban+1024; }
+    ver 0;
+}
+çıplak işlev kem_mmio_oku32(a: tam64) -> tam64 {
+    eğer a==taban+576 { ver 4; }
+    eğer a==taban+528 { ver 1; }
+    ver 0;
+}
+çıplak işlev kxs_aralik(a: tam64,n: tam64,yaz: mantıksal) -> mantıksal { ver yaz ve a==32 ve n==16; }
+çıplak işlev ks_bayt_kopyala(a: tam64,b: tam64,n: tam64) {
+    eğer iz==0 ve a==32 ve b==taban+1024+131069 ve n==3 { iz=1; }
+    değilse eğer iz==1 ve a==35 ve b==taban+1024 ve n==13 { iz=2; }
+    değilse { iz= -1; }
+}
+işlev main() -> tam32 {
+    değişken b: TcpBag=tcp_yeni(1,2,3,4,5,bayt_sifir(131072),bayt_sifir(8));
+    b.durum=TCP_BAGLI; b.rx_boy=131072; b.rx_ilk=131069;
+    güvensiz {
+        taban=((&değişken b) olarak *TcpBag) olarak tam64;
+        değişken s: SkKayit=SkKayit {tur:1,tcp:taban,durum:2,hata_kodu:0};
+        eğer ks_tcp_oku(&s,8,32,16)!= -1 { ver 30; }
+        eğer ks_tcp_oku(&s,7,33,16)!= -14 { ver 31; }
+        eğer iz!=0 veya b.rx_boy!=131072 veya b.rx_ilk!=131069 veya b.onay { ver 32; }
+        // Python: divmod(131069+16,131072)=(1,13), 131072-16=131056.
+        eğer ks_tcp_oku(&s,7,32,16)!=16 veya iz!=2 { ver 33; }
+        eğer b.rx_ilk!=13 veya b.rx_boy!=131056 { ver 34; }
+        eğer değil b.onay veya uyanik!=taban { ver 35; }
+    }
+    ver 0;
+}

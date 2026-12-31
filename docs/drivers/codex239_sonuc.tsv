@@ -1,0 +1,584 @@
+maddeler	örnek	tür	beklenen	ölçülen
+DT-SOZDIZIM-001.09	B01	kabul	(0, b'1235\n', b'', None)	(0, b'1235\n', b'', None)
+DT-SOZDIZIM-001.09	B02	kabul	(0, b'3120\n', b'', None)	(0, b'3120\n', b'', None)
+DT-SOZDIZIM-001.10	B03	kabul	(0, b'211\n', b'', None)	(0, b'211\n', b'', None)
+DT-SOZDIZIM-001.09	B04	kabul	(0, b'323\n', b'', None)	(0, b'323\n', b'', None)
+DT-SOZDIZIM-001.11	B05	kabul	(0, b'133\n', b'', None)	(0, b'133\n', b'', None)
+DT-SOZDIZIM-001.11	B06	kabul	(0, b'123\n', b'', None)	(0, b'123\n', b'', None)
+DT-SOZDIZIM-001.04	B07	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-SOZDIZIM-002.05,DT-SOZDIZIM-002.10,DT-SOZDIZIM-002.11	B10	kabul	(0, b'18\n', b'', None)	(0, b'18\n', b'', None)
+DT-SOZDIZIM-002.05,DT-SOZDIZIM-002.10,DT-SOZDIZIM-002.11	B11	kabul	(0, b'12\n', b'', None)	(0, b'12\n', b'', None)
+DT-TIP-007.10	B12	kabul	(0, b'23\n', b'', None)	(0, b'23\n', b'', None)
+DT-TIP-007.10	B13	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-BEL-001.19	B14	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-BEL-001.24	B15	kabul	(0, b'7\n3\n', b'', None)	(0, b'7\n3\n', b'', None)
+DT-BEL-001.24	B16	kabul	(0, b'8\n', b'', None)	(0, b'8\n', b'', None)
+DT-BEL-001.25	B17	kabul	(0, b'a\nab\n', b'', None)	(0, b'a\nab\n', b'', None)
+DT-YER-002.04	B18	kabul	(0, b'abc\n', b'', None)	(0, b'abc\n', b'', None)
+DT-TIP-005.08,DT-TIP-005.09	B19	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-005.08,DT-TIP-005.09	B20	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-BEL-001.23	B21	kabul	(0, b'1\n1\n', b'', None)	(0, b'1\n1\n', b'', None)
+DT-BEL-001.23	B22	kabul	(0, b'1\n1\n', b'', None)	(0, b'1\n1\n', b'', None)
+DT-BEL-001.23	B23	kabul	(0, b'1\n1\n', b'', None)	(0, b'1\n1\n', b'', None)
+DT-BEL-001.23	B24	kabul	(0, b'1\n1\n', b'', None)	(0, b'1\n1\n', b'', None)
+DT-BEL-001.24	B25	kabul	(0, b'6\n', b'', None)	(0, b'6\n', b'', None)
+DT-BEL-001.24	B26	kabul	(0, b'6\n', b'', None)	(0, b'6\n', b'', None)
+DT-BEL-001.24	B27	kabul	(0, b'6\n', b'', None)	(0, b'6\n', b'', None)
+DT-TIP-005.06,DT-TIP-005.10	B30	kabul	(0, b'8\n', b'', None)	(0, b'8\n', b'', None)
+DT-MOD-001.01,DT-MOD-001.02,DT-MOD-001.03,DT-MOD-001.04	B31	kabul	(0, b'43\n', b'', None)	(0, b'43\n', b'', None)
+DT-MOD-001.01,DT-MOD-001.02,DT-MOD-001.03,DT-MOD-001.04	B32	ret	T024	T024:2:19
+DT-TIP-007.11	B33	kabul	(0, b'35\n', b'', None)	(0, b'35\n', b'', None)
+DT-SOZDIZIM-003.06	B34	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-SOZDIZIM-003.07,DT-SOZDIZIM-003.08	B35	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-BEL-004.03,DT-BEL-004.04,DT-BEL-004.05	B36	kabul	(0, b'74\n', b'', None)	(0, b'74\n', b'', None)
+DT-BEL-004.03,DT-BEL-004.04,DT-BEL-004.05	B37	ret	E012	E012:2:1
+DT-TIP-003.03,DT-TIP-003.05	B41	kabul	(0, b'-1\n', b'', None)	(0, b'-1\n', b'', None)
+DT-TIP-003.07,DT-TIP-003.08	B42	kabul	(0, b'-3\n0\n', b'', None)	(0, b'-3\n0\n', b'', None)
+DT-CAL-001.13	B44	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-BEL-004.08	B46	ret	G001	G001:2:25
+DT-BEL-004.08	B47	ret	G001	G001:2:15
+DT-CAL-002.06	B48	kabul	(-6, b'\xc3\xb6nce\n', b'PANIK: sifira bolme\n', None)	(-6, b'\xc3\xb6nce\n', b'PANIK: sifira bolme\n', None)
+DT-SOZ-002.01,DT-SOZ-002.02,DT-SOZ-002.03,DT-SOZ-002.04,DT-SOZ-002.07,DT-SOZ-002.08	B51	kabul	(0, b'19\n', b'', None)	(0, b'19\n', b'', None)
+DT-MOD-001.01,DT-MOD-001.02,DT-MOD-001.03,DT-MOD-001.04	B52	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-MOD-001.01,DT-MOD-001.02,DT-MOD-001.03,DT-MOD-001.04	B53	kabul	(0, b'341\n', b'', None)	(0, b'341\n', b'', None)
+DT-CAL-001.12	B54	kabul	(0, b'-9223372036854775808\n0\n', b'', None)	(0, b'-9223372036854775808\n0\n', b'', None)
+DT-CAL-001.12	B55	kabul	(0, b'-32768\n0\n', b'', None)	(0, b'-32768\n0\n', b'', None)
+DT-BEL-001.20,DT-BEL-001.21	B56	ret	T022	T022:1:31
+DT-TIP-010.13	B57	kabul	(0, b'8\n1\n', b'', None)	(0, b'8\n1\n', b'', None)
+DT-TIP-008.21,DT-TIP-008.22	B58	kabul	(0, b'3\n7\n', b'', None)	(0, b'3\n7\n', b'', None)
+DT-BEL-004.03,DT-BEL-004.04,DT-BEL-004.05	B60	ret	E012	E012:2:1
+DT-TIP-007.11	B62	kabul	(0, b'21\n', b'', None)	(0, b'21\n', b'', None)
+DT-MOD-002.24	C239-001	ayrışma	T001	kabul
+DT-BEL-001.01,DT-BEL-001.02,DT-BEL-001.04,DT-BEL-001.05,DT-BEL-001.07	DT-BEL-001#1	kabul	(0, b'6\n', b'', None)	(0, b'6\n', b'', None)
+DT-BEL-001.22	DT-BEL-001#2	kabul	(0, b'13\n', b'', None)	(0, b'13\n', b'', None)
+DT-BEL-001.01,DT-BEL-001.02,DT-BEL-001.04,DT-BEL-001.05,DT-BEL-001.07,DT-BEL-001.19,DT-BEL-001.24	DT-BEL-001#3	ret	T022	T022:1:36
+DT-BEL-001.08,DT-BEL-001.09,DT-BEL-001.10,DT-BEL-001.17,DT-BEL-001.23	DT-BEL-001#4	ret	G006	G006:3:9
+DT-BEL-001.12,DT-BEL-001.13,DT-BEL-001.14	DT-BEL-001#5	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-BEL-001.12,DT-BEL-001.13,DT-BEL-001.14	DT-BEL-001#6	ret	G006	G006:2:9
+DT-BEL-001.28,DT-BEL-001.29,DT-BEL-001.30,DT-BEL-001.31	DT-BEL-001#7	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-BEL-001.28,DT-BEL-001.29,DT-BEL-001.30,DT-BEL-001.31,DT-BEL-001.33,DT-BEL-001.34,DT-BEL-001.35	DT-BEL-001#8	ret	T054	T054:4:24
+DT-BEL-001.33,DT-BEL-001.34,DT-BEL-001.35	DT-BEL-001#9	kabul	(0, b'2\n3\n4\n4\n', b'', None)	(0, b'2\n3\n4\n4\n', b'', None)
+DT-BEL-002.01,DT-BEL-002.02,DT-BEL-002.03,DT-BEL-002.04	DT-BEL-002#1	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-BEL-002.01,DT-BEL-002.02,DT-BEL-002.03,DT-BEL-002.04	DT-BEL-002#2	ret	L002	L002:5:10
+DT-BEL-002.07,DT-BEL-002.09,DT-BEL-002.15,DT-BEL-002.16,DT-BEL-002.17,DT-BEL-002.18,DT-BEL-002.19,DT-BEL-002.20	DT-BEL-002#3	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-BEL-002.15,DT-BEL-002.16,DT-BEL-002.17,DT-BEL-002.18,DT-BEL-002.19,DT-BEL-002.20	DT-BEL-002#4	ret	L001	L001:4:5
+DT-BEL-003.01,DT-BEL-003.04,DT-BEL-003.08	DT-BEL-003#1	kabul	(0, b'9\n', b'', None)	(0, b'9\n', b'', None)
+DT-BEL-003.06,DT-BEL-003.07,DT-BEL-003.15	DT-BEL-003#2	ret	CP004	CP004:4:30
+DT-BEL-003.01,DT-BEL-003.04,DT-BEL-003.08	DT-BEL-003#3	ret	CP005	CP005:3:5
+DT-BEL-004.03,DT-BEL-004.04,DT-BEL-004.05	DT-BEL-004#1	kabul	(0, b'-1\n0\n', b'', None)	(0, b'-1\n0\n', b'', None)
+DT-BEL-004.03,DT-BEL-004.04,DT-BEL-004.05	DT-BEL-004#2	ret	E011	E011:1:1,E012:1:1
+DT-BEL-004.03,DT-BEL-004.04,DT-BEL-004.05	DT-BEL-004#3	ret	E010	E010:2:30
+DT-BEL-005.02,DT-BEL-005.03,DT-TIP-004.06,DT-TIP-004.07,DT-TIP-004.08	DT-BEL-005#1	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-BEL-005.02,DT-BEL-005.03,DT-TIP-004.06,DT-TIP-004.07,DT-TIP-004.08	DT-BEL-005#2	ret	G003	G003:4:13
+DT-BEL-002.11,DT-BEL-006.01,DT-BEL-006.02,DT-BEL-006.03	DT-BEL-006#1	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-BEL-006.01,DT-BEL-006.02,DT-BEL-006.03	DT-BEL-006#2	ret	L001	L001:3:5
+DT-BEL-006.01,DT-BEL-006.02,DT-BEL-006.03	DT-BEL-006#3	ret	L001	L001:3:9
+DT-BEL-001.11,DT-BEL-004.01,DT-BEL-004.02,DT-BEL-004.09,DT-BEL-004.10,DT-BEL-004.11,DT-BEL-004.12,DT-BEL-007.01,DT-BEL-007.02	DT-BEL-007#1	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-BEL-001.11,DT-BEL-004.01,DT-BEL-004.02,DT-BEL-004.09,DT-BEL-004.10,DT-BEL-004.11,DT-BEL-004.12,DT-BEL-007.01,DT-BEL-007.02	DT-BEL-007#2	ret	G001	G001:1:38
+DT-CAL-001.01,DT-CAL-001.02,DT-CAL-001.03,DT-CAL-001.05,DT-CAL-001.06,DT-CAL-001.07,DT-CAL-001.08,DT-CAL-001.09,DT-CAL-001.10,DT-CAL-001.11	DT-CAL-001#1	kabul	(7, b'-128\n-3\n-1\n8\n-4\n', b'', None)	(7, b'-128\n-3\n-1\n8\n-4\n', b'', None)
+DT-CAL-001.05,DT-CAL-001.06,DT-CAL-001.07,DT-CAL-001.08,DT-CAL-001.09	DT-CAL-001#2	ret	T028	T028:2:24
+DT-CAL-002.01,DT-CAL-002.02,DT-CAL-002.03,DT-CAL-002.04,DT-CAL-002.05	DT-CAL-002#1	kabul	(0, b'6\n8\n', b'', None)	(0, b'6\n8\n', b'', None)
+DT-CAL-002.01,DT-CAL-002.02,DT-CAL-002.03,DT-CAL-002.04,DT-CAL-002.05	DT-CAL-002#2	ret	T005	T005:3:17
+DT-ES-001.01,DT-ES-001.02,DT-ES-001.03,DT-ES-001.04,DT-ES-001.05,DT-ES-001.07	DT-ES-001#1	kabul	(0, b'9\n', b'', None)	(0, b'9\n', b'', None)
+DT-ES-001.11,DT-ES-001.12,DT-ES-001.13,DT-ES-001.14,DT-ES-001.16,DT-ES-001.17	DT-ES-001#2	ret	DRF006	DRF006:2:19,DRF006:2:52
+DT-ES-002.01,DT-ES-002.03,DT-ES-002.04,DT-ES-002.05,DT-ES-002.06	DT-ES-002#1	kabul	(0, b'8\n', b'', None)	(0, b'8\n', b'', None)
+DT-ES-002.01,DT-ES-002.03,DT-ES-002.04,DT-ES-002.06	DT-ES-002#2	ret	CT004	CT004:3:22
+DT-ES-003.01,DT-ES-003.02,DT-ES-003.03,DT-ES-003.06	DT-ES-003#1	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-ES-003.01,DT-ES-003.02,DT-ES-003.03,DT-ES-003.06	DT-ES-003#2	ret	RT002	RT002:2:5
+DT-ES-004.01,DT-ES-004.02,DT-ES-004.03	DT-ES-004#1	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-ES-001.15,DT-ES-004.01,DT-ES-004.02,DT-ES-004.03	DT-ES-004#2	ret	DRF007	DRF007:4:19
+DT-ES-004.01,DT-ES-004.02,DT-ES-004.03	DT-ES-004#3	ret	DRF007	DRF007:1:42
+DT-ES-002.02,DT-ES-005.01,DT-ES-005.02	DT-ES-005#1	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-ES-002.02,DT-ES-005.01,DT-ES-005.02	DT-ES-005#2	ret	CT001	CT001:3:5
+DT-ES-006.01,DT-ES-006.02	DT-ES-006#1	kabul	(0, b'9\n', b'', None)	(0, b'9\n', b'', None)
+DT-ES-006.01,DT-ES-006.02	DT-ES-006#2	ret	RT004	RT004:2:52
+DT-MOD-001.01,DT-MOD-001.02,DT-MOD-001.03,DT-MOD-001.04	DT-MOD-001#1	kabul	(0, b'4\n1\n', b'', None)	(0, b'4\n1\n', b'', None)
+DT-MOD-001.01,DT-MOD-001.02,DT-MOD-001.03,DT-MOD-001.04	DT-MOD-001#2	ret	T024	T024:3:5
+DT-MOD-002.01,DT-MOD-002.02,DT-MOD-002.03	DT-MOD-002#1	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-MOD-002.04,DT-MOD-002.05,DT-MOD-002.28	DT-MOD-002#2	kabul	(0, b'12\n', b'', None)	(0, b'12\n', b'', None)
+DT-MOD-002.01,DT-MOD-002.02,DT-MOD-002.03,DT-MOD-002.11	DT-MOD-002#3	ret	T040	T040:1:1
+DT-MOD-002.25,DT-MOD-002.26	DT-MOD-002#4	kabul	(0, b'9\n', b'', None)	(0, b'9\n', b'', None)
+DT-MOD-002.25,DT-MOD-002.26	DT-MOD-002#5	ret	T002	T002:2:30
+DT-MOD-003.01,DT-MOD-003.02	DT-MOD-003#1	kabul	(0, b'9\n', b'', None)	(0, b'9\n', b'', None)
+DT-MOD-003.01,DT-MOD-003.02	DT-MOD-003#2	ret	T041	T041:4:10
+DT-SOZ-001.01,DT-SOZ-001.02,DT-SOZ-001.03,DT-SOZ-001.04,DT-SOZ-001.05,DT-SOZ-001.06,DT-SOZ-001.07,DT-SOZ-001.08	DT-SOZ-001#1	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-SOZ-001.01,DT-SOZ-001.02,DT-SOZ-001.03,DT-SOZ-001.04,DT-SOZ-001.05,DT-SOZ-001.10,DT-SOZ-001.11,DT-SOZ-001.12,DT-SOZ-001.13,DT-SOZ-001.14	DT-SOZ-001#2	ret	P046	P046:2:16
+DT-SOZ-001.08	DT-SOZ-001#3	ret	L012	L012:2:1
+DT-SOZ-001.09	DT-SOZ-001#4	ret	L013	L013:2:11
+DT-SOZ-002.01,DT-SOZ-002.02,DT-SOZ-002.03,DT-SOZ-002.04,DT-SOZ-002.07,DT-SOZ-002.08	DT-SOZ-002#1	kabul	(0, b'1021\n25\n', b'', None)	(0, b'1021\n25\n', b'', None)
+DT-SOZ-002.01,DT-SOZ-002.02,DT-SOZ-002.03,DT-SOZ-002.04,DT-SOZ-002.07,DT-SOZ-002.08	DT-SOZ-002#2	ret	P082	P082:2:24
+DT-SOZ-002.01,DT-SOZ-002.02,DT-SOZ-002.03,DT-SOZ-002.04,DT-SOZ-002.07,DT-SOZ-002.08	DT-SOZ-002#3	ret	L013	L013:2:9
+DT-SOZ-003.01,DT-SOZ-003.02,DT-SOZ-003.03,DT-SOZ-003.04,DT-SOZ-003.05,DT-SOZ-003.06,DT-SOZ-003.07,DT-SOZ-003.08,DT-SOZ-003.09,DT-SOZ-003.10,DT-SOZ-003.11,DT-SOZ-003.12,DT-SOZ-003.13,DT-TIP-002.04	DT-SOZ-003#1	kabul	"(0, b'a\\nb\na""b\nK\n', b'', None)"	"(0, b'a\\nb\na""b\nK\n', b'', None)"
+DT-SOZ-003.14,DT-TIP-002.04,DT-TIP-002.11	DT-SOZ-003#2	ret	T001	T001:2:5
+DT-SOZ-003.01,DT-SOZ-003.02,DT-SOZ-003.03,DT-SOZ-003.08,DT-SOZ-003.09,DT-SOZ-003.10,DT-SOZ-003.11,DT-SOZ-003.12,DT-SOZ-003.13	DT-SOZ-003#3	kabul	(0, b'92\n4\n', b'', None)	(0, b'92\n4\n', b'', None)
+DT-SOZ-003.08,DT-SOZ-003.09,DT-SOZ-003.10,DT-SOZ-003.11,DT-SOZ-003.12,DT-SOZ-003.13	DT-SOZ-003#4	ret	L010	L010:2:20
+DT-SOZ-003.01,DT-SOZ-003.02,DT-SOZ-003.03,DT-SOZ-003.07	DT-SOZ-003#5	ret	L014	L014:2:18
+DT-SOZ-003.01,DT-SOZ-003.02,DT-SOZ-003.03	DT-SOZ-003#6	ret	L014	L014:2:18,L014:3:2
+DT-SOZ-003.04,DT-SOZ-003.05,DT-SOZ-003.06,DT-SOZ-003.07	DT-SOZ-003#7	ret	L015	L015:2:18,P071:5:1
+DT-SOZDIZIM-001.01,DT-SOZDIZIM-001.02,DT-SOZDIZIM-001.03,DT-SOZDIZIM-001.05,DT-SOZDIZIM-001.06,DT-SOZDIZIM-001.07,DT-SOZDIZIM-001.08	DT-SOZDIZIM-001#1	kabul	(0, b'11\n', b'', None)	(0, b'11\n', b'', None)
+DT-SOZDIZIM-001.05,DT-SOZDIZIM-001.06,DT-SOZDIZIM-001.07,DT-SOZDIZIM-001.08,DT-SOZDIZIM-001.11,DT-SOZDIZIM-001.12,DT-SOZDIZIM-001.13,DT-SOZDIZIM-001.14	DT-SOZDIZIM-001#2	ret	T022	T022:2:5
+DT-SOZDIZIM-002.01,DT-SOZDIZIM-002.02,DT-SOZDIZIM-002.03,DT-SOZDIZIM-002.04,DT-SOZDIZIM-002.09	DT-SOZDIZIM-002#1	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-SOZDIZIM-002.01,DT-SOZDIZIM-002.02,DT-SOZDIZIM-002.03,DT-SOZDIZIM-002.04	DT-SOZDIZIM-002#2	ret	T021	T021:2:5
+DT-SOZDIZIM-003.01,DT-SOZDIZIM-003.02,DT-SOZDIZIM-003.03,DT-SOZDIZIM-003.04,DT-SOZDIZIM-003.05	DT-SOZDIZIM-003#1	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-SOZDIZIM-003.01,DT-SOZDIZIM-003.02	DT-SOZDIZIM-003#2	ret	P031	P031:1:11
+DT-SOZDIZIM-003.04,DT-SOZDIZIM-003.05,DT-SOZDIZIM-003.06	DT-SOZDIZIM-003#3	ret	E012	E012:1:18,E012:2:18
+DT-SOZDIZIM-003.03	DT-SOZDIZIM-003#4	ret	T022	T022:2:26
+DT-TIP-001.01,DT-TIP-001.02,DT-TIP-001.03	DT-TIP-001#1	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-TIP-001.01,DT-TIP-001.02,DT-TIP-001.03	DT-TIP-001#2	ret	T001	T001:2:5
+DT-TIP-002.05,DT-TIP-002.06	DT-TIP-002#1	kabul	(0, b'2147483649\n-128\n', b'', None)	(0, b'2147483649\n-128\n', b'', None)
+DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	DT-TIP-002#2	ret	T043	T043:2:26
+DT-TIP-003.01,DT-TIP-003.02,DT-TIP-003.04,DT-TIP-003.07,DT-TIP-003.08	DT-TIP-003#1	kabul	(0, b'255\n0\n2147483647\n-5\n', b'', None)	(0, b'255\n0\n2147483647\n-5\n', b'', None)
+DT-TIP-003.03,DT-TIP-003.05	DT-TIP-003#2	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-TIP-003.06,DT-TIP-003.07,DT-TIP-003.08	DT-TIP-003#3	ret	E002	E002:2:24
+DT-TIP-003.09	DT-TIP-003#4	ret	E002	E002:3:11
+DT-TIP-003.13	DT-TIP-003#5	ret	E004	E004:3:22
+DT-TIP-004.01,DT-TIP-004.02,DT-TIP-004.03,DT-TIP-004.06,DT-TIP-004.07,DT-TIP-004.08	DT-TIP-004#1	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-TIP-004.05	DT-TIP-004#2	ret	T014	T014:2:20
+DT-TIP-005.01,DT-TIP-005.02,DT-TIP-005.03,DT-TIP-005.04,DT-TIP-005.05	DT-TIP-005#1	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-005.01,DT-TIP-005.02,DT-TIP-005.03,DT-TIP-005.04,DT-TIP-005.05,DT-TIP-009.03	DT-TIP-005#2	ret	G004	G004:3:5
+DT-TIP-005.16,DT-TIP-005.17,DT-TIP-005.18	DT-TIP-005#3	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-TIP-005.16,DT-TIP-005.17,DT-TIP-005.18	DT-TIP-005#4	ret	T022	T022:3:27
+DT-TIP-005.20,DT-TIP-005.21,DT-TIP-005.22	DT-TIP-005#5	kabul	(0, b'3\n5\n1\n', b'', None)	(0, b'3\n5\n1\n', b'', None)
+DT-TIP-006.01,DT-TIP-006.02,DT-TIP-006.03,DT-TIP-006.06,DT-TIP-006.07,DT-TIP-006.08,DT-TIP-006.09,DT-TIP-006.10,DT-TIP-006.11	DT-TIP-006#1	kabul	(0, b'8\n', b'', None)	(0, b'8\n', b'', None)
+DT-TIP-006.18,DT-TIP-006.19,DT-TIP-006.20,DT-TIP-006.21	DT-TIP-006#10	ret	P024	P024:1:11
+DT-TIP-006.01,DT-TIP-006.02,DT-TIP-006.03	DT-TIP-006#2	ret	T044	T044:2:47
+DT-TIP-006.04,DT-TIP-006.05	DT-TIP-006#3	kabul	(0, b'8\n', b'', None)	(0, b'8\n', b'', None)
+DT-TIP-006.04,DT-TIP-006.05	DT-TIP-006#4	ret	T044	T044:3:53
+DT-TIP-006.10	DT-TIP-006#5	ret	T002	T002:2:35
+DT-TIP-006.13,DT-TIP-006.14,DT-TIP-006.15,DT-TIP-006.16,DT-TIP-006.17	DT-TIP-006#6	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-006.13,DT-TIP-006.14,DT-TIP-006.15,DT-TIP-006.16,DT-TIP-006.17	DT-TIP-006#7	ret	T007	T007:3:37
+DT-TIP-006.14,DT-TIP-006.15,DT-TIP-006.16,DT-TIP-006.17	DT-TIP-006#8	ret	T007	T007:3:37
+DT-TIP-006.18,DT-TIP-006.19,DT-TIP-006.20,DT-TIP-006.21	DT-TIP-006#9	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-TIP-007.01,DT-TIP-007.03,DT-TIP-007.04,DT-TIP-007.05,DT-TIP-007.06,DT-TIP-007.07,DT-TIP-007.08,DT-TIP-007.09	DT-TIP-007#1	kabul	(0, b'6\n', b'', None)	(0, b'6\n', b'', None)
+DT-TIP-007.29,DT-TIP-007.30	DT-TIP-007#10	ret	P212	P212:3:24
+DT-TIP-007.01,DT-TIP-007.03,DT-TIP-007.04,DT-TIP-007.05,DT-TIP-007.06,DT-TIP-007.07,DT-TIP-007.08,DT-TIP-007.09	DT-TIP-007#2	ret	M001	M001:2:5
+DT-TIP-007.17,DT-TIP-007.18,DT-TIP-007.19	DT-TIP-007#3	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-007.17,DT-TIP-007.18,DT-TIP-007.19,DT-TIP-007.20,DT-TIP-007.21	DT-TIP-007#4	ret	M001	M001:2:5
+DT-TIP-007.20,DT-TIP-007.21	DT-TIP-007#5	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-TIP-007.22,DT-TIP-007.23,DT-TIP-007.24,DT-TIP-007.25	DT-TIP-007#6	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-007.11,DT-TIP-007.22,DT-TIP-007.23,DT-TIP-007.24,DT-TIP-007.25,DT-TIP-007.26,DT-TIP-007.27,DT-TIP-007.28	DT-TIP-007#7	ret	T024	T024:3:17
+DT-TIP-007.26,DT-TIP-007.27,DT-TIP-007.28	DT-TIP-007#8	kabul	(0, b'2\n3\n', b'', None)	(0, b'2\n3\n', b'', None)
+DT-TIP-007.29,DT-TIP-007.30	DT-TIP-007#9	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-TIP-008.01,DT-TIP-008.02,DT-TIP-008.03,DT-TIP-008.04,DT-TIP-008.05,DT-TIP-008.06,DT-TIP-008.07,DT-TIP-008.08,DT-TIP-008.09	DT-TIP-008#1	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-TIP-008.32,DT-TIP-008.33,DT-TIP-008.34,DT-TIP-008.35	DT-TIP-008#10	kabul	(0, b'0\n9\n', b'', None)	(0, b'0\n9\n', b'', None)
+DT-TIP-008.23,DT-TIP-008.24,DT-TIP-008.32,DT-TIP-008.33,DT-TIP-008.34,DT-TIP-008.35,DT-TIP-008.36,DT-TIP-008.37,DT-TIP-008.38,DT-TIP-008.39,DT-TIP-008.40	DT-TIP-008#11	ret	CT003	CT003:2:22
+DT-TIP-008.23,DT-TIP-008.24	DT-TIP-008#12	kabul	(0, b'42\n', b'', None)	(0, b'42\n', b'', None)
+DT-TIP-008.25,DT-TIP-008.26	DT-TIP-008#13	ret	V002	V002:2:30
+DT-TIP-008.27,DT-TIP-008.28	DT-TIP-008#14	ret	V002	V002:2:36
+DT-TIP-008.01,DT-TIP-008.02,DT-TIP-008.03,DT-TIP-008.04,DT-TIP-008.05	DT-TIP-008#2	ret	V002	V002:2:19
+DT-TIP-008.01,DT-TIP-008.02,DT-TIP-008.03,DT-TIP-008.04,DT-TIP-008.05,DT-TIP-008.06,DT-TIP-008.07	DT-TIP-008#3	ret	V001	V001:4:23
+DT-TIP-008.08,DT-TIP-008.09	DT-TIP-008#4	ret	T008	T008:3:10
+DT-TIP-008.10,DT-TIP-008.11,DT-TIP-008.12,DT-TIP-008.13,DT-TIP-008.15,DT-TIP-008.16,DT-TIP-008.18,DT-TIP-008.19	DT-TIP-008#5	kabul	(0, b'25\n10\n', b'', None)	(0, b'25\n10\n', b'', None)
+DT-TIP-008.18,DT-TIP-008.19	DT-TIP-008#6	ret	V011	V011:3:32
+DT-TIP-008.11,DT-TIP-008.12,DT-TIP-008.13,DT-TIP-008.15	DT-TIP-008#7	ret	T001	T001:3:51
+DT-TIP-003.09,DT-TIP-008.23,DT-TIP-008.24,DT-TIP-008.25,DT-TIP-008.26,DT-TIP-008.27,DT-TIP-008.28,DT-TIP-008.29,DT-TIP-008.30,DT-TIP-008.31,DT-TIP-008.36,DT-TIP-008.37,DT-TIP-008.38,DT-TIP-008.39,DT-TIP-008.40	DT-TIP-008#8	kabul	(0, b'7\n10\n2\n', b'', None)	(0, b'7\n10\n2\n', b'', None)
+DT-TIP-008.29,DT-TIP-008.30,DT-TIP-008.31	DT-TIP-008#9	ret	V020	V020:2:28
+DT-TIP-009.01,DT-TIP-009.03	DT-TIP-009#1	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-009.01	DT-TIP-009#2	ret	T001	T001:3:5
+DT-TIP-010.08,DT-TIP-010.09,DT-TIP-010.10,DT-TIP-010.11	DT-TIP-010#1	kabul	(0, b'8\n2\n', b'', None)	(0, b'8\n2\n', b'', None)
+DT-TIP-010.08,DT-TIP-010.09,DT-TIP-010.10,DT-TIP-010.11	DT-TIP-010#2	ret	T024	T024:3:19
+DT-TIP-010.01,DT-TIP-010.02,DT-TIP-010.03,DT-TIP-010.04	DT-TIP-010#3	kabul	(0, b'8\n', b'', None)	(0, b'8\n', b'', None)
+DT-TIP-010.01,DT-TIP-010.02,DT-TIP-010.03,DT-TIP-010.04,DT-TIP-010.07,DT-TIP-010.12,DT-TIP-010.13	DT-TIP-010#4	ret	T030	T030:4:15
+DT-TIP-010.05,DT-TIP-010.06	DT-TIP-010#5	ret	T049	T049:4:20
+DT-TIP-010.05,DT-TIP-010.06	DT-TIP-010#6	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-011.01,DT-TIP-011.02,DT-TIP-011.03,DT-TIP-011.04,DT-TIP-011.05	DT-TIP-011#1	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-011.01,DT-TIP-011.02,DT-TIP-011.03,DT-TIP-011.04	DT-TIP-011#2	ret	M004	M004:3:36
+DT-TIP-011.01,DT-TIP-011.02,DT-TIP-011.03,DT-TIP-011.04	DT-TIP-011#3	ret	M003	M003:3:30
+DT-TIP-011.01,DT-TIP-011.02,DT-TIP-011.03,DT-TIP-011.04	DT-TIP-011#4	ret	M003	M003:3:17
+DT-TIP-011.05	DT-TIP-011#5	ret	T024	T024:3:34
+DT-TIP-011.07,DT-TIP-011.08,DT-TIP-011.09	DT-TIP-011#6	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-011.07,DT-TIP-011.08,DT-TIP-011.09	DT-TIP-011#7	ret	P353	P353:1:15
+DT-TIP-012.01,DT-TIP-012.02,DT-TIP-012.03	DT-TIP-012#1	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-TIP-012.01,DT-TIP-012.02,DT-TIP-012.03	DT-TIP-012#2	ret	T050	T050:1:34
+DT-TIP-013.01,DT-TIP-013.02,DT-TIP-013.03,DT-TIP-013.04,DT-TIP-013.05,DT-TIP-013.06,DT-TIP-013.07	DT-TIP-013#1	kabul	(0, b'1\n2\n2\n25\n', b'', None)	(0, b'1\n2\n2\n25\n', b'', None)
+DT-TIP-013.01,DT-TIP-013.02,DT-TIP-013.03	DT-TIP-013#2	ret	T053	T053:4:13
+DT-TIP-013.01,DT-TIP-013.02,DT-TIP-013.03,DT-TIP-013.04,DT-TIP-013.05,DT-TIP-013.06,DT-TIP-013.07	DT-TIP-013#3	ret	T053	T053:5:17
+DT-TIP-013.04,DT-TIP-013.05,DT-TIP-013.06,DT-TIP-013.07	DT-TIP-013#4	ret	T003	T003:2:45
+DT-YER-001.01,DT-YER-001.02,DT-YER-001.03,DT-YER-001.04,DT-YER-001.05,DT-YER-001.06	DT-YER-001#1	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-YER-001.01,DT-YER-001.02,DT-YER-001.03,DT-YER-001.04,DT-YER-001.05,DT-YER-001.06	DT-YER-001#2	ret	T024	T024:1:1
+DT-YER-002.01,DT-YER-002.02,DT-YER-002.03	DT-YER-002#1	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-YER-002.01,DT-YER-002.02,DT-YER-002.03	DT-YER-002#2	ret	T010	T010:2:29
+DT-YER-003.01,DT-YER-003.02,DT-YER-003.03,DT-YER-003.04	DT-YER-003#1	kabul	(0, b'5\n-2\n0\n', b'', None)	(0, b'5\n-2\n0\n', b'', None)
+DT-YER-003.01,DT-YER-003.02	DT-YER-003#2	ret	T001	T001:2:14
+DT-YER-003.01,DT-YER-003.02,DT-YER-003.05,DT-YER-003.06,DT-YER-003.07,DT-YER-003.08,DT-YER-003.09,DT-YER-003.10	DT-YER-003#3	ret	T001	T001:3:17
+DT-YER-003.03,DT-YER-003.04	DT-YER-003#4	ret	T026	T026:1:1
+DT-SOZDIZIM-001.12,DT-SOZDIZIM-001.13,DT-SOZDIZIM-001.14,DT-SOZDIZIM-001.15,DT-SOZDIZIM-001.16,DT-SOZDIZIM-001.17,DT-SOZDIZIM-001.18,DT-SOZDIZIM-001.19,DT-SOZDIZIM-001.20,DT-SOZDIZIM-001.21,DT-SOZDIZIM-001.22	K1-atama	kabul	(0, b'2\n1\n4\n3\n6\n5\n8\n8\n', b'', None)	(0, b'2\n1\n4\n3\n6\n5\n8\n8\n', b'', None)
+DT-SOZDIZIM-001.19,DT-SOZDIZIM-001.20,DT-SOZDIZIM-001.21,DT-SOZDIZIM-001.22	K1-dizi	kabul	(0, b'3\n2\n', b'', None)	(0, b'3\n2\n', b'', None)
+DT-BEL-001.12,DT-BEL-001.13,DT-BEL-001.14,DT-SOZDIZIM-001.15,DT-SOZDIZIM-001.16,DT-SOZDIZIM-001.17,DT-SOZDIZIM-001.18	K1-kopya	kabul	(0, b'3\n4\n', b'', None)	(0, b'3\n4\n', b'', None)
+DT-SOZDIZIM-001.15,DT-SOZDIZIM-001.16,DT-SOZDIZIM-001.17,DT-SOZDIZIM-001.18	K1-okunur	ret	T022	T022:2:27
+DT-CAL-002.07,DT-CAL-002.08,DT-CAL-002.09	K10-açık	kabul	(-6, b'', b'PANIK: sifira bolme\n', b'')	(-6, b'', b'PANIK: sifira bolme\n', b'')
+DT-CAL-002.07,DT-CAL-002.08,DT-CAL-002.09	K10-boşalt	kabul	(-6, b'', b'PANIK: sifira bolme\n', b'abc')	(-6, b'', b'PANIK: sifira bolme\n', b'abc')
+DT-CAL-002.06,DT-CAL-002.07,DT-CAL-002.08,DT-CAL-002.09	K10-tip	ret	T001	T001:4:14
+DT-TIP-006.18,DT-TIP-006.19,DT-TIP-006.20,DT-TIP-006.21	K11-yapı	ret	P024	P024:1:9
+DT-TIP-011.07,DT-TIP-011.08,DT-TIP-011.09	K12-satır	ret	P353	P353:2:2
+DT-TIP-007.29,DT-TIP-007.30	K13-değer	ret	P212	P212:3:22
+DT-TIP-007.29,DT-TIP-007.30	K13-hata	ret	P212	P212:3:20
+DT-TIP-007.29,DT-TIP-007.30	K13-tamam	ret	P212	P212:3:21
+DT-SOZ-001.10,DT-SOZ-001.11,DT-SOZ-001.12,DT-SOZ-001.13,DT-SOZ-001.14	K14-ad	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-SOZ-001.10,DT-SOZ-001.11,DT-SOZ-001.12,DT-SOZ-001.13,DT-SOZ-001.14	K14-ayrılmış	ret	P046	P046:2:12
+DT-TIP-006.14,DT-TIP-006.15,DT-TIP-006.16,DT-TIP-006.17	K15-yalın	ret	T007	T007:1:119
+DT-BEL-001.36,DT-BEL-001.37,DT-BEL-001.38	K16-temkin	kabul	(0, b'42\n', b'', None)	(0, b'42\n', b'', None)
+DT-BEL-001.36,DT-BEL-001.37,DT-BEL-001.38	K16-temkin-eski	ret	G006	G006:7:21
+DT-TIP-012.04,DT-TIP-012.05,DT-TIP-012.06,DT-TIP-012.07,DT-TIP-012.08	K17-agac	kabul	(0, b'0\n', b'', None)	(0, b'0\n', b'', None)
+DT-TIP-012.04,DT-TIP-012.05,DT-TIP-012.06,DT-TIP-012.07,DT-TIP-012.08	K17-agac-eski	ret	T050	T050:2:33
+DT-TIP-007.35,DT-TIP-007.36,DT-TIP-007.37	K18-belirsiz	kabul	(0, b'yok\n', b'', None)	(0, b'yok\n', b'', None)
+DT-TIP-007.35,DT-TIP-007.36,DT-TIP-007.37	K18-belirsiz-eski	ret	T014	T014:2:20
+DT-TIP-007.31,DT-TIP-007.32,DT-TIP-007.33,DT-TIP-007.34	K18-ic_yuk	kabul	(0, b'42\n', b'', None)	(0, b'42\n', b'', None)
+DT-TIP-007.31,DT-TIP-007.32,DT-TIP-007.33,DT-TIP-007.34	K18-ic_yuk-eski	ret	T014	T014:3:62
+DT-TIP-007.31,DT-TIP-007.32,DT-TIP-007.33,DT-TIP-007.34	K18-yuk	kabul	(0, b'42\n', b'', None)	(0, b'42\n', b'', None)
+DT-TIP-007.31,DT-TIP-007.32,DT-TIP-007.33,DT-TIP-007.34	K18-yuk-eski	ret	T014	T014:3:61
+DT-BEL-003.12,DT-BEL-003.13,DT-BEL-003.14	K19-0	kabul	(0, b'b\xc4\xb1rak\xc4\xb1ld\xc4\xb1\n', b'', None)	(0, b'b\xc4\xb1rak\xc4\xb1ld\xc4\xb1\n', b'', None)
+DT-BEL-003.12,DT-BEL-003.13,DT-BEL-003.14	K19-65535	kabul	(0, b'b\xc4\xb1rak\xc4\xb1ld\xc4\xb1\n', b'', None)	(0, b'b\xc4\xb1rak\xc4\xb1ld\xc4\xb1\n', b'', None)
+DT-BEL-003.12,DT-BEL-003.13,DT-BEL-003.14	K19-65536	ret	CP004	CP004:3:52
+DT-BEL-003.12,DT-BEL-003.13,DT-BEL-003.14	K19-izin-eski	ret	CP004	CP004:3:52
+DT-TIP-013.08,DT-TIP-013.09,DT-TIP-013.10	K2-oku-(x:K)	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-TIP-013.08,DT-TIP-013.09,DT-TIP-013.10	K2-oku-<T>(x:T)	ret	T007	T007:2:37
+DT-TIP-013.11,DT-TIP-013.12	K2-toplam	kabul	(0, b'6\n', b'', None)	(0, b'6\n', b'', None)
+DT-TIP-013.11,DT-TIP-013.12	K2-yapı	ret	T003	T003:4:2
+DT-ES-002.09,DT-ES-002.10	K20-gizli	kabul	(0, b'42\n', b'', None)	(0, b'42\n', b'', None)
+DT-ES-002.09,DT-ES-002.10	K20-gizli-eski	ret	CT001	CT001:4:24
+DT-ES-002.07,DT-ES-002.08	K20-sabit	kabul	(0, b'42\n', b'', None)	(0, b'42\n', b'', None)
+DT-ES-002.07,DT-ES-002.08	K20-sabit-eski	ret	CT001	CT001:5:19
+DT-TIP-013.13,DT-TIP-013.14	K3-eşitlik	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-TIP-013.13,DT-TIP-013.14	K3-sıra	ret	T003	T003:2:15
+DT-TIP-005.20,DT-TIP-005.21,DT-TIP-005.22	K4-alan	ret	T022	T022:3:48
+DT-TIP-005.11,DT-TIP-005.12,DT-TIP-005.13	K4-dizi	ret	T022	T022:2:41
+DT-BEL-001.25,DT-TIP-005.11,DT-TIP-005.12,DT-TIP-005.13	K4-metin	ret	T022	T022:2:41
+DT-TIP-005.11,DT-TIP-005.12,DT-TIP-005.13	K4-sonra	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-005.11,DT-TIP-005.12,DT-TIP-005.13	K4-önce	ret	T022	T022:1:64
+DT-TIP-007.17,DT-TIP-007.18,DT-TIP-007.19	K5-ad	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-007.17,DT-TIP-007.18,DT-TIP-007.19	K5-işaretsiz	ret	M001	M001:2:26
+DT-TIP-007.22,DT-TIP-007.23,DT-TIP-007.24,DT-TIP-007.25	K6-yük	ret	T024	T024:3:28
+DT-TIP-007.22,DT-TIP-007.23,DT-TIP-007.24,DT-TIP-007.25	K6-örtülü	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-BEL-001.28,DT-BEL-001.29,DT-BEL-001.30,DT-BEL-001.31	K7-alan-önce	ret	T054	T054:1:170
+DT-BEL-001.33,DT-BEL-001.34,DT-BEL-001.35	K7-indis	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-001.28,DT-BEL-001.29,DT-BEL-001.30,DT-BEL-001.31	K7-önek	ret	T054	T054:4:45
+DT-BEL-007.01,DT-BEL-007.02	K8-dış	ret	G001	G001:1:38
+DT-BEL-007.01,DT-BEL-007.02	K8-iç	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-BEL-002.15,DT-BEL-002.16,DT-BEL-002.17,DT-BEL-002.18,DT-BEL-002.19,DT-BEL-002.20	K9-sonra	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-002.15,DT-BEL-002.16,DT-BEL-002.17,DT-BEL-002.18,DT-BEL-002.19,DT-BEL-002.20	K9-önce	ret	L001	L001:2:63
+DT-BEL-003.09,DT-BEL-003.10,DT-BEL-003.11	M1	kabul	(0, b'25\n', b'', None)	(0, b'25\n', b'', None)
+DT-YER-002.02,DT-YER-002.03	M2	kabul	(0, b'0\n1\n', b'', None)	(0, b'0\n1\n', b'', None)
+DT-TIP-002.11	M3	kabul	(0, b'-2147483648\n2147483647\n1\n', b'', None)	(0, b'-2147483648\n2147483647\n1\n', b'', None)
+DT-YER-003.08,DT-YER-003.09	M4	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-008.11,DT-TIP-008.12,DT-TIP-008.13	S1	kabul	(0, b'9\n', b'', None)	(0, b'9\n', b'', None)
+DT-CAL-001.13	S10	kabul	(0, b'1\n2\n', b'', None)	(0, b'1\n2\n', b'', None)
+DT-BEL-004.08	S11	ret	G001	G001:2:15
+DT-SOZDIZIM-002.09	S12	ret	T047	T047:1:55
+DT-YER-003.10	S14	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-BEL-001.20,DT-BEL-001.21	S15	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-SOZDIZIM-003.06	S16	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-SOZDIZIM-003.06	S16b	kabul	(-6, b'', b'PANIK: sifira bolme\n', None)	(-6, b'', b'PANIK: sifira bolme\n', None)
+DT-SOZDIZIM-003.07,DT-SOZDIZIM-003.08	S16c	ret	T022	T022:3:10
+DT-TIP-003.03,DT-TIP-003.05	S17	ret	E004	E004:3:18
+DT-TIP-003.03,DT-TIP-003.05	S17b	ret	E004	E004:3:18
+DT-YER-002.02,DT-YER-002.03	S18	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-CAL-001.12	S2	kabul	(0, b'-128\n', b'', None)	(0, b'-128\n', b'', None)
+DT-TIP-002.11	S20	kabul	(0, b'-1\n', b'', None)	(0, b'-1\n', b'', None)
+DT-TIP-008.21,DT-TIP-008.22	S21	kabul	(0, b'-112\n', b'', None)	(0, b'-112\n', b'', None)
+DT-TIP-008.21,DT-TIP-008.22	S21b	kabul	(0, b'24\n', b'', None)	(0, b'24\n', b'', None)
+DT-BEL-001.20,DT-BEL-001.21	S22	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-BEL-001.20,DT-BEL-001.21	S22b	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-MOD-002.28	S23	ret	T024	T024:2:1
+DT-MOD-002.29	S24	kabul	(0, b'0\n', b'', None)	(0, b'0\n', b'', None)
+DT-TIP-010.08,DT-TIP-010.09,DT-TIP-010.10,DT-TIP-010.11	S26	ret	T024	T024:6:20
+DT-TIP-010.07,DT-TIP-010.12	S27	kabul	(0, b'8\n', b'', None)	(0, b'8\n', b'', None)
+DT-TIP-010.13	S28	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-006.12	S29	kabul	(0, b'0\n', b'', None)	(0, b'0\n', b'', None)
+DT-CAL-001.12	S2b	kabul	(0, b'0\n-2147483648\n', b'', None)	(0, b'0\n-2147483648\n', b'', None)
+DT-SOZDIZIM-001.09	S3	kabul	(0, b'13\n-1111\n12345\n123456\n', b'', None)	(0, b'13\n-1111\n12345\n123456\n', b'', None)
+DT-TIP-004.05	S30	kabul	(0, b'0\n', b'', None)	(0, b'0\n', b'', None)
+DT-TIP-006.13	S31	ret	T007	T007:4:37
+DT-BEL-002.11	S32	ret	L005	L005:4:16
+DT-BEL-002.10	S33	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-BEL-002.10	S33b	ret	L001	L001:3:1
+DT-BEL-002.10	S33c	ret	L001	L001:4:1
+DT-ES-001.18,DT-ES-001.19	S34	ret	L001	L001:4:41
+DT-ES-001.18,DT-ES-001.19	S35	kabul	(-6, b'', b'PANIK: sifira bolme\n', None)	(-6, b'', b'PANIK: sifira bolme\n', None)
+DT-TIP-005.08,DT-TIP-005.09	S4	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-BEL-001.22	S42	ret	G006	G006:6:28
+DT-BEL-001.19	S5	kabul	(0, b'1\n1\n', b'', None)	(0, b'1\n1\n', b'', None)
+DT-BEL-005.02,DT-BEL-005.03	S6	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-013.01,DT-TIP-013.02,DT-TIP-013.03	S8	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-SOZDIZIM-002.05,DT-SOZDIZIM-002.10,DT-SOZDIZIM-002.11	S9	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-SOZ-001.01,DT-SOZ-001.02,DT-SOZ-001.03,DT-SOZ-001.04,DT-SOZ-001.05,DT-SOZ-001.10,DT-SOZ-001.11,DT-SOZ-001.12,DT-SOZ-001.13,DT-SOZ-001.14	ad	kabul	(0, b'37\n', b'', None)	(0, b'37\n', b'', None)
+DT-MOD-002.30	adas	kabul	(0, b'15\n', b'', None)	(0, b'15\n', b'', None)
+DT-MOD-002.30	adas-ret	ret	T002	T002:4:13
+DT-TIP-013.01,DT-TIP-013.02,DT-TIP-013.03	adres	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-BEL-001.06	adım	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-BEL-001.06	adım-ret	ret	T022	T022:2:51
+DT-TIP-004.01,DT-TIP-004.02,DT-TIP-004.03	alan	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-SOZDIZIM-001.10,DT-TIP-004.01,DT-TIP-004.02,DT-TIP-004.03	alan-ret	ret	T012	T012:4:13
+DT-TIP-005.14,DT-TIP-005.15	alan-yaz	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-TIP-005.14,DT-TIP-005.15	alan-yaz-ret	ret	T022	T022:3:66
+DT-TIP-006.18,DT-TIP-006.19,DT-TIP-006.20,DT-TIP-006.21	anahtar	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-006.18,DT-TIP-006.19,DT-TIP-006.20,DT-TIP-006.21	anahtar-ret	ret	P024	P024:1:15
+DT-SOZ-002.05,DT-SOZ-002.06	aralık	kabul	(0, b'-1\n', b'', None)	(0, b'-1\n', b'', None)
+DT-SOZ-002.05,DT-SOZ-002.06	aralık-ret	ret	P122	P122:2:13
+DT-SOZDIZIM-001.05,DT-SOZDIZIM-001.06,DT-SOZDIZIM-001.07,DT-SOZDIZIM-001.08	atama	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-SOZDIZIM-001.01,DT-SOZDIZIM-001.02,DT-SOZDIZIM-001.03,DT-SOZDIZIM-001.05,DT-SOZDIZIM-001.06,DT-SOZDIZIM-001.07,DT-SOZDIZIM-001.08	atama-ret	ret	P101	P101:2:21
+DT-TIP-003.06	ayristir	kabul	(0, b'3\n0\n-60\n0\n0\n42\n0\n0\n9223372036854775807\n0\n', b'', None)	(0, b'3\n0\n-60\n0\n0\n42\n0\n0\n9223372036854775807\n0\n', b'', None)
+DT-ES-001.09	basvuru	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-ES-001.09	basvuru-ret	ret	DRF008	DRF008:3:28
+DT-YER-002.04	bayt	kabul	(0, b'ab\n', b'', None)	(0, b'ab\n', b'', None)
+DT-YER-002.04	bayt-ret	ret	T001	T001:2:73
+DT-ES-001.11,DT-ES-001.12,DT-ES-001.13	bekle	kabul	(0, b'0\n12345678910111213141516\n0\n12345678910111213141516\n', b'', None)	(0, b'0\n12345678910111213141516\n0\n12345678910111213141516\n', b'', None)
+DT-MOD-002.04,DT-MOD-002.05	belirsiz	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-MOD-002.04,DT-MOD-002.05	belirsiz-ret	ret	T042	T042:3:12
+DT-BEL-001.08,DT-BEL-001.09,DT-BEL-001.10,DT-BEL-001.17,DT-BEL-004.09,DT-BEL-004.10,DT-BEL-004.11,DT-BEL-004.12	bolge	kabul	(0, b'elma\ndalma\n', b'', None)	(0, b'elma\ndalma\n', b'', None)
+DT-CAL-001.02,DT-CAL-001.03,DT-CAL-001.04	bölüm	kabul	(0, b'-3\n-1\n', b'', None)	(0, b'-3\n-1\n', b'', None)
+DT-CAL-001.02,DT-CAL-001.03,DT-CAL-001.04	bölüm-ret	ret	T003	T003:2:39
+DT-MOD-002.20,DT-MOD-002.21,DT-MOD-002.22,DT-MOD-002.24	cesit	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-MOD-002.20,DT-MOD-002.21,DT-MOD-002.22,DT-MOD-002.24	cesit-ret	ret	T001	T001:4:13
+DT-ES-003.04,DT-ES-003.05	cevrim	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-ES-003.04,DT-ES-003.05	cevrim-ret	ret	RT007	RT007:1:42
+DT-BEL-004.07	ciplak	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-BEL-004.07	ciplak-ret	ret	E013	E013:2:37
+DT-SOZDIZIM-002.02	dal	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-SOZDIZIM-002.02	dal-ret	ret	T021	T021:2:1
+DT-TIP-007.14,DT-TIP-007.16	desen-basvuru	kabul	(0, b'7\n8\n', b'', None)	(0, b'7\n8\n', b'', None)
+DT-TIP-007.14,DT-TIP-007.16	desen-cift-basvuru	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-007.14,DT-TIP-007.16	desen-cift-basvuru-ret	ret	T001	T001:2:71
+DT-TIP-007.15	desen-dusus	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-007.15	desen-dusus-ret	ret	L001	L001:2:21
+DT-TIP-007.12	desen-islem	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-007.10,DT-TIP-007.12	desen-islem-ret	ret	P220	P220:2:33
+DT-TIP-011.06	desen-lineer-yuk	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-011.06	desen-lineer-yuk-ret	ret	L001	L001:4:13
+DT-TIP-007.13	desen-turu	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-007.13	desen-turu-ret	ret	T001	T001:2:31
+DT-MOD-002.11	disa	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-CAL-002.01,DT-CAL-002.02,DT-CAL-002.03,DT-CAL-002.04,DT-CAL-002.05	dizi-panik	kabul	(-6, b'', b'PANIK: dizi s\xc4\xb1n\xc4\xb1r ihlali (i=1, boyut=1)\n', None)	(-6, b'', b'PANIK: dizi s\xc4\xb1n\xc4\xb1r ihlali (i=1, boyut=1)\n', None)
+DT-BEL-001.01,DT-BEL-001.02,DT-BEL-001.03,DT-BEL-001.04,DT-BEL-001.05,DT-BEL-001.07	dizi-yaz	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-BEL-001.01,DT-BEL-001.02,DT-BEL-001.03,DT-BEL-001.04,DT-BEL-001.05,DT-BEL-001.07,DT-SOZDIZIM-001.19,DT-SOZDIZIM-001.20,DT-SOZDIZIM-001.21,DT-SOZDIZIM-001.22	dizi-yaz-ret	ret	T022	T022:1:37
+DT-BEL-002.06	dongu	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-002.06	dongu-ret	ret	L005	L005:4:1
+DT-SOZDIZIM-002.05,DT-SOZDIZIM-002.06,DT-SOZDIZIM-002.07,DT-SOZDIZIM-002.08,DT-SOZDIZIM-002.10,DT-SOZDIZIM-002.11	donus	kabul	(0, b'31', b'', None)	(0, b'31', b'', None)
+DT-SOZDIZIM-002.06,DT-SOZDIZIM-002.07,DT-SOZDIZIM-002.08	donus-ret	ret	T020	T020:3:1
+DT-YER-003.03,DT-YER-003.04,DT-YER-003.05,DT-YER-003.06,DT-YER-003.07,DT-YER-003.08,DT-YER-003.09	dosya	kabul	(0, b'\n4\n0\n10\n255\n-1\nb\n', b'', None)	(0, b'\n4\n0\n10\n255\n-1\nb\n', b'', None)
+DT-TIP-007.14,DT-TIP-007.16,DT-TIP-007.17,DT-TIP-007.18,DT-TIP-007.19	doğruluk	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-TIP-007.17,DT-TIP-007.18,DT-TIP-007.19	doğruluk-ret	ret	M001	M001:2:45
+DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	dtam16	kabul	(0, b'0\n65535\n0\n0\n65535\n65534\n65535\n32767\n1\n32768\n1\n65535\n1\n65535\n65534\n65535\n2\n', b'', None)	(0, b'0\n65535\n0\n0\n65535\n65534\n65535\n32767\n1\n32768\n1\n65535\n1\n65535\n65534\n65535\n2\n', b'', None)
+DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	dtam32	kabul	(0, b'0\n4294967295\n0\n0\n4294967295\n4294967294\n4294967295\n2147483647\n1\n2147483648\n1\n4294967295\n1\n4294967295\n4294967294\n4294967295\n2\n', b'', None)	(0, b'0\n4294967295\n0\n0\n4294967295\n4294967294\n4294967295\n2147483647\n1\n2147483648\n1\n4294967295\n1\n4294967295\n4294967294\n4294967295\n2\n', b'', None)
+DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	dtam64	kabul	(0, b'0\n18446744073709551615\n0\n0\n18446744073709551615\n18446744073709551614\n18446744073709551615\n9223372036854775807\n1\n9223372036854775808\n1\n18446744073709551615\n1\n18446744073709551615\n18446744073709551614\n18446744073709551615\n2\n', b'', None)	(0, b'0\n18446744073709551615\n0\n0\n18446744073709551615\n18446744073709551614\n18446744073709551615\n9223372036854775807\n1\n9223372036854775808\n1\n18446744073709551615\n1\n18446744073709551615\n18446744073709551614\n18446744073709551615\n2\n', b'', None)
+DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	dtam8	kabul	(0, b'0\n255\n0\n0\n255\n254\n255\n127\n1\n128\n1\n255\n1\n255\n254\n255\n2\n', b'', None)	(0, b'0\n255\n0\n0\n255\n254\n255\n127\n1\n128\n1\n255\n1\n255\n254\n255\n2\n', b'', None)
+DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	dtam8-alt-ret	ret	T043	T043:2:24
+DT-TIP-002.05,DT-TIP-002.06	eksi-literal	kabul	(0, b'-2147483648\n', b'', None)	(0, b'-2147483648\n', b'', None)
+DT-TIP-002.05,DT-TIP-002.06	eksi-literal-ret	ret	T001	T001:2:40
+DT-BEL-003.09,DT-BEL-003.10,DT-BEL-003.11	eksi-öğe	kabul	(-6, b'', b'PANIK: bellek bitti\n', None)	(-6, b'', b'PANIK: bellek bitti\n', None)
+DT-ES-001.11,DT-ES-001.12,DT-ES-001.13,DT-ES-001.14,DT-ES-001.16,DT-ES-001.17,DT-YER-003.01,DT-YER-003.02	esleme	kabul	(0, b'2147483647\n0\n', b'', None)	(0, b'2147483647\n0\n', b'', None)
+DT-TIP-003.01,DT-TIP-003.02,DT-TIP-003.04	genislik	kabul	(0, b'-3\n', b'', None)	(0, b'-3\n', b'', None)
+DT-TIP-003.01,DT-TIP-003.02,DT-TIP-003.04	genislik-ret	ret	T001	T001:3:1
+DT-TIP-003.01	geniş	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-003.01	geniş-ret	ret	T001	T001:2:37
+DT-ES-003.01,DT-ES-003.02,DT-ES-003.03,DT-ES-003.06	gercek	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-ES-003.01,DT-ES-003.02,DT-ES-003.03,DT-ES-003.06	gercek-ret	ret	RT004	RT004:1:58
+DT-YER-003.10	geçersiz-dosya	kabul	(0, b'-2\n', b'', None)	(0, b'-2\n', b'', None)
+DT-YER-003.10	geçersiz-dosya-ret	ret	T001	T001:2:46
+DT-MOD-002.15	giris	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-MOD-002.15,DT-MOD-002.29	giris-ret	ret	T051	T051:1:1
+DT-ES-002.01,DT-ES-002.03,DT-ES-002.04,DT-ES-002.06	gizli	kabul	(0, b'10\n', b'', None)	(0, b'10\n', b'', None)
+DT-ES-002.01,DT-ES-002.03,DT-ES-002.04,DT-ES-002.06	gizli-ret	ret	CT004	CT004:2:77
+DT-ES-001.01,DT-ES-001.02,DT-ES-001.03,DT-ES-001.04,DT-ES-001.05,DT-ES-001.07,DT-ES-001.18,DT-ES-001.19	gorev	kabul	(0, b'3\n3\n8\n', b'', None)	(0, b'3\n3\n8\n', b'', None)
+DT-ES-001.01,DT-ES-001.02,DT-ES-001.03,DT-ES-001.04,DT-ES-001.05,DT-ES-001.07	gorev-ret	ret	L002	L002:7:5
+DT-MOD-002.10	görünürlük	kabul	(0, b'6\n', b'', None)	(0, b'6\n', b'', None)
+DT-MOD-002.10	görünürlük-ret	ret	T045	T045:3:38
+DT-BEL-004.01,DT-BEL-004.02,DT-TIP-003.10	ham	kabul	(0, b'0\n', b'', None)	(0, b'0\n', b'', None)
+DT-BEL-004.08	ham-bellek	kabul	(0, b'a\n', b'', None)	(0, b'a\n', b'', None)
+DT-BEL-004.01,DT-BEL-004.02,DT-TIP-003.10	ham-ret	ret	E002	E002:1:53
+DT-TIP-005.19	hedef	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-TIP-005.19	hedef-ret	ret	T022	T022:3:67
+DT-MOD-002.06,DT-MOD-002.07,DT-MOD-002.16,DT-MOD-002.17	ic	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-TIP-007.01,DT-TIP-007.03,DT-TIP-007.04,DT-TIP-007.05,DT-TIP-007.06,DT-TIP-007.07,DT-TIP-007.08,DT-TIP-007.09,DT-TIP-011.01,DT-TIP-011.02,DT-TIP-011.03,DT-TIP-011.04	ic-desen	kabul	(0, b'27\n', b'', None)	(0, b'27\n', b'', None)
+DT-TIP-007.01,DT-TIP-007.03,DT-TIP-007.04,DT-TIP-007.05,DT-TIP-007.06,DT-TIP-007.07,DT-TIP-007.08,DT-TIP-007.09	ic-desen-ret	ret	M001	M001:4:1
+DT-MOD-002.06,DT-MOD-002.07,DT-MOD-002.16,DT-MOD-002.17	ic-ret	ret	T041	T041:4:16
+DT-SOZDIZIM-002.12,DT-SOZDIZIM-002.13	ickat	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-SOZDIZIM-002.12,DT-SOZDIZIM-002.13	ickat-ret	ret	P072	P072:2:255
+DT-SOZDIZIM-002.12,DT-SOZDIZIM-002.13	ifade-kati	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-SOZDIZIM-002.12,DT-SOZDIZIM-002.13	ifade-kati-ret	ret	P073	P073:2:1011
+DT-TIP-006.06,DT-TIP-006.07,DT-TIP-006.08,DT-TIP-006.09,DT-TIP-006.11,DT-TIP-010.01,DT-TIP-010.02,DT-TIP-010.03,DT-TIP-010.04,DT-TIP-010.07,DT-TIP-010.12	iki-sinir	kabul	(0, b'14\n', b'', None)	(0, b'14\n', b'', None)
+DT-MOD-002.08,DT-TIP-006.06,DT-TIP-006.07,DT-TIP-006.08,DT-TIP-006.09,DT-TIP-006.11,DT-TIP-010.01,DT-TIP-010.02,DT-TIP-010.03,DT-TIP-010.04	iki-sinir-ret	ret	T030	T030:9:14
+DT-YER-001.04,DT-YER-001.05,DT-YER-001.06,DT-YER-002.01	ileti	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-SOZDIZIM-001.09,DT-YER-001.04,DT-YER-001.05,DT-YER-001.06,DT-YER-002.01	ileti-ret	ret	T010	T010:3:13
+DT-TIP-009.03	imza	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-TIP-009.03	imza-ret	ret	T001	T001:3:1
+DT-BEL-002.14	isimsiz	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-002.14	isimsiz-ret	ret	L001	L001:5:2
+DT-MOD-002.26	iç-yol	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-MOD-002.26	iç-yol-ret	ret	T016	T016:6:13
+DT-BEL-002.12	işlem	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-BEL-002.12	işlem-ret	ret	LC001	LC001:4:35
+DT-ES-001.14,DT-ES-001.16,DT-ES-001.17	k1108206344-ret	ret	DRF006	DRF006:3:61
+DT-MOD-002.12,DT-MOD-002.13,DT-MOD-002.14	k1280831390-ret	ret	T046	T046:3:1
+DT-TIP-006.12	k1281929192-ret	ret	T014	T014:2:32
+DT-BEL-002.07,DT-BEL-002.09	k1397558988-ret	ret	LR002	LR002:4:48
+DT-TIP-010.05,DT-TIP-010.06	k1651312622-ret	ret	T049	T049:4:1
+DT-ES-001.14,DT-ES-001.16,DT-ES-001.17	k1691285128-ret	ret	DRF001	DRF001:4:37
+DT-MOD-002.25,DT-MOD-002.26	k1768129008-ret	ret	T024	T024:3:1
+DT-BEL-002.13	k1873155205	kabul	tip kabulü	OK
+DT-BEL-002.13	k1873155205-ret	ret	LR002	LR002:4:34
+DT-ES-002.05	k292656682-ret	ret	CT003	CT003:4:46
+DT-MOD-002.10	k338552682	kabul	tip kabulü	OK
+DT-MOD-002.10	k338552682-ret	ret	T045	T045:3:23
+DT-TIP-008.06,DT-TIP-008.07	k37395567-ret	ret	V001	V001:3:50
+DT-MOD-002.18,DT-MOD-002.19	k410139525-ret	ret	T041	T041:3:13
+DT-SOZDIZIM-003.04,DT-SOZDIZIM-003.05	k984313877-ret	ret	E012	E012:2:50
+DT-BEL-001.16	kacis	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-BEL-001.16	kacis-ret	ret	G006	G006:5:35
+DT-YER-003.05,DT-YER-003.06,DT-YER-003.07	kapali	kabul	(-6, b'', b'PANIK: kapatilmis tutamac kullanildi\n', None)	(-6, b'', b'PANIK: kapatilmis tutamac kullanildi\n', None)
+DT-TIP-005.06	kapanış-ömrü	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-005.06	kapanış-ömrü-ret	ret	G006	G006:4:14
+DT-BEL-003.02,DT-BEL-003.03,DT-BEL-003.06,DT-BEL-003.07,DT-BEL-003.15	kaynak	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-003.03	kaynak-Bellek	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-003.03	kaynak-Bellek-ret	ret	T001	T001:3:1
+DT-BEL-003.03	kaynak-Donanim	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-003.03	kaynak-Donanim-ret	ret	T001	T001:3:1
+DT-BEL-003.03	kaynak-Dosya	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-003.03	kaynak-Dosya-ret	ret	T001	T001:3:1
+DT-BEL-003.03	kaynak-MMIO	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-003.03	kaynak-MMIO-ret	ret	T001	T001:3:1
+DT-BEL-003.03	kaynak-OTP_Anahtar	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-003.03	kaynak-OTP_Anahtar-ret	ret	T001	T001:3:1
+DT-BEL-003.03	kaynak-Soket	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-003.03	kaynak-Soket-ret	ret	T001	T001:3:1
+DT-BEL-003.02,DT-BEL-003.03	kaynak-ret	ret	CP004	CP004:4:45
+DT-BEL-003.09,DT-BEL-003.10,DT-BEL-003.11	kaynak-tipi	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-BEL-003.09,DT-BEL-003.10,DT-BEL-003.11	kaynak-tipi-ret	ret	BL002	BL002:4:37
+DT-TIP-013.07	kesir-sınırı	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-013.07	kesir-sınırı-ret	ret	T001	T001:3:17
+DT-TIP-002.02,DT-TIP-002.03,DT-TIP-002.10,DT-TIP-003.11,DT-TIP-003.12	kesirli32	kabul	(0, b'3\n0\n', b'', None)	(0, b'3\n0\n', b'', None)
+DT-TIP-002.02,DT-TIP-002.03,DT-TIP-002.10,DT-TIP-003.11,DT-TIP-003.12	kesirli32-ret	ret	T043	T043:2:27
+DT-TIP-002.02,DT-TIP-002.03,DT-TIP-002.10,DT-TIP-003.07,DT-TIP-003.08,DT-TIP-003.11,DT-TIP-003.12	kesirli64	kabul	(0, b'3\n0\n', b'', None)	(0, b'3\n0\n', b'', None)
+DT-TIP-002.02,DT-TIP-002.03,DT-TIP-002.10	kesirli64-ret	ret	T043	T043:2:27
+DT-YER-003.01,DT-YER-003.02	kilit	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-YER-003.01,DT-YER-003.02	kilit-ret	ret	T001	T001:2:45
+DT-BEL-001.01,DT-BEL-001.02,DT-BEL-001.04,DT-BEL-001.05,DT-BEL-001.07,DT-BEL-001.11,DT-BEL-001.12,DT-BEL-001.13,DT-BEL-001.14,DT-BEL-005.01	kopya	kabul	(0, b'7\n9\n10\n', b'', None)	(0, b'7\n9\n10\n', b'', None)
+DT-SOZDIZIM-001.19,DT-SOZDIZIM-001.20,DT-SOZDIZIM-001.21	kopya-dizi	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-SOZDIZIM-001.19,DT-SOZDIZIM-001.20,DT-SOZDIZIM-001.21	kopya-dizi-ret	ret	T013	T013:1:45
+DT-BEL-001.26	kopyalanan	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-BEL-001.26	kopyalanan-ret	ret	G006	G006:3:19,G006:4:36
+DT-SOZDIZIM-002.01,DT-SOZDIZIM-002.02,DT-SOZDIZIM-002.03,DT-SOZDIZIM-002.04	koşul	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-SOZDIZIM-001.04,DT-SOZDIZIM-002.01,DT-SOZDIZIM-002.02,DT-SOZDIZIM-002.03,DT-SOZDIZIM-002.04	koşul-ret	ret	T021	T021:2:1
+DT-BEL-004.06	kuresel	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-BEL-004.06	kuresel-ret	ret	T041	T041:3:25
+DT-BEL-003.01,DT-BEL-003.04,DT-BEL-003.08,DT-TIP-007.01,DT-TIP-007.03,DT-TIP-007.04,DT-TIP-007.05,DT-TIP-007.06,DT-TIP-007.07,DT-TIP-007.08,DT-TIP-007.09,DT-TIP-007.35,DT-TIP-007.36,DT-TIP-007.37	kurucular	kabul	(0, b'1\n7\n0\n2147483647\nyok\n', b'', None)	(0, b'1\n7\n0\n2147483647\nyok\n', b'', None)
+DT-BEL-004.06	küresel-üye	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-BEL-004.06	küresel-üye-ret	ret	P051	P051:2:7
+DT-CAL-001.01	kısaltma	kabul	(0, b'-128\n', b'', None)	(0, b'-128\n', b'', None)
+DT-CAL-001.01	kısaltma-ret	ret	T043	T043:2:22
+DT-BEL-002.08	lineer	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-002.08	lineer-ret	ret	LR002	LR002:4:16,L001:3:1
+DT-MOD-003.03	liste	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-MOD-003.03	liste-ret	ret	P051	P051:1:7
+DT-SOZ-003.04,DT-SOZ-003.05,DT-SOZ-003.06,DT-SOZ-003.07,DT-SOZ-003.08,DT-SOZ-003.09,DT-SOZ-003.10,DT-SOZ-003.11,DT-SOZ-003.12,DT-SOZ-003.13,DT-SOZ-003.14	metin	kabul	(0, b'a\nb\n\n196\n\xef\xbf\xbd\xef\xbf\xbd\xef\xbf\xbd\n', b'', None)	(0, b'a\nb\n\n196\n\xef\xbf\xbd\xef\xbf\xbd\xef\xbf\xbd\n', b'', None)
+DT-MOD-001.05	miras	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-MOD-001.05	miras-ret	ret	T002	T002:1:33,T016:3:13
+DT-TIP-009.02	nominal	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-TIP-009.02	nominal-ret	ret	T001	T001:4:1
+DT-SOZ-001.09	nul	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-SOZ-001.01,DT-SOZ-001.02,DT-SOZ-001.03,DT-SOZ-001.04,DT-SOZ-001.05,DT-SOZ-001.09	nul-ret	ret	L013	L013:2:4
+DT-BEL-003.05	odunc	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-003.05	odunc-ret	ret	CP006	CP006:2:39
+DT-BEL-001.15,DT-BEL-001.32	oge	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-BEL-001.15,DT-BEL-001.32	oge-ret	ret	T022	T022:3:16
+DT-CAL-002.01,DT-CAL-002.02,DT-CAL-002.03,DT-CAL-002.04,DT-CAL-002.05	okuma	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-BEL-005.01	okuma-ret	ret	T005	T005:2:46
+DT-SOZDIZIM-001.01,DT-SOZDIZIM-001.02,DT-SOZDIZIM-001.03,DT-SOZDIZIM-001.04	oncelik	kabul	(0, b'-9\n7\n', b'', None)	(0, b'-9\n7\n', b'', None)
+DT-ES-001.06	ortak	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-ES-001.06	ortak-ret	ret	L002	L002:8:7
+DT-ES-001.06	ortak-yerel	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-MOD-002.18,DT-MOD-002.19	ozel	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-010.08,DT-TIP-010.09,DT-TIP-010.10,DT-TIP-010.11	ozel-yontem	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-TIP-010.08,DT-TIP-010.09,DT-TIP-010.10,DT-TIP-010.11	ozel-yontem-ret	ret	T009	T009:5:13
+DT-MOD-002.08	ozellik	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-TIP-012.01,DT-TIP-012.02,DT-TIP-012.03	ozyineleme	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-TIP-012.01,DT-TIP-012.02,DT-TIP-012.03	ozyineleme-ret	ret	T050	T050:2:14
+DT-BEL-002.05	parca	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-002.05	parca-ret	ret	L001	L001:4:4
+DT-SOZDIZIM-003.04,DT-SOZDIZIM-003.05	sabit	kabul	(0, b'8\n3\n', b'', None)	(0, b'8\n3\n', b'', None)
+DT-BEL-001.27	sakla	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-008.15	sakla-eksi	kabul	(-6, b'', b'PANIK: vektor dizi siniri asildi\n', None)	(-6, b'', b'PANIK: vektor dizi siniri asildi\n', None)
+DT-BEL-001.27	sakla-ret	ret	G006	G006:8:6
+DT-TIP-009.04	sarici	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-TIP-009.04	sarici-ret	ret	T001	T001:3:1
+DT-CAL-001.01	sayı	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-CAL-001.01,DT-CAL-001.02,DT-CAL-001.03,DT-CAL-001.04,DT-CAL-001.12,DT-CAL-001.13	sayı-ret	ret	T003	T003:2:39
+DT-TIP-008.01,DT-TIP-008.02,DT-TIP-008.03,DT-TIP-008.04,DT-TIP-008.05,DT-TIP-008.10,DT-TIP-008.16,DT-TIP-008.20	serit	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-TIP-008.17	serit-dis	kabul	(-6, b'', b'PANIK: vektor lane indeksi gecersiz\n', None)	(-6, b'', b'PANIK: vektor lane indeksi gecersiz\n', None)
+DT-TIP-008.17	serit-eksi	kabul	(-6, b'', b'PANIK: vektor lane indeksi gecersiz\n', None)	(-6, b'', b'PANIK: vektor lane indeksi gecersiz\n', None)
+DT-ES-002.02,DT-TIP-008.20	serit-ret	ret	CT002	CT002:4:42
+DT-CAL-001.10,DT-CAL-001.11,DT-SOZDIZIM-002.06,DT-SOZDIZIM-002.07,DT-SOZDIZIM-002.08	sonuç	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-CAL-001.10,DT-CAL-001.11,DT-SOZDIZIM-002.06,DT-SOZDIZIM-002.07,DT-SOZDIZIM-002.08	sonuç-ret	ret	T020	T020:3:1
+DT-ES-003.07	sınırlı	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-ES-003.07	sınırlı-ret	ret	RT005	RT005:4:56
+DT-BEL-002.13	sıradan-tip	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-BEL-002.13	sıradan-tip-ret	ret	LR002	LR002:5:21,L001:4:1
+DT-CAL-001.01,DT-CAL-001.02,DT-CAL-001.03,DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	tam16	kabul	(0, b'-32768\n32767\n0\n-32768\n32767\n-2\n-1\n16383\n1\n-32768\n0\n32767\n1\n-1\n32766\n32767\n2\n-1\n-3\n-1\n', b'', None)	(0, b'-32768\n32767\n0\n-32768\n32767\n-2\n-1\n16383\n1\n-32768\n0\n32767\n1\n-1\n32766\n32767\n2\n-1\n-3\n-1\n', b'', None)
+DT-CAL-001.01,DT-CAL-001.02,DT-CAL-001.03,DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	tam32	kabul	(0, b'-2147483648\n2147483647\n0\n-2147483648\n2147483647\n-2\n-1\n1073741823\n1\n-2147483648\n0\n2147483647\n1\n-1\n2147483646\n2147483647\n2\n-1\n-3\n-1\n', b'', None)	(0, b'-2147483648\n2147483647\n0\n-2147483648\n2147483647\n-2\n-1\n1073741823\n1\n-2147483648\n0\n2147483647\n1\n-1\n2147483646\n2147483647\n2\n-1\n-3\n-1\n', b'', None)
+DT-CAL-001.01,DT-CAL-001.02,DT-CAL-001.03,DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	tam64	kabul	(0, b'-9223372036854775808\n9223372036854775807\n0\n-9223372036854775808\n9223372036854775807\n-2\n-1\n4611686018427387903\n1\n-9223372036854775808\n0\n9223372036854775807\n1\n-1\n9223372036854775806\n9223372036854775807\n2\n-1\n-3\n-1\n', b'', None)	(0, b'-9223372036854775808\n9223372036854775807\n0\n-9223372036854775808\n9223372036854775807\n-2\n-1\n4611686018427387903\n1\n-9223372036854775808\n0\n9223372036854775807\n1\n-1\n9223372036854775806\n9223372036854775807\n2\n-1\n-3\n-1\n', b'', None)
+DT-CAL-001.01,DT-CAL-001.02,DT-CAL-001.03,DT-CAL-001.04,DT-CAL-001.05,DT-CAL-001.06,DT-CAL-001.07,DT-CAL-001.08,DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	tam8	kabul	(0, b'-128\n127\n0\n-128\n127\n-2\n-1\n63\n1\n-128\n0\n127\n1\n-1\n126\n127\n2\n-1\n-3\n-1\n', b'', None)	(0, b'-128\n127\n0\n-128\n127\n-2\n-1\n63\n1\n-128\n0\n127\n1\n-1\n126\n127\n2\n-1\n-3\n-1\n', b'', None)
+DT-CAL-001.04	tam8-panik-0	kabul	(-6, b'', b'PANIK: sifira bolme\n', None)	(-6, b'', b'PANIK: sifira bolme\n', None)
+DT-CAL-001.04	tam8-panik-1	kabul	(-6, b'', b'PANIK: sifira bolme\n', None)	(-6, b'', b'PANIK: sifira bolme\n', None)
+DT-CAL-001.05,DT-CAL-001.06,DT-CAL-001.07,DT-CAL-001.08	tam8-panik-2	kabul	(-6, b'', b'PANIK: kaydirma miktari gecersiz\n', None)	(-6, b'', b'PANIK: kaydirma miktari gecersiz\n', None)
+DT-CAL-001.05,DT-CAL-001.06,DT-CAL-001.07,DT-CAL-001.08	tam8-panik-3	kabul	(-6, b'', b'PANIK: kaydirma miktari gecersiz\n', None)	(-6, b'', b'PANIK: kaydirma miktari gecersiz\n', None)
+DT-TIP-002.01,DT-TIP-002.07,DT-TIP-002.08,DT-TIP-002.09	tam8-ust-ret	ret	T043	T043:2:22
+DT-TIP-009.05,DT-TIP-013.04,DT-TIP-013.05,DT-TIP-013.06,DT-TIP-013.07	tani	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-TIP-009.05,DT-TIP-013.04,DT-TIP-013.05,DT-TIP-013.06,DT-TIP-013.07	tani-ret	ret	T003	T003:3:20
+DT-MOD-002.09,DT-MOD-002.27	tekrar	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-MOD-002.09,DT-MOD-002.27	tekrar-ret	ret	T002	T002:3:14
+DT-YER-003.02	tutamaç-dönüşüm	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-YER-003.02	tutamaç-dönüşüm-ret	ret	E002	E002:3:18
+DT-YER-003.02	tutamaç-eşit	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-YER-003.02	tutamaç-eşit-ret	ret	T053	T053:3:9
+DT-ES-001.15,DT-ES-004.01,DT-ES-004.02,DT-ES-004.03	uc	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-ES-004.01,DT-ES-004.02,DT-ES-004.03	uc-ret	ret	T001	T001:4:3
+DT-MOD-002.20,DT-MOD-002.21,DT-MOD-002.22	uye	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-MOD-002.20,DT-MOD-002.21,DT-MOD-002.22,DT-MOD-002.23	uye-ret	ret	T002	T002:4:14,T001:4:13
+DT-TIP-010.14	varsayılan	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-010.14	varsayılan-ret	ret	L001	L001:3:8
+DT-TIP-007.02	varyant-sinir	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-TIP-007.02	varyant-sinir-ret	ret	T052	T052:1:1183
+DT-TIP-008.21,DT-TIP-008.22	vektör	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-008.09	vektör-alanı	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-TIP-008.09	vektör-alanı-ret	ret	T007	T007:3:13
+DT-TIP-008.09	vektör-döngü	kabul	(0, b'3\n3\n', b'', None)	(0, b'3\n3\n', b'', None)
+DT-SOZDIZIM-002.05,DT-SOZDIZIM-002.10,DT-SOZDIZIM-002.11,DT-TIP-008.09	vektör-döngü-ret	ret	T027	T027:3:24
+DT-TIP-003.09	vektör-dönüşüm	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-TIP-003.09	vektör-dönüşüm-ret	ret	E004	E004:3:18
+DT-TIP-008.21,DT-TIP-008.22	vektör-ret	ret	V004	V004:2:69
+DT-TIP-005.06,DT-TIP-005.10	yakala	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-TIP-005.06,DT-TIP-005.10	yakala-ret	ret	G005	G005:1:68
+DT-TIP-005.16,DT-TIP-005.17,DT-TIP-005.18	yakalanan-dizi	kabul	(0, b'5\n', b'', None)	(0, b'5\n', b'', None)
+DT-TIP-005.08,DT-TIP-005.09,DT-TIP-005.16,DT-TIP-005.17,DT-TIP-005.18	yakalanan-dizi-ret	ret	T022	T022:3:21
+DT-CAL-001.05,DT-CAL-001.06,DT-CAL-001.07,DT-CAL-001.08	yalin-kaydirma	kabul	(-6, b'', b'PANIK: kaydirma miktari gecersiz\n', None)	(-6, b'', b'PANIK: kaydirma miktari gecersiz\n', None)
+DT-CAL-001.05,DT-CAL-001.06,DT-CAL-001.07,DT-CAL-001.08	yalin-kaydirma-ret	ret	T043	T043:3:18
+DT-MOD-002.23	yapi-yolu	kabul	(0, b'4\n', b'', None)	(0, b'4\n', b'', None)
+DT-ES-001.08,DT-ES-001.10	yeni	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-ES-001.08,DT-ES-001.10	yeni-ret	ret	L002	L002:5:13
+DT-TIP-005.07	yerlesik	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-TIP-005.07	yerlesik-ret	ret	T002	T002:2:16
+DT-CAL-002.01,DT-CAL-002.02,DT-CAL-002.03,DT-CAL-002.04,DT-CAL-002.05	yigin-panik	kabul	(-6, b'', b'PANIK: dizi s\xc4\xb1n\xc4\xb1r ihlali (i=1, boyut=1)\n', None)	(-6, b'', b'PANIK: dizi s\xc4\xb1n\xc4\xb1r ihlali (i=1, boyut=1)\n', None)
+DT-MOD-002.20,DT-MOD-002.21,DT-MOD-002.22	yok	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-MOD-002.20,DT-MOD-002.21,DT-MOD-002.22	yok-ret	ret	T016	T016:4:14
+DT-MOD-002.01,DT-MOD-002.02,DT-MOD-002.03,DT-MOD-002.12,DT-MOD-002.13,DT-MOD-002.14	yol	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-SOZ-001.06,DT-SOZ-001.07,DT-SOZ-001.08	yorum	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-SOZ-001.06,DT-SOZ-001.07,DT-SOZ-001.08	yorum-ret	ret	L012	L012:2:1,P071:5:1
+DT-TIP-008.15	yukle-dis	kabul	(-6, b'', b'PANIK: vektor dizi siniri asildi\n', None)	(-6, b'', b'PANIK: vektor dizi siniri asildi\n', None)
+DT-TIP-007.35	yük-boş	kabul	(0, b'42\n', b'', None)	(0, b'42\n', b'', None)
+DT-TIP-007.35	yük-boş-ret	ret	T014	T014:2:57
+DT-ES-003.07	zaman	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-ES-003.07	zaman-ret	ret	RT004	RT004:3:51
+DT-SOZDIZIM-002.12,DT-SOZDIZIM-002.13	zincir	kabul	(0, b'7\n', b'', None)	(0, b'7\n', b'', None)
+DT-SOZDIZIM-002.12,DT-SOZDIZIM-002.13	zincir-ret	ret	P073	P073:2:27988
+DT-TIP-003.13	örtük	kabul	(0, b'1\n', b'', None)	(0, b'1\n', b'', None)
+DT-TIP-003.13	örtük-ret	ret	E004	E004:2:45
+DT-MOD-002.21	özel-çeşit	kabul	(0, b'9\n', b'', None)	(0, b'9\n', b'', None)
+DT-MOD-002.21	özel-çeşit-ret	ret	T041	T041:3:38
+DT-TIP-010.03	özellik-adı	kabul	(0, b'3\n', b'', None)	(0, b'3\n', b'', None)
+DT-TIP-010.03	özellik-adı-ret	ret	T031	T031:6:14,T031:4:14
+DT-BEL-001.18	üst	kabul	(0, b'', b'', None)	(0, b'', b'', None)
+DT-BEL-001.18	üst-ret	ret	P046	P046:2:12
+DT-TIP-004.04	üye	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-004.04	üye-ret	ret	T013	T013:2:32
+DT-TIP-008.01,DT-TIP-008.02,DT-TIP-008.03,DT-TIP-008.04,DT-TIP-008.05,DT-TIP-008.14,DT-TIP-008.17	şerit	kabul	(0, b'2\n', b'', None)	(0, b'2\n', b'', None)
+DT-TIP-008.10,DT-TIP-008.14,DT-TIP-008.16,DT-TIP-008.17	şerit-ret	ret	V020	V020:2:79

@@ -1,0 +1,101 @@
+// Python: 2**26//2**18 = 256, 2**18//4096 = 64, 65536//4096 = 16.
+// Aynı iş sırası Linux konuğunda da çalışır. Her hatada ilk yanlış adımı döndür.
+işlev is209(ad: metin,kok: metin,p: tam64,n: tam64) -> tam64 {
+    değişken i: tam64=0;
+    değişken a: metin=metin_birlestir(kok,"/A");
+    eğer kag_esit(ad,"ekle") veya kag_esit(ad,"rastgele") {
+        değişken kip: tam64=5;
+        eğer kag_esit(ad,"rastgele") { kip=1; }
+        değişken f: tam64=sis_ac(a,kip);
+        eğer f<3 { ver 10; }
+        değişken tohum: tam64=209;
+        iken i<n {
+            eğer kip==1 {
+                tohum=(tohum*48271)%2147483647;
+                değişken yer: tam64=(tohum%16)*4096;
+                eğer sis_konumla(f,yer,0)!=yer { ver 11; }
+            }
+            sis_bayt_koy(p,i olarak tam32);
+            eğer sis_yaz(f,p,4096)!=4096 { ver 12; }
+            i=i+1;
+        }
+        ver sis_kapat(f);
+    }
+    // Python: sum(len(str(i))+1 for i in range(1000)) == 3890.
+    eğer kag_esit(ad,"liste") {
+        değişken f: tam64=sis_ac(metin_birlestir(kok,"/L"),16);
+        eğer f<3 veya sis_dizin_oku(f,p,4096)!=3890 { ver 24; }
+        değişken j: tam64=0;
+        iken i<1000 {
+            değişken a: metin=tam_metin(i);
+            değişken k: tam32=0;
+            iken k<metin_uzunluk(a) {
+                eğer sis_bayt_al(p+j)!=(metin_bayt(a,k) olarak tam32) { ver 25; }
+                j=j+1; k=k+1;
+            }
+            eğer sis_bayt_al(p+j)!=10 { ver 26; }
+            j=j+1; i=i+1;
+        }
+        eğer sis_dizin_oku(f,p,4096)!=0 { ver 27; }
+        ver sis_kapat(f);
+    }
+    eğer kag_esit(ad,"ac") veya kag_esit(ad,"yok") {
+        değişken son: metin="/L/999";
+        eğer kag_esit(ad,"yok") { son="/L/1000"; }
+        değişken f: tam64=sis_ac(metin_birlestir(kok,son),0);
+        eğer kag_esit(ad,"yok") {
+            eğer f!= -2 { ver 28; }
+            ver 0;
+        }
+        eğer f<3 { ver 29; }
+        ver sis_kapat(f);
+    }
+    iken i<n {
+        değişken yol: metin=metin_birlestir(metin_birlestir(kok,"/D"),tam_metin(i%4));
+        değişken son: metin=tam_metin(i);
+        değişken x: metin=metin_birlestir(metin_birlestir(yol,"/F"),son);
+        eğer kag_esit(ad,"kucuk") {
+            değişken f: tam64=sis_ac(x,3);
+            eğer f<3 { ver 13; }
+            sis_bayt_koy(p,(i&255) olarak tam32);
+            eğer sis_yaz(f,p,1)!=1 veya sis_kapat(f)!=0 { ver 14; }
+        } değilse eğer kag_esit(ad,"sil") {
+            eğer sis_sil(x)!=0 { ver 15; }
+        } değilse eğer kag_esit(ad,"dizin") {
+            eğer sis_olustur_dizin(metin_birlestir(metin_birlestir(yol,"/M"),son))!=0 { ver 16; }
+        } değilse eğer kag_esit(ad,"tasi") {
+            eğer sis_yeniden_adlandir(a,metin_birlestir(kok,"/B"))!=0 { ver 17; }
+        } değilse eğer kag_esit(ad,"akis") {
+            değişken f: tam64=sis_ac(metin_birlestir(metin_birlestir(yol,"/S"),son),3);
+            eğer f<3 { ver 18; }
+            eğer sis_dosya_akis(f,2,262144)!=0 { ver 19; }
+            değişken j: tam64=0;
+            iken j<64 {
+                sis_bayt_koy(p,((i+j)&255) olarak tam32);
+                eğer sis_yaz(f,p,4096)!=4096 { ver 20; }
+                j=j+1;
+            }
+            eğer sis_dosya_akis(f,3,0)!=0 { ver 21; }
+            eğer sis_kapat(f)!=0 { ver 22; }
+        } değilse { ver 23; }
+        i=i+1;
+    }
+    ver 0;
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=4 { ver 1; }
+    değişken p: tam64=kag_ayir(4096);
+    değişken n: tam64=kag_sayi(sis_argv(argv,3),1000);
+    eğer p==0 veya n<1 { ver 2; }
+    değişken i: tam64=0;
+    iken i<4096 { sis_bayt_koy(p+i,(i&255) olarak tam32); i=i+1; }
+    değişken bas: tam64=masa_profil_saat();
+    değişken r: tam64=is209(sis_argv(argv,1),sis_argv(argv,2),p,n);
+    değişken sure: tam64=masa_profil_saat()-bas;
+    eğer r!=0 { ver r; }
+    eğer sure>0 {
+        kag_satir(metin_birlestir(tam_metin(sure),metin_birlestir(" ",tam_metin(kz_cntfrq()))));
+    }
+    ver 0;
+}

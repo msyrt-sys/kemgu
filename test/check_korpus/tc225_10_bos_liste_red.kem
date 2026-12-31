@@ -1,0 +1,7 @@
+// [D-1548] Boş tip parametre listesi hiçbir şey tanımlamaz (P024).
+işlev f<>() -> tam32 { ver 1; }
+yapı K<> { a: tam32; }
+çeşit C<> { A, B }
+özellik O<> { işlev m<>(kendin) -> tam32; }
+uygula<> K { işlev n<>(kendin) -> tam32 { ver 1; } }
+işlev main() -> tam32 { ver f(); }

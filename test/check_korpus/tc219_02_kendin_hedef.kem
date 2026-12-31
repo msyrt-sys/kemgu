@@ -1,0 +1,15 @@
+// [D-1412] `kendin` hedefin kendi tipiyle döner, `&kendin`in kopyası alınır.
+yapı K<T> { v: T; }
+uygula<T> Dizi<T> {
+    işlev i1(kendin) -> Dizi<T> { ver kendin; }
+    işlev i2(&kendin) -> T { ver kendin[0]; }
+    işlev i3(&kendin) -> Dizi<T> { değişken a: Dizi<T> = *kendin; ver a; }
+}
+uygula<T> seçimlik<T> { işlev i4(kendin) -> seçimlik<T> { ver kendin; } }
+uygula<T, H> sonuç<T, H> { işlev i5(kendin) -> sonuç<T, H> { ver kendin; } }
+uygula<T> K<Dizi<T>> { işlev i6(&kendin) -> T { ver kendin.v[0]; } işlev i7(&kendin) -> T { ver (|| kendin.v[0])(); } }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken k: K<Dizi<tam32>> = K { v: d.i1() };
+    ver d.i2() + k.i6() + k.i7() + dizi_boyut(d.i3());
+}

@@ -1,13 +1,12 @@
 """Çalışma ağacı değişikliklerini bildirime göre GNU make kapılarına dönüştürür."""
 
 import argparse
-import fnmatch
 import os
 import re
 import subprocess
 import sys
 
-from kapi_haritasi import KOK, harita_oku, harita_metni, kaynak_grafi, surucu_kapilari
+from kapi_haritasi import KOK, eslesme, harita_oku, harita_metni, kaynak_grafi, surucu_kapilari
 from make_tarifleri import make_programi, tarifleri_ayir, tarifleri_oku, veritabani_oku
 
 TAM = frozenset({"test_tumu"})
@@ -53,21 +52,21 @@ def kurallari_oku(metin):
 def sec(kurallar, dosyalar, genis=None):
     sonuc = set()
     nedenler = []
-    # + ile başlayan ek kurallar ilk eşleşmenin kapılarını korur.
-    ekler = {d[1:]: k for d, k in kurallar.items() if d.startswith("+")}
     for yol in sorted(set(dosyalar)):
-        desen = next((d for d in kurallar if not d.startswith("+") and fnmatch.fnmatchcase(yol, d)), None)
-        # Yalnız geniş takımda tüketilen bir test dosyası için bütün kısa
-        # takımı başlatma. Açık test_tumu kuralları her zaman geçerlidir.
-        if desen is None and genis and genis.get(yol) and yol.startswith(("tests/", "test/")):
-            nedenler.append((yol, "geniş takım", genis[yol]))
-            continue
-        kapilar = kurallar.get(desen, TAM)
-        for ek, hedefler in ekler.items():
-            if fnmatch.fnmatchcase(yol, ek):
-                kapilar |= hedefler
+        tutan, kapilar = eslesme(kurallar, yol)
+        # + satırı tek başına eşlenmeyen yolu daraltamaz. Geniş takımda
+        # zaten tüketilen testler için de ek kapıları koru.
+        neden = ", ".join(tutan)
+        if not any(not d.startswith("+") for d in tutan):
+            if genis and genis.get(yol) and yol.startswith(("tests/", "test/")):
+                nedenler.append((yol, "geniş takım", genis[yol]))
+                if not tutan:
+                    continue
+            else:
+                kapilar |= TAM
+                neden = ", ".join(["eşlenmeyen dosya", *tutan])
         sonuc.update(kapilar)
-        nedenler.append((yol, desen or "eşlenmeyen dosya", kapilar))
+        nedenler.append((yol, neden, kapilar))
     return (TAM if "test_tumu" in sonuc else sonuc), nedenler
 
 
@@ -139,7 +138,7 @@ def main():
     if (
         kapilar
         and kapilar != TAM
-        and any(d.startswith("drivers/") for _, d, _ in nedenler)
+        and any(yol.startswith("drivers/") for yol in dosyalar)
     ):
         guncel = harita_metni(surucu_kapilari(KOK, kaynak_grafi(KOK)), metin)
         if metin != guncel:

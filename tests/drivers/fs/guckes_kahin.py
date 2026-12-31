@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+import os
 from pathlib import Path
 import random
 import shutil
@@ -28,6 +29,16 @@ YAZI = b'TOHUMLU-KESINTI-23'
 SON = ESKI[:508]+YAZI+ESKI[508+len(YAZI):]
 KORU = 'Kardeş dosya ve dizin korunur\n'.encode('utf-8')
 DOSYA = 'korunacak uzun dosya.bin'
+
+
+def isci_sayisi():
+    # Tek make işi de birden çok QEMU açabilir. Açık koşum sınırını ve
+    # işlemci bağını koru. Bellek tablosundaki üç işçilik tavanı aşma.
+    sinir = int(os.environ.get('KEMGU_208_IS', '3'))
+    if not 1 <= sinir <= 3:
+        raise ValueError('Güç kesme deneyi için bir ila üç işçi gerekli')
+    cpu = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
+    return min(cpu, sinir)
 
 
 def kaynaklar(w):
@@ -94,6 +105,61 @@ def ilk_baslik(w, esp, veri):
     print('GÜÇ KES ilk yazma başlığı AÇIK, açılış kaydından sonra TEMİZ',flush=True)
 
 
+def yazma_suruyor(seri, konum, sira, hedef, n):
+    # Bu satırdan sonra aynı yazıyı kesme olanağı kalmaz. Konuk kabuğa
+    # döndüğünde kalan vCPU süresini beklemek sonucu değiştirmez.
+    if b'KESINTI YAZ BITTI\n' in seri.read_bytes()[konum:]:
+        # Havuz ilk istisnayı iletir. Diğer kesme noktalarının da tanısı kalsın.
+        hata = f'Kesme {sira}: hedef={hedef}, yazı={n}, yazma bitti'
+        print(hata, file=sys.stderr, flush=True)
+        raise AssertionError(hata)
+
+
+def yazma_baslat(c, aygit, iops):
+    c.q.call('block_set_io_throttle', {'device': aygit, 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
+                                       'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
+    # BASLADI bildirimi işlenene dek ilk istek tamamlanabilir. Komutun
+    # ELF yüklemesi salt okunur. İki deney de aynı sınırdan saysın.
+    konum = c.ser.stat().st_size
+    bas = yazma_sayisi(c.q, aygit)
+    c.input('calistir /ev/bin/guckes.elf')
+    wait_for(c.p, lambda: b'KESINTI YAZ BASLADI\n' in c.ser.read_bytes()[konum:],
+             seconds=10, bildirim=c.ser)
+    return konum, bas
+
+
+def yazma_bitir(c, konum, bas, aygit):
+    wait_for(c.p, lambda: b'KESINTI YAZ BITTI\n' in c.ser.read_bytes()[konum:],
+             seconds=60, bildirim=c.ser)
+    # Kapatma ve kabuğa dönüş de yazar. Sayacı önce al, ardından süreç
+    # sonucunu ve istemi kapanışın tam seri karşılaştırmasına kat.
+    toplam = yazma_sayisi(c.q, aygit) - bas
+    c.expected += (b'KESINTI YAZ BASLADI\nKESINTI YAZ BITTI\n'
+                   b'[guckes.elf pid=1 cikis=0]\nKABUK_HAZIR\n')
+    wait_for(c.p, lambda: c.output() == c.expected, bildirim=c.ser)
+    assert toplam >= 12, toplam
+    return toplam
+
+
+def yazma_toplami(w, esp, veri, hazir=None):
+    """Kesilmeyen yazının istek sayısı. Yazıcı komşu sektörleri birleştirdiği
+    için sayı sabit değildir; kesme noktaları bu aralıktan seçilir."""
+    if hazir is None:
+        alt,usb,nvme,sata = imajlar(w,esp,veri,'gsay.')
+        makine,aygit,etiket = {},'dusb','USB'
+    else:
+        alt,usb,nvme,sata,_ = hazir('say')
+        makine = {'acilis':'nvme','xhci':False,'klavye':'ps2'}
+        aygit,etiket = 'dnvme','NVMe'
+    with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
+        c = SurecConsole(alt,q,p,seri,disk=etiket)
+        konum, bas = yazma_baslat(c, aygit, 20)
+        toplam = yazma_bitir(c, konum, bas, aygit)
+        c.shutdown()
+    shutil.rmtree(alt)
+    return toplam
+
+
 def kes(w, esp, veri, sira, hedef, *, hazir=None):
     if hazir is None:
         alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
@@ -107,19 +173,14 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
     once = sha256(usb[0].read()).hexdigest()
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
         c = SurecConsole(alt,q,p,seri,disk=etiket)
-        iops = 10 if hedef is None else 90
-        # Günlük ve metadata evresinde 90 IOPS ile 80. yazıdan 87. yazıya
-        # tek sorguda geçilebiliyor (NVMe ve USB). Son evreyi ayır.
-        if hedef is not None and hedef >= 65:
-            iops = 20
-        q.call('block_set_io_throttle', {'device': aygit, 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
-                                        'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
-        konum = seri.stat().st_size
-        c.input('calistir /ev/bin/guckes.elf')
-        wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10)
-        bas = yazma_sayisi(q,aygit)
+        # İlk istekler toplu bitebilir. Hedef alt sınırdır, kesildiği
+        # andaki son örneği de yaz. Ayna ayrışması için imajı sınayacağız.
+        iops = 10 if hedef is None else 20
+        konum, bas = yazma_baslat(c, aygit, iops)
         alinan = []
+        son_boy = konum
         def yeter():
+            nonlocal son_boy
             n = yazma_sayisi(q,aygit)-bas
             if hedef is None:
                 _, ayna, gunluk = durum(part)
@@ -129,9 +190,13 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
             if kesilsin:
                 alinan.append(n)
                 return True
+            boy = seri.stat().st_size
+            if boy != son_boy:
+                yazma_suruyor(seri, konum, sira, hedef, n)
+                son_boy = boy
             return False
         wait_for(p, yeter, seconds=15, aralik=.002)
-        assert b'KESINTI YAZ BITTI\n' not in seri.read_bytes()[konum:], (sira,hedef,alinan)
+        yazma_suruyor(seri, konum, sira, hedef, alinan[0])
         p.kill()
         assert p.wait(timeout=5) == -signal.SIGKILL, (sira,hedef)
     kirli, ayna, gunluk = durum(part)
@@ -185,11 +250,12 @@ def kurulu_kesintiler(w, hedeften, esp, veri, program, adet, bas_tohum):
                 Parti(disk,veri.no,veri.start,veri.count,veri.sig,veri.kind))
 
     # Tohumlar ilk veri, günlük ve metadata yazılarına sırayla dağılır.
-    asamalar = (range(1,65),range(65,74),range(74,82))
+    n = yazma_toplami(w,None,None,hazirla)
+    asamalar = (range(1,n*3//4),range(n*3//4,n*7//8),range(n*7//8,n-1))
     noktalar = [(bas_tohum+i,random.Random(bas_tohum+i).choice(asamalar[i%3])) for i in range(adet-1)]
     noktalar.append((bas_tohum+adet-1,None))
     bas = time.monotonic()
-    with ThreadPoolExecutor(max_workers=3) as havuz:
+    with ThreadPoolExecutor(max_workers=isci_sayisi()) as havuz:
         isler = [havuz.submit(kes,w,None,None,tohum,hedef,hazir=hazirla) for tohum,hedef in noktalar]
         sonuclar = [islem.result() for islem in isler]
     assert any(g==1 and not ayna for g,_,ayna in sonuclar), sonuclar
@@ -220,10 +286,11 @@ def kos(w, hedefler):
     else:
         ilk_baslik(w,esp,veri)
         # Veri, günlük hazırlığı ve meta veri yayımının her biri örneklenir.
-        noktalar = sorted(rastgele.sample(range(1,65),12) + rastgele.sample(range(65,74),4)
-                          + rastgele.sample(range(74,82),4))
+        n = yazma_toplami(w,esp,veri)
+        noktalar = sorted(rastgele.choices(range(1,n-1),k=12) + rastgele.choices(range(n*3//4,n-1),k=8))
+        print(f'GÜÇ KES {n} yazma isteği, noktalar {noktalar}',flush=True)
     bas = time.monotonic()
-    with ThreadPoolExecutor(max_workers=3) as isci:
+    with ThreadPoolExecutor(max_workers=isci_sayisi()) as isci:
         isler = [isci.submit(kes,w,esp,veri,i,hedef) for i,hedef in enumerate(noktalar,1)]
         sonuclar = [islem.result() for islem in isler]
     if not hedefler:

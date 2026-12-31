@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::karma · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::karma</h1>
+<p><a href="../../stdlib/karma.kem">Kaynak</a> · 6 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#karma_normalize">karma_normalize</a></li>
+<li><a href="#karma_modcarp">karma_modcarp</a></li>
+<li><a href="#karma_tam">karma_tam</a></li>
+<li><a href="#karma_dizi_tam">karma_dizi_tam</a></li>
+<li><a href="#karma_birlestir">karma_birlestir</a></li>
+<li><a href="#karma_kova">karma_kova</a></li>
+</ul>
+<article id="karma_normalize"><h3><a href="#karma_normalize">karma_normalize</a></h3>
+<p>x’i 1 000 000 007 modülünde negatif olmayan kalana indirger.</p><pre>genel işlev karma_normalize(x: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sayılardan kova seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karma_modcarp"><h3><a href="#karma_modcarp">karma_modcarp</a></h3>
+<p>a ile b’nin çarpımını 1 000 000 007 modülünde verir.</p><pre>genel işlev karma_modcarp(a: tam32, b: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sayılardan kova seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karma_tam"><h3><a href="#karma_tam">karma_tam</a></h3>
+<p>Normalleştirilmiş x’in bir fazlasını 48271 ile modüler çarpar.</p><pre>genel işlev karma_tam(x: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sayılardan kova seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karma_dizi_tam"><h3><a href="#karma_dizi_tam">karma_dizi_tam</a></h3>
+<p>xs öğelerini 17’den başlayıp her adımda 131 ile çarparak karmaya ekler.</p><pre>genel işlev karma_dizi_tam(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sayılardan kova seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karma_birlestir"><h3><a href="#karma_birlestir">karma_birlestir</a></h3>
+<p>131 × h1 + h2 + 1 ifadesini kitaplığın modülüne indirger.</p><pre>genel işlev karma_birlestir(h1: tam32, h2: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sayılardan kova seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karma_kova"><h3><a href="#karma_kova">karma_kova</a></h3>
+<p>Normalleştirilmiş h için sıfır tabanlı kova seçer.</p><pre>genel işlev karma_kova(h: tam32, kova_sayisi: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kova sayısı sıfır veya negatifse 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sayılardan kova seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Sayılardan kova seçme</h2>
+<div class="baglar"><a href="#karma_normalize">karma_normalize</a> <a href="#karma_modcarp">karma_modcarp</a> <a href="#karma_tam">karma_tam</a> <a href="#karma_dizi_tam">karma_dizi_tam</a> <a href="#karma_birlestir">karma_birlestir</a> <a href="#karma_kova">karma_kova</a></div>
+<pre class="program"><code>kullan stdlib::karma::*;
+işlev main() -&gt; tam32 {
+    yazdir_tam(karma_normalize(-1));
+    yazdir_tam(karma_modcarp(5, 9));
+    yazdir_tam(karma_tam(1));
+    yazdir_tam(karma_dizi_tam([1, 2]));
+    yazdir_tam(karma_birlestir(2, 3));
+    yazdir_tam(karma_kova(19, 5));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>1000000006
+45
+96542
+291870
+266
+4
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

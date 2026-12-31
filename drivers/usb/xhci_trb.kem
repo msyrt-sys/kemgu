@@ -22,6 +22,18 @@ genel işlev xhci_normal(adres: tam64, boy: tam32, dongu: mantıksal, ioc: mant�
     eğer değil dma_gecerli(adres,boy) { ver hata("xhci dma 64k araligi"); }
     değişken bayrak: tam64 = 0; eğer ioc { bayrak=32; } ver xhci_trb_kur(adres,boy olarak tam64,1,dongu,bayrak);
 }
+// BOT uç halkası bir Normal TD ve başa dönen Link'ten oluşur.
+// QEMU eski Link üzerinde bekleyebilir, bu yüzden Link önceki çevrimde.
+// Python: print((1<<10)|32, (6<<10)|2) → 1056, 6146.
+genel işlev xhci_toplu_cifti(adres: tam64,boy: tam32,dongu: mantıksal,taban: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    eğer değil dma_gecerli(adres,boy) { ver hata("xhci dma 64k araligi"); }
+    eğer değil halka_gecerli(taban,2) { ver hata("xhci halka araligi"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(32);
+    değişken bit: tam64=0; eğer dongu { bit=1; }
+    yaz_le64(b,0,adres); yaz_le32(b,8,boy olarak tam64); yaz_le32(b,12,1056|bit);
+    yaz_le64(b,16,taban); yaz_le32(b,28,6146|(1-bit));
+    ver tamam(b);
+}
 genel işlev xhci_setup(paket: Dizi<dtam8>, dongu: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
     eğer dizi_boyut(paket) != 8 { ver hata("xhci setup boyu"); }
     değişken trt: tam64 = 0; eğer oku_le16(paket,6) > 0 { trt=2; eğer (oku_u8(paket,0)&128) != 0 { trt=3; } }

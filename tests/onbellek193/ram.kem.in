@@ -1,0 +1,24 @@
+// Python: hex(0x40400000+16*2**20), 4096*(256-32), 2**26
+çıplak işlev ram193() -> tam64 {
+    kem_heap_kur(0x40400000,0x41400000);
+    değişken n: tam64=do_adet(67108864);
+    değişken h: tam64=kem_heap_ayir(do_boy(n)+4096+288) olarak tam64;
+    eğer n!=32 veya değil do_kur(h,n) { ver 1; }
+    değişken p: tam64=kem_heap_ayir(8192) olarak tam64;
+    eğer p==0 { ver 2; }
+    değişken once: tam64=kem_bump;
+    do_koy(p,65);
+    değişken a: tam64=do_ad(h,1,p,1,doğru);
+    do_koy(a+16,1); do_koy(a+24,1048576);
+    değişken i: tam64=0;
+    iken i<256 {
+        do_koy(p,i);
+        do_doldur(h,a,i*4096,p,4096);
+        eğer do_oku(h,a,i*4096,p+4096,4096)!=4096 veya do_al(p+4096)!=i { ver 3; }
+        i=i+1;
+    }
+    eğer kem_bump!=once veya do_al(h+88)!=224 veya do_oku(h,a,0,p,8)!= -1 { ver 4; }
+    eğer (kem_heap_ayir(8388608) olarak tam64)==0 { ver 5; }
+    eğer (kem_heap_ayir(8388608) olarak tam64)!=0 { ver 6; }
+    ver 0;
+}

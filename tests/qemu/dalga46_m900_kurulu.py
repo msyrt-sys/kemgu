@@ -11,6 +11,7 @@ from dalga12_imaj import DATA, ESP, KEMGU, gpt
 from dalga12_kahin import boot,fsck,screendump,wait_for
 from dalga29_ses_kahin import olc
 from dalga41_kur_qemu import SISTEM, YEDEK, acilis_konsolu, imaj, komut
+import gorunum139
 from dalga42_masaustu_kahin import uygulama_hucre
 from dalga53_ilk_acilis import sihirbazi_gec
 from surec_elf import derle
@@ -64,7 +65,7 @@ for kip,tur in (('sata',KEMGU),('usb',DATA)):
                           pci_topolojisi='kok',gop_coz=(g,h),ag_aygitlari=ek) as (q,p,ser):
                     c=acilis_konsolu(w,q,p,ser)
                     sihirbazi_gec(c)
-                    uygulama_hucre(c,72,92,'> ')
+                    uygulama_hucre(c, *gorunum139.hucre(gen=g, yuk=h), '> ')
                     en,boy,_=screendump(q.f,w/f'm900-{kip}-{g}.ppm',q.response)
                     assert (en,boy)==(g,h),(en,boy)
                     ilk=len(c.output())

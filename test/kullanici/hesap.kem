@@ -8,6 +8,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc==3 ve kag_esit(sis_argv(argv,2),"yerel") ve sis_yakinlik_ayarla(sis_islemci_sayisi()-1)!=0 { ver 2; }
     değişken tekrar: tam32 = 15;
     eğer argc > 1 { tekrar=200; }
+    // `uzun` hızlı makinede 5 saniyede biter; "hâlâ çalışıyor" diyen sınama `surekli` ister (bir yıldan uzun iş).
+    eğer argc==3 ve kag_esit(sis_argv(argv,2),"surekli") { tekrar=2000000000; }
     iken tekrar > 0 {
         eğer hesap_toplam() != 7200000060000000 { ver 1; }
         tekrar=tekrar-1;

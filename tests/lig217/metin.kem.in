@@ -1,0 +1,229 @@
+// LZ4 blok açma. Uzunluk uzantısı, kısa son ve örtüşen kopya.
+işlev lz4(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken k = 0;
+    iken i < n {
+        değişken kod = x[i]; i = i+1;
+        değişken m = kod >> 4;
+        eğer m == 15 {
+            değişken ek = 255;
+            iken ek == 255 {
+                eğer i == n { ver -1; }
+                ek = x[i]; m = m+ek; i = i+1;
+            }
+        }
+        eğer m > n-i veya m > dizi_boyut(z)-k { ver -1; }
+        değişken j = 0;
+        iken j < m { z[k+j] = x[i+j]; j = j+1; }
+        i = i+m; k = k+m;
+        eğer i == n { ver k; }
+        eğer i+2 > n { ver -1; }
+        değişken mesafe = x[i]+256*x[i+1]; i = i+2;
+        eğer mesafe == 0 veya mesafe > k { ver -1; }
+        m = 4+(kod & 15);
+        eğer m == 19 {
+            değişken ek2 = 255;
+            iken ek2 == 255 {
+                eğer i == n { ver -1; }
+                ek2 = x[i]; m = m+ek2; i = i+1;
+            }
+        }
+        eğer m > dizi_boyut(z)-k { ver -1; }
+        j = 0;
+        iken j < m { z[k+j] = z[k+j-mesafe]; j = j+1; }
+        k = k+m;
+    }
+    ver -1;
+}
+
+işlev crc(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken c = -1;
+    değişken i = 0;
+    iken i < n {
+        c = ((c >> 8) & 16777215) ^ y[(c ^ x[i]) & 255];
+        i = i+1;
+    }
+    z[0] = c ^ (0-1);
+    ver 1;
+}
+
+işlev adler(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken u = 1;
+    değişken v = 0;
+    değişken i = 0;
+    iken i < n {
+        u = (u+x[i]) % 65521;
+        v = (v+u) % 65521;
+        i = i+1;
+    }
+    z[0] = (v << 16) | u;
+    ver 1;
+}
+
+// Dört yazmaçlı baytkod. Üç bit işlem, iki bit hedef, iki bit kaynak.
+işlev sanal(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken pc = 0;
+    iken pc < n {
+        değişken kod = x[pc]; pc = pc+1;
+        değişken d = (kod >> 3) & 3;
+        değişken r = (kod >> 5) & 3;
+        değişken v = z[d];
+        eşleş kod & 7 {
+            0 => { v = kod >> 7; }
+            1 => { v = v+z[r]; }
+            2 => { v = v ^ z[r]; }
+            3 => { v = v*3+z[r]; }
+            4 => { v = v | z[r]; }
+            5 => { v = v >> 2; }
+            6 => { eğer v < z[r] { pc = pc+1; } }
+            _ => { v = v+(kod >> 7); }
+        }
+        z[d] = v & 65535;
+    }
+    ver 4;
+}
+
+// Satır başına bir ifade. Çarpma toplamanın önünde.
+işlev ifade(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken k = 0;
+    iken i < n {
+        değişken toplam = 0;
+        değişken çarpım = 1;
+        değişken sür = doğru;
+        iken sür {
+            değişken ilk = i;
+            değişken v = 0;
+            iken i < n ve x[i] >= 48 ve x[i] <= 57 {
+                v = 10*v+x[i]-48; i = i+1;
+            }
+            eğer i == ilk veya i == n { ver -1; }
+            çarpım = çarpım*v;
+            eğer x[i] != 42 {
+                toplam = toplam+çarpım; çarpım = 1;
+                eğer x[i] == 10 { sür = yanlış; }
+                değilse eğer x[i] != 43 { ver -1; }
+            }
+            i = i+1;
+        }
+        z[k] = toplam; k = k+1;
+    }
+    ver k;
+}
+
+işlev sozcuk(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken k = 0;
+    iken i < n {
+        değişken ilk = i;
+        değişken c = x[i]; i = i+1;
+        eğer c > 32 {
+            değişken tür = c;
+            eğer c >= 97 ve c <= 122 {
+                tür = 1;
+                iken i < n ve ((x[i] >= 97 ve x[i] <= 122) veya (x[i] >= 48 ve x[i] <= 57)) { i = i+1; }
+            } değilse eğer c >= 48 ve c <= 57 {
+                tür = 2;
+                iken i < n ve x[i] >= 48 ve x[i] <= 57 { i = i+1; }
+            }
+            z[k] = tür*256+i-ilk; k = k+1;
+        }
+    }
+    ver k;
+}
+
+// Tırnak içindeki virgül ve çift tırnak kaçışı. Alan sonu -1, kayıt sonu -2.
+işlev csv(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken k = 0;
+    değişken alıntı = yanlış;
+    iken i < n {
+        değişken c = x[i]; i = i+1;
+        eğer c == 34 {
+            eğer alıntı ve i < n ve x[i] == 34 { z[k] = 34; k = k+1; i = i+1; }
+            değilse { alıntı = değil alıntı; }
+        } değilse {
+            eğer değil alıntı {
+                eğer c == 44 { c = -1; }
+                eğer c == 10 { c = -2; }
+            }
+            z[k] = c; k = k+1;
+        }
+    }
+    eğer alıntı { ver -1; }
+    ver k;
+}
+
+// Markdown altkümesi. Başlık, paragraf, vurgu ve HTML kaçışları.
+işlev markdown(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken k = 0;
+    iken i < n {
+        değişken başlık = x[i] == 35 ve i+1 < n ve x[i+1] == 32;
+        değişken vurgu = yanlış;
+        z[k] = 60; k = k+1;
+        eğer başlık { z[k] = 104; z[k+1] = 49; k = k+2; i = i+2; }
+        değilse { z[k] = 112; k = k+1; }
+        z[k] = 62; k = k+1;
+        iken i < n ve x[i] != 10 {
+            değişken c = x[i]; i = i+1;
+            eğer c == 42 {
+                z[k] = 60; k = k+1;
+                eğer vurgu { z[k] = 47; k = k+1; }
+                z[k] = 101; z[k+1] = 109; z[k+2] = 62; k = k+3;
+                vurgu = değil vurgu;
+            } değilse eğer c == 60 {
+                z[k] = 38; z[k+1] = 108; z[k+2] = 116; z[k+3] = 59; k = k+4;
+            } değilse eğer c == 38 {
+                z[k] = 38; z[k+1] = 97; z[k+2] = 109; z[k+3] = 112; z[k+4] = 59; k = k+5;
+            } değilse { z[k] = c; k = k+1; }
+        }
+        eğer vurgu { ver -1; }
+        z[k] = 60; z[k+1] = 47; k = k+2;
+        eğer başlık { z[k] = 104; z[k+1] = 49; k = k+2; }
+        değilse { z[k] = 112; k = k+1; }
+        z[k] = 62; z[k+1] = 10; k = k+2; i = i+1;
+    }
+    ver k;
+}
+
+// Levenshtein satırı. Ekleme, silme ve değiştirme birim maliyetli.
+işlev fark(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 1;
+    iken i <= n {
+        değişken çapraz = z[0]; z[0] = i;
+        değişken j = 1;
+        iken j <= n {
+            değişken üst = z[j];
+            değişken en = çapraz;
+            eğer x[i-1] != y[j-1] { en = en+1; }
+            eğer üst+1 < en { en = üst+1; }
+            eğer z[j-1]+1 < en { en = z[j-1]+1; }
+            z[j] = en; çapraz = üst; j = j+1;
+        }
+        i = i+1;
+    }
+    ver n+1;
+}
+
+// KMP, örtüşmeler dahil.
+işlev arama(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken m = dizi_boyut(y);
+    eğer m == 0 { ver -1; }
+    değişken j = 0;
+    değişken i = 1;
+    iken i < m {
+        iken j > 0 ve y[j] != y[i] { j = a[j-1]; }
+        eğer y[j] == y[i] { j = j+1; }
+        a[i] = j; i = i+1;
+    }
+    j = 0; i = 0;
+    değişken k = 0;
+    iken i < n {
+        iken j > 0 ve y[j] != x[i] { j = a[j-1]; }
+        eğer y[j] == x[i] { j = j+1; }
+        eğer j == m { z[k] = i+1-m; k = k+1; j = a[j-1]; }
+        i = i+1;
+    }
+    ver k;
+}

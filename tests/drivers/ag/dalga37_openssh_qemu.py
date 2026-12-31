@@ -5,14 +5,13 @@ import getpass
 import os
 from pathlib import Path
 import re
-import socket
 import socketserver
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import threading
-import time
 
+from dinle272 import dinle
 from dalga37_ssh_qemu import boot, derle, imajlar, komut, wait_for
 from dalga37_kimlik_qemu import SshConsole
 from psf_kahin import font_yukle, glif_ciz, screendump
@@ -75,13 +74,9 @@ while not girdi.endswith(bytes([13])):
 os.write(1,bytes([27])+b"[?1049l")
 if os.read(0,1)!=b"q": sys.exit(1)
 ''',encoding='utf-8')
-    with socket.socket() as s:
-        s.bind(('127.0.0.1',0))
-        port=s.getsockname()[1]
     user=getpass.getuser()
     conf=w/'sshd_config'
-    conf.write_text(f'''Port {port}
-ListenAddress 127.0.0.1
+    conf.write_text(f'''ListenAddress 127.0.0.1
 HostKey {host}
 PidFile {w/'sshd.pid'}
 AuthorizedKeysFile {w/'authorized'}
@@ -105,19 +100,8 @@ Ciphers chacha20-poly1305@openssh.com
 LogLevel {"DEBUG1" if p256 else "VERBOSE"}
 ''',encoding='utf-8')
     log=w/'sshd.log'
-    with log.open('w') as l:
-        p=subprocess.Popen(['/usr/sbin/sshd','-D','-e','-f',conf],stderr=l)
-        try:
-            son=time.monotonic()+10
-            while b'Server listening on 127.0.0.1' not in log.read_bytes():
-                if p.poll() is not None or time.monotonic()>son:
-                    raise RuntimeError(log.read_text(encoding='utf-8'))
-                time.sleep(0.02)
-            yield port,user,h,client.read_bytes(),log
-        finally:
-            if p.poll() is None:
-                p.terminate()
-            p.wait(timeout=10)
+    with dinle(conf, log) as port:
+        yield port,user,h,client.read_bytes(),log
 
 def satir(c,metin,on,arka):
     font=font_yukle()

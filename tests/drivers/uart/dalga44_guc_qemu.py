@@ -25,13 +25,17 @@ def deney(w, elf, ornek):
         baslat(c)
         c.input("cd /ev/ikinci")
         c.input("pwd")
-        uygulama_hucre(c, 72, 124, "/ev/ikinci", satirlar=2)
+        uygulama_hucre(c, *gorunum139.hucre(satir=2), "/ev/ikinci", satirlar=2)
         tus_vur(c, "f1", "alt")
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
-        surukle(c, 112, 82, 370, 260)
-        uygulama_hucre(c, 346, 254, "Dosyalar", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(2), "Dosyalar", arka=gorunum139.ODAK)
+        x, y = gorunum139.baslik(2)
+        dx, dy = 258, 178
+        surukle(c, x+24, y+6, x+24+dx, y+6+dy)
+        # Alt kenar görev çubuğunda durur.
+        dy = min(dy, 776-gorunum139.pencere(1280, 800, 2)[4]-(y-8))
+        uygulama_hucre(c, x+dx, y+dy, "Dosyalar", arka=gorunum139.ODAK)
 
         ilk = len(q.olaylar)
         q.call("system_powerdown")
@@ -50,13 +54,13 @@ def deney(w, elf, ornek):
     assert struct.unpack_from("<I", fat.fat, 4)[0] & (1 << 27), "FAT temiz kapanış bayrağı"
     kayit = ayar_dosyasi(fat, "masa.dat")
     assert b"/ev/ikinci\x00" in kayit
-    assert struct.unpack_from("<7Q", kayit, 24 + 1080)[:3] == (2, 338, 250)
+    assert struct.unpack_from("<7Q", kayit, 24 + 1080)[:3] == (2, x-8+dx, y-8+dy)
 
     with boot(w, nvme, nvme, sata, **aygit) as (q,p,ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = len(c.output())
         c.input(KOMUT)
-        uygulama_hucre(c, 346, 254, "Dosyalar", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, x+dx, y+dy, "Dosyalar", arka=gorunum139.ODAK)
         kapat(c,konum)
         c.shutdown()
     print("DALGA44 SCI: QMP güç düğmesi, onay pikselleri, temiz FAT ve geri gelen oturum")

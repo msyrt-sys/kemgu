@@ -6,6 +6,7 @@ from protokol_suresi import BOSTA_GOZLEM
 import argparse
 import os
 import re
+from yuk170 import dilim_bekle
 import struct
 import subprocess
 import time
@@ -391,23 +392,72 @@ def diskleri_koru(once, esp_bolum, esp, veri, kullanici):
             assert veri_haricinde_ozet(veri)==kullanici, "Kullanıcı dosyaları değişti"
 
 
-def kos(w, tekrar, senaryo, ilk=1):
+def acilislar(ilk, tekrar, senaryo, ortak):
+    # Yalnız matrisin art arda gelen salt okuma işleri aynı donanımı kullanır.
+    son = ilk + tekrar
+    n = ilk
+    while n < son:
+        if senaryo != "matris":
+            yield n, (senaryo,)
+            n += 1
+            continue
+        i = (n - 1) % len(VARSAYILAN)
+        grup = [VARSAYILAN[i]]
+        if ortak and grup[0] in ("baslat", "dosya", "buyuk"):
+            for kip in VARSAYILAN[i+1:i+son-n]:
+                if kip not in ("baslat", "dosya", "buyuk"):
+                    break
+                grup.append(kip)
+        yield n, tuple(grup)
+        n += len(grup)
+
+
+def oku(c, kip, exe, pid):
+    c.run(f"calistir {exe} Ağaç İş",
+          (f"{exe}\nAğaç\nİş\n[merhaba.elf pid={pid} cikis=3]\n").encode())
+    if kip == "dosya":
+        c.run("calistir /diskler/usb0p2/bin/kedi.elf /diskler/usb0p2/notlar/günlük.txt",
+              f"Ağaç ve İş\n[kedi.elf pid={pid+1} cikis=0]\n".encode())
+        return pid + 1
+    if kip == "buyuk":
+        tahmin = f"satir={BUYUK.count(bytes((10,)))} kelime={len(BUYUK.split())} bayt={len(BUYUK)}"
+        c.run("calistir /diskler/usb0p2/bin/say.elf /diskler/usb0p2/notlar/buyuk.txt",
+              f"{tahmin}\n[say.elf pid={pid+1} cikis=0]\n".encode())
+        return pid + 1
+    return pid
+
+
+def ara_denetle(c, bos, pid):
+    c.run("ps -kaynak", b"PID DURUM AD DILIM CPU_US BELLEK FD AGIRLIK\n")
+    c.run("pwd", b"/ev\n")
+    c.run("ls /ram")
+    assert c.sayi("kxs_pid_son") == pid, "beklenmeyen süreç"
+    assert c.bos_cerceve() == bos, "ortak açılışta çerçeve kaldı"
+    c.screen()
+
+
+def kos(w, tekrar, senaryo, ilk=1, *, hazir=None, ps2_tam=True):
     ayar = os.environ.get("SUREC_SMP", os.environ.get("KEMGU_QEMU_SMP"))
     smp = int(ayar) if ayar is not None else None
     if ilk < 1 or tekrar < 1:
         raise ValueError("İlk açılış ve tekrar sayısı pozitif olmalı")
-    programlar = {p.name: p.read_bytes() for p in (w / "kullanici").glob("*.elf")}
+    if hazir is None:
+        programlar = {p.name: p.read_bytes() for p in (w / "kullanici").glob("*.elf")}
+    else:
+        assert tekrar == 1
+        programlar, diskler = hazir
     assert "merhaba.elf" in programlar
-    for n in range(ilk, ilk + tekrar):
-        kip = VARSAYILAN[(n - 1) % len(VARSAYILAN)] if senaryo == "matris" else senaryo
-        usb, nvme, sata = imajlar(w, programlar)
+    ortak = hazir is None and os.getenv("SUREC_ORTAK_ACILIS") == "1"
+    for n, grup in acilislar(ilk, tekrar, senaryo, ortak):
+        kip = grup[-1]
+        usb, nvme, sata = imajlar(w, programlar) if hazir is None else diskler
         if kip.startswith("v1"): usb_dogrula(w,usb,programlar)
         once = {p.disk: sha(p.disk) for p in (nvme, sata)}
         kullanici=None
         if kip not in ("kaynak-editor","yazma","duzenle-icerik","duzenle","gezgin","v1","v1-kesinti"):
             kullanici=veri_haricinde_ozet(usb[1])
         esp = sha256(usb[0].read()).digest()
-        sci_kapanis = kip == "ekran-ps2" and n == ilk
+        sci_kapanis = kip == "ekran-ps2" and n == ilk and ps2_tam
         klavye = "ps2" if kip in ("tus-ps2", "ekran-ps2") else "usb"
         fare = "usb" if kip in ("ekran-usb", "gezgin-salt", "gezgin", "v1", "v1-kesinti") else "ps2"
         with diskleri_koru(once, usb[0], esp, usb[1], kullanici), boot(
@@ -421,8 +471,12 @@ def kos(w, tekrar, senaryo, ilk=1):
             bos = c.bos_cerceve()
             assert bos >= 8 * CERCEVELER
             exe = "/diskler/usb0p2/bin/merhaba.elf"
-            c.run(f"calistir {exe} Ağaç İş",
-                  (f"{exe}\nAğaç\nİş\n[merhaba.elf pid=1 cikis=3]\n").encode())
+            pid = 0
+            for ara in grup[:-1]:
+                with diskleri_koru(once, usb[0], esp, usb[1], kullanici):
+                    pid = oku(c, ara, exe, pid + 1)
+                    ara_denetle(c, bos, pid)
+            oku(c, kip, exe, pid + 1)
             if kip=="kaynak-cocuk": kaynak14_kahin.cocuk(c,n)
             if kip=="kaynak-editor": kaynak14_kahin.editor(c,usb[1],n)
             if kip.startswith("v1"):
@@ -439,7 +493,7 @@ def kos(w, tekrar, senaryo, ilk=1):
                 duzenle_kos(c,usb[1],kip=="duzenle-icerik")
             if kip.startswith("ekran-"):
                 ekran_kos(c,kip == "ekran-usb")
-            if kip == "ekran-ps2" and n == ilk:
+            if kip == "ekran-ps2" and n == ilk and ps2_tam:
                 pencere_kos(c)
                 terminal_kos(c)
                 odak_kos(c)
@@ -456,7 +510,7 @@ def kos(w, tekrar, senaryo, ilk=1):
                 c.run("calistir /diskler/usb0p2/bin/eski.elf", b"/diskler/usb0p2/bin/eski.elf\n[eski.elf pid=3 cikis=1]\n")
                 print(f"✓ {len(programlar['buyukelf.elf'])} bayt ELF, 1280 KiB BSS, 4 MiB heap, kabuk heap farkı {fark}", flush=True)
             if kip == "arka":
-                c.run("baslat /diskler/usb0p2/bin/hesap.elf uzun &", b"pid=2\n")
+                c.run("baslat /diskler/usb0p2/bin/hesap.elf uzun surekli &", b"pid=2\n")
                 once_dilim = c.sayi("kdl_dilim_sayisi")
                 c.run("echo cevap", b"cevap\n")
                 c.run(f"calistir {exe}", f"{exe}\n[merhaba.elf pid=3 cikis=1]\n".encode())
@@ -464,6 +518,7 @@ def kos(w, tekrar, senaryo, ilk=1):
                     durum = rb"(?:hazir|kosuyor)" if (smp or 1)>1 else rb"hazir"
                     m = re.fullmatch(rb"2 "+durum+rb" hesap\.elf ([0-9]+)\n", seri)
                     assert m and int(m[1]) >= 2, seri
+                dilim_bekle(c, 2, 2)
                 c.run("ps", ps)
                 assert c.sayi("kdl_dilim_sayisi") > once_dilim
                 c.run("sonlandir 2")
@@ -477,13 +532,6 @@ def kos(w, tekrar, senaryo, ilk=1):
                 fark = c.sayi("kdl_dilim_sayisi") - once_tik
                 assert fark >= 2, f"LAPIC zaman dilimi sayısı: {fark}"
                 print(f"✓ hesap: {fark} zaman dilimi, toplam doğru", flush=True)
-            if kip == "dosya":
-                c.run("calistir /diskler/usb0p2/bin/kedi.elf /diskler/usb0p2/notlar/günlük.txt",
-                      "Ağaç ve İş\n[kedi.elf pid=2 cikis=0]\n".encode())
-            if kip == "buyuk":
-                tahmin = f"satir={BUYUK.count(bytes((10,)))} kelime={len(BUYUK.split())} bayt={len(BUYUK)}"
-                c.run("calistir /diskler/usb0p2/bin/say.elf /diskler/usb0p2/notlar/buyuk.txt",
-                      f"{tahmin}\n[say.elf pid=2 cikis=0]\n".encode())
             if kip == "yazma":
                 c.run("bagla --yazilabilir usb0p2")
                 c.run("calistir /diskler/usb0p2/bin/yazdene.elf /diskler/usb0p2/notlar /diskler/nvme0p1/yok.txt /diskler/usb0p1/yok.txt",
@@ -522,8 +570,10 @@ def kos(w, tekrar, senaryo, ilk=1):
             for ad, veri in programlar.items():
                 assert fat.get("/BIN/" + ad) == veri, ad
             fat.verify_info()
-        print(f"✓ Süreç OVMF {kip} #{n}: tek açılış, seri, GOP, kaynaklar ve disk", flush=True)
-    if senaryo == "ekran-ps2":
+        durum = "ortak açılış" if len(grup) > 1 else "tek açılış"
+        for sira, ad in enumerate(grup, n):
+            print(f"✓ Süreç OVMF {ad} #{sira}: {durum}, seri, GOP, kaynaklar ve disk", flush=True)
+    if senaryo == "ekran-ps2" and ps2_tam:
         usb, nvme, sata = imajlar(w, programlar, masaustu=programlar["masaustu.elf"])
         ag = ("-netdev", "user,id=d42local,restrict=on", "-device", "e1000,netdev=d42local,id=d42net")
         with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
@@ -571,4 +621,17 @@ if __name__ == "__main__":
     p.add_argument("--tekrar", type=int, default=10)
     p.add_argument("--senaryo", choices=("fd-yalitim", "kaynak-cocuk", "kaynak-editor", "v1-kesinti", "v1", "kabuk14", "gezgin-salt", "gezgin", "duzenle-icerik", "duzenle", "ekran-ps2", "ekran-usb", "buyukelf", "arka", "cocuk", "hesap", "matris", "baslat", "dosya", "buyuk", "yazma", "tus-usb", "tus-ps2", "bolme", "tekrar"), default="matris")
     args = p.parse_args()
-    kos(args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk)
+    if args.senaryo == "ekran-ps2" and (args.ilk, args.tekrar) == (1, 10):
+        from functools import partial
+        from parca208 import ayri_disk, birlikte, ps2_turlari
+
+        # SCI ve dört ek masaüstü açılışı yalnız ilk parçaya aittir.
+        birlikte('ps2', {str(ilk): partial(ayri_disk, args.dizin.resolve(),
+                         partial(kos, tekrar=adet, senaryo=args.senaryo, ilk=ilk, ps2_tam=ilk == 1))
+                         for ilk, adet in ps2_turlari()})
+    elif os.environ.get("SUREC_ORTAK_IMAJ") == "1" and args.tekrar > 1:
+        from surec_turlari import turlari_kos
+        turlari_kos(kos, args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk,
+                    int(os.environ.get("SUREC_TUR_ISCISI", "2")))
+    else:
+        kos(args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk)

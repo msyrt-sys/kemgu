@@ -1,0 +1,17 @@
+// [D-1545] Aynı çağrıya aynı yere iki `&değişken` verilemez (T054): aynı ad, aynı alan yolu, biri ötekinin öneki; yöntem ve kapanış çağrısında da.
+yapı I { c: tam32; d: tam32; }
+yapı K { a: tam32; i: I; }
+uygula K { işlev n(&değişken kendin, a: &değişken tam32, b: &değişken tam32) { } }
+işlev f(a: &değişken tam32, b: &değişken tam32) { }
+işlev g(a: &değişken tam32, n: tam32, b: &değişken I) { }
+işlev uc(a: &değişken tam32, b: &değişken tam32, c: &değişken tam32) { }
+işlev h<T>(a: &değişken T, b: &değişken T) { }
+işlev a(x: tam32) { f(&değişken x, &değişken x); }
+işlev b(k: K) { f(&değişken k.a, &değişken k.a); }
+işlev c(k: K) { g(&değişken k.i.c, 1, &değişken k.i); }
+işlev d(r: &değişken K) { f(&değişken r.a, &değişken (*r).a); }
+işlev e(k: K, x: tam32) { k.n(&değişken x, &değişken x); }
+işlev i(x: tam32) { değişken q = |a: &değişken tam32, b: &değişken tam32| 1; q(&değişken x, &değişken x); }
+işlev j(x: tam32, y: tam32) { uc(&değişken x, &değişken y, &değişken y); }
+işlev l(x: tam32) { h(&değişken x, &değişken x); }
+işlev main() -> tam32 { ver 0; }

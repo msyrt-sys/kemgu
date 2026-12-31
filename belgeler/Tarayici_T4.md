@@ -156,7 +156,7 @@ tüm CSS kenarlarını hesaba katmaz.
 
 Spark'ta `python3 -B tests/qemu/dalga62_yuk.py` iki TCG yük konuğu açar.
 T4 için konak ve ölçüm kapılarına ek olarak düzen, etkileşim ve belge
-gruplarını iki derleyiciyle çalıştırır. Ardından önceki tarayıcı
+gruplarını çalıştırır. Ardından önceki tarayıcı
 kapılarını tarar. Tek grubu seçmek için örneğin `--kapi dalga62-duzen`
 kullanın. `--denetle` seçeneğine eksiksiz test-dalga62 günlüğü verilirse
 eksik, yinelenen ve atlanan sonuçları denetler.

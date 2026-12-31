@@ -59,8 +59,32 @@ genel işlev eslem_gecerli_mi<K, V>(ks: Dizi<K>, vs: Dizi<V>) -> mantıksal {
 // Anahtarın konumu — yoksa hiç. O(n).
 genel işlev eslem_indeks<K>(ks: Dizi<K>, k: K) -> seçimlik<tam32> {
     değişken i: tam32 = 0;
-    için x: ks {
-        eğer x == k { ver değer(i); }
+    // Sekiz anahtarı birlikte karşılaştır. İlk eşleşen grupta
+    // konumu soldan sağa çözerek yinelenen anahtarların sırasını koru.
+    değişken boy = dizi_boyut(ks);
+    iken i <= boy - 8 {
+        değişken a = ks[i] == k;
+        değişken b = ks[i + 1] == k;
+        değişken c = ks[i + 2] == k;
+        değişken d = ks[i + 3] == k;
+        değişken e = ks[i + 4] == k;
+        değişken f = ks[i + 5] == k;
+        değişken g = ks[i + 6] == k;
+        değişken h = ks[i + 7] == k;
+        eğer a veya b veya c veya d veya e veya f veya g veya h {
+            eğer a { ver değer(i); }
+            eğer b { ver değer(i + 1); }
+            eğer c { ver değer(i + 2); }
+            eğer d { ver değer(i + 3); }
+            eğer e { ver değer(i + 4); }
+            eğer f { ver değer(i + 5); }
+            eğer g { ver değer(i + 6); }
+            ver değer(i + 7);
+        }
+        i = i + 8;
+    }
+    iken i < boy {
+        eğer ks[i] == k { ver değer(i); }
         i = i + 1;
     }
     ver hiç;
@@ -88,8 +112,23 @@ genel işlev eslem_bul<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K) -> seçimlik<V> {
 
 // Anahtarın değeri — yoksa varsayılan.
 genel işlev eslem_bul_ya_da<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K, varsayilan: V) -> V {
-    eşleş eslem_bul(ks, vs, k) {
-        değer(v) => { ver v; }
+    eğer dizi_boyut(ks) > 0 ve ks[0] == k { ver vs[0]; }
+    // Tek eşleşmede konumların bit düzeyinde birleşimi o konumdur.
+    // Yinelenen anahtarda soldan ilkini eslem_indeks belirler.
+    değişken sayı = 0;
+    değişken sıra = 0;
+    değişken konum = 0;
+    için x: ks {
+        eğer x == k {
+            sayı = sayı + 1;
+            konum = konum | sıra;
+        }
+        sıra = sıra + 1;
+    }
+    eğer sayı == 0 { ver varsayilan; }
+    eğer sayı == 1 { ver vs[konum]; }
+    eşleş eslem_indeks(ks, k) {
+        değer(i) => { ver vs[i]; }
         hiç => { ver varsayilan; }
     }
     ver varsayilan;
@@ -117,7 +156,7 @@ genel işlev eslem_koy<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K, v: V) -> mantıksal
 // Sil (anahtar tarafı) — k anahtarı ATILMIŞ yeni anahtar dizisi.
 // Girdi değişmez. eslem_sil_deger ile birlikte kullanılır.
 genel işlev eslem_sil_anahtar<K>(ks: Dizi<K>, k: K) -> Dizi<K> {
-    değişken sonuc: Dizi<K> = dizi_olustur(0);
+    değişken sonuc: Dizi<K> = dizi_olustur(dizi_boyut(ks));
     için x: ks {
         eğer x != k { dizi_ekle(sonuc, x); }
     }
@@ -128,7 +167,7 @@ genel işlev eslem_sil_anahtar<K>(ks: Dizi<K>, k: K) -> Dizi<K> {
 // değer dizisi. Girdi değişmez. eslem_sil_anahtar ile birlikte
 // kullanılır; ikisi de saf olduğu için çağrı sırası fark etmez.
 genel işlev eslem_sil_deger<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K) -> Dizi<V> {
-    değişken sonuc: Dizi<V> = dizi_olustur(0);
+    değişken sonuc: Dizi<V> = dizi_olustur(dizi_boyut(vs));
     değişken n: tam32 = eslem_boyut(ks);
     değişken i: tam32 = 0;
     iken i < n {
@@ -140,3 +179,52 @@ genel işlev eslem_sil_deger<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K) -> Dizi<V> {
 
 // AÇIK SORU: karma (hash) primitifi ya da generic alanlı yapı codegen'i
 // olgunlaşınca O(1) amortize karma tablo + tek-değer Eslem<K,V> tipi V2.
+
+/// @başvuru
+/// @ad eslem_boyut Verilen dizideki kayıtları sayar. | Boşsa 0.
+/// @ad eslem_gecerli_mi ks ve vs boylarının eşitliğini ve anahtarların tekilliğini sınar. | Koşullardan biri bozulursa yanlış.
+/// @ad eslem_indeks ks içinde k’nin ilk indisini verir. | Yoksa hiç.
+/// @ad eslem_var_mi ks içinde k anahtarını arar. | Bulunamazsa yanlış.
+/// @ad eslem_bul k anahtarının vs dizisindeki karşılığını verir. | Yoksa hiç, vs kısa ise indis paniği olabilir.
+/// @ad eslem_bul_ya_da k bulunamazsa varsayilan, bulunursa karşılığını verir. | vs kısa ise indis paniği olabilir.
+/// @ad eslem_koy k ve v’yi yerinde eklerse doğru, güncellerse yanlış verir. | vs kısa ise indis paniği olabilir.
+/// @ad eslem_sil_anahtar k anahtarını dışarıda bırakarak ks dizisini kopyalar. | Anahtarlar tekil olmalı.
+/// @ad eslem_sil_deger k karşılığını dışarıda bırakarak vs dizisini kopyalar. | Paralel diziler aynı boyda olmalı.
+/// @örnek Anahtar ile değeri birlikte tutma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken k: Dizi<tam32> = [2, 4];
+///     değişken v: Dizi<tam32> = [20, 40];
+///     durum(eslem_gecerli_mi(k, v));
+///     yazdir_tam(eslem_boyut(k));
+///     secim(eslem_indeks(k, 4));
+///     durum(eslem_var_mi(k, 2));
+///     durum(eslem_koy(k, v, 4, 41));
+///     secim(eslem_bul(k, v, 4));
+///     yazdir_tam(eslem_bul_ya_da(k, v, 3, -1));
+///     liste(eslem_sil_anahtar(k, 2));
+///     liste(eslem_sil_deger(k, v, 2));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// 2
+/// 1
+/// evet
+/// hayır
+/// 41
+/// -1
+/// 4
+/// 41
+/// @son

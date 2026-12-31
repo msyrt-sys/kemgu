@@ -99,6 +99,9 @@ bozulan("~{v16}") bozulan("~{v17}") bozulan("~{v18}") bozulan("~{v19}") bozulan(
 bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan("~{v26}") bozulan("~{v27}")
 bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") } }
 }
+çıplak işlev kas_acilis_olay_bekle() {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# bozulan("~{memory}") } }
+}
 çıplak işlev kem_arm_ap(p: tam64) {
     kas_kendini_kaydet(p); kah_vektor_kur(p); kz_sayac_ac();
     eğer kgic_surum == 3 {
@@ -110,10 +113,17 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
     kas_ppi_kaydet(p);
     değişken aralik: tam64 = kz_cntfrq() / 100;
     kg_yaz64(p + 184, aralik);
+    // BSP önceki AP'yi bekleyebilir. Hazır anını yayımın önüne koy.
+    kg_yaz64(p + 152, kgic_sayac());
+    kas_yayin(p + 64, 1);
+    // Orta hatada geç gelen AP de kesmeleri açmadan başlangıçtaki
+    // duruş döngüsüne döner. BSP'nin bırakma yayını SEV gönderir.
+    değişken np: *tam64=(&kas_adet) olarak *tam64;
+    iken kas_edin(np olarak tam64)==0 { kas_acilis_olay_bekle(); }
+    eğer kas_edin(np olarak tam64)<2 { ver; }
     kz_cntv_tval(aralik);
     kz_cntv_ctl(1);
     kz_irq_ac();
-    kas_yayin(p + 64, 1);
     iken doğru {
         // Kutuya kesme kapalıyken bak. Denetimle wfi arasında gelen SGI bekler ve wfi'yi hemen bitirir.
         değişken maske: tam64 = kak_irq_kapat();
@@ -182,6 +192,16 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
 }
 
 çıplak işlev kas_baslat() -> tam64 {
+    değişken n: tam64=kas_hazirla();
+    eğer kas_kayitlar!=0 {
+        değişken np: *tam64=(&kas_adet) olarak *tam64;
+        eğer n<2 { kas_yayin(np olarak tam64,1); }
+        değilse { kas_yayin(np olarak tam64,n); }
+    }
+    ver n;
+}
+
+çıplak işlev kas_hazirla() -> tam64 {
     değişken dt: tam64 = kdtb_adres();
     eğer dt == 0 { ver 1; }
     değişken bsp: tam64 = kgic_mpidr() & 1095233437695;
@@ -205,7 +225,6 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     değişken kp: *tam64 = (&kas_kayitlar) olarak *tam64; *kp = alan;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr tpidr_el1, $0"# girdi("r",alan) bozulan("~{memory}") } }
     kg_yaz64(alan + 176, kgic_bsp_rd); kg_yaz64(alan + 184, kem_timer_aralik);
-    değişken np: *tam64 = (&kas_adet) olarak *tam64; *np = n;
     eğer değil kas_ipi_kur(alan) { ver -1; }
     kas_ppi_kaydet(alan);
     eğer değil kaf_kur() { ver -1; }
@@ -236,13 +255,28 @@ add x11, x9, #64
 add x9, x9, x10
 cmp x9, x11
 b.lo 1b
-dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{memory}") } }
+dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{cc}") bozulan("~{memory}") } }
+        i=i+1;
+    }
+    // Tüm redistributor adresleri ve yığınlar hazır olmadan AP başlatma.
+    i=1;
+    iken i<n {
+        değişken p: tam64=alan+i*KAS_KAYIT;
         değişken aff: tam64 = kg_oku64(p + 8);
         değişken bas: tam64 = kgic_sayac();
         değişken ret: tam64 = kas_cpu_on(aff, p, smc);
         eğer ret == -1 ve smc == 0 { ret = kas_cpu_on(aff, p, 1); }
         kg_yaz64(p + 136, ret);
         eğer ret != 0 { ver -1; }
+        // Her AP kendi kayıt adresini ve yığınını alır. Geçici başlangıç
+        // damgasının tek yazarı BSP, çevrimiçi işaretinin tek yazarı AP.
+        kg_yaz64(p + 144, bas);
+        i=i+1;
+    }
+    i=1;
+    iken i<n {
+        değişken p: tam64=alan+i*KAS_KAYIT;
+        değişken bas: tam64=kg_oku64(p+144);
         değişken hz: tam64 = kz_cntfrq();
         değişken son: tam64 = kgic_sayac();
         değişken gecen: tam64 = kas_kosan_sure(bas, son, hz);
@@ -251,7 +285,9 @@ dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozul
             gecen = gecen + kas_kosan_sure(son, an, hz); son = an;
         }
         eğer kas_edin(p + 64) != 1 { ver -1; }
-        kg_yaz64(p + 144, gecen); kg_yaz64(p + 152, hz);
+        // Kırpılmış süre yalnız bekleme bütçesidir. Edinmeden sonra
+        // AP damgasını tüket, kaydın son biçimi süre ve frekanstır.
+        kg_yaz64(p + 144, kg_oku64(p+152)-bas); kg_yaz64(p + 152, hz);
         i = i + 1;
     }
     ver n;
@@ -334,7 +370,7 @@ küresel değişken kas_ppi_iz: tam64=0;
 
 // BOŞTA BEKLEME (yalnız BSP). Bekleme döngüsü her turda bütün işleri yoklar ve kbk_bekle'yi çağırır.
 // Turda iş yapan kod kbk_is'i artırır; o turun ardından uyunmaz. Uyku en geç bir sonraki tıkta biter.
-// Kesme hatları yalnız DAIF kapalıyken, wfi süresince açıktır: işleyiciye hiç ulaşmazlar.
+// VirtIO hatları yalnız DAIF kapalıyken, wfi süresince açıktır. PL011 ayrı, kalıcı bir BSP hattıdır.
 // Tablo: +0 tur, +8 uyku, +16 hat sayısı, +24 yedek, sonra hat başına {aygıt tabanı ya da 0 (UART), INTID, uyandırma}.
 sabit KBK_BAS: tam64 = 32;
 sabit KBK_ADIM: tam64 = 24;
@@ -363,13 +399,14 @@ isb"# girdi("r",v) bozulan("~{memory}") } }
 çıplak işlev kbk_vade_ver(an: tam64) {
     eğer kbk_vade == 0 veya an < kbk_vade { kbk_vade = an; }
 }
-// SPI hattını düzeye duyarlı ve yalnız BSP'ye yönelik kur. Açma ve kapama bekleyişe aittir.
+// SPI hattını düzeye duyarlı ve yalnız BSP’ye yönelik kur.
 çıplak işlev kbk_hat_kur(t: tam64, taban: tam64, dtb: tam64, dugum: tam64) {
     değişken n: tam64 = kg_oku64(t + 16);
     değişken v: tam64 = kdtb_prop_ara(dtb, dugum, "interrupts");
     eğer n >= KBK_AZAMI veya v == 0 veya kdtb_o64s(KDTB_UZ_SLOT) < 12 veya kdtb_be32(v) != 0 { ver; }
     değişken irq: tam64 = kdtb_be32(v + 4) + 32;
     eğer irq < 32 veya irq > 1019 { ver; }
+    eğer taban == 0 ve (kdtb_be32(v+8)!=4 veya irq/32>((kgic_oku32(kgic_dist+4)&31) olarak tam64)) { ver; }
     değişken ayar: tam64 = kgic_dist + 3072 + (irq / 16) * 4;
     kgic_yaz32(ayar, kgic_oku32(ayar) & (~(2 << (((irq % 16) * 2) olarak tam32))));
     eğer kgic_surum == 3 {
@@ -402,6 +439,34 @@ isb"# girdi("r",v) bozulan("~{memory}") } }
     değişken cr: tam32 = kgic_oku32(uart + 48);
     kgic_yaz32(uart + 48, 0); kgic_yaz32(uart + 44, 112); kgic_yaz32(uart + 48, cr | 769);
 }
+// GICD_ICFGR, hedef, grup, etkin bit ve UARTIMSC geri okunmadan yoklamayı bırakma.
+// Kurulumda IRQ kapalıdır. Tabloda ilk kayıt seri hattına ayrılır.
+çıplak işlev kbk_seri_ac(t: tam64, uart: tam64) -> mantıksal {
+    eğer kg_oku64(t+16)!=1 { ver yanlış; }
+    değişken irq: tam64=kg_oku64(t+KBK_BAS+8);
+    değişken banka: tam64=kgic_dist+(irq/32)*4;
+    değişken bit: tam32=1<<((irq%32) olarak tam32);
+    eğer (kgic_oku32(kgic_dist+3072+(irq/16)*4)&(2<<((irq%16*2) olarak tam32)))!=0 { ver yanlış; }
+    eğer kgic_surum==3 {
+        eğer (kgic_oku32(banka+128)&bit)==0 veya
+            kgic_oku64(kgic_dist+24576+irq*8)!=(kgic_mpidr()&1095233437695) { ver yanlış; }
+    } değilse {
+        değişken hedef: tam32=kgic_oku32(kgic_dist+2048+(irq/4)*4);
+        eğer ((hedef>>((irq%4*8) olarak tam32))&255)!=(kgic_oku32(kgic_dist+2048)&255) { ver yanlış; }
+    }
+    eğer arm_seri_halka==0 { arm_seri_halka=malloc(ARM_SERI_BOY) olarak tam64; }
+    eğer arm_seri_halka==0 { ver yanlış; }
+    değişken eski: tam32=kgic_oku32(uart+56);
+    kgic_yaz32(uart+56,80);
+    kgic_yaz32(banka+256,bit);
+    eğer kgic_bekle(kgic_dist,-2147483647-1) ve (kgic_oku32(banka+256)&bit)!=0 ve kgic_oku32(uart+56)==80 {
+        arm_seri_irq=irq olarak tam32;
+        ver doğru;
+    }
+    kgic_yaz32(banka+384,bit);
+    kgic_yaz32(uart+56,eski);
+    ver yanlış;
+}
 // Seri RX ile sanal ağ (1) ve giriş (18) aygıtlarının hatlarını aygıt ağacından bul.
 çıplak işlev kbk_kur() {
     değişken t: tam64 = malloc(KBK_BAS + KBK_AZAMI * KBK_ADIM) olarak tam64;
@@ -413,8 +478,10 @@ isb"# girdi("r",v) bozulan("~{memory}") } }
         değişken uart: tam64 = kmmu_uart_taban();
         eğer arm_seri_taban == 0 ve pl011 != 0 ve kdtb_reg_cift(dtb, pl011, 0) == uart {
             // UARTIMSC: alma eşiği (4) ve alma zaman aşımı (6). İkisi de FIFO boşalınca düşer.
-            kgic_yaz32(uart + 56, kgic_oku32(uart + 56) | 80);
+            değişken maske: tam64=kak_irq_kapat();
             kbk_hat_kur(t, 0, dtb, pl011);
+            eğer değil kbk_seri_ac(t,uart) { kg_yaz64(t+16,0); }
+            kak_irq_geri(maske);
         }
         değişken p: tam64 = kdtb_struct_bas(dtb);
         değişken son: tam64 = p + kdtb_struct_boy(dtb);
@@ -443,8 +510,8 @@ isb"# girdi("r",v) bozulan("~{memory}") } }
     iken i < kg_oku64(t + 16) {
         değişken a: tam64 = t + KBK_BAS + i * KBK_ADIM;
         değişken irq: tam64 = kg_oku64(a + 8);
-        // Kimsenin okumadığı seri bayt hattı sürekli yüksek tutar. O hat açılmaz, tık yeter.
-        eğer kg_oku64(a) != 0 veya kbk_seri == 0 {
+        // PL011 yalnız halka dolunca kendi maskesini kapatır.
+        eğer kg_oku64(a) != 0 {
             kgic_yaz32(kgic_dist + ofset + (irq / 32) * 4, 1 << ((irq % 32) olarak tam32));
         }
         i = i + 1;
@@ -470,7 +537,10 @@ isb"# girdi("r",v) bozulan("~{memory}") } }
         i = i + 1;
     }
     değişken seri: tam64 = 0;
-    eğer arm_seri_taban == 0 {
+    eğer arm_seri_irq!=0 {
+        // Son okumayla DAIF arasına giren kesmeyi de gör. Okunmayan aynı bayt döngü yaratmaz.
+        eğer arm_seri_olay!=0 { arm_seri_olay=0; yeni=doğru; }
+    } değilse eğer arm_seri_taban == 0 {
         eğer (kgic_oku32(kmmu_uart_taban() + 24) & 16) == 0 { seri = 1; }
     } değilse eğer (kis_buf_oku8(arm_seri_taban, 5) & 1) != 0 { seri = 1; }
     eğer seri != 0 ve kbk_seri == 0 { yeni = doğru; }

@@ -1,0 +1,33 @@
+// [D-1422] `uygula Cevir<tam64> için S`: yöntemin imzası özelliğin verilen tip argümanlarıyla karşılaştırılır (T049).
+özellik Cevir<T> { işlev cevir(&kendin, x: T) -> T; }
+özellik Iki<A, B> { işlev ilk(&kendin) -> A; işlev ikinci(&kendin) -> seçimlik<B>; }
+özellik Kat<T> { işlev kat<U>(&kendin, x: T, y: U) -> sonuç<T, U>; işlev on(&kendin) -> tam32 { ver 10; } }
+yapı S { n: tam32; }
+yapı S2 { n: tam32; }
+yapı S3 { n: tam32; }
+yapı C<A, B> { a: A; b: B; }
+yapı D<A, B> { a: A; b: B; }
+uygula Cevir<tam64> için S { işlev cevir(&kendin, x: metin) -> mantıksal { ver doğru; } }
+uygula Cevir<tam64> için S2 { işlev cevir(&kendin, x: tam64) -> tam32 { ver 1; } }
+uygula Cevir<Dizi<S>> için S3 { işlev cevir(&kendin, x: Dizi<S2>) -> Dizi<S> { ver []; } }
+uygula<A, B> Iki<A, B> için C<A, B> {
+    işlev ilk(&kendin) -> B { ver kendin.b; }
+    işlev ikinci(&kendin) -> seçimlik<B> { ver değer(kendin.b); }
+}
+uygula<X, Y> Iki<Y, X> için D<X, Y> {
+    işlev ilk(&kendin) -> Y { ver kendin.b; }
+    işlev ikinci(&kendin) -> seçimlik<Y> { ver değer(kendin.b); }
+}
+uygula Kat<metin> için S { işlev kat<V>(&kendin, x: V, y: V) -> sonuç<metin, V> { ver hata(y); } }
+modül m {
+    uygula Cevir<metin> için D<tam32, metin> { işlev cevir(&kendin, x: metin) -> tam32 { ver 1; } }
+}
+// Uygulama, özelliğin istemediği bir sınır ekleyemez (öncesinde geçersiz IR).
+özellik Q { işlev q(&kendin) -> tam32; }
+özellik F<T> { işlev f<U>(&kendin, u: U) -> tam32; işlev g<U: Cevir<T>>(&kendin, u: U) -> tam32; işlev h<U: Q>(&kendin, u: U) -> tam32; }
+uygula F<metin> için S {
+    işlev f<U: Q>(&kendin, u: U) -> tam32 { ver u.q(); }
+    işlev g<U: Cevir<tam64>>(&kendin, u: U) -> tam32 { ver 1; }
+    işlev h<U>(&kendin, u: U) -> tam32 { ver 1; }
+}
+işlev main() -> tam32 { ver 0; }

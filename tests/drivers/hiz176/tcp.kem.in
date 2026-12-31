@@ -1,0 +1,105 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+küresel değişken bolme: tam32=0;
+çıplak işlev say(kap: tam32) -> tam32 {
+    güvensiz { bolme=bolme+1; }
+    ver kap;
+}
+yapı ArmAg { tcp_olcek: tam32; }
+işlev main() -> tam32 {
+    değişken a: ArmAg=ArmAg {tcp_olcek:2};
+    değişken b: Dizi<dtam8> = bayt_sifir(1514);
+    değişken c: Dizi<dtam8> = bayt_sifir(1514);
+    değişken rx: Dizi<dtam8> = bayt_sifir(1461);
+    değişken tx: Dizi<dtam8> = bayt_sifir(1461);
+    değişken i: tam32=0;
+    iken i<1460 { ag_y8(b,i+23,(i*37) olarak tam64); i=i+1; }
+    değişken tur: tam32=0;
+    değişken z: tam32=176;
+    iken tur<256 {
+        değişken s: TcpBag=tcp_yeni(1,2,10,20,789,rx,tx);
+        s.durum=TCP_BAGLI; s.beklenen=4294967290;
+        z=(z*25173+13849)%65536;
+        s.tx_ilk=z%1461; s.rx_ilk=(z/3)%1461;
+        değişken n: tam32=z%1461;
+        eğer tur==0 { n=1460; s.rx_ilk=1460; s.tx_ilk=1460; }
+        eğer tur==1 { n=1; arm_ag_tcp_secenek(&değişken a,&değişken s); }
+        eğer tur==2 { n=0; }
+        değişken boy: tam32=tcp_bas_yaz(b,3,n,2,1,20,10,s.beklenen,s.una,24,4000);
+        değişken v: TcpBaslik=tcp_baslik(b,3,boy,2,1);
+        eğer v.h!=20 veya v.n!=n { ver 30; }
+        eğer tcp_yaz(&değişken s,b,23,n)!=n { ver 31; }
+        tcp_al(&değişken s,&v,b,3,100);
+        eğer tcp_oku(&değişken s,c,7,n)!=n veya s.rx_boy!=0 { ver 34; }
+        i=0;
+        iken i<n {
+            eğer ag_b8(c,i+7)!=(i*37&255) veya ag_b8(s.tx,(s.tx_ilk+i)%1461)!=ag_b8(c,i+7) { ver 35; }
+            i=i+1;
+        }
+        güvensiz { eğer tur==0 ve bolme!=3 { ver 36; } }
+        eğer tcp_oku(&değişken s,c,7,1)!= -11 veya tcp_yaz(&değişken s,c,1514,1)!= -22 { ver 37; }
+        tur=tur+1;
+    }
+    değişken sonuc: tam32=pencere_siniri();
+    eğer sonuc!=0 { ver sonuc; }
+    ver kisa_yazi(&değişken a);
+}
+// İlk kesitin onayı çıkmadan ikinci kısa yazı Nagle'da kalır.
+// Zamanı iki uçta birlikte ilerlet ve ikinci verinin çıktığı anı say.
+işlev kisa_yazi(a: &değişken ArmAg) -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(100);
+    değişken g: TcpBag=tcp_yeni(1,2,10,20,100,bayt_sifir(100),bayt_sifir(100));
+    değişken r: TcpBag=tcp_yeni(2,1,20,10,200,bayt_sifir(100),bayt_sifir(100));
+    g.durum=TCP_BAGLI; g.beklenen=200; g.pencere=100;
+    r.durum=TCP_BAGLI; r.beklenen=100; r.pencere=100;
+    arm_ag_tcp_secenek(a,&değişken g);
+    arm_ag_tcp_secenek(a,&değişken r);
+    eğer tcp_yaz(&değişken g,b,0,1)!=1 { ver 38; }
+    değişken n: tam32=tcp_cikar(&değişken g,b,0,100);
+    değişken v: TcpBaslik=tcp_baslik(b,0,n,1,2);
+    eğer v.n!=1 { ver 39; }
+    tcp_al(&değişken r,&v,b,0,100);
+    eğer tcp_yaz(&değişken g,b,0,1)!=1 veya tcp_cikar(&değişken g,b,0,100)!=0 { ver 40; }
+    değişken ms: tam64=100;
+    n=tcp_cikar(&değişken r,b,0,ms);
+    iken ms<126 ve n==0 { ms=ms+1; n=tcp_cikar(&değişken r,b,0,ms); }
+    v=tcp_baslik(b,0,n,2,1);
+    eğer v.ack!=101 { ver 53; }
+    tcp_al(&değişken g,&v,b,0,ms);
+    n=tcp_cikar(&değişken g,b,0,ms);
+    v=tcp_baslik(b,0,n,1,2);
+    eğer v.n!=1 veya v.seq!=101 { ver 54; }
+    eğer ms!=100 { ver 32; }
+    ver 0;
+}
+
+// Boş, tek bayt, tam kapasite ve kapasite + 1. Yalnız tek baytlık
+// yoklama pencere kapalıyken çıkabilir. Uçuş sayısını değiştiremez.
+işlev pencere_siniri() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(128);
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(7),bayt_sifir(7));
+    s.durum=TCP_BAGLI; s.tx_ilk=6; s.rx_ilk=6;
+    eğer tcp_yaz(&değişken s,b,128,0)!=0 veya tcp_oku(&değişken s,b,128,0)!=0 { ver 91; }
+    değişken i: tam32=0;
+    iken i<8 { ag_y8(b,i,(10+i) olarak tam64); i=i+1; }
+    eğer tcp_yaz(&değişken s,b,0,8)!=7 veya tcp_yaz(&değişken s,b,0,1)!= -11 { ver 92; }
+    değişken n: tam32=tcp_cikar(&değişken s,b,0,100);
+    değişken v: TcpBaslik=tcp_baslik(b,0,n,1,2);
+    eğer v.seq!=4294967295 veya v.n!=1 veya s.tx_ucus!=0 veya s.tx_boy!=7 { ver 93; }
+    eğer tcp_cikar(&değişken s,b,0,1099)!=0 veya tcp_cikar(&değişken s,b,0,1100)!=21 { ver 94; }
+    s.pencere=7;
+    n=tcp_cikar(&değişken s,b,0,1101);
+    v=tcp_baslik(b,0,n,1,2);
+    eğer v.seq!=0 veya v.n!=7 veya s.tx_ucus!=7 { ver 95; }
+    // Son sekizinci bayt alım penceresinin dışında kalır.
+    n=tcp_bas_yaz(b,0,8,2,1,20,10,0,7,24,7);
+    v=tcp_baslik(b,0,n,2,1);
+    tcp_al(&değişken s,&v,b,0,1102);
+    eğer s.rx_boy!=7 veya s.beklenen!=7 veya s.tx_boy!=0 { ver 96; }
+    n=tcp_cikar(&değişken s,b,0,1102);
+    v=tcp_baslik(b,0,n,1,2);
+    eğer v.h<20 veya v.pencere!=0 { ver 97; }
+    eğer tcp_oku(&değişken s,b,0,8)!=7 veya değil s.onay { ver 98; }
+    i=0;
+    iken i<7 { eğer ag_b8(b,i)!=10+i { ver 99; } i=i+1; }
+    ver 0;
+}

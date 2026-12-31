@@ -1,0 +1,36 @@
+// Toplama taşabilir. Yalnız sayacın son artımı kapıdan geçer.
+işlev atla204(a: Dizi<tam32>, ilk: tam32) -> tam32 {
+    değişken t=0;
+    değişken i=ilk;
+    iken i<dizi_boyut(a) { t=t+a[i]; i=i+2; }
+    ver t;
+}
+işlev aktar204(a: Dizi<tam32>, b: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i=1;
+    iken i<n { b[i]=a[i-1]+1; i=i+1; }
+    ver i;
+}
+işlev buyut204(a: Dizi<tam32>, b: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i=0;
+    değişken t=0;
+    iken i<n { dizi_ekle(b,i); t=t+a[i]; i=i+1; }
+    ver t;
+}
+işlev bagla204(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken d=a;
+    değişken t=0;
+    değişken i=0;
+    iken i<dizi_boyut(d) { t=t+d[i]; d=b; i=i+2; }
+    ver t;
+}
+işlev izle204(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken i=0;
+    iken i<dizi_boyut(a) { b[i]=a[i]; i=i+2; }
+    ver i;
+}
+işlev degis204(a: Dizi<tam32>, f: işlev(tam32) -> tam32) -> tam32 {
+    değişken i=0;
+    değişken t=0;
+    iken i<dizi_boyut(a) { t=t+f(a[i]); i=i+2; }
+    ver t;
+}

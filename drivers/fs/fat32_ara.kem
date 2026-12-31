@@ -1,0 +1,393 @@
+// Dizinde tek ad ara, ad dizgisi kurma. Kural fat32_dizin ve fat32_imaj ile
+// aynıdır: önce ilk tam eş, yoksa harf katlamalı ilk eş. ASCII dışı, boş veya
+// bozuk adda karar ortak ayrıştırıcıya bırakılır (dizin_kaydi).
+// Her parça 512 bayttır. Yuva numaraları bütün dizindedir.
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, bayt_ekle, bayt_adres };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_parcalari };
+kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_parca_kayitlari, imaj_ad_esit, imaj_ad_sec };
+kullan drivers::fs::fat32_kisa_ad::{ KisaAday, kisa_ad_aday, kisa_ad_dogrudan, kisa_ad_numarali, kisa_ad_duz };
+
+genel yapı DizinYeri { genel bas: tam32; genel son: tam32; }
+genel yapı DizinBulgu { genel girdi: DizinGirdisi; genel kayit: FatKayit; }
+
+sabit ARA_YOK: tam32=100000;
+// Ortak LFN durumu. dizin_parcalari ile aynı geçişler.
+yapı AraDurum {
+    beklenen: tam32; parca: tam32; saglama: tam32; gecerli: mantıksal; bas: tam32;
+}
+çıplak işlev ara_lfn(d: &değişken AraDurum,b: Dizi<dtam8>,o: tam32,ilk: tam32) -> tam32 {
+    değişken sira: tam32=ilk&31;
+    eğer (ilk&64)!=0 {
+        d.beklenen=sira; d.parca=sira; d.saglama=oku_u8(b,o+13); d.gecerli=doğru;
+    }
+    eğer sira<1 veya sira>20 veya (ilk&160)!=0 veya sira!=d.beklenen veya
+        oku_u8(b,o+13)!=d.saglama veya oku_u8(b,o+12)!=0 veya oku_le16(b,o+26)!=0 { d.gecerli=yanlış; }
+    eğer değil d.gecerli { ver 0; }
+    d.beklenen=d.beklenen-1;
+    ver sira;
+}
+çıplak işlev ara_lfn_tamam(d: &AraDurum,b: Dizi<dtam8>,o: tam32) -> mantıksal {
+    eğer değil d.gecerli veya d.beklenen!=0 { ver yanlış; }
+    değişken s: tam32=0;
+    değişken i: tam32=0;
+    iken i<11 { s=(((s&1)<<7)+(s>>1)+oku_u8(b,o+i))&255; i=i+1; }
+    ver s==d.saglama;
+}
+çıplak işlev ara_birim(b: Dizi<dtam8>,o: tam32,i: tam32) -> tam32 {
+    eğer i<5 { ver oku_le16(b,o+1+i*2); }
+    eğer i<11 { ver oku_le16(b,o+14+(i-5)*2); }
+    ver oku_le16(b,o+28+(i-11)*2);
+}
+çıplak işlev ara_buyuk(k: tam32) -> tam32 {
+    eğer k>=97 ve k<=122 { ver k-32; }
+    ver k;
+}
+// yol_bilesen_kod_esit'in ASCII kesiti. I ile i ayrı harftir.
+çıplak işlev ara_alt(k: tam32) -> tam32 {
+    eğer k==73 { ver 305; }
+    eğer k>=65 ve k<=90 { ver k+32; }
+    ver k;
+}
+// Aranan adın ASCII öneki. Tamamı ASCII değilse önekin ardı belirsizdir.
+yapı AraHedef { kod: Dizi<tam32>; n: tam32; ascii: mantıksal; }
+işlev ara_hedef(ad: metin) -> AraHedef {
+    değişken n: tam32=metin_uzunluk(ad);
+    değişken kod: Dizi<tam32> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken k: tam32=(metin_bayt(ad,i) olarak tam32)&255;
+        eğer k>127 { ver AraHedef {kod:kod,n:i,ascii:yanlış}; }
+        dizi_ekle(kod,k); i=i+1;
+    }
+    ver AraHedef {kod:kod,n:n,ascii:doğru};
+}
+// 0 ayrı, 1 harf katlamalı eş, 2 tam eş, 3 belirsiz. Kısa adın her baytı tek
+// kod verir. Bu yüzden belirsiz bayttan önceki ilk fark kesindir.
+çıplak işlev ara_kisa(h: &AraHedef,b: Dizi<dtam8>,o: tam32) -> tam32 {
+    değişken p: tam32=0;
+    değişken tam: tam32=2;
+    değişken bolum: tam32=0;
+    iken bolum<2 {
+        değişken a: tam32=o+bolum*8;
+        değişken n: tam32=8-bolum*5;
+        iken n>0 ve oku_u8(b,a+n-1)==32 { n=n-1; }
+        değişken j: tam32=0;
+        eğer bolum==1 ve n>0 {
+            // Sıfır bayt dizgide yer tutmaz, uzantı ve noktası kaybolabilir.
+            iken j<n { eğer oku_u8(b,a+j)==0 { ver 3; } j=j+1; }
+            j= -1;
+        }
+        iken j<n {
+            değişken c: tam32=46;
+            eğer j>=0 { c=oku_u8(b,a+j); }
+            // 127 üstü bayt ve KANJI işareti (5) burada karara bağlanmaz, ortak
+            // ayrıştırıcıya gider. Bugünkü bire bir katlamada sonuç aynıdır.
+            eğer c==0 veya c>127 veya (j==0 ve c==5) { ver 3; }
+            eğer p>=h.n { eğer h.ascii { ver 0; } ver 3; }
+            değişken t: tam32=h.kod[p];
+            eğer c!=t { eğer ara_buyuk(c)!=ara_buyuk(t) { ver 0; } tam=1; }
+            p=p+1; j=j+1;
+        }
+        bolum=bolum+1;
+    }
+    eğer p<h.n veya değil h.ascii { ver 0; }
+    ver tam;
+}
+// Uzun adsız kayıtların çoğunu iki sözcükle eler. Yalnız "eşit değil" kararı
+// verir, eşleşme ve şüphe yukarıdaki kuralındır. Kayıt sekizin katındadır.
+sabit ARA_UST: dtam64=0x8080808080808080;
+çıplak işlev ara_oku(a: tam64) -> dtam64 { değişken p: *dtam64=a olarak *dtam64; ver *p; }
+// Bütün baytlar 128'den küçükken geçerli.
+çıplak işlev ara_buyuk8(w: dtam64) -> dtam64 {
+    ver w-((((w+0x1f1f1f1f1f1f1f1f)&~(w+0x0505050505050505))&ARA_UST)>>2);
+}
+çıplak işlev ara_var8(w: dtam64,k: dtam64) -> mantıksal {
+    değişken x: dtam64=w^k;
+    ver ((x-0x0101010101010101)&~x&ARA_UST)!=0;
+}
+// Baytların hepsi 32..127 ve nokta yok: görünen ad doğrudan sütunlardan çıkar.
+çıplak işlev ara_temiz8(w: dtam64) -> mantıksal {
+    ver (w&ARA_UST)==0 ve (((w|ARA_UST)-0x2020202020202020)&ARA_UST)==ARA_UST ve değil ara_var8(w,0x2e2e2e2e2e2e2e2e);
+}
+yapı AraSuzgec { acik: mantıksal; govde: dtam64; uzanti: dtam64; }
+işlev ara_suzgec(h: &AraHedef) -> AraSuzgec {
+    değişken s: AraSuzgec=AraSuzgec {acik:yanlış,govde:0x2020202020202020,uzanti:0x2020202020202020};
+    eğer değil h.ascii veya h.n<1 { ver s; }
+    değişken nokta: tam32= -1;
+    değişken sigar: mantıksal=doğru;
+    değişken i: tam32=0;
+    iken i<h.n {
+        değişken k: tam32=h.kod[i];
+        eğer k<=32 veya k>126 { ver s; }
+        eğer k==46 { eğer nokta>=0 { sigar=yanlış; } nokta=i; }
+        değilse {
+            // Sütundaki boşluğu harfle değiştir.
+            değişken fark: dtam64=((ara_buyuk(k)^32) olarak tam64) olarak dtam64;
+            eğer nokta<0 {
+                eğer i>7 { sigar=yanlış; } değilse { s.govde=s.govde^(fark<<((i*8) olarak dtam64)); }
+            } değilse {
+                değişken j: tam32=i-nokta-1;
+                eğer j>2 { sigar=yanlış; } değilse { s.uzanti=s.uzanti^(fark<<((j*8) olarak dtam64)); }
+            }
+        }
+        i=i+1;
+    }
+    // 8.3'e sığmayan ad temiz bir kısa ada eşit olamaz. Sıfır temiz kayıtta yoktur.
+    eğer değil sigar veya nokta==h.n-1 { s.govde=0; }
+    s.acik=doğru;
+    ver s;
+}
+// a'daki kayıt silinmemiş, uzun ad ya da etiket olmayan temiz bir kısa addır ve aranan değildir.
+çıplak işlev ara_atla(s: &AraSuzgec,a: tam64) -> mantıksal {
+    değişken w: dtam64=ara_oku(a);
+    değişken e: dtam64=ara_oku(a+8);
+    eğer (e&0x08000000)!=0 { ver yanlış; }
+    // Uzantının üç baytı, kalanı boşluk.
+    değişken u: dtam64=(e&0xffffff)|0x2020202020000000;
+    eğer değil ara_temiz8(w) veya değil ara_temiz8(u) { ver yanlış; }
+    ver ara_buyuk8(w)!=s.govde veya ara_buyuk8(u)!=s.uzanti;
+}
+// [bas,son] yuvalarını ayrı bir parçaya al ve ortak ayrıştırıcıyla çöz.
+genel işlev dizin_kaydi(bloklar: Dizi<Dizi<dtam8>>,y: DizinYeri) -> sonuç<DizinBulgu,metin> {
+    eğer y.bas<0 veya y.son<y.bas veya y.son/16>=dizi_boyut(bloklar) { ver hata("dizin esleme"); }
+    değişken b: Dizi<dtam8> = dizi_olustur((y.son-y.bas+1)*32);
+    değişken i: tam32=y.bas;
+    iken i<=y.son { bayt_ekle(b,dizi_al(bloklar,i/16),(i%16)*32,32); i=i+1; }
+    değişken p: Dizi<Dizi<dtam8>> = [];
+    dizi_ekle(p,b);
+    eşleş dizin_parcalari(p,"") { hata(e)=>{ver hata(e);} tamam(g)=>{
+        eşleş imaj_parca_kayitlari(p,y.son-y.bas+1,g) { hata(e)=>{ver hata(e);} tamam(k)=>{
+            eğer dizi_boyut(g)!=1 veya dizi_boyut(k)!=1 { ver hata("dizin esleme"); }
+            değişken x: FatKayit=dizi_al(k,0);
+            x.bas=x.bas+y.bas; x.son=x.son+y.bas;
+            ver tamam(DizinBulgu {girdi:dizi_al(g,0),kayit:x});
+        } }
+    } }
+}
+// son<0 bulunamadı demektir.
+genel işlev dizin_ara(bloklar: Dizi<Dizi<dtam8>>,ad: metin) -> sonuç<DizinYeri,metin> {
+    için b: bloklar { eğer dizi_boyut(b)!=512 { ver hata("kisa dizin"); } }
+    değişken h: AraHedef=ara_hedef(ad);
+    değişken d: AraDurum=AraDurum {beklenen:0,parca:0,saglama:0,gecerli:yanlış,bas:0};
+    değişken es: DizinYeri=DizinYeri {bas:0,son:-1};
+    // Uzun adda en küçük kesin fark ve en küçük belirsiz konum.
+    değişken fark: tam32=ARA_YOK;
+    değişken belirsiz: tam32=ARA_YOK;
+    değişken tam: mantıksal=doğru;
+    değişken suz: AraSuzgec=ara_suzgec(&h);
+    değişken i: tam32=0;
+    için b: bloklar {
+        değişken o: tam32=0;
+        // Parça boyu yukarıda denetlendi, adres bütün parça için geçerlidir.
+        değişken a: tam64=0;
+        eğer suz.acik { a=bayt_adres(b,0,512); }
+        iken o<512 {
+          eğer a!=0 ve d.bas==i ve ara_atla(&suz,a+(o olarak tam64)) { d.gecerli=yanlış; d.bas=i+1; }
+          değilse {
+            değişken ilk: tam32=oku_u8(b,o);
+            eğer ilk==0 { ver tamam(es); }
+            değişken oz: tam32=oku_u8(b,o+11);
+            eğer ilk==229 { d.gecerli=yanlış; d.bas=i+1; }
+            değilse eğer oz==15 {
+                eğer (ilk&64)!=0 { fark=ARA_YOK; belirsiz=ARA_YOK; tam=doğru; }
+                değişken sira: tam32=ara_lfn(&değişken d,b,o,ilk);
+                eğer sira>0 {
+                    değişken p: tam32=(sira-1)*13;
+                    değişken j: tam32=0;
+                    iken j<13 ve p<=h.n {
+                        değişken c: tam32=ara_birim(b,o,j);
+                        değişken bitti: mantıksal=c==0 veya c==65535;
+                        // Boş uzun ad kısa ada düşer.
+                        eğer bitti ve p==0 { belirsiz=0; }
+                        değilse eğer p==h.n {
+                            eğer değil bitti ve değil h.ascii { eğer p<belirsiz { belirsiz=p; } }
+                            değilse eğer değil bitti veya değil h.ascii { eğer p<fark { fark=p; } }
+                        } değilse eğer bitti { eğer p<fark { fark=p; } }
+                        değilse eğer c>127 { eğer p<belirsiz { belirsiz=p; } }
+                        değilse {
+                            değişken t: tam32=h.kod[p];
+                            eğer c!=t {
+                                tam=yanlış;
+                                eğer ara_alt(c)!=ara_alt(t) ve p<fark { fark=p; }
+                            }
+                        }
+                        j=j+1; p=p+1;
+                    }
+                }
+            } değilse eğer (oz&8)!=0 { d.gecerli=yanlış; d.bas=i+1; }
+            değilse {
+                değişken r: tam32=3;
+                eğer ara_lfn_tamam(&d,b,o) {
+                    // Son parça dolu ve ad hedeften kısa.
+                    eğer d.parca*13<h.n veya (d.parca*13==h.n ve değil h.ascii) {
+                        eğer d.parca*13<fark { fark=d.parca*13; }
+                    }
+                    eğer fark<belirsiz { r=0; }
+                    değilse eğer belirsiz==ARA_YOK { r=1; eğer tam { r=2; } }
+                } değilse eğer d.bas==i { r=ara_kisa(&h,b,o); }
+                değişken y: DizinYeri=DizinYeri {bas:d.bas,son:i};
+                eğer r==3 {
+                    eşleş dizin_kaydi(bloklar,y) { hata(e)=>{ver hata(e);} tamam(k)=>{
+                        eğer metin_esit(k.kayit.ad,ad) { r=2; }
+                        değilse eğer es.son>=0 veya değil imaj_ad_esit(k.kayit,ad) { r=0; }
+                    } }
+                }
+                eğer r==2 { ver tamam(y); }
+                eğer r!=0 ve es.son<0 { es=y; }
+                d.gecerli=yanlış; d.bas=i+1;
+            }
+          }
+            o=o+32; i=i+1;
+        }
+    }
+    ver tamam(es);
+}
+
+// On bir baytlık ham kısa ad, görünen addan. kisa_ad_duz ile aynı kural.
+çıplak işlev ara_yasak(k: tam32) -> mantıksal {
+    ver k<=32 veya k>=127 veya k==34 veya (k>=42 ve k<=44) veya k==47 veya (k>=58 ve k<=63) veya
+        (k>=91 ve k<=93) veya k==124;
+}
+çıplak işlev ara_duz(b: Dizi<dtam8>,o: tam32,x: Dizi<tam32>) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<11 { x[i]=32; i=i+1; }
+    değişken nokta: tam32= -1;
+    i=0;
+    iken i<13 {
+        değişken c: tam32=ara_birim(b,o,i);
+        eğer c==0 veya c==65535 {
+            eğer i==0 veya nokta==i-1 { ver yanlış; }
+            ver doğru;
+        }
+        eğer i==12 { ver yanlış; }
+        eğer c==46 {
+            eğer nokta>=0 veya i==0 { ver yanlış; }
+            nokta=i;
+        } değilse {
+            eğer ara_yasak(c) { ver yanlış; }
+            değişken yer: tam32=i;
+            eğer nokta>=0 { yer=7+i-nokta; }
+            eğer (nokta<0 ve yer>7) veya yer>10 { ver yanlış; }
+            x[yer]=ara_buyuk(c);
+        }
+        i=i+1;
+    }
+    ver yanlış;
+}
+yapı KisaGecis { aranan: Dizi<tam32>; govde: Dizi<tam32>; uzanti: Dizi<tam32>; maske: Dizi<tam64>; var: mantıksal; tutulu: mantıksal; }
+işlev ara_kodlar(s: metin) -> Dizi<tam32> {
+    değişken x: Dizi<tam32> = [];
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { dizi_ekle(x,(metin_bayt(s,i) olarak tam32)&255); i=i+1; }
+    ver x;
+}
+// Kullanılan adı kaydet: doğrudan aday ve "<önek>~<n>" biçimindeki aday.
+çıplak işlev ara_kullan(g: &değişken KisaGecis,x: Dizi<tam32>,ham: mantıksal) {
+    değişken i: tam32=0;
+    eğer dizi_boyut(g.aranan)==11 {
+        iken i<11 ve x[i]==g.aranan[i] { i=i+1; }
+        // Tutulu adın kendisi numaralı bir aday da olabilir (ABCDEF~1).
+        eğer i==11 { eğer ham { g.var=doğru; } değilse { g.tutulu=doğru; } }
+    }
+    i=0;
+    iken i<3 {
+        değişken u: tam32=32;
+        eğer i<dizi_boyut(g.uzanti) { u=g.uzanti[i]; }
+        eğer x[8+i]!=u { ver; }
+        i=i+1;
+    }
+    değişken son: tam32=8;
+    iken son>0 ve x[son-1]==32 { son=son-1; }
+    değişken t: tam32=son-1;
+    değişken n: tam64=0;
+    değişken carp: tam64=1;
+    iken t>=0 ve x[t]>=48 ve x[t]<=57 { n=n+((x[t]-48) olarak tam64)*carp; carp=carp*10; t=t-1; }
+    eğer t<0 veya t==son-1 veya x[t]!=126 veya x[t+1]==48 { ver; }
+    değişken tut: tam32=8-(son-t);
+    eğer tut>dizi_boyut(g.govde) { tut=dizi_boyut(g.govde); }
+    eğer tut!=t veya n/64>=(dizi_boyut(g.maske) olarak tam64) { ver; }
+    i=0;
+    iken i<t { eğer x[i]!=g.govde[i] { ver; } i=i+1; }
+    değişken m: tam32=(n/64) olarak tam32;
+    g.maske[m]=g.maske[m]|((1 olarak tam64)<<((n%64) olarak tam32));
+}
+// Yeni kaydın kısa adı. Eski yol bütün görünen ve ham adları dizgiye çevirip
+// adayları tek tek karşılaştırıyordu. Seçilen ad aynıdır (tests/dizin212).
+genel işlev dizin_kisa_ad(bloklar: Dizi<Dizi<dtam8>>,ad: metin) -> sonuç<metin,metin> {
+    değişken aday: KisaAday=KisaAday {govde:"",uzanti:""};
+    değişken aday_hata: metin="";
+    eşleş kisa_ad_aday(ad) { hata(e)=>{ aday_hata=e; } tamam(a)=>{ aday=a; } }
+    değişken maske: Dizi<tam64> = [];
+    // Dizin başına en çok 16 kayıt, kayıt başına iki ad ve sıfırıncı bit.
+    iken dizi_boyut(maske)<=dizi_boyut(bloklar)/2 { dizi_ekle(maske,0); }
+    değişken g: KisaGecis=KisaGecis {aranan:ara_kodlar(kisa_ad_duz(ad)),govde:ara_kodlar(aday.govde),
+        uzanti:ara_kodlar(aday.uzanti),maske:maske,var:yanlış,tutulu:yanlış};
+    değişken d: AraDurum=AraDurum {beklenen:0,parca:0,saglama:0,gecerli:yanlış,bas:0};
+    değişken x: Dizi<tam32> = [0,0,0,0,0,0,0,0,0,0,0];
+    değişken u: Dizi<tam32> = [0,0,0,0,0,0,0,0,0,0,0];
+    değişken duz: mantıksal=yanlış;
+    değişken bos: mantıksal=yanlış;
+    değişken i: tam32=0;
+    değişken bitti: mantıksal=yanlış;
+    için b: bloklar {
+        eğer dizi_boyut(b)!=512 { ver hata("kisa dizin"); }
+        değişken o: tam32=0;
+        iken o<512 ve değil bitti {
+            değişken ilk: tam32=oku_u8(b,o);
+            değişken oz: tam32=oku_u8(b,o+11);
+            eğer ilk==0 { bitti=doğru; }
+            değilse eğer ilk==229 { d.gecerli=yanlış; d.bas=i+1; }
+            değilse eğer oz==15 {
+                eğer ara_lfn(&değişken d,b,o,ilk)==1 {
+                    değişken c: tam32=ara_birim(b,o,0);
+                    bos=c==0 veya c==65535;
+                    duz=ara_duz(b,o,u);
+                }
+            } değilse {
+                eğer (oz&8)==0 {
+                    değişken j: tam32=0;
+                    iken j<11 { x[j]=ara_buyuk(oku_u8(b,o+j)); j=j+1; }
+                    ara_kullan(&değişken g,x,doğru);
+                    eğer d.bas<i {
+                        eğer ara_lfn_tamam(&d,b,o) ve değil bos { eğer duz { ara_kullan(&değişken g,u,yanlış); } }
+                        değilse {
+                            // Kopuk uzun ad. Görünen ad kısa addan gelir.
+                            eşleş dizin_kaydi(bloklar,DizinYeri {bas:d.bas,son:i}) { hata(e)=>{ver hata(e);} tamam(k)=>{
+                                değişken y: Dizi<tam32> = ara_kodlar(kisa_ad_duz(k.kayit.ad));
+                                eğer dizi_boyut(y)==11 { ara_kullan(&değişken g,y,yanlış); }
+                            } }
+                        }
+                    }
+                }
+                d.gecerli=yanlış; d.bas=i+1;
+            }
+            o=o+32; i=i+1;
+        }
+    }
+    eğer g.var { ver hata("var"); }
+    eğer metin_uzunluk(aday_hata)>0 { ver hata(aday_hata); }
+    eğer değil g.tutulu {
+        değişken k: metin=kisa_ad_dogrudan(ad,aday);
+        eğer metin_uzunluk(k)>0 { ver tamam(k); }
+    }
+    değişken n: tam32=1;
+    iken n/64<dizi_boyut(maske) {
+        eğer ((maske[n/64]>>(n%64))&1)==0 { ver tamam(kisa_ad_numarali(aday,n)); }
+        n=n+1;
+    }
+    ver hata("kisa ad dolu");
+}
+
+// FSInfo sayımında tam bir grup boş mu? Hizası veya boyu uymayan
+// aralıklar ile karışık grupları çağıran tek tek değerlendirir.
+genel işlev fat_grup_bos(b: Dizi<dtam8>,ofs: tam32,n: tam32) -> mantıksal {
+    eğer n<=0 veya n%32!=0 { ver yanlış; }
+    değişken a: tam64=bayt_adres(b,ofs,n);
+    eğer a==0 veya (a&7)!=0 { ver yanlış; }
+    değişken son: tam64=a+(n olarak tam64);
+    iken a<son {
+        eğer (ara_oku(a)|ara_oku(a+8)|ara_oku(a+16)|ara_oku(a+24))!=0 { ver yanlış; }
+        a=a+32;
+    }
+    ver doğru;
+}

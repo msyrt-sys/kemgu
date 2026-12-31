@@ -1,0 +1,5 @@
+tests/yama221/*	calistir_surucu_konak
++tests/drivers/mk/221-yama.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex221_yamalar/*	calistir_surucu_konak
+docs/drivers/codex221*	calistir_belge_baglari
+otomasyon/chatgpt/codex221*	calistir_belge_baglari

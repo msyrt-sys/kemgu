@@ -1,0 +1,26 @@
+// [D-1530] `boş` yükü generic, yerel, kapanış, dizi ve iki yüklü varyantta aynı yerleşimdedir.
+işlev sar<T>(x: T) -> seçimlik<T> { ver değer(x); }
+işlev al<T>(o: seçimlik<T>, y: T) -> T { eşleş o { değer(x) => { ver x; } hiç => { ver y; } } }
+işlev g<T, H>(r: sonuç<T, H>, y: H) -> H { eşleş r { tamam(_) => { ver y; } hata(h) => { ver h; } } }
+çeşit C<T> { V(T), Y }
+çeşit D { V(boş, tam64), Y }
+işlev bs(i: tam32) -> sonuç<boş, metin> { eğer i == 0 { ver tamam(boş); } ver hata("e"); }
+işlev main() -> tam32 {
+    değişken o: seçimlik<boş> = sar(boş);
+    eşleş o { değer(boş) => {} hiç => { ver 1; } }
+    al(o, boş);
+    değişken r: sonuç<boş, tam64> = hata(8589934592);
+    eğer g(r, 1) != 8589934592 { ver 2; }
+    değişken r2: sonuç<boş, tam64> = tamam(boş); eğer g(r2, 1) != 1 { ver 3; }
+    değişken c: C<boş> = C::V(boş); eşleş c { C::V(_) => {} C::Y => { ver 4; } }
+    değişken d = D::V(boş, 8589934593); eşleş d { D::V(boş, n) => { eğer n != 8589934593 { ver 5; } } D::Y => { ver 6; } }
+    eşleş bs(1) { tamam(_) => { ver 7; } hata(e) => { eğer e != "e" { ver 8; } } }
+    eşleş bs(0) { tamam(boş) => {} hata(_) => { ver 9; } }
+    eşleş değer(boş) { değer(boş) => {} hiç => { ver 10; } }
+    değişken q = değer(boş); eşleş q { değer(_) => {} hiç => { ver 11; } }
+    eşleş tamam(boş) { tamam(boş) => {} hata(_) => { ver 12; } }
+    eşleş hata(boş) { tamam(_) => { ver 13; } hata(boş) => {} }
+    değişken ds: Dizi<seçimlik<boş>> = [hiç, değer(boş)]; eşleş ds[1] { değer(_) => {} hiç => { ver 14; } }
+    değişken f = || değer(boş); eşleş f() { değer(_) => {} hiç => { ver 15; } }
+    ver 42;
+}

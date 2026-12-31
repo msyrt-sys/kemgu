@@ -51,7 +51,7 @@ genel işlev karsilastir_ters<T>(a: T, b: T) -> tam32 {
 // Dizi karşılaştırma yardımcıları (generic; sıralanabilir T)
 // =============================================================================
 //
-// Saf KEMGU; `için` sayımı + indeksleme. Modül kendi kendine yeterli (import
+// Saf KEMGU; `dizi_boyut` ve indeksleme. Modül kendi kendine yeterli (import
 // yok), bu yüzden yerel `dizi_uzunluk` helper'ı.
 //
 // KISIT: `<` / `>` gerektiren fonksiyonlar (sirali_mi, dizi_karsilastir,
@@ -61,11 +61,7 @@ genel işlev karsilastir_ters<T>(a: T, b: T) -> tam32 {
 
 // Dizi eleman sayısı (yerel helper).
 işlev dizi_uzunluk<T>(xs: Dizi<T>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // Sıralı mı — azalmayan (non-decreasing) sırada mı. Boş/tek -> doğru. NaN hiçbir sıraya girmez -> yanlış.
@@ -95,9 +91,27 @@ genel işlev ters_sirali_mi<T>(xs: Dizi<T>) -> mantıksal {
 // Lexicographic dizi karşılaştırma — sözlük sırası. -1: a < b, 0: eşit, +1: a > b.
 // Eleman eşitse daha kısa olan küçük (prefix kuralı). karsilastir<T> kullanır.
 genel işlev dizi_karsilastir<T>(a: Dizi<T>, b: Dizi<T>) -> tam32 {
+    // Kısa, eşit dizide sıralama döngüsüne girmeden bitir.
+    eğer dizi_boyut(a) <= 16 ve dizi_esit_mi(a, b) { ver 0; }
+    ver dizi_sozluk_sirasi(a, b);
+}
+
+işlev dizi_sozluk_sirasi<T>(a: Dizi<T>, b: Dizi<T>) -> tam32 {
     değişken na: tam32 = dizi_uzunluk(a);
     değişken nb: tam32 = dizi_uzunluk(b);
     değişken i: tam32 = 0;
+    değişken ortak = na;
+    eğer nb < ortak { ortak = nb; }
+    değişken tara = doğru;
+    iken tara ve i <= ortak - 16 {
+        değişken j = i;
+        değişken son = i + 16;
+        iken j < son {
+            eğer değil (a[j] == b[j]) { tara = yanlış; }
+            j = j + 1;
+        }
+        eğer tara { i = son; }
+    }
     iken i < na {
         eğer i >= nb { ver 1; }   // a daha uzun, ortak prefix eşit -> a büyük
         değişken c: tam32 = karsilastir(a[i], b[i]);
@@ -113,9 +127,36 @@ genel işlev dizi_esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
     değişken n: tam32 = dizi_uzunluk(a);
     eğer n != dizi_uzunluk(b) { ver yanlış; }
     değişken i: tam32 = 0;
+    // Tek bloğa sığan dizide bir karşılaştırma döngüsü yeter.
+    eğer n <= 16 {
+        değişken eşit = doğru;
+        iken i < n {
+            eğer değil (a[i] == b[i]) { eşit = yanlış; }
+            i = i + 1;
+        }
+        ver eşit;
+    }
+    // On altı 16'lık bloğun indirgemesini birleştir.
+    iken i <= n - 256 {
+        değişken son = i + 256;
+        değişken eşit = doğru;
+        iken i < son {
+            eğer değil (a[i] == b[i]) { eşit = yanlış; }
+            i = i + 1;
+        }
+        eğer değil eşit { ver yanlış; }
+    }
+    // T metin veya karakter de olabilir. Blokta aynı genel eşitliği kullan.
     iken i < n {
-        eğer değil (a[i] == b[i]) { ver yanlış; }
-        i = i + 1;
+        // Son parça kısa kaldıysa son tam blokla örtüştür.
+        eğer i > n - 16 { i = n - 16; }
+        değişken son = i + 16;
+        değişken eşit = doğru;
+        iken i < son {
+            eğer değil (a[i] == b[i]) { eşit = yanlış; }
+            i = i + 1;
+        }
+        eğer değil eşit { ver yanlış; }
     }
     ver doğru;
 }
@@ -142,3 +183,53 @@ genel işlev en_buyuk_dizi<T>(xs: Dizi<T>) -> seçimlik<T> {
     }
     ver değer(m);
 }
+
+/// @başvuru
+/// @ad esit_mi İki değerin eşitliğini sınar. | Öğe işleçleri tanımlı olmalı.
+/// @ad farkli_mi İki değerin farklılığını sınar. | Öğe işleçleri tanımlı olmalı.
+/// @ad karsilastir a küçükse −1, eşitse 0, büyükse 1 verir. | Öğe işleçleri tanımlı olmalı.
+/// @ad en_kucuk_uc a, b ve c’nin en küçüğünü seçer. | Öğe işleçleri tanımlı olmalı.
+/// @ad en_buyuk_uc a, b ve c’nin en büyüğünü seçer. | Öğe işleçleri tanımlı olmalı.
+/// @ad karsilastir_ters a küçükse 1, eşitse 0, büyükse −1 verir. | Öğe işleçleri tanımlı olmalı.
+/// @ad sirali_mi xs içinde azalan bir adım bulunmadığını sınar. | Öğe işleçleri tanımlı olmalı.
+/// @ad ters_sirali_mi xs içinde artan bir adım bulunmadığını sınar. | Öğe işleçleri tanımlı olmalı.
+/// @ad dizi_karsilastir a ile b’yi sözlük sırasıyla karşılaştırıp −1, 0 veya 1 verir. | Öğe işleçleri tanımlı olmalı.
+/// @ad dizi_esit_mi İki dizinin boyunu ve öğelerini sırayla karşılaştırır. | Öğe işleçleri tanımlı olmalı.
+/// @ad en_kucuk_dizi xs içindeki en küçük öğeyi seçer. | Yoksa hiç.
+/// @ad en_buyuk_dizi xs içindeki en büyük öğeyi seçer. | Yoksa hiç.
+/// @örnek Sözlük sırası ve uçlar
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [1, 2, 4];
+///     değişken e: Dizi<tam32> = [1, 3];
+///     durum(esit_mi(2, 2));
+///     durum(farkli_mi(2, 4));
+///     yazdir_tam(karsilastir(2, 4));
+///     yazdir_tam(karsilastir_ters(2, 4));
+///     yazdir_tam(en_kucuk_uc(3, 1, 2));
+///     yazdir_tam(en_buyuk_uc(3, 1, 2));
+///     durum(sirali_mi(d));
+///     durum(ters_sirali_mi(d));
+///     yazdir_tam(dizi_karsilastir(d, e));
+///     durum(dizi_esit_mi(d, e));
+///     secim(en_kucuk_dizi(d));
+///     secim(en_buyuk_dizi(d));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// -1
+/// 1
+/// 1
+/// 3
+/// evet
+/// hayır
+/// -1
+/// hayır
+/// 1
+/// 4
+/// @son

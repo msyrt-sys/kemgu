@@ -1,0 +1,6 @@
+işlev main() -> tam32 {
+    değişken x: sabitsüre<dtam64> = sabitsüre_olustur(298);
+    değişken alt = x olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>;
+    yazdir_tam(ifşa(alt) olarak tam32);
+    ver 0;
+}

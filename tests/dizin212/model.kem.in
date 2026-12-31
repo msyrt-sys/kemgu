@@ -1,0 +1,98 @@
+// Python: 512//32=16, len("Sınırdaki uzun ad.txt".encode("utf-16le"))//2=21.
+// Aynı dizini düz imaj ve parçalı sektör arayüzünden karşılaştır.
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, dizin_parcalari };
+kullan drivers::fs::fat32_kayit::{ kayit_verisi };
+kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_girdi_kayitlari, imaj_parca_kayitlari, imaj_ad_sec };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8, yaz_le32 };
+
+işlev dene(t: tam64) -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1024);
+    değişken i: tam32=0;
+    değişken r: tam64=t;
+    iken i<32 {
+        r=r*48271%2147483647;
+        yaz_u8(b,i*32,229);
+        eğer r%5==0 { yaz_u8(b,i*32,65+r%26); yaz_u8(b,i*32+11,8); }
+        yaz_le32(b,i*32+28,r);
+        i=i+1;
+    }
+    değişken k: tam32=12+((t%7) olarak tam32);
+    değişken ad: metin="Sınırdaki uzun ad.txt";
+    değişken uzun: Dizi<dtam8> = kayit_verisi(ad,"SINIR~1 TXT",3,t,yanlış,2);
+    değişken kisa: Dizi<dtam8> = kayit_verisi("KISA.TXT","KISA    TXT",4,t+1,yanlış,0);
+    değişken ikinci: Dizi<dtam8> = kayit_verisi("kisa.txt","kisa    txt",5,t+2,yanlış,0);
+    i=0;
+    iken i<96 {
+        b[k*32+i]=uzun[i];
+        eğer i<32 { b[i]=kisa[i]; b[960+i]=ikinci[i]; }
+        i=i+1;
+    }
+    eğer t%11==0 { yaz_u8(b,k*32+13,0); }
+    eğer t%13==0 { yaz_u8(b,(k+1)*32,229); }
+    eğer t%17==0 { yaz_u8(b,960,229); }
+    eğer t%19==0 { yaz_u8(b,32,0); }
+    değişken a: Dizi<dtam8> = dizi_olustur(512);
+    değişken z: Dizi<dtam8> = dizi_olustur(512);
+    i=0;
+    iken i<512 { dizi_ekle(a,b[i]); dizi_ekle(z,b[i+512]); i=i+1; }
+    değişken ps: Dizi<Dizi<dtam8>> = [];
+    dizi_ekle(ps,a); dizi_ekle(ps,z);
+    değişken x: Dizi<DizinGirdisi> = [];
+    değişken y: Dizi<DizinGirdisi> = [];
+    eşleş dizin_coz(b) { hata(e)=>{ver 1;} tamam(g)=>{x=g;} }
+    eşleş dizin_parcalari(ps,"") { hata(e)=>{ver 2;} tamam(g)=>{y=g;} }
+    değişken eski: Dizi<FatKayit> = [];
+    değişken yeni: Dizi<FatKayit> = [];
+    eşleş imaj_girdi_kayitlari(b,32,x) { hata(e)=>{ver 3;} tamam(g)=>{eski=g;} }
+    eşleş imaj_parca_kayitlari(ps,32,y) { hata(e)=>{ver 4;} tamam(g)=>{yeni=g;} }
+    eğer dizi_boyut(eski)!=dizi_boyut(yeni) veya dizi_boyut(eski)<1 { ver 5; }
+    i=0;
+    iken i<dizi_boyut(eski) {
+        değişken u: FatKayit=eski[i];
+        değişken v: FatKayit=yeni[i];
+        eğer değil metin_esit(u.ad,v.ad) veya değil metin_esit(u.kisa,v.kisa) veya u.bas!=v.bas veya u.son!=v.son veya
+            u.ilk!=v.ilk veya u.boyut!=v.boyut veya u.ozellik!=v.ozellik veya x[i].saat!=y[i].saat veya x[i].tarih!=y[i].tarih { ver 6; }
+        i=i+1;
+    }
+    değişken hedef: metin="kisa.txt";
+    eğer t%4==1 { hedef=ad; }
+    eğer t%4==2 { hedef="Kisa.Txt"; }
+    eğer t%4==3 { hedef="yok"; }
+    değişken sec: tam32=imaj_ad_sec(yeni,hedef);
+    eğer sec!=imaj_ad_sec(eski,hedef) { ver 7; }
+    eğer t%4==0 ve t%17!=0 ve t%19!=0 ve (sec<0 veya yeni[sec].ilk!=5) { ver 8; }
+    eğer t%4==1 ve t%11!=0 ve t%13!=0 ve t%19!=0 ve (sec<0 veya yeni[sec].bas!=k veya yeni[sec].son!=k+2) { ver 9; }
+    eğer t%4==2 ve sec!=0 { ver 10; }
+    eğer t%4==3 ve sec!= -1 { ver 11; }
+    eşleş dizin_parcalari(ps,hedef) { hata(e)=>{ver 12;} tamam(g)=>{
+        değişken n: tam32=dizi_boyut(g);
+        eğer sec>=0 ve metin_esit(yeni[sec].ad,hedef) {
+            eğer n!=sec+1 veya g[sec].ilk_kume!=yeni[sec].ilk { ver 13; }
+        } değilse eğer n!=dizi_boyut(y) { ver 14; }
+    } }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken eksik: Dizi<Dizi<dtam8>> = [];
+    dizi_ekle(eksik,bayt_sifir(511));
+    eşleş dizin_parcalari(eksik,"") { tamam(v)=>{ver 15;} hata(e)=>{} }
+    değişken t: tam64=212;
+    değişken i: tam32=0;
+    değişken adet: tam32=100000;
+    // Her süreç en çok 10 bin dizinin geçici alanını taşır.
+    eğer arg_sayi()==2 {
+        değişken dilim: tam32=(metin_bayt(arg_al(1),0) olarak tam32)-48;
+        eğer dilim<0 veya dilim>9 { ver 16; }
+        adet=10000;
+        iken i<dilim*adet { t=t*48271%2147483647; i=i+1; }
+        i=0;
+    }
+    iken i<adet {
+        t=t*48271%2147483647;
+        değişken hata_no: tam32=dene(t);
+        eğer hata_no!=0 { yazdir_metin(tam_metin(t)); ver hata_no; }
+        i=i+1;
+    }
+    yazdir_metin(tam_metin(i olarak tam64));
+    ver 0;
+}

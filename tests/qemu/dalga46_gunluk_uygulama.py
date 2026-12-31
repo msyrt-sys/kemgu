@@ -40,16 +40,16 @@ def kos(w, derleyici):
                 ag = ('-netdev','user,id=n0','-device','e1000e,netdev=n0')
             with boot(e, usb, nvme, sata, gop_coz=(1280,800), ag_aygitlari=ag) as (q, p, ser):
                 c = acilis_konsolu(e, q, p, ser)
-                uygulama_hucre(c,72,92,'> ')
+                uygulama_hucre(c, *gorunum139.hucre(), '> ')
                 if kip=='acik':
                     wait_for(p, lambda: int.from_bytes(c.mem(c.sayi('ag_l5'),4),'little')==3, seconds=18)
                 for x,y in ((40,787),(40,760)):
                     git(c,x,y)
                     dugme_bekle(c,True)
                     dugme_bekle(c,False)
-                uygulama_hucre(c,88,76,'Günlükler',arka=gorunum139.PNC_ODAK)
-                uygulama_hucre(c,88,100,'KEMGU 1 ')
-                uygulama_hucre(c,88,404,f'UDP günlük {durum}',arka=gorunum139.ALT,satirlar=3)
+                uygulama_hucre(c, *gorunum139.yalin(2, baslik=True), 'Günlükler',arka=gorunum139.PNC_ODAK)
+                uygulama_hucre(c, *gorunum139.yalin(2), 'KEMGU 1 ')
+                uygulama_hucre(c, *gorunum139.yalin(2, satir=19), f'UDP günlük {durum}',arka=gorunum139.ALT,satirlar=3)
                 q.call('quit')
                 assert p.wait(timeout=5)==0
             print(f'Günlükler {kip}: başlık, ESP kaydı ve UDP durumu eşleşti',flush=True)

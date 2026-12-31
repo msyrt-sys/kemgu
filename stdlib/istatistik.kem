@@ -30,18 +30,51 @@ kullan stdlib::temel::denetli::{ tam32_sigdir };
 
 // (İç yardımcı) Eleman sayısı — modül bağımsız derlensin diye yerel.
 işlev ist_boyut(xs: Dizi<tam32>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // Kopya sıralanır, çağıranın dizisi değişmez.
 işlev ist_sirala_kopya(xs: Dizi<tam32>) -> Dizi<tam32> {
     değişken s: Dizi<tam32> = dizi_olustur(dizi_boyut(xs));
     için x: xs { dizi_ekle(s, x); }
-    ver hizli_sirala(s);
+    değişken n = dizi_boyut(s);
+    eğer n < 256 { ver hizli_sirala(s); }
+    // Dört kararlı 256 tabanlı geçiş. Son bayttaki işaret bitini
+    // tersleyince negatif değerler pozitiflerden önce gelir.
+    değişken ara: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n { dizi_ekle(ara, 0); i = i + 1; }
+    değişken konum: Dizi<tam32> = dizi_olustur(256);
+    i = 0;
+    iken i < 256 { dizi_ekle(konum, 0); i = i + 1; }
+    ist_basamak(s, ara, konum, 0, 0);
+    ist_basamak(ara, s, konum, 8, 0);
+    ist_basamak(s, ara, konum, 16, 0);
+    ist_basamak(ara, s, konum, 24, 128);
+    ver s;
+}
+
+işlev ist_basamak(kaynak: Dizi<tam32>, hedef: Dizi<tam32>, konum: Dizi<tam32>, kayma: tam32, maske: tam32) {
+    değişken i = 0;
+    iken i < 256 { konum[i] = 0; i = i + 1; }
+    için x: kaynak {
+        değişken k = ((x >> kayma) & 255) ^ maske;
+        konum[k] = konum[k] + 1;
+    }
+    değişken toplam = 0;
+    i = 0;
+    iken i < 256 {
+        değişken adet = konum[i];
+        konum[i] = toplam;
+        toplam = toplam + adet;
+        i = i + 1;
+    }
+    için x: kaynak {
+        değişken k = ((x >> kayma) & 255) ^ maske;
+        değişken yer = konum[k];
+        hedef[yer] = x;
+        konum[k] = yer + 1;
+    }
 }
 
 // (İç yardımcı) Kırpılmış tam karekök (floor(sqrt(x))) — std sapma için.
@@ -101,6 +134,40 @@ genel işlev ist_medyan(xs: Dizi<tam32>) -> seçimlik<tam32> {
 genel işlev ist_en_sik(xs: Dizi<tam32>) -> seçimlik<tam32> {
     değişken n = dizi_boyut(xs);
     eğer n == 0 { ver hiç; }
+    // Dar değer aralığında sıralamadan say. Eşit sıklıkta ilk
+    // görüleni seçmek için ikinci geçiş özgün sıradadır.
+    değişken alt = xs[0];
+    değişken üst = alt;
+    değişken konum = 0;
+    iken konum <= n - 16 {
+        değişken v: vektör<tam32, 16> = vektor_yukle(xs, konum);
+        değişken küçük = vektor_min(v);
+        değişken büyük = vektor_max(v);
+        eğer küçük < alt { alt = küçük; }
+        eğer büyük > üst { üst = büyük; }
+        konum = konum + 16;
+    }
+    iken konum < n {
+        değişken x = xs[konum];
+        eğer x < alt { alt = x; }
+        eğer x > üst { üst = x; }
+        konum = konum + 1;
+    }
+    değişken fark = (üst olarak tam64) - (alt olarak tam64);
+    eğer fark < (n olarak tam64) ve fark < 65536 {
+        değişken boy = (fark olarak tam32) + 1;
+        değişken sayılar: Dizi<tam32> = dizi_olustur(boy);
+        değişken i = 0;
+        iken i < boy { dizi_ekle(sayılar, 0); i = i + 1; }
+        değişken en = 0;
+        için x: xs {
+            değişken k = x - alt;
+            değişken yeni = sayılar[k] + 1;
+            sayılar[k] = yeni;
+            eğer yeni > en { en = yeni; }
+        }
+        için x: xs { eğer sayılar[x - alt] == en { ver değer(x); } }
+    }
     değişken s = ist_sirala_kopya(xs);
     değişken adet: Dizi<tam32> = dizi_olustur(n);
     değişken baş = 0;
@@ -140,20 +207,23 @@ genel işlev ist_aralik(xs: Dizi<tam32>) -> seçimlik<tam32> {
     ver değer(fark olarak tam32);
 }
 
-// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^64'ü aşabilir; bölüm ve kalan ayrı toplanır.
+// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^64'ü aşabilir; üst ve alt 32 bit ayrı toplanır.
 işlev ist_varyans64(xs: Dizi<tam32>, n: tam32) -> tam64 {
     değişken ort: tam64 = ist_ortalama64(xs, n);
     değişken bolen: dtam64 = n olarak dtam64;
-    değişken bolum: tam64 = 0;
-    değişken kalan: dtam64 = 0;
+    // Her yarı en çok (2^32 - 1) * (2^31 - 1). Elde de eklense
+    // dtam64 taşmaz. Üst yarının kalanını alt yarıyla birlikte böl.
+    değişken ust: dtam64 = 0;
+    değişken alt: dtam64 = 0;
     için x: xs {
-        değişken d: tam64 = (x olarak tam64) - ort;
-        eğer d < 0 { d = 0 - d; }
-        değişken k: dtam64 = (d olarak dtam64) * (d olarak dtam64);   // |d| < 2^32
-        bolum = bolum + ((k / bolen) olarak tam64);
-        kalan = kalan + k % bolen;
-        eğer kalan >= bolen { kalan = kalan - bolen; bolum = bolum + 1; }
+        değişken d = (x olarak tam64) - ort;
+        değişken k = (d olarak dtam64) * (d olarak dtam64);
+        ust = ust + (k >> 32);
+        alt = alt + (k & 4294967295);
     }
+    ust = ust + (alt >> 32);
+    değişken kalan = ((ust % bolen) << 32) + (alt & 4294967295);
+    değişken bolum = (((ust / bolen) << 32) + kalan / bolen) olarak tam64;
     ver bolum;
 }
 
@@ -190,3 +260,39 @@ genel işlev ist_std_sapma(xs: Dizi<tam32>) -> seçimlik<tam32> {
 // AÇIK SORU: kesirli32/64 sürümleri (ist_ortalama_kesirli vb.) kesirli
 // codegen sınırları (görev/kanal DRF006 notlarındaki katmanlı kısıtlar)
 // netleşince eklenmeli; tamsayı kırpılması o zaman ortadan kalkar.
+
+/// @başvuru
+/// @ad ist_kok_tam x’in karekökünü aşağı yuvarlar. | Pozitif değilse 0.
+/// @ad ist_toplam xs öğelerini geniş bir sayaçta toplar. | Sonuç sığmıyorsa panik.
+/// @ad ist_ortalama xs ortalamasını sıfıra doğru keser. | Yoksa hiç.
+/// @ad ist_medyan Sıralı kopyanın ortasını, çift boyda iki ortanın tamsayı ortalamasını verir. | Yoksa hiç.
+/// @ad ist_en_sik En çok tekrarlanan öğelerden ilk görüleni verir. | Yoksa hiç.
+/// @ad ist_aralik En büyük öğeden en küçüğünü çıkarır. | Boş dizide ve sığmayan sonuçta hiç.
+/// @ad ist_varyans Tamsayı ortalamasından sapmaların karelerinin ortalamasını alır. | Boş dizide ve sığmayan sonuçta hiç.
+/// @ad ist_std_sapma Kitle varyansının tamsayı karekökünü verir. | Yoksa hiç.
+/// @örnek Dağılım ölçülerini açma
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [2, 2, 8];
+///     yazdir_tam(ist_kok_tam(8));
+///     yazdir_tam(ist_toplam(d));
+///     secim(ist_ortalama(d));
+///     secim(ist_medyan(d));
+///     secim(ist_en_sik(d));
+///     secim(ist_aralik(d));
+///     secim(ist_varyans(d));
+///     secim(ist_std_sapma(d));
+///     ver 0;
+/// }
+/// @çıktı
+/// 2
+/// 12
+/// 4
+/// 2
+/// 2
+/// 6
+/// 8
+/// 2
+/// @son

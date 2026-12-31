@@ -1,0 +1,190 @@
+// Karmaşık sayı çiftleri [gerçek, sanal, ...]. İleri üs eksi, ters 1/n.
+// Hata 1 boyut, 2 sonlu olmayan değer. Doğruluk deneyi ve sınırı
+// docs/drivers/codex228_bulgular.md içinde.
+işlev fft_sin(x: kesirli64) -> kesirli64 {
+    // Girdi [-2π, 2π]. Tek simetriyle Taylor aralığı [-π/2, π/2].
+    değişken pi = 3.141592653589793;
+    değişken y = x;
+    eğer y > pi { y = y-2.0*pi; }
+    eğer y < 0.0-pi { y = y+2.0*pi; }
+    eğer y > pi*0.5 { y = pi-y; }
+    eğer y < 0.0-pi*0.5 { y = 0.0-pi-y; }
+    // Horner katsayıları: Python [1/math.factorial(i) for i in range(23,0,-2)].
+    değişken z = 0.0-y*y;
+    değişken t = 3.868170170630684e-23;
+    t = 1.9572941063391263e-20+z*t;
+    t = 8.22063524662433e-18+z*t;
+    t = 2.8114572543455206e-15+z*t;
+    t = 7.647163731819816e-13+z*t;
+    t = 1.6059043836821613e-10+z*t;
+    t = 2.505210838544172e-08+z*t;
+    t = 2.7557319223985893e-06+z*t;
+    t = 0.0001984126984126984+z*t;
+    t = 0.008333333333333333+z*t;
+    t = 0.16666666666666666+z*t;
+    t = 1.0+z*t;
+    ver y*t;
+}
+
+işlev fft_ikili(a: Dizi<kesirli64>, ters: mantıksal) {
+    değişken n = dizi_boyut(a)/2;
+    değişken i = 1;
+    değişken j = 0;
+    iken i < n {
+        değişken bit = n/2;
+        iken (j & bit) != 0 { j = j-bit; bit = bit/2; }
+        j = j+bit;
+        eğer i < j {
+            değişken x = a[2*i];
+            değişken y = a[2*i+1];
+            a[2*i] = a[2*j];
+            a[2*i+1] = a[2*j+1];
+            a[2*j] = x;
+            a[2*j+1] = y;
+        }
+        i = i+1;
+    }
+    değişken pi = 3.141592653589793;
+    değişken h = 1;
+    iken h < n {
+        değişken aci = pi/(h olarak kesirli64);
+        eğer değil ters { aci = 0.0-aci; }
+        değişken dx = fft_sin(pi*0.5+aci);
+        değişken dy = fft_sin(aci);
+        değişken x = 1.0;
+        değişken y = 0.0;
+        j = 0;
+        iken j < h {
+            // Uzun çarpım zincirinde faz sürüklenmesini sınırla.
+            eğer j > 0 ve j%128 == 0 {
+                değişken t = aci*(j olarak kesirli64);
+                x = fft_sin(pi*0.5+t);
+                y = fft_sin(t);
+            }
+            i = j;
+            iken i < n {
+                değişken k = 2*i;
+                değişken l = k+2*h;
+                değişken u = a[l]*x-a[l+1]*y;
+                değişken v = a[l]*y+a[l+1]*x;
+                değişken r = a[k];
+                değişken s = a[k+1];
+                a[k] = r+u;
+                a[k+1] = s+v;
+                a[l] = r-u;
+                a[l+1] = s-v;
+                i = i+2*h;
+            }
+            değişken z = x*dx-y*dy;
+            y = x*dy+y*dx;
+            x = z;
+            j = j+1;
+        }
+        h = h*2;
+    }
+    eğer ters {
+        i = 0;
+        iken i < 2*n { a[i] = a[i]/(n olarak kesirli64); i = i+1; }
+    }
+}
+
+// Bluestein: kare fazı tam64 içinde 2n ile indir. Evrişimin iki
+// kuyruğu çakışmasın diye en az 2n-1 çift ayır.
+işlev fft_bluestein(a: Dizi<kesirli64>) {
+    değişken n = dizi_boyut(a)/2;
+    değişken m = 1;
+    iken m < 2*n-1 { m = m*2; }
+    değişken b: Dizi<kesirli64> = dizi_olustur(2*m);
+    değişken c: Dizi<kesirli64> = dizi_olustur(2*m);
+    iken dizi_boyut(b) < 2*m { dizi_ekle(b,0.0); dizi_ekle(c,0.0); }
+    değişken i = 0;
+    iken i < n {
+        değişken k = ((i olarak tam64)*(i olarak tam64))%((2*n) olarak tam64);
+        değişken t = 3.141592653589793*(k olarak kesirli64)/(n olarak kesirli64);
+        değişken x = fft_sin(1.5707963267948966-t);
+        değişken y = fft_sin(t);
+        değişken j = 2*i;
+        b[j] = a[j]*x+a[j+1]*y;
+        b[j+1] = a[j+1]*x-a[j]*y;
+        a[j] = x;
+        a[j+1] = y;
+        c[j] = x;
+        c[j+1] = y;
+        eğer i > 0 { c[2*m-j] = x; c[2*m-j+1] = y; }
+        i = i+1;
+    }
+    fft_ikili(b,yanlış);
+    fft_ikili(c,yanlış);
+    i = 0;
+    iken i < 2*m {
+        değişken x = b[i]*c[i]-b[i+1]*c[i+1];
+        b[i+1] = b[i+1]*c[i]+b[i]*c[i+1];
+        b[i] = x;
+        i = i+2;
+    }
+    fft_ikili(b,doğru);
+    i = 0;
+    iken i < 2*n {
+        değişken x = b[i]*a[i]+b[i+1]*a[i+1];
+        a[i+1] = b[i+1]*a[i]-b[i]*a[i+1];
+        a[i] = x;
+        i = i+2;
+    }
+}
+
+işlev fft_hesapla(a: Dizi<kesirli64>, ters: mantıksal) -> sonuç<Dizi<kesirli64>, tam32> {
+    değişken n = dizi_boyut(a)/2;
+    eğer (n & (n-1)) == 0 { fft_ikili(a,ters); }
+    değilse {
+        değişken i = 1;
+        eğer ters {
+            iken i < 2*n { a[i] = 0.0-a[i]; i = i+2; }
+        }
+        fft_bluestein(a);
+        eğer ters {
+            i = 0;
+            iken i < 2*n {
+                a[i] = a[i]/(n olarak kesirli64);
+                a[i+1] = (0.0-a[i+1])/(n olarak kesirli64);
+                i = i+2;
+            }
+        }
+    }
+    için x: a { eğer değil (x-x == 0.0) { ver hata(2); } }
+    ver tamam(a);
+}
+
+genel işlev fft_karmasik(d: Dizi<kesirli64>, ters: mantıksal) -> sonuç<Dizi<kesirli64>, tam32> {
+    değişken boy = dizi_boyut(d);
+    eğer boy == 0 veya boy%2 != 0 veya boy > 536870912 { ver hata(1); }
+    değişken a: Dizi<kesirli64> = dizi_olustur(boy);
+    için x: d { dizi_ekle(a,x); }
+    ver fft_hesapla(a,ters);
+}
+
+genel işlev fft_gercek(d: Dizi<kesirli64>) -> sonuç<Dizi<kesirli64>, tam32> {
+    değişken n = dizi_boyut(d);
+    eğer n == 0 veya n > 268435456 { ver hata(1); }
+    değişken a: Dizi<kesirli64> = dizi_olustur(2*n);
+    için x: d { dizi_ekle(a,x); dizi_ekle(a,0.0); }
+    ver fft_hesapla(a,yanlış);
+}
+
+/// @başvuru
+/// @ad fft_karmasik Gerçek ve sanal bileşen çiftlerini ileri veya ters doğruysa 1/n ölçekli geri dönüştürür. | 1..2²⁸ çift dışında 1, sonlu olmayan sonuç 2.
+/// @ad fft_gercek d dizisinin tam tayfını n adet gerçek ve sanal bileşen çifti olarak verir. | 1..2²⁸ öğe dışında 1, sonlu olmayan sonuç 2.
+/// @örnek Tayfın ilk gerçek bileşenini okuma
+/// işlev ilk_sayi(r: sonuç<Dizi<kesirli64>, tam32>) {
+///     eşleş r { tamam(d) => { yazdir_tam(d[0] olarak tam32); } hata(h) => { yazdir_tam(-h); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<kesirli64> = [2.0, 3.0];
+///     ilk_sayi(fft_gercek(d));
+///     değişken z: Dizi<kesirli64> = [2.0, 0.0, 3.0, 0.0];
+///     ilk_sayi(fft_karmasik(z, yanlış));
+///     ver 0;
+/// }
+/// @çıktı
+/// 5
+/// 5
+/// @son

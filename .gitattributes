@@ -18,6 +18,10 @@
 # onun YERINE GECMEZ: git ayari makineden makineye degisebilir, normallestirme
 # ise kodda durur).
 *.ast text eol=lf
+
+# VSIX paketi baytı baytına karşılaştırılır; CRLF kopya aynı arşivi üretmez.
+editor/** text eol=lf
+editor/kemgu.vsix binary
 *.kem text eol=lf
 
 # Makefile sekme-duyarlidir; CRLF bazi make surumlerinde sorun cikarir.

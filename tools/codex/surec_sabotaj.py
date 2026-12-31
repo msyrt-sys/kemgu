@@ -12,20 +12,23 @@ CORE = 'runtime/mimari/x86_64/kem_surec_hw.kem'
 VFS = 'test/ornekler/kem_os_x86_vfs_ortak.kem'
 KABUK = 'test/ornekler/kem_os_x86_kabuk.kem'
 CASES = [
-    ('argv', 'baslat', CORE, 'kxm_y64(bas,adet);', 'kxm_y64(bas,0);', 'merhaba.elf pid=1 cikis=0'),
-    ('bss', 'tekrar', CORE, 'memset(taban olarak *tam8, 0, 2113536);',
-     'memset(taban olarak *tam8, 0, 16384);\n    memset((taban+1064960) olarak *tam8, 0, 1048576);',
+    ('argv', 'baslat', 'runtime/kem_gorev_cekirdek.kem', 'kg_yaz64(bas,adet);', 'kg_yaz64(bas,0);', 'merhaba.elf pid=1 cikis=0'),
+    # Sıcak ve soğuk kolda yalnız tablolar temizlenir: .bss eski sürecin baytlarını taşır.
+    ('bss', 'tekrar', CORE,
+     'kxs_bellek_sifirla(taban+(yer.tablo olarak tam64)*4096,adet-yer.tablo);\n        } değilse {\n'
+     '            kxs_bellek_sifirla(taban+12288,adet-3);',
+     '} değilse {\n            kxs_bellek_sifirla(taban+12288,yer.tablo-3);',
      'cikis=124'),
     ('fd', 'yazma', VFS, 'fd >= (KSV_FD_AZAMI olarak tam64)',
      'fd > (KSV_FD_AZAMI olarak tam64)', 'dizi sinir ihlali'),
-    ('salt-okunur', 'yazma', KABUK, 'ver yazma_izni(k.kayit,k.yazilabilir);',
+    ('salt-okunur', 'yazma', 'test/ornekler/kem_os_vfs_ortak.kem', 'ver yazma_izni(k.kayit,k.yazilabilir);',
      'ver tamam(doğru);', 'salt okunur disk SHA256 değişti'),
-    ('cerceve', 'tekrar', CORE, 'kxs_havuz_dolu=kxs_havuz_dolu & (3 ^ (1 << i));',
-     'kxs_havuz_dolu=kxs_havuz_dolu;', 'AssertionError: süreç 2'),
+    ('cerceve', 'tekrar', KABUK, 'kxs_yuva_serbest(y);',
+     '', 'AssertionError: süreç 2'),
     ('izin', 'tus-usb', CORE, 'eğer s.bayraklar == 6 { izin = izin | 2; }',
      'eğer s.bayraklar == 6 veya s.bayraklar == 5 { izin = izin | 2; }', '0x54000000'),
     ('konum', 'yazma', VFS, 'a.konum=bas+ofset;', 'a.konum=bas+ofset+1;', 'cikis=12'),
-    ('esitle', 'yazma', VFS, 'eğer b.degisti { ver ksv_esitle(b); }', '', 'Dirty bit is set.'),
+    ('esitle', 'yazma', KABUK, 'eğer b.degisti { ver ksv_esitle_gecici(b); }', '', 'Dirty bit is set.'),
 ]
 
 
@@ -34,7 +37,7 @@ def snapshot(work):
     temp = Path(tempfile.mkdtemp(prefix='k13-'))
     paths = subprocess.check_output(['git', 'ls-files', '-co', '--exclude-standard', '-z'], cwd=ROOT).decode().split('\0')
     for name in set(paths):
-        if name and name.startswith(('boot/', 'drivers/', 'runtime/', 'linker/', 'test/', 'tests/qemu/', 'belgeler/')):
+        if name:   # süzgeç yok: yeni modül kökü (stdlib, kütüphane) eklenince kopya eksik kalmasın
             source = ROOT / name
             if source.is_file():
                 target = temp / name

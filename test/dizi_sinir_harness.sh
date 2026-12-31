@@ -25,6 +25,7 @@ RT=${RT:-build/kdl_runtime.o}
 # derken `diff` 'No such file' diyordu ve bu 'STDOUT farkli' diye
 # YANLIS ATFEDILIYORDU. build/ zaten .gitignore'da.
 source test/calisma_dizini.sh
+source test/panik182.sh
 TMP=$(calisma_ac build/dizisinir) || exit 1
 calisma_izle "$TMP"
 pass=0; fail=0
@@ -37,7 +38,7 @@ panic_bekle() {
         echo "  🔴 $ad: --llvm üretemedi"; fail=$((fail+1)); return; fi
     if ! clang -x ir "$TMP/$ad.ll" -x none "$RT" -o "$TMP/$ad.exe" 2>/dev/null; then
         echo "  🔴 $ad: link edilemedi"; fail=$((fail+1)); return; fi
-    "$TMP/$ad.exe" > "$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
+    "${panik_komutu[@]}" "$TMP/$ad.exe" > "$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
     if [ "$rc" -eq 139 ]; then echo "  🔴 $ad: SEGFAULT (rc=139) — güvensiz!"; fail=$((fail+1)); return; fi
     if [ "$rc" -eq 0 ]; then echo "  🔴 $ad: sessiz-başarı (rc=0) — OOB yakalanmadı!"; fail=$((fail+1)); return; fi
     if grep -q PANIK "$TMP/$ad.err"; then echo "  ✅ $ad: PANIC (rc=$rc)"; pass=$((pass+1));
@@ -348,7 +349,7 @@ CEOF
     if ! clang "$TMP/$ad.c" runtime/kdl_runtime.c -I runtime -o "$TMP/$ad.exe" 2>/dev/null; then
         echo "  🔴 $ad: probe derlenemedi"; fail=$((fail+1)); return
     fi
-    "$TMP/$ad.exe" >"$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
+    "${panik_komutu[@]}" "$TMP/$ad.exe" >"$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
     if [ "$rc" -eq 139 ]; then
         echo "  🔴 $ad: SEGFAULT (rc=139) — koruma dustu"; fail=$((fail+1)); return
     fi
@@ -444,7 +445,7 @@ n_ici=0; h_ici=$fail
 for o in O0 O2; do
     clang -w "-$o" -x ir "$TMP/ici.ll" -x none "$RT" -lm -lpthread -o "$TMP/ici_$o" || { echo "  🔴 satır içi -$o: bağlanamadı"; fail=$((fail+1)); continue; }
     for k in 0 1 2 3 4 5 6 7; do for y in al yaz; do for s in ic ust alt; do
-        cikti=$("$TMP/ici_$o" "$y$k" "$s" 2>&1); rc=$?
+        cikti=$("${panik_komutu[@]}" "$TMP/ici_$o" "$y$k" "$s" 2>&1); rc=$?
         cikti=${cikti//$'\r'/}
         case $s in
             ic)  [ "$rc" = 3 ] && [ "$cikti" = sonra ];;
@@ -535,17 +536,179 @@ işlev main() -> tam32 { değişken d: Dizi<tam32> = []; ver f(d); }"
 panic_bekle hizli_icin "işlev f(d: Dizi<tam32>, e: Dizi<tam8>) -> tam32 { değişken s: tam32 = 0; için x: d { s = s + x + (e[x] olarak tam32); } ver s; }
 işlev main() -> tam32 { ver f([0, 1, 2], [5, 6]); }"
 sinir_ileti hizli_icin "(i=2, boyut=2)"
-# Yapı: döngü bir kez hızlı, bir kez eski kopyayla üretilir ve hızlı kopya vektörleşir (yoksa kazanç sessizce kaybolur).
+# Yapı: döngü bir kez hızlı, bir kez eski kopyayla üretilir (yoksa kazanç sessizce kaybolur). Vektörleşme aşağıda, `kdl.veri` kapısında.
 cat > "$TMP/hizli.kem" <<'KEM'
-işlev topla(d: Dizi<tam32>) -> tam64 { değişken s: tam64 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { s = s + (d[i] olarak tam64); i = i + 1; } ver s; }
+işlev topla(d: Dizi<tam32>) -> tam64 { değişken s: tam64 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { s = s + (d[i % 2] olarak tam64); i = i + 1; } ver s; }
 işlev main() -> tam32 { ver topla([40, 2]) olarak tam32; }
 KEM
 "$KEMGU" --llvm "$TMP/hizli.kem" > "$TMP/hizli.ll"
 clang -O2 -Wno-override-module -S -emit-llvm -x ir "$TMP/hizli.ll" -o "$TMP/hizli_o.ll"
 say() { grep -c -- "$1" "$2" || true; }
-if [ "$(say 'call i1 @kdl.gen(' "$TMP/hizli.ll")/$(say 'call i32 @kdl.alh.i32(' "$TMP/hizli.ll")/$(say 'call i32 @kdl.al.i32(' "$TMP/hizli.ll")" = 1/1/1 ] && [ "$(say 'vector.reduce.add' "$TMP/hizli_o.ll")" -gt 0 ]; then
-    echo "  ✅ hizli_kopya: kapı, iki kopya, vektör"; pass=$((pass+1))
-else echo "  🔴 hizli_kopya: kapı/hızlı/eski ya da vektör eksik"; fail=$((fail+1)); fi
+if [ "$(say 'call i1 @kdl.gen(' "$TMP/hizli.ll")/$(say 'call i32 @kdl.alk.i32(' "$TMP/hizli.ll")/$(say 'call i32 @kdl.al.i32(' "$TMP/hizli.ll")" = 1/1/1 ]; then
+    echo "  ✅ hizli_kopya: kapı, iki kopya"; pass=$((pass+1))
+else echo "  🔴 hizli_kopya: kapı/hızlı/eski eksik"; fail=$((fail+1)); fi
+
+# [D-1581] Sınır denetimi döngü önünde. Aralık taşıyorsa eski kopya koşar: panik aynı turda, aynı iletiyle ve ondan önceki
+# yazmalar yapılmış olarak. Yazmalar panik anında görülsün diye ilk kurulan dizi (`main`in `a`sı) SIGABRT'ta basılır.
+cat > "$TMP/onu.c" <<'C'
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+typedef struct { int32_t *veri; int32_t boyut; } Dizi;
+extern void *__real_kdl_dizi_olustur(void *, int32_t);
+static Dizi *ilk;
+static void dok(int s) {
+    (void)s;
+    if (ilk) for (int i = 0; i < ilk->boyut; i++) printf("%d ", (int)ilk->veri[i]);
+    fflush(stdout);
+    _Exit(9);
+}
+void *__wrap_kdl_dizi_olustur(void *b, int32_t e) {
+    void *d = __real_kdl_dizi_olustur(b, e);
+    if (!ilk) { ilk = d; signal(SIGABRT, dok); }
+    return d;
+}
+C
+# onu <ad> <panik indisi ya da -> <a'nın son hâli> <kapı var mı> <f'nin gövdesi>; a = [1, 2, 3, 4], b yapı dizisi (3 öğe)
+onu() {
+    local ad="onu_$1" ind="$2" bek="$3" kapi="$4" o rc iyi=1
+    cat > "$TMP/$ad.kem" <<KEM
+sabit C3: tam32 = 3;
+yapı K { x: tam32; y: tam32; }
+yapı S { n: tam32; d: Dizi<tam32>; }
+işlev f(a: &değişken Dizi<tam32>, b: Dizi<K>, c: Dizi<tam32>, s: &değişken S, n: tam32) -> tam32 {
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    $5
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [1, 2, 3, 4];
+    değişken s: S = S { n: 2, d: a };
+    değişken e: Dizi<tam32> = a;   // aynı dizinin ikinci adı (iki kez değiştirilebilir vermek T054)
+    değişken t: tam32 = f(&değişken a, [K { x: 5, y: 6 }, K { x: 7, y: 8 }, K { x: 9, y: 10 }], e, &değişken s, 4);
+    için x: a { yaz_tam(x); yaz_karakter(' '); }
+    ver 0;
+}
+KEM
+    "$KEMGU" --llvm "$TMP/$ad.kem" > "$TMP/$ad.ll" 2> "$TMP/$ad.err" || { echo "  🔴 $ad: üretilemedi: $(head -3 "$TMP/$ad.err")"; fail=$((fail+1)); return; }
+    # clang verilen IR'ı doğrulamaz: baskınlığı bozuk değer sessizce çöp okur
+    opt -passes=verify -disable-output "$TMP/$ad.ll" 2> "$TMP/$ad.err" || { echo "  🔴 $ad: IR geçersiz: $(head -2 "$TMP/$ad.err" | tr '\n' ' ')"; iyi=0; }
+    # denetim öne alındı mı (1) alınmadı mı (0): `f`de göze adresi yardımcısız yalnız hızlı kopyada hesaplanır
+    [ "$(sed -n '/^define .*@f(/,/^}/p' "$TMP/$ad.ll" | grep -q 'getelementptr .*, i64 ' && echo 1 || echo 0)" = "$kapi" ] || { echo "  🔴 $ad: kapı $kapi değil"; iyi=0; }
+    for o in O0 O2; do
+        clang -w "-$o" -Wl,--wrap=kdl_dizi_olustur "$TMP/onu.c" -x ir "$TMP/$ad.ll" -x none "$RT" -lm -pthread -o "$TMP/$ad.exe" || { echo "  🔴 $ad: bağlanamadı"; iyi=0; continue; }
+        "${panik_komutu[@]}" "$TMP/$ad.exe" > "$TMP/$ad.out" 2> "$TMP/$ad.err"; rc=$?
+        if [ "$ind" = - ]; then [ "$rc" = 0 ] || iyi=0
+        else [ "$rc" = 9 ] && grep -qF "(i=$ind, boyut=" "$TMP/$ad.err" || iyi=0; fi
+        [ "$(tr -d '\r' < "$TMP/$ad.out")" = "$bek " ] || iyi=0
+        [ $iyi = 1 ] || { echo "  🔴 $ad -$o: rc=$rc çıktı '$(cat "$TMP/$ad.out")' ileti '$(cat "$TMP/$ad.err")'; beklenen i=$ind '$bek'"; break; }
+    done
+    if [ $iyi = 1 ]; then echo "  ✅ $ad"; pass=$((pass+1)); else fail=$((fail+1)); fi
+}
+onu tam          -           "11 12 13 14" 1 'iken i < n { a[i] = a[i] + 10; i = i + 1; }'
+onu son_tur      4           "11 12 13 14" 1 'iken i <= n { a[i] = a[i] + 10; i = i + 1; }'
+onu eksi_bas     -1          "1 2 3 4"     1 'i = 0 - 1; iken i < n { a[i] = 9; i = i + 1; }'
+onu azalan       -           "4 3 2 1"     1 'i = n - 1; iken i >= 0 { a[i] = n - i; i = i - 1; }'
+onu azalan_asan  -1          "9 9 9 9"     1 'i = n - 1; iken i >= 0 - 1 { a[i] = 9; i = i - 1; }'
+onu azalan_bas   4           "1 2 3 4"     1 'i = n; iken i > 0 { a[i] = 9; i = i - 1; }'
+onu adim_iki     -           "9 2 9 4"     1 'iken i < n { a[i] = 9; i = i + 2; }'
+onu adim_ad      6           "9 2 3 9"     1 'değişken k = 3; iken i < 7 { a[i] = 9; i = i + k; }'
+onu adim_sarar   -2147483648 "1 9 3 4"     1 'i = 1; değişken k = 2147483647; iken i < 3 { a[i] = 9; i = i + k; }'
+onu adim_eksi    -1          "9 2 3 4"     1 'değişken k = 0 - 1; iken i < n { a[i] = 9; i = i + k; }'
+onu eksilen      -           "3 2 1 0"     1 'iken i < n { a[n - i - 1] = i; i = i + 1; }'
+onu eksilen_asan -1          "2 1 0 4"     1 'iken i <= n - 1 { a[n - i - 2] = i; i = i + 1; }'
+# [D-1683] İlk `a[i]` koşulun kanıtladığı yerdir, kapıdan geçer; artıştan sonraki `a[i]` denetimli kalır ve aynı yerde panik verir.
+onu sayac_govde  4           "9 2 3 4"     1 'iken i < n { a[i] = 9; i = i + 4; a[i] = 8; i = i + 1; }'
+onu sayac_eger   4           "9 2 3 4"     0 'iken i < n { eğer i == 1 { i = i + 3; } a[i] = 9; i = i + 1; }'
+onu sinir_govde  4           "9 9 9 9"     0 'değişken m = 1; iken i < m { a[i] = 9; m = m + 1; i = i + 1; }'
+onu sinir_alan   4           "9 9 9 9"     0 'iken i < s.n { a[i] = 9; s.n = s.n + 1; i = i + 1; }'
+onu taban_govde  6           "9 2 3 9"     0 'değişken m = 0; iken i < n { a[m + i] = 9; m = m + 2; i = i + 1; }'
+onu taban_alan   4           "1 2 9 4"     0 'iken i < 2 { a[s.n + i] = 9; s.n = s.n + 1; i = i + 1; }'
+onu ekle         -           "2 3 4 5 1 2 3 4" 1 'iken i < n { dizi_ekle(c, a[i]); a[i] = a[i] + 1; i = i + 1; }'
+onu iki_ad       4           "3 4 5 6"     1 'iken i < 5 { a[i] = a[i] + 1; c[i] = c[i] + 1; s.d[i] = s.d[i]; i = i + 1; }'
+onu taban_sarar  -2147483648 "1 2 3 4"     1 'değişken k = 65536; iken i < 2 { a[k * 32768 + i] = 9; i = i + 1; }'
+onu taban_sifir  -           "9 9 3 4"     1 'değişken k = 65536; iken i < 2 { a[k * k + i] = 9; i = i + 1; }'
+onu matris       4           "9 9 9 9"     1 'değişken q = 0; iken q < 3 { i = 0; iken i < 2 { a[q * 2 + i] = 9; i = i + 1; } q = q + 1; }'
+# [D-1630] Gizli öğeli dizi: kapı açık değerleri sorar; panik turu ve iletisi değişmez.
+onu gizli        -           "9 9 9 9"     1 'değişken z: Dizi<sabitsüre<tam32>> = []; için x: c { dizi_ekle(z, sabitsüre_olustur(x)); } iken i < n { z[i] = z[i] + 1; a[i] = 9; i = i + 1; }'
+onu gizli_asan   4           "9 9 9 9"     1 'değişken z: Dizi<sabitsüre<tam32>> = []; için x: c { dizi_ekle(z, sabitsüre_olustur(x)); } iken i <= n { z[i] = z[i] + 1; a[i] = 9; i = i + 1; }'
+onu gizli_sarma  4           "9 9 9 9"     0 'değişken z: Dizi<sabitsüre<tam32>> = []; için x: c { dizi_ekle(z, sabitsüre_olustur(x)); } iken i <= n { z[i] = sabitsüre_olustur(i); a[i] = 9; i = i + 1; }'
+# [D-1632] Sayacın literal katı: aralık katla birlikte sorulur, 32 bitte saran kat eski yola gider.
+onu kat          -           "9 8 9 8"     1 'iken i < 2 { a[2 * i] = 9; a[i * 2 + 1] = 8; i = i + 1; }'
+onu kat_asan     4           "9 2 9 4"     1 'iken i < 3 { a[2 * i] = 9; i = i + 1; }'
+onu kat_eksilen  -1          "1 9 3 9"     1 'iken i < 3 { a[3 - 2 * i] = 9; i = i + 1; }'
+onu kat_dagilan  -           "1 9 3 9"     1 'değişken k = 1; iken i < 2 { a[2 * (i + k) - k] = 9; i = i + 1; }'
+onu kat_dag_asan 5           "1 2 3 9"     1 'değişken k = 1; iken i < 2 { a[2 * (i + k) + k] = 9; i = i + 1; }'
+onu kat_sarar    -           "9 2 3 4"     1 'i = 1048576; iken i < 1048577 { a[4096 * i] = 9; i = i + 1; }'
+onu kat_buyuk    -           "9 2 3 4"     0 'iken i < 1 { a[4097 * i] = 9; i = i + 1; }'
+onu kat_azalan   -2          "9 2 9 4"     1 'i = 1; iken i >= 0 - 1 { a[i * 2] = 9; i = i - 1; }'
+onu ver_erken    -           "9 9 3 4"     1 'iken i < 9 { eğer i == 2 { ver 1; } a[i] = 9; i = i + 1; }'
+onu sifir_tur    -           "1 2 3 4"     1 'i = 9; iken i < n { a[i] = 9; i = i + 1; }'
+onu kosullu      -           "1 1 2 3"     1 'i = n - 1; iken i >= 0 { t = t + a[i]; eğer i > 0 { a[i] = a[i - 1]; } i = i - 1; }'
+onu kisa_devre   -           "1 2 3 4"     1 'iken i < 9 { t = t + b[0].x; eğer i < 4 ve a[i] > 0 { t = t + 1; } i = i + 1; }'
+onu yapi         3           "5 7 9 4"     1 'iken i < n { b[i].y = b[i].x; a[i] = b[i].y; i = i + 1; }'
+onu yapi_alan    3           "5 7 9 4"     1 'iken i < n { b[i].x = b[i].x + 0; dizi_yaz(a, i, b[i].x); i = i + 1; }'
+onu bos_dizi     0           "1 2 3 4"     1 'değişken z: Dizi<tam32> = []; iken i < 1 { t = t + z[i]; i = i + 1; }'
+onu sabit_sinir  -           "9 9 9 4"     1 'iken i < C3 { a[i] = 9; i = i + 1; }'
+onu isaretsiz    -           "9 9 9 9"     1 'değişken u: dtam32 = 0; iken u < 4 { a[u] = 9; u = u + 1; }'
+onu yapi_goze    -           "5 7 3 4"     1 'değişken z: Dizi<K> = []; güvensiz { değişken w: *tam32 = z olarak *tam32; w[4] = 12; } dizi_ekle(z, b[0]); dizi_ekle(z, b[1]); iken i < 2 { a[i] = z[i].x; i = i + 1; }'
+# [D-1601] Başlık kapısı: aralık sorulamasa da veri göstergesi ve boy döngü önünde bir kez okunur; denetim her erişimde kalır.
+bas() { onu "$@"; sed -n '/^define .*@f(/,/^}/p' "$TMP/onu_$1.ll" | grep -q '@kdl.\(al\|yaz\|yer\)k' || { echo "  🔴 onu_$1: başlık kapısı kurulmadı"; fail=$((fail+1)); }; }
+bas bas_ic_ice   4           "2 3 4 5"     0 'iken i <= n { değişken j = i; iken j > 0 ve a[j - 1] > a[j] { j = j - 1; } a[i] = a[i] + 1; i = i + 1; }'
+bas bas_kosul    4           "9 9 9 9"     0 'iken a[i] > 0 { a[i] = 9; i = i + 1; }'
+bas bas_kosul_ve -           "0 0 0 0"     1 'iken i < n ve a[i] > 0 { a[i] = 0; i = i + 1; }'
+bas bas_ver      -1          "1 2 3 4"     0 'i = n; iken doğru { i = i - 1; eğer a[i] == 9 { ver i; } }'
+bas bas_alan     3           "1 2 3 4"     0 'iken b[i].y > 0 { b[i].x = 1; i = i + b[i].x; }'
+# Gövdesinde dizi okuması olmayan `için`: öğe kapılı yoldan okunur, yardımcının adı ile bağımsız değişkenleri uyuşmalıdır.
+onu icin_yalin   -           "7 2 3 4"     0 'için x: s.d { t = t + x; } a[0] = t - 3;'
+# [D-1604] Toplu ekleme: yer yetiyorsa denetim bir kez; yetmezse ya da eklenen dizi başka adla geçiyorsa eski yol.
+ekl() { onu "$@"; sed -n '/^define .*@f(/,/^}/p' "$TMP/onu_$1.ll" | grep -q '@kdl.eklk' || { echo "  🔴 onu_$1: toplu ekleme kurulmadı"; fail=$((fail+1)); }; }
+for yer in 0 3 4 5 9; do
+ekl ekle_yer$yer -           "5 6 7 8"     1 "değişken z: Dizi<tam32> = dizi_olustur($yer); iken i < n { dizi_ekle(z, a[i]); i = i + 1; } i = 0; iken i < n { a[i] = z[i] + dizi_boyut(z); i = i + 1; }"
+done
+ekl ekle_panik   4           "9 9 9 9"     1 'değişken z: Dizi<tam32> = dizi_olustur(9); iken i < 5 { dizi_ekle(z, a[i]); a[i] = 9; i = i + 1; }'
+ekl ekle_kosullu -           "2 4 3 4"     1 'değişken z: Dizi<tam32> = dizi_olustur(4); iken i < n { eğer a[i] % 2 == 0 { dizi_ekle(z, a[i]); } i = i + 1; } için x: z { a[t] = x; t = t + 1; }'
+ekl ekle_iki     -           "8 1 1 4"     1 'değişken z: Dizi<tam32> = dizi_olustur(7); iken i < n { dizi_ekle(z, a[i]); dizi_ekle(z, 1); i = i + 1; } a[0] = dizi_boyut(z); a[1] = z[1]; a[2] = z[7];'
+ekl ekle_adim    -           "8 3 3 4"     1 'değişken z: Dizi<tam32> = dizi_olustur(8); değişken q = 7; iken q >= 1 { dizi_ekle(z, q); dizi_ekle(z, a[0]); q = q - 2; } a[0] = dizi_boyut(z); a[1] = z[4];'
+ekl ekle_kez     -           "8000 1 3999 4" 1 'değişken z: Dizi<tam32> = dizi_olustur(4000); değişken q = 0; iken q < 4000 { dizi_ekle(z, q); dizi_ekle(z, q); q = q + 1; } a[0] = dizi_boyut(z); a[1] = 0; eğer dizi_kapasite(z) >= 8000 { a[1] = 1; } a[2] = z[7999]; i = 0; iken i < n { a[i] = a[i]; i = i + 1; }'
+ekl ekle_icin    -           "4 1 2 3"     0 'değişken z: Dizi<tam32> = dizi_olustur(9); için x: a { dizi_ekle(z, x); } a[0] = dizi_boyut(z); a[1] = z[0]; a[2] = z[1]; a[3] = z[2];'
+ekl ekle_ayni    -           "1 2 3 4 9 8 9 8" 0 'dizi_kapasite_ayarla(a, 64); iken i < 2 { dizi_ekle(a, 9); dizi_ekle(c, 8); i = i + 1; }'
+ekl ekle_kendi   -           "1 2 3 4 1 2 3 4" 0 'dizi_kapasite_ayarla(a, 64); için x: a { dizi_ekle(c, x); }'
+ekl ekle_boy     -           "1 2 3 4 4 5 6 7" 0 'dizi_kapasite_ayarla(a, 64); iken i < n { dizi_ekle(c, dizi_boyut(a)); i = i + 1; }'
+onu ekle_boy_kendi -         "0 1 2 3"     1 'değişken z: Dizi<tam32> = dizi_olustur(9); iken i < n { dizi_ekle(z, dizi_boyut(z)); i = i + 1; } i = 0; iken i < n { a[i] = z[i]; i = i + 1; }'
+onu ekle_ver     -           "1 2 3 4 7 7" 0 'dizi_kapasite_ayarla(a, 64); iken i < n { dizi_ekle(c, 7); eğer i == 1 { ver 1; } i = i + 1; }'
+# 64 bitlik sayaç: tur sayısı 64 bitte taşsa da yer sorusu yanılmaz.
+ekl ekle_uzun    -           "3999 2 3 4"  0 'değişken z: Dizi<tam32> = dizi_olustur(4); değişken k: tam64 = 0 - 9; değişken m: tam64 = 9223372036854775807; iken k < m ve t < 4000 { dizi_ekle(z, t); t = t + 1; k = k + 1; } a[0] = z[3999]; eğer dizi_kapasite(z) < 4000 { a[1] = 0; }'
+ekl ekle_uzun_alt -          "3999 2 3 4"  0 'değişken z: Dizi<tam32> = dizi_olustur(4); değişken k: tam64 = 0 - 9223372036854775807; iken k < 9 ve t < 4000 { dizi_ekle(z, t); t = t + 1; k = k + 1; } a[0] = z[3999]; eğer dizi_kapasite(z) < 4000 { a[1] = 0; }'
+onu uzun         4           "9 9 9 9"     1 'değişken k: tam64 = 0; iken k < 5 { a[k olarak tam32] = 9; k = k + 1; }'
+onu uzun_buyuk   -           "9 9 3 4"     1 'değişken k: tam64 = 4294967296; değişken m = k + 2; iken k < m { a[k olarak tam32] = 9; k = k + 1; }'
+# [D-1605] Alan sınırı kapıda okunur; dış döngünün eski kopyasında okunan değer geçerli değildir.
+onu sinir_ic     -           "3 4 3 4"     1 'değişken q = 0; iken q < 2 { i = 0; iken i < s.n { a[i] = a[i] + 1; i = i + 1; } q = q + 1; }'
+# Yardımcı çağrısı ile tanımı aynı sayıda bağımsız değişken taşır (opak göstergede LLVM uyuşmazlığı söylemez).
+if python3 - "$TMP"/onu_*.ll <<'PY'
+import re, sys
+bozuk = 0
+for yol in sys.argv[1:]:
+    s = open(yol, encoding="utf-8").read()
+    say = lambda a: a.count(",") + 1 if a.strip() else 0
+    tanim = {m[1]: say(m[2]) for m in re.finditer(r"^define [^@\n]*@(kdl\.[\w.]+)\(([^)]*)\)", s, re.M)}
+    cagri = [(m[1], say(m[2])) for m in re.finditer(r"call [^@\n]*@(kdl\.[\w.]+)\(([^)]*)\)", s) if m[1] != "kdl.gen"]
+    bozuk += not cagri or any(tanim.get(ad) != n for ad, n in cagri)
+sys.exit(bozuk > 0 or len(sys.argv) < 40)
+PY
+then echo "  ✅ onu_arite: yardımcı çağrıları tanımlarına uyuyor"; pass=$((pass+1)); else echo "  🔴 onu_arite: çağrı/tanım uyuşmuyor"; fail=$((fail+1)); fi
+# Kazanç: iki boyutlu indis ve yapı dizisi vektörleşir; hızlı kopyada yardımcı çağrısı yoktur.
+cat > "$TMP/onu_v.kem" <<'KEM'
+yapı N { x: kesirli64; y: kesirli64; }
+dışa işlev satir(c: Dizi<kesirli64>, b: Dizi<kesirli64>, i: tam32, k: tam32, n: tam32, x: kesirli64) -> tam32 { değişken j: tam32 = 0; iken j < n { c[i*n+j] = c[i*n+j] + x * b[k*n+j]; j = j + 1; } ver 0; }
+dışa işlev nokta(a: Dizi<N>) -> tam32 { değişken i: tam32 = 0; iken i < dizi_boyut(a) { a[i].x = a[i].x + a[i].y; i = i + 1; } ver 0; }
+işlev main() -> tam32 { satir([1.0], [2.0], 0, 0, 1, 3.0); ver nokta([N { x: 1.0, y: 2.0 }]); }
+KEM
+"$KEMGU" --llvm "$TMP/onu_v.kem" > "$TMP/onu_v.ll" && clang -O2 -mllvm -force-vector-width=2 -Wno-override-module -S -emit-llvm -x ir "$TMP/onu_v.ll" -o "$TMP/onu_vo.ll"
+for i in satir nokta; do
+    if sed -n "/define.*@$i(/,/^}/p" "$TMP/onu_vo.ll" | grep -q '^vector.body:'; then echo "  ✅ onu_vektor $i"; pass=$((pass+1)); else echo "  🔴 onu_vektor $i: vektörleşmedi"; fail=$((fail+1)); fi
+done
 
 # [D-1365] Panikten önceki çıktı kaybolmaz: stdout dosyaya giderken satır sonusuz yazı da görünür.
 panic_bekle cikti_once 'işlev main() -> tam32 { yazdir_tam(41); yaz_tam(42); değişken d: Dizi<tam32> = [1]; değişken i = 5; ver d[i]; }'

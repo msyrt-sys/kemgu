@@ -1,0 +1,15 @@
+// [D-1520] Çift başvurunun gösterdiği dizi ve tam8.
+işlev main() -> tam32 {
+    değişken d: Dizi<tam64> = [1, 2];
+    değişken r: &değişken Dizi<tam64> = &değişken d;
+    değişken rr: &değişken &değişken Dizi<tam64> = &değişken r;
+    (*rr)[0] = 8589934592; eğer d[0] != 8589934592 { ver 1; }
+    (**rr)[1] = 5; eğer d[1] != 5 { ver 2; }
+    dizi_ekle(*rr, 9); eğer dizi_boyut(d) != 3 { ver 3; }
+    dizi_yaz(*rr, 2, 10); eğer d[2] != 10 { ver 4; }
+    eğer (*rr)[2] != 10 { ver 5; }
+    değişken x: tam8 = 3; değişken rx: &değişken tam8 = &değişken x; değişken rrx: &değişken &değişken tam8 = &değişken rx;
+    güvensiz { **rrx = 7; } eğer x != 7 { ver 6; }
+    eğer **rrx != 7 { ver 7; }
+    ver 42;
+}

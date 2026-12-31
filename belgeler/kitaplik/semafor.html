@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::semafor · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::semafor</h1>
+<p><a href="../../stdlib/semafor.kem">Kaynak</a> · 4 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#Semafor">Semafor</a></li>
+<li><a href="#olustur">olustur</a></li>
+<li><a href="#semaforda">semaforda</a></li>
+<li><a href="#yok_et">yok_et</a></li>
+</ul>
+<article id="Semafor"><h3><a href="#Semafor">Semafor</a></h3>
+<p>Paylaşılan izin sayacının tutamacını taşır.</p><pre>genel yapı Semafor { h: SemaforTutamacı; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kullanımdan sonra bir kez yok et.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir işlevi koruma altında çağırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="olustur"><h3><a href="#olustur">olustur</a></h3>
+<p>baslangic kadar izinle bir sayaç oluşturur.</p><pre>genel işlev olustur(baslangic: tam32) -&gt; Semafor</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İşlem için en az bir izin gerekir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir işlevi koruma altında çağırma</a> <a href="#Semafor">Semafor</a> <a href="bariyer.html#olustur">bariyer::olustur</a> <a href="kilit.html#olustur">kilit::olustur</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="semaforda"><h3><a href="#semaforda">semaforda</a></h3>
+<p>Bir izin alır, f’yi çalıştırır ve izni iade edip sonucu verir.</p><pre>genel işlev semaforda(s: Semafor, f: işlev() -&gt; tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İzin yoksa bekler.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir işlevi koruma altında çağırma</a> <a href="#Semafor">Semafor</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yok_et"><h3><a href="#yok_et">yok_et</a></h3>
+<p>Semaforu siler.</p><pre>genel işlev yok_et(s: Semafor) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Canlı tutamaç, silerken bekleyen olmamalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir işlevi koruma altında çağırma</a> <a href="#Semafor">Semafor</a> <a href="bariyer.html#yok_et">bariyer::yok_et</a> <a href="kilit.html#yok_et">kilit::yok_et</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Bir işlevi koruma altında çağırma</h2>
+<div class="baglar"><a href="#Semafor">Semafor</a> <a href="#olustur">olustur</a> <a href="#semaforda">semaforda</a> <a href="#yok_et">yok_et</a></div>
+<pre class="program"><code>kullan stdlib::semafor::*;
+işlev hesap() -&gt; tam32 { ver 2 * 3; }
+işlev main() -&gt; tam32 {
+    değişken k: Semafor = olustur(1);
+    yazdir_tam(semaforda(k, hesap));
+    yazdir_tam(yok_et(k));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>6
+0
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

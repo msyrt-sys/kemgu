@@ -1,0 +1,4 @@
+// [D-1423] ana_d1423_modul_ad_hata'nın ters sırası: çakışmayı getiren ikinci `kullan` T024 alır.
+kullan d1423_b;
+kullan d1423_c;
+işlev main() -> tam32 { ver d1423_c::bir_c() + d1423_b::bir_b(); }

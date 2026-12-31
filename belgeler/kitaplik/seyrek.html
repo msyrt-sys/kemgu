@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::seyrek · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::seyrek</h1>
+<p><a href="../../stdlib/seyrek.kem">Kaynak</a> · 6 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#mat_blok_carp">mat_blok_carp</a></li>
+<li><a href="#mat_lu">mat_lu</a></li>
+<li><a href="#mat_cholesky">mat_cholesky</a></li>
+<li><a href="#mat_coz">mat_coz</a></li>
+<li><a href="#csr_carp">csr_carp</a></li>
+<li><a href="#csr_iki_carp">csr_iki_carp</a></li>
+</ul>
+<article id="mat_blok_carp"><h3><a href="#mat_blok_carp">mat_blok_carp</a></h3>
+<p>m×n ve n×p matrislerini bayt bütçesine göre bloklar halinde çarpar, paralel kip satırları böler.</p><pre>genel işlev mat_blok_carp(a: Dizi&lt;kesirli64&gt;, b: Dizi&lt;kesirli64&gt;, m: tam32, n: tam32, p: tam32, bayt: tam32, paralel: mantıksal) -&gt; sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif m,n,p ve en az 128 bayt, biçim hatası 1, sonlu olmayan sonuç 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek satırlı sistemi çözme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_lu"><h3><a href="#mat_lu">mat_lu</a></h3>
+<p>a içindeki n×n blokları kısmi pivotla LU çarpanlarına ayırıp her bloğun sonuna n takas indisi ekler.</p><pre>genel işlev mat_lu(a: Dizi&lt;kesirli64&gt;, n: tam32, paralel: mantıksal) -&gt; sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · k tane n×n blok, biçim hatası 1, tekil veya sonlu olmayan 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek satırlı sistemi çözme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_cholesky"><h3><a href="#mat_cholesky">mat_cholesky</a></h3>
+<p>a içindeki n×n blokların alt üçgen Cholesky çarpanını verir.</p><pre>genel işlev mat_cholesky(a: Dizi&lt;kesirli64&gt;, n: tam32, paralel: mantıksal) -&gt; sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · k tane n×n blok, biçim hatası 1, simetri, pozitif tanımlılık veya sonluluk ihlali 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek satırlı sistemi çözme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_coz"><h3><a href="#mat_coz">mat_coz</a></h3>
+<p>a içindeki her n×n sistem için b’den bir sağ tarafı LU ile çözer.</p><pre>genel işlev mat_coz(a: Dizi&lt;kesirli64&gt;, b: Dizi&lt;kesirli64&gt;, n: tam32, paralel: mantıksal) -&gt; sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · k tane n×n blok ve kn değer, biçim hatası 1, tekil veya sonlu olmayan 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek satırlı sistemi çözme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="csr_carp"><h3><a href="#csr_carp">csr_carp</a></h3>
+<p>Satır başlangıçları s, sütunları j ve değerleri a olan n sütunlu matrisi p sütunlu yoğun b ile çarpar.</p><pre>genel işlev csr_carp(s: Dizi&lt;tam32&gt;, j: Dizi&lt;tam32&gt;, a: Dizi&lt;kesirli64&gt;, n: tam32, b: Dizi&lt;kesirli64&gt;, p: tam32) -&gt; sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek satırlı sistemi çözme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="csr_iki_carp"><h3><a href="#csr_iki_carp">csr_iki_carp</a></h3>
+<p>İki CSR matrisini (s, j, a) ve (u, k, b) üçlülerinden çarparak p sütunlu yoğun sonuç verir.</p><pre>genel işlev csr_iki_carp(s: Dizi&lt;tam32&gt;, j: Dizi&lt;tam32&gt;, a: Dizi&lt;kesirli64&gt;, u: Dizi&lt;tam32&gt;, k: Dizi&lt;tam32&gt;, b: Dizi&lt;kesirli64&gt;, p: tam32) -&gt; sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek satırlı sistemi çözme</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Tek satırlı sistemi çözme</h2>
+<div class="baglar"><a href="#mat_blok_carp">mat_blok_carp</a> <a href="#mat_lu">mat_lu</a> <a href="#mat_cholesky">mat_cholesky</a> <a href="#mat_coz">mat_coz</a> <a href="#csr_carp">csr_carp</a> <a href="#csr_iki_carp">csr_iki_carp</a></div>
+<pre class="program"><code>kullan stdlib::seyrek::*;
+işlev ilk_sayi(r: sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;) {
+    eşleş r { tamam(d) =&gt; { yazdir_tam(d[0] olarak tam32); } hata(h) =&gt; { yazdir_tam(-h); } }
+}
+işlev main() -&gt; tam32 {
+    değişken a: Dizi&lt;kesirli64&gt; = [4.0];
+    değişken b: Dizi&lt;kesirli64&gt; = [12.0];
+    ilk_sayi(mat_blok_carp(a, b, 1, 1, 1, 128, yanlış));
+    ilk_sayi(mat_lu(a, 1, yanlış));
+    ilk_sayi(mat_cholesky(a, 1, yanlış));
+    ilk_sayi(mat_coz(a, b, 1, yanlış));
+    değişken s: Dizi&lt;tam32&gt; = [0, 1];
+    değişken j: Dizi&lt;tam32&gt; = [0];
+    ilk_sayi(csr_carp(s, j, a, 1, b, 1));
+    ilk_sayi(csr_iki_carp(s, j, a, s, j, b, 1));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>48
+4
+2
+3
+48
+48
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

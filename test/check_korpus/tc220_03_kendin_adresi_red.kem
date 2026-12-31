@@ -1,0 +1,12 @@
+// [D-1442] `&kendin`, `kendin` başvurusunu tutan yerel yuvanın adresidir; yöntemden çıkamaz, dışarıdaki kaba konamaz (G006).
+yapı S { a: tam32; }
+yapı T { a: tam32; }
+özellik O { işlev g(&kendin, d: Dizi<&&S>); }
+uygula S {
+    işlev a(&kendin) -> &&S { ver &kendin; }
+    işlev b(&kendin) -> &&S { değişken q = &kendin; ver q; }
+    işlev c(&kendin) -> seçimlik<&&S> { ver değer(&kendin); }
+    işlev d(&kendin, x: Dizi<&&S>) { değişken f = || { dizi_ekle(x, &kendin); ver 0; }; f(); }
+}
+uygula O için S { işlev g(&kendin, d: Dizi<&&S>) { dizi_ekle(d, &kendin); } }
+işlev main() -> tam32 { ver 0; }

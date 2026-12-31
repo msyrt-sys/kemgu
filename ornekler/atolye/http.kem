@@ -1,0 +1,63 @@
+kullan test::ornekler::programlar::ortak::*;
+
+// TCP'yi yerel.py taşır. Bu katman tek istek ve Connection: close kullanır.
+işlev crlf() -> metin { ver ek(kod_metin(13), satir()); }
+
+genel işlev istek(yol: metin) -> sonuç<metin, metin> {
+    eğer değil metin_baslar(yol, "/") { ver hata("yol"); }
+    için b: metin_baytlari(yol) {
+        eğer b < 33 veya b > 126 { ver hata("ASCII yol"); }
+    }
+    değişken son = crlf();
+    değişken sat = uc("GET ", yol, " HTTP/1.0");
+    ver tamam(uc(uc(sat, son, "Host: 127.0.0.1"), son, uc("Connection: close", son, son)));
+}
+
+işlev paket(kod: metin, govde: metin) -> metin {
+    değişken son = crlf();
+    değişken bas = uc("HTTP/1.0 ", kod, son);
+    bas = uc(bas, "Content-Type: text/plain; charset=utf-8", son);
+    bas = uc(bas, "Content-Length: ", say(metin_uzunluk(govde)));
+    ver ek(uc(bas, son, "Connection: close"), uc(son, son, govde));
+}
+
+genel işlev sun(s: metin) -> sonuç<metin, metin> {
+    değişken satirlar = ayir(s, 10);
+    değişken parca = ayir(satirlar[0], 32);
+    değişken son = crlf();
+    eğer değil metin_biter(s, ek(son, son)) veya dizi_boyut(parca) != 3 {
+        ver tamam(paket("400 Bad Request", "istek"));
+    }
+    değişken surum = metin_kes(parca[2], 0, 8);
+    eğer (surum != "HTTP/1.0" ve surum != "HTTP/1.1") veya parca[2] != ek(surum, kod_metin(13)) {
+        ver tamam(paket("400 Bad Request", "sürüm"));
+    }
+    eğer parca[0] != "GET" { ver tamam(paket("405 Method Not Allowed", "GET")); }
+    eğer parca[1] == "/" { ver tamam(paket("200 OK", "Merhaba Dünya")); }
+    eğer parca[1] == "/durum" { ver tamam(paket("200 OK", "hazır")); }
+    ver tamam(paket("404 Not Found", "yok"));
+}
+
+// Yalnız kendi sunucumuzun sabit uzunluklu yanıtını kabul et.
+// Başlıkta bildirilen uzunluk karakter değil bayt sayısıdır.
+genel işlev yanit(s: metin) -> sonuç<metin, metin> {
+    değişken t = ayir(s, 10);
+    eğer t[0] != ek("HTTP/1.0 200 OK", kod_metin(13)) { ver hata("HTTP durumu"); }
+    değişken n = -1;
+    değişken bas = 0;
+    için sat: t {
+        değişken boy = metin_uzunluk(sat);
+        bas = bas + boy + 1;
+        eğer boy == 0 veya bayt(sat, boy - 1) != 13 { ver hata("başlık"); }
+        eğer boy == 1 {
+            eğer n < 0 veya metin_uzunluk(s) - bas != n { ver hata("gövde boyu"); }
+            ver tamam(kalan(s, bas));
+        }
+        eğer metin_baslar(sat, "Content-Length: ") {
+            eğer n >= 0 veya boy < 18 { ver hata("uzunluk"); }
+            n = dogal(metin_kes(sat, 16, boy - 17), 65536);
+            eğer n < 0 { ver hata("uzunluk"); }
+        }
+    }
+    ver hata("eksik başlık");
+}

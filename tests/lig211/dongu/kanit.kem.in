@@ -1,0 +1,52 @@
+// Bir küçük diziyle kapının iki yönü ve son geçerli yazma.
+dışa işlev maske211(a: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken t = 0;
+    iken i < n {
+        değişken j: tam32 = (i*5) & 7;
+        j = (j+1) & 7;
+        t = t + a[j];
+        i = i + 1;
+    }
+    ver t;
+}
+dışa işlev yarim211(a: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken t = 0;
+    iken i < n/2 {
+        değişken j: tam32 = n-1-i;
+        t = t + a[j];
+        i = i + 1;
+    }
+    ver t;
+}
+dışa işlev secim211(n: tam32) -> tam64 {
+    değişken i = 0;
+    değişken t: tam64 = 0;
+    iken i < n {
+        değişken x: seçimlik<tam64> = hiç;
+        eğer i % 3 == 0 { x = değer(8589934592 + (i olarak tam64)); }
+        eşleş x {
+            değer(v) => { t = t + v; }
+            hiç => { t = t - 1; }
+        }
+        i = i + 1;
+    }
+    ver t;
+}
+dışa işlev iz211(a: Dizi<tam32>, b: Dizi<tam32>, n: tam32) {
+    değişken i = 0;
+    iken i < n {
+        değişken j: tam32 = i & 7;
+        b[i] = a[j]+1;
+        i = i + 1;
+    }
+}
+dışa işlev ters211(a: Dizi<tam32>, b: Dizi<tam32>, n: tam32) {
+    değişken i = 0;
+    iken i < n/2 {
+        değişken j: tam32 = n-1-i;
+        b[i] = a[j]+1;
+        i = i + 1;
+    }
+}

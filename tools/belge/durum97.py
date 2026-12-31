@@ -2,12 +2,7 @@
 from pathlib import Path
 import sys
 
-TARIHI = set("""
-BADGES KIRMIZI_QUEUE NOTES_TRACK_B PROGRESS D3_Selfhost_Parite_Denetimi
-F4.2b_Direktif KEMGU_Direktif_Ek_v1.1 KEMGU_Mekanize_Onarim_Plan
-KEMGU_DRF_Genisletme_Plan KEMGU-novelty-pozisyon TaggedUnion_Codegen_Direktif
-KEMGU_Dalga26_Karisik_Yuk Kanal_Omru_Arastirma_Notu
-""".split())
+TARIHI = {"BADGES", "KIRMIZI_QUEUE", "NOTES_TRACK_B", "PROGRESS"}
 
 OLCUM = {
     "README.md": "İlk program ve derleme komutları, calistir_kurulum",
@@ -43,7 +38,9 @@ def rapor(yollar):
     for p in sorted(yollar):
         if p.is_relative_to("belgeler/arsiv"):
             continue
-        durum = "tarihî" if p.stem in TARIHI else "güncel"
+        with p.open(encoding="utf-8", newline="") as f:
+            eski = f.readline().startswith("> Tarihî belge;") if p.is_relative_to("belgeler") else p.stem in TARIHI
+        durum = "tarihî" if eski else "güncel"
         yield f"{p.as_posix()}\t{durum}\t{kapsam(p)}\n"
 
 

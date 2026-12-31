@@ -1,4 +1,5 @@
 """Başlarken sayfasını küçük USB imajında gerçek tuşlarla ve ekranla doğrula."""
+import gorunum139
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
@@ -9,8 +10,9 @@ from baglam import baglam
 from gorunum139 import ODAK, ALT, BEYAZ, SECIM, DIZIN, ON, IPUCU, PASIF, baslik
 from bekle import bekle
 from boru_kahin import BoruConsole
+from calisma_dizini import kusur_kaydet
 from dalga12_kahin import boot
-from dalga42_masaustu_kahin import tus_vur, uygulama_hucre
+from dalga42_masaustu_kahin import uygulama_hucre
 from dalga58_pxe import derle
 from kisa_yardim import kisa_yardim
 from surec_elf import derle as elf
@@ -46,21 +48,21 @@ def ilk_gun(w, metin):
         c = BoruConsole(w, q, p, s)
         # PSF glifleri ve pencere renkleri, doğrudan ekran görüntüsündeki baytlarla.
         uygulama_hucre(c, *baslik(), ac[0], arka=ODAK)
-        tus_vur(c, 'f1', 'alt')
+        c.vurus('f1', 'alt')
         for _ in range(2):
-            tus_vur(c, 'down')
+            c.vurus('down')
         uygulama_hucre(c, 20, 611, menu[2], on=BEYAZ, arka=SECIM)
-        tus_vur(c, 'ret')
+        c.vurus('ret')
         uygulama_hucre(c, *baslik(2), menu[2], arka=ODAK)
         c.input(yaz[0])
-        uygulama_hucre(c, 176, 160, yaz[0])
-        tus_vur(c, 's', 'ctrl')
-        uygulama_hucre(c, 120, 136, kayit[1], arka=ALT)
+        uygulama_hucre(c, *gorunum139.belge(2), yaz[0])
+        c.vurus('s', 'ctrl')
+        uygulama_hucre(c, *gorunum139.istem(), kayit[1], arka=ALT)
         c.input(kayit[2])
-        uygulama_hucre(c, 120, 608, kayit[4], arka=ALT)
-        tus_vur(c, 'f4', 'alt')
+        uygulama_hucre(c, *gorunum139.durum(), kayit[4], arka=ALT)
+        c.vurus('f4', 'alt')
         uygulama_hucre(c, *baslik(), kapat[1], arka=ODAK)
-        tus_vur(c, 'esc')
+        c.vurus('esc')
         c.expected = bekle('Masaüstü çıkışı', c.output, lambda b: re.search(
             rb'\[MASAUSTU\.ELF pid=\d+ cikis=0\]\nKABUK_HAZIR\n\Z', b), surec=p, sure=20)
         uygulama_hucre(c, 8, 8, cik[1], on=BEYAZ, arka=0x102040, satirlar=40)
@@ -88,7 +90,7 @@ def kos():
         except Exception:
             kare = w / 'uygulama-hucre.ppm'
             if kare.exists():
-                Path('build/kusur137.ppm').write_bytes(kare.read_bytes())
+                kusur_kaydet('kusur137', lambda f: f.write(kare.read_bytes()))
             raise
     sure = monotonic() - bas
     print(f'Kılavuz 137 · {sure:.1f} sn')

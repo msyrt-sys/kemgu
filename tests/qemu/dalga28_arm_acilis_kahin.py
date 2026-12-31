@@ -41,7 +41,7 @@ def izle(kaynak, hedef):
     hedef.write_text(s, encoding='utf-8')
 
 
-def tur(w, kaynak, derleyici, tekrar):
+def tur(w, kaynak, derleyici, tekrar, *, erken=False):
     w.mkdir()
     izli = w/'profil.kem'
     izle(kaynak,izli)
@@ -51,6 +51,9 @@ def tur(w, kaynak, derleyici, tekrar):
         with kabuk_ac(w/f'tur-{i}', imaj) as (c, q, sure):
             seri = c.seri.read_bytes()
             assert seri.count(ISTEM)==1 and q.call('query-status')['running']
+            if erken:
+                # Yavaş tanı yolu, hızlı bir konakta bile süreyle gizlenmesin.
+                assert b'[2] HEAP DIZI OK' not in seri, 'Erken kabuk yerine tam tanı yolu'
             c.komut('echo acilis',b'acilis\n')
             iz = [(ad,int(t,16),int(f,16)) for ad,t,f in IZ.findall(seri)]
             assert [p[0] for p in iz]==[b'giris',b'disk',b'istem'], iz
@@ -70,8 +73,16 @@ def main():
     p.add_argument('--kaynak',type=Path,default=Path('build/kem_os_comb.kem'))
     p.add_argument('--once',type=Path)
     p.add_argument('--azami-konuk-ms',type=float)
+    import os
+    p.add_argument('--azami-tcg-ms', type=float, default=os.environ.get('KEMGU_D28_TCG_MS'),
+                   help='Yalnız TCG için ölçülmüş konuk bütçesi')
     a = p.parse_args()
-    if a.tekrar<1 or (a.azami_konuk_ms is not None and a.azami_konuk_ms<=0):
+    from qemu_arm import hizlandirici
+    hiz = hizlandirici()
+    sinir = a.azami_konuk_ms
+    if hiz == 'tcg' and a.azami_tcg_ms is not None:
+        sinir = a.azami_tcg_ms
+    if a.tekrar < 1 or any(x is not None and x <= 0 for x in (a.azami_konuk_ms, a.azami_tcg_ms)):
         p.error('tekrar ve süre sınırı pozitif olmalı')
     with calisma_dizini(prefix='d28-arm-acilis-') as td:
         w = Path(td)
@@ -81,11 +92,12 @@ def main():
         e.mkdir()
         if a.once:
             once = tur(e/'once',a.once,d,a.tekrar)
-        sonuc = tur(e/'son',a.kaynak,d,a.tekrar)
+        sonuc = tur(e/'son', a.kaynak, d, a.tekrar, erken=sinir is not None)
         if a.once:
             assert sonuc+10<once,(once,sonuc)
-        if a.azami_konuk_ms is not None:
-            assert sonuc<=a.azami_konuk_ms,(ad,sonuc,a.azami_konuk_ms)
+        if sinir is not None:
+            print(f'ARM ACILIS {hiz} konuk sınırı {sinir:g} ms', flush=True)
+            assert sonuc <= sinir, (ad, hiz, sonuc, sinir)
 
 
 if __name__=='__main__':

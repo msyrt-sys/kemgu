@@ -50,7 +50,7 @@ def imzalar(kem):
 def yerlesikler(kem):
     normal = imzalar(kem)
     alan = kem.split("işlev ayrilmis_yerlesik_mi(")[1].split("\n}")[0]
-    ozel = set(re.findall(r'"([^"]+)"', alan.split("Dizi<metin> = [")[1].split("]")[0]))
+    ozel = set(re.findall(r'"([^"]+)"', alan))
     baglamsal = {"gönderen", "alan"}
     sozcuk = dict(anahtarlar())
     anlam = {}
@@ -110,7 +110,8 @@ def ilgili(kod):
             "MOD-002": {16, 40, 41, 42, 45, 46}, "MOD-001": {2, 24, 26},
             "TIP-006": {30, 31, 44}, "TIP-004": {7, 8, 9, 12, 13, 14, 17},
             "TIP-005": {6, 10, 15}, "SOZDIZIM-002": {20, 21, 22, 23, 27},
-            "TIP-002": {3, 4, 11, 43}, "TIP-007": {52}, "TIP-013": {53}, "CAL-001": {28}, "CAL-002": {5},
+            "TIP-002": {3, 4, 11, 43}, "TIP-007": {52}, "TIP-013": {53}, "BEL-001": {54},
+            "CAL-001": {28}, "CAL-002": {5},
         }
         return next((a for a, ns in gruplar.items() if n in ns), "TIP-001")
     if onek == "E":
@@ -135,6 +136,7 @@ def tanilar():
         "T026": "YER-003", "M002": "TIP-011", "M003": "TIP-011", "M004": "TIP-011", "G003": "BEL-005",
         "L001": "BEL-006", "G001": "BEL-007", "DRF007": "ES-004", "CT001": "ES-005",
         "RT004": "ES-006", "P080": "SOZ-001", "P082": "SOZ-002", "T022": "SOZDIZIM-001",
+        "T007": "TIP-006", "T024": "TIP-007",
         "P210": "TIP-007", "P211": "TIP-007", "P200": "SOZDIZIM-002", "P201": "SOZDIZIM-002",
     }
     for kod in sorted(neden):
@@ -143,6 +145,8 @@ def tanilar():
             kurallar.append(diger_kural[kod])
         if re.fullmatch(r"P35[0-5]", kod):
             kurallar.append("TIP-011")
+        if kod == "T022":
+            kurallar.append("TIP-005")
         if kod in ("T010", "T024"):
             kurallar.append("YER-001")
         yield (kod, kodla(ileti[kod]) if kod in ileti else "—", "<br>".join(map(kodla, sorted(neden[kod]))),

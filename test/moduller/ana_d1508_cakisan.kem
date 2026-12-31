@@ -1,0 +1,12 @@
+// [D-1508] İki modülün aynı adlı tipi: iç modülün ve başka dosyanın yeniden yayımı aynı davranır; `X::f` yolundaki modül tip adı sanılmaz.
+kullan d1508_b::{K};
+kullan d1508_c;
+kullan d1508_d;
+modül ic { genel kullan d1508_a::{K}; }
+modül X { genel işlev f() -> tam32 { ver 20; } }
+işlev main() -> tam32 {
+    değişken b: K = K { y: "ab" };
+    değişken a: ic::K = ic::K { x: 10 };
+    değişken c: d1508_c::K = d1508_c::K { x: 10 };
+    ver a.x + c.x + metin_uzunluk(b.y) + X::f() + d1508_d::sifir();
+}

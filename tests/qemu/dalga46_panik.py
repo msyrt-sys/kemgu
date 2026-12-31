@@ -1,5 +1,6 @@
 """Panik ekranı, ESP kaydı ve bir sonraki açılış bildirimi."""
 
+import gorunum139
 from pathlib import Path
 import re
 import shutil
@@ -68,7 +69,7 @@ def kos(w, derleyici):
         sec=dict(acilis=kip,nvme_ns=False,gop_coz=(1280,800),ag_aygitlari=('-nic','none'))
         with boot(e,esp,nvme,sata,**sec) as (q,p,ser):
             c=acilis_konsolu(e,q,p,ser)
-            uygulama_hucre(c,72,92,'> ')
+            uygulama_hucre(c, *gorunum139.hucre(), '> ')
             cik(c,'kesme sina')
             marka=b'PANIK.TXT yazildi' if aygit=='usb' else b'PANIK ONCEKI GUNLUK'
             wait_for(p,lambda:marka in ser.read_bytes(),seconds=10)

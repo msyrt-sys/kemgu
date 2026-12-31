@@ -1,0 +1,8 @@
+işlev main() -> tam32 {
+    değişken r: sonuç<tam32, tam32> = hata(42);
+    eşleş r {
+        tamam(_) => { yazdir_tam(0); }
+        hata(e) => { yazdir_tam(e); }
+    }
+    ver 0;
+}

@@ -1,0 +1,9 @@
+özellik Al { işlev al(&kendin, x: &tam32) -> tam32; }
+yapı S { d: Dizi<tam32>; }
+uygula Al için S { işlev al(&kendin, x: &tam32) -> tam32 { ver *x; } }
+işlev yerel<Q: Al>(q: &Q) -> tam32 { değişken n = 42; ver q.al(&n); }
+işlev main() -> tam32 {
+    değişken s = S { d: [] };
+    yazdir_tam(yerel(&s));
+    ver 0;
+}

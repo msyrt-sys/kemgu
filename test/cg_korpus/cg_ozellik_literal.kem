@@ -1,0 +1,38 @@
+// [D-1417] Sayı literalinin tipi bağlamdan: sınır varsayılan tam32 için değil, bağlamın tam64'ü için sorulur.
+özellik P { işlev p(&kendin) -> tam32; }
+uygula P için tam64 { işlev p(&kendin) -> tam32 { ver 64; } }
+yapı H<T: P> { h: T; }
+yapı G<T> { v: T; }
+çeşit C<T: P> { V(T), Y }
+yapı Ka { h: H<tam64>; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev al(h: H<tam64>) -> tam32 { ver h.h.p(); }
+işlev ref(h: &H<tam64>) -> tam32 { ver h.h.p(); }
+işlev iki<T>(a: T, b: T) -> tam32 { ver 2; }
+işlev yp<T: P>(h: H<T>) -> tam32 { ver h.h.p(); }
+işlev cag<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+yapı M { n: tam32; }
+uygula M { işlev al(&kendin, h: H<tam64>) -> tam32 { ver 1; } }
+işlev don() -> H<tam64> { ver H { h: 5 }; }
+işlev main() -> tam32 {
+    değişken m = M { n: 1 };
+    değişken x: tam64 = 3;
+    değişken a: H<tam64> = H { h: 5 };
+    a = H { h: 6 };
+    değişken c = Ka { h: H { h: 5 } };
+    c.h = H { h: 7 };
+    değişken d: Dizi<H<tam64>> = [H { h: 5 }];
+    dizi_ekle(d, H { h: 5 }); d[0] = H { h: 1 };
+    değişken e: seçimlik<H<tam64>> = değer(H { h: 5 });
+    değişken g: G<H<tam64>> = G { v: H { h: 5 } };
+    değişken f: işlev() -> H<tam64> = || H { h: 5 };
+    değişken k: C<tam64> = C::V(5);
+    değişken n: Dizi<C<tam64>> = [C::V(5), C::Y];
+    kim(H { h: x }); (|q: H<tam64>| 1)(H { h: 5 }); f().h.p();
+    değişken s: sonuç<H<tam64>, metin> = tamam(H { h: 5 });
+    eşleş a { H { h } => { yazdir_tam(h.p()); } }
+    değişken y = H { h: x + 1 };
+    yazdir_tam(al(H { h: 5 }) + ref(&H { h: 5 }) + iki(H { h: 5 }, a) + iki(a, H { h: 5 }) + kim(H { h: x }).h.p());
+    yazdir_tam((|q: H<tam64>| q.h.p())(H { h: 5 }) + f().h.p() + y.h.p() + d[0].h.p());
+    ver 0;
+}

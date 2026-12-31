@@ -95,7 +95,7 @@ def disarida_oku():
 
 
 def main():
-    from kapi_haritasi import harita_oku
+    from kapi_haritasi import depo_denetle, harita_oku
     from kapi_secici import kurallari_oku
     kurallar = kurallari_oku(harita_oku())
     veritabani = veritabani_oku(KOK, "Makefile")
@@ -114,9 +114,8 @@ def main():
         if (ad not in secilen or ad not in desenler or ad not in phony
                 or ad not in tarifler or not tarifler[ad].komut or ad in tumu):
             raise SystemExit(f"Geçersiz seçici ek kapısı: {ad}")
-    eksik = secilen - tumu - ek - {"test_tumu"}
-    if eksik:
-        raise SystemExit(f"Haritada takım dışı kapılar: {sorted(eksik)}")
+    depo_denetle(kurallar, tarifler)
+    print(f"Harita: {len(kurallar)} canlı satır, tüm hedefler kayıtlı.")
     gruplar = takimlar(tarifler, surucu)
     tum, genis, uzun = (gruplar[k] for k in TAKIMLAR)
     erisilen = tum | genis | uzun

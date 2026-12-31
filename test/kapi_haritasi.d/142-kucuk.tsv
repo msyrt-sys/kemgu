@@ -2,4 +2,3 @@
 test/kucuk142/*	calistir_surucu_konak
 tools/derleme/*142*	calistir_kapi_kayit
 +tests/drivers/mk/142-kucuk.mk	calistir_surucu_konak calistir_kapi_kayit
-docs/drivers/codex142*	calistir_belge_baglari

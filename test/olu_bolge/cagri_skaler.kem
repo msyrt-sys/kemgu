@@ -2,6 +2,10 @@
 modül ic {
     işlev ikiz(x: tam32) -> tam32 { ver x + x; }
     işlev kopya(n: tam32) -> tam32 { değişken d: Dizi<tam32> = []; dizi_ekle(d, n); ver dizi_al(d, 0); }
+    // `%rho`yu okuyan çağrılanlar, her biri tek nedenle: dizi literali; yalnız tahliye kipinde metin üretimi. Modül işlevi
+    // kendi bölgesini açmaz; üst düzeydeki eşleri (`uret`) açar, çağıranları bölge istemez ([D-1560]).
+    işlev lit(n: tam32) -> tam32 { ver dizi_al([n, 1], 0); }
+    işlev uzn(m: metin) -> tam32 { ver metin_uzunluk(metin_birlestir(m, "a")); }
 }
 işlev kare(x: tam32) -> tam32 { ver x * x; }
 işlev zincir(x: tam32) -> tam32 { ver kare(x) + kare(x + 1); }
@@ -12,11 +16,8 @@ işlev modulde(x: tam32) -> tam32 { ver ic::ikiz(x); }
 işlev uret(n: tam32) -> tam32 { değişken d: Dizi<tam32> = []; dizi_ekle(d, n); ver dizi_al(d, 0); }
 işlev uretici(n: tam32) -> tam32 { ver uret(n) + 1; }
 işlev modul_uretici(n: tam32) -> tam32 { ver ic::kopya(n) + 1; }
-// `%rho`yu okuyan çağrılanlar, her biri tek nedenle: dizi literali; yalnız tahliye kipinde metin üretimi.
-işlev lit(n: tam32) -> tam32 { ver dizi_al([n, 1], 0); }
-işlev lit_c(n: tam32) -> tam32 { ver lit(n) + 0; }
-işlev uzn(m: metin) -> tam32 { ver metin_uzunluk(metin_birlestir(m, "a")); }
-işlev uzn_c(m: metin) -> tam32 { ver uzn(m) + 0; }
+işlev lit_c(n: tam32) -> tam32 { ver ic::lit(n) + 0; }
+işlev uzn_c(m: metin) -> tam32 { ver ic::uzn(m) + 0; }
 işlev main() -> tam32 {
     // 13 + 5 + 6 + 4 + 8 + 5 = 41
     eğer lit_c(1) + uzn_c("b") != 3 { ver 1; }

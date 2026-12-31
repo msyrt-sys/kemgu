@@ -1,0 +1,5 @@
+// İşlev, sabit ve yapı; `yalniz` yalnız burada var.
+genel sabit K: tam32 = 5;
+genel yapı Y { genel a: tam32; }
+genel işlev f() -> tam32 { ver 5; }
+genel işlev yalniz() -> tam32 { ver 6; }

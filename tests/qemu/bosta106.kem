@@ -1,5 +1,5 @@
 // "ag": tek bağlantının baytlarını geri gönderir. "cagrilar": 300 hizmet çağrısının kaç tık sürdüğünü sınar.
-// Başka argümanla iki saniye yalnız hesap yapar.
+// Başka argümanla Ctrl+C gelene kadar yalnız hesap yapar.
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64=kag_ayir(4096);
     eğer p==0 veya argc!=2 { ver 1; }
@@ -33,12 +33,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         ver 0;
     }
     kag_satir("BOSTA HESAP");
-    değişken son: tam64=sis_cagir(10,0,0,0)+200;
     değişken x: tam64=1;
-    iken sis_cagir(10,0,0,0)<son {
+    iken doğru {
         değişken i: tam64=0;
         iken i<200000 { x=(x*6364136223846793005+1442695040888963407)^i; i=i+1; }
+        eğer x==0 { ver 6; }
     }
-    eğer x==0 { ver 6; }
     ver 0;
 }

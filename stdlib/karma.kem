@@ -66,8 +66,10 @@ genel işlev karma_tam(x: tam32) -> tam32 {
 // dizi kimliği). Boş dizi -> 17.
 genel işlev karma_dizi_tam(xs: Dizi<tam32>) -> tam32 {
     değişken h: tam32 = 17;
+    // h < 1000000007. Çarpım ve normalleştirilmiş öğe tam64'e sığar.
     için x: xs {
-        h = (karma_modcarp(h, 131) + karma_normalize(x)) % 1000000007;
+        değişken p = (h olarak tam64) * 131 + (karma_normalize(x) olarak tam64);
+        h = (p % 1000000007) olarak tam32;
     }
     ver h;
 }
@@ -94,3 +96,29 @@ genel işlev karma_kova(h: tam32, kova_sayisi: tam32) -> tam32 {
 // metin_karakter builtin'i) stdlib'e açılınca eklenmeli; genel
 // tamsayıda XOR/kaydırma gelirse FNV-1a sürümü de yanına konabilir
 // (bu API sabit kalır, iç algoritma değişir).
+
+/// @başvuru
+/// @ad karma_normalize x’i 1 000 000 007 modülünde negatif olmayan kalana indirger. | Yok.
+/// @ad karma_modcarp a ile b’nin çarpımını 1 000 000 007 modülünde verir. | Yok.
+/// @ad karma_tam Normalleştirilmiş x’in bir fazlasını 48271 ile modüler çarpar. | Yok.
+/// @ad karma_dizi_tam xs öğelerini 17’den başlayıp her adımda 131 ile çarparak karmaya ekler. | Yok.
+/// @ad karma_birlestir 131 × h1 + h2 + 1 ifadesini kitaplığın modülüne indirger. | Yok.
+/// @ad karma_kova Normalleştirilmiş h için sıfır tabanlı kova seçer. | Kova sayısı sıfır veya negatifse 0.
+/// @örnek Sayılardan kova seçme
+/// işlev main() -> tam32 {
+///     yazdir_tam(karma_normalize(-1));
+///     yazdir_tam(karma_modcarp(5, 9));
+///     yazdir_tam(karma_tam(1));
+///     yazdir_tam(karma_dizi_tam([1, 2]));
+///     yazdir_tam(karma_birlestir(2, 3));
+///     yazdir_tam(karma_kova(19, 5));
+///     ver 0;
+/// }
+/// @çıktı
+/// 1000000006
+/// 45
+/// 96542
+/// 291870
+/// 266
+/// 4
+/// @son

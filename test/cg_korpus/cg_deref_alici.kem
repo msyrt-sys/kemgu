@@ -1,0 +1,30 @@
+// [D-1535] `(*r).art()` ve `&değişken (*r).a` gösterilen yerin kendisini değiştirir.
+yapı Ic { v: tam64; m: metin; }
+yapı S { a: tam8; ic: Ic; }
+yapı T { r: &değişken S; }
+uygula Ic { işlev art(&değişken kendin) { kendin.v = kendin.v + 1; } }
+uygula S { işlev koy(&değişken kendin, x: tam8) { kendin.a = x; } işlev yaz(&değişken kendin) { (*kendin).koy(9); (*kendin).ic.art(); } }
+uygula tam64 { işlev koy(&değişken kendin, n: tam64) -> tam64 { güvensiz { *kendin = n; } ver *kendin; } }
+işlev yz(r: &değişken tam64) { güvensiz { *r = 8589934600; } }
+işlev f(r: &değişken S) { (*r).koy(4); (*r).ic.art(); yz(&değişken (*r).ic.v); }
+işlev main() -> tam32 {
+    değişken s = S { a: 1, ic: Ic { v: 2, m: "a" } };
+    değişken r = &değişken s; değişken p = &değişken r;
+    (*r).koy(5); eğer s.a != 5 { ver 1; }
+    (*p).koy(6); eğer s.a != 6 { ver 2; }
+    (**p).koy(7); eğer s.a != 7 { ver 3; }
+    (*p).ic.art(); eğer s.ic.v != 3 { ver 4; }
+    (**p).ic.art(); eğer s.ic.v != 4 { ver 5; }
+    değişken q = &değişken (*r).ic.v; güvensiz { *q = 8589934592; } eğer s.ic.v != 8589934592 { ver 6; }
+    değişken q2 = &değişken (*p).ic; q2.m = "b"; eğer s.ic.m != "b" { ver 7; }
+    değişken q3 = &değişken (**p).a; güvensiz { *q3 = 11; } eğer s.a != 11 { ver 8; }
+    değişken x: tam64 = 9; değişken rx = &değişken x; değişken px = &değişken rx;
+    eğer ((*rx).koy(37) != 37) veya (x != 37) { ver 9; }
+    eğer ((*px).koy(38) != 38) veya (x != 38) { ver 10; }
+    eğer ((**px).koy(39) != 39) veya (x != 39) { ver 11; }
+    f(r); eğer (s.a != 4) veya (s.ic.v != 8589934600) { ver 12; }
+    değişken t = T { r: r }; (*t.r).koy(12); eğer s.a != 12 { ver 13; }
+    s.yaz(); eğer (s.a != 9) veya (s.ic.v != 8589934601) { ver 14; }
+    değişken e = &değişken *r; e.a = 21; eğer s.a != 21 { ver 15; }
+    ver 42;
+}

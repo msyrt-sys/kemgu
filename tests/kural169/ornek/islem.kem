@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    eşleş 42 { 42 => { yazdir_tam(42); } _ => {} }
+    ver 0;
+}

@@ -109,8 +109,46 @@ genel işlev obek_kur<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken n: tam32 = obek_boyut(xs);
     değişken o: Dizi<T> = xs;
     değişken i: tam32 = n / 2 - 1;
+    // Çok büyük dizide eski çocuk indeksi taşma davranışını koru.
+    eğer n >= 1073741824 {
+        iken i >= 0 { o = obek_asagi_ele(o, i); i = i - 1; }
+        ver o;
+    }
+    // Yaprakların ebeveynlerinde aşağı iniş tek adımdır.
+    // Tek çocuklu son düğümü, ardından iki çocuklu olanları işle.
+    eğer i >= 0 ve n % 2 == 0 {
+        değişken kök = o[i];
+        değişken sol = o[n - 1];
+        eğer sol < kök { o[i] = sol; o[n - 1] = kök; }
+        i = i - 1;
+    }
+    iken i >= n / 4 {
+        değişken kök = o[i];
+        değişken sol = 2 * i + 1;
+        değişken a = o[sol];
+        değişken b = o[sol + 1];
+        değişken x = kök;
+        değişken en = i;
+        eğer a < kök { x = a; en = sol; }
+        eğer b < x { x = b; en = sol + 1; }
+        eğer en != i { o[i] = x; o[en] = kök; }
+        i = i - 1;
+    }
     iken i >= 0 {
-        o = obek_asagi_ele(o, i);
+        // Kökü elde tut. Her düzeyde yalnız seçilen çocuğu yukarı taşı.
+        değişken kök = o[i];
+        değişken k = i;
+        değişken sür = doğru;
+        iken sür ve k < n / 2 {
+            değişken sol = k * 2 + 1;
+            değişken en = k;
+            değişken x = kök;
+            eğer o[sol] < x { en = sol; x = o[sol]; }
+            eğer sol + 1 < n ve o[sol + 1] < x { en = sol + 1; x = o[sol + 1]; }
+            eğer en == k { sür = yanlış; }
+            değilse { o[k] = x; k = en; }
+        }
+        eğer k != i { o[k] = kök; }
         i = i - 1;
     }
     ver o;
@@ -121,7 +159,9 @@ genel işlev obek_kur<T>(xs: Dizi<T>) -> Dizi<T> {
 // Klasik yol: son eleman köke taşınır, aşağı elenir.
 genel işlev obek_cek<T>(o: Dizi<T>) -> Dizi<T> {
     değişken n: tam32 = obek_boyut(o);
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken kalan = 0;
+    eğer n > 1 { kalan = n - 1; }
+    değişken sonuc: Dizi<T> = dizi_olustur(kalan);
     eğer n <= 1 { ver sonuc; }
     dizi_ekle(sonuc, o[n - 1]);
     değişken i: tam32 = 1;
@@ -135,3 +175,35 @@ genel işlev obek_cek<T>(o: Dizi<T>) -> Dizi<T> {
 // AÇIK SORU: özel öncelik için karşılaştırma işlevi parametreli
 // (islev(T, T) -> mantıksal) sürüm, generic callback + `<` gerektiren
 // tiplerin ayrışması netleşince eklenebilir.
+
+/// @başvuru
+/// @ad obek_boyut Öbekteki öğeleri sayar. | Boşsa 0.
+/// @ad obek_bos_mu Öbeğin boş olduğunu sınar. | Boşsa doğru.
+/// @ad obek_gecerli_mi Hiçbir çocuğun ebeveyninden küçük olmadığını sınar. | Karşılaştırılabilir öğeler.
+/// @ad obek_tepe En küçük öğeyi kökten okur. | Yoksa hiç.
+/// @ad obek_ekle x’i ekler ve yukarı taşıyarak öbeği yerinde düzenler. | Karşılaştırılabilir öğeler.
+/// @ad obek_kur xs dizisini yerinde en küçük öğe kökte olacak biçimde düzenler. | Karşılaştırılabilir öğeler.
+/// @ad obek_cek Kökü çıkardıktan sonra kalanları yeni öbekte düzenler. | Boşsa boş öbek.
+/// @örnek En küçük öğeyi çıkarma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [4, 2, 6];
+///     değişken o = obek_kur(d);
+///     durum(obek_gecerli_mi(o));
+///     durum(obek_bos_mu(o));
+///     o = obek_ekle(o, 1);
+///     yazdir_tam(obek_boyut(o));
+///     secim(obek_tepe(o));
+///     secim(obek_tepe(obek_cek(o)));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// hayır
+/// 4
+/// 1
+/// 2
+/// @son

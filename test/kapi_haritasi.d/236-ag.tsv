@@ -1,0 +1,4 @@
+tests/ag236/*	calistir_arm_surucu_ssh
+docs/drivers/codex236*	calistir_belge_baglari
+otomasyon/chatgpt/codex236*	calistir_belge_baglari
++tests/drivers/mk/236-ag.mk	calistir_arm_surucu_ssh calistir_kapi_kayit

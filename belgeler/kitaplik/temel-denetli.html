@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::temel::denetli · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::temel::denetli</h1>
+<p><a href="../../stdlib/temel/denetli.kem">Kaynak</a> · 5 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#panikle">panikle</a></li>
+<li><a href="#tam32_sigdir">tam32_sigdir</a></li>
+<li><a href="#denetli_topla">denetli_topla</a></li>
+<li><a href="#denetli_carp">denetli_carp</a></li>
+<li><a href="#genis_deger">genis_deger</a></li>
+</ul>
+<article id="panikle"><h3><a href="#panikle">panikle</a></h3>
+<p>İletiyi standart hataya yazar ve sıfıra bölme paniğini tetikler.</p><pre>genel işlev panikle(ileti: metin)</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geri dönmez.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Programı iletiyle durdurma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tam32_sigdir"><h3><a href="#tam32_sigdir">tam32_sigdir</a></h3>
+<p>tam32&#x27;ye çevirir.</p><pre>genel işlev tam32_sigdir(x: tam64, ileti: metin) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sığmıyorsa verilen iletiyle panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sığan sonuçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="denetli_topla"><h3><a href="#denetli_topla">denetli_topla</a></h3>
+<p>a ve b’yi toplar.</p><pre>genel işlev denetli_topla&lt;T&gt;(a: T, b: T, ileti: metin) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı taşarsa iletiyle panik, kesirli tipte olağan toplama.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sığan sonuçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="denetli_carp"><h3><a href="#denetli_carp">denetli_carp</a></h3>
+<p>a ve b’yi çarpar.</p><pre>genel işlev denetli_carp&lt;T&gt;(a: T, b: T, ileti: metin) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı taşarsa iletiyle panik, kesirli tipte olağan çarpma.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sığan sonuçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="genis_deger"><h3><a href="#genis_deger">genis_deger</a></h3>
+<p>yuksek × 2³² + alcak değerini verir.</p><pre>genel işlev genis_deger(yuksek: tam64, alcak: tam64) -&gt; tam64</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Mutlak değer 2⁶²’yi aşarsa işareti koruyarak 2⁶²’ye kırpar.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sığan sonuçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Sığan sonuçlar</h2>
+<div class="baglar"><a href="#tam32_sigdir">tam32_sigdir</a> <a href="#denetli_topla">denetli_topla</a> <a href="#denetli_carp">denetli_carp</a> <a href="#genis_deger">genis_deger</a></div>
+<pre class="program"><code>kullan stdlib::temel::denetli::*;
+işlev main() -&gt; tam32 {
+    yazdir_tam(tam32_sigdir(37, &quot;daraltma&quot;));
+    yazdir_tam(denetli_topla(8, 5, &quot;toplam&quot;));
+    yazdir_tam(denetli_carp(8, 5, &quot;çarpım&quot;));
+    yazdir_tam64(genis_deger(1, 2));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>37
+13
+40
+4294967298
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Programı iletiyle durdurma</h2>
+<div class="baglar"><a href="#panikle">panikle</a></div>
+<pre class="program"><code>kullan stdlib::temel::denetli::*;
+işlev main() -&gt; tam32 {
+    panikle(&quot;PANIK: adet&quot;);
+    ver 0;
+}
+</code></pre>
+<h3>Standart hata · beklenen panik</h3><pre>PANIK: adet
+PANIK: sifira bolme
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

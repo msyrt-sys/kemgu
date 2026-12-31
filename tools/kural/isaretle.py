@@ -82,6 +82,25 @@ def maskele(s):
                   lambda m: re.sub(r'[^\n]', ' ', m[0]), s, flags=re.S)
 
 
+def tek_yer(maske, metin, ad):
+    adet = maske.count(metin)
+    if adet != 1:
+        raise ValueError(f"{ad} için tek işaretleme noktası bekleniyor, bulunan {adet}")
+    return maske.index(metin)
+
+
+def alan_yeri(maske, yapi, alan):
+    # Yorum ve dizgiler maskeli. Başka yapılardaki adaşları sayma.
+    yapilar = list(re.finditer(r"\byapı\s+" + re.escape(yapi) + r"\s*\{([^{}]*)\}", maske))
+    if len(yapilar) != 1:
+        raise ValueError(f"Tek yapı bekleniyor {yapi}, bulunan {len(yapilar)}")
+    govde, = yapilar
+    esler = list(re.finditer(r"\b" + re.escape(alan), govde[1]))
+    if len(esler) != 1:
+        raise ValueError(f"{yapi}.{alan} için tek işaretleme noktası bekleniyor, bulunan {len(esler)}")
+    return govde.start(1) + esler[0].start()
+
+
 def isaretle(s):
     maske = maskele(s)
     yamalar, noktalar, say = [], {}, Counter()
@@ -99,8 +118,8 @@ def isaretle(s):
         return str(no)
 
     # D-799: 100 tanıda kesilen ayrıştırma döngüsü, susturulanları da saymalı.
-    ek(s.index("hata_say: tam32;"), "k95say: tam32; ")
-    ek(s.index("hata_say: 0,"), "k95say: 0, ")
+    ek(alan_yeri(maske, "Ayr", "hata_say: tam32;"), "k95say: tam32; ")
+    ek(tek_yer(maske, "hata_say: 0,", "Ayr ilk değeri"), "k95say: 0, ")
     ek(s.index(" >= 100", s.index("işlev parse_hata_konum(")), " + p.k95say")
     fonksiyonlar = list(re.finditer(r'^işlev (\w+)\(', maske, re.M))
     cagrilar = re.compile(r'\b(' + '|'.join(YARDIM) + r'|parse_tek_arg)\(')
@@ -170,7 +189,10 @@ def isaretle(s):
         if f == "hatali_ekle":
             a = s.index("dizi_ekle(p.lh_tok,", im.end(), son)
             ek(a, "eğer k95acik(k95n) { ")
-            ek(s.index("ver tok_ekle", a, son), "} ")
+            # Normal tekil deney HATALI belirtecini korur. Ek çağrı deneyi
+            # yalnız seçili hatali_ekle çağrısının bütün etkisini kaldırır.
+            ek(s.index("ver tok_ekle", a, son),
+               '} değilse eğer metin_baslar(arg_al(2), "cagri,") { ver 0; } ')
         if f == "bag_tani":
             ek(s.index("yazdir_hata(", im.end(), son), "eğer k95acik(k95n) == yanlış { ver 0; } ")
         if f == "rt_isaretle":

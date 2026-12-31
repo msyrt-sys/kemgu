@@ -4,6 +4,8 @@ import re
 import shutil
 import subprocess
 
+from surec_elf import ir_nesne, kullanici_bayraklari
+
 # Yalnız bu girişler bağlayıcının kökü ve konuk çağrı hedefi olabilir.
 BOLGE = {'kdl_bolge_olustur': 1, 'kdl_global_bolge_al': 2,
          'kdl_bolge_serbest': 3, 'kdl_bolge_ayir': 4, 'malloc': 5,
@@ -25,7 +27,7 @@ def calistir(program, *args):
     return subprocess.check_output([shutil.which(program) or program, *args])
 
 
-def hazirla(w, d, ortak, arm=False):
+def hazirla(w, d, ortak, arm=False, *, masa=False):
     # Başlangıç kodundan sonra sabit konum. BSS için yükleyici sıfırlı heap verir.
     taban, heap = 0x54200000 + 32, 0x54600000
     hedef = 'x86_64-unknown-none'
@@ -34,31 +36,61 @@ def hazirla(w, d, ortak, arm=False):
     dis = GIRISLER
     ozel = ('ir_cikis', 'ir_sifir', 'ir_kaydir')
     if arm:
-        taban, heap = 0x54000000 + 32, 0x54110000
         hedef, mimari = 'aarch64-unknown-none', 'arm64'
+    if arm and masa:
+        # Dosya tabanlı EL0 ile Model B'nin yükleme adresleri ve çıkış ABI'leri ayrı.
+        parcalar.append('tests/qemu/ir_masa_arm.kem')
+    elif arm:
+        taban, heap = 0x54000000 + 32, 0x54110000
         parcalar = [*ortak[:4], 'runtime/mimari/arm64/kullanici/ir_calisma.kem']
         dis += ('kdl_yazdir_tam', 'kdl_yazdir_tam64', 'kdl_yaz_tam', 'kdl_yaz_tam64', 'kdl_yazdir_satir')
     kesir = {'kdl_yazdir_kesirli': ('ir_kesir_yaz', 163),
-             'kdl_kesirli_metin': ('kdl_kesirli_metin', 6663)}
+             'kdl_kesirli_metin': ('kem_ondalik_bit_metin', 6663)}
     kokler = (*dis, *ozel) if arm else (*dis, 'ir_izle', 'ir_tani')
     kokler += ('ir_kesir_islem', *(ad for ad, _ in kesir.values()))
     kaynak = w / 'rt.kem'
     kaynak.write_bytes(b'\n'.join(Path(p).read_bytes() for p in parcalar))
+    from surec_elf import IR_BAYRAKLARI, onbellek_acik
+    from urun208 import anahtar, depo, ortak as ortak_urun
+
+    def uret():
+        return _paket(w, d, kaynak, mimari, hedef, taban, heap, kokler, dis, kesir, ozel, arm)
+
+    if not onbellek_acik():
+        return uret()
+    # Son ELF'in anahtarı kurulmadan önce bu paket gerekir. C ve KEMGU
+    # çalışma zamanı ile üretici kodun kendisini birlikte özetle.
+    girdiler = (kaynak, Path(__file__), Path(__file__).with_name('surec_elf.py'),
+                'test/strip_defined_declares.awk', 'test/kullanici/ir_kesir.c',
+                'test/kullanici/kemgu_ondalik.c')
+    ad = anahtar('ir', (d, 'awk', 'clang', 'ld.lld', 'llvm-objcopy', 'llvm-nm'), girdiler,
+                 (mimari, hedef, taban, heap, masa, *IR_BAYRAKLARI, *kullanici_bayraklari(arm)))
+
+    def yayinla(ara):
+        (ara/'ek.kem').write_bytes(uret())
+        for isim in ('rt.bin', 'paket.o'):
+            shutil.copyfile(w/isim, ara/isim)
+
+    yol = ortak_urun(depo(), ad, ('ek.kem', 'rt.bin', 'paket.o'), yayinla)
+    for isim in ('rt.bin', 'paket.o'):
+        shutil.copyfile(yol/isim, w/isim)
+    return (yol/'ek.kem').read_bytes()
+
+
+def _paket(w, d, kaynak, mimari, hedef, taban, heap, kokler, dis, kesir, ozel, arm):
     ham = w / 'rt.ham.ll'
     ham.write_bytes(calistir(d, '--llvm', '--mimari', mimari, kaynak))
     ir = w / 'rt.ll'
     ir.write_bytes(calistir('awk', '-f', 'test/strip_defined_declares.awk', ham))
     nesne, elf, veri = (w / ('rt.' + u) for u in ('o', 'elf', 'bin'))
-    calistir('clang', '-target', hedef, '-ffreestanding', '-nostdlib', '-O2',
-             '-mgeneral-regs-only', '-Wno-override-module', '-ffunction-sections',
-             '-fdata-sections', '-c', ir, '-o', nesne)
-    # Yalnız bu sayısal paket donanım FP kullanır. Çağrı sınırı tamsayıdır.
+    ir_nesne(ir, nesne, arm)
+    # Sayısal paketin çağrı sınırı tamsayıdır.
     ek = []
     for ad in ('ir_kesir', 'kemgu_ondalik'):
         ek.append(w / (ad + '.o'))
         calistir('clang', '-target', hedef, '-ffreestanding', '-nostdlib', '-O2',
                  '-Wall', '-Wextra', '-Werror', '-ffunction-sections', '-fdata-sections',
-                 *(('-Dsis_cik=ir_cikis',) if arm else ('-msse2', '-mno-red-zone')),
+                 *kullanici_bayraklari(arm), '-Dsis_cik=ir_cikis' if arm else '-mno-red-zone',
                  '-c', 'test/kullanici/' + ad + '.c', '-o', ek[-1])
     betik = w / 'rt.ld'
     betik.write_text(f'''ENTRY(ir_kur)
@@ -93,7 +125,7 @@ SECTIONS {{
     paket = 'leaq ir_paket(%rip), $0'
     if arm:
         paket = 'adrp $0, ir_paket\nadd $0, $0, :lo12:ir_paket'
-    kod = [f'sabit IR_KUR: tam64={adres["ir_kur"]};', f'sabit IR_BOY: tam64={boy};',
+    kod = [f'sabit IR_TABAN: tam64={taban-32};', f'sabit IR_KUR: tam64={adres["ir_kur"]};', f'sabit IR_BOY: tam64={boy};',
            'çıplak işlev ir_paket_adresi() -> tam64 {',
            '    değişken p: tam64=0;',
            '    güvensiz { satıriçi_asm { mimari: ' + ('arm64' if arm else 'x86_64')
@@ -122,6 +154,9 @@ SECTIONS {{
     else:
         cagri, cikti, a, b = 'pushq %rbx\nmovq %rsp, %rbx\nandq $$-16, %rsp\ncall ir_sabit_bit\nmovq %rbx, %rsp\npopq %rbx', 'rax', 'rdi', 'rsi'
         gecici = ['rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9', 'r10', 'r11']
+    # İçteki C çağrısı geçici SIMD yazmaçlarını da değiştirebilir.
+    # AAPCS64 v8…v15'in yalnız alt yarısını korur.
+    gecici += [f'v{i}' for i in range(32)] if arm else [f'xmm{i}' for i in range(16)]
     bozulan = ' '.join('bozulan("~{' + x + '}")' for x in [*gecici, 'memory', 'cc'])
     kod.extend(['çıplak işlev ir_sabit_oku(p: tam64,t: tam64) -> tam64 {',
                 '    değişken v: tam64=0;',

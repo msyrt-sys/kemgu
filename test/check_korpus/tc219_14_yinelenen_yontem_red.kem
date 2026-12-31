@@ -1,0 +1,30 @@
+// [D-1423] Bir tipte aynı adlı iki yöntem T024: devralınan varsayılan, iç modül ve özelliğin kendi içi de sayılır (öncesinde geçersiz IR).
+özellik A { işlev m(&kendin) -> tam32 { ver 1; } }
+özellik B { işlev m(&kendin) -> tam32 { ver 2; } işlev z(&kendin) -> tam32 { ver 2; } }
+özellik P { işlev f(&kendin) -> tam32; işlev f(&kendin) -> metin; }
+özellik Im {}
+yapı S1 { n: tam32; }
+yapı S2 { n: tam32; }
+yapı S3 { n: tam32; }
+yapı S4 { n: tam32; }
+yapı K<T> { v: T; }
+uygula A için S1 {}
+uygula B için S1 {}
+uygula A için S2 {}
+uygula S2 { işlev m(&kendin) -> tam32 { ver 3; } }
+uygula S3 { işlev m(&kendin) -> tam32 { ver 3; } }
+uygula A için S3 {}
+uygula A için K<tam64> {}
+uygula A için K<metin> {}
+uygula<T> B için K<T> {}
+uygula Im için S4 {}
+modül ic {
+    uygula A için S4 {}
+    uygula Im için S4 {}
+    uygula A için S1 {}
+}
+uygula B için S4 { işlev m(&kendin) -> tam32 { ver 5; } }
+yapı S5 { n: tam32; }
+uygula A için S5 {}
+uygula A için &S5 {}
+işlev main() -> tam32 { ver 0; }

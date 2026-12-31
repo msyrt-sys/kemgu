@@ -1,0 +1,9 @@
+// Python evrişimi ve RGB ağırlıkları: tests/hesap228/kapi.py
+işlev main() -> tam32 {
+    eşleş rgb_gri([255,0,0]) { tamam(x) => { eğer x[0] != 76 { ver 1; } } hata(_) => { ver 2; } }
+    eşleş bulaniklastir([9,0],2,1) { tamam(x) => { eğer x[0] != 6 { ver 3; } } hata(_) => { ver 4; } }
+    eşleş sobel([9,0],2,1) { tamam(x) => { eğer x[0] != 36 { ver 5; } } hata(_) => { ver 6; } }
+    eşleş olcekle([9,0],2,1,4,1) { tamam(x) => { eğer x[1] != 9 { ver 7; } } hata(_) => { ver 8; } }
+    eşleş rgb_gri([0,0]) { tamam(_) => { ver 9; } hata(_) => {} }
+    ver 0;
+}

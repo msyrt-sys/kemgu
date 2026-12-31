@@ -1,0 +1,10 @@
+özellik A { işlev al(&kendin) -> tam32 { ver 42; } }
+özellik B { işlev ek(&kendin) -> tam32 { ver 2; } }
+yapı S { n: tam32; }
+uygula A için S {}
+uygula B için S {}
+işlev main() -> tam32 {
+    değişken s = S { n: 1 };
+    yazdir_tam(s.al());
+    ver 0;
+}

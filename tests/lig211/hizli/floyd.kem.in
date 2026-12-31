@@ -1,0 +1,49 @@
+işlev hesapla(n: tam32) -> tam64 {
+    değişken m: tam32 = n*n;
+    değişken a: Dizi<tam32> = dizi_olustur(m);
+    değişken i: tam32 = 0;
+    iken i < m {
+        eğer i/n == i%n { dizi_ekle(a, 0); }
+        değilse { dizi_ekle(a, 1 + (i*127 + i/13) % 997); }
+        i = i + 1;
+    }
+    değişken k: tam32 = 0;
+    iken k < n {
+        i = 0;
+        iken i < n {
+            değişken sol: tam32 = a[i*n+k];
+            değişken j: tam32 = 0;
+            // Bir satırın 32 sütununu birlikte işle, artanı skaler bitir.
+            değişken taban: vektör<tam32, 32> = vektor_doldur(sol);
+            iken j+32 <= n {
+                değişken eski: vektör<tam32, 32> = vektor_yukle(a, i*n+j);
+                değişken sağ: vektör<tam32, 32> = vektor_yukle(a, k*n+j);
+                değişken yeni = taban + sağ;
+                vektor_sakla(a, i*n+j, vektor_sec(vektor_kucuk(yeni, eski), yeni, eski));
+                j = j + 32;
+            }
+            iken j < n {
+                değişken yol: tam32 = sol + a[k*n+j];
+                eğer yol < a[i*n+j] { a[i*n+j] = yol; }
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        k = k + 1;
+    }
+    değişken toplam: tam64 = 0;
+    i = 0;
+    iken i < m {
+        toplam = toplam + ((a[i]) olarak tam64) * ((i % 31 + 1) olarak tam64);
+        i = i + 1;
+    }
+    ver toplam;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 1024 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

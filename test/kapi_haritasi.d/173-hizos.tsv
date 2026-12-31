@@ -1,0 +1,5 @@
+tests/hizos173/*	calistir_x86_surucu_seri
+tools/hizos/*	calistir_x86_surucu_seri
++tests/drivers/mk/173-hizos.mk	calistir_x86_surucu_seri
+docs/drivers/codex173*	calistir_x86_surucu_seri
+otomasyon/chatgpt/codex173*	calistir_x86_surucu_seri

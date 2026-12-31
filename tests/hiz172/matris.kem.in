@@ -1,0 +1,31 @@
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken m = n * n;
+    değişken a: Dizi<kesirli64> = dizi_olustur(m);
+    değişken b: Dizi<kesirli64> = dizi_olustur(m);
+    değişken c: Dizi<kesirli64> = dizi_olustur(m);
+    değişken i = 0;
+    iken i < m {
+        dizi_ekle(a, ((i + t) % 7) olarak kesirli64);
+        dizi_ekle(b, (i % 5) olarak kesirli64);
+        dizi_ekle(c, 0.0);
+        i = i + 1;
+    }
+    i = 0;
+    iken i < n {
+        değişken k = 0;
+        iken k < n {
+            değişken x = a[i*n+k];
+            değişken j = 0;
+            iken j < n {
+                c[i*n+j] = c[i*n+j] + x * b[k*n+j];
+                j = j + 1;
+            }
+            k = k + 1;
+        }
+        i = i + 1;
+    }
+    değişken s: kesirli64 = 0.0;
+    i = 0;
+    iken i < m { s = s + c[i]; i = i + 1; }
+    ver s olarak tam64;
+}

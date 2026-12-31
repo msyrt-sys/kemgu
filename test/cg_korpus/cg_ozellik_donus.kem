@@ -1,0 +1,32 @@
+// [D-1414] Sınırı beklenen dönüş tipiyle sağlayan çağrılar.
+özellik P { işlev p(&kendin) -> tam32; }
+yapı S { n: tam32; }
+uygula P için S { işlev p(&kendin) -> tam32 { ver kendin.n; } }
+uygula P için tam64 { işlev p(&kendin) -> tam32 { ver 64; } }
+yapı M { n: tam32; }
+uygula M { işlev bosm<T: P>(&kendin) -> Dizi<T> { ver []; } }
+işlev bos<T: P>() -> Dizi<T> { değişken d: Dizi<T> = []; ver d; }
+işlev hicci<T: P>() -> seçimlik<T> { ver hiç; }
+işlev iki<T, U: P>(x: T) -> sonuç<T, U> { ver tamam(x); }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev boy(d: &Dizi<S>) -> tam32 { ver dizi_boyut(*d); }
+işlev cag<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+işlev sar<T: P>() -> Dizi<T> { ver kim(bos()); }
+işlev ilkp<T: P>(d: Dizi<T>) -> tam32 { eğer dizi_boyut(d) == 0 { ver 7; } ver d[0].p(); }
+işlev main() -> tam32 {
+    değişken m = M { n: 1 };
+    değişken a: Dizi<S> = bos();
+    dizi_ekle(a, S { n: 5 });
+    değişken b: Dizi<S> = kim(sar());
+    dizi_ekle(b, S { n: 6 });
+    değişken c: Dizi<tam64> = m.bosm();
+    dizi_ekle(c, 8589934592);
+    değişken h: seçimlik<S> = hicci();
+    değişken r: sonuç<tam32, S> = iki(5);
+    değişken f: işlev() -> Dizi<S> = || bos();
+    değişken e: seçimlik<Dizi<tam64>> = değer(bos());
+    değişken z = cag(|| bos(), a);
+    yazdir_tam(ilkp(a) + ilkp(b) + ilkp(c) + boy(&bos()) + dizi_boyut(f()) + ilkp(z));
+    yazdir_tam(ilkp(bos::<S>()));
+    ver 0;
+}

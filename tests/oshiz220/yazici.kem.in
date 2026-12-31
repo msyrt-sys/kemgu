@@ -1,0 +1,34 @@
+// fsy_zincir: komşu bağlantılarda FAT sektörünü yeniden aramaz, döngüyü ve sınırı yine görür.
+kullan drivers::fs::fat32_sektor::{ fat_sektor_yeni, fat_sektor_koy };
+işlev main() -> tam32 {
+    değişken b: Fat32Bpb=Fat32Bpb {sektor_bayt:512,kume_sektor:1,ayrilmis:32,fat_sayisi:2,toplam_sektor:4200,fat_sektor:32,kok_kume:2,fsinfo:1,ilk_veri_sektoru:96,kume_sayisi:4094};
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken s: FatSektor=v;
+        değişken i: tam32=0;
+        iken i<32 { eşleş fat_sektor_koy(&değişken s,(32+i) olarak tam64,bayt_sifir(512)) { hata(e)=>{ver 2;} tamam(v)=>{} } i=i+1; }
+        // 100..399 artan, sonra 50, sonra 3000. Üç geçişte FAT sektörü değişir.
+        değişken k: Dizi<tam64> = [];
+        i=100; iken i<400 { dizi_ekle(k,i olarak tam64); i=i+1; }
+        dizi_ekle(k,50); dizi_ekle(k,3000);
+        i=0;
+        iken i<302 {
+            değişken son: tam64=268435455;
+            eğer i<301 { son=k[i+1]; }
+            yaz_le32(s.kayitlar[(k[i]/128) olarak tam32].veri,((k[i]%128)*4) olarak tam32,son);
+            i=i+1;
+        }
+        eşleş fsy_zincir(&değişken s,100,302) { hata(e)=>{ver 3;} tamam(xs)=>{
+            eğer dizi_boyut(xs)!=302 { ver 4; }
+            i=0; iken i<302 { eğer xs[i]!=k[i] { ver 5; } i=i+1; }
+        } }
+        eşleş fsy_zincir(&değişken s,100,301) { tamam(xs)=>{ver 6;} hata(e)=>{ eğer değil metin_esit(e,"FAT zincir siniri") { ver 7; } } }
+        // Döngü: 3000 -> 399. Sınır döngüden çok uzakta.
+        yaz_le32(s.kayitlar[23].veri,(3000%128)*4,399);
+        eşleş fsy_zincir(&değişken s,100,2048) { tamam(xs)=>{ver 8;} hata(e)=>{ eğer değil metin_esit(e,"FAT dongu") { ver 9; } } }
+        yaz_le32(s.kayitlar[23].veri,(3000%128)*4,4097);
+        eşleş fsy_zincir(&değişken s,100,2048) { tamam(xs)=>{ver 10;} hata(e)=>{ eğer değil metin_esit(e,"FAT kume siniri") { ver 11; } } }
+        yaz_le32(s.kayitlar[23].veri,(3000%128)*4,0);
+        eşleş fsy_zincir(&değişken s,100,2048) { tamam(xs)=>{ver 12;} hata(e)=>{ eğer değil metin_esit(e,"FAT bozuk zincir") { ver 13; } } }
+    } }
+    ver 0;
+}

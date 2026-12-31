@@ -1,0 +1,26 @@
+--- a/docs/drivers/codex198_lig.tsv
++++ b/docs/drivers/codex198_lig.tsv
+@@ -821,3 +821,23 @@
+ paralel.tara	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+ paralel.kesirli_topla	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
+ paralel.satir_esle	genel	-	-	-	-	-	-	-	Ölçümü Dalga 216 kapısında
++buyuk_sayi.buyuk_bol	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++buyuk_sayi.buyuk_carp	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++buyuk_sayi.buyuk_oku	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++buyuk_sayi.buyuk_topla	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++buyuk_sayi.buyuk_yaz	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++fft.fft_gercek	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++fft.fft_karmasik	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++goruntu.bulaniklastir	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++goruntu.olcekle	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++goruntu.rgb_gri	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++goruntu.sobel	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++ses.ses_karistir	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++ses.ses_ornekle	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++ses.ses_suz	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++seyrek.csr_carp	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++seyrek.csr_iki_carp	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++seyrek.mat_blok_carp	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++seyrek.mat_cholesky	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++seyrek.mat_coz	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı
++seyrek.mat_lu	genel	-	-	-	-	-	-	-	Dalga 228 ile eklendi, Lig 198 için karşılık tanımlanmadı

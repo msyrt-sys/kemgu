@@ -1,0 +1,7 @@
+// [D-1543] `_` ve ad kolu yeter. Karakter, metin, kesirli ve mantıksal `eşleş`te eksik kol bugün serbesttir.
+işlev a(x: tam32) -> tam32 { eşleş x { 1 => { ver 1; } _ => { } } ver 0; }
+işlev b(x: dtam8) -> dtam8 { eşleş x { 0 => { ver 1; } n => { ver n; } } }
+işlev c(o: seçimlik<tam32>) { eşleş o { değer(1) => { } değer(_) => { } hiç => { } } }
+işlev d(x: tam32) { eşleş x { _ => { } } }
+işlev e(k: karakter, m: metin, r: kesirli64, b: mantıksal) { eşleş k { 'a' => { } } eşleş m { "a" => { } } eşleş r { 1.5 => { } } eşleş b { doğru => { } } }
+işlev main() -> tam32 { ver 0; }

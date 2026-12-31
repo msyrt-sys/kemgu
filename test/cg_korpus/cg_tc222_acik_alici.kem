@@ -1,0 +1,46 @@
+// [D-1483] `(*r).m()` ve `&değişken (*r).a`, `r.m()` ve `&değişken r.a` ile aynı yerdir: yazılan kalır, dönen başvuru asıl alanı gösterir.
+// [D-1484] `p: &S` iken `ver p.al()` alıcının gösterdiği yerin ömrünü taşır, `p`nin değil.
+yapı S { a: tam32; b: tam32; }
+yapı K { x: tam64; s: S; r: &değişken S; }
+yapı G<T> { x: tam64; v: T; }
+uygula S {
+    işlev al(&kendin) -> &tam32 { ver &kendin.a; }
+    işlev ben(&kendin) -> &S { ver kendin; }
+    işlev deg(kendin) -> tam32 { ver kendin.a; }
+    işlev artir(&değişken kendin) -> tam32 { kendin.a = kendin.a + 1; ver kendin.a; }
+}
+
+işlev ez(k: tam32) -> tam32 { değişken x: S = S { a: k, b: k }; değişken y: S = S { a: k * 3, b: 1 }; ver x.a + y.a; }
+işlev al1(p: &S) -> &tam32 { ver p.al(); }
+işlev al2(p: &S) -> &tam32 { ver (*p).al(); }
+işlev al3(p: &S) -> &tam32 { değişken q = p; ver q.ben().ben().al(); }
+işlev al4(k: &K) -> &tam32 { ver (*k).s.al(); }
+işlev say(k: &K, n: &değişken S) -> &K { n.b = n.b + 1; ver k; }
+işlev al5(k: &K, n: &değişken S) -> &tam32 { ver (*say(k, n)).s.al(); }
+işlev al6(k: K) -> &tam32 { ver k.r.al(); }
+işlev al7(d: Dizi<&S>) -> &tam32 { için e: d { ver e.al(); } ver d[0].al(); }
+işlev yaz(k: &değişken K) -> tam32 { (*k).s.artir(); (*k.r).artir(); (*k).r.artir(); ver (*(*k).r).artir(); }
+işlev yaz2(r: &değişken S) -> tam32 {
+    değişken p = &değişken r;
+    değişken q = &değişken (**p).b;
+    güvensiz { *q = 5; }
+    değişken t = &değişken *r;
+    t.a = 10;
+    ver (**p).artir();
+}
+işlev yazg(k: &değişken G<S>) -> tam32 { (*k).v.artir(); ver (*k).v.deg(); }
+işlev main() -> tam32 {
+    değişken s: S = S { a: 1, b: 0 };
+    değişken u: S = S { a: 40, b: 0 };
+    değişken k: K = K { x: 7, s: S { a: 30, b: 9 }, r: &değişken s };
+    değişken a = al1(&u); değişken b = al2(&u); değişken c = al3(&u); değişken d = al4(&k); değişken e = al5(&k, &değişken u);
+    değişken f = al6(k); değişken h = al7([&u]);
+    ez(5);
+    eğer (*a != 40) veya (*b != 40) veya (*c != 40) veya (*h != 40) { ver 1; }
+    eğer (*d != 30) veya (*e != 30) veya (u.b != 1) veya (*f != 1) { ver 2; }
+    eğer (yaz(&değişken k) != 4) veya (k.s.a != 31) veya (s.a != 4) { ver 3; }
+    eğer (yaz2(&değişken s) != 11) veya (s.a != 11) veya (s.b != 5) { ver 4; }
+    değişken g: G<S> = G { x: 3, v: S { a: 41, b: 2 } };
+    eğer (yazg(&değişken g) != 42) veya (g.v.a != 42) { ver 5; }
+    ver 42;
+}

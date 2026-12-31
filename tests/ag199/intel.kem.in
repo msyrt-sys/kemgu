@@ -1,0 +1,54 @@
+// Intel legacy TX, sahte MMIO ve DD. Gerçek konuk gövdesi ayrı eklenir.
+// Python: hex(14360)=0x3818, (11<<24)|60=184549436.
+kullan drivers::ag::e1000::{ E1K_ADET,e1k_tx_sozcugu,igb_tx_sozcugu };
+küresel değişken ag_vtx_uretilen: tam32=0;
+sabit ag_vtx_bildir: tam64=0;
+sabit ag_l3_alan: tam64=0;
+küresel değişken dd: tam64=0;
+küresel değişken yazilan: tam64=0;
+küresel değişken yayin: tam64=0;
+küresel değişken hata199: tam32=0;
+küresel değişken son199: tam64=0;
+çıplak işlev kem_dma_bariyeri() { yayin=yazilan; }
+çıplak işlev vblk_y16(a: tam64,v: dtam16) { hata199=1; }
+çıplak işlev kem_mmio_yaz32(a: tam64,v: tam64) {
+    eğer a!=ag_bar+0x3818 veya yayin!=yazilan veya v!=yazilan%32 { hata199=2; }
+    son199=v;
+}
+çıplak işlev kem_mmio_yaz64(a: tam64,v: tam64) {
+    eğer a!=ag_dma+4104+(yazilan%32)*16 veya v!=184549436 { hata199=3; }
+    yazilan=yazilan+1;
+}
+çıplak işlev kem_fiz_oku8(a: tam64) -> tam32 {
+    eğer a!=ag_dma+4108+(yazilan%32)*16 { hata199=4; }
+    eğer yazilan-dd>=32 { ver 0; }
+    ver 1;
+}
+çıplak işlev ag_tx_kopyala(a: tam64,p: tam64,n: tam32,g: mantıksal) -> tam32 {
+    eğer a!=ag_dma+110592+(yazilan%32)*2048 veya n!=60 veya p!=123 { hata199=5; }
+    ver n;
+}
+işlev ag_rtl_yaz(a: tam64,n: tam32,g: mantıksal) -> tam32 { ver -1; }
+işlev ag_vtx(a: tam64,n: tam32,g: mantıksal) -> tam32 { ver -1; }
+işlev ag_ecm_gonder(a: tam64,n: tam32) -> tam32 { ver -1; }
+işlev ag_link() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    güvensiz {
+        için model: [1,2] {
+            ag_bar=8192; ag_dma=65536; ag_model=model; ag_tx_toplu=doğru; ag_tx_bagli=doğru;
+            ag_tx=0; dd=0; yazilan=0; yayin=0; ag_tx_bildirim=0;
+            iken yazilan<31 {
+                eğer ag_donanim_gonder(123,60,yanlış)!=0 { ver 70; }
+                eğer yazilan<31 ve ag_tx_bildirim!=0 { ver 71; }
+            }
+            eğer ag_tx_bildirim!=1 veya son199!=31 veya hata199!=0 { ver 72; }
+            eğer ag_donanim_gonder(123,60,yanlış)!=0 veya ag_tx!=0 { ver 73; }
+            eğer ag_donanim_gonder(123,60,yanlış)!= -11 veya yazilan!=32 veya ag_tx_bildirim!=2 veya son199!=0 { ver 74; }
+            dd=32;
+            iken yazilan<35 { eğer ag_donanim_gonder(123,60,yanlış)!=0 { ver 75; } }
+            ag_tx_yayim(); ag_tx_yayim();
+            eğer hata199!=0 veya ag_tx_bildirim!=3 veya son199!=3 veya yayin!=35 { ver 76; }
+        }
+    }
+    ver 0;
+}

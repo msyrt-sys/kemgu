@@ -1,0 +1,15 @@
+// Python doğrudan DFT: tests/hesap228/kapi.py
+işlev main() -> tam32 {
+    eşleş fft_gercek([1.0,3.0]) {
+        tamam(f) => {
+            eğer f[2] != -2.0 { ver 1; }
+            eşleş fft_karmasik(f,doğru) {
+                tamam(d) => { eğer d[2] != 3.0 { ver 2; } }
+                hata(_) => { ver 3; }
+            }
+        }
+        hata(_) => { ver 4; }
+    }
+    eşleş fft_karmasik([1.0],yanlış) { tamam(_) => { ver 5; } hata(_) => {} }
+    ver 0;
+}

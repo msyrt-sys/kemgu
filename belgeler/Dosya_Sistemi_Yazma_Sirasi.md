@@ -41,7 +41,7 @@ okur, `e2fsck` onarımını imaj kopyasında sınar ve sonrasında aynı dosyay�
 yeniden karşılaştırır.
 
 Deney `bash tests/drivers/fs/dalga49_kesinti.sh --dogrula --isci 3` ile
-iki derleyicide çalıştırılır. Konuk, bir yazma çağrısı tamamlandığında
+çalıştırılır. Konuk, bir yazma çağrısı tamamlandığında
 durur ve konak QMP `quit` gönderir. Bu model çağrı sınırındaki imajı
 ölçer. Sektör içi yırtılma ve fiziksel denetleyici önbelleği için ayrıca
 ölçüm gerekir.

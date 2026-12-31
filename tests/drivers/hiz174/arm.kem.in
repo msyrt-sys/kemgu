@@ -1,0 +1,33 @@
+// Her AP 300 sayaç adımında hazır. Python: 7*300, 300+7.
+sabit KAS_KAYIT: tam64=512;
+küresel değişken an174: tam64=0;
+küresel değişken son174: tam64=0;
+küresel değişken say174: tam32=0;
+küresel değişken takil: mantıksal=yanlış;
+çıplak işlev kgic_sayac() -> tam64 { an174=an174+1; ver an174; }
+çıplak işlev kz_cntfrq() -> tam64 { ver 1000; }
+çıplak işlev kg_oku64(a: tam64) -> tam64 { eğer a%512==144 { ver a/512; } ver a; }
+çıplak işlev kg_yaz64(a: tam64,v: tam64) {}
+çıplak işlev kas_cpu_on(a: tam64,p: tam64,smc: tam64) -> tam64 {
+    son174=an174; say174=say174+1; ver 0;
+}
+çıplak işlev kas_edin(a: tam64) -> tam64 {
+    eğer takil veya an174<son174+300 { ver 0; }
+    ver 1;
+}
+işlev main() -> tam32 {
+    güvensiz {
+        eğer kos174(8)!=8 veya say174!=7 { ver 1; }
+        yazdir_tam(an174 olarak tam32);
+        eğer an174>320 { ver 2; }
+        takil=doğru;
+        eğer kos174(2)!= -1 { ver 3; }
+    }
+    ver 0;
+}
+çıplak işlev kos174(n: tam64) -> tam64 {
+    değişken smc: tam64=0;
+    değişken alan: tam64=0;
+    değişken i: tam64=1;
+    iken i<n {
+        değişken p: tam64=alan+i*KAS_KAYIT;

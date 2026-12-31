@@ -1,0 +1,45 @@
+// [D-1461][D-1464][D-1465] Literal ağacı hedef genişlikte hesaplanır; değişkenle yazılmış eşdeğeriyle aynı sonucu verir.
+yapı K { a: tam8; b: tam8; }
+yapı Kap<T> { v: T; }
+yapı Duz { v: tam32; }
+çeşit C { V(tam8), B }
+sabit S: tam8 = (100 + 100) / 2;
+uygula K { işlev m(&kendin, x: dtam8) -> tam32 { ver x olarak tam32; } }
+uygula Duz {
+    işlev gec<T>(&kendin, a: T) -> T { ver a; }
+    işlev sab<T>(&kendin, a: T, b: tam8) -> tam8 { ver b; }
+}
+işlev f(x: tam8) -> tam8 { ver x; }
+işlev g(x: dtam16, y: tam8, z: dtam32) -> tam64 { ver (x olarak tam64) * 1000 + (y olarak tam64) + (z olarak tam64) * 0; }
+işlev r() -> tam8 { ver (100 + 100) / 2; }
+işlev s() -> seçimlik<tam8> { ver değer((100 + 100) / 2); }
+işlev u<T>(q: T) -> tam8 { değişken l: tam8 = (100 + 100) / 2; ver l; }
+işlev bak(n: tam32, iyi: mantıksal) { eğer iyi == yanlış { yazdir_tam(n); } }
+işlev main() -> tam32 {
+    değişken y: tam8 = 100;
+    değişken d: tam8 = (y + y) / 2;
+    değişken l: tam8 = (100 + 100) / 2;
+    bak(1, d == -28); bak(2, l == d); bak(3, S == d); bak(4, f((100 + 100) / 2) == d); bak(5, r() == d); bak(6, u(1) == d);
+    l = 0; l = (100 + 100) / 2; bak(7, l == d);
+    değişken k = K { a: (100 + 100) / 2, b: 7 }; bak(8, k.a == d); bak(9, k.b == 7);
+    k.a = 1; k.a = (100 + 100) / 2; bak(10, k.a == d); bak(11, k.m((200 + 100) / 2) == 22);
+    değişken z: Dizi<tam8> = [(100 + 100) / 2, 1]; z[1] = (100 + 100) / 2; dizi_ekle(z, (100 + 100) / 2); bak(12, (z[0] == d) ve (z[1] == d) ve (z[2] == d));
+    eşleş s() { değer(q) => { bak(13, q == d); } hiç => { bak(14, yanlış); } }
+    eşleş C::V((100 + 100) / 2) { C::V(q) => { bak(15, q == d); } _ => { bak(16, yanlış); } }
+    değişken kp: Kap<tam8> = Kap { v: (100 + 100) / 2 }; bak(17, kp.v == d);
+    değişken h: işlev() -> tam8 = || (100 + 100) / 2; bak(18, h() == d);
+    değişken v: vektör<tam8, 4> = vektor_doldur((100 + 100) / 2); bak(19, vektor_eleman(v, 0) == d);
+    v = vektor_eleman_yerlestir(v, 1, (100 + 28) / 2); bak(20, vektor_eleman(v, 1) == -64);
+    bak(21, d == (100 + 100) / 2); bak(22, (100 + 100) / 2 == d); bak(23, (y / ~9) == -10);
+    // bağlamsız: denetleyicinin verdiği tip
+    değişken e = -2147483648; değişken n = -2147483648 - 1; bak(24, e + e == 0); bak(25, n == 2147483647);
+    bak(26, -2147483648 - 1 > 0); bak(27, 2147483647 + 1 < 0); bak(28, 2147483648 + 2147483648 == 4294967296);
+    değişken w: dtam16 = 50000 olarak dtam16; bak(29, (w / ~9) == 0); bak(30, (w % ~9) == 50000);
+    // argüman bildirilen genişlikte geçer
+    bak(31, g(65535, -5, 4000000000) == 65534995);
+    değişken du = Duz { v: 1 }; değişken b: tam64 = 8589934599; bak(32, du.gec(b) == 8589934599); bak(33, du.gec(8589934592 + 7) == b); bak(34, du.sab(b, 100 + 100) == -56);
+    bak(35, metin_esit(tam_metin((0 - 1) * 4294967296), "-4294967296"));
+    bak(36, metin_esit(tam_metin(2147483647 + 1), "2147483648")); bak(37, metin_esit(tam_metin(1 << 40), "1099511627776"));
+    bak(38, (2147483648 + 9223372036854775808) / 2 == 4611686019501129728); değişken t = (2147483648 + 9223372036854775808) / 2; bak(39, t == 4611686019501129728);
+    ver 0;
+}

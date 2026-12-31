@@ -1,0 +1,5 @@
+// Modüldeki çıplak işlevin adaşı içe aktaranda normal bir işlevdir.
+genel işlev baska() -> tam32 { ver 7; }
+genel çıplak işlev esit(a: tam32, b: tam32) -> mantıksal { ver a == b; }
+genel işlev ters(a: tam32) -> tam32 { ver a; }
+genel çıplak işlev kendi(a: tam32) -> mantıksal { ver esit(a, 3); }

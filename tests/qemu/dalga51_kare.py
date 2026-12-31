@@ -1,5 +1,6 @@
 """Boştayken ve üç AP yükteyken masaüstü sürükleme karelerini ölç."""
 
+import gorunum139
 import argparse
 import json
 from pathlib import Path
@@ -22,8 +23,12 @@ def kareler(c, elf, kip):
     profil = kare_profili(elf, True)
     cevrim_ms = c.sayi("kap_tsc_ms")
     assert cevrim_ms > 0
-    git(c, 96, 74)
+    x, y = gorunum139.hucre()
+    bx, by = gorunum139.baslik()
+    git(c, bx+24, by+3)
     dugme_bekle(c, True)
+    # Hareketsiz basışın çizimsiz kaydını sürükleme süresine katma.
+    profil(c, 0, basma=True)
     konuk, gorunen = [], []
     ofset = 0
     for i in range(6):
@@ -31,7 +36,7 @@ def kareler(c, elf, kip):
         ofset += fark
         bas = monotonic()
         fare_olayi(c, "rel", axis="x", value=fark)
-        _, yol = uygulama_hucre(c, 72 + ofset, 92, "> ")
+        _, yol = uygulama_hucre(c, x + ofset, y, "> ")
         gorunen.append(round((monotonic() - bas) * 1000, 3))
         sureler = profil(c, i + 1)
         konuk.append(round(sum(sureler) / cevrim_ms, 3))
@@ -48,7 +53,7 @@ def dene(w, yalniz_bos):
     with boot(w, usb[0], nvme, sata, klavye="ps2", smp=4, gop_coz=(1280, 800),
               ag_aygitlari=("-nic", "none"), seri_baglanti=True) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         print(json.dumps(kareler(c, elf, "bos")), flush=True)
         if yalniz_bos:
             return

@@ -1,5 +1,6 @@
 """Boşta masaüstünde HLT, konak CPU süresi ve tuştan piksele gecikme ölç."""
 
+import gorunum139
 import argparse
 import json
 import os
@@ -34,7 +35,7 @@ def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi, *, kesme=False):
     with boot(w, usb[0], nvme, sata, klavye=klavye, smp=smp, fare="usb" if klavye=="usb" else "ps2",
               gop_coz=(1280, 800), qemu_ek=ek, ag_aygitlari=("-nic", "none")) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
-        uygulama_hucre(c, 104, 128, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         cpular = sorted(q.call("query-cpus-fast"), key=lambda cpu: cpu["cpu-index"])
         assert [cpu["cpu-index"] for cpu in cpular] == list(range(smp))
         tidler = [cpu["thread-id"] for cpu in cpular]

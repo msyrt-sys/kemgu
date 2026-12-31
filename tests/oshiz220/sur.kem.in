@@ -1,0 +1,89 @@
+// Disk komutu döngüsü: gerçek döngü, sahte aygıt. Her istek sırayla yürür, durum her çıkışta geri yazılır.
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+yapı AhciDurum { n: tam32; kip: tam32; kusur: tam32; }
+yapı NvmeDurum { n: tam32; kip: tam32; kusur: tam32; }
+çeşit BlokCesidi { Ahci(AhciDurum), Nvme(NvmeDurum), Yok }
+yapı BlokAygiti { durum: BlokCesidi; }
+yapı BlokDonanim { bar: tam64; aygit: BlokAygiti; }
+küresel değişken iz: tam64=0;
+küresel değişken saat: tam32=0;
+işlev iz_koy(x: tam64) { güvensiz { iz=(iz*31+x)%1000000007; } }
+işlev bm_gc_olay_bekle(us: tam32,olay: tam64,dongu: tam64) -> mantıksal { iz_koy(1000+(us olarak tam64)); ver us!=77; }
+çıplak işlev kem_mmio_oku32(a: tam64) -> tam64 { ver a*3; }
+işlev bd_msi_komut(d: &değişken BlokDonanim,ofs: tam64,v: tam64) { iz_koy(2000+ofs*7+v); }
+işlev bm_bellek_yaz(a: tam64,b: Dizi<dtam8>) { iz_koy(3000+a+(dizi_boyut(b) olarak tam64)); }
+işlev bd_disk_hata(d: &değişken BlokDonanim,e: metin) -> metin { ver e; }
+işlev surucu_init_asim(son: tam64) -> mantıksal { eğer son==0 { ver yanlış; } güvensiz { saat=saat+1; ver saat>4; } }
+işlev bm_yurut(bar: tam64,i: GcIstek) -> GcYanit {
+    değişken y: GcYanit=gc_bos();
+    eşleş i {
+        GcIstek::BellekOku(a,n)=>{ iz_koy(4000+a); değişken j: tam32=0; iken j<n { dizi_ekle(y.baytlar,(j+5) olarak dtam8); j=j+1; } }
+        GcIstek::Oku64(ofs)=>{ y.deger=ofs*5; }
+        _=>{ y.basarili=yanlış; }
+    }
+    ver y;
+}
+// Her adım bir önceki yanıtı denetler. Veri taşımayan yanıtın dizisi boş kalmalı.
+işlev adim(n: tam32,kip: tam32,y: GcYanit,yanlislar: Dizi<tam32>) -> GcIstek {
+    değişken boy: tam32=0; değişken deger: tam64=0; değişken iyi: mantıksal=doğru;
+    eğer n==1 { deger=(4096+16)*3; }
+    eğer n==4 { boy=9; }
+    eğer n==6 { deger=40; }
+    eğer n==7 { iyi=yanlış; }
+    eğer dizi_boyut(y.baytlar)!=boy veya y.deger!=deger veya y.basarili!=iyi { dizi_ekle(yanlislar,n); }
+    eğer n==0 { ver GcIstek::Oku32(16); }
+    eğer n==1 { ver GcIstek::Yaz32(24,9); }
+    eğer n==2 { ver GcIstek::BellekYaz(50,[1,2,3]); }
+    eğer n==3 { ver GcIstek::BellekOku(60,9); }
+    eğer n==4 { ver GcIstek::Bekle(3); }
+    eğer n==5 { ver GcIstek::Oku64(8); }
+    eğer n==6 { ver GcIstek::Bekle(77); }
+    eğer kip==1 { ver GcIstek::Hata("aygit"); }
+    ver GcIstek::Bitti;
+}
+işlev ahci_adim(s: &değişken AhciDurum,y: GcYanit) -> GcIstek {
+    değişken h: Dizi<tam32> = []; değişken r: GcIstek=adim(s.n,s.kip,y,h); s.kusur=s.kusur+dizi_boyut(h); s.n=s.n+1; ver r;
+}
+işlev nvme_adim(s: &değişken NvmeDurum,y: GcYanit) -> GcIstek {
+    değişken h: Dizi<tam32> = []; değişken r: GcIstek=adim(s.n,s.kip,y,h); s.kusur=s.kusur+dizi_boyut(h); s.n=s.n+1; ver r;
+}
+// Beklenen izi aynı sırayla kur.
+işlev beklenen(n: tam32) -> tam64 {
+    değişken xs: Dizi<tam64> = [2000+24*7+9,3053,4060,1003,1077];
+    değişken e: tam64=0; değişken i: tam32=0;
+    iken i<n { e=(e*31+xs[i])%1000000007; i=i+1; }
+    ver e;
+}
+işlev dene(nvme: mantıksal,kip: tam32,son: tam64) -> tam32 {
+    güvensiz { iz=0; saat=0; }
+    değişken d: BlokDonanim=BlokDonanim {bar:4096,aygit:BlokAygiti {durum:BlokCesidi::Yok}};
+    değişken r: sonuç<mantıksal,metin> = hata("");
+    eğer nvme { r=bd_nvme_sur(&değişken d,NvmeDurum {n:0,kip:kip,kusur:0},son); }
+    değilse { r=bd_ahci_sur(&değişken d,AhciDurum {n:0,kip:kip,kusur:0},son); }
+    değişken adet: tam32= -1; değişken yanlislar: tam32=0;
+    eşleş d.aygit.durum { BlokCesidi::Ahci(s)=>{ eğer nvme { ver 1; } adet=s.n; yanlislar=s.kusur; } BlokCesidi::Nvme(s)=>{ eğer değil nvme { ver 1; } adet=s.n; yanlislar=s.kusur; } BlokCesidi::Yok=>{ver 2;} }
+    eğer yanlislar!=0 { ver 3; }
+    değişken i: tam64=0; güvensiz { i=iz; }
+    eğer son!=0 {
+        // Saat dört yoklamadan sonra dolar: dört adım yürür, durum korunur.
+        eğer adet!=4 veya i!=beklenen(3) { ver 4; }
+        eşleş r { tamam(v)=>{ver 5;} hata(e)=>{ eğer değil metin_esit(e,"surucu init zaman asimi") { ver 6; } } }
+        ver 0;
+    }
+    eğer adet!=8 veya i!=beklenen(5) { ver 7; }
+    eşleş r {
+        tamam(v)=>{ eğer kip!=0 { ver 8; } }
+        hata(e)=>{ eğer kip!=1 veya değil metin_esit(e,"aygit") { ver 9; } }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken i: tam32=0;
+    iken i<6 {
+        değişken k: tam32=0;
+        eğer i%3==2 { k=dene(i>2,0,9); } değilse { k=dene(i>2,i%3,0); }
+        eğer k!=0 { ver k+(i/3)*10; }
+        i=i+1;
+    }
+    ver 0;
+}

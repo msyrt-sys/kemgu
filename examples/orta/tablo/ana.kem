@@ -1,0 +1,54 @@
+kullan examples::orta::girdi::*;
+kullan examples::orta::ortak::*;
+kullan examples::orta::tablo::csv::*;
+kullan examples::orta::tablo::formul::*;
+
+işlev işle(s: metin) -> metin {
+    değişken alan = birikim();
+    değişken en: Dizi<tam32> = dizi_olustur(0);
+    değişken sorun = csv_oku(s, alan, en);
+    eğer sorun != "" {
+        ver hata_yaz(sorun);
+    }
+    değişken t = Sayfa {
+        ham: alan,
+        en: en[0],
+        renk: doldur(dizi_boyut(alan), 0),
+        sayı: doldur(dizi_boyut(alan), 0),
+        sorun: birikim()
+    };
+    değişken i = 0;
+    değişken sonuçlar = birikim();
+    iken i < dizi_boyut(alan) {
+        eğer i > 0 {
+            eğer i % t.en == 0 {
+                dizi_ekle(sonuçlar, kod_metin(10));
+            } değilse {
+                dizi_ekle(sonuçlar, ",");
+            }
+        }
+        eğer bayt(kırp(alan[i]), 0) == 61 {
+            değişken x = hücre(t, i);
+            eğer dizi_boyut(t.sorun) > 0 {
+                ver hata_yaz(üç(adres(t, i), " ", t.sorun[0]));
+            }
+            dizi_ekle(sonuçlar, ondalık(x));
+        } değilse {
+            dizi_ekle(sonuçlar, csv_yaz(alan[i]));
+        }
+        i = i + 1;
+    }
+    ver birleştir(sonuçlar, "");
+}
+
+işlev main() -> tam32 {
+    eşleş girdiyi_oku() {
+        tamam(s) => {
+            yazdir_metin(işle(s));
+        }
+        hata(neden) => {
+            yazdir_metin(hata_yaz(neden));
+        }
+    }
+    ver 0;
+}

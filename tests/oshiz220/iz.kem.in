@@ -1,0 +1,61 @@
+// Plan izi: yalnız aynı aygıtın, bölüm içindeki ve önbellekte geçerli sektörleri yeni plana koyar.
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy, fat_sektor_indisi };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32 };
+yapı Bolum { bas: tam64; }
+yapı KabukBag { indeks: tam32; bolum: Bolum; bpb: Fat32Bpb; }
+yapı KabukDisk { izler: Dizi<tam64>; gecerli: mantıksal; sorulan: tam32; }
+// Model önbellek: içerik aygıt ve LBA'dan türer. 1040 hep eksik.
+işlev icerik(indeks: tam32,lba: tam64) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512); yaz_le32(b,0,lba); yaz_le32(b,4,indeks olarak tam64); ver b;
+}
+işlev kd_isabet(d: &değişken KabukDisk,indeks: tam32,lba: tam64) -> seçimlik<Dizi<dtam8>> {
+    d.sorulan=d.sorulan+1;
+    eğer değil d.gecerli veya lba==1040 { ver hiç; }
+    ver değer(icerik(indeks,lba));
+}
+işlev plan(d: &değişken KabukDisk,k: KabukBag,xs: Dizi<tam64>) -> tam32 {
+    eşleş fat_sektor_yeni(k.bpb) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken f: FatSektor=v;
+        için l: xs { eşleş fat_sektor_koy(&değişken f,l,icerik(k.indeks,k.bolum.bas+l)) { hata(e)=>{ver 2;} tamam(v)=>{} } }
+        kv_iz_kaydet(d,k,&f);
+    } }
+    ver 0;
+}
+işlev isit(d: &değişken KabukDisk,k: KabukBag) -> FatSektor {
+    değişken fs: Dizi<FatSektor> = [];
+    eşleş fat_sektor_yeni(k.bpb) { hata(e)=>{} tamam(v)=>{ dizi_ekle(fs,v); } }
+    değişken f: FatSektor=dizi_al(fs,0);
+    kv_iz_isit(d,k,&değişken f); ver f;
+}
+işlev main() -> tam32 {
+    değişken b: Fat32Bpb=Fat32Bpb {sektor_bayt:512,kume_sektor:1,ayrilmis:32,fat_sayisi:2,toplam_sektor:4200,fat_sektor:32,kok_kume:2,fsinfo:1,ilk_veri_sektoru:96,kume_sayisi:4094};
+    değişken k: KabukBag=KabukBag {indeks:0,bolum:Bolum {bas:1000},bpb:b};
+    değişken k2: KabukBag=KabukBag {indeks:3,bolum:Bolum {bas:1000},bpb:b};
+    değişken k3: KabukBag=KabukBag {indeks:0,bolum:Bolum {bas:9000},bpb:b};
+    değişken d: KabukDisk=KabukDisk {izler:kv_iz_yeni(),gecerli:doğru,sorulan:0};
+    eğer dizi_boyut(isit(&değişken d,k).kayitlar)!=0 { ver 3; }
+    // 33 ve 40 FAT, 96 kök. 65 ikinci FAT, 1 FSInfo, 97 veri: bunlar iz olmaz.
+    eğer plan(&değişken d,k,[1,33,40,65,96,97])!=0 veya plan(&değişken d,k,[33,40])!=0 { ver 4; }
+    değişken f: FatSektor=isit(&değişken d,k);
+    eğer dizi_boyut(f.kayitlar)!=2 veya fat_sektor_indisi(&değişken f,33)<0 veya fat_sektor_indisi(&değişken f,96)<0 { ver 5; }
+    için x: f.kayitlar { eğer oku_le32(x.veri,0)!=1000+x.lba veya oku_le32(x.veri,4)!=0 { ver 6; } }
+    eğer d.sorulan!=3 { ver 7; }
+    // Başka aygıt ve başka bölüm bu izleri görmez.
+    eğer dizi_boyut(isit(&değişken d,k2).kayitlar)!=0 veya dizi_boyut(isit(&değişken d,k3).kayitlar)!=0 veya d.sorulan!=3 { ver 8; }
+    // Geçersiz önbellekten hiçbir şey gelmez.
+    d.gecerli=yanlış;
+    eğer dizi_boyut(isit(&değişken d,k).kayitlar)!=0 { ver 9; }
+    d.gecerli=doğru;
+    // Dolu plana dokunma.
+    d.sorulan=0; kv_iz_isit(&değişken d,k,&değişken f);
+    eğer d.sorulan!=0 { ver 10; }
+    // 32 yuva döner, dizi büyümez.
+    değişken i: tam64=32;
+    iken i<64 { eğer plan(&değişken d,k2,[i])!=0 { ver 11; } i=i+1; }
+    eğer dizi_boyut(d.izler)!=33 { ver 12; }
+    f=isit(&değişken d,k2);
+    eğer dizi_boyut(f.kayitlar)!=31 { ver 13; }
+    eğer dizi_boyut(isit(&değişken d,k).kayitlar)!=0 { ver 14; }
+    ver 0;
+}

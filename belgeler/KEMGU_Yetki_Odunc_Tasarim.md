@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/KEMGU_Dil_Tanimi_1.0.md#dt-bel-003).
+
 # `yetki<R>` ödünç alma — tasarım notu (LOOP D2, yol haritası H1d)
 
 **Durum:** KARAR (2026-11-06) — Opus önerisi uygulandı; Mehmet itiraz ederse geri alınır.

@@ -1,0 +1,10 @@
+// [D-1445] Tek başvuru ve `*r` ile açılmış çift başvuru yöntem alır.
+yapı S { a: tam32; }
+uygula S {
+    işlev yaz(&değişken kendin, x: tam32) { kendin.a = x; }
+    işlev oku(&kendin) -> tam32 { ver kendin.a; }
+}
+işlev a(r: &değişken S) -> tam32 { r.yaz(1); ver r.oku(); }
+işlev b(r: &&S) -> tam32 { ver (*r).oku() + (**r).a; }
+işlev d(d: Dizi<&S>) -> tam32 { ver d[0].oku(); }
+işlev main() -> tam32 { ver 0; }

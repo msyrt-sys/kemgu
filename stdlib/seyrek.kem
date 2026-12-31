@@ -1,0 +1,415 @@
+// Satır öncelikli kesirli64 matrisler. Hata 1 biçim, 2 sayısal alan.
+// İşçi yalnız kendi kopyalarını işler. Tahsis ve birleştirme çağırandadır.
+işlev mat_kopya(a: Dizi<kesirli64>, ilk: tam32, son: tam32) -> Dizi<kesirli64> {
+    değişken b: Dizi<kesirli64> = dizi_olustur(son-ilk);
+    değişken i = ilk;
+    iken i < son { dizi_ekle(b, a[i]); i = i+1; }
+    ver b;
+}
+
+işlev mat_sonlu(a: Dizi<kesirli64>) -> mantıksal {
+    için x: a { eğer değil (x-x == 0.0) { ver yanlış; } }
+    ver doğru;
+}
+
+işlev mat_sifir(n: tam32) -> Dizi<kesirli64> {
+    değişken a: Dizi<kesirli64> = dizi_olustur(n);
+    iken dizi_boyut(a) < n { dizi_ekle(a, 0.0); }
+    ver a;
+}
+
+// Sağ panel en çok önbelleğin yarısı. Kalan yarı sol ve çıktı satırlarına.
+// Her toplamda k sırasını koru. Kenarda dolgu okuma.
+işlev mat_blok_isci(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<kesirli64>,
+                     m: tam32, n: tam32, p: tam32, boy: tam32) -> tam32 {
+    değişken ilk = 0;
+    iken ilk < n {
+        değişken son = ilk+boy;
+        eğer n-ilk < boy { son = n; }
+        değişken i = 0;
+        // Sağ şeridi iki komşu satıra birden uygula.
+        iken i <= m-2 {
+            değişken j = 0;
+            iken j <= p-8 {
+                değişken t = i*p+j;
+                değişken s0: vektör<kesirli64, 8> = vektor_yukle(c,t);
+                değişken s1: vektör<kesirli64, 8> = vektor_yukle(c,t+p);
+                değişken k = ilk;
+                iken k < son {
+                    değişken x0: vektör<kesirli64, 8> = vektor_doldur(a[i*n+k]);
+                    değişken x1: vektör<kesirli64, 8> = vektor_doldur(a[i*n+k+n]);
+                    değişken y: vektör<kesirli64, 8> = vektor_yukle(b,k*p+j);
+                    s0 = s0+x0*y;
+                    s1 = s1+x1*y;
+                    k = k+1;
+                }
+                vektor_sakla(c,t,s0);
+                vektor_sakla(c,t+p,s1);
+                j = j+8;
+            }
+            iken j < p {
+                değişken t = i*p+j;
+                değişken s0 = c[t];
+                değişken s1 = c[t+p];
+                değişken k = ilk;
+                iken k < son {
+                    değişken y = b[k*p+j];
+                    s0 = s0+a[i*n+k]*y;
+                    s1 = s1+a[i*n+k+n]*y;
+                    k = k+1;
+                }
+                c[t] = s0;
+                c[t+p] = s1;
+                j = j+1;
+            }
+            i = i+2;
+        }
+        iken i < m {
+            değişken j = 0;
+            iken j <= p-8 {
+                değişken t = i*p+j;
+                değişken s: vektör<kesirli64, 8> = vektor_yukle(c,t);
+                değişken k = ilk;
+                iken k < son {
+                    değişken x: vektör<kesirli64, 8> = vektor_doldur(a[i*n+k]);
+                    değişken y: vektör<kesirli64, 8> = vektor_yukle(b,k*p+j);
+                    s = s+x*y;
+                    k = k+1;
+                }
+                vektor_sakla(c,t,s);
+                j = j+8;
+            }
+            iken j < p {
+                değişken t = i*p+j;
+                değişken s = c[t];
+                değişken k = ilk;
+                iken k < son { s = s+a[i*n+k]*b[k*p+j]; k = k+1; }
+                c[t] = s;
+                j = j+1;
+            }
+            i = i+1;
+        }
+        ilk = son;
+    }
+    ver 0;
+}
+
+genel işlev mat_blok_carp(a: Dizi<kesirli64>, b: Dizi<kesirli64>, m: tam32, n: tam32,
+                          p: tam32, bayt: tam32, paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32> {
+    eğer m <= 0 veya n <= 0 veya p <= 0 veya bayt < 128
+        veya (m olarak tam64)*(n olarak tam64) != (dizi_boyut(a) olarak tam64)
+        veya (n olarak tam64)*(p olarak tam64) != (dizi_boyut(b) olarak tam64)
+        veya (m olarak tam64)*(p olarak tam64) > 2147483647 { ver hata(1); }
+    değişken boy = bayt/16/p;
+    eğer boy < 1 { boy = 1; }
+    değişken c = mat_sifir(m*p);
+    değişken satir = m;
+    eğer paralel ve m > 1 {
+        değişken yarim = m/2;
+        değişken sag = mat_kopya(a, (m-yarim)*n, m*n);
+        değişken sagb = mat_kopya(b, 0, n*p);
+        değişken sagc = mat_sifir(yarim*p);
+        eşleş görev_başlat(|| mat_blok_isci(sag, sagb, sagc, yarim, n, p, boy)) {
+            tamam(g) => {
+                satir = m-yarim;
+                mat_blok_isci(a,b,c,satir,n,p,boy);
+                görev_birleştir(g);
+                değişken i = 0;
+                iken i < yarim*p { c[satir*p+i] = sagc[i]; i = i+1; }
+                satir = 0;
+            }
+            hata(_) => { }
+        }
+    }
+    eğer satir > 0 { mat_blok_isci(a,b,c,m,n,p,boy); }
+    eğer değil mat_sonlu(c) { ver hata(2); }
+    ver tamam(c);
+}
+
+işlev mat_kok(x: kesirli64) -> kesirli64 {
+    // Dört kuvvetiyle ölçekle, [1,4) üzerinde Newton uygula.
+    değişken a = x;
+    değişken s = 1.0;
+    iken a < 1.0 { a = a*4.0; s = s*0.5; }
+    iken a >= 4.0 { a = a*0.25; s = s*2.0; }
+    değişken y = 1.5;
+    değişken i = 0;
+    iken i < 6 { y = (y+a/y)*0.5; i = i+1; }
+    ver s*y;
+}
+
+// Alt üçgende L, üstte U. Sonda her adımın takas ettiği satır.
+işlev mat_ayir(a: Dizi<kesirli64>, t: tam32, n: tam32, kok: mantıksal) -> mantıksal {
+    değişken k = 0;
+    eğer kok {
+        iken k < n {
+            değişken j = k+1;
+            iken j < n {
+                eğer a[t+k*n+j] != a[t+j*n+k] { ver yanlış; }
+                j = j+1;
+            }
+            k = k+1;
+        }
+        k = 0;
+    }
+    iken k < n {
+        değişken i = k+1;
+        değişken h = t+k*n;
+        eğer kok {
+            değişken d = a[h+k];
+            eğer değil (d > 0.0 ve d-d == 0.0) { ver yanlış; }
+            a[h+k] = mat_kok(d);
+        } değilse {
+            değişken r = k;
+            iken i < n {
+                değişken x = a[t+i*n+k];
+                değişken y = a[t+r*n+k];
+                eğer x < 0.0 { x = 0.0-x; }
+                eğer y < 0.0 { y = 0.0-y; }
+                eğer x > y { r = i; }
+                i = i+1;
+            }
+            eğer a[t+r*n+k] == 0.0 { ver yanlış; }
+            a[t+n*n+k] = r olarak kesirli64;
+            eğer r != k {
+                değişken j = 0;
+                iken j < n {
+                    değişken x = a[h+j];
+                    a[h+j] = a[t+r*n+j];
+                    a[t+r*n+j] = x;
+                    j = j+1;
+                }
+            }
+        }
+        i = k+1;
+        iken i < n {
+            değişken q = t+i*n;
+            a[q+k] = a[q+k]/a[h+k];
+            // Üst satır geçici olarak L sütununun ardışık kopyasıdır.
+            eğer kok { a[h+i] = a[q+k]; }
+            i = i+1;
+        }
+        i = k+1;
+        iken i < n {
+            değişken q = t+i*n;
+            değişken x = a[q+k];
+            değişken j = k+1;
+            değişken son = n;
+            eğer kok { son = i+1; }
+            iken j < son { a[q+j] = a[q+j]-x*a[h+j]; j = j+1; }
+            i = i+1;
+        }
+        eğer kok {
+            i = k+1;
+            iken i < n { a[h+i] = 0.0; i = i+1; }
+        }
+        k = k+1;
+    }
+    ver doğru;
+}
+
+işlev mat_sistem(a: Dizi<kesirli64>, b: Dizi<kesirli64>, n: tam32, adet: tam32, kip: tam32) -> tam32 {
+    değişken t = 0;
+    değişken u = 0;
+    iken u < adet*n {
+        eğer değil mat_ayir(a,t,n,kip == 1) { ver 2; }
+        eğer kip == 2 {
+            değişken i = 0;
+            iken i < n {
+                değişken j = a[t+n*n+i] olarak tam32;
+                değişken x = b[u+i];
+                b[u+i] = b[u+j];
+                b[u+j] = x;
+                i = i+1;
+            }
+            i = 0;
+            iken i < n {
+                değişken j = 0;
+                değişken x = b[u+i];
+                iken j < i { x = x-a[t+i*n+j]*b[u+j]; j = j+1; }
+                b[u+i] = x;
+                i = i+1;
+            }
+            iken i > 0 {
+                i = i-1;
+                değişken j = i+1;
+                değişken x = b[u+i];
+                iken j < n { x = x-a[t+i*n+j]*b[u+j]; j = j+1; }
+                b[u+i] = x/a[t+i*n+i];
+            }
+        }
+        u = u+n;
+        t = t+n*n;
+        eğer kip != 1 { t = t+n; }
+    }
+    ver 0;
+}
+
+// Aynı boyda bağımsız sistemleri ikiye böl. Tek sistemde seri yol.
+işlev mat_toplu(a: Dizi<kesirli64>, b: Dizi<kesirli64>, n: tam32, kip: tam32,
+                paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32> {
+    değişken boy = dizi_boyut(a);
+    eğer n <= 0 veya n > 46340 veya boy == 0 veya boy%(n*n) != 0
+        veya (kip == 2 ve dizi_boyut(b) != boy/n) { ver hata(1); }
+    değişken adet = boy/(n*n);
+    değişken adim = n*n;
+    eğer kip != 1 { adim = adim+n; }
+    eğer adet > 2147483647/adim { ver hata(1); }
+    eğer değil mat_sonlu(a) veya değil mat_sonlu(b) { ver hata(2); }
+    değişken d: Dizi<kesirli64> = dizi_olustur(adet*adim);
+    değişken i = 0;
+    iken i < boy {
+        değişken son = i+n*n;
+        iken i < son { dizi_ekle(d,a[i]); i = i+1; }
+        değişken j = n*n;
+        iken j < adim { dizi_ekle(d,0.0); j = j+1; }
+    }
+    değişken y = mat_kopya(b,0,dizi_boyut(b));
+    değişken kod = 0;
+    eğer paralel ve adet > 1 {
+        değişken sag = adet/2;
+        değişken sol = adet-sag;
+        değişken x = mat_kopya(d,sol*adim,adet*adim);
+        değişken z = mat_kopya(y,dizi_boyut(y)/adet*sol,dizi_boyut(y));
+        eşleş görev_başlat(|| mat_sistem(x,z,n,sag,kip)) {
+            tamam(g) => {
+                kod = mat_sistem(d,y,n,sol,kip);
+                değişken durum: tam32 = görev_birleştir(g);
+                eğer durum != 0 veya değil mat_sonlu(x) { ver hata(2); }
+                i = 0;
+                iken i < dizi_boyut(x) { d[sol*adim+i] = x[i]; i = i+1; }
+                i = 0;
+                iken i < dizi_boyut(z) { y[sol*n+i] = z[i]; i = i+1; }
+            }
+            hata(_) => { kod = mat_sistem(d,y,n,adet,kip); }
+        }
+    } değilse { kod = mat_sistem(d,y,n,adet,kip); }
+    eğer kod != 0 veya değil mat_sonlu(d) veya değil mat_sonlu(y) { ver hata(2); }
+    eğer kip == 2 { ver tamam(y); }
+    ver tamam(d);
+}
+
+genel işlev mat_lu(a: Dizi<kesirli64>, n: tam32, paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32> {
+    ver mat_toplu(a,[],n,0,paralel);
+}
+
+genel işlev mat_cholesky(a: Dizi<kesirli64>, n: tam32, paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32> {
+    ver mat_toplu(a,[],n,1,paralel);
+}
+
+genel işlev mat_coz(a: Dizi<kesirli64>, b: Dizi<kesirli64>, n: tam32, paralel: mantıksal) -> sonuç<Dizi<kesirli64>, tam32> {
+    ver mat_toplu(a,b,n,2,paralel);
+}
+
+// CSR: satır başlangıçları ve bitiş nöbetçisi, sıfır tabanlı sütunlar,
+// aynı sırada değerler. Boş satır serbest, sütunlar kesin artar.
+işlev csr_bicim(s: Dizi<tam32>, j: Dizi<tam32>, a: Dizi<kesirli64>, n: tam32) -> mantıksal {
+    değişken m = dizi_boyut(s)-1;
+    değişken k = dizi_boyut(a);
+    eğer m < 0 veya n < 0 veya s[0] != 0 veya s[m] != k veya dizi_boyut(j) != k { ver yanlış; }
+    değişken i = 0;
+    iken i < m {
+        değişken t = s[i];
+        değişken son = s[i+1];
+        eğer son < t veya son > k { ver yanlış; }
+        değişken once = -1;
+        iken t < son {
+            eğer j[t] <= once veya j[t] >= n { ver yanlış; }
+            once = j[t];
+            t = t+1;
+        }
+        i = i+1;
+    }
+    ver doğru;
+}
+
+// B, n×p yoğun sağ taraf. p=1 vektör çarpımıdır.
+genel işlev csr_carp(s: Dizi<tam32>, j: Dizi<tam32>, a: Dizi<kesirli64>, n: tam32,
+                    b: Dizi<kesirli64>, p: tam32) -> sonuç<Dizi<kesirli64>, tam32> {
+    değişken m = dizi_boyut(s)-1;
+    eğer p <= 0 veya değil csr_bicim(s,j,a,n)
+        veya (n olarak tam64)*(p olarak tam64) != (dizi_boyut(b) olarak tam64)
+        veya (m olarak tam64)*(p olarak tam64) > 2147483647 { ver hata(1); }
+    eğer değil mat_sonlu(b) { ver hata(2); }
+    değişken c = mat_sifir(m*p);
+    değişken i = 0;
+    iken i < m {
+        değişken t = s[i];
+        iken t < s[i+1] {
+            değişken h = j[t]*p;
+            değişken x = a[t];
+            değişken k = 0;
+            iken k < p {
+                c[i*p+k] = c[i*p+k]+x*b[h+k];
+                k = k+1;
+            }
+            t = t+1;
+        }
+        i = i+1;
+    }
+    eğer değil mat_sonlu(c) { ver hata(2); }
+    ver tamam(c);
+}
+
+// İki seyrek çarpandan yoğun sonuç. Soldaki her öğe için yalnız
+// sağdaki ilgili satırın kayıtlı sütunlarını ziyaret et.
+genel işlev csr_iki_carp(s: Dizi<tam32>, j: Dizi<tam32>, a: Dizi<kesirli64>,
+                        u: Dizi<tam32>, k: Dizi<tam32>, b: Dizi<kesirli64>, p: tam32) -> sonuç<Dizi<kesirli64>, tam32> {
+    değişken m = dizi_boyut(s)-1;
+    değişken n = dizi_boyut(u)-1;
+    eğer p <= 0 veya değil csr_bicim(s,j,a,n) veya değil csr_bicim(u,k,b,p)
+        veya (m olarak tam64)*(p olarak tam64) > 2147483647 { ver hata(1); }
+    eğer değil mat_sonlu(a) veya değil mat_sonlu(b) { ver hata(2); }
+    değişken c = mat_sifir(m*p);
+    değişken i = 0;
+    iken i < m {
+        değişken t = s[i];
+        iken t < s[i+1] {
+            değişken h = j[t];
+            değişken x = a[t];
+            değişken r = u[h];
+            iken r < u[h+1] {
+                değişken q = i*p+k[r];
+                c[q] = c[q]+x*b[r];
+                r = r+1;
+            }
+            t = t+1;
+        }
+        i = i+1;
+    }
+    eğer değil mat_sonlu(c) { ver hata(2); }
+    ver tamam(c);
+}
+
+/// @başvuru
+/// @ad mat_blok_carp m×n ve n×p matrislerini bayt bütçesine göre bloklar halinde çarpar, paralel kip satırları böler. | Pozitif m,n,p ve en az 128 bayt, biçim hatası 1, sonlu olmayan sonuç 2.
+/// @ad mat_lu a içindeki n×n blokları kısmi pivotla LU çarpanlarına ayırıp her bloğun sonuna n takas indisi ekler. | k tane n×n blok, biçim hatası 1, tekil veya sonlu olmayan 2.
+/// @ad mat_cholesky a içindeki n×n blokların alt üçgen Cholesky çarpanını verir. | k tane n×n blok, biçim hatası 1, simetri, pozitif tanımlılık veya sonluluk ihlali 2.
+/// @ad mat_coz a içindeki her n×n sistem için b’den bir sağ tarafı LU ile çözer. | k tane n×n blok ve kn değer, biçim hatası 1, tekil veya sonlu olmayan 2.
+/// @ad csr_carp Satır başlangıçları s, sütunları j ve değerleri a olan n sütunlu matrisi p sütunlu yoğun b ile çarpar. | Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2.
+/// @ad csr_iki_carp İki CSR matrisini (s, j, a) ve (u, k, b) üçlülerinden çarparak p sütunlu yoğun sonuç verir. | Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2.
+/// @örnek Tek satırlı sistemi çözme
+/// işlev ilk_sayi(r: sonuç<Dizi<kesirli64>, tam32>) {
+///     eşleş r { tamam(d) => { yazdir_tam(d[0] olarak tam32); } hata(h) => { yazdir_tam(-h); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken a: Dizi<kesirli64> = [4.0];
+///     değişken b: Dizi<kesirli64> = [12.0];
+///     ilk_sayi(mat_blok_carp(a, b, 1, 1, 1, 128, yanlış));
+///     ilk_sayi(mat_lu(a, 1, yanlış));
+///     ilk_sayi(mat_cholesky(a, 1, yanlış));
+///     ilk_sayi(mat_coz(a, b, 1, yanlış));
+///     değişken s: Dizi<tam32> = [0, 1];
+///     değişken j: Dizi<tam32> = [0];
+///     ilk_sayi(csr_carp(s, j, a, 1, b, 1));
+///     ilk_sayi(csr_iki_carp(s, j, a, s, j, b, 1));
+///     ver 0;
+/// }
+/// @çıktı
+/// 48
+/// 4
+/// 2
+/// 3
+/// 48
+/// 48
+/// @son

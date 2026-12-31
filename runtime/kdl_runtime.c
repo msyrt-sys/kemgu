@@ -87,11 +87,6 @@ static size_t kdl_metin_boyu(size_t n) {
     if (n >= (size_t)INT32_MAX) kdl_panik("metin cok uzun (2^31 bayt siniri)");
     return n;
 }
-/* Sızan tahsis kısayolu (global bölgeden n bayt). */
-static void *kdl_sizan_al(uint64_t n) {
-    return kdl_bolge_ayir(kdl_global_bolge_al(), n);
-}
-
 /* B2 (genisletilmis): Gercek thread bind — Windows + POSIX (Linux/macOS/ARM64) */
 /* [D-466] TCP ISTEMCI soketleri. Thread makrolarindan AYRI tutuluyor: bir
  * platformda thread olup soket olmamasi (ya da tersi) mumkun. Bare-metal'de
@@ -452,7 +447,7 @@ void kdl_yaz_bayt(int32_t b) {
 
 /* ondalik_bicimle: float lexeme'i ('_' ayraçlı) C parser gibi strtod + "%g"
  * ile biçimle (self-host parser KESIRLI dump'ı ast_duz_yaz ile birebir). */
-const char *kdl_ondalik_bicimle(const char *lex) {
+static const char *ondalik_bicimle_b(KdlBolge *b, const char *lex) {
     if (!lex) return "0";
     /* [D-633] Tampon LEXEME boyunda: eskiden sabit 64 bayt + `j < 63` kirpmasi
      * uzun literalin USSUNU dusuruyordu (`1.000...0e10` -> 1.0; C ayristiricisiyla
@@ -467,8 +462,7 @@ const char *kdl_ondalik_bicimle(const char *lex) {
     buf[j] = '\0';
     double d = strtod(buf, NULL);
     free(buf);
-    char *out = (char *)kdl_sizan_al(64);  /* V2-F4.1: sızan → bölge */
-    if (!out) return "0";
+    char *out = (char *)kdl_bolge_ayir(b, 64);
     /* [D-457] "%g" ALTI anlamli basamak verir -> self-host, kesirli LEXEME'i
      * `3.14159265358979` -> `3.14159` yapiyordu; bu deger hem `--ast` dokumune
      * hem LLVM IR'ina gidiyor, yani DERLEME ZAMANINDA SESSIZ VERI KAYBIYDI.
@@ -482,6 +476,8 @@ const char *kdl_ondalik_bicimle(const char *lex) {
     }
     return out;
 }
+const char *kdl_ondalik_bicimle(const char *lex) { return ondalik_bicimle_b(kdl_global_bolge_al(), lex); }
+const char *kdl_ondalik_bicimle_r(KdlBolge *rho, const char *lex) { return ondalik_bicimle_b(rho ? rho : kdl_global_bolge_al(), lex); }
 
 void kdl_yaz_karakter(int32_t cp) {
     unsigned char buf[4];
@@ -491,7 +487,7 @@ void kdl_yaz_karakter(int32_t cp) {
 /* === D.3 Metin === */
 
 int32_t kdl_metin_uzunluk(const char *s) {
-    return s ? (int32_t)strlen(s) : 0;
+    return s ? (int32_t)kdl_metin_boyu(strlen(s)) : 0;   /* [D-1600] derleyici eksi boyda durur */
 }
 
 /* metin_bayt: s'in i. HAM BAYT'ı (UTF-8 byte; ASCII'de = karakter).
@@ -557,6 +553,22 @@ static const char *kdl_metin_birlestir_b(KdlBolge *kdl_b, const char *a, const c
  * bolgeyle (--tahliye: cagiranin %rho'su). */
 const char *kdl_metin_birlestir(const char *a, const char *b) { return kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
 const char *kdl_metin_birlestir_r(KdlBolge *rho, const char *a, const char *b) { return kdl_metin_birlestir_b(rho ? rho : kdl_global_bolge_al(), a, b); }
+
+/* Derleyicinin tek ayırmaya indirdiği `birlestir(birlestir(a, b), c)` ve dörtlüsü (codegen.kem `birles_uret`); `n` 3 ya da 4.
+ * Boy denetimi iç içe çağrıların sırasıyla yapılır: aynı ileti, aynı eşik. */
+static const char *metin_cok(KdlBolge *rho, const char *const *v, int n) {
+    size_t boy[4], t = 0;
+    char *r, *w;
+    for (int i = 0; i < n; i++) { boy[i] = v[i] ? strlen(v[i]) : 0; t += boy[i]; if (i) t = kdl_metin_boyu(t); }
+    r = (char *)kdl_bolge_ayir(rho ? rho : kdl_global_bolge_al(), t + 1);
+    if (!r) return NULL;
+    w = r;
+    for (int i = 0; i < n; i++) if (boy[i]) { memcpy(w, v[i], boy[i]); w += boy[i]; }
+    *w = '\0';
+    return r;
+}
+const char *kdl_metin_uc_r(KdlBolge *rho, const char *a, const char *b, const char *c) { const char *v[3] = { a, b, c }; return metin_cok(rho, v, 3); }
+const char *kdl_metin_dort_r(KdlBolge *rho, const char *a, const char *b, const char *c, const char *d) { const char *v[4] = { a, b, c, d }; return metin_cok(rho, v, 4); }
 
 /* [D-1135] `s = metin_birlestir(s, x)`: derleyici `d->kap`i yalniz `s` bu islevin eklemesinden cikan tamponu gosteriyor
  * ve baska yerden gorulemiyorsa sifirdan farkli birakir (codegen.kem `br_topla`). O zaman x sona yazilir; tampon dolunca
@@ -1233,8 +1245,16 @@ const char *kdl_kesirli_metin_r(KdlBolge *rho, double d) { return kdl_kesirli_me
  * Byte-indeksli (UTF-8 multi-byte sequence kirilabilir; v1 ASCII guvenli). */
 static const char *kdl_metin_kes_b(KdlBolge *kdl_b, const char *s, int32_t baslangic, int32_t uzunluk) {
     if (!s) return NULL;
-    int32_t n = (int32_t)strlen(s);
     if (baslangic < 0) baslangic = 0;
+    int32_t n;
+    if (uzunluk >= 0 && uzunluk <= INT32_MAX - baslangic) {
+        /* Kesitin bitiminden sonraki uzunluk kırpmayı etkilemez. */
+        size_t son = (size_t)baslangic + (size_t)uzunluk;
+        const char *sifir = memchr(s, 0, son);
+        n = sifir ? (int32_t)(sifir - s) : (int32_t)son;
+    } else {
+        n = (int32_t)strlen(s);
+    }
     if (baslangic > n) baslangic = n;
     int32_t kalan = n - baslangic;
     if (uzunluk < 0 || uzunluk > kalan) uzunluk = kalan;
@@ -1723,6 +1743,7 @@ KdlGorev *kdl_gorev_basla_i32(int32_t (*f)(void)) {
  * alir; cagiranin ρ'su PAYLASILMAZ. Boylece cagiran ile gorev ayni bolgeye
  * es zamanli erisemez — S1 yapisal olarak korunur (paylasilan-ρ yarisi
  * imkansiz). */
+static void gorev_bolge_kucuk(KdlBolge *b);
 KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
                                   KdlGorevKapanis fn_kapanis,
                                   void *env, int32_t rho_serbest) {
@@ -1742,6 +1763,7 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
     g->done = 0;
     g->rho = kdl_bolge_olustur();       /* R-GÖREV: ρ_sahip(t_yeni) */
     if (!g->rho) { if (rho_serbest & 2) free(env); free(g); return NULL; }
+    if (rho_serbest & 4) gorev_bolge_kucuk(g->rho);   /* [D-1620] birlestirmede katilir: kucuk sonuc 64 KB tutmasin */
     /* D-30x: spawn basarisizsa ρ_sahip'i de serbest birak (henuz gorev yok,
      * confinement sorunu yok — govde hic calismadi) ve NULL don. */
     if (!kdl_gorev_spawn(g)) {
@@ -1766,7 +1788,8 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
  * = DENY) ve spawn'da `rho_serbest` bayragiyla buraya tasir. Bayrak 0 iken
  * eski davranis (sizdir) aynen korunur. kdl_bolge_bakiye() ikisini de
  * durustce raporlar. */
-int64_t kdl_gorev_birlestir(KdlGorev *g) {
+static void gorev_bolge_dolu(KdlBolge *b);
+static int64_t gorev_bekle(KdlGorev *g) {
     /* D-296: eskiden `if (!g) return 0;` idi — SESSIZ YANLIS CEVAP. Cagiran
      * gorevin sonucunu ister; donen 0, gercekten 0 donmus bir gorevden AYIRT
      * EDILEMEZ (D-292'de kapatilan bos-kanal hatasiyla AYNI sinif).
@@ -1786,11 +1809,27 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
 #elif defined(KDL_THREAD_POSIX)
     if (g->thr_valid) pthread_join(g->thr, NULL);
 #endif
-    int64_t r = g->result;   /* D-294: T'ye daraltma codegen'de (trunc/inttoptr) */
+    return g->result;   /* D-294: T'ye daraltma codegen'de (trunc/inttoptr) */
+}
+int64_t kdl_gorev_birlestir(KdlGorev *g) {
+    int64_t r = gorev_bekle(g);
     /* D-309: yalniz codegen POZITIF confinement kaniti verdiyse serbest birak.
      * Kanit yoksa (rho_serbest==0) eskisi gibi sizdir — guvenli taraf. */
-    if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
+    if ((g->rho_serbest & 5) && g->rho) kdl_bolge_serbest(g->rho);   /* bit 2: tek cikis donus degeri, o da burada skaler */
     if (g->rho_serbest & 2) free(g->env);   /* [D-1333] */
+    free(g);
+    return r;
+}
+/* [D-1620] G615: sonuc isaretci tasiyabilir. Bit 2 = gorevin ayirdiklari YALNIZ donus degeriyle disari cikar (kanit codegen'de):
+ * gorevin bolgesi `rho`ya katilir, sonuc `rho` kadar yasar. Kanit yoksa eskisi gibi sizar. */
+int64_t kdl_gorev_birlestir_bolge(KdlBolge *rho, KdlGorev *g) {
+    int64_t r = gorev_bekle(g);
+    if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
+    else if ((g->rho_serbest & 4) && g->rho) {
+        gorev_bolge_dolu(g->rho);
+        kdl_bolge_ekle(rho ? rho : kdl_global_bolge_al(), g->rho);
+    }
+    if (g->rho_serbest & 2) free(g->env);
     free(g);
     return r;
 }
@@ -2404,6 +2443,18 @@ int32_t kdl_dosya_bayt_yaz(uint64_t h, int32_t b) {
  * Hiç bayt alınamadıysa dosya sonu -1, hata -2 (`dosya_bayt_oku` ile aynı ayrım; NULL tutamaç ve `en <= 0` da -2).
  * `satir`: ilk LF eklenir ve durulur, sonrası tutamaçta kalır. Yarıda kalan okumanın hatası dosyada işaretlidir: bu çağrı
  * alınanı, sonraki çağrı -2 döner. Dolu dizi, dosyada bayt varken büyür: sonda boşuna büyütme olmaz. */
+
+/* Satırın en çok `en` baytını dizinin boş yerine `fgets` ile alır; okunan sayı, dosya sonu ya da hatada 0. `fgets` boyu söylemez ve
+ * satırda NUL olabilir: alan önce LF ile doldurulur, ilk LF'nin ardındaki NUL satır sonunu, önündeki NUL dosya sonunu gösterir. */
+static int32_t satir_parca(FILE *f, char *p, int32_t en) {
+    char *s;
+    memset(p, '\n', (size_t)en);
+    if (!fgets(p, en, f)) return 0;
+    s = (char *)memchr(p, '\n', (size_t)en);
+    if (!s) return en - 1;
+    if (s + 1 < p + en && s[1] == '\0') return (int32_t)(s - p) + 1;
+    return (int32_t)(s - p) - 1;
+}
 int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, int32_t satir) {
     KdlYuva *y;
     FILE *f;
@@ -2415,7 +2466,22 @@ int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, i
     f = (FILE *)y->nesne;
     KDL_DOSYA_KILITLE(f);
     if (satir || d->eleman_byte != 1) {   /* göze genişliği başlıktan (D-778) */
-        while (n < en && !(satir && c == '\n') && (c = KDL_DOSYA_BAYT(f)) != EOF) {
+        int32_t parca = 128;
+        while (n < en && !(satir && c == '\n')) {
+            int32_t yer = d->eleman_byte == 1 ? d->kapasite - d->boyut : 0;
+            if (yer > parca) yer = parca;
+            if (yer - 1 > en - n) yer = en - n + 1;
+            if (yer >= 16 && !ferror(f)) {   /* boş yer varken blok hâlinde; büyütme eski yolda */
+                int32_t k = satir_parca(f, (char *)d->veri + d->boyut, yer);
+                if (k <= 0) break;
+                d->boyut += k; n += k;
+                c = ((uint8_t *)d->veri)[d->boyut - 1];
+                if (parca < 4096) parca *= 2;
+                continue;
+            }
+            if ((c = KDL_DOSYA_BAYT(f)) == EOF) break;
+            if (c != '\n' && d->eleman_byte == 1 && d->boyut == d->kapasite && d->kapasite < 128 && en - n > 16)
+                kdl_dizi_buyut(rho, d, 128, 1);   /* kısa satırı bayt bayt büyütme */
             kdl_dizi_ekle_tam(rho, d, c);
             n++;
         }
@@ -2612,10 +2678,19 @@ const char *kdl_dosya_dizin_listele_r(KdlBolge *rho, const char *yol) {
  * kümesinin parçasıydı (sıfır çağıran; codegen kullanmıyor). */
 
 /* === Komut satırı argümanları ===
- * Windows: GetCommandLineW UTF-8'e çevrilip boşluk/tırnağa göre bölünür. POSIX: /proc/self/cmdline.
+ * Windows: GetCommandLineW UTF-8'e çevrilip boşluk/tırnağa göre bölünür. glibc: kurucu işlevin aldığı argc/argv (D-1690,
+ * /proc okuması süreç başına ~25 µs idi). Öteki POSIX: /proc/self/cmdline.
  * İlk soruda okunur; boy ve sayı sınırı yoktur (4095 bayt/127 parça sınırı fazlasını SESSİZCE atıyordu, C90-002). */
 typedef struct { char **v; int32_t n; } KdlArgler;
 
+#ifdef __GLIBC__
+static KdlArgler kdl_args;   /* main'den önce bir kez yazılır, sonra yalnız okunur */
+__attribute__((constructor)) static void kdl_args_yaz(int n, char **v) {
+    kdl_args.n = v ? (int32_t)n : 0;
+    kdl_args.v = v;
+}
+static const KdlArgler *kdl_args_al(void) { return &kdl_args; }
+#else
 static char *kdl_komut_satiri(size_t *boy) {
 #ifdef _WIN32
     LPWSTR w = GetCommandLineW();   /* [D-815] ANSI kod sayfası UTF-8 yolu bozar */
@@ -2692,6 +2767,7 @@ static const KdlArgler *kdl_args_al(void) {
 #endif
     return a;
 }
+#endif
 
 int32_t kdl_arg_sayi(void) { return kdl_args_al()->n; }
 
@@ -3051,6 +3127,9 @@ void kdl_bellek_hizali_serbest(void *p) {
  * hiçbir hedef kdl_runtime.o + kdl_bolge.o'yu birlikte linklemez → çift-sembol yok. */
 #define KDL_PANIK_BOSALT() kdl_panik_bosalt()   /* [D-1365] */
 #include "kdl_bolge.c"
+static void gorev_bolge_kucuk(KdlBolge *b) { b->ilk_kap = 1024; }
+/* [D-1620] Tahliye esigi kullanilan bayti sayar; katilan bolgenin yari bos bloklari da yer tutar. */
+static void gorev_bolge_dolu(KdlBolge *b) { if (b->bas) b->eski_kul = kdl_bolge_bayt(b) - b->bas->kullanilan; }
 
 /* ========================================================================
  * [D-829] E4k-A1b — DİZİ ve METİN YÜRÜYÜCÜLERİ (host). KdlDizi burada tanımlı (kdl_dizi.inc) →
@@ -3091,6 +3170,7 @@ void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
     } else if (!kdl_tahliye_ziyaret(t, d)) {
         return;                                  /* R dışı, zaten ziyaret edildi */
     }
+    if (!kdl_tahliye_goruntu_ekle(t, d, f)) kdl_panik("tahliye: goruntu buyutulemedi");
     if (d->veri && kdl_tahliye_icerir(t, d->veri)) {
         int yeni = 0;
         void *v = kdl_tahliye_tasi(t, d->veri,
@@ -3107,6 +3187,20 @@ void *kdl_tahliye_dizi_eleman(void *dp, int32_t i) {
     KdlDizi *d = (KdlDizi *)dp;
     if (!d || i < 0 || i >= d->boyut) return NULL;
     return (unsigned char *)d->veri + (size_t)i * (size_t)d->eleman_byte;
+}
+
+/* [D-1638] kayıt kipindeki gezi biter: liste `b`ye kopyalanır (döngü boyunca yaşar). */
+void *kdl_tahliye_goruntu_al(KdlTahliye *t, KdlBolge *b) {
+    KdlGoruntu *g = kdl_tahliye_goruntu_topla(t, b);
+    if (!g) kdl_panik("tahliye: goruntu ayrilamadi");
+    return g;
+}
+void kdl_tahliye_goruntu_yuru(KdlTahliye *t, const void *gp) {
+    const KdlGoruntu *g = (const KdlGoruntu *)gp;
+    for (uint64_t i = 0; g && i < g->say; i++) {
+        void *d = g->oge[i].dizi;
+        kdl_tahliye_dizi(t, &d, g->oge[i].f);
+    }
 }
 
 void kdl_tahliye_isle(KdlTahliye *t) {
@@ -3136,6 +3230,54 @@ uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni) {
     uint64_t iki = 2u * kdl_bolge_kullanim(yeni);
     return iki > taban ? iki : taban;
 }
+
+/* [D-1624] KAPALI DÖNGÜ: turun ayırdıklarına tur bitince ulaşan yok. Döngü girişinde bölgenin yeri işaretlenir (işaret bölgenin
+ * içindedir), tur başında artık yarım bloğu geçtiyse, döngü çıkışında her zaman işarete dönülür. İşaretten sonra açılan bloklar başta,
+ * `kdl_bolge_ekle` ile gelenler sondadır. Eşik 0 (sınama) her turda döner. ASan'da işaretin bloğu kapatılır: turun ayırdığı her şey
+ * kendi bloğunda durur, dönüşte `free` edilir, kaçan değer görünür. */
+/* `sinir` ilk alandır: derleyicinin `@kdl.tur`u toplam kullanımı onunla satır içinde karşılaştırır (codegen.kem `tur_yardimci`). */
+typedef struct { uint64_t sinir; KdlBolgeBlok *bas, *son; KdlBolge *kabuk; uint64_t on, kul, eski_kul; int32_t blok; } KdlBolgeIsaret;
+KdlBolge *kdl_bolge_dongu(void) {   /* çoğu döngü az ayırır: ilk blok 1 KB */
+    KdlBolge *b = kdl_bolge_olustur();
+    if (b) b->ilk_kap = 1024;
+    return b;
+}
+KdlBolgeIsaret *kdl_bolge_isaretle(KdlBolge *b) {
+    KdlBolgeBlok *ilk = b->bas;
+    uint64_t on = ilk ? ilk->kullanilan : 0;
+    KdlBolgeIsaret *m = (KdlBolgeIsaret *)kdl_bolge_ayir(b, sizeof *m);
+#ifdef KDL_ASAN
+    atomic_fetch_sub_explicit(&kdl_bolge_canli_bayt, b->bas->kapasite - b->bas->kullanilan, memory_order_relaxed);
+    b->bas->kapasite = b->bas->kullanilan;
+#endif
+    m->bas = b->bas; m->son = b->son; m->kabuk = b->kabuk;
+    m->on = b->bas == ilk ? on : 0;
+    m->kul = b->bas->kullanilan; m->eski_kul = b->eski_kul; m->blok = b->blok_sayisi;
+    m->sinir = m->eski_kul + m->kul + (kdl_tahliye_esik_ilk() == 0 ? 1 : KDL_BOLGE_VARSAYILAN / 2);
+    return m;
+}
+static void bloklari_birak(KdlBolgeBlok *x, const KdlBolgeBlok *dur) {
+    while (x != dur) {
+        KdlBolgeBlok *s = x->sonraki;
+        atomic_fetch_sub_explicit(&kdl_bolge_canli_bayt, x->kapasite, memory_order_relaxed);
+        free(x);
+        x = s;
+    }
+}
+static void isarete_don(KdlBolge *b, const KdlBolgeIsaret *m, uint64_t kul) {
+    KdlBolgeIsaret i = *m;
+    bloklari_birak(b->bas, i.bas);
+    bloklari_birak(i.son->sonraki, NULL);
+    i.son->sonraki = NULL;
+    if (kdl_tahliye_esik_ilk() == 0 && i.bas->kullanilan > i.kul) memset(i.bas->veri + i.kul, 0xDD, (size_t)(i.bas->kullanilan - i.kul));
+    i.bas->kullanilan = kul;
+    for (KdlBolge *c = b->kabuk; c != i.kabuk; ) { KdlBolge *s = c->kabuk; kabuk_ver(c); c = s; }
+    b->bas = i.bas; b->son = i.son; b->kabuk = i.kabuk; b->eski_kul = i.eski_kul; b->blok_sayisi = i.blok;
+}
+void kdl_bolge_tur(KdlBolge *b, const KdlBolgeIsaret *m) {
+    if (b->eski_kul + b->bas->kullanilan >= m->sinir) isarete_don(b, m, m->kul);
+}
+void kdl_bolge_don(KdlBolge *b, const KdlBolgeIsaret *m) { isarete_don(b, m, m->on); }
 
 /* [D-840] E4k-A3c — HAM YAZIMDA YÜKSELTME (tasarım §9.4-2). `güvensiz` kodda ham işaretçi üzerinden
  * (`*p = v`) yazılan, bölge referansı taşıyan bir değer, hedef YIĞIN DIŞINDAYSA (fiziksel sayfa, küresel

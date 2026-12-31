@@ -1,0 +1,12 @@
+// [D-1503] Özel tipin yalın adı hiçbir yerde yazılamaz (T041): desen, `K<T>`, adaş işlev varken tip ve literal.
+kullan d1503_a;
+kullan d1503_b;
+işlev Giz() -> tam32 { ver 0; }
+işlev main() -> tam32 {
+    eşleş d1503_a::kur() { Giz { x } => { yazdir_tam(x); } }
+    eşleş d1503_a::kure() { GizE::A(n) => { yazdir_tam(n); } GizE::B => {} }
+    eşleş d1503_a::ic::kur() { GizI { x } => { yazdir_tam(x); } }
+    değişken g: Giz = Giz { x: 42 };
+    değişken k: GizG<tam32> = d1503_a::kurg();
+    ver d1503_b::GizG();
+}

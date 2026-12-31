@@ -62,3 +62,33 @@ genel işlev genis_deger(yuksek: tam64, alcak: tam64) -> tam64 {
     eğer y < -1073741824 { ver -4611686018427387904; }
     ver y * 4294967296 + a;
 }
+
+/// @başvuru
+/// @ad panikle İletiyi standart hataya yazar ve sıfıra bölme paniğini tetikler. | Geri dönmez.
+/// @ad tam32_sigdir tam32'ye çevirir. | Sığmıyorsa verilen iletiyle panik.
+/// @ad denetli_topla a ve b’yi toplar. | Tamsayı taşarsa iletiyle panik, kesirli tipte olağan toplama.
+/// @ad denetli_carp a ve b’yi çarpar. | Tamsayı taşarsa iletiyle panik, kesirli tipte olağan çarpma.
+/// @ad genis_deger yuksek × 2³² + alcak değerini verir. | Mutlak değer 2⁶²’yi aşarsa işareti koruyarak 2⁶²’ye kırpar.
+/// @örnek Sığan sonuçlar
+/// işlev main() -> tam32 {
+///     yazdir_tam(tam32_sigdir(37, "daraltma"));
+///     yazdir_tam(denetli_topla(8, 5, "toplam"));
+///     yazdir_tam(denetli_carp(8, 5, "çarpım"));
+///     yazdir_tam64(genis_deger(1, 2));
+///     ver 0;
+/// }
+/// @çıktı
+/// 37
+/// 13
+/// 40
+/// 4294967298
+/// @son
+/// @örnek Programı iletiyle durdurma
+/// işlev main() -> tam32 {
+///     panikle("PANIK: adet");
+///     ver 0;
+/// }
+/// @çıktı panik
+/// PANIK: adet
+/// PANIK: sifira bolme
+/// @son

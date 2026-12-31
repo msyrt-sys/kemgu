@@ -1,0 +1,27 @@
+// [D-1413] Varsayılan gövdede `kendin`in tipi bilinmeyen uygulayandır: başka tipe girmez, yalnız kendi özelliğini sağlar (T030), olmayan yöntem T007.
+özellik P {
+    işlev ad(&kendin) -> tam32;
+    işlev b(&kendin) -> tam32 { değişken k: metin = kendin; ver 1; }
+    işlev c(kendin) -> metin { ver kendin; }
+    işlev d(&kendin) -> tam32 { yazdir(kendin); ver kendin + 1; }
+    işlev e(&kendin) -> tam32 { ver kendin.n; }
+    işlev f(&kendin) -> tam32 { ver al(kendin); }
+    işlev g(&kendin) -> tam32 { ver kendin.olmayan(); }
+    işlev h(&kendin) -> tam32 { ver kendin.ad(); }
+    işlev i(&kendin) -> tam32 { değişken z: Dizi<metin> = [*kendin]; ver 0; }
+}
+işlev al(x: metin) -> tam32 { ver 0; }
+özellik Q { işlev q(&kendin) -> tam32; }
+işlev q_al<T: Q>(x: &T) -> tam32 { ver x.q(); }
+işlev p_al<A, K: Pr<A>>(k: &K, x: A) -> tam32 { ver 0; }
+özellik Pr<T> {
+    işlev ad(&kendin, x: T) -> T;
+    işlev a(&kendin) -> tam32 { ver q_al(kendin); }
+    işlev b(&kendin, x: T) -> tam32 { ver p_al(kendin, x) + p_al(kendin, 1); }
+    işlev c(&kendin, x: T) -> tam32 { değişken k = kendin; ver k.ad(x); }
+    işlev d(&kendin, x: T) -> T { değişken k = kendin; ver k.ad(x, x); }
+    işlev e(&kendin, x: T) -> tam32 { değişken k = kendin; ver k.yok(x); }
+    işlev f(&kendin) -> metin { ver (|| kendin)(); }
+    işlev g(kendin, x: T) -> T { değişken k = kendin; ver k.ad(x); }
+}
+işlev main() -> tam32 { ver 0; }

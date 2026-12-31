@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::regex · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::regex</h1>
+<p><a href="../../stdlib/regex.kem">Kaynak</a> · 11 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#Regex">Regex</a></li>
+<li><a href="#Eslesme">Eslesme</a></li>
+<li><a href="#derle">derle</a></li>
+<li><a href="#ara">ara</a></li>
+<li><a href="#grup_sayisi">grup_sayisi</a></li>
+<li><a href="#ara_gruplar">ara_gruplar</a></li>
+<li><a href="#grup_metin">grup_metin</a></li>
+<li><a href="#tam_eslesir">tam_eslesir</a></li>
+<li><a href="#eslesir">eslesir</a></li>
+<li><a href="#tum_bul">tum_bul</a></li>
+<li><a href="#degistir">degistir</a></li>
+</ul>
+<article id="Regex"><h3><a href="#Regex">Regex</a></h3>
+<p>Derlenmiş desenin çalıştırma durumunu tutar.</p><pre>genel yapı Regex { op: Dizi&lt;tam32&gt;; a: Dizi&lt;tam32&gt;; b: Dizi&lt;tam32&gt;; cr_alt: Dizi&lt;tam32&gt;; cr_ust: Dizi&lt;tam32&gt;; cls_bas: Dizi&lt;tam32&gt;; cls_adet: Dizi&lt;tam32&gt;; cls_ters: Dizi&lt;tam32&gt;; grup_say: tam32; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kapalı alanlar için derle kullan.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="Eslesme"><h3><a href="#Eslesme">Eslesme</a></h3>
+<p>Bir eşleşmenin başlangıcını ve uzunluğunu bayt cinsinden taşır.</p><pre>genel yapı Eslesme { genel baslangic: tam32; genel uzunluk: tam32; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Aynı metinle kullan.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="derle"><h3><a href="#derle">derle</a></h3>
+<p>desen metnini aramaya hazırlar.</p><pre>genel işlev derle(desen: metin) -&gt; sonuç&lt;Regex, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz desende hata.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#Regex">Regex</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ara"><h3><a href="#ara">ara</a></h3>
+<p>s içinde r’ye uyan ilk bayt aralığını bulur.</p><pre>genel işlev ara(r: &amp;değişken Regex, s: metin) -&gt; seçimlik&lt;Eslesme&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#Regex">Regex</a> <a href="#Eslesme">Eslesme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="grup_sayisi"><h3><a href="#grup_sayisi">grup_sayisi</a></h3>
+<p>r içindeki yakalama gruplarını sayar.</p><pre>genel işlev grup_sayisi(r: &amp;değişken Regex) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli desen ve UTF-8.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#Regex">Regex</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ara_gruplar"><h3><a href="#ara_gruplar">ara_gruplar</a></h3>
+<p>İlk eşleşmenin grup başlangıç ve bitişlerini verir.</p><pre>genel işlev ara_gruplar(r: &amp;değişken Regex, s: metin) -&gt; seçimlik&lt;Dizi&lt;tam32&gt;&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#Regex">Regex</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="grup_metin"><h3><a href="#grup_metin">grup_metin</a></h3>
+<p>s içinden yuvalar dizisindeki k numaralı grubu keser.</p><pre>genel işlev grup_metin(s: metin, yuvalar: Dizi&lt;tam32&gt;, k: tam32) -&gt; seçimlik&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Numara 1’den başlar, grup yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tam_eslesir"><h3><a href="#tam_eslesir">tam_eslesir</a></h3>
+<p>r’nin s metninin tamamına uyduğunu sınar.</p><pre>genel işlev tam_eslesir(r: &amp;değişken Regex, s: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli desen ve UTF-8.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#Regex">Regex</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslesir"><h3><a href="#eslesir">eslesir</a></h3>
+<p>r’nin s içinde herhangi bir yerde eşleştiğini sınar.</p><pre>genel işlev eslesir(r: &amp;değişken Regex, s: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli desen ve UTF-8.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#Regex">Regex</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tum_bul"><h3><a href="#tum_bul">tum_bul</a></h3>
+<p>s içinde çakışmayan tüm eşleşmeleri sırayla verir.</p><pre>genel işlev tum_bul(r: &amp;değişken Regex, s: metin) -&gt; Dizi&lt;Eslesme&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eşleşme yoksa boş dizi.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#Regex">Regex</a> <a href="#Eslesme">Eslesme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="degistir"><h3><a href="#degistir">degistir</a></h3>
+<p>s içindeki eşleşmelerin yerine yeni metnini koyar.</p><pre>genel işlev degistir(r: &amp;değişken Regex, s: metin, yeni: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eşleşme yoksa içerik değişmez.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yakalama grubunu okuma</a> <a href="#Regex">Regex</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Yakalama grubunu okuma</h2>
+<div class="baglar"><a href="#Regex">Regex</a> <a href="#Eslesme">Eslesme</a> <a href="#derle">derle</a> <a href="#ara">ara</a> <a href="#grup_sayisi">grup_sayisi</a> <a href="#ara_gruplar">ara_gruplar</a> <a href="#grup_metin">grup_metin</a> <a href="#tam_eslesir">tam_eslesir</a> <a href="#eslesir">eslesir</a> <a href="#tum_bul">tum_bul</a> <a href="#degistir">degistir</a></div>
+<pre class="program"><code>kullan stdlib::regex::*;
+işlev incele(r: Regex) {
+    değişken s = &quot;baa-a&quot;;
+    yazdir_tam(grup_sayisi(&amp;değişken r));
+    eşleş ara(&amp;değişken r, s) {
+        değer(e) =&gt; { değişken yer: Eslesme = e; yazdir_tam(yer.baslangic); }
+        hiç =&gt; { yazdir_metin(&quot;yok&quot;); }
+    }
+    eşleş ara_gruplar(&amp;değişken r, s) {
+        değer(y) =&gt; {
+            eşleş grup_metin(s, y, 1) {
+                değer(t) =&gt; { yazdir_metin(t); }
+                hiç =&gt; { yazdir_metin(&quot;grup yok&quot;); }
+            }
+        }
+        hiç =&gt; { yazdir_metin(&quot;yok&quot;); }
+    }
+    eğer eslesir(&amp;değişken r, s) { yazdir_metin(&quot;evet&quot;); }
+    eğer değil tam_eslesir(&amp;değişken r, s) { yazdir_metin(&quot;hayır&quot;); }
+    yazdir_tam(dizi_boyut(tum_bul(&amp;değişken r, s)));
+    yazdir_metin(degistir(&amp;değişken r, s, &quot;X&quot;));
+}
+işlev main() -&gt; tam32 {
+    eşleş derle(&quot;(a+)&quot;) {
+        hata(h) =&gt; { yazdir_metin(h); ver 1; }
+        tamam(r) =&gt; { incele(r); }
+    }
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>1
+1
+aa
+evet
+hayır
+2
+bX-X
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

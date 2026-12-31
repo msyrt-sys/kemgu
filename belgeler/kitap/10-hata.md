@@ -25,6 +25,10 @@ kişi sayısı pozitif olmalı
 
 İkinci çağrıda böleni kullanmadan önce denetledik. Sıfıra tamsayı bölme panik üretir.
 `eşleş` paniği yakalayamaz. Burada çağıran, `hata` içindeki metni yazıp çalışmayı sürdürür.
+
+[Panikte](../dil/panik.md) standart çıktı boşaltılır. Açık dosyada ise
+yalnız daha önce başarıyla boşalttığın veriye güven. `dosya_yaz(f, "")`
+tamponu boşaltır. Fiziksel diskte kalıcılık için güvence vermez.
 Bölüm sıfıra doğru kırpılır. Örneğin −11 bölü 3 işleminin sonucu −3 olur.
 
 ## Başarıyı bir sonraki adıma taşı
@@ -84,6 +88,26 @@ ekrana yazılmaz. Programı çalıştırdıktan hemen sonra Bash'te `echo $?`
 ile çıkış kodunu görebilirsin. Bu örnek sıfırdan farklı kodla sonlanır.
 [Aritmetik ve sonlanma](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-cal-001)
 bölümünde diğer aritmetik işlemleri de bulabilirsin.
+
+## Dizinin uzunluğunu oku
+
+JSON, metinle veri taşıma biçimidir. Köşeli ayraçlar dizi kurar.
+Ayrıştırma başarılıysa `json_uzunluk` ile bu dizinin öğelerini say.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::json::{json_ayristir, json_uzunluk};
+işlev main() -> tam32 {
+    eşleş json_ayristir("[5, 10, 15]") {
+        tamam(d) => { yazdir_tam(json_uzunluk(d)); }
+        hata(m) => { yazdir_metin(m); }
+    }
+    ver 0;
+}
+```
+```cikti
+3
+```
 
 ## Alıştırma 1
 

@@ -33,9 +33,22 @@ işlev doldur(s: metin, n: tam32) -> metin {
 }
 işlev fat_kisa_ad_kullanimda(ad: metin, mevcut: Dizi<metin>) -> mantıksal {
     değişken i: tam32 = 0;
+    // Üretilen aday daima büyük ASCII. ASCII dışı bayt ona eşit olamaz.
+    değişken n: tam32=metin_uzunluk(ad);
     iken i < dizi_boyut(mevcut) {
         değişken s: metin = dizi_al(mevcut, i);
-        eğer metin_esit(ad, buyuk_ascii(s)) { ver doğru; } i = i + 1;
+        eğer metin_uzunluk(s)==n {
+            değişken j: tam32=0;
+            değişken ayni: mantıksal=doğru;
+            iken j<n ve ayni {
+                değişken c: tam32=(metin_bayt(s,j) olarak tam32)&255;
+                eğer c>=97 ve c<=122 { c=c-32; }
+                ayni=c==(metin_bayt(ad,j) olarak tam32);
+                j=j+1;
+            }
+            eğer ayni { ver doğru; }
+        }
+        i=i+1;
     }
     ver yanlış;
 }
@@ -74,7 +87,8 @@ genel işlev kisa_ad_duz(ad: metin) -> metin {
     eğer nokta<n { uzanti=metin_kes(a,nokta+1,n-nokta-1); }
     ver metin_birlestir(govde,doldur(uzanti,3));
 }
-genel işlev kisa_ad_uret(ad: metin, mevcut: Dizi<metin>) -> sonuç<metin, metin> {
+genel yapı KisaAday { genel govde: metin; genel uzanti: metin; }
+genel işlev kisa_ad_aday(ad: metin) -> sonuç<KisaAday,metin> {
     değişken k: Dizi<tam32> = utf8_coz(ad);
     değişken bas: tam32 = 0;
     değişken son: tam32 = dizi_boyut(k);
@@ -88,18 +102,31 @@ genel işlev kisa_ad_uret(ad: metin, mevcut: Dizi<metin>) -> sonuç<metin, metin
     değişken uzanti: metin = "";
     eğer nokta < son { uzanti = temizle(k, nokta + 1, son); }
     eğer metin_uzunluk(uzanti) > 3 { uzanti = metin_kes(uzanti, 0, 3); }
-    değişken aday: metin = metin_birlestir(doldur(govde, 8), doldur(uzanti, 3));
-    eğer değil lfn_gerekli_mi(ad) ve değil fat_kisa_ad_kullanimda(aday, mevcut) { ver tamam(aday); }
-    değişken n: tam32 = 1;
-    değişken azami: tam32 = dizi_boyut(mevcut);
-    eğer azami > 999998 { azami = 999998; }
-    iken n <= azami + 1 {
-        değişken sonek: metin = metin_birlestir("~", ondalik(n));
-        değişken tut: tam32 = 8 - (metin_uzunluk(sonek) olarak tam32);
-        eğer tut > (metin_uzunluk(govde) olarak tam32) { tut = metin_uzunluk(govde) olarak tam32; }
-        aday = metin_birlestir(doldur(metin_birlestir(metin_kes(govde, 0, tut), sonek), 8), doldur(uzanti, 3));
-        eğer değil fat_kisa_ad_kullanimda(aday, mevcut) { ver tamam(aday); }
-        n = n + 1;
-    }
-    ver hata("kisa ad dolu");
+    ver tamam(KisaAday { govde: govde, uzanti: uzanti });
+}
+// Uzun ad kaydı gerekmeyen adın ham alanı, aksi hâlde boş.
+genel işlev kisa_ad_dogrudan(ad: metin, a: KisaAday) -> metin {
+    eğer lfn_gerekli_mi(ad) { ver ""; }
+    ver metin_birlestir(doldur(a.govde, 8), doldur(a.uzanti, 3));
+}
+genel işlev kisa_ad_numarali(a: KisaAday, n: tam32) -> metin {
+    değişken sonek: metin = metin_birlestir("~", ondalik(n));
+    değişken tut: tam32 = 8 - (metin_uzunluk(sonek) olarak tam32);
+    eğer tut > (metin_uzunluk(a.govde) olarak tam32) { tut = metin_uzunluk(a.govde) olarak tam32; }
+    ver metin_birlestir(doldur(metin_birlestir(metin_kes(a.govde, 0, tut), sonek), 8), doldur(a.uzanti, 3));
+}
+genel işlev kisa_ad_uret(ad: metin, mevcut: Dizi<metin>) -> sonuç<metin, metin> {
+    eşleş kisa_ad_aday(ad) { hata(e) => { ver hata(e); } tamam(a) => {
+        değişken aday: metin = kisa_ad_dogrudan(ad, a);
+        eğer metin_uzunluk(aday) > 0 ve değil fat_kisa_ad_kullanimda(aday, mevcut) { ver tamam(aday); }
+        değişken n: tam32 = 1;
+        değişken azami: tam32 = dizi_boyut(mevcut);
+        eğer azami > 999998 { azami = 999998; }
+        iken n <= azami + 1 {
+            aday = kisa_ad_numarali(a, n);
+            eğer değil fat_kisa_ad_kullanimda(aday, mevcut) { ver tamam(aday); }
+            n = n + 1;
+        }
+        ver hata("kisa ad dolu");
+    } }
 }

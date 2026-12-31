@@ -1,0 +1,19 @@
+commit=766ed45494f79633fb3959c600af4f358125ad91 tarih=2026-12-29
+KAPI calistir_cli_kahin rc=0
+CLI 51 senaryo, 0 hata
+KAPI calistir_rt_kahin rc=0
+RT beklenen.tsv 118 satır GEÇTİ
+KAPI calistir_dil_tanimi rc=0
+gcc           -Wall -Wextra -Wpedantic -std=c11 -g -O0 -MMD -MP -O2 -c -o build/kdl_runtime.o runtime/kdl_runtime.c
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.155s
+
+OK
+Kural korpusu geçti. 137 çift, 278 tam hüküm.
+anahtar.md · 46 kayıt
+yerlesik.md · 137 kayıt
+tani.md · 234 kayıt
+Dil tanımı geçti. 40 kural, 117 doğrulama.
+KAPI calistir_anahtar_kelime_kapisi rc=0
+=== anahtar kelime kapısı: 46 sözcüğün tamamı gramerde geçiyor ===

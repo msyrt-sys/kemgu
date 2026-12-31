@@ -98,10 +98,16 @@ class Birim:
     dis: dict
     yollar: tuple = ()
     smp: bool = False
+    konuk_dizini: str = ""
+
+    @property
+    def dosya_adi(self):
+        # Kullanıcı ve sınama konuğu adaş olabilir. ABI kuralları asıl adı kullanır.
+        return "-".join(filter(None, (self.hedef, self.konuk_dizini, self.ad))) + ".kem"
 
     def ir(self, dizin):
         bellek()
-        yol = dizin / (self.hedef + "-" + self.ad + ".kem")
+        yol = dizin / self.dosya_adi
         yol.write_bytes(self.kaynak.encode("utf-8"))
         if self.smp:
             bagla(yol, arm=self.hedef == ARM)
@@ -154,7 +160,12 @@ def konuklar(dizin):
         kod = oku(yol)
         if not re.search(r"^\s*işlev\s+kullanici_main\s*\(", kod, re.M):
             continue
-        if yol.name == "surec108.kem":
+        if yol == Path("tests/hizos173/is.kem"):
+            # tools/hizos/hazirla.program aynı kitaplığı mt_ayir ve mt_iade için ekler.
+            kod = oku("runtime/kullanici/ortak/kem_metin_arac.kem") + "\n" + kod
+            yol = dizin / yol.name
+            yol.write_text(kod, encoding="utf-8", newline="")
+        elif yol.name == "surec108.kem":
             # surec108.zincir_elf, ortak yordamları main'den önce birleştirir.
             taban = yol.with_name("kaynak_omru.kem")
             kod = oku(taban).split("işlev kullanici_main(")[0] + kod
@@ -232,7 +243,8 @@ def kullanici(tarif, dizin, tum):
                 except Hazir as kaynak:
                     bayrak = ["--tahliye"] if p.stem in elf.TAHLIYELI else []
                     yield Birim(AELF if arm else XELF, p.stem, kaynak.args[0],
-                                bayrak + ["--mimari", "arm64" if arm else "x86_64-none"], {}, tuple(okunan))
+                                bayrak + ["--mimari", "arm64" if arm else "x86_64-none"], {}, tuple(okunan),
+                                konuk_dizini="-".join(p.parent.parts) if p.is_relative_to("tests") else "")
                 else:
                     raise ValueError("ELF derleme sınırı değişti")
 
@@ -521,10 +533,9 @@ def arac_istekleri(b, dizin, tanim, abi):
     mim = "aarch64" if b.hedef == AELF else "x86_64"
     dis = tanim.copy()
     for p in (elf.KEMGU_KESIR_ABI, elf.KEMGU_ONDALIK):
-        dis.update(c_tanimlari(f"clang -target {mim}-unknown-none -ffreestanding -mgeneral-regs-only -c -o $@", str(p)))
-    # Konuk derleyicisinin C köprüsü binary64 bitlerini genel yazmaçta taşır.
-    for ad, c, kem in (("kdl_metin_kesirli", "i64(ptr)", "double(ptr)"),
-                       ("kdl_kesirli_metin", "ptr(i64)", "ptr(double)"),
+        dis.update(c_tanimlari(f"clang -target {mim}-unknown-none -ffreestanding {' '.join(elf.kullanici_bayraklari(b.hedef == AELF))} -c -o $@", str(p)))
+    for ad, c, kem in (("kdl_metin_kesirli", "double(ptr)", "double(ptr)"),
+                       ("kdl_kesirli_metin", "ptr(double)", "ptr(double)"),
                        ("kdl_metin_kesirli_gecerli", "i32(ptr)", "i1(ptr)")):
         if dis.get(ad) != c:
             raise ValueError(f"{b.hedef} konuk C köprüsü {ad} {dis.get(ad)} ≠ {c}")
@@ -570,7 +581,7 @@ def kapi(tarif, dizin):
     birimler = [*temel(tarif, dizin, True), *ekler(tarif)]
     from collections import Counter
     sayi = Counter(b.hedef for b in birimler)
-    if set(sayi) != set(HEDEFLER[1:]) or len({(b.hedef, b.ad) for b in birimler}) != len(birimler):
+    if set(sayi) != set(HEDEFLER[1:]) or len({b.dosya_adi for b in birimler}) != len(birimler):
         raise ValueError(f"Eksik hedef veya çift birim {sayi}")
     with ThreadPoolExecutor(2) as havuz:
         gorevler = [havuz.submit(olc, b, dizin, abi) for b in birimler]

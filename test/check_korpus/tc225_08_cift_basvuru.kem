@@ -1,0 +1,12 @@
+// [D-1545] Ayrı ad, ayrı alan, ayrı kökün aynı adlı alanı, iç içe ayrı çağrı ve biri salt okunur başvuru geçerlidir.
+yapı I { c: tam32; d: tam32; }
+yapı K { a: tam32; b: tam32; i: I; }
+işlev f(a: &değişken tam32, b: &değişken tam32) -> tam32 { ver 1; }
+işlev s(a: &tam32, b: &değişken tam32) { }
+işlev t(a: &değişken tam32, n: tam32) { }
+işlev u(a: &değişken tam32, b: &değişken I) { }
+işlev a(x: tam32, y: tam32) { f(&değişken x, &değişken y); }
+işlev b(k: K, m: K) { f(&değişken k.a, &değişken k.b); f(&değişken k.a, &değişken m.a); f(&değişken k.i.c, &değişken k.i.d); u(&değişken k.a, &değişken k.i); }
+işlev c(x: tam32, y: tam32) { t(&değişken x, f(&değişken x, &değişken y)); }
+işlev d(x: tam32) { s(&x, &değişken x); }
+işlev main() -> tam32 { ver 0; }

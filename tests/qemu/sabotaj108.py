@@ -45,10 +45,11 @@ def arm(w, d):
     for eski, yeni in (
             ('kg_yaz64(kg_oku64(c+144)+200,AEL_OKSUZ);', 'ael_kapat(c);'),
             ('ekran.son=kg_oku64(zaman);', ''),
-            ('ael_ac(d,y,argv,ael_ortam(r),pid)', 'ael_ac(d,y,argv,[],pid)'),
+            ('ael_ac(d,y,argv,ael_ortam(r),pid,doğru)', 'ael_ac(d,y,argv,[],pid,doğru)'),
             ('eğer av_paket_sahibi==r { av_paket_sahibi=0; }', '')):
         k = degistir(k, eski, yeni)
     bekle = k[k.index('işlev av_ag_bekle('):k.index('işlev av_elf_tcp(')]
+    assert bekle.count('t+8') == 2
     k = degistir(k, bekle, bekle.replace('t+8', 's+24'))
     img = imaj(w, k, d)
     adlar = ['zincir', 'soket', 'ekran', 'paket', 'ortam']

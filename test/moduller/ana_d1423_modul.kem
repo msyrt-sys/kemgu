@@ -1,0 +1,6 @@
+// [D-1423] Ayrı modüllerin aynı adlı `S` yapıları aynı özelliği uygulayabilir; yöntemsiz özelliği iki dosya aynı tipe uygulayabilir.
+kullan d1414_m;
+kullan d1423_a;
+kullan d1414_m::{S, M, Im};
+uygula Im için M {}
+işlev main() -> tam32 { değişken s = S { n: 1 }; ver d1423_a::bir_a() * 20 + s.v() * 2; }

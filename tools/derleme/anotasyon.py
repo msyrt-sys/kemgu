@@ -8,6 +8,8 @@ import argparse, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from onbellek188 import Onbellek, acik
+
 KOK = Path(__file__).resolve().parents[2]
 ACIK = KOK / 'test/olcum/anotasyon_acik.tsv'
 DIZINLER = ('test/cg_korpus', 'test/snapshots', 'test/ornekler')
@@ -21,10 +23,26 @@ def kos(derleyici, kaynak, ikili):
     i = subprocess.run([derleyici, '--llvm', str(kaynak)], capture_output=True, cwd=KOK)
     if i.returncode:
         return 'RED'
-    g = subprocess.run(['clang', '-w', '-O0', '-x', 'ir', '-', '-x', 'none', 'build/kdl_runtime.o', '-lm', '-lpthread',
-                        '-o', str(ikili)], input=i.stdout, capture_output=True, cwd=KOK)
-    if g.returncode:
+    # Eşdeğer yazım ve anotasyon kapıları aynı kaynakları deniyor. Yalnız
+    # nesneyi paylaş. Çalışma zamanını yeniden bağla, her varyantı çalıştır.
+    nesne = ikili.with_name(ikili.name + '.o')
+    bayrak = ['-w', '-O0']
+
+    def uret():
+        subprocess.run(['clang', *bayrak, '-x', 'ir', '-', '-c', '-o', nesne],
+                       input=i.stdout, capture_output=True, cwd=KOK, check=True)
+
+    try:
+        if acik():
+            Onbellek().al(i.stdout, bayrak, nesne, uret)
+        else:
+            uret()
+        subprocess.run(['clang', nesne, 'build/kdl_runtime.o', '-lm', '-lpthread', '-o', ikili],
+                       capture_output=True, cwd=KOK, check=True)
+    except subprocess.CalledProcessError:
         return 'GECERSIZ'
+    finally:
+        nesne.unlink(missing_ok=True)
     try:
         r = subprocess.run([str(ikili)], capture_output=True, timeout=30, stdin=subprocess.DEVNULL, cwd=KOK)
     except subprocess.TimeoutExpired:

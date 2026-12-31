@@ -1,0 +1,17 @@
+// Bir ölçüm dizisinde eşik altında kalan değerler yok sayılır.
+işlev main() -> tam32 {
+    değişken n = metin_tam(arg_al(1)) olarak tam32;
+    değişken i = 0;
+    değişken toplam: tam64 = 0;
+    iken i < n {
+        değişken x: seçimlik<tam64> = hiç;
+        eğer i % 7 < 3 { x = değer(8589934592 + (i olarak tam64)); }
+        eşleş x {
+            değer(v) => { toplam = toplam + v; }
+            hiç => { toplam = toplam - 1; }
+        }
+        i = i + 1;
+    }
+    yazdir_tam64(toplam);
+    ver 0;
+}

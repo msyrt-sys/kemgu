@@ -1,0 +1,161 @@
+// Her ölçüm ayrı süreç. Girdi kurulumu ve tam çıktı özeti iki işaretin dışında.
+kullan stdlib::dizi::{ toplam_tam, min_tam, maks_tam, filtre, benzersiz, harita, indirgeme };
+kullan stdlib::metin::{ indeks, say, bol_metin, sozluk_karsilastir, kod_noktalari };
+kullan stdlib::json::{ json_ayristir, JsonDeger };
+kullan stdlib::tablo::{ tablo_olustur, tablo_koy, tablo_bul, tablo_sil };
+
+işlev ozet185(a: Dizi<tam32>) {
+    değişken s = 0;
+    için x: a { s = s*31 + x; }
+    yazdir_tam(dizi_boyut(a));
+    yazdir_tam(s);
+}
+
+işlev oge185(x: tam32) -> tam32 {
+    değişken y = x;
+    değişken i = 0;
+    iken i < 512 { y = y*y + 17; i = i + 1; }
+    ver y;
+}
+
+işlev main() -> tam32 {
+    değişken is = arg_al(1);
+    değişken n = metin_tam(arg_al(2)) olarak tam32;
+    değişken i = 0;
+    değişken s: tam64 = 0;
+    eğer is == "matris" {
+        değişken a: Dizi<tam32> = dizi_olustur(n*n);
+        değişken b: Dizi<tam32> = dizi_olustur(n*n);
+        iken i < n*n {
+            dizi_ekle(a, (i/n)*(i%n)%7);
+            dizi_ekle(b, (i/n+i%n)%5);
+            i = i + 1;
+        }
+        bas185();
+        değişken d = @mat@(a, b, n, n, n);
+        bit185();
+        ozet185(d);
+        ver 0;
+    }
+    eğer is == "tablo" {
+        değişken t = @kur@(2*n);
+        bas185();
+        iken i < n { s = s + (@koy@(t, i*2*n, i) olarak tam64); i = i + 1; }
+        bit185();
+        i = 0;
+        bas185();
+        iken i < n {
+            eşleş @bul@(t, i*2*n) { değer(x) => { s = s + (x olarak tam64); } hiç => { ver 2; } }
+            i = i + 1;
+        }
+        bit185();
+        i = 0;
+        bas185();
+        iken i < n { eğer @sil@(t, i*2*n) { s = s + 1; } i = i + 1; }
+        bit185();
+        yazdir_tam64(s);
+        ver 0;
+    }
+    eğer is == "metin" {
+        değişken a: Dizi<tam8> = dizi_olustur(n+2);
+        iken i < n { dizi_ekle(a, 97); i = i + 1; }
+        değişken y = metin_baytlardan(a, 0, n);
+        dizi_ekle(a, 44);
+        değişken x = metin_baytlardan(a, 0, n+1);
+        bas185();
+        değişken r = indeks(x, ",");
+        bit185();
+        eşleş r { değer(k) => { yazdir_tam(k); } hiç => { ver 3; } }
+        bas185();
+        değişken adet = say(x, ",");
+        bit185();
+        yazdir_tam(adet);
+        bas185();
+        değişken fark = sozluk_karsilastir(x, y);
+        bit185();
+        yazdir_tam(fark);
+        bas185();
+        değişken parca = bol_metin(x, ",");
+        bit185();
+        yazdir_tam(dizi_boyut(parca));
+        için z: parca { yazdir_tam(metin_uzunluk(z)); }
+        bas185();
+        değişken kod = kod_noktalari(x);
+        bit185();
+        ozet185(kod);
+        a[0] = 34;
+        a[n] = 34;
+        değişken json = metin_baytlardan(a, 0, n+1);
+        bas185();
+        değişken sonuc = json_ayristir(json);
+        bit185();
+        eşleş sonuc { tamam(j) => {
+            eşleş j { JsonDeger::Metin(m) => { yazdir_tam(metin_uzunluk(m)); } _ => { ver 4; } }
+        } hata(_) => { ver 5; } }
+        ver 0;
+    }
+    eğer is == "sayi" {
+        değişken x = arg_al(3);
+        bas185();
+        iken i < n {
+            eşleş json_ayristir(x) { tamam(j) => {
+                eşleş j { JsonDeger::Sayi(v) => { s = s + v; } _ => { ver 4; } }
+            } hata(_) => { ver 5; } }
+            i = i + 1;
+        }
+        bit185();
+        yazdir_tam64(s);
+        ver 0;
+    }
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    iken i < n {
+        değişken x = i % 37 - 12;
+        eğer is == "sirala" veya is == "genel" { x = i*1664525 + 1013904223; }
+        eğer is == "kume" { x = i % (n/2); }
+        dizi_ekle(a, x);
+        i = i + 1;
+    }
+    eğer is == "sirala" {
+        bas185();
+        @sirala@(a);
+        bit185();
+        ozet185(a);
+    } değilse eğer is == "genel" {
+        bas185();
+        hizli_sirala(a);
+        bit185();
+        ozet185(a);
+    } değilse eğer is == "kume" {
+        bas185();
+        değişken b = @kume@(a);
+        bit185();
+        ozet185(b);
+    } değilse eğer is == "esle" {
+        bas185();
+        değişken b = @esle@;
+        bit185();
+        ozet185(b);
+        bas185();
+        değişken toplam = @indirge@;
+        bit185();
+        yazdir_tam64(toplam);
+    } değilse eğer is == "dizi" {
+        bas185();
+        değişken v = toplam_tam(a);
+        bit185();
+        yazdir_tam(v);
+        bas185();
+        değişken enaz = min_tam(a);
+        bit185();
+        eşleş enaz { değer(h) => { yazdir_tam(h); } hiç => { ver 6; } }
+        bas185();
+        değişken encok = maks_tam(a);
+        bit185();
+        eşleş encok { değer(h) => { yazdir_tam(h); } hiç => { ver 7; } }
+        bas185();
+        değişken b = @suz@;
+        bit185();
+        ozet185(b);
+    } değilse { ver 8; }
+    ver 0;
+}

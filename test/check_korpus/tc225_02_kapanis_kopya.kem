@@ -1,0 +1,16 @@
+// [D-1551] Kapanışın kendi yereli, parametresi, gölgeleyen adı; başvuru ve dizi öğesi üzerinden yazma; küresel değişken geçerlidir.
+yapı K { a: tam32; }
+yapı W { r: &değişken K; }
+küresel değişken G: tam32 = 1;
+işlev yerel(x: tam32) -> tam32 { değişken f = |p: tam32| { değişken y = x; y = y + 1; p = p + y; ver p; }; ver f(1); }
+işlev golge(x: tam32) -> tam32 { değişken f = || { değişken x = 2; x = x + 1; ver x; }; ver f() + x; }
+işlev dongu(x: tam32) -> tam32 { değişken f = || { değişken t = 0; için x: [1, 2] { x = x + 1; t = t + x; } ver t; }; ver f() + x; }
+işlev desen(x: tam32) -> tam32 { değişken f = || { eşleş değer(3) { değer(x) => { x = x + 1; ver x; } hiç => { ver 0; } } }; ver f() + x; }
+işlev basvuru(r: &değişken K) { değişken f = || { r.a = 6; }; f(); }
+işlev ic_basvuru(w: W) { değişken f = || { w.r.a = 6; }; f(); }
+işlev sayi(r: &değişken tam32) { değişken f = || { güvensiz { *r = 7; } }; f(); }
+işlev oge(d: Dizi<K>, s: Dizi<tam32>) { değişken f = || { d[0].a = 6; s[0] = 6; dizi_ekle(s, 1); }; f(); }
+işlev param() { değişken k = K { a: 1 }; değişken f = |r: &değişken K| { r.a = 6; }; f(&değişken k); }
+işlev kure() { değişken f = || { güvensiz { G = 5; } }; f(); }
+işlev disari(x: tam32) -> tam32 { değişken f = || x + 1; x = 5; ver f() + x; }
+işlev main() -> tam32 { ver 0; }

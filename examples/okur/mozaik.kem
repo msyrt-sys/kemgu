@@ -1,0 +1,205 @@
+// İkili bir görüntüyü dönüştür. Her kare ya dolu ya açık.
+// Örnek: mozaik '#../.##' 'sağ' 'ayna'
+yapı Resim {
+    en: tam32;
+    boy: tam32;
+    boya: Dizi<tam32>;
+}
+
+işlev satırları_oku(s: metin) -> sonuç<Resim, metin> {
+    değişken n = metin_uzunluk(s);
+    eğer n == 0 veya n > 1055 {
+        ver hata("boy");
+    }
+    değişken en = 0;
+    değişken boy = 1;
+    değişken x = 0;
+    değişken i = 0;
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    iken i < n {
+        // Alfabe ASCII ile sınırlı. Çok baytlı harfi ortadan kesme.
+        eğer (metin_bayt(s, i) olarak tam32) < 0 {
+            ver hata("simge");
+        }
+        değişken c = metin_kes(s, i, 1);
+        eğer c == "/" {
+            eğer boy == 1 {
+                en = x;
+            }
+            eğer x == 0 veya x != en {
+                ver hata("genişlik");
+            }
+            x = 0;
+            boy = boy + 1;
+            eğer boy > 32 {
+                ver hata("boy");
+            }
+        } değilse {
+            eğer c == "#" {
+                dizi_ekle(d, 1);
+            } değilse {
+                eğer c != "." {
+                    ver hata("simge");
+                }
+                dizi_ekle(d, 0);
+            }
+            x = x + 1;
+            eğer x > 32 {
+                ver hata("boy");
+            }
+        }
+        i = i + 1;
+    }
+    eğer boy == 1 {
+        en = x;
+    }
+    eğer x != en {
+        ver hata("genişlik");
+    }
+    ver tamam(Resim { en: en, boy: boy, boya: d });
+}
+
+// Çerçeve dışında kalan komşular açıktır.
+işlev renk(r: Resim, x: tam32, y: tam32) -> tam32 {
+    eğer x < 0 veya x >= r.en veya y < 0 veya y >= r.boy {
+        ver 0;
+    }
+    ver dizi_al(r.boya, y * r.en + x);
+}
+
+işlev komşular(r: Resim, x: tam32, y: tam32) -> tam32 {
+    değişken yatay = renk(r, x - 1, y) + renk(r, x + 1, y);
+    değişken düşey = renk(r, x, y - 1) + renk(r, x, y + 1);
+    ver yatay + düşey;
+}
+
+// Her dönüşüm yeni bir diziye yazar. Böylece kalınlaştırma bir
+// geçişte yalnız bir kare ilerler.
+işlev örnekle(r: Resim, x: tam32, y: tam32, kip: metin) -> tam32 {
+    eğer kip == "sağ" {
+        ver renk(r, y, r.boy - 1 - x);
+    }
+    eğer kip == "sol" {
+        ver renk(r, r.en - 1 - y, x);
+    }
+    eğer kip == "ayna" {
+        ver renk(r, r.en - 1 - x, y);
+    }
+    değişken b = renk(r, x, y);
+    eğer kip == "ters" {
+        ver 1 - b;
+    }
+    değişken k = komşular(r, x, y);
+    eğer kip == "büyüt" ve k > 0 {
+        ver 1;
+    }
+    eğer kip == "aşındır" ve k < 4 {
+        ver 0;
+    }
+    eğer kip == "kenar" ve k == 4 {
+        ver 0;
+    }
+    ver b;
+}
+
+işlev dönüştür(r: Resim, kip: metin) -> sonuç<Resim, metin> {
+    değişken en = r.en;
+    değişken boy = r.boy;
+    eğer kip == "sağ" veya kip == "sol" {
+        en = r.boy;
+        boy = r.en;
+    } değilse {
+        eğer kip != "ayna" ve kip != "ters" ve kip != "kenar" {
+            eğer kip != "büyüt" ve kip != "aşındır" {
+                ver hata("komut");
+            }
+        }
+    }
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    değişken y = 0;
+    iken y < boy {
+        değişken x = 0;
+        iken x < en {
+            dizi_ekle(d, örnekle(r, x, y, kip));
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    ver tamam(Resim { en: en, boy: boy, boya: d });
+}
+
+işlev çiz(r: Resim) {
+    değişken y = 0;
+    iken y < r.boy {
+        değişken satır = "";
+        değişken x = 0;
+        iken x < r.en {
+            değişken simge = ".";
+            eğer renk(r, x, y) == 1 {
+                simge = "#";
+            }
+            satır = metin_birlestir(satır, simge);
+            x = x + 1;
+        }
+        yazdir_metin(satır);
+        y = y + 1;
+    }
+}
+
+işlev ölç(r: Resim) {
+    değişken alan = 0;
+    değişken çevre = 0;
+    değişken y = 0;
+    iken y < r.boy {
+        değişken x = 0;
+        iken x < r.en {
+            eğer renk(r, x, y) == 1 {
+                alan = alan + 1;
+                // Bir dolu komşu ortak kenarı dış çevreden çıkarır.
+                çevre = çevre + 4 - komşular(r, x, y);
+            }
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    yazdir_metin(metin_birlestir("alan ", tam_metin(alan olarak tam64)));
+    yazdir_metin(metin_birlestir("çevre ", tam_metin(çevre olarak tam64)));
+}
+
+işlev çalıştır(ilk: Resim) -> metin {
+    değişken r = ilk;
+    değişken i = 2;
+    iken i < arg_sayi() {
+        eşleş dönüştür(r, arg_al(i)) {
+            tamam(yeni) => {
+                r = yeni;
+            }
+            hata(m) => {
+                ver m;
+            }
+        }
+        i = i + 1;
+    }
+    çiz(r);
+    ölç(r);
+    ver "";
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() < 2 veya arg_sayi() > 18 {
+        yazdir_metin("HATA girdi");
+        ver 0;
+    }
+    eşleş satırları_oku(arg_al(1)) {
+        hata(m) => {
+            yazdir_metin(metin_birlestir("HATA ", m));
+        }
+        tamam(r) => {
+            değişken sorun = çalıştır(r);
+            eğer sorun != "" {
+                yazdir_metin(metin_birlestir("HATA ", sorun));
+            }
+        }
+    }
+    ver 0;
+}

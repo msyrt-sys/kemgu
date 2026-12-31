@@ -1,0 +1,10 @@
+// Python: (2**20-65536)//4096 = 240. Her sayfanın iki ucu da diskten gelmeli.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<240 {
+        değişken p: tam64=0x54300000+i*4096;
+        eğer sis_bayt_al(p)!=(i+1) olarak tam32 veya sis_bayt_al(p+4095)!=(255-i) olarak tam32 { ver 9; }
+        i=i+1;
+    }
+    ver 0;
+}

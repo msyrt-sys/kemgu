@@ -1,0 +1,26 @@
+// [D-1418] Değiştirebilen başvuru `&değişken kendin` isteyen sınırı sağlar; yalnız okuyan özelliği `&S` de sağlar.
+özellik Deg { işlev artir(&değişken kendin); }
+özellik Dv { işlev oku(&kendin) -> tam32; işlev arti(&değişken kendin) { kendin.oku(); } }
+özellik Ok { işlev oku2(&kendin) -> tam32; işlev kop(kendin) -> tam32; }
+yapı S { n: tam32; }
+uygula Deg için S { işlev artir(&değişken kendin) { kendin.n = kendin.n + 1; } }
+uygula Dv için S { işlev oku(&kendin) -> tam32 { ver kendin.n; } }
+uygula Ok için S { işlev oku2(&kendin) -> tam32 { ver kendin.n; } işlev kop(kendin) -> tam32 { kendin.n = 9; ver kendin.n; } }
+yapı M { n: tam32; }
+uygula M { işlev al<T: Deg>(&kendin, x: T) { x.artir(); } }
+işlev yap<T: Deg>(x: T) { x.artir(); }
+işlev ya2<T: Dv>(x: T) { x.arti(); }
+işlev ref<T: Deg>(x: &değişken T) { x.artir(); }
+işlev oku<T: Ok>(x: T) -> tam32 { ver x.oku2() + x.kop(); }
+işlev ar2<T: Deg>(x: &değişken T) { yap(x); }
+işlev main() -> tam32 {
+    değişken s = S { n: 1 }; değişken m = M { n: 1 };
+    değişken n: &S = &s;
+    ref(&değişken s);
+    yap(&değişken s);
+    yap(s);
+    yazdir_tam(oku(n) + oku(&s)); ar2(&değişken s); ya2(&değişken s);
+    m.al(&değişken s);
+    yazdir_tam(s.n);
+    ver 0;
+}

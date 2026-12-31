@@ -1,0 +1,252 @@
+// UEFI kabuğunda tek sahip BSP'dir. AP de kzs_hizmet üzerinden gelir.
+kullan runtime::kem_dosya_onbellek::{ do_boy, do_kur, do_dogrula, do_ad, do_oku, do_doldur, do_kopyala, do_yazildi, do_iptal, do_fat_al, do_fat_koy };
+küresel değişken xfd_havuz: tam64=0;
+
+// UEFI haritasında aygıt, DMA ve çekirdekten sonra kalan çerçeveler.
+// Aday alanın tamamı alt kimlik eşlemesinde, kullanıcı penceresinden önce.
+işlev xfd_kur() { güvensiz {
+    eğer xfd_havuz!=0 veya uefi_surec_ayirici==0 { ver; }
+    değişken adet: tam32=((do_boy(320)+48+4095)/4096) olarak tam32;
+    değişken h: tam64=uefi_surec_ayir(adet);
+    eğer h==0 { ver; }
+    değişken alt: tam64=kem_bump-kem_heap_kullanimi();
+    değişken boy: tam64=(adet olarak tam64)*4096;
+    eğer alt<=0 veya kem_son<=alt veya h<0 veya (h&4095)!=0 veya h>KG_USER_MIN-boy veya
+         (h<kem_son ve h+boy>alt) veya değil do_kur(h,320) {
+        uefi_surec_iade(h,adet); ver;
+    }
+    // Havuzun ardından altı sözcüklük FAT imleci. Kimlik 0 geçersizdir.
+    kxm_y64(h+do_boy(320),0);
+    xfd_havuz=h;
+} }
+
+çıplak işlev xfd_adres(ad: metin) -> tam64 {
+    değişken p: *tam64=(&ad) olarak *tam64; ver *p;
+}
+çıplak işlev xfd_veri(v: Dizi<dtam8>) -> tam64 {
+    değişken p: *tam64=(&v) olarak *tam64; ver kem_dizi_veri((*p) olarak *tam8);
+}
+// Bağ indeksi ve aygıt indeksi farklı tablolardadır. Dahili iki tür
+// bd_sur_sinirli'de aynı sayacı artırır. USB'de ayrıca PORTSC ve yuva
+// nesli doğrulanır. Şifreli, sanal ve tanınmayan ortamlarda isabet yok.
+işlev xfd_ad(d: &değişken KabukDisk,y: KabukYol) -> tam64 {
+    ver xfd_durum(d,y,-1);
+}
+işlev xfd_durum(d: &değişken KabukDisk,y: KabukYol,once: tam64) -> tam64 {
+    değişken h: tam64=0;
+    güvensiz { h=xfd_havuz; }
+    eğer h==0 veya y.indeks<0 veya y.indeks>=dizi_boyut(d.baglar) veya y.indeks==d.ram_bag { ver 0; }
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eğer k.kesik veya k.indeks<0 veya k.indeks>=dizi_boyut(d.aygitlar) veya kv_sistem_korumali(d,y) { ver 0; }
+    eşleş k.ext2 { değer(v)=>{ver 0;} hiç=>{} }
+    eşleş k.iso { değer(v)=>{ver 0;} hiç=>{} }
+    eşleş k.fatk { değer(v)=>{ver 0;} hiç=>{} }
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+    eğer değil bd_bagli(&değişken a) veya dizi_boyut(a.sifreler)!=0 veya blok_sektor(a.aygit)!=512 { ver 0; }
+    eşleş a.sifreli_veri { değer(v)=>{ver 0;} hiç=>{} }
+    değişken sayi: tam64=0;
+    değişken kim: tam64=(k.indeks olarak tam64)*4;
+    güvensiz {
+        eşleş a.aygit.durum {
+            BlokCesidi::Ahci(v)=>{kim=kim+1; sayi=bd_ic_yazma;}
+            BlokCesidi::Nvme(v)=>{kim=kim+2; sayi=bd_ic_yazma;}
+            BlokCesidi::Usb(v)=>{
+                eğer a.usb_portsc==0 veya a.nesil_adres==0 { ver 0; }
+                kim=kim+3; sayi=bd_usb_yazma;
+            }
+            _=>{ver 0;}
+        }
+        eğer once>=0 {
+            do_yazildi(h,y.indeks olarak tam64,xfd_adres(y.yol),metin_uzunluk(y.yol) olarak tam64,
+                       kd_icerik_surumu,once,sayi,kim,a.nesil);
+            ver 1;
+        }
+        do_dogrula(h,kd_icerik_surumu,sayi,kim,a.nesil,d.uid olarak tam64,d.gid olarak tam64);
+    }
+    ver do_ad(h,y.indeks olarak tam64,xfd_adres(y.yol),metin_uzunluk(y.yol) olarak tam64,doğru);
+}
+
+// Yalnız açma için tür ve boy gerekir. İzin denetimi ksv_dosya_ac'ta kalır.
+işlev xfd_bilgi(b: &değişken KsvBaglam,y: KabukYol,kip: tam64) -> sonuç<DizinGirdisi,metin> {
+    eğer kip!=0 ve kip!=KSV_DIZIN { ver ksv_yoldan_bilgi(b,y); }
+    değişken a: tam64=xfd_ad(&değişken b.disk,y);
+    eğer a==0 { ver ksv_yoldan_bilgi(b,y); }
+    değişken tur: tam64=kxm_o64(a+16);
+    eğer tur== -1 { ver hata("bulunamadi"); }
+    eğer tur>0 {
+        değişken g: DizinGirdisi=ksv_sanal_girdi(y.yol);
+        g.dizin_mi=tur==2; g.boyut=kxm_o64(a+24);
+        ver tamam(g);
+    }
+    eşleş ksv_yoldan_bilgi(b,y) {
+        hata(e)=>{ eğer bm_esit(e,"bulunamadi") { kxm_y64(a+16,-1); } ver hata(e); }
+        tamam(g)=>{
+            kxm_y64(a+24,g.boyut);
+            eğer g.dizin_mi { kxm_y64(a+16,2); } değilse { kxm_y64(a+16,1); }
+            ver tamam(g);
+        }
+    }
+}
+
+işlev xfd_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer değil ksv_fd_gecerli(b,fd) veya n<=0 veya n>16384 { ver ksv_oku(b,fd,p,n); }
+    değişken i: tam32=fd olarak tam32;
+    değişken s: KsvFd=dizi_al(b.fds,i);
+    eğer s.akis!=0 veya s.yol.indeks<0 veya s.kip==KSV_DIZIN { ver ksv_oku(b,fd,p,n); }
+    eğer değil kxs_aralik(p,n,doğru) { ver -14; }
+    değişken a: tam64=xfd_ad(&değişken b.disk,s.yol);
+    eğer a==0 { ver ksv_oku(b,fd,p,n); }
+    değişken h: tam64=0;
+    güvensiz { h=xfd_havuz; }
+    değişken al: tam64= -1;
+    eğer kxm_o64(a+16)==1 { al=do_oku(h,a,s.konum,p,n); }
+    eğer al<0 {
+        eşleş kd_fat(&değişken b.disk,s.yol) { hata(e)=>{ver ksv_hata(e);} tamam(fat)=>{
+            değişken f: FatSektor=fat;
+            eşleş kv_bilgi(&değişken b.disk,s.yol,&değişken f) { hata(e)=>{ver ksv_hata(e);} tamam(g)=>{
+                f.toplu=g.boyut>=65536; f.imlec_etkin=f.toplu;
+                // BSP'de tek imleç. Dosya kimliği, bağ sürümü, ilk küme
+                // ve geri arama sınırı tutarsa Floyd yürüyüşü devam eder.
+                değişken o: tam64=h+do_boy(320);
+                eğer f.toplu ve kxm_o64(o)==kxm_o64(a) {
+                    f.imlec_surumu=kxm_o64(o+8); f.imlec_ilk=kxm_o64(o+16);
+                    f.imlec_adim=kxm_o64(o+24); f.imlec_kume=kxm_o64(o+32);
+                    f.imlec_yavas=kxm_o64(o+40);
+                }
+                eşleş kv_aralik(&değişken b.disk,s.yol,&değişken f,g,s.konum,n olarak tam32) {
+                    hata(e)=>{ver ksv_hata(e);}
+                    tamam(v)=>{
+                        al=dizi_boyut(v) olarak tam64;
+                        kxm_y64(a+16,1); kxm_y64(a+24,g.boyut);
+                        eğer al>0 {
+                            // Yalnız tamamlanan okumanın konumunu yayımla.
+                            eğer f.toplu {
+                                kxm_y64(o+8,f.imlec_surumu); kxm_y64(o+16,f.imlec_ilk);
+                                kxm_y64(o+24,f.imlec_adim); kxm_y64(o+32,f.imlec_kume);
+                                kxm_y64(o+40,f.imlec_yavas); kxm_y64(o,kxm_o64(a));
+                            }
+                            do_doldur(h,a,s.konum,xfd_veri(v),al);
+                            do_kopyala(p,xfd_veri(v),al);
+                        }
+                    }
+                }
+            } }
+        } }
+    }
+    s.konum=s.konum+al; dizi_yaz(b.fds,i,s);
+    ver al;
+}
+
+işlev xfd_dizin(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer değil ksv_fd_gecerli(b,fd) veya n<1 veya n>4096 { ver ksv_dizin_oku(b,fd,p,n); }
+    değişken i: tam32=fd olarak tam32;
+    değişken s: KsvFd=dizi_al(b.fds,i);
+    eğer s.kip!=KSV_DIZIN veya s.yol.indeks<0 { ver ksv_dizin_oku(b,fd,p,n); }
+    eğer değil kxs_aralik(p,n,doğru) { ver -14; }
+    değişken a: tam64=xfd_ad(&değişken b.disk,s.yol);
+    eğer a==0 { ver ksv_dizin_oku(b,fd,p,n); }
+    değişken h: tam64=0;
+    güvensiz { h=xfd_havuz; }
+    değişken son: tam64=kxm_o64(a+32);
+    eğer kxm_o64(a+16)==2 ve son>=0 {
+        eğer s.konum==son { ver 0; }
+        eğer s.konum==0 ve n>=kxm_o64(a+24) {
+            değişken al: tam64=do_oku(h,a,0,p,n);
+            eğer al>=0 { s.konum=son; dizi_yaz(b.fds,i,s); ver al; }
+        }
+    }
+    eşleş kd_fat(&değişken b.disk,s.yol) { hata(e)=>{ver ksv_hata(e);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        f.toplu=doğru;
+        eşleş kd_liste(&değişken b.disk,s.yol,&değişken f) { hata(e)=>{ver ksv_hata(e);} tamam(xs)=>{
+            değişken ilk: tam64=s.konum;
+            değişken al: tam64=ksv_dizin_kopyala(b,i,p,n olarak tam32,xs);
+            değişken yeni: KsvFd=dizi_al(b.fds,i);
+            // Yarım liste son sayfa değildir. Sıfırdan EOF'a tek çağrı şart.
+            eğer ilk==0 ve al>=0 ve yeni.konum==(dizi_boyut(xs) olarak tam64) {
+                kxm_y64(a+16,2); kxm_y64(a+24,al); kxm_y64(a+32,yeni.konum);
+                do_doldur(h,a,0,p,al);
+            }
+            ver al;
+        } }
+    } }
+}
+
+// Disk planı ve flush sırası özgün yazıcıda. Bildirimden önce doğru
+// aygıtın sayacını örnekle. Başarısız plan tek bayt yazmasa da iptal et.
+işlev xfd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+    değişken h: tam64=0;
+    değişken once: tam64= -1;
+    güvensiz {
+        h=xfd_havuz;
+        eğer h!=0 {
+            eğer kxm_o64(h+32)%4==3 { once=bd_usb_yazma; } değilse { once=bd_ic_yazma; }
+        }
+    }
+    eşleş kd_mutasyon_ham(d,y,islem) {
+        hata(e)=>{ do_iptal(h); ver hata(e); }
+        tamam(v)=>{
+            eşleş islem {
+                FatYazIslem::Degistir(b)=>{
+                    eğer once>=0 ve xfd_durum(d,y,once)==0 { do_iptal(h); }
+                }
+                _=>{do_iptal(h);}
+            }
+            ver tamam(v);
+        }
+    }
+}
+
+işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
+    eğer f.gerekli<0 veya f.gerekli>=k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
+    eğer dizi_boyut(f.istekler)>1 { ver xfd_tek(d,k,f); }
+    değişken h: tam64=0;
+    güvensiz { h=xfd_havuz; }
+    eğer f.toplu ve h!=0 ve kxm_o64(h)==320 {
+        değişken lba: tam64=f.gerekli;
+        değişken mutlak: tam64=k.bolum.bas+lba;
+        değişken ilk: tam64=k.bpb.ayrilmis olarak tam64;
+        değişken n: tam64=f.bitisik olarak tam64;
+        f.bitisik=1;
+        // İlk FAT sektörü zaten tek sektör önbelleğinde. Sonraki
+        // pencereyi FAT kopyasının sınırında kes. hata olursa tek oku.
+        eğer lba>ilk ve lba-ilk<k.bpb.fat_sektor {
+            değişken p: tam64=do_fat_al(h,mutlak);
+            eğer p==0 ve f.imlec_etkin {
+                n=k.bpb.fat_sektor-(lba-ilk);
+                eğer n>32 { n=32; }
+                eşleş kd_oku(d,k.indeks,mutlak,n olarak tam32) {
+                    hata(e)=>{}
+                    tamam(v)=>{
+                        eğer (dizi_boyut(v) olarak tam64)==n*512 {
+                            do_fat_koy(h,mutlak,xfd_veri(v),n);
+                            p=do_fat_al(h,mutlak);
+                        }
+                    }
+                }
+            }
+            eğer p!=0 {
+                değişken b: Dizi<dtam8> = bayt_sifir(512);
+                do_kopyala(xfd_veri(b),p,512);
+                ver fat_sektor_koy(f,lba,b);
+            }
+        } değilse eğer n>1 ve n<=32 ve n<=k.bpb.toplam_sektor-lba {
+            eşleş kd_oku(d,k.indeks,mutlak,n olarak tam32) {
+                hata(e)=>{}
+                tamam(v)=>{
+                    eğer (dizi_boyut(v) olarak tam64)==n*512 {
+                        değişken i: tam64=0;
+                        iken i<n {
+                            değişken b: Dizi<dtam8> = bayt_sifir(512);
+                            do_kopyala(xfd_veri(b),xfd_veri(v)+i*512,512);
+                            eşleş fat_sektor_koy(f,lba+i,b) { hata(e)=>{ver hata(e);} tamam(t)=>{} }
+                            i=i+1;
+                        }
+                        ver tamam(doğru);
+                    }
+                }
+            }
+        }
+    }
+    ver xfd_tek(d,k,f);
+}

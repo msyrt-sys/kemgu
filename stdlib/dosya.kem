@@ -154,14 +154,11 @@ genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
         değişken n = dizi_boyut(veri);
         eğer veri[n - 1] == 10 { n = n - 1; }
         eğer n > 0 ve veri[n - 1] == 13 { n = n - 1; }
-        // Metin yerleşiği işaretli bayt ister. Dönüştürürken NUL'u denetle.
-        değişken t: Dizi<tam8> = dizi_olustur(n);
-        değişken i = 0;
-        iken i < n ve veri[i] != 0 {
-            dizi_ekle(t, veri[i] olarak tam8);
-            i = i + 1;
-        }
-        eğer i == n { satir = değer(metin_baytlardan(t, 0, n)); }
+        // Kesintisiz dönüşüm toplu kopyalanır. Gömülü NUL son metnin
+        // uzunluğunu kısaltır ve öncekiyle aynı hata yoluna gider.
+        değişken t = dosya_baytlari(veri, n);
+        değişken s = metin_baytlardan(t, 0, n);
+        eğer metin_uzunluk(s) == n { satir = değer(s); }
         değilse { ileti = "satirda NUL bayti var"; }
     }
     eşleş surdur(d, metin_uzunluk(ileti) == 0, ileti) {
@@ -178,6 +175,9 @@ genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
 // bakılır. Boyu 0 görünen dosya (boş dosya, boru, aygıt, /proc) tek geçişte bayt bayt okunur.
 işlev tum_metin(yol: metin) -> sonuç<metin, metin> {
     değişken boy: tam64 = dosya_boyut(yol);
+    // Boyu alınabilen dosya zaten okunmak üzere açılmıştır. Boyu
+    // bilinmeyen akışla açılamayan yolu yalnız hata yolunda ayır.
+    eğer boy < 0 ve değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     eğer boy != 0 {
         değişken icerik: metin = dosya_oku(yol);
         eğer değil metin_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
@@ -207,8 +207,18 @@ işlev tum_metin(yol: metin) -> sonuç<metin, metin> {
 // Tum dosyayi metin olarak oku. NUL iceren dosya kirpilmaz, hatadir (`ikili_oku` kullanilir).
 genel işlev oku_metin(yol: metin) -> sonuç<metin, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     ver tum_metin(yol);
+}
+
+// Okuma yerleşiği işaretsiz, metin kurucusu işaretli bayt alır.
+işlev dosya_baytlari(veri: Dizi<dtam8>, n: tam32) -> Dizi<tam8> {
+    değişken t: Dizi<tam8> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(t, veri[i] olarak tam8);
+        i = i + 1;
+    }
+    ver t;
 }
 
 // Satir satir oku — Dizi<metin>. Satir sonu bayt 10 (`\n`); satir sonundaki bayt 13 (`\r`, CRLF dosyalar) atilir;
@@ -219,28 +229,80 @@ genel işlev oku_metin(yol: metin) -> sonuç<metin, metin> {
 // [D-874] G19: onceki surum dosyayi HIC okumuyordu (3 satirlik dosya → `tamam([])`; olmayan dosya da `tamam([])`).
 genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
-    değişken icerik: metin = "";
-    eşleş tum_metin(yol) {
-        tamam(m) => { icerik = m; }
-        hata(e) => { ver hata(e); }
-    }
-    // Her satırda kaynak uzunluğunu yeniden aramadan diziden dilimle.
-    değişken baytlar = metin_baytlari(icerik);
-    değişken satirlar: Dizi<metin> = [];
-    değişken n: tam32 = metin_uzunluk(icerik);
-    değişken bas: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i <= n {
-        eğer i == n veya (baytlar[i] olarak tam32) == 10 {
-            eğer i < n veya i > bas {
-                değişken son: tam32 = i;
-                eğer son > bas ve (baytlar[son - 1] olarak tam32) == 13 { son = son - 1; }
-                dizi_ekle(satirlar, metin_baytlardan(baytlar, bas, son - bas));
-            }
-            bas = i + 1;
+    // Bilinen boy yalnız kapasite ipucudur. Akışı sonuna kadar bir
+    // kez oku. NUL ve satır sonlarını aynı geçişte ayırt et.
+    değişken boy = dosya_boyut(yol);
+    değişken baytlar: Dizi<tam8> = [];
+    // Boyu alınamayan özel dosyalarda ve metin boyu sınırında
+    // önceki okuma ve hata davranışını koru.
+    eğer boy < 0 veya boy >= 2147483647 veya yol == "-" {
+        eşleş tum_metin(yol) {
+            tamam(m) => { baytlar = metin_baytlari(m); }
+            hata(e) => { ver hata(e); }
         }
-        i = i + 1;
+    } değilse {
+        değişken h = dosya_ac(yol, "okuma");
+        eğer değil handle_gecerli_mi(h) { ver hata("dosya okunamadi"); }
+        değişken yer = 0;
+        eğer boy > 0 ve boy <= 1048576 { yer = boy olarak tam32; }
+        değişken veri: Dizi<dtam8> = dizi_olustur(yer);
+        değişken b = dosya_parca_oku(h, veri, 65536, yanlış);
+        iken b > 0 { b = dosya_parca_oku(h, veri, 65536, yanlış); }
+        dosya_kapat(h);
+        eğer b < -1 { ver hata("dosya okunamadi"); }
+        baytlar = dosya_baytlari(veri, dizi_boyut(veri));
+    }
+    değişken n = dizi_boyut(baytlar);
+    // İlk bölümdeki satır sıklığı yalnız kapasite ipucudur.
+    değişken lf: vektör<tam8, 16> = vektor_doldur(10);
+    değişken nul: vektör<tam8, 16> = vektor_doldur(0);
+    değişken i = 0;
+    değişken adet = 0;
+    eğer n >= 256 ve n <= 1048576 {
+        değişken birler: vektör<tam8, 16> = vektor_doldur(1);
+        değişken say = nul;
+        iken i < 128 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(baytlar, i);
+            say = say + vektor_sec(vektor_esit(v, lf), birler, nul);
+            i = i + 16;
+        }
+        adet = ((vektor_topla(say) olarak tam32) & 255) * n / 128;
+    }
+    değişken satirlar: Dizi<metin> = dizi_olustur(adet);
+    değişken bas = 0;
+    i = 0;
+    iken i < n {
+        // Bloğu bir kez yükle. LF ve NUL işaretlerini soldan sağa tüket.
+        değişken bitiş = i + 1;
+        değişken m = 1;
+        eğer i <= n - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(baytlar, i);
+            değişken olay = vektor_esit(v, lf) | vektor_esit(v, nul);
+            bitiş = i + 16;
+            m = 0;
+            eğer vektor_veya_azalt(olay) { m = vektor_maske(olay) olarak tam32; }
+        }
+        iken m != 0 {
+            eğer (m & 255) == 0 { i = i + 8; m = m >> 8; }
+            eğer (m & 15) == 0 { i = i + 4; m = m >> 4; }
+            eğer (m & 3) == 0 { i = i + 2; m = m >> 2; }
+            eğer (m & 1) == 0 { i = i + 1; m = m >> 1; }
+            eğer baytlar[i] == 0 { ver hata("dosyada NUL bayti var"); }
+            eğer baytlar[i] == 10 {
+                değişken son = i;
+                eğer son > bas ve baytlar[son - 1] == 13 { son = son - 1; }
+                dizi_ekle(satirlar, metin_baytlardan(baytlar, bas, son - bas));
+                bas = i + 1;
+            }
+            i = i + 1;
+            m = m >> 1;
+        }
+        i = bitiş;
+    }
+    eğer n > bas {
+        değişken son = n;
+        eğer baytlar[n - 1] == 13 { son = son - 1; }
+        dizi_ekle(satirlar, metin_baytlardan(baytlar, bas, son - bas));
     }
     ver tamam(satirlar);
 }
@@ -283,9 +345,8 @@ genel işlev ekle_satir(yol: metin, satir: metin) -> sonuç<tam32, metin> {
     değişken h: DosyaTutamacı = dosya_ac(yol, "ekleme");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken n: tam32 = dosya_yaz(h, satir);
-    // [D-874] G19: KEMGU dizgisinde kaçış YOK (D-400/D-458) — `"\n"` iki karakterdir (`\` + `n`). Satır sonu baytı
-    // `kod_metin(10)` ile kurulur (ölçüldü: önceki sürüm `a b \ n` yazıp `tamam(3)` dönüyordu).
-    dosya_yaz(h, kod_metin(10));
+    // [D-874] Satır sonu tek bayttır, ara metin gerektirmez.
+    dosya_bayt_yaz(h, 10);
     eğer değil bosalt_kapat(h) { ver hata("yazma hatasi"); }
     ver tamam(n + 1);
 }
@@ -333,10 +394,12 @@ genel işlev sil(yol: metin) -> sonuç<tam32, metin> {
 // Boyut (byte) — dosya boyutu.
 genel işlev boyut(yol: metin) -> sonuç<tam64, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken s: tam64 = dosya_boyut(yol);
     değişken sifir: tam64 = 0;
-    eğer s < sifir { ver hata("boyut okunamadi"); }
+    eğer s < sifir {
+        eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
+        ver hata("boyut okunamadi");
+    }
     ver tamam(s);
 }
 
@@ -484,16 +547,169 @@ genel işlev yol_birlestir(a: metin, b: metin) -> metin {
 // (`a.tar.gz` → `gz`). Yoksa "". Baştaki nokta uzantı DEĞİLDİR (`.gizli` →
 // ""), sondaki nokta boş uzantı verir (`a.` → "").
 genel işlev uzanti(yol: metin) -> metin {
-    değişken n: tam32 = metin_uzunluk(yol);
-    değişken bas: tam32 = 0;
-    değişken nokta: tam32 = -1;
-    değişken i: tam32 = 0;
-    iken i < n {
-        değişken c: tam8 = metin_bayt(yol, i);
-        eğer c == 47 { bas = i + 1; nokta = -1; }
-        değilse { eğer c == 46 { nokta = i; } }
-        i = i + 1;
+    değişken n = metin_uzunluk(yol);
+    // Noktasız yolda bayt kopyasına ihtiyaç yok.
+    eğer değil metin_icerir(yol, ".") { ver ""; }
+    değişken d = metin_baytlari(yol);
+    // 46 ve 47 yalnız en düşük bitte ayrılır.
+    değişken bit: vektör<tam8, 16> = vektor_doldur(1);
+    değişken bölü: vektör<tam8, 16> = vektor_doldur(47);
+    değişken i = n;
+    iken i >= 64 {
+        değişken v: vektör<tam8, 64> = vektor_yukle(d, i - 64);
+        değişken a = vektor_alt(v);
+        değişken b = vektor_ust(v);
+        değişken x = vektor_esit(vektor_alt(a) | bit, bölü) | vektor_esit(vektor_ust(a) | bit, bölü);
+        değişken y = vektor_esit(vektor_alt(b) | bit, bölü) | vektor_esit(vektor_ust(b) | bit, bölü);
+        eğer vektor_veya_azalt(x | y) { ver uzanti_sonu(d, i, n); }
+        i = i - 64;
     }
-    eğer nokta <= bas { ver ""; }
-    ver metin_kes(yol, nokta + 1, n - nokta - 1);
+    ver uzanti_sonu(d, i, n);
 }
+
+işlev uzanti_sonu(d: Dizi<tam8>, son: tam32, n: tam32) -> metin {
+    değişken i = son;
+    iken i > 0 {
+        i = i - 1;
+        eğer d[i] == 47 { ver ""; }
+        eğer d[i] == 46 {
+            eğer i == 0 veya d[i - 1] == 47 { ver ""; }
+            ver metin_baytlardan(d, i + 1, n - i - 1);
+        }
+    }
+    ver "";
+}
+
+/// @başvuru
+/// @ad gecersiz_handle Geçersiz dosya tutamacını verir. | Açık dosya gibi kullanma.
+/// @ad handle_gecerli_mi h tutamacının açık olduğunu sınar. | Kapalı veya geçersizse yanlış.
+/// @ad mod_okuma Var olan dosyayı baştan okumak için kip adını verir. | Dosya yoksa açma hatası.
+/// @ad mod_yazma Dosya oluşturmak veya içeriğini silip yazmak için kip adını verir. | Var olan dosya açılışta kısalır.
+/// @ad mod_ekleme Sona yazmak için kip adını verir. | Olmayan dosya açılışta oluşturulur.
+/// @ad Dosya Açık dosyanın sahipliğini taşır. | İşlemlerin döndürdüğü dosyayı kullan, sonunda kapat.
+/// @ad ac yol konumundaki dosyayı mod ile açar. | Okuma, yazma ve ekleme dışında kip veya G/Ç sorunu hata.
+/// @ad kapat d dosyasını tüketip kapatır ve başarıda 0 verir. | Bekleyen yazma ya da okuma başarısız.
+/// @ad SatirSonuc Açık dosyayı ve varsa satırı birlikte taşır. | Dosyayı aldıktan sonra sarmalayıcıyı imha et.
+/// @ad yaz Açık dosyaya s metnini yazıp dosyayı geri verir. | Yazma hatası, dosya kapanır.
+/// @ad satir_yaz s metnini ve bir LF baytını yazıp dosyayı geri verir. | Yazma hatası, dosya kapanır.
+/// @ad bosalt Yazma tamponunu işletim sistemine verip dosyayı geri döndürür. | Önceki yazma başarısız, dosya kapanır.
+/// @ad satir_oku LF veya CRLF sonunu atarak sıradaki satırı okur. | Bitince satir hiç. Okuma hatası ya da NUL, dosya kapanır.
+/// @ad oku_metin yol konumundaki dosyanın tüm metnini okur. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad oku_satirlar Dosyayı satır sonlarını atarak metin dizisine ayırır. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad yaz_metin Dosyanın içeriğini icerik ile değiştirip yazılan bayt sayısını verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad ekle Dosya sonuna icerik ekleyip yazılan bayt sayısını verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad ekle_satir Dosyaya satir ve LF ekleyip LF dahil bayt sayısını verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad var_mi yol konumundaki dosyanın varlığını sınar. | İzinsiz dosyada da doğru, üst dizin listelenemiyorsa yanlış.
+/// @ad sil yol konumundaki dosyayı siler ve başarıda 0 verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad boyut Dosyanın uzunluğunu bayt olarak verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad yeniden_adlandir eski yolunu yeni yoluna taşır ve başarıda 0 verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad kopyala kaynak içeriğini hedef dosyasına kopyalayıp bayt sayısını verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad ikili_oku Dosyayı NUL dahil ham bayt dizisi olarak okur. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad ikili_yaz veri dizisini dosyaya yazıp bayt sayısını verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad dizin_olustur yol konumunda dizin oluşturup başarıda 0 verir. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad dizin_sil Boş dizini siler ve başarıda 0 verir. | Dizin doluysa veya erişilemiyorsa hata.
+/// @ad dizin_var_mi yol konumunda dizin bulunduğunu sınar. | Boş yolda yanlış.
+/// @ad dizin_listele Dizin girdilerinin adlarını listeler. | Geçersiz yol veya G/Ç sorunu hata döndürür.
+/// @ad yol_birlestir a ve b’yi aralarına gerekirse eğik çizgi koyarak birleştirir. | Boş parçada diğerini döndürür, yolu doğrulamaz.
+/// @ad uzanti Son yol bileşeninde son noktadan sonrasını verir. | Nokta yoksa veya tek nokta adın başındaysa boş metin.
+/// @örnek Satır yazıp geri okuma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev bitir(d: Dosya) -> tam32 {
+///     eşleş kapat(d) { tamam(n) => { ver n; } hata(h) => { ver 1; } }
+///     ver 1;
+/// }
+/// işlev kaydet(d: Dosya) -> tam32 {
+///     eşleş yaz(d, "bir ") {
+///         hata(h) => { ver 1; }
+///         tamam(a) => {
+///             eşleş satir_yaz(a, "iki") {
+///                 hata(h) => { ver 2; }
+///                 tamam(b) => {
+///                     eşleş bosalt(b) {
+///                         hata(h) => { ver 3; }
+///                         tamam(c) => { ver bitir(c); }
+///                     }
+///                 }
+///             }
+///         }
+///     }
+///     ver 4;
+/// }
+/// işlev goster(o: SatirSonuc) -> tam32 {
+///     eşleş o.satir { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("son"); } }
+///     değişken n = bitir(o.d);
+///     imha(o);
+///     ver n;
+/// }
+/// işlev main() -> tam32 {
+///     durum(handle_gecerli_mi(gecersiz_handle()));
+///     yazdir_metin(mod_ekleme());
+///     değişken yol = "satir.txt";
+///     eşleş ac(yol, mod_yazma()) {
+///         hata(h) => { ver 1; }
+///         tamam(d) => { eğer kaydet(d) != 0 { ver 2; } }
+///     }
+///     eşleş ac(yol, mod_okuma()) {
+///         hata(h) => { ver 3; }
+///         tamam(d) => {
+///             eşleş satir_oku(d) {
+///                 hata(h) => { ver 4; }
+///                 tamam(o) => { ver goster(o); }
+///             }
+///         }
+///     }
+///     ver 0;
+/// }
+/// @çıktı
+/// hayır
+/// ekleme
+/// bir iki
+/// @son
+/// @örnek Geçici dizinde metin ve bayt kopyalama
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev denetle(r: sonuç<tam32, metin>) {
+///     eşleş r { tamam(n) => { yazdir_tam(n); } hata(h) => { yazdir_metin(h); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d = "ornek";
+///     denetle(dizin_olustur(d));
+///     durum(dizin_var_mi(d));
+///     değişken p = yol_birlestir(d, "not.txt");
+///     yazdir_metin(uzanti(p));
+///     denetle(yaz_metin(p, "a"));
+///     denetle(ekle(p, "b"));
+///     eşleş oku_metin(p) { tamam(s) => { yazdir_metin(s); } hata(h) => { ver 1; } }
+///     denetle(ekle_satir(p, "c"));
+///     eşleş oku_satirlar(p) { tamam(v) => { yazdir_metin(v[0]); } hata(h) => { ver 2; } }
+///     eşleş boyut(p) { tamam(n) => { yazdir_tam64(n); } hata(h) => { ver 3; } }
+///     durum(var_mi(p));
+///     eşleş dizin_listele(d) { tamam(v) => { yazdir_metin(v[0]); } hata(h) => { ver 4; } }
+///     denetle(kopyala(p, "kopya"));
+///     denetle(yeniden_adlandir("kopya", "ham"));
+///     denetle(ikili_yaz("ham", [0, 65]));
+///     eşleş ikili_oku("ham") { tamam(v) => { yazdir_tam(v[1] olarak tam32); } hata(h) => { ver 5; } }
+///     denetle(sil("ham"));
+///     denetle(sil(p));
+///     denetle(dizin_sil(d));
+///     ver 0;
+/// }
+/// @çıktı
+/// 0
+/// evet
+/// txt
+/// 1
+/// 1
+/// ab
+/// 2
+/// abc
+/// 4
+/// evet
+/// not.txt
+/// 4
+/// 0
+/// 2
+/// 65
+/// 0
+/// 0
+/// 0
+/// @son

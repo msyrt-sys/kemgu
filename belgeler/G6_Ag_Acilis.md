@@ -16,7 +16,7 @@ MEBx girişidir. MEBx ABD klavye düzeni kullanır.
    make -f tests/drivers/Makefile.drivers dalga59-g6
    ```
 
-2. Her iki derleyicide sağlam imajın kabuğa ulaştığını, bozuk gövde
+2. Sağlam imajın kabuğa ulaştığını, bozuk gövde
    ve imzanın reddedildiğini ve sunucu yokken USB'nin açıldığını
    doğrulayın. İkinci deney WS-Man ve SOL için yerel taklitler kullanır.
 
@@ -73,8 +73,8 @@ yükleyici gerekir. Depodaki üretici Secure Boot imzası eklemez. Daha
 
 2. Çıktıdaki KEMGU.EFI ve KEMGU.KGU aynı sürüme ait olmalı. Çalışan
    bir aktarım sırasında dosya değiştirmeyin. Varsayılan sunucu
-   10.57.0.1, varsayılan derleyici kemgu. İkinci araç için
-   `--derleyici codegen` kullanın.
+   10.57.0.1, varsayılan derleyici adı `kemgu`.
+   `--derleyici codegen` aynı derleyiciyi diğer adıyla çağırır.
 
 ## Güç denetimi
 

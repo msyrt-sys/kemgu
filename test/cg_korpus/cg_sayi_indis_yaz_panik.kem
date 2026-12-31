@@ -1,0 +1,2 @@
+// [D-1462] 2^63 ve üstü yazılı indis sınır dışıdır; `d[0]`a gidiyordu (panik).
+işlev main() -> tam32 { değişken d = [42, 99]; d[0x8000_0000_0000_0000] = 7; ver d[0]; }

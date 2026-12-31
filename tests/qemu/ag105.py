@@ -7,10 +7,10 @@ import shutil
 import socket
 import sys
 
-from ag104 import (CEKIRDEK, cekirdek_derle, boot, imajlar, SurecConsole,
+from ag104 import (dhcp_al, CEKIRDEK, cekirdek_derle, boot, imajlar, SurecConsole,
                    SeriAkis, seri_komut, kabuk_ac, derle)
 from arm_kabuk_parite import ISTEM
-from smp_kahin import sayac, semboller
+from smp_kahin import arm_soket_bos, sayac, semboller
 from bekle import bekle
 
 
@@ -78,6 +78,7 @@ def kos(w, derleyici, arm, img):
             son = c.bekle(ISTEM)
             assert son == b'AG105 IADE\n'+ISTEM, son
             c.komut('sonuc', b'0\n')
+            arm_soket_bos(q, w, semboller(img.with_suffix('.elf')), c.surec)
             assert say() == 0
     else:
         cekirdek_derle(w, derleyici, CEKIRDEK)
@@ -88,7 +89,7 @@ def kos(w, derleyici, arm, img):
             with ser.open('rb') as f:
                 f.seek(0, 2)
                 seri = SeriAkis(p, f)
-                assert b'DHCP OK' in seri_komut(seri, 'ag dhcp')
+                dhcp_al(seri, p)
                 ham = b'baslat ag105'
                 for i, tus in enumerate(ham, 1):
                     seri.gonder(bytes([tus]))

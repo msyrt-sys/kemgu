@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::ses · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::ses</h1>
+<p><a href="../../stdlib/ses.kem">Kaynak</a> · 3 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#ses_karistir">ses_karistir</a></li>
+<li><a href="#ses_suz">ses_suz</a></li>
+<li><a href="#ses_ornekle">ses_ornekle</a></li>
+</ul>
+<article id="ses_karistir"><h3><a href="#ses_karistir">ses_karistir</a></h3>
+<p>a ve b örneklerini toplayıp PCM16 sınırlarında doyurur.</p><pre>genel işlev ses_karistir(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Farklı boylar 1, örnek aralığı dışında 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Örnekleri toplama ve süzme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ses_suz"><h3><a href="#ses_suz">ses_suz</a></h3>
+<p>a dizisini sıfır geçmiş ve Q15 katsayılarla süzüp PCM16 sınırlarında doyurur.</p><pre>genel işlev ses_suz(a: Dizi&lt;tam32&gt;, katsayi: Dizi&lt;tam32&gt;) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş katsayı 1, PCM16 veya Q15 aralığı dışında 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Örnekleri toplama ve süzme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ses_ornekle"><h3><a href="#ses_ornekle">ses_ornekle</a></h3>
+<p>giris hızındaki a dizisini doğrusal ara değerle cikis hızına dönüştürür.</p><pre>genel işlev ses_ornekle(a: Dizi&lt;tam32&gt;, giris: tam32, cikis: tam32) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz hız veya sığmayan boy 1, PCM16 dışında 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Örnekleri toplama ve süzme</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Örnekleri toplama ve süzme</h2>
+<div class="baglar"><a href="#ses_karistir">ses_karistir</a> <a href="#ses_suz">ses_suz</a> <a href="#ses_ornekle">ses_ornekle</a></div>
+<pre class="program"><code>kullan stdlib::ses::*;
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev sonucu(r: sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;) {
+    eşleş r { tamam(d) =&gt; { liste(d); } hata(h) =&gt; { yazdir_tam(h); } }
+}
+işlev main() -&gt; tam32 {
+    değişken a: Dizi&lt;tam32&gt; = [100, 200];
+    sonucu(ses_karistir(a, [10, 32760]));
+    sonucu(ses_suz(a, [16384]));
+    sonucu(ses_ornekle(a, 2, 4));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>110,32767
+50,100
+100,150,200,200
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

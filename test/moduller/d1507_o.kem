@@ -1,0 +1,2 @@
+özellik Boy { işlev boy(&kendin) -> tam32; }
+genel yapı N { genel x: tam32; }

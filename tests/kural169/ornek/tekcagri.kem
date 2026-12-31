@@ -1,0 +1,8 @@
+işlev kim(n: tam32) -> tam32 { ver n; }
+// İşlevin kendisi çağrıyla tüketilir.
+işlev çağır(f: tekkez<işlev(tam32) -> tam32>) -> tam32 { ver f(42); }
+işlev main() -> tam32 {
+    değişken f = tekkez_olustur(kim);
+    yazdir_tam(çağır(f));
+    ver 0;
+}

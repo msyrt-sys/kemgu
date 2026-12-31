@@ -1,0 +1,125 @@
+kullan stdlib::paralel::{ esle, satir_esle, sirala, mat_carp_paralel };
+kullan stdlib::matris::{ mat_carp };
+kullan stdlib::json::{ json_ayristir, json_indeks, json_sayi_al, json_uzunluk, JsonDeger };
+
+işlev mandel(i: tam32) -> tam32 {
+    değişken a = (i%512)*24-8192;
+    değişken b = (i/512)*24-4608;
+    değişken x = 0;
+    değişken y = 0;
+    değişken k = 0;
+    iken k < 192 ve x*x+y*y <= 67108864 {
+        değişken t = (x*x-y*y)/4096+a;
+        y = 2*x*y/4096+b;
+        x = t;
+        k = k+1;
+    }
+    ver k;
+}
+
+// İki boyutlu yumuşatılmış etkileşim, tek adımın x bileşeni.
+işlev kuvvet(i: tam32) -> tam32 {
+    değişken x = i%128;
+    değişken y = i/128;
+    değişken j = 0;
+    değişken s = 0;
+    iken j < 8192 {
+        değişken u = j%128-x;
+        değişken v = j/128-y;
+        s = s + u*(j%7+1)*1024/(1+u*u+v*v);
+        j = j+1;
+    }
+    ver s;
+}
+
+işlev kelime(i: tam32) -> tam32 { ver kelime_say(satir(i, 4)); }
+
+işlev kelime_say(m: metin) -> tam32 {
+    değişken s = 0;
+    değişken arada = doğru;
+    için b: metin_baytlari(m) {
+        eğer b == 32 veya b == 9 { arada = doğru; }
+        değilse {
+            eğer arada { s = s+1; }
+            arada = yanlış;
+        }
+    }
+    ver s;
+}
+
+işlev oku_json(i: tam32) -> tam32 { ver dizi_topla(satir(i, 5)); }
+
+işlev dizi_topla(m: metin) -> tam32 {
+    eşleş json_ayristir(m) {
+        tamam(d) => {
+            eşleş d { JsonDeger::Dizi(_) => { } _ => { ver -1; } }
+            değişken j = 0;
+            değişken s = 0;
+            iken j < json_uzunluk(d) {
+                eşleş json_indeks(d, j) {
+                    değer(x) => {
+                        eşleş json_sayi_al(x) {
+                            değer(y) => { s = s+(y olarak tam32); }
+                            hiç => { ver -1; }
+                        }
+                    }
+                    hiç => { ver -1; }
+                }
+                j = j+1;
+            }
+            ver s;
+        }
+        hata(_) => { ver -1; }
+    }
+}
+
+işlev ozet(a: Dizi<tam32>) {
+    değişken h: tam64 = 1;
+    değişken s: tam64 = 0;
+    için x: a {
+        h = h*65599+(x olarak tam64);
+        s = s+(x olarak tam64);
+    }
+    yazdir_tam(dizi_boyut(a));
+    yazdir_tam64(h);
+    yazdir_tam64(s);
+}
+
+işlev main() -> tam32 {
+    değişken is = metin_tam(arg_al(1)) olarak tam32;
+    değişken n = metin_tam(arg_al(2)) olarak tam32;
+    değişken p = metin_tam(arg_al(3)) olarak tam32;
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken b: Dizi<tam32> = [];
+    değişken i = 0;
+    değişken satırlar: Dizi<metin> = [];
+    değişken t = 216;
+    iken i < n {
+        eğer is == 1 {
+            dizi_ekle(a, i%31-15);
+            dizi_ekle(b, i%53-26);
+        } değilse eğer is == 2 {
+            t = t*1664525+1013904223;
+            dizi_ekle(a, t);
+        } değilse eğer is == 6 veya is == 7 {
+            dizi_ekle(satırlar, satir(i, is-2));
+        } değilse { dizi_ekle(a, i); }
+        i = i+1;
+    }
+    değişken sonuc: Dizi<tam32> = [];
+    bas185();
+    eğer is == 0 { sonuc = esle(a, mandel, p); }
+    değilse eğer is == 1 {
+        eğer p == 1 { sonuc = mat_carp(a, b, 1024, 1024, 1024); }
+        değilse { sonuc = mat_carp_paralel(a, b, 1024, 1024, 1024); }
+    }
+    değilse eğer is == 2 { sonuc = sirala(a, p); }
+    değilse eğer is == 3 { sonuc = esle(a, kuvvet, p); }
+    değilse eğer is == 4 { sonuc = esle(a, kelime, p); }
+    değilse eğer is == 5 { sonuc = esle(a, oku_json, p); }
+    değilse eğer is == 6 { sonuc = satir_esle(satırlar, kelime_say, p); }
+    değilse { sonuc = satir_esle(satırlar, dizi_topla, p); }
+    bit185();
+    ozet(sonuc);
+    ver 0;
+}

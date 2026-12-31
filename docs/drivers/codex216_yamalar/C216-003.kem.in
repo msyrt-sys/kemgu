@@ -1,0 +1,7 @@
+kullan stdlib::paralel::{ esle };
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [];
+    iken dizi_boyut(a) < 8192 { dizi_ekle(a, 1); }
+    değişken b = esle(a, |x: tam32| x+1, 4);
+    ver b[0]-2;
+}

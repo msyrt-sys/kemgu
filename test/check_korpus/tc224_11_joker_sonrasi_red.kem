@@ -1,0 +1,4 @@
+// [D-1533] Joker kolu düşüyorsa sonraki kol değeri de tekkezi de kurtarmaz (T047, L001, L002).
+işlev f(n: tam32) -> tam32 { eşleş n { 1 => { ver 1; } _ => {} 2 => { ver 3; } } }
+işlev g(n: tam32) { değişken b: tekkez<tam32> = tekkez_olustur(42); eşleş n { _ => {} 2 => { imha(b); } } }
+işlev h(n: tam32) { değişken b: tekkez<tam32> = tekkez_olustur(42); eşleş n { x => { imha(b); } 2 => {} } imha(b); }

@@ -1,0 +1,2 @@
+işlev k() -> tam32 { ver 10; }
+genel işlev f() -> tam32 { ver k(); }

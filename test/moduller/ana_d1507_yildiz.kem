@@ -1,0 +1,4 @@
+// [D-1507] Yıldızın açılımı modüllerin yüklenme sırasına bağlı değildir.
+kullan d1507_a;
+kullan d1507_b::*;
+işlev main() -> tam32 { ver fa(); }

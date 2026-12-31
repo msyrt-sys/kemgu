@@ -1,0 +1,227 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -227,6 +227,8 @@
+     imlec: tam32;
+     // AST düğüm tablosu (paralel)
+     a_ad: Dizi<metin>;
++    // Üst bitler ağacın sürümü, düşük altı bit üç yapısal sorunun durumudur.
++    sayi_surum: tam32; sayi_yanit: Dizi<tam32>;
+     a_tk: Dizi<tam32>;   // [H0] a_ad'ın tamsayı tür kodu (TK_*; listede olmayan 0) — dizgi karşılaştırması yerine
+     a_deg: Dizi<metin>;
+     a_sat: Dizi<tam32>;
+@@ -1845,6 +1847,7 @@
+ // ---- AST düğüm oluşturucular (append-on-create; düz çocuk listesi) ----
+ işlev dugum0(p: &değişken Ayr, ad: metin, deger: metin, satir: tam32, sutun: tam32) -> tam32 {
+     değişken idx: tam32 = dizi_boyut(p.a_ad);
++    sayi_yenile(p);
+     dizi_ekle(p.a_ad, ad);  dizi_ekle(p.a_tk, tur_kod(ad));  dizi_ekle(p.a_deg, deger);
+     dizi_ekle(p.a_sat, satir);  dizi_ekle(p.a_sut, sutun);
+     dizi_ekle(p.a_cb, 0);  dizi_ekle(p.a_cs, 0);
+@@ -1852,6 +1855,7 @@
+ }
+ işlev dugum1(p: &değişken Ayr, ad: metin, deger: metin, satir: tam32, sutun: tam32, c1: tam32) -> tam32 {
+     değişken idx: tam32 = dizi_boyut(p.a_ad);
++    sayi_yenile(p);
+     dizi_ekle(p.a_ad, ad);  dizi_ekle(p.a_tk, tur_kod(ad));  dizi_ekle(p.a_deg, deger);
+     dizi_ekle(p.a_sat, satir);  dizi_ekle(p.a_sut, sutun);
+     dizi_ekle(p.a_cb, dizi_boyut(p.cocuk));  dizi_ekle(p.a_cs, 1);
+@@ -1860,6 +1864,7 @@
+ }
+ işlev dugum2(p: &değişken Ayr, ad: metin, deger: metin, satir: tam32, sutun: tam32, c1: tam32, c2: tam32) -> tam32 {
+     değişken idx: tam32 = dizi_boyut(p.a_ad);
++    sayi_yenile(p);
+     dizi_ekle(p.a_ad, ad);  dizi_ekle(p.a_tk, tur_kod(ad));  dizi_ekle(p.a_deg, deger);
+     dizi_ekle(p.a_sat, satir);  dizi_ekle(p.a_sut, sutun);
+     dizi_ekle(p.a_cb, dizi_boyut(p.cocuk));  dizi_ekle(p.a_cs, 2);
+@@ -1868,6 +1873,7 @@
+ }
+ işlev dugum3(p: &değişken Ayr, ad: metin, deger: metin, satir: tam32, sutun: tam32, c1: tam32, c2: tam32, c3: tam32) -> tam32 {
+     değişken idx: tam32 = dizi_boyut(p.a_ad);
++    sayi_yenile(p);
+     dizi_ekle(p.a_ad, ad);  dizi_ekle(p.a_tk, tur_kod(ad));  dizi_ekle(p.a_deg, deger);
+     dizi_ekle(p.a_sat, satir);  dizi_ekle(p.a_sut, sutun);
+     dizi_ekle(p.a_cb, dizi_boyut(p.cocuk));  dizi_ekle(p.a_cs, 3);
+@@ -1877,6 +1883,7 @@
+ // Çocuk listesi (Dizi<tam32>) ile düğüm — değişken arite (blok/çağrı/program).
+ işlev dugum_n(p: &değişken Ayr, ad: metin, deger: metin, satir: tam32, sutun: tam32, kids: Dizi<tam32>) -> tam32 {
+     değişken idx: tam32 = dizi_boyut(p.a_ad);
++    sayi_yenile(p);
+     dizi_ekle(p.a_ad, ad);  dizi_ekle(p.a_tk, tur_kod(ad));  dizi_ekle(p.a_deg, deger);
+     dizi_ekle(p.a_sat, satir);  dizi_ekle(p.a_sut, sutun);
+     dizi_ekle(p.a_cb, dizi_boyut(p.cocuk));  dizi_ekle(p.a_cs, dizi_boyut(kids));
+@@ -3805,6 +3812,7 @@
+             k = k + 1;
+         }
+         eğer dizi_boyut(ek) > 0 {
++            sayi_yenile(p);
+             değişken yb0: tam32 = dizi_boyut(p.cocuk);
+             değişken c: tam32 = 0;
+             iken c < dizi_al(p.a_cs, u) { dizi_ekle(p.cocuk, dizi_al(p.cocuk, dizi_al(p.a_cb, u) + c)); c = c + 1; }
+@@ -7043,6 +7051,7 @@
+     değişken s: metin = dizi_al(p.a_deg, d);
+     değişken c: metin = yol_cesit(s);
+     eğer cesit_var_mi(p, c) veya (cesit_var_mi(p, cad) == yanlış) veya (metin_esit(yazilan_ad(cad), c) == yanlış) { ver 0; }
++    sayi_yenile(p);
+     dizi_yaz(p.a_deg, d, metin_birlestir(cad, metin_kes(s, metin_uzunluk(c), metin_uzunluk(s) - metin_uzunluk(c))));
+     ver 0;
+ }
+@@ -9916,7 +9925,34 @@
+     eğer metin_esit(tam64_str(v), "-9223372036854775808") { ver "tam64"; }
+     ver "";
+ }
+-işlev lit_agaci_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // yalnız sayı literalleri ve işleçler
++// Sürüm değişince eski atalar da geçersizdir. Sarmadan önce tabloyu bırak.
++işlev sayi_yenile(p: &değişken Ayr) -> tam32 {
++    eğer p.sayi_surum == 2147483584 {
++        p.sayi_yanit = [];
++        p.sayi_surum = 0;
++    } değilse { p.sayi_surum = p.sayi_surum + 64; }
++    ver 0;
++}
++// Soru bitleri 1 (sayı), 4 (tam), 16 (kesirli). Bir üst bit olumlu yanıttır.
++// Sadece ağaç okunur. Tip, bağlama ve kapsam bu sorulara girmez.
++işlev sayi_sor(p: &değişken Ayr, n: tam32, soru: tam32) -> mantıksal {
++    eğer n >= dizi_boyut(p.sayi_yanit) {
++        eğer dizi_boyut(p.sayi_yanit) == 0 { dizi_kapasite_ayarla(p.sayi_yanit, dizi_boyut(p.a_tk)); }
++        iken dizi_boyut(p.sayi_yanit) <= n { dizi_ekle(p.sayi_yanit, 0); }
++    }
++    değişken v: tam32 = dizi_al(p.sayi_yanit, n);
++    eğer (v & (0 - 64)) != p.sayi_surum { v = p.sayi_surum; }
++    eğer (v & soru) != 0 { ver (v & (soru * 2)) != 0; }
++    değişken sonuc: mantıksal = yanlış;
++    eğer soru == 1 { sonuc = lit_agaci_gez(p, n); }
++    değilse eğer soru == 4 { sonuc = tam_lit_agaci_gez(p, n); }
++    değilse { sonuc = kes_lit_agaci_gez(p, n); }
++    eğer sonuc { v = v | (soru * 2); }
++    dizi_yaz(p.sayi_yanit, n, v | soru);
++    ver sonuc;
++}
++işlev lit_agaci_mi(p: &değişken Ayr, n: tam32) -> mantıksal { ver sayi_sor(p, n, 1); }
++işlev lit_agaci_gez(p: &değişken Ayr, n: tam32) -> mantıksal {   // yalnız sayı literalleri ve işleçler
+     değişken k: tam32 = dizi_al(p.a_tk, n);
+     eğer (k == TK_TAM) veya (k == TK_KESIRLI) { ver doğru; }
+     eğer (k != TK_TEKLI) ve (k != TK_IKILI) { ver yanlış; }
+@@ -19793,6 +19829,7 @@
+                         eğer kref_dg_mi(p, c) { dg = "degisken"; }
+                         değişken h: tam32 = tip_kopyala(p, dizi_al(p.cocuk, dizi_al(p.a_cb, u)));
+                         değişken r: tam32 = dugum1(p, "TIP_REFERANS", dg, dizi_al(p.a_sat, c), dizi_al(p.a_sut, c), h);
++                        sayi_yenile(p);
+                         dizi_yaz(p.a_cb, c, dizi_boyut(p.cocuk));
+                         dizi_yaz(p.a_cs, c, 1);
+                         dizi_ekle(p.cocuk, r);
+@@ -23520,6 +23557,7 @@
+                 eğer (dizi_al(p.a_tk, m) == TK_ISLEV) ve (metin_uzunluk(utad) > 0)
+                   ve (metin_icerir(dizi_al(p.a_deg, m), ".") == yanlış) {
+                     değişken mad: metin = metin_birlestir(metin_birlestir(utad, "."), dizi_al(p.a_deg, m));
++                    sayi_yenile(p);
+                     dizi_yaz(p.a_deg, m, mad);
+                     p.gch_kap = 0;
+                     p.ut_kok = 0 - 1;
+@@ -29160,7 +29198,8 @@
+     ver 0;
+ }
+ // [D-732] C D-021/D-630 aynası (`tip_kontrol.c` DUGUM_IKILI): TİPSİZ literal ağacı mı?
+-işlev tam_lit_agaci_mi(p: &değişken Ayr, idx: tam32) -> mantıksal {
++işlev tam_lit_agaci_mi(p: &değişken Ayr, n: tam32) -> mantıksal { ver sayi_sor(p, n, 4); }
++işlev tam_lit_agaci_gez(p: &değişken Ayr, idx: tam32) -> mantıksal {
+     değişken ad: metin = dizi_al(p.a_ad, idx);
+     değişken ad_tk: tam32 = dizi_al(p.a_tk, idx);   // [H0] tür kodu
+     eğer (ad_tk == TK_TAM) { ver doğru; }
+@@ -29173,7 +29212,8 @@
+     }
+     ver yanlış;
+ }
+-işlev kes_lit_agaci_mi(p: &değişken Ayr, idx: tam32) -> mantıksal {
++işlev kes_lit_agaci_mi(p: &değişken Ayr, n: tam32) -> mantıksal { ver sayi_sor(p, n, 16); }
++işlev kes_lit_agaci_gez(p: &değişken Ayr, idx: tam32) -> mantıksal {
+     değişken ad: metin = dizi_al(p.a_ad, idx);
+     değişken ad_tk: tam32 = dizi_al(p.a_tk, idx);   // [H0] tür kodu
+     eğer (ad_tk == TK_KESIRLI) { ver doğru; }
+@@ -44770,6 +44810,7 @@
+     // Yaprağın tür kodu belli. Boş çocuk dizisi kurmadan aynı sırada ekle.
+     eğer dizi_al(mp.a_cs, tn) == 0 {
+         değişken idx: tam32 = dizi_boyut(p.a_ad);
++        sayi_yenile(p);
+         dizi_ekle(p.a_ad, dizi_al(mp.a_ad, tn));
+         dizi_ekle(p.a_tk, dizi_al(mp.a_tk, tn));
+         dizi_ekle(p.a_deg, dizi_al(mp.a_deg, tn));
+@@ -45485,23 +45526,24 @@
+     değişken k: tam32 = dizi_al(p.a_tk, n);
+     p.mxa_n = 0;   // hedef tip adları değişebilir
+     eğer k == TK_TIP_BASIT {
+-        eğer ay_metin_listede(p.ck_ad, dizi_al(p.a_deg, n)) { eğer tn_gp_mi(p, n, dizi_al(p.a_deg, n)) == yanlış { dizi_yaz(p.a_deg, n, tip_adi_bagla(p, dizi_al(p.a_deg, n), yer, dos)); } }
++        eğer ay_metin_listede(p.ck_ad, dizi_al(p.a_deg, n)) { eğer tn_gp_mi(p, n, dizi_al(p.a_deg, n)) == yanlış { sayi_yenile(p); dizi_yaz(p.a_deg, n, tip_adi_bagla(p, dizi_al(p.a_deg, n), yer, dos)); } }
+         ver 0;
+     }
+     eğer (k == TK_TIP_KULLANICI) veya (k == TK_YOL) {
+         eğer dizi_al(p.a_cs, n) == 0 { ver 0; }
+         değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+-        eğer k == TK_YOL { dizi_yaz(p.a_deg, n, yol_tipi_bagla(p, c, dizi_al(p.a_deg, n), yer, dos)); }
++        eğer k == TK_YOL { sayi_yenile(p); dizi_yaz(p.a_deg, n, yol_tipi_bagla(p, c, dizi_al(p.a_deg, n), yer, dos)); }
+         eğer (k == TK_YOL) ve (dizi_al(p.a_tk, c) == TK_TANIMLAYICI) { eğer yakin_modul_mu(p, dizi_al(p.a_deg, c), yer, dos) { ver 0; } }
+-        eğer dizi_al(p.a_tk, c) == TK_TANIMLAYICI { dizi_yaz(p.a_deg, c, tip_adi_bagla(p, dizi_al(p.a_deg, c), yer, dos)); }   // `E<T>`, `E::V`
++        eğer dizi_al(p.a_tk, c) == TK_TANIMLAYICI { sayi_yenile(p); dizi_yaz(p.a_deg, c, tip_adi_bagla(p, dizi_al(p.a_deg, c), yer, dos)); }   // `E<T>`, `E::V`
+         ver 0;
+     }
+     eğer k == TK_YAPI_OLUSTUR {
+         değişken i: tam32 = 0;
+         iken i < dizi_boyut(p.yo_lit) {
+-            eğer dizi_al(p.yo_lit, i) == n { ver dizi_yaz_0(p.a_deg, n, dizi_al(p.a_deg, dizi_al(p.yo_yol, i))); }
++            eğer dizi_al(p.yo_lit, i) == n { sayi_yenile(p); ver dizi_yaz_0(p.a_deg, n, dizi_al(p.a_deg, dizi_al(p.yo_yol, i))); }
+             i = i + 1;
+         }
++        sayi_yenile(p);
+         dizi_yaz(p.a_deg, n, tip_adi_bagla(p, dizi_al(p.a_deg, n), yer, dos));
+         ver 0;
+     }
+@@ -45511,6 +45553,7 @@
+         değişken yn: tam32 = desen_yol_dugumu(p, n);
+         değişken b: metin = "";
+         eğer yn >= 0 { b = dizi_al(p.a_deg, yn); } değilse { b = tip_adi_bagla(p, c, yer, dos); }   // yol düğümü önce bağlandı
++        sayi_yenile(p);
+         dizi_yaz(p.a_deg, n, metin_birlestir(b, metin_kes(s, metin_uzunluk(c), metin_uzunluk(s) - metin_uzunluk(c))));
+         ver 0;
+     }
+@@ -45542,8 +45585,9 @@
+             eğer (dizi_al(p.a_tk, y) == TK_YOL) ve (bilinen_skaler_mi(ad) == yanlış) ve (tn_gp_mi(p, n, ad) == yanlış) {
+                 dizi_ekle(p.ty_tn, n); dizi_ekle(p.ty_yol, y);
+                 eğer dizi_al(p.a_cs, n) == 1 {
++                    sayi_yenile(p);
+                     dizi_yaz(p.a_ad, n, "TIP_BASIT"); dizi_yaz(p.a_tk, n, TK_TIP_BASIT); dizi_yaz(p.a_deg, n, ad); dizi_yaz(p.a_cs, n, 0);
+-                } değilse { dizi_yaz(p.cocuk, cb, dugum0(p, "TANIMLAYICI", ad, dizi_al(p.a_sat, y), dizi_al(p.a_sut, y))); }
++                } değilse { sayi_yenile(p); dizi_yaz(p.cocuk, cb, dugum0(p, "TANIMLAYICI", ad, dizi_al(p.a_sat, y), dizi_al(p.a_sut, y))); }
+             }
+         }
+         n = n + 1;
+@@ -46073,6 +46117,7 @@
+     ver 0;
+ }
+ işlev arsiv_ac(p: &değişken Ayr, i: tam32) -> tam32 {
++    sayi_yenile(p);
+     değişken h: HamAgac = dizi_al(p.arsiv.agac, i);
+     // İçe aktarılan imzaların yerel tip düğümleri için büyüme payı.
+     değişken pay: tam32 = 0;
+@@ -46239,6 +46284,7 @@
+             eğer (k == TK_YAPI) veya (k == TK_CESIT) veya (k == TK_OZELLIK) {
+                 değişken ad: metin = dizi_al(p.a_deg, i0);
+                 eğer (j < dizi_boyut(h.tn_yer)) ve ay_metin_listede(p.ck_ad, ad) {
++                    sayi_yenile(p);
+                     dizi_yaz(p.a_deg, i0, ayri_ad(ad, ck_es(p, dizi_al(h.tn_yer, j))));
+                 }
+                 j = j + 1;
+@@ -47804,6 +47850,7 @@
+         kaynak: kaynak, lh_tok: [], lh_kod: [], lh_i: 0, kbayt: [],
+         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],
+         imlec: 0,
++        sayi_surum: 0, sayi_yanit: [],
+         a_ad: [], a_tk: [], a_deg: [], a_sat: [], a_sut: [], a_cb: [], a_cs: [], cocuk: [],
+         hata_say: 0, ph_kod: [], ph_sat: [], ph_sut: [], ayr_der: 0, if_ac: 0, if_boy: 0, ph_kis: 0, bild_sut: 0, eger_dali: 0, mod_sut: 0,
+         yapi_izni: 1,
+@@ -47991,6 +48038,7 @@
+         değişken mn: tam32 = dizi_al(p.cocuk, cb + si);
+         değişken ir_ad: metin = dizi_al(sarmallar, si);
+         sarmal_si_mo_yaz(p, kok, cb, si, dizi_boyut(sarmallar), dizi_al(p.a_deg, mn), ir_ad);   // [C70-002]
++        sayi_yenile(p);
+         dizi_yaz(p.a_deg, mn, ir_ad);
+         p.gch_kap = 0;
+         p.ut_kok = 0 - 1;

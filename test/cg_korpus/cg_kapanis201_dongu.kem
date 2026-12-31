@@ -1,0 +1,10 @@
+// Sıra ve sarma. python3 -c 'print((2147483647*2+1)*2+44 - 2**33)'
+işlev katla201(d: Dizi<tam32>, f: işlev(tam32, tam32) -> tam32) -> tam32 {
+    değişken a = 2147483647;
+    için x: d { a = f(a, x); }
+    ver a;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 44];
+    ver katla201(d, |a: tam32, x: tam32| a * 2 + x);
+}

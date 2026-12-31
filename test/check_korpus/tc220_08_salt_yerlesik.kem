@@ -1,0 +1,7 @@
+// [D-1444] Dizi adı ve `&değişken d` yazılabilir.
+yapı S { a: tam32; b: Dizi<tam32>; }
+işlev a(d: Dizi<tam32>) { dizi_ekle(d, 9); dizi_ekle(&değişken d, 9); dizi_yaz(&değişken d, 0, 9); dizi_kapasite_ayarla(&değişken d, 9); }
+işlev b(s: S) { dizi_ekle(s.b, 9); dizi_ekle(&değişken s.b, 9); }
+işlev c(d: Dizi<tam32>, v: vektör<tam32, 4>) { vektor_sakla(&değişken d, 0, v); }
+işlev e(r: &Dizi<tam32>) -> tam32 { ver dizi_boyut(*r) + dizi_al(*r, 0); }
+işlev main() -> tam32 { ver 0; }

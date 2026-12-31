@@ -63,6 +63,24 @@ def karsilastir(c, rapor):
     assert f'MADT lapic girdiler {int.from_bytes(madt[36:40], "little")} {n}' in text
 
 
+def kesme_sayaclari(ham):
+    # UART alıcısı 78. vektöre 10 kimliğiyle kaydolur. Kayıtları kimlik
+    # tavanıyla elemek yeni bir aygıtın rapordan düşmesini gizleyebilir.
+    return {v: (kim, n) for v, (kim, n, _, _) in enumerate(struct.iter_unpack('<4Q', ham)) if kim}
+
+
+def kesme_denetle(rapor, alt, ust, tur):
+    satirlar = re.findall(KESME, rapor, re.M)
+    sayilan = {int(v): (int(k), int(n)) for v, k, n in satirlar}
+    beklenen = set(ust) if tur == 'gpt' else set(ust)-{65}
+    assert len(satirlar) == len(sayilan) and set(sayilan) == beklenen, (sayilan, ust)
+    for v, (kim, n) in sayilan.items():
+        assert kim == ust[v][0] and alt.get(v, (kim, 0))[1] <= n <= ust[v][1], (v, kim, n)
+
+
+KESME = rb'^KESME (\d+) (\d+) (\d+)\n'
+
+
 def kos(w, tur):
     usb, nvme, sata = images(w, tur)
     disk = usb[-1]
@@ -71,7 +89,7 @@ def kos(w, tur):
         c = Console(w, q, p, ser)
         def sayaclar():
             tablo, = struct.unpack('<Q', c.mem(c.symbols['kesme_tablo'],8))
-            return {v:(kim,n) for v,(kim,n,_,_) in enumerate(struct.iter_unpack('<4Q',c.mem(tablo,8192))) if 1 <= kim <= 9}
+            return kesme_sayaclari(c.mem(tablo,8192))
         nic_alanlari = ('ag_rx_sayi', 'ag_tx_sayi', 'ag_rx_bayt', 'ag_tx_bayt', 'ag_atilan')
         def nic_sayaclari():
             return tuple(int.from_bytes(c.mem(c.symbols[ad], 8), 'little') for ad in nic_alanlari)
@@ -112,7 +130,6 @@ def kos(w, tur):
     fsck(w, disk, 'donanim')
     kayit = Fat(disk.read()).get('/donanim.txt')
     # Dosya ile ekran farklı anlara aittir. Değişen sayaçları QMP RAM örnekleri sınırlar.
-    kalip = rb'^KESME (\d+) (\d+) (\d+)\n'
     # Otomatik MBR raporu ilk DHCP çerçevesinden önce diske yazılabilir.
     nic_kalibi = rb' rx (\d+) tx (\d+) rx_bayt (\d+) tx_bayt (\d+) atilan (\d+)(?= vektor )'
     cpu_kalibi = rb'^ISLEMCI (\d+) (\d+) (\d+) (\d+) (\d+)$'
@@ -127,13 +144,9 @@ def kos(w, tur):
         assert len(nic) == 1, rapor
         degerler = tuple(map(int, nic[0]))
         assert all(a <= n <= b for a, n, b in zip(once, degerler, sonra)), (once, degerler, sonra)
-        return re.sub(nic_kalibi, b'', re.sub(kalip, b'', rapor, flags=re.M))
+        return re.sub(nic_kalibi, b'', re.sub(KESME, b'', rapor, flags=re.M))
     assert sabit_alanlar(kayit, disk_alt, disk_ust, disk_tik_alt, disk_tik_ust) == sabit_alanlar(alinan[0], ekran_alt, ekran_ust, ekran_tik_alt, ekran_tik_ust)
-    sayilan = {int(v):(int(k),int(n)) for v,k,n in re.findall(kalip,kayit,re.M)}
-    beklenen = set(ust) if tur == 'gpt' else set(ust)-{65}
-    assert set(sayilan) == beklenen,(sayilan,ust)
-    for v,(kim,n) in sayilan.items():
-        assert kim == ust[v][0] and alt.get(v,(kim,0))[1] <= n <= ust[v][1]
+    kesme_denetle(kayit, alt, ust, tur)
     assert all(sha(d) == oz for d, oz in ilk.items())
     print(f'✓ {tur} donanim.txt, PCI, USB, ACPI, MADT, CPU, GOP ve bellek', flush=True)
 

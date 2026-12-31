@@ -1,0 +1,13 @@
+tests/bekle257/*	calistir_x86_surucu_seri
+tests/qemu/seri257.py	calistir_x86_surucu_seri calistir_masa108
+tests/qemu/tus.py	calistir_x86_surucu_seri calistir_bm_x86_boru
++tests/qemu/bekle.*	calistir_x86_surucu_seri calistir_arm_masa102 calistir_arm_masa103 calistir_masa108 calistir_gunluk_masa127
++tests/qemu/arm_kabuk_parite.*	calistir_arm_masa102 calistir_arm_masa103
++tests/qemu/dalga42_masaustu_kahin.*	calistir_x86_surucu_seri calistir_arm_masa102 calistir_arm_masa103
++tests/qemu/arm_ramfb_kahin.*	calistir_arm_masa102 calistir_gunluk_masa127
++tests/qemu/masa100.p*	calistir_arm_masa102
++tests/qemu/oturum104.*	calistir_arm_masa102
++tests/qemu/piksel139.py	calistir_gunluk_masa127
++tests/drivers/mk/257-bekle.mk	calistir_x86_surucu_seri calistir_kapi_kayit calistir_kapi_kapsam
+docs/drivers/codex257*	calistir_belge_baglari
+otomasyon/chatgpt/codex257*	calistir_belge_baglari

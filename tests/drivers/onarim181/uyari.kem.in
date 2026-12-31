@@ -1,0 +1,29 @@
+// 1 MHz sayaçta t=100 ms, IRQ 100 µs sonra. python3 -c 'print(103*1000)'
+sabit AFD_BEKLIYOR: tam64= -999;
+yapı Is181 { sonraki: tam64; cevrim: tam64; }
+küresel değişken kbk_is: tam64=0;
+küresel değişken vade: tam64=0;
+küresel değişken son181: tam64=0;
+küresel değişken an181: tam64=100000;
+çıplak işlev kgic_sayac() -> tam64 { ver an181; }
+çıplak işlev kz_cntfrq() -> tam64 { ver 1000000; }
+çıplak işlev kd_giris_ms() -> tam64 { ver an181/1000; }
+çıplak işlev av_bloksuz(k: tam64) -> mantıksal { ver yanlış; }
+çıplak işlev kg_oku64(k: tam64) -> tam64 { eğer k==8 { ver son181; } ver 3; }
+çıplak işlev kg_yaz64(k: tam64,v: tam64) { son181=v; }
+çıplak işlev kbk_vade_ver(a: tam64) { vade=a; }
+işlev main() -> tam32 {
+    güvensiz {
+        eğer kos181(0)>100100 { ver 101; }
+        kbk_is=1;
+        eğer kos181(0)!=101000 veya vade!=101000 { ver 102; }
+        vade=0;
+        eğer av_ag_bekle(0,64)!=AFD_BEKLIYOR veya vade!=103000 { ver 103; }
+        an181=103000;
+        eğer av_ag_bekle(0,64)!= -110 { ver 104; }
+    }
+    ver 0;
+}
+işlev kos181(once: tam64) -> tam64 {
+    değişken bas: tam64=kgic_sayac();
+    değişken y: Is181=Is181 {sonraki:0,cevrim:0};

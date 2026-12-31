@@ -1,0 +1,3 @@
+genel sabit metin_uzunluk: tam32 = 5;
+genel sabit metin_esit: işlev(tam32) -> tam32 = |x: tam32| x;
+genel işlev metin_bayt(a: tam32) -> tam32 { ver a; }

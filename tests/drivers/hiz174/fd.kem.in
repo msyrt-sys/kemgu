@@ -1,0 +1,87 @@
+// İki kez oku, aynı ilk kümede başka zincire geç. Python: 32*512.
+kullan drivers::fs::fat32_bpb::{ bpb_coz };
+kullan tests::drivers::fs::sektor_fikstur::{ sektor };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_le32 };
+yapı KabukYol { indeks: tam32; yol: metin; }
+yapı KabukBag { bpb: Fat32Bpb; kesik: mantıksal; indeks: tam32; }
+yapı KabukDisk { baglar: Dizi<KabukBag>; degisti: mantıksal; taban: tam64; iz: tam32; }
+// Önbelleksiz aygıtta sektör ekleme. Planın iz çağrılarını sırayla kaydet.
+işlev kv_iz_isit(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) {
+    d.iz=d.iz*10+1;
+}
+işlev kv_iz_kaydet(d: &değişken KabukDisk,k: KabukBag,f: &FatSektor) {
+    d.iz=d.iz*10+2;
+}
+// Dosya önbelleği bu modelde kapalı: taban sıfırken do_yazildi'ye varılmaz.
+küresel değişken vblk_yazim: tam64=0;
+küresel değişken vblk_kilitli: mantıksal=yanlış;
+işlev afd_havuz() -> tam64 { ver 0; }
+işlev afd_adres(s: metin) -> tam64 { ver 0; }
+işlev vblk_o32(a: tam64) -> tam32 { ver 0; }
+işlev do_yazildi(h: tam64,bag: tam64,yol: tam64,n: tam64,surum: tam64,once: tam64,sonra: tam64,aygit: tam64,nesil: tam64) {}
+çeşit FatYazIslem { Yaz(Dizi<dtam8>), Degistir(Dizi<dtam8>), DosyaSil }
+küresel değişken konum174: tam64=0;
+küresel değişken surum174: tam64=0;
+küresel değişken ilk174: tam64=0;
+küresel değişken adim174: tam64=0;
+küresel değişken kume174: tam64=0;
+küresel değişken yavas174: tam64=0;
+çıplak işlev kg_yaz64(a: tam64,v: tam64) {
+    eğer a==40 { konum174=v; }
+    eğer a==48 { surum174=v; }
+    eğer a==56 { ilk174=v; }
+    eğer a==64 { adim174=v; }
+    eğer a==72 { kume174=v; }
+    eğer a==80 { yavas174=v; }
+}
+çıplak işlev kg_oku64(a: tam64) -> tam64 {
+    eğer a==40 { ver konum174; }
+    eğer a==48 { ver surum174; }
+    eğer a==56 { ver ilk174; }
+    eğer a==64 { ver adim174; }
+    eğer a==72 { ver kume174; }
+    eğer a==80 { ver yavas174; }
+    ver 0;
+}
+işlev afd_aralik(p: tam64,n: tam64,yaz: mantıksal) -> mantıksal { ver doğru; }
+işlev kis_buf_yaz8(p: tam64,i: tam32,v: tam32) {}
+işlev ksv_hata(e: metin) -> tam64 { ver -1; }
+işlev kd_fat(d: &değişken KabukDisk,y: KabukYol) -> sonuç<FatSektor,metin> {
+    ver fat_sektor_yeni(dizi_al(d.baglar,0).bpb);
+}
+işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
+    kv_bag_guncelle(f,dizi_al(d.baglar,0));
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    değişken i: tam32=3;
+    iken i<100 { yaz_le32(b,i*4,(i+1) olarak tam64); i=i+1; }
+    eğer d.degisti { yaz_le32(b,12,268435455); }
+    eşleş fat_sektor_koy(f,32,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver tamam(DizinGirdisi {ad:"a",ozellik:0,ilk_kume:3,boyut:49152,dizin_mi:yanlış,tarih:0,saat:0});
+}
+işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş fat_sektor_okuma_plani(f,g,ofs,n) { hata(e)=>{ver hata(e);} tamam(p)=>{ ver tamam(bayt_sifir(n)); } }
+}
+// Yazıcı modeli, başarıda aynı ilk kümeye sahip kısalmış bir zincir verir.
+// İşlem türünden bağımsız nesil değişikliğini üretim kodu yapmalıdır.
+işlev fat_akis_plan(f: &değişken FatSektor,yol: metin,islem: FatYazIslem,akis: mantıksal) -> sonuç<tam32,metin> { ver tamam(1); }
+işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: tam32,eski: Dizi<FatSektorKaydi>) -> sonuç<mantıksal,metin> { d.degisti=doğru; ver tamam(doğru); }
+işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> { ver hata("eksik"); }
+işlev dene174(b: Fat32Bpb,islem: FatYazIslem) -> tam32 {
+    değişken k: KabukBag=KabukBag { bpb:b, kesik:yanlış, indeks:0 };
+    değişken d: KabukDisk=KabukDisk { baglar:[k], degisti:yanlış, taban:0, iz:0 };
+    değişken y: KabukYol=KabukYol { indeks:0,yol:"/a" };
+    kg_yaz64(40,0); kg_yaz64(56,0);
+    eğer afd_oku(&değişken d,0,y,0,16384)!=16384 veya kg_oku64(64)!=31 { ver 1; }
+    eğer afd_oku(&değişken d,0,y,0,16384)!=16384 veya kg_oku64(64)!=63 { ver 2; }
+    eşleş av_fat_planla(&değişken d,y,k,islem,yanlış) { hata(e)=>{ver 3;} tamam(v)=>{} }
+    eğer d.iz!=12 { ver 6; }
+    eğer afd_oku(&değişken d,0,y,0,16384)!= -1 veya kg_oku64(40)!=32768 { ver 4; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    eşleş bpb_coz(sektor(0)) { hata(e)=>{ver 5;} tamam(b)=>{
+        değişken bos: Dizi<dtam8> = [];
+        ver dene174(b,FatYazIslem::Degistir(sektor(0)))+dene174(b,FatYazIslem::Degistir(bos))+
+            dene174(b,FatYazIslem::Yaz(sektor(0)))+dene174(b,FatYazIslem::DosyaSil);
+    } }
+}

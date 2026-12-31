@@ -19,6 +19,7 @@
  */
 #include "kdl_bolge.h"
 
+#include <stddef.h>   /* offsetof */
 #include <stdint.h>
 #ifdef KEMGU_BARE_METAL
 /* Bare-metal: libc YOK. <stdlib.h> (malloc/free/size_t) aarch64/x86_64
@@ -36,6 +37,7 @@ void *memset(void *, int, size_t);
 #endif
 
 #define KDL_BOLGE_HIZA       16u               /* tahsis hizalaması (>= max_align_t) */
+#define KDL_BOLGE_BUYUK      4096u             /* bu boydan sonra 64 baytlık hizalama */
 #define KDL_BOLGE_VARSAYILAN (64u * 1024u)     /* varsayılan blok = 64 KB */
 
 typedef struct KdlBolgeBlok {
@@ -72,6 +74,10 @@ struct KdlBolge {
     KdlBolgeBlok *son;             /* liste sonu; bas == NULL iken anlamsız */
 };
 
+/* Derleyicinin satır içi `@kdl.tur`u bu üç alanı sabit ofsetle okur. */
+_Static_assert(sizeof(void *) != 8 || (offsetof(struct KdlBolge, bas) == 0 && offsetof(struct KdlBolge, eski_kul) == 40
+    && offsetof(KdlBolgeBlok, kullanilan) == 16), "kdl.tur ofsetleri");
+
 /* === Sızıntı-tanığı sayaçları === */
 #ifdef KDL_SAYAC_IP   /* [D-1009] bkz. .h */
 typedef struct KdlSayacBlok {
@@ -79,6 +85,7 @@ typedef struct KdlSayacBlok {
     _Atomic int dolu;
     KdlBolge *genel;                     /* yalnız sahibi dokunur; `dolu` el değiştirmeyi sıralar */
     KdlBolge *havuz;                     /* boş kabuklar (aynı sahiplik) */
+    KdlBolge *dilim, *dilim_sonu;        /* [D-1690] ayrılmış, henüz havuza bağlanmamış kabuklar (aynı sahiplik) */
     struct KdlSayacBlok *sonraki;        /* yayımlandıktan sonra değişmez */
 } KdlSayacBlok;
 static _Atomic(KdlSayacBlok *) kdl_sayac_bas;
@@ -97,7 +104,7 @@ static KdlSayacBlok *sayac_kur(void) {   /* iş parçacığının ilk bölgesi *
     KdlSayacBlok *y = (KdlSayacBlok *)malloc(sizeof(KdlSayacBlok));
     if (!y) return kdl_sayac_ip = &kdl_sayac_yedek;
     atomic_init(&y->olustur, 0); atomic_init(&y->serbest, 0); atomic_init(&y->dolu, 1);
-    y->genel = y->havuz = NULL;
+    y->genel = y->havuz = y->dilim = y->dilim_sonu = NULL;
     y->sonraki = atomic_load(&kdl_sayac_bas);
     while (!atomic_compare_exchange_weak(&kdl_sayac_bas, &y->sonraki, y)) { }
     return kdl_sayac_ip = y;
@@ -197,10 +204,31 @@ static void canli_ekle(uint64_t k) {
 #endif
 }
 
+/* [D-1693] BÜYÜK BLOK BÜYÜK SAYFADA. Milyon öğelik bir dizinin ilk dolduruluşunda sürenin yarısı 4 KB'lık sayfa hatalarıydı (20 MB → 5100
+ * hata). 2 MB'ı aşan blok 2 MB hizalı ayrılır, yalnız bütünüyle içindeki 2 MB'lık parçalar için öneri verilir (kuyruk 4 KB'lık sayfada
+ * kalır). Çekirdek öneriyi tutmayabilir: davranış değişmez, yalnız hız. Hizalı ayırma olmazsa eski yol. */
+#if defined(__GLIBC__) && defined(__linux__) && !defined(KEMGU_BARE_METAL) && !defined(KDL_ASAN)
+#define KDL_BUYUK_SAYFA ((uint64_t)2 * 1024 * 1024)
+extern int madvise(void *, size_t, int);
+static void *blok_bellek(uint64_t n) {
+    if (n < KDL_BUYUK_SAYFA || n > (uint64_t)SIZE_MAX / 2) return malloc((size_t)n);
+    void *p = aligned_alloc((size_t)KDL_BUYUK_SAYFA, (size_t)n);   /* C11 adı: -std=c11 altında posix_memalign bildirilmez */
+    if (p == NULL) return malloc((size_t)n);
+    (void)madvise(p, (size_t)(n & ~(KDL_BUYUK_SAYFA - 1)), 14 /* MADV_HUGEPAGE */);
+    return p;
+}
+#else
+static void *blok_bellek(uint64_t n) { return malloc((size_t)n); }
+#endif
+
 static KdlBolgeBlok *blok_olustur(uint64_t kap) {
     /* sizeof(header) + kap size_t'te taşmasın (kap çok büyükse). */
     if (kap > (uint64_t)(SIZE_MAX - sizeof(KdlBolgeBlok))) return NULL;
-    KdlBolgeBlok *blk = (KdlBolgeBlok *)malloc(sizeof(KdlBolgeBlok) + (size_t)kap);
+#ifdef KDL_BUYUK_SAYFA
+    /* [D-1710] 1 MB'ı aşan blok bütün bir büyük sayfa olur; kalan yer bölgenin sonraki ayırmalarına kalır. */
+    if (kap >= KDL_BUYUK_SAYFA / 2 && kap < KDL_BUYUK_SAYFA - sizeof(KdlBolgeBlok)) kap = KDL_BUYUK_SAYFA - sizeof(KdlBolgeBlok);
+#endif
+    KdlBolgeBlok *blk = (KdlBolgeBlok *)blok_bellek((uint64_t)sizeof(KdlBolgeBlok) + kap);
     if (!blk) return NULL;
     blk->sonraki = NULL;
     blk->kapasite = kap;
@@ -213,11 +241,19 @@ static KdlBolgeBlok *blok_olustur(uint64_t kap) {
  * blokların arasında kalıp boşluğu böler (ölçüldü: derleyicinin tepesi 114 → 141 MB, canlı bayt aynı). Dilim 128 KB'ı
  * aşar → mmap, blok alanına girmez. ASan'da malloc: bırakılmış başlığa erişim görünür kalsın. */
 #if defined(KDL_SAYAC_IP) && !defined(KDL_ASAN)
+/* [D-1690] Dilimin tümünü bağlamak 57 sayfaya dokunuyordu (süreç başına ~40 µs): kabuklar bir sayfalık öbeklerle bağlanır. */
 static KdlBolge *kabuk_dilimi_ac(KdlSayacBlok *k) {
-    enum { N = 4096 };
-    KdlBolge *t = k == &kdl_sayac_yedek ? NULL : (KdlBolge *)malloc(N * sizeof *t);   /* yedek blok ortaktır: havuzu olamaz */
-    if (!t) return NULL;
-    for (int i = 0; i < N; i++) t[i].kabuk = i + 1 < N ? &t[i + 1] : NULL;
+    enum { N = 4096, OBEK = 64 };   /* N, OBEK'in katı */
+    if (k == &kdl_sayac_yedek) return NULL;   /* yedek blok ortaktır: havuzu olamaz */
+    if (k->dilim == k->dilim_sonu) {
+        KdlBolge *y = (KdlBolge *)malloc(N * sizeof *y);
+        if (!y) return NULL;
+        k->dilim = y;
+        k->dilim_sonu = y + N;
+    }
+    KdlBolge *t = k->dilim;
+    for (int i = 0; i < OBEK; i++) t[i].kabuk = i + 1 < OBEK ? &t[i + 1] : NULL;
+    k->dilim = t + OBEK;
     return k->havuz = t;
 }
 static KdlBolge *(*const volatile kabuk_dilimi_yolu)(KdlSayacBlok *) = kabuk_dilimi_ac;   /* soğuk yol gömülmesin */
@@ -265,12 +301,15 @@ void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {
     uint64_t hn = hiza_yukari(n);
     if (hn < n) return NULL;                 /* hizalama taşması */
 
-    /* 1) Aktif blokta yer var mı? Başlangıç adresini 16'ya hizala. */
+    /* [D-1711] Büyük tampon önbellek satırında başlar: iki satıra bölünen vektör okuması azalır (isi 512: %12). */
+    const uint32_t hiza = hn >= KDL_BOLGE_BUYUK ? 64u : KDL_BOLGE_HIZA;
+
+    /* 1) Aktif blokta yer var mı? Başlangıç adresini hizala. */
     KdlBolgeBlok *blok = b->bas;
     if (blok) {
         uintptr_t base = (uintptr_t)blok->veri;
         uintptr_t cur  = base + (uintptr_t)blok->kullanilan;
-        uintptr_t ahiz = (cur + (KDL_BOLGE_HIZA - 1)) & ~(uintptr_t)(KDL_BOLGE_HIZA - 1);
+        uintptr_t ahiz = (cur + (hiza - 1)) & ~(uintptr_t)(hiza - 1);
         uint64_t pad   = (uint64_t)(ahiz - cur);          /* ahiz >= cur */
         uint64_t kalan = blok->kapasite - blok->kullanilan;  /* kullanilan <= kapasite */
         if (pad <= kalan && hn <= kalan - pad) {
@@ -279,8 +318,8 @@ void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {
         }
     }
 
-    /* 2) Yeni blok: hn + en kötü hizalama payı (16) garantili sığsın. */
-    uint64_t kap = hn + KDL_BOLGE_HIZA;
+    /* 2) Yeni blok: hn + en kötü hizalama payı garantili sığsın. */
+    uint64_t kap = hn + hiza;
     if (kap < hn) return NULL;                /* taşma */
     uint64_t en_az = b->ilk_kap ? b->ilk_kap : KDL_BOLGE_VARSAYILAN;
     b->ilk_kap = 0;
@@ -294,8 +333,8 @@ void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {
     b->blok_sayisi++;
 
     uintptr_t base = (uintptr_t)yeni->veri;
-    uintptr_t ahiz = (base + (KDL_BOLGE_HIZA - 1)) & ~(uintptr_t)(KDL_BOLGE_HIZA - 1);
-    uint64_t pad   = (uint64_t)(ahiz - base);             /* <= 15 < kap - hn */
+    uintptr_t ahiz = (base + (hiza - 1)) & ~(uintptr_t)(hiza - 1);
+    uint64_t pad   = (uint64_t)(ahiz - base);             /* < hiza = kap - hn */
     yeni->kullanilan = pad + hn;
     return (void *)ahiz;
 }
@@ -387,6 +426,9 @@ struct KdlTahliye {
     const KdlBolgeBlok **blk;      /* [D-1066] kaynağın blokları, adrese göre sıralı (kaynağa tahliye boyunca tahsis yok) */
     uint64_t blk_say;
     const KdlBolgeBlok *son_blk;   /* son isabet: komşu nesneler çoğunlukla aynı bloktadır */
+    int gor;                       /* [D-1638] kayıt kipi: gezilen her dizi başlığı `gl`ye yazılır, hiçbir şey taşınmaz */
+    KdlGoruntuOge *gl;
+    uint64_t gkap, gsay;
 };
 
 int kdl_bolge_icerir(const KdlBolge *b, const void *p) {
@@ -592,8 +634,45 @@ int kdl_tahliye_is_al(KdlTahliye *t, KdlTahliyeYuruyucu *f, void **nesne) {
     return 1;
 }
 
+/* [D-1638] GÖRÜNTÜ: döngü bölgesi R açılırken köklerden ulaşılan bütün dizi başlıkları (hepsi R'den eski, yani R dışı) bir kez
+ * kaydedilir; her tahliyede bunlar da köktür. Çağıranın gördüğü iç dizi sonradan kökten koparılsa da (`y[0] = [];`) içindeki R
+ * nesneleri taşınır. R dışı bir başlığa R nesnesi ancak kökten ulaşılarak konur: o an ulaşılamayan, sonra da ulaşılamaz. */
+KdlTahliye *kdl_tahliye_goruntu_basla(void) {
+    KdlTahliye *t = (KdlTahliye *)tahliye_sifir(sizeof(KdlTahliye));
+    if (t) t->gor = 1;
+    return t;
+}
+int kdl_tahliye_goruntu_ekle(KdlTahliye *t, void *dizi, KdlTahliyeYuruyucu f) {
+    if (!t || !t->gor) return 1;
+    if (t->gsay == t->gkap) {
+        uint64_t yk = t->gkap ? t->gkap * 2 : 32;
+        KdlGoruntuOge *y = (KdlGoruntuOge *)tahliye_sifir(yk * sizeof *y);
+        if (!y) return 0;
+        if (t->gsay) memcpy(y, t->gl, (size_t)t->gsay * sizeof *y);
+        free(t->gl);
+        t->gl = y; t->gkap = yk;
+    }
+    t->gl[t->gsay].dizi = dizi;
+    t->gl[t->gsay].f = f;
+    t->gsay++;
+    return 1;
+}
+KdlGoruntu *kdl_tahliye_goruntu_topla(KdlTahliye *t, KdlBolge *b) {
+    if (!t) return NULL;
+    KdlGoruntu *g = (KdlGoruntu *)kdl_bolge_ayir(b, sizeof *g);
+    if (g) {
+        g->say = t->gsay;
+        g->oge = t->gsay ? (KdlGoruntuOge *)kdl_bolge_ayir(b, t->gsay * sizeof *g->oge) : NULL;
+        if (t->gsay && !g->oge) return NULL;
+        if (t->gsay) memcpy(g->oge, t->gl, (size_t)t->gsay * sizeof *g->oge);
+    }
+    kdl_tahliye_bitir(t);
+    return g;
+}
+
 void kdl_tahliye_bitir(KdlTahliye *t) {
     if (!t) return;
+    free(t->gl);
     free(t->eski); free(t->yeni); free(t->ziy); free(t->is_f); free(t->is_n); free((void *)t->blk); free(t);
 }
 

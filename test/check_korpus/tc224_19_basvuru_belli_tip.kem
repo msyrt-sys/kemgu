@@ -1,0 +1,16 @@
+// [D-1540] Başvurunun gösterdiği değerin tipi belli.
+işlev kim<T>(x: T) -> T { ver x; }
+işlev yal<T>() -> seçimlik<T> { ver hiç; }
+çeşit S<T> { V(T), Y }
+işlev al(x: &seçimlik<tam64>) -> tam32 { eşleş x { değer(_) => { ver 1; } hiç => {} } ver 0; }
+işlev main() -> tam32 {
+    değişken a = &yal::<tam64>();
+    değişken b: &seçimlik<tam64> = &yal();
+    değişken c: &seçimlik<tam64> = &kim(hiç);
+    değişken d: &seçimlik<tam64> = &hiç;
+    değişken e = &değer(5);
+    değişken f = &S::Y;
+    değişken g = &kim(8);
+    eşleş &tamam(42) { tamam(v) => { eğer v != 42 { ver 2; } } hata(_) => { ver 3; } }
+    ver al(&yal()) + al(&hiç) + al(&kim(hiç));
+}

@@ -63,7 +63,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
     secenek = dict(klavye='usb' if m900 else 'ps2', gop_coz=gop, ag_aygitlari=('-nic', 'none'),
                    nvme_ns=not m900, pci_topolojisi='kok' if m900 else 'duz')
     acilis = dict(acilis=aygit, xhci=m900, **secenek)
-    cubuk_y = gop[1] - 16
+    cubuk_y = gorunum139.cubuk(gop[1])
     profil = '' if m900 else PROFIL
     adres = '' if m900 else KAYNAK
     if bos_hesap:
@@ -98,7 +98,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
         c.vurus('f2')
         metin(c, 4, 'Klavye düzeni')
         c.vurus('esc')
-        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=gorunum139.PASIF)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
         q.call('quit')
         assert p.wait(timeout=10) == 0
     assert once == ayar(esp)
@@ -146,7 +146,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
             with Image.open(ppm) as goruntu:
                 goruntu.save(ekran)
         c.vurus('ret')
-        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=gorunum139.PASIF)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
         q.call('quit')
         assert p.wait(timeout=10) == 0
     esp_ayar = ayar(esp)
@@ -167,7 +167,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
                 c.vurus(harf)
             c.vurus('ret')
         wait_for(p, lambda: b'GIRIS ada\n' in c.output())
-        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=gorunum139.PASIF)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
     assert ayar(esp) == esp_ayar
     print(f'DALGA53 İLK AÇILIŞ OK {derleyici} {aygit} {secenek["klavye"]} {gop}', flush=True)
 

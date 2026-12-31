@@ -1,0 +1,92 @@
+// Her plan önce bütün sektörleriyle iz dosyasına, sonra imaja uygulanır.
+// Python: 70000*512=35840000, (70000-32+2+129)//130=539 FAT sektörü.
+kullan drivers::fs::fat32_bicimle::{ fat32_bicimle };
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy };
+kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, fat_yaz_plan, fat_aynalari_grupla };
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, bayt_ustune, yaz_le32, yaz_u8 };
+
+işlev plani_isle(b: Fat32Bpb,disk: Dizi<dtam8>,iz: DosyaTutamacı,ad: metin,is: FatYazIslem,t: tam64) -> tam32 {
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken s: FatSektor=v; s.bag_surumu=t;
+        değişken i: tam32=0;
+        iken i<128 {
+            eşleş fat_yaz_plan(&değişken s,ad,is) {
+                hata(e)=>{
+                    eğer s.gerekli<0 { yazdir_metin(e); ver 2; }
+                    değişken g: Dizi<dtam8> = dizi_olustur(512);
+                    bayt_ekle(g,disk,(s.gerekli*512) olarak tam32,512);
+                    eşleş fat_sektor_koy(&değişken s,s.gerekli,g) { hata(e)=>{ver 3;} tamam(t)=>{} }
+                }
+                tamam(p)=>{
+                    fat_aynalari_grupla(b,p);
+                    eğer değil pc_yaz(iz,b,p,t) { ver 11; }
+                    değişken h: Dizi<dtam8> = bayt_sifir(8);
+                    yaz_le32(h,0,dizi_boyut(p) olarak tam64);
+                    eğer dosya_parca_yaz(iz,h,0,4)!=4 { ver 4; }
+                    değişken a: tam32=0;
+                    iken a<4 {
+                        için k: p {
+                            eğer k.asama==a {
+                                yaz_le32(h,0,k.lba); yaz_le32(h,4,a olarak tam64);
+                                eğer k.yeni_veri { yaz_u8(h,5,1); }
+                                eğer dosya_parca_yaz(iz,h,0,8)!=8 veya dizi_boyut(k.veri)!=512 veya
+                                    dosya_parca_yaz(iz,k.veri,0,512)!=512 { ver 5; }
+                                bayt_ustune(disk,(k.lba*512) olarak tam32,k.veri,0,512);
+                            }
+                        }
+                        a=a+1;
+                    }
+                    ver 0;
+                }
+            }
+            i=i+1;
+        }
+    } }
+    ver 6;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi()!=4 { ver 7; }
+    değişken t: tam64=229+(metin_bayt(arg_al(1),0) olarak tam64);
+    değişken disk: Dizi<dtam8> = bayt_sifir(35840000);
+    eşleş fat32_bicimle(70000,1,"") { hata(e)=>{ver 8;} tamam(g)=>{
+        bayt_ustune(disk,0,g,0,dizi_boyut(g));
+    } }
+    eşleş bpb_coz(disk) { hata(e)=>{ver 9;} tamam(b)=>{
+        // Aynalar farklı üst dört bit taşısın. Küme 127/128 sınırı ilk turda geçilir.
+        değişken i: tam32=3;
+        iken i<2048 {
+            yaz_u8(disk,32*512+i*4+3,160); yaz_u8(disk,(32+539)*512+i*4+3,80);
+            i=i+1;
+        }
+        yaz_le32(disk,512+492,127); yaz_le32(disk,7*512+492,127);
+        değişken iz=dosya_ac(arg_al(2),"yazma");
+        değişken varlik: Dizi<dtam8> = bayt_sifir(32);
+        i=0;
+        iken i<10000 {
+            t=t*48271%2147483647;
+            değişken x: tam32=(t%32) olarak tam32;
+            değişken ad: metin=metin_birlestir("/uzun-dosya-",tam_metin(t%32));
+            değişken n: tam32=((t/32)%4097) olarak tam32;
+            eğer t%43==0 { n=65536; }
+            eğer t%17==0 { n=0; }
+            değişken veri: Dizi<dtam8> = bayt_sifir(n);
+            değişken j: tam32=0;
+            iken j<n { yaz_u8(veri,j,t+(j olarak tam64)); j=j+127; }
+            değişken is: FatYazIslem=FatYazIslem::Yaz(veri);
+            eğer varlik[x]==(0 olarak dtam8) { yaz_u8(varlik,x,1); }
+            değilse eğer t%5==0 { is=FatYazIslem::DosyaSil; yaz_u8(varlik,x,0); }
+            değilse { is=FatYazIslem::Degistir(veri); }
+            değişken r: tam32=plani_isle(b,disk,iz,ad,is,t);
+            eğer r!=0 { yazdir_tam(i); ver r; }
+            i=i+1;
+        }
+        dosya_kapat(iz);
+        değişken f=dosya_ac(arg_al(3),"yazma");
+        eğer dosya_parca_yaz(f,disk,0,dizi_boyut(disk))!=dizi_boyut(disk) { ver 10; }
+        dosya_kapat(f);
+        yazdir_tam(i);
+    } }
+    ver 0;
+}

@@ -536,6 +536,10 @@ boş ad
 
 ## [10 · Hata işleme](10-hata.md) · 2
 
+Üçüncü dersteki `eşleş` ile `değer` dalında gelen sayıyı,
+`hiç` dalında 17’yi döndürebilirsin. `ya_da_varsayilan` bunu
+tek çağrıda yapar.
+
 <!-- kos cikis=0 -->
 ```kemgu
 kullan stdlib::opsiyonel::{ya_da_varsayilan};
@@ -958,7 +962,8 @@ işlev main() -> tam32 {
 ## [17 · Hızlı program yazmak](17-hizli-program.md) · 3
 
 Beş değeri küçükten büyüğe sıralayınca üçüncü değer ortancadır.
-Son değerin büyümesi üçüncü değeri değiştirmez.
+En büyük değerin artması üçüncü değeri değiştirmez. Kodda her
+adayın iki yanında kaç değer kaldığını sayıyoruz.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -985,4 +990,454 @@ işlev main() -> tam32 {
 ```cikti
 4242
 4242
+```
+
+<a id="ders-18-1"></a>
+
+## [18 · Bir rota bul](18-rota.md) · 1
+
+İlk satır üç, ikinci satır iki kare. Başlangıç ve hedefin
+bulunması tek başına yetmez. Her satır aynı genişlikte olmalı.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan examples::orta::ortak::*;
+kullan examples::orta::rota::harita::*;
+işlev main() -> tam32 {
+    değişken g: Dizi<metin> = ["S..", ".H"];
+    değişken h = Harita {
+        en: metin_uzunluk(g[0]), boy: dizi_boyut(g),
+        simge: doldur(0, 0), uç: [-1, -1]
+    };
+    yazdir_metin(yükle(h, g));
+    ver 0;
+}
+```
+```cikti
+genişlik
+```
+
+<a id="ders-18-2"></a>
+
+## [18 · Bir rota bul](18-rota.md) · 2
+
+Harita geçerli. Duvardan geçemediğimiz için hedefe varamıyoruz.
+Yol bulunamadığında öncül zincirini izlememeliyiz.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan examples::orta::ortak::*;
+kullan examples::orta::rota::harita::*;
+kullan examples::orta::rota::arama::*;
+işlev main() -> tam32 {
+    değişken g = satırlar("S#H");
+    değişken h = Harita {
+        en: 3, boy: 1, simge: doldur(0, 0), uç: [-1, -1]
+    };
+    eğer yükle(h, g) != "" { ver 1; }
+    değişken n = dizi_boyut(h.simge);
+    yazdir_tam(ara(h, doldur(n, -1), doldur(n, 0)));
+    ver 0;
+}
+```
+```cikti
+-1
+```
+
+<a id="ders-18-3"></a>
+
+## [18 · Bir rota bul](18-rota.md) · 3
+
+Üst yol 3 + 1, alt yol 1 + 1 + 1 + 1 tutar. Üst yolun çizilmesi
+bedeli veya yol sayısını değiştirmez. Yalnız çizilen adım sayısı
+ikiye iner.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan examples::orta::ortak::*;
+kullan examples::orta::rota::harita::*;
+kullan examples::orta::rota::arama::*;
+işlev main() -> tam32 {
+    değişken g: Dizi<metin> = ["S3H", "..."];
+    değişken h = Harita {
+        en: 3, boy: 2, simge: doldur(0, 0), uç: [-1, -1]
+    };
+    eğer yükle(h, g) != "" { ver 1; }
+    değişken n = dizi_boyut(h.simge);
+    değişken adet = doldur(n, 0);
+    değişken bedel = ara(h, doldur(n, -1), adet);
+    yazdir_tam(bedel);
+    yazdir_tam(adet[h.uç[1]]);
+    ver 0;
+}
+```
+```cikti
+4
+2
+```
+
+<a id="ders-19-1"></a>
+
+## [19 · İki görevle bir toplam bul](19-is-bolumu.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev aralık(a: tam32, b: tam32) -> tam32 {
+    değişken i = a;
+    değişken s = 0;
+    iken i < b {
+        s = s + i;
+        i = i + 1;
+    }
+    ver s;
+}
+
+işlev toplam() -> tam32 {
+    eşleş görev_başlat(|| aralık(1, 6)) {
+        hata(m) => { ver aralık(1, 9); }
+        tamam(sol) => {
+            eşleş görev_başlat(|| aralık(6, 9)) {
+                hata(m) => { ver görev_birleştir(sol) + aralık(6, 9); }
+                tamam(sağ) => {
+                    değişken a = görev_birleştir(sol);
+                    değişken b = görev_birleştir(sağ);
+                    ver a + b;
+                }
+            }
+        }
+    }
+}
+işlev main() -> tam32 {
+    yazdir_tam(toplam());
+    yazdir_tam(aralık(1, 9));
+    ver 0;
+}
+```
+```cikti
+36
+36
+```
+
+<a id="ders-19-2"></a>
+
+## [19 · İki görevle bir toplam bul](19-is-bolumu.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev aralık(a: tam32, b: tam32) -> tam32 {
+    değişken i = a;
+    değişken s = 0;
+    iken i < b {
+        s = s + i;
+        i = i + 1;
+    }
+    ver s;
+}
+
+işlev main() -> tam32 {
+    yazdir_tam(aralık(1, 1));
+    yazdir_tam(aralık(1, 1) + aralık(1, 9));
+    ver 0;
+}
+```
+```cikti
+0
+36
+```
+
+<a id="ders-19-3"></a>
+
+## [19 · İki görevle bir toplam bul](19-is-bolumu.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev yolla(k: kanal<tam32>) -> tam32 {
+    kanal_gönder(k, 10);
+    kanal_gönder(k, 26);
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    eşleş görev_başlat(|| yolla(k)) {
+        tamam(g) => {
+            değişken a = kanal_al(k);
+            değişken b = kanal_al(k);
+            yazdir_tam(a + b);
+            ver görev_birleştir(g);
+        }
+        hata(m) => { ver 1; }
+    }
+}
+```
+```cikti
+36
+```
+
+<a id="ders-20-1"></a>
+
+## [20 · C'den geçiş](20-c.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev boy(d: Dizi<dtam8>) -> sonuç<tam32, metin> {
+    eğer dizi_boyut(d) < 2 { ver hata("kısa başlık"); }
+    değişken üst = d[0] olarak tam32;
+    değişken alt = d[1] olarak tam32;
+    ver tamam((üst << 8) | alt);
+}
+işlev göster(d: Dizi<dtam8>) {
+    eşleş boy(d) {
+        tamam(n) => { yazdir_tam(n); }
+        hata(m) => { yazdir_metin(m); }
+    }
+}
+işlev main() -> tam32 {
+    değişken tam: Dizi<dtam8> = [0, 0];
+    değişken kısa: Dizi<dtam8> = [1];
+    göster(tam);
+    göster(kısa);
+    ver 0;
+}
+```
+```cikti
+0
+kısa başlık
+```
+
+<a id="ders-20-2"></a>
+
+## [20 · C'den geçiş](20-c.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev boy(d: Dizi<dtam8>) -> sonuç<tam32, metin> {
+    eğer dizi_boyut(d) < 2 { ver hata("kısa başlık"); }
+    değişken üst = d[0] olarak tam32;
+    değişken alt = d[1] olarak tam32;
+    ver tamam((alt << 8) | üst);
+}
+işlev göster(d: Dizi<dtam8>) {
+    eşleş boy(d) {
+        tamam(n) => { yazdir_tam(n); }
+        hata(m) => { yazdir_metin(m); }
+    }
+}
+işlev main() -> tam32 {
+    değişken tam: Dizi<dtam8> = [1, 2];
+    değişken kısa: Dizi<dtam8> = [1];
+    göster(tam);
+    göster(kısa);
+    ver 0;
+}
+```
+```cikti
+513
+kısa başlık
+```
+
+<a id="ders-20-3"></a>
+
+## [20 · C'den geçiş](20-c.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev boy(d: Dizi<dtam8>) -> sonuç<tam32, metin> {
+    eğer dizi_boyut(d) < 2 { ver hata("kısa başlık"); }
+    değişken üst = d[0] olarak tam32;
+    değişken alt = d[1] olarak tam32;
+    ver tamam((üst << 8) | alt);
+}
+işlev dene(d: Dizi<dtam8>) {
+    eşleş boy(d) {
+        hata(m) => { yazdir_metin(m); }
+        tamam(n) => { yazdir_tam(dizi_boyut(d) - 2 - n); }
+    }
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<dtam8> = [0, 1, 7];
+    değişken b: Dizi<dtam8> = [0, 1];
+    dene(a);
+    dene(b);
+    ver 0;
+}
+```
+```cikti
+0
+-1
+```
+
+<a id="ders-21-1"></a>
+
+## [21 · Rust'tan geçiş](21-rust.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev oku(x: seçimlik<tam32>) -> sonuç<seçimlik<tam32>, metin> {
+    eşleş x {
+        hiç => { ver tamam(hiç); }
+        değer(t) => {
+            eğer t < -273 { ver hata("geçersiz"); }
+            ver tamam(değer(t));
+        }
+    }
+}
+işlev bildir(x: seçimlik<tam32>) {
+    eşleş oku(x) {
+        hata(m) => { yazdir_metin(m); }
+        tamam(kayıt) => {
+            eşleş kayıt {
+                hiç => { yazdir_metin("eksik"); }
+                değer(t) => { yazdir_tam(t); }
+            }
+        }
+    }
+}
+işlev main() -> tam32 {
+    bildir(değer(-273));
+    ver 0;
+}
+```
+```cikti
+-273
+```
+
+<a id="ders-21-2"></a>
+
+## [21 · Rust'tan geçiş](21-rust.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev oku(x: seçimlik<tam32>) -> sonuç<seçimlik<tam32>, metin> {
+    eşleş x {
+        hiç => { ver tamam(hiç); }
+        değer(t) => {
+            eğer t < -273 { ver hata("geçersiz"); }
+            ver tamam(değer(t));
+        }
+    }
+}
+işlev bildir(x: seçimlik<tam32>) {
+    eşleş oku(x) {
+        hata(m) => { yazdir_metin(m); }
+        tamam(kayıt) => {
+            eşleş kayıt {
+                hiç => { yazdir_metin("eksik"); }
+                değer(t) => { yazdir_tam(t); }
+            }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken yok: seçimlik<tam32> = hiç;
+    bildir(yok);
+    ver 0;
+}
+```
+```cikti
+eksik
+```
+
+<a id="ders-21-3"></a>
+
+## [21 · Rust'tan geçiş](21-rust.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev zorunlu(x: seçimlik<tam32>) -> sonuç<tam32, metin> {
+    eşleş x {
+        hiç => { ver hata("eksik"); }
+        değer(t) => {
+            eğer t < -273 { ver hata("geçersiz"); }
+            ver tamam(t);
+        }
+    }
+}
+işlev yaz(x: seçimlik<tam32>) {
+    eşleş zorunlu(x) {
+        hata(m) => { yazdir_metin(m); }
+        tamam(t) => { yazdir_tam(t); }
+    }
+}
+işlev main() -> tam32 {
+    yaz(hiç);
+    yaz(değer(-274));
+    yaz(değer(0));
+    ver 0;
+}
+```
+```cikti
+eksik
+geçersiz
+0
+```
+
+<a id="ders-22-1"></a>
+
+## [22 · Çekirdekte KEMGU](22-cekirdek.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+gerçekzamanlı işlev durum(s: tam32) -> tam32 {
+    eğer (s & 2) != 0 { ver -1; }
+    ver s & 1;
+}
+işlev main() -> tam32 {
+    için s: [4, 5, 6, 7] { yazdir_tam(durum(s)); }
+    ver 0;
+}
+```
+```cikti
+0
+1
+-1
+-1
+```
+
+<a id="ders-22-2"></a>
+
+## [22 · Çekirdekte KEMGU](22-cekirdek.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+gerçekzamanlı işlev durum(s: tam32) -> tam32 {
+    eğer (s & 2) != 0 { ver -1; }
+    ver s & 1;
+}
+işlev main() -> tam32 {
+    değişken n = 0;
+    iken n < 8 {
+        eğer durum(n) < 0 { yazdir_tam(n); }
+        n = n + 1;
+    }
+    ver 0;
+}
+```
+```cikti
+2
+3
+6
+7
+```
+
+<a id="ders-22-3"></a>
+
+## [22 · Çekirdekte KEMGU](22-cekirdek.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+gerçekzamanlı işlev yeni(s: tam32) -> tam32 {
+    eğer (s & 2) != 0 { ver -1; }
+    ver (s >> 2) & 1;
+}
+işlev main() -> tam32 {
+    yazdir_tam(yeni(1));
+    yazdir_tam(yeni(4));
+    yazdir_tam(yeni(6));
+    ver 0;
+}
+```
+```cikti
+0
+1
+-1
 ```

@@ -1,0 +1,46 @@
+kullan girdi::*;
+
+işlev artık(yıl: tam32) -> mantıksal {
+    ver yıl % 400 == 0 veya (yıl % 4 == 0 ve yıl % 100 != 0);
+}
+
+işlev günler(yıl: tam32, ay: tam32) -> tam32 {
+    değişken süreler: Dizi<tam32> = [31,28,31,30,31,30,31,31,30,31,30,31];
+    eğer ay == 2 ve artık(yıl) {
+        ver 29;
+    }
+    ver süreler[ay - 1];
+}
+
+işlev sıra(yıl: tam32, ay: tam32, gün: tam32) -> tam32 {
+    değişken i = 1;
+    değişken toplam = gün;
+    iken i < ay {
+        toplam = toplam + günler(yıl, i);
+        i = i + 1;
+    }
+    ver toplam;
+}
+
+genel işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken yıl = d[0];
+    değişken ay = d[1];
+    değişken gün = d[2];
+    eğer yıl < 1 veya ay < 1 veya ay > 12 {
+        ver hata("tarih");
+    }
+    eğer gün < 1 veya gün > günler(yıl, ay) {
+        ver hata("gün");
+    }
+    değişken bugün = sıra(yıl, ay, gün);
+    gün = gün + 1;
+    eğer gün > günler(yıl, ay) {
+        gün = 1;
+        ay = ay + 1;
+        eğer ay > 12 {
+            ay = 1;
+            yıl = yıl + 1;
+        }
+    }
+    ver tamam(liste([bugün, yıl, ay, gün]));
+}

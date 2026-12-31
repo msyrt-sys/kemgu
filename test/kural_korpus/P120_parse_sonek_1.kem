@@ -1,0 +1,2 @@
+// RET P120 2 41 1665245825
+işlev f() { dizi_al(dizi_olustur(1),0).; }

@@ -1,0 +1,5 @@
+tests/masa248/*	calistir_arm_surucu_ssh calistir_x86_surucu_seri
++tests/drivers/mk/248-masa.mk	calistir_arm_surucu_ssh calistir_x86_surucu_seri calistir_kapi_kayit
++tests/cekirdek207/say207.c	calistir_x86_surucu_seri
+docs/drivers/codex248*	calistir_belge_baglari
+otomasyon/chatgpt/codex248*	calistir_belge_baglari

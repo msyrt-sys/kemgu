@@ -1,0 +1,48 @@
+kullan test::ornekler::programlar::ortak::*;
+
+// Her grubu en küçük ortak ölçüye indir. Sıcaklık için ortak
+// ölçek 1/9 °C, dolayısıyla 1 °F tam 5 adım eder.
+yapı Olcu {
+    grup: tam32;
+    adim: tam64;
+    ofset: tam64;
+}
+
+işlev olcu(ad: metin) -> Olcu {
+    eğer ad == "mm" { ver Olcu { grup: 1, adim: 1, ofset: 0 }; }
+    eğer ad == "cm" { ver Olcu { grup: 1, adim: 10, ofset: 0 }; }
+    eğer ad == "m" { ver Olcu { grup: 1, adim: 1000, ofset: 0 }; }
+    eğer ad == "km" { ver Olcu { grup: 1, adim: 1000000, ofset: 0 }; }
+    eğer ad == "s" { ver Olcu { grup: 2, adim: 1, ofset: 0 }; }
+    eğer ad == "dk" { ver Olcu { grup: 2, adim: 60, ofset: 0 }; }
+    eğer ad == "sa" { ver Olcu { grup: 2, adim: 3600, ofset: 0 }; }
+    eğer ad == "C" { ver Olcu { grup: 3, adim: 9, ofset: 0 }; }
+    eğer ad == "F" { ver Olcu { grup: 3, adim: 5, ofset: 32 }; }
+    ver Olcu { grup: 0, adim: 0, ofset: 0 };
+}
+
+genel işlev donustur(s: metin) -> sonuç<metin, metin> {
+    değişken p = ayir(s, 32);
+    eğer dizi_boyut(p) != 3 { ver hata("sayı kaynak hedef"); }
+    değişken a = olcu(p[1]);
+    değişken b = olcu(p[2]);
+    eğer a.grup == 0 veya a.grup != b.grup { ver hata("birim"); }
+    değişken t = p[0];
+    değişken eksi = bayt(t, 0) == 45;
+    eğer eksi { t = kalan(t, 1); }
+    değişken x = dogal(t, 1000000000) olarak tam64;
+    eğer x < 0 { ver hata("sayı"); }
+    eğer eksi { x = -x; }
+    değişken pay = (x - a.ofset) * a.adim + b.ofset * b.adim;
+    değişken bolen = pay;
+    eğer bolen < 0 { bolen = -bolen; }
+    değişken y = b.adim;
+    iken y != 0 {
+        değişken r = bolen % y;
+        bolen = y;
+        y = r;
+    }
+    değişken cikti = tam_metin(pay / bolen);
+    eğer bolen != b.adim { cikti = uc(cikti, "/", tam_metin(b.adim / bolen)); }
+    ver tamam(uc(cikti, " ", p[2]));
+}

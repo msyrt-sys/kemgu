@@ -1,0 +1,6 @@
+// İzleyicinin sonlandırma onayını sınarken işlemciyi meşgul etme.
+// İstek gelmezse farklı çıkış koduyla bitir.
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    sis_uyu(15000);
+    ver 17;
+}

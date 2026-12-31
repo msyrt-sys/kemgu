@@ -1,0 +1,44 @@
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
+kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_rx_tuket,tcp_oku,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPAT_BEKLE,TCP_KAPALI,TCP_SURE_BEKLE };
+sabit AV_MAC: tam64=0;
+yapı Kart { mac: tam64; }
+yapı Ag { tx: Dizi<dtam8>; ar: Kart; }
+yapı AvElfAg { ag: Ag; }
+küresel değişken giden: tam32=0;
+küresel değişken alinan: tam32=0;
+küresel değişken kusur: tam32=0;
+işlev kg_oku64(k: tam64) -> tam64 { ver 1; }
+işlev eth_yaz(d: Dizi<dtam8>,hedef: tam64,kaynak: tam64,tur: tam32) {}
+işlev ip4_yaz(d: Dizi<dtam8>,ip: tam64,es: tam64,tur: tam32,n: tam32,ttl: tam32) {}
+işlev arm_ag_tx_hazir(a: &değişken Ag) -> mantıksal { ver doğru; }
+işlev arm_ag_gonder(a: &değişken Ag,n: tam32) -> mantıksal {
+    güvensiz { giden=giden+1; ver giden!=kusur; }
+}
+işlev kis_buf_yaz8(c: tam64,i: tam32,v: tam32) {
+    güvensiz {
+        eğer i!=alinan veya v!=((i*37)&255) { kusur= -1; }
+        alinan=alinan+1;
+    }
+}
+işlev main() -> tam32 {
+    eğer AV_TCP_HALKA!=65536 { ver 77; }
+    değişken v: AvElfAg=AvElfAg {ag:Ag {tx:bayt_sifir(1514),ar:Kart {mac:0}}};
+    değişken buf: Dizi<dtam8> = bayt_sifir(4096);
+    değişken b: TcpBag=tcp_yeni(1,2,10,20,1,bayt_sifir(AV_TCP_HALKA),bayt_sifir(AV_TCP_HALKA));
+    b.durum=TCP_BAGLI; b.rx_boy=AV_TCP_HALKA; b.rx_ilk=AV_TCP_HALKA-3;
+    değişken i: tam32=0;
+    iken i<b.rx_boy { dizi_yaz(b.rx,(i+b.rx_ilk)%AV_TCP_HALKA,((i*37)&255) olarak dtam8); i=i+1; }
+    eğer av_tcp_oku(&değişken b,buf,0,16384)!=16384 veya değil b.onay { ver 71; }
+    güvensiz { eğer kusur!=0 veya alinan!=16384 { ver 72; } }
+    eğer oku_u8(buf,1)!=0 { ver 78; }
+    b.onay=yanlış; b.rx_boy=0;
+    eğer av_tcp_oku(&değişken b,buf,0,1)!= -11 { ver 73; }
+    b.tx_boy=8000; b.mss=536; b.cwnd=8000; b.pencere=8000;
+    eğer pompa(&değişken v,&değişken b)!=0 { ver 74; }
+    güvensiz {
+        eğer giden!=8 veya b.tx_ucus!=8*536 { ver 75; }
+        kusur=giden+1;
+        eğer pompa(&değişken v,&değişken b)!=4 veya giden!=kusur { ver 76; }
+    }
+    ver 0;
+}

@@ -7,7 +7,7 @@ from time import monotonic_ns
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ArmKabuk, ISTEM
-from bekle import bekle, qmp_baglan
+from bekle import bekle, konuk_izle, qmp_baglan
 from calisma_dizini import calisma_dizini
 from dalga12_imaj import DATA, ESP, gpt
 from dalga12_kahin import Qmp
@@ -54,6 +54,9 @@ def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=No
                     q.call('cont')
                     c.bekle(isaret)
                     olcum = (monotonic_ns()-bas)/1e6
+                # Başlangıç hızının ölçümüne QMP sorgusunu katma.
+                # Ekransız disk deneylerinde de aynı vCPU ve PL011 çalışıyor.
+                konuk_izle(p, q.call, seri)
                 yield c, q, olcum
 
 

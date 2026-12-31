@@ -1,0 +1,66 @@
+// Her sektörün beklenen ilk baytını tut. Geri kalan 511 baytı da doğrula.
+işlev iz_oku(q: &değişken VtKuyruk,l: tam32,k: tam32,toplu: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
+    eğer toplu {
+        değişken b: tam32=0;
+        eğer k!=0 { b=512; }
+        ver vt_oku(q,l olarak tam64,512,k olarak tam64,b);
+    }
+    eğer vblk_oku(q.bar,l olarak tam64)!=0 { ver hata("okuma"); }
+    ver tamam(bm_bellek_oku(VERI238,512));
+}
+işlev iz_dogru(b: Dizi<dtam8>,p: tam32,t: tam32) -> mantıksal {
+    değişken j: tam32=0;
+    iken j<512 {
+        eğer (b[p+j] olarak tam32)!=((t+31*j)&255) { ver yanlış; }
+        j=j+1;
+    }
+    ver doğru;
+}
+işlev sonraki247(t: tam64) -> tam64 { ver (t*1664525+1013904223)&4294967295; }
+işlev iz247(q: &değişken VtKuyruk) -> mantıksal {
+    eğer vblk_oku(q.bar,0)!=0 { ver yanlış; }
+    değişken t: tam64=(vblk_data_oku(0) olarak tam64)+247;
+    değişken toplu: mantıksal=vblk_data_oku(1)!=0;
+    değişken bek: Dizi<tam32> = dizi_olustur(257);
+    değişken veri: Dizi<dtam8> = dizi_olustur(512);
+    değişken i: tam32=0;
+    iken i<=256 { dizi_ekle(bek,i&255); i=i+1; }
+    i=0;
+    iken i<512 { dizi_ekle(veri,0 olarak dtam8); i=i+1; }
+    i=0;
+    ayrac238();
+    iken i<ADET {
+        t=sonraki247(t);
+        değişken l: tam32=1+(((t>>12)&255) olarak tam32);
+        eğer t%11==0 {
+            eğer toplu { eğer vt_flush(q)!=0 {ver yanlış;} }
+            değilse eğer vblk_flush(q.bar)!=0 {ver yanlış;}
+        } değilse eğer t%11<=5 {
+            değişken k: tam32=0;
+            değişken u: tam64=sonraki247(t);
+            eğer toplu ve i+1<ADET ve u%11>0 ve u%11<=5 { k=1+(((u>>12)&255) olarak tam32); }
+            eşleş iz_oku(q,l,k,toplu) {
+                hata(e)=>{bm_yaz(e); ver yanlış;}
+                tamam(b)=>{
+                    eğer değil iz_dogru(b,0,bek[l]) {ver yanlış;}
+                    eğer k!=0 {
+                        eğer değil iz_dogru(b,512,bek[k]) {ver yanlış;}
+                        t=u; i=i+1;
+                    }
+                }
+            }
+        } değilse {
+            değişken j: tam32=0;
+            bek[l]=(t&255) olarak tam32;
+            iken j<512 { veri[j]=((bek[l]+31*j)&255) olarak dtam8; j=j+1; }
+            eğer toplu { eğer vt_yaz(q,l olarak tam64,veri)!=0 {ver yanlış;} }
+            değilse {
+                bm_bellek_yaz(VERI238,veri);
+                eğer vblk_yaz(q.bar,l olarak tam64)!=0 {ver yanlış;}
+            }
+        }
+        i=i+1;
+    }
+    ayrac238();
+    ver doğru;
+}

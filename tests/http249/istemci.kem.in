@@ -1,0 +1,33 @@
+// Dört süreç sekizer yuva açar. Eş, 32 bağ kurulmadan başlangıç baytını vermez.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(16384);
+    eğer p==0 { ver 1; }
+    değişken o: KhOturum=kh_yeni(p,"",yanlış,yanlış);
+    değişken bag: Dizi<tam64> = [];
+    değişken i: tam32=0;
+    iken i<8 {
+        değişken fd: tam64=kag_ad_ile_bagla("10.0.2.100",9249,1);
+        eğer fd<0 { ver 2; }
+        dizi_ekle(bag,fd); i=i+1;
+    }
+    için fd: bag {
+        eğer sis_al(fd,p,1)!=1 veya sis_bayt_al(p)!=33 { ver 3; }
+        değişken s: metin=http_indirme_istegi("/sayfa.html","ornek.test",0);
+        değişken n: tam64=metin_uzunluk(s) olarak tam64;
+        eğer kag_hepsini_yaz(fd,sis_metin_adres(s),n)!=n { ver 4; }
+    }
+    için fd: bag {
+        o.ag=fd;
+        değişken r: KagOkuyucu=kag_okuyucu(fd,p);
+        değişken h: HttpBaslik=http_yeni();
+        eğer kh_baslik(&değişken o,&değişken r,&değişken h,p+1024)!=0 veya h.kod!=200 veya h.boy!=1024 veya h.kapat { ver 5; }
+        eğer kh_govde(&değişken o,&değişken r,h,-1,p+1024,1024,p+8192)!=1024 { ver 6; }
+        // Tamamlanan gövdeyi bağımsız bayt karşılaştırması için geri gönder.
+        eğer kag_hepsini_yaz(fd,p+8192,1024)!=1024 { ver 7; }
+    }
+    için fd: bag { kh_kapat249(fd,p); }
+    ver 0;
+}
+işlev kh_kapat249(fd: tam64,p: tam64) {
+    sis_al(fd,p,1); sis_kapat(fd);
+}

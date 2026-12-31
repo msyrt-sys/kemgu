@@ -1,0 +1,63 @@
+// Python: 2*32*4*4 = 1024 bayt. Sağda ve solda ikişer, üst ve altta birer bekçi.
+işlev dene200(p: tam64) -> tam32 {
+    term_sayi_koy(p,0,0);
+    değişken tur: tam32=0;
+    iken tur<4 {
+        değişken on: tam64=11;
+        değişken arka: tam64=33;
+        eğer tur>=1 { on=112233; }
+        eğer tur>=2 { arka=556677; }
+        değişken tablo: tam64=masa_glif_tablosu(p+MASA_GLIF_EK,on,arka);
+        değişken i: tam64=0;
+        iken i<64 {
+            değişken renk: tam64=arka;
+            eğer ((i/4)&(8>>(i%4)))!=0 { renk=on; }
+            eğer (yuzey_al(tablo+i*4) olarak tam64)!=renk { ver 53; }
+            i=i+1;
+        }
+        tur=tur+1;
+    }
+    tur=0;
+    iken tur<256 {
+        değişken t: Yuzey=yuzey_bagla(p,128,32,4,32);
+        değişken u: Yuzey=yuzey_bagla(p+512,128,32,4,32);
+        değişken i: tam32=0;
+        iken i<128 {
+            yuzey_yaz(t,i%32,i/32,i+1);
+            yuzey_yaz(u,i%32,i/32,i+1);
+            i=i+1;
+        }
+        değişken c: Yuzey=yuzey_bagla(p+136,94,28,2,32);
+        değişken d: Yuzey=yuzey_bagla(p+648,94,28,2,32);
+        değişken x: tam32=(tur%4)*2;
+        değişken sx: tam32=((tur/4)%4)*2;
+        değişken y: tam32=(tur/16)%2;
+        değişken sy: tam32=(tur/32)%2;
+        değişken n: tam32=18+2*(tur/64);
+        eğer tur>=192 { x=x-3; n=n+1; }
+        yuzey_kopyala(c,x,y,c,sx,sy,n,1);
+        masa_kopyala(d,x,y,d,sx,sy,n,1);
+        i=0;
+        iken i<128 {
+            eğer yuzey_oku(t,i%32,i/32)!=yuzey_oku(u,i%32,i/32) { ver 51; }
+            i=i+1;
+        }
+        yuzey_doldur(c,x,0,n,2,-99);
+        masa_doldur(d,x,0,n,2,-99);
+        i=0;
+        iken i<128 {
+            eğer yuzey_oku(t,i%32,i/32)!=yuzey_oku(u,i%32,i/32) { ver 52; }
+            i=i+1;
+        }
+        tur=tur+1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    güvensiz {
+        değişken alan: metin=bellek_al(1024);
+        değişken kod: tam32=dene200(sis_metin_adres(alan));
+        bellek_serbest(alan);
+        ver kod;
+    }
+}

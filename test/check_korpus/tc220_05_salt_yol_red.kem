@@ -1,0 +1,19 @@
+// [D-1443] Yazma yolunun hiçbir adımı `&T`den geçemez: `(*r).a`, `(*r)[i]`, `(**r).a`, çağrı sonucu, `için` ve desen adı (T022).
+yapı S { a: tam32; b: Dizi<tam32>; }
+yapı Dis { s: S; }
+yapı G<T> { v: T; }
+özellik O { işlev v(&kendin) { güvensiz { *kendin = *kendin; } } }
+uygula S { işlev k(&kendin) { (*kendin).a = 9; } }
+işlev al(r: &S) -> &S { ver r; }
+işlev a(r: &Dis) { (*r).s.a = 9; }
+işlev b(r: &S) { (*r).b[0] = 9; }
+işlev c(r: &Dizi<tam32>) { (*r)[0] = 9; }
+işlev d(r: &&S) { (**r).a = 9; }
+işlev e(r: &&değişken S) { (**r).a = 9; }
+işlev f(r: &S) { (*al(r)).a = 9; }
+işlev g(d: Dizi<&S>) { (*d[0]).a = 9; }
+işlev h(d: Dizi<&S>) { için x: d { (*x).a = 9; } }
+işlev i(o: seçimlik<&S>) { eşleş o { değer(x) => { (*x).a = 9; } hiç => { } } }
+işlev j(r: &S) { değişken q = || { (*r).a = 9; ver 0; }; q(); }
+işlev l<T>(r: &G<T>, x: T) { (*r).v = x; }
+işlev main() -> tam32 { ver 0; }

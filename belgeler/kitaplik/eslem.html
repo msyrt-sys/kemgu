@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::eslem · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::eslem</h1>
+<p><a href="../../stdlib/eslem.kem">Kaynak</a> · 9 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#eslem_boyut">eslem_boyut</a></li>
+<li><a href="#eslem_gecerli_mi">eslem_gecerli_mi</a></li>
+<li><a href="#eslem_indeks">eslem_indeks</a></li>
+<li><a href="#eslem_var_mi">eslem_var_mi</a></li>
+<li><a href="#eslem_bul">eslem_bul</a></li>
+<li><a href="#eslem_bul_ya_da">eslem_bul_ya_da</a></li>
+<li><a href="#eslem_koy">eslem_koy</a></li>
+<li><a href="#eslem_sil_anahtar">eslem_sil_anahtar</a></li>
+<li><a href="#eslem_sil_deger">eslem_sil_deger</a></li>
+</ul>
+<article id="eslem_boyut"><h3><a href="#eslem_boyut">eslem_boyut</a></h3>
+<p>Verilen dizideki kayıtları sayar.</p><pre>genel işlev eslem_boyut&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslem_gecerli_mi"><h3><a href="#eslem_gecerli_mi">eslem_gecerli_mi</a></h3>
+<p>ks ve vs boylarının eşitliğini ve anahtarların tekilliğini sınar.</p><pre>genel işlev eslem_gecerli_mi&lt;K, V&gt;(ks: Dizi&lt;K&gt;, vs: Dizi&lt;V&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Koşullardan biri bozulursa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslem_indeks"><h3><a href="#eslem_indeks">eslem_indeks</a></h3>
+<p>ks içinde k’nin ilk indisini verir.</p><pre>genel işlev eslem_indeks&lt;K&gt;(ks: Dizi&lt;K&gt;, k: K) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslem_var_mi"><h3><a href="#eslem_var_mi">eslem_var_mi</a></h3>
+<p>ks içinde k anahtarını arar.</p><pre>genel işlev eslem_var_mi&lt;K&gt;(ks: Dizi&lt;K&gt;, k: K) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bulunamazsa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslem_bul"><h3><a href="#eslem_bul">eslem_bul</a></h3>
+<p>k anahtarının vs dizisindeki karşılığını verir.</p><pre>genel işlev eslem_bul&lt;K, V&gt;(ks: Dizi&lt;K&gt;, vs: Dizi&lt;V&gt;, k: K) -&gt; seçimlik&lt;V&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç, vs kısa ise indis paniği olabilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslem_bul_ya_da"><h3><a href="#eslem_bul_ya_da">eslem_bul_ya_da</a></h3>
+<p>k bulunamazsa varsayilan, bulunursa karşılığını verir.</p><pre>genel işlev eslem_bul_ya_da&lt;K, V&gt;(ks: Dizi&lt;K&gt;, vs: Dizi&lt;V&gt;, k: K, varsayilan: V) -&gt; V</pre>
+<p class="kosul"><b>Koşul ve hata</b> · vs kısa ise indis paniği olabilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslem_koy"><h3><a href="#eslem_koy">eslem_koy</a></h3>
+<p>k ve v’yi yerinde eklerse doğru, güncellerse yanlış verir.</p><pre>genel işlev eslem_koy&lt;K, V&gt;(ks: Dizi&lt;K&gt;, vs: Dizi&lt;V&gt;, k: K, v: V) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · vs kısa ise indis paniği olabilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslem_sil_anahtar"><h3><a href="#eslem_sil_anahtar">eslem_sil_anahtar</a></h3>
+<p>k anahtarını dışarıda bırakarak ks dizisini kopyalar.</p><pre>genel işlev eslem_sil_anahtar&lt;K&gt;(ks: Dizi&lt;K&gt;, k: K) -&gt; Dizi&lt;K&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Anahtarlar tekil olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="eslem_sil_deger"><h3><a href="#eslem_sil_deger">eslem_sil_deger</a></h3>
+<p>k karşılığını dışarıda bırakarak vs dizisini kopyalar.</p><pre>genel işlev eslem_sil_deger&lt;K, V&gt;(ks: Dizi&lt;K&gt;, vs: Dizi&lt;V&gt;, k: K) -&gt; Dizi&lt;V&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Paralel diziler aynı boyda olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtar ile değeri birlikte tutma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Anahtar ile değeri birlikte tutma</h2>
+<div class="baglar"><a href="#eslem_boyut">eslem_boyut</a> <a href="#eslem_gecerli_mi">eslem_gecerli_mi</a> <a href="#eslem_indeks">eslem_indeks</a> <a href="#eslem_var_mi">eslem_var_mi</a> <a href="#eslem_bul">eslem_bul</a> <a href="#eslem_bul_ya_da">eslem_bul_ya_da</a> <a href="#eslem_koy">eslem_koy</a> <a href="#eslem_sil_anahtar">eslem_sil_anahtar</a> <a href="#eslem_sil_deger">eslem_sil_deger</a></div>
+<pre class="program"><code>kullan stdlib::eslem::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken k: Dizi&lt;tam32&gt; = [2, 4];
+    değişken v: Dizi&lt;tam32&gt; = [20, 40];
+    durum(eslem_gecerli_mi(k, v));
+    yazdir_tam(eslem_boyut(k));
+    secim(eslem_indeks(k, 4));
+    durum(eslem_var_mi(k, 2));
+    durum(eslem_koy(k, v, 4, 41));
+    secim(eslem_bul(k, v, 4));
+    yazdir_tam(eslem_bul_ya_da(k, v, 3, -1));
+    liste(eslem_sil_anahtar(k, 2));
+    liste(eslem_sil_deger(k, v, 2));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+2
+1
+evet
+hayır
+41
+-1
+4
+41
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

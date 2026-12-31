@@ -1,0 +1,43 @@
+// Python: (127//128,128//128,256//128) == (0,1,2).
+kullan drivers::fs::fat32_sektor::{ fat_sektor_yeni, fat_sektor_koy };
+işlev main() -> tam32 {
+    değişken b: Fat32Bpb=Fat32Bpb {sektor_bayt:512,kume_sektor:1,ayrilmis:32,fat_sayisi:2,toplam_sektor:4200,fat_sektor:32,kok_kume:2,fsinfo:1,ilk_veri_sektoru:96,kume_sayisi:4094};
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken s: FatSektor=v;
+        s.bag_surumu=7;
+        değişken a: Dizi<dtam8> = bayt_sifir(512);
+        değişken c: Dizi<dtam8> = bayt_sifir(512);
+        yaz_le32(a,504,127); yaz_le32(a,508,128); yaz_le32(c,0,256);
+        eşleş fat_sektor_koy(&değişken s,32,a) { hata(e)=>{ver 2;} tamam(r)=>{} }
+        eşleş fsy_zincir(&değişken s,126,2048) { tamam(x)=>{ver 3;} hata(e)=>{} }
+        eğer s.gerekli!=33 veya dizi_boyut(s.yaz_zinciri)!=2 veya s.yaz_sonraki!=128 veya s.yaz_en_buyuk!=127 { ver 4; }
+        eşleş fat_sektor_koy(&değişken s,33,c) { hata(e)=>{ver 5;} tamam(r)=>{} }
+        // Tanık: ikinci istekte ilk sektör okunursa başa dönüldüğünü yakala.
+        yaz_le32(a,504,0);
+        eşleş fsy_zincir(&değişken s,126,2048) { tamam(x)=>{ver 6;} hata(e)=>{} }
+        eğer s.gerekli!=34 veya dizi_boyut(s.yaz_zinciri)!=3 veya s.yaz_zinciri[2]!=128 { ver 7; }
+        yaz_le32(a,504,127);
+        değişken son: Dizi<dtam8> = bayt_sifir(512);
+        yaz_le32(son,0,127);
+        eşleş fat_sektor_koy(&değişken s,34,son) { hata(e)=>{ver 8;} tamam(r)=>{} }
+        eşleş fsy_zincir(&değişken s,126,2048) { tamam(x)=>{ver 9;} hata(e)=>{
+            eğer değil metin_esit(e,"FAT dongu") { ver 10; }
+        } }
+        // Aynı konumdaki zincir yeni nesilde kısalabilir.
+        s.bag_surumu=8; s.yaz_zinciri=[]; yaz_le32(son,0,268435455);
+        eşleş fsy_zincir(&değişken s,126,2048) { hata(e)=>{ver 11;} tamam(x)=>{
+            eğer dizi_boyut(x)!=4 veya x[3]!=256 { ver 12; }
+        } }
+        eşleş fsy_zincir(&değişken s,126,2048) { hata(e)=>{ver 13;} tamam(x)=>{
+            eğer dizi_boyut(x)!=4 { ver 14; }
+        } }
+        eşleş fsy_zincir(&değişken s,127,2048) { hata(e)=>{ver 15;} tamam(x)=>{
+            eğer dizi_boyut(x)!=3 veya x[0]!=127 { ver 16; }
+        } }
+        s.bag_surumu=9; yaz_le32(a,508,268435455);
+        eşleş fsy_zincir(&değişken s,127,2048) { hata(e)=>{ver 17;} tamam(x)=>{
+            eğer dizi_boyut(x)!=1 { ver 18; }
+        } }
+    } }
+    ver 0;
+}

@@ -1,0 +1,9 @@
+kullan drivers::ortak::bayt::{ oku_u8 };
+işlev bayt_esit(a: Dizi<dtam8>, b: Dizi<dtam8>) -> mantıksal {
+    ver oku_u8(a,0)==oku_u8(b,0);
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<dtam8> = [65 olarak dtam8];
+    eğer bayt_esit(a,a) { ver 0; }
+    ver 1;
+}

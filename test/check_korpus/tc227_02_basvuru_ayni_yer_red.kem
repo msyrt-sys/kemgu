@@ -1,0 +1,12 @@
+// [D-1572] Aynı yer başvuru üzerinden de aynıdır (T054); `&*S` alıcısı ve `&&S` üzerinde açık tipli çağrı T007.
+yapı K { a: tam32; b: tam32; }
+uygula K { işlev al<T>(&kendin, x: T) -> T { ver x; } }
+işlev f(x: &değişken tam32, y: &değişken K) {}
+işlev h(r: &değişken K) {
+    f(&değişken r.a, &değişken *r);
+    f(&değişken (*r).a, &değişken *r);
+}
+işlev c(q: &&K) -> tam32 { ver q.al::<tam32>(1); }
+işlev i(p: *K) -> tam32 { ver (&p).al(1); }
+işlev o(p: *K) -> tam32 { ver (&p).a; }
+işlev main() -> tam32 { ver 0; }

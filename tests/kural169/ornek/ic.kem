@@ -1,0 +1,5 @@
+modül m { sabit K: tam32 = 42; }
+işlev main() -> tam32 {
+    yazdir_tam(m::K);
+    ver 0;
+}

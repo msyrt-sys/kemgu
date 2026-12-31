@@ -31,9 +31,9 @@ def kos(kok, derleyici):
     with boot(w, esp, nvme, sata, klavye="ps2", fare="usb", gop_coz=(1280, 800),
               ag_aygitlari=("-nic", "none")) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         ayarlar_ac(c)
-        uygulama_hucre(c, 88, 76, "Ayarlar", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(2), "Ayarlar", arka=gorunum139.ODAK)
         for _ in range(3):
             c.vurus("f6")
 
@@ -44,7 +44,7 @@ def kos(kok, derleyici):
         for uyandir in (lambda: c.vurus("spc"), lambda: git(c, 600, 300)):
             bekle("Tüm GOP yüzeyi karardı", karardi, sure=15, aralik=.25, surec=p)
             uyandir()
-            _, kanit = uygulama_hucre(c, 88, 76, "Ayarlar", arka=gorunum139.PNC_ODAK)
+            _, kanit = uygulama_hucre(c, *gorunum139.baslik(2), "Ayarlar", arka=gorunum139.ODAK)
             shutil.copyfile(kanit, w / "uyandi.ppm")
         q.call("quit")
         assert p.wait(timeout=5) == 0

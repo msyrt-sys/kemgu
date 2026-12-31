@@ -4,8 +4,16 @@ from pathlib import Path
 import sys
 
 from dalga12_kahin import boot, wait_for
-from surec_elf import CODEGEN, derle
+from yuk170 import olcum_elfi
 from surec_imaj import imajlar
+
+
+def kilit_elfi(w):
+    # Ön planda ms=0 kilidi çıkışta bırakır. Arka işte kilidi serbest
+    # bırakması gereken tek olay kâhinin sonlandırma komutudur.
+    return olcum_elfi(w, 'kilitle', [
+        ('eğer ms>0 { sis_uyu(ms); }', 'iken ms>0 { eğer sis_uyu(ms)!=0 { ver 3; } }'),
+    ])
 
 
 def kilit_kos(c):
@@ -41,9 +49,7 @@ def kilit_kos(c):
 def kos(w):
     from boru_kahin import BoruConsole
 
-    elf=w/'kilitle.elf'
-    derle(Path(CODEGEN),Path('test/kullanici/kilitle.kem'),elf)
-    usb,nvme,sata=imajlar(w,{'kilitle.elf':elf.read_bytes()})
+    usb,nvme,sata=imajlar(w,{'kilitle.elf':kilit_elfi(w)})
     with boot(w,usb[0],nvme,sata,ag_aygitlari=('-nic','none')) as (q,p,seri):
         c=BoruConsole(w,q,p,seri)
         kilit_kos(c)

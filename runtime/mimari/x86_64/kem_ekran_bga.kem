@@ -146,15 +146,43 @@ işlev ekran_metin(e: Ekran, f: PsfFont, x: tam32, y: tam32, s: metin, on: tam64
     değişken i: tam32 = 0;
     iken i < dizi_boyut(kodlar) { ekran_kod(e, f, x + i * f.genislik, y, dizi_al(kodlar, i), on, arka); i = i + 1; }
 }
+// Boşluk glifi ya da geri düşme glifi boyalıysa birleştirme yapma.
+işlev ekran_bos_glif(f: PsfFont) -> mantıksal {
+    değişken g: tam32=ekran_glif(f,32);
+    eğer g<0 { ver doğru; }
+    değişken i: tam32=0;
+    iken i<f.glif_bayt {
+        eğer oku_u8(f.veri,f.veri_ofseti+g*f.glif_bayt+i)!=0 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
 // Konsol ızgarasının KİRLİ satırlarını (x0, y0) kökünden çiz; hücre = font boyutu.
 işlev ekran_konsol_ciz(e: Ekran, f: PsfFont, k: &değişken Konsol, x0: tam32, y0: tam32) {
+    değişken birlestir: mantıksal=x0>=0 ve y0>=0 ve f.genislik>0 ve f.yukseklik>0 ve
+        k.sutunlar<=(e.gen-x0)/f.genislik ve k.satirlar<=(e.yuk-y0)/f.yukseklik ve ekran_bos_glif(f);
     için satir: kirli_satirlar(k) {
         değişken s: tam32 = 0;
         iken s < k.sutunlar {
             değişken i: tam32 = satir * k.sutunlar + s;
-            ekran_kod(e, f, x0 + s * f.genislik, y0 + satir * f.yukseklik, dizi_al(k.kodlar, i),
-                      dizi_al(k.renkler, i) olarak tam64, dizi_al(k.arkalar, i) olarak tam64);
-            s = s + 1;
+            değişken kod: tam32=dizi_al(k.kodlar,i);
+            değişken arka: tam32=dizi_al(k.arkalar,i);
+            değişken x: tam32=x0+s*f.genislik;
+            değişken y: tam32=y0+satir*f.yukseklik;
+            değişken ilk: tam32=s;
+            s=s+1;
+            eğer birlestir ve kod==32 {
+                iken s<k.sutunlar ve dizi_al(k.kodlar,i+s-ilk)==32 ve dizi_al(k.arkalar,i+s-ilk)==arka { s=s+1; }
+                değişken p: tam64=e.fb+(y olarak tam64)*e.adim+(x olarak tam64)*4;
+                değişken renk: tam64=gop_renk(e.bicim,arka olarak tam64);
+                değişken r: tam32=0;
+                iken r<f.yukseklik {
+                    lfb_doldur(p,((s-ilk)*f.genislik) olarak tam64,renk);
+                    p=p+e.adim; r=r+1;
+                }
+            } değilse {
+                ekran_kod(e,f,x,y,kod,dizi_al(k.renkler,i) olarak tam64,arka olarak tam64);
+            }
         }
     }
 }

@@ -1,0 +1,22 @@
+// [D-1529] Generic çeşitte `tekkez<T>` yükü T genişliğinde durur (tam64, metin, yapı, iç içe).
+yapı Buyuk { a: tam64; b: metin; }
+çeşit S<T> { V(tekkez<T>), Y }
+çeşit I<A, B> { X(A, tekkez<B>), Z(tekkez<A>), Y }
+çeşit O<T> { V(seçimlik<tekkez<T>>), Y }
+yapı tekkez L<T> { t: tekkez<T>; }
+işlev main() -> tam32 {
+    değişken s: S<tam64> = S::V(tekkez_olustur(8589934592));
+    eşleş s { S::V(t) => { eğer kullan(t) != 8589934592 { ver 1; } } S::Y => { ver 2; } }
+    değişken m: S<metin> = S::V(tekkez_olustur("kemgu"));
+    eşleş m { S::V(t) => { eğer kullan(t) != "kemgu" { ver 3; } } S::Y => { ver 4; } }
+    değişken k: S<Buyuk> = S::V(tekkez_olustur(Buyuk { a: 8589934593, b: "x" }));
+    eşleş k { S::V(t) => { değişken q = kullan(t); eğer (q.a != 8589934593) veya (q.b != "x") { ver 5; } } S::Y => { ver 6; } }
+    değişken i: I<tam8, kesirli64> = I::X(3, tekkez_olustur(2.5));
+    eşleş i { I::X(a, t) => { eğer (kullan(t) != 2.5) veya (a != 3) { ver 7; } } I::Z(t) => { imha(t); ver 8; } I::Y => { ver 9; } }
+    değişken o: O<tam64> = O::V(değer(tekkez_olustur(8589934594)));
+    eşleş o { O::V(değer(t)) => { eğer kullan(t) != 8589934594 { ver 10; } } O::V(hiç) => { ver 11; } O::Y => { ver 12; } }
+    değişken l: L<tam64> = L { t: tekkez_olustur(8589934595) };
+    eşleş l { L { t } => { eğer kullan(t) != 8589934595 { ver 13; } } }
+    değişken y: S<tam64> = S::Y; eşleş y { S::V(t) => { imha(t); ver 14; } S::Y => {} }
+    ver 42;
+}

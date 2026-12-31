@@ -1,0 +1,41 @@
+// [D-1414] Argümanlardan çıkmayan tip parametresini beklenen dönüş tipi bağlar; sınır orada da sorulur (T030). Hiçbiri belirlemiyorsa T014.
+özellik P { işlev p(&kendin) -> tam32; }
+yapı S { n: tam32; }
+uygula P için S { işlev p(&kendin) -> tam32 { ver kendin.n; } }
+yapı Kap { d: Dizi<tam32>; }
+yapı G<T> { d: Dizi<T>; }
+yapı M { n: tam32; }
+uygula M { işlev bosm<T: P>(&kendin) -> Dizi<T> { ver []; } işlev gir(&kendin, d: Dizi<tam32>) {} }
+işlev bos<T: P>() -> Dizi<T> { ver []; }
+işlev hicci<T: P>() -> seçimlik<T> { ver hiç; }
+işlev iki<T, U: P>(x: T) -> sonuç<T, U> { ver tamam(x); }
+işlev al(d: Dizi<tam32>) {}
+işlev ver1() -> Dizi<tam32> { ver bos(); }
+işlev sar<T: P>() -> Dizi<T> { ver bos(); }
+işlev sar2<T>() -> Dizi<T> { ver bos(); }
+işlev secd(d: seçimlik<Dizi<tam32>>) {}
+işlev main() -> tam32 {
+    değişken x64: tam64 = 5; değişken m = M { n: 1 };
+    değişken a: Dizi<tam32> = bos();
+    a = bos();
+    al(bos());
+    m.gir(bos());
+    değişken k = Kap { d: bos() };
+    k.d = bos();
+    değişken h: seçimlik<tam32> = hicci();
+    değişken r: sonuç<tam64, tam32> = iki(x64);
+    değişken dd: Dizi<Dizi<tam32>> = [bos()];
+    dd[0] = bos();
+    dizi_ekle(dd, bos());
+    değişken s: seçimlik<Dizi<tam32>> = değer(bos());
+    secd(değer(bos()));
+    değişken f: işlev() -> Dizi<tam32> = || bos();
+    değişken f2: işlev() -> Dizi<tam32> = || { ver bos(); };
+    değişken mm: Dizi<tam32> = m.bosm();
+    değişken g: G<tam32> = G { d: bos() };
+    değişken b: Dizi<tam32> = bos::<tam32>();
+    değişken z: Dizi<S> = bos();
+    değişken fn: işlev() -> Dizi<tam32> = bos;
+    değişken fz: işlev() -> Dizi<S> = bos;
+    ver 0;
+}

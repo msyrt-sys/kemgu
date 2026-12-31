@@ -41,6 +41,8 @@ def okuma_deneyi(ll, ad):
 
 
 def deney(d, ad, ll, rt):
+    # Derleyici dışarıdan çağrılmayan işlevi `internal` yazar, deney gövdeyi adıyla bulur.
+    ll = re.sub(r"^define internal ", "define ", ll, flags=re.M)
     if ad == "ifade":
         s = oku(RT)
         for imza, don in (("int32_t kdl_metin_tam_gecerli", "1"), ("int64_t kdl_metin_tam", "v")):
@@ -87,8 +89,12 @@ define void @bas(ptr %rho, ptr %a0) {
   %y = select i1 %pri, ptr %on, ptr %x
   %z = select i1 %sjf, ptr %su, ptr %y
   %puanlar = load ptr, ptr %z""".replace("{SJF}", no["SJF"]).replace("{PRI}", no["PRI"]).replace("{EDF}", no["EDF"]))
-        ll = ll[:a] + degistir(govde, "call i32 @puan(ptr %rho, ptr %34, ptr %35, ptr %36, i32 %37)",
-                                "call i32 @kdl.al.i32(ptr %puanlar, i32 %37)") + ll[b:]
+        # Yazmaç numaraları derleyiciyle değişir, son argüman sıradır.
+        govde, kez = re.subn(r"call i32 @puan\((?:ptr %[\w.]+, )+i32 (%[\w.]+)\)",
+                             r"call i32 @kdl.al.i32(ptr %puanlar, i32 \1)", govde)
+        if kez != 1:
+            raise ValueError((ad, kez))
+        ll = ll[:a] + govde + ll[b:]
     else:
         raise ValueError(ad)
     return ll, rt

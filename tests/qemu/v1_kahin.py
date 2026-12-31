@@ -1,5 +1,6 @@
 """İki veri diski, iki kullanıcı arayüzü ve kalıcılık aynı OVMF açılışında."""
 import re
+from yuk170 import dilim_bekle
 from dalga12_fat import Fat
 from dalga12_kahin import fsck
 from duzenle_kahin import du_ekran, ge_cift_tik, ge_ekran, ge_girdiler, tamam, tus, yaz
@@ -47,8 +48,9 @@ def kos(c,part,kesinti=False):
     print(f"V1 gezgin dönüşü heap={c.heap()}",flush=True)
     c.run("say "+YOL,f"satir={SON.count(bytes([10]))} kelime={len(SON.split())} bayt={len(SON)}\n[say.elf pid=5 cikis=0]\n".encode())
     c.run("kedi /diskler/nvme0p1/merhaba.txt",MERHABA+b"[kedi.elf pid=6 cikis=0]\n")
-    c.run("baslat hesap &",b"pid=7\n")
+    c.run("baslat hesap uzun surekli &",b"pid=7\n")
     def ps(veri):
         durum = rb"(?:hazir|kosuyor)" if len(c.q.call("query-cpus-fast"))>1 else rb"hazir"
         m=re.fullmatch(rb"7 "+durum+rb" hesap\.elf (\d+)\n",veri);assert m and int(m[1])>=1,veri
+    dilim_bekle(c, 7, 1)
     c.run("ps",ps);c.run("sonlandir 7");c.run("bekle 7",b"[hesap.elf pid=7 SONLANDIRILDI: sonlandir (kullanici)]\n")

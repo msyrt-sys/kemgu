@@ -1,0 +1,82 @@
+// İz konuğunun RAM yazıcısı ve 16 MiB aralık denetimi ortaktır.
+kullan drivers::fs::ext2_yaz::{ ext2_tasi };
+
+// Python struct.calcsize("<8I256s256s") = 544. İki adın uzunluğu bayt cinsinden.
+işlev ad258(b: Dizi<dtam8>,ofs: tam32,n: tam32) -> metin {
+    değişken ad: Dizi<tam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(ad,b[ofs+i] olarak tam8); i=i+1; }
+    ver metin_baytlardan(ad,0,n);
+}
+
+işlev adim258(s: Ext2Super,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken is: tam64=oku_le32(b,0);
+    değişken n: tam32=oku_le32(b,4) olarak tam32;
+    değişken m: tam32=oku_le32(b,8) olarak tam32;
+    değişken t: tam64=oku_le32(b,12);
+    değişken boy: tam32=oku_le32(b,16) olarak tam32;
+    eğer n<1 veya n>255 veya m<0 veya m>255 veya boy<0 veya boy>4096 { ver hata("komut"); }
+    değişken p: Dizi<metin> = [tam_metin(oku_le32(b,20)),ad258(b,32,n)];
+    eğer is==1 {
+        ver ext2_dizin_isle(EX,oku251,iz_yaz,iz_esitle,s,p,Ext2DizinIslem::DosyaSil,1700000000);
+    }
+    eğer is==2 {
+        değişken q: Dizi<metin> = [tam_metin(oku_le32(b,24)),ad258(b,288,m)];
+        ver ext2_tasi(EX,oku251,iz_yaz,iz_esitle,s,p,q);
+    }
+    eğer is==4 { ver ext2_dizin_isle(EX,oku251,iz_yaz,iz_esitle,s,p,Ext2DizinIslem::Olustur,1700000000); }
+    eğer is==5 { ver ext2_dizin_isle(EX,oku251,iz_yaz,iz_esitle,s,p,Ext2DizinIslem::DizinSil,1700000000); }
+    eğer is==6 { ver ext2_dizin_isle(EX,oku251,iz_yaz,iz_esitle,s,p,Ext2DizinIslem::SembolikBag("hedef"),1700000000); }
+    değişken v: Dizi<dtam8> = bayt_sifir(boy);
+    değişken i: tam32=0;
+    iken i<boy { yaz_u8(v,i,t+(i olarak tam64)); i=i+17; }
+    eğer is==3 {
+        eşleş ext2_yol(EX,oku251,s,p) { hata(e)=>{ver hata(e);} tamam(no)=>{
+        eşleş ext2_inode_oku(EX,oku251,s,no) { hata(e)=>{ver hata(e);} tamam(ip)=>{
+        eşleş ext2_oku(EX,oku251,s,ip,0,4097) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eğer değil bayt_esit(v,g) { ver hata("icerik"); }
+            ver tamam(doğru);
+        } } } } } }
+    }
+    değişken veri: Ext2Veri=Ext2Veri {adres:0,uzunluk:boy,baytlar:v};
+    ver ext2_dosya_akisi(EX,oku251,iz_yaz,iz_esitle,s,p,veri,ham251,is==0);
+}
+
+işlev calistir258(s: Ext2Super,adet: tam32) -> tam32 {
+    değişken i: tam32=0;
+    iken doğru {
+        eğer i>=adet { ver 0; }
+        eğer tur258(s,i)!=0 { ver 1; }
+        i=i+1;
+    }
+    ver 0;
+}
+
+işlev tur258(s: Ext2Super,i: tam32) -> tam32 {
+    değişken b: Dizi<dtam8> = kopya(FA+4+(i olarak tam64)*544,544);
+    değişken red: tam64=oku_le32(b,28);
+    ayrac251();
+    eşleş adim258(s,b) {
+        hata(e)=>{
+            bildir(tam_metin(i olarak tam64));
+            eğer red==0 { ver hata251(e); }
+            bildir(e);
+        }
+        tamam(v)=>{ eğer red!=0 { ver hata251("ret bekleniyordu"); } }
+    }
+    ayrac251();
+    eğer değil kaydet(EX,1,[]) { ver hata251("iz dolu"); }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    bildir("BAS258");
+    değişken adet: tam32=oku_le32(kopya(FA,4),0) olarak tam32;
+    eşleş ext2_super(kopya(EX+1024,1024),16777216) { hata(e)=>{ver hata251(e);} tamam(s)=>{
+        eğer calistir258(s,adet)!=0 { ver 1; }
+    } }
+    bildir(tam_metin(adet olarak tam64));
+    bildir(tam_metin(oku_le32(kopya(IZ,4),0)));
+    bildir("OK258");
+    ver 0;
+}

@@ -1,0 +1,48 @@
+// [D-1620] G615 POZİTİF: ayrılan yalnız dönüş değeriyle çıkıyor → birleştirme görevin bölgesini çağıranınkine katar (sızmaz, erken de bırakılmaz).
+// RHO_BEKLE: 0,0,0,0,0,0
+// DONUS_BEKLE: 1,1,1,1,1,1
+yapı N { ad: metin; xs: Dizi<tam32>; }
+işlev doldur(n: tam32) -> Dizi<tam32> { değişken r: Dizi<tam32> = []; değişken i: tam32 = 0; iken i < n { dizi_ekle(r, i); i = i + 1; } ver r; }
+işlev bekle(k: tam32) -> Dizi<tam32> {   // sonuç bu işlevden de çıkar: çağıranın bölgesinde yaşamalı
+    eşleş görev_başlat(|| { değişken r: Dizi<tam32> = doldur(k); ver r; }) { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver []; } }
+}
+işlev adlar(k: tam32) -> Dizi<metin> {
+    eşleş görev_başlat(|| { değişken r: Dizi<metin> = []; dizi_ekle(r, tam_metin(k olarak tam64)); dizi_ekle(r, metin_birlestir("a", tam_metin((k + 1) olarak tam64))); ver r; }) {
+        tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver []; }
+    }
+}
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken ilk: Dizi<tam32> = bekle(5000);
+    değişken ad: Dizi<metin> = adlar(41);
+    değişken on: metin = "x";
+    değişken son: metin = "";
+    değişken kap: Dizi<Dizi<tam32>> = [];
+    değişken i: tam32 = 0;
+    iken i < 50 {
+        eşleş görev_başlat(|| { değişken y: Dizi<tam32> = [i, 1]; dizi_ekle(y, 7); ver y; }) {   // tur bölgesine katılır
+            tamam(g) => { değişken d: Dizi<tam32> = görev_birleştir(g); dizi_ekle(d, 1); t = t + d[1] + dizi_boyut(d) - 4; }
+            hata(_) => { ver 1; }
+        }
+        eşleş görev_başlat(|| metin_birlestir(on, tam_metin(i olarak tam64))) {
+            tamam(g) => { son = görev_birleştir(g); }
+            hata(_) => { ver 2; }
+        }
+        eşleş görev_başlat(|| { değişken d: Dizi<tam32> = [i]; değişken e: Dizi<Dizi<tam32>> = [d]; ver e; }) {
+            tamam(g) => { değişken e: Dizi<Dizi<tam32>> = görev_birleştir(g); dizi_ekle(kap, e[0]); }
+            hata(_) => { ver 3; }
+        }
+        i = i + 1;
+    }
+    // Birleştiren iş parçacığı büyütür: başlık görevin kapanmış bölgesini gösteriyordu.
+    iken dizi_boyut(ilk) < 9000 { dizi_ekle(ilk, 1); }
+    i = 0;
+    iken i < 50 { eğer dizi_al(dizi_al(kap, i), 0) != i { ver 4; } i = i + 1; }
+    eğer metin_esit(son, "x49") == yanlış { ver 5; }
+    eğer (metin_esit(ad[0], "41") ve metin_esit(ad[1], "a42")) == yanlış { ver 6; }
+    eğer (ilk[4999] != 4999) veya (ilk[8999] != 1) { ver 7; }
+    eşleş görev_başlat(|| { değişken d: Dizi<tam32> = [3, 4]; dizi_yaz(d, 0, 5); ver d; }) {
+        tamam(g) => { değişken d: Dizi<tam32> = görev_birleştir(g); ver t + d[0] + d[1] - 17; }
+        hata(_) => { ver 8; }
+    }
+}

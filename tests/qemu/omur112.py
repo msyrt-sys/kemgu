@@ -21,7 +21,8 @@ def goruntu(c):
     bas = sim['__heap_start']
     c.q.call('stop')
     try:
-        if not arm and 'HLT=1' not in c.q.call('human-monitor-command', {'command-line': 'info registers'}):
+        # Yalnız BSP'ye bakmak yetmez: KVM'de öteki çekirdek o anda blok zincirini değiştiriyor olabilir.
+        if not arm and 'HLT=0' in c.q.call('human-monitor-command', {'command-line': 'info registers -a'}):
             return None
 
         def say(ad):
@@ -70,13 +71,21 @@ def goruntu(c):
     for ad, p in kok.items():
         if not p or p not in canli:
             continue
+        # Simgesiz başlık bir tahmindir: yeniden kullanılmış 32 baytlık alan eski içeriğiyle başlığa benzeyebilir.
+        # Zinciri simgeli bir bölgenin bloğuna çıkıyorsa başlık değildir. Simgeli bölgelerde çakışma hatadır.
+        tahmin = ad == hex(p)
+        zincir = {}
         b, = unpack_from('<Q', veri, p-bas)
         while b:
-            assert b in canli and b not in sahip, hex(b)
+            if tahmin and b in sahip:
+                zincir = {}
+                break
+            assert b in canli and b not in sahip and b not in zincir, (hex(b), ad, sahip.get(b))
             adres = b
             b, kap, dolu = unpack_from('<QQQ', veri, b-bas)
             assert dolu <= kap
-            sahip[adres] = (ad, dolu)
+            zincir[adres] = (ad, dolu)
+        sahip.update(zincir)
     return sum(canli.values()), bos, canli, sahip
 
 

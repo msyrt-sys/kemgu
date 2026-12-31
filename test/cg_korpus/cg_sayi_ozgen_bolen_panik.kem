@@ -1,0 +1,3 @@
+// [D-1469] Generic gövdede sığmayan literal bölen kırpılınca sıfırdır; bölme denetimi atlanmaz.
+işlev h<T>(x: T) -> T { ver x / 256; }
+işlev main() -> tam32 { değişken b: tam32 = 512; eğer h(b) != 2 { ver 1; } değişken a: dtam8 = 200 olarak dtam8; ver h(a) olarak tam32; }

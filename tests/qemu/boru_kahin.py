@@ -8,9 +8,9 @@ import subprocess
 from bekle import vcpu_saati
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, sha
-from dalga32_kilitle_kahin import kilit_kos
+from dalga32_kilitle_kahin import kilit_elfi, kilit_kos
 from dalga32_betik_kahin import DOSYALAR as UZUN_BETIKLER, uzun_betik_kos
-from surec_elf import CODEGEN, derle
+from surec_elf import CODEGEN
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 from uefi_kabuk_kahin import keys
@@ -248,9 +248,7 @@ def kos(w,tur, secim=None):
     dosyalar={p.name:p.read_bytes() for p in (w/'kullanici').glob('*.elf')}
     dosyalar.update({'iz.txt':notlar,'akim.txt':buyuk})
     if tur == 'abi':
-        kilitle=w/'kilitle.elf'
-        derle(Path(CODEGEN),Path('test/kullanici/kilitle.kem'),kilitle)
-        dosyalar[kilitle.name]=kilitle.read_bytes()
+        dosyalar['kilitle.elf']=kilit_elfi(w)
     if tur == 'betik':
         dosyalar.update(UZUN_BETIKLER)
         dosyalar.update(DALGA52_BETIK_DOSYALARI)
@@ -315,17 +313,25 @@ if __name__ == '__main__':
     p.add_argument('--tur',choices=turlar)
     p.add_argument('--metin-araci',choices=('wc','head','tail','sort','uniq','grep','diff'))
     a=p.parse_args()
-    for tur in ([a.tur] if a.tur else (None, 'abi', 'betik', 'metin')):
-        kos(a.dizin.resolve(),tur,a.metin_araci)
-    # Yönlendirilen LLVM çıktısını aynı konukta çalıştırılabilir ELF'e dönüştür.
-    if not a.tur and os.environ.get('KEMGU_QEMU_SMP', '1') == '1':
-        from dalga54_elf import kos as elf_kos
-        elf_kos(a.dizin.resolve(), Path(CODEGEN), BoruConsole)
-        from dalga55_korpus import kos as korpus_kos
-        korpus_kos(a.dizin.resolve(), Path(CODEGEN))
-        from dalga56_korpus import korpus_kos as yeni_korpus
-        yeni_korpus(a.dizin.resolve(), Path(CODEGEN))
-        from dalga57_korpus import korpus_kos as kesir_korpus
-        kesir_korpus(a.dizin.resolve(), Path(CODEGEN))
-        from dalga57_derle import kos as derle_kos
-        derle_kos(a.dizin.resolve(), Path(CODEGEN))
+    if a.tur:
+        kos(a.dizin.resolve(), a.tur, a.metin_araci)
+    else:
+        from functools import partial
+        from parca208 import ayri_disk, birlikte
+
+        # Dolu, zincir ve yönlendirme aynı diskte ara denetimlerle sürer.
+        isler = {'ortak' if tur is None else tur: partial(kos, tur=tur, secim=a.metin_araci)
+                 for tur in (None, 'abi', 'betik', 'metin')}
+        if os.environ.get('KEMGU_QEMU_SMP', '1') == '1':
+            from dalga54_elf import kos as elf_kos
+            from dalga55_korpus import kos as korpus_kos
+            from dalga56_korpus import korpus_kos as yeni_korpus
+            from dalga57_korpus import korpus_kos as kesir_korpus
+            from dalga57_derle import kos as derle_kos
+            isler.update(elf54=lambda w: elf_kos(w, Path(CODEGEN), BoruConsole),
+                         korpus55=lambda w: korpus_kos(w, Path(CODEGEN)),
+                         korpus56=lambda w: yeni_korpus(w, Path(CODEGEN)),
+                         kesir57=lambda w: kesir_korpus(w, Path(CODEGEN)),
+                         derle57=lambda w: derle_kos(w, Path(CODEGEN)))
+        birlikte('boru', {ad: partial(ayri_disk, a.dizin.resolve(), islev)
+                          for ad, islev in isler.items()})

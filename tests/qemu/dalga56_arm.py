@@ -1,4 +1,6 @@
 """ARM virt: konukta IR → ELF, QMP ile teslim, ikinci konukta ELF yürütme."""
+from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import argparse
 import re
@@ -10,7 +12,7 @@ from arm_smp_kahin import makine
 from bekle import bekle, vcpu_saati
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, SON, ORTAK, disk_yaz, nesne
-from dalga53_arm_llvm import elf_derle, GIRIS
+from dalga53_arm_llvm import elf_derle, GIRIS, LLVM_HEAP
 from dalga55_ir import hedef_retleri, olumsuzlar
 from dalga55_korpus import KORPUS, konak
 from dalga56_korpus import RED, kaynaklar
@@ -24,10 +26,16 @@ PARCA = Path('test/kullanici/parcalar')
 TABAN = 0x54000000
 # runtime/kem_mmu.kem KMMU_OZEL_PA + runtime/kem_elf.kem KELF_AS * KELF_2MB.
 SAYFA = 0x47400000 + 4 * 2097152
+# Havuzun başı tek yerde yazılıdır: giriş parçası.
+HAVUZ = int(re.search(r'kem_heap_kur\((0x[0-9a-f]+),', (PARCA / 'ir_arm_giris.kem').read_text(encoding='utf-8'))[1], 16)
 CIKTI = SAYFA + 0x541a0000 - TABAN
 
 
-def bolumler(veri):
+# Üretilen küçük programın havuzu: test/kullanici/parcalar/ir_arm_giris.kem.
+IR_HEAP = HAVUZ
+
+
+def bolumler(veri, havuz=IR_HEAP):
     tip, mimari, surum, giris, ph = struct.unpack_from('<HHIQQ', veri, 16)
     assert veri.startswith(b'\x7fELF\x02\x01\x01')
     assert (tip, mimari, surum, giris) == (2, 183, 1, TABAN)
@@ -36,7 +44,7 @@ def bolumler(veri):
     for i in range(n):
         tur, izin, ofset, va, _, dosya, bellek_boy, _ = struct.unpack_from('<II6Q', veri, ph+i*boy)
         if tur == 1:
-            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= TABAN + 0x110000   # havuz burada başlar
+            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= havuz
             assert dosya <= bellek_boy and ofset + dosya <= len(veri)
             yield izin, ofset, va, dosya
 
@@ -54,7 +62,7 @@ def derle(w, d, kapasite=65536):
     parcalar = [*ORTAK, PARCA / 'ir_elf.kem', PARCA / 'ir_arm64.kem', PARCA / 'ir_arm_giris.kem']
     sinir = f'sabit IR_GIRDI: tam64={kapasite};\n'.encode()
     arac.write_bytes(sinir + b'\n'.join(p.read_bytes() for p in parcalar) + hazirla(w, d, ORTAK, True))
-    kod = nesne(w, d, arac, 'ir', ek=('-mgeneral-regs-only',))
+    kod = nesne(w, d, arac, 'ir')
     girdi = girdi_nesnesi(w, 'girdi', kapasite)
     elf = w / 'ir.elf'
     calistir('ld.lld', '-m', 'aarch64linux', '-z', 'max-page-size=4096', '-T', 'linker/user-aarch64.ld',
@@ -62,11 +70,11 @@ def derle(w, d, kapasite=65536):
     return girdi_bul(elf, kapasite)
 
 
-def girdi_bul(elf, kapasite=65536):
+def girdi_bul(elf, kapasite=65536, havuz=IR_HEAP):
     adres, = re.findall(rb'^(\w+) R ir_girdi$', calistir('llvm-nm', elf), re.M)
     a = int(adres, 16)
     veri = elf.read_bytes()
-    yer, = (ofset + a - va for izin, ofset, va, boy in bolumler(veri)
+    yer, = (ofset + a - va for izin, ofset, va, boy in bolumler(veri, havuz)
             if izin == 4 and va <= a and a + 8 + kapasite <= va + boy)
     return veri, yer
 
@@ -128,7 +136,7 @@ def kos(w, d, sec, cekirdek=None):
     kapasite = max(len(src) for _, src in girdiler) + 1
     assert kapasite <= 65536
     kaynak = girdi_nesnesi(w, 'kaynak', kapasite)
-    on, taban = girdi_bul(elf_derle(w, d, GIRIS, girdi=kaynak), kapasite)
+    on, taban = girdi_bul(elf_derle(w, d, GIRIS, girdi=kaynak), kapasite, LLVM_HEAP)
     print('ARM56 kaynak kapasitesi', kapasite, 'IR kapasitesi', 65536, flush=True)
     ornek = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', KORPUS[1]])
     for ad, (girdi, tani) in hedef_retleri(ornek, b'aarch64', b'x86_64').items():
@@ -145,10 +153,10 @@ def kos(w, d, sec, cekirdek=None):
         m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n', tani)
         assert kod == 1 and m and int(m[1]) <= len(girdi) and m[2] in girdi, (ad, kod, tani)
     print('ARM56 dört hedef ve', len(list(olumsuzlar(b'aarch64'))), 'biçim reddi geçti', d, flush=True)
-    sayi = 0
-    for p, src in girdiler:
-        if sec and p.stem not in sec:
-            continue
+    def dene(girdi):
+        # Kaynak ve çalışma zamanı salt okunur. Disk, QMP, UART ve konak
+        # programı benzersiz kök adını taşır.
+        p, src = girdi
         ir = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', p])
         assert 0 < len(ir) <= 65536
         assert 0 < len(src) < kapasite and 0 not in src
@@ -169,7 +177,20 @@ def kos(w, d, sec, cekirdek=None):
             gercek = calistir_elf(w / (p.stem + '-kos'), cekirdek, hiz, sonuc)
             assert gercek == beklenen, (p, gercek, beklenen)
         print('ARM56', d, p.stem, len(ir), len(sonuc), flush=True)
-        sayi += 1
+        return p.stem
+
+    from parca208 import dogrula
+    secilen = [(p, src) for p, src in girdiler if not sec or p.stem in sec]
+    adlar = [p.stem for p, _ in secilen]
+    if len(set(adlar)) != len(adlar):
+        raise ValueError('ARM56 çalışma dizinleri çakışıyor')
+    if os.environ.get('KEMGU_208_IS') == '2':
+        with ThreadPoolExecutor(2) as havuz:
+            biten = list(havuz.map(dene, secilen))
+    else:
+        biten = list(map(dene, secilen))
+    dogrula(adlar, biten)
+    sayi = len(biten)
     assert sayi == (len(set(sec)) if sec else len(yollar)+len(ret)+len(panik))
     print('DALGA56 ARM OK', d, hiz, sayi, flush=True)
 

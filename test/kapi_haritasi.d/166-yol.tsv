@@ -1,0 +1,5 @@
+tests/yol166/*	calistir_yol166
++tests/drivers/mk/166-yol.mk	calistir_yol166 calistir_kapi_kayit
+tests/qemu/yol166.py	calistir_yol166 calistir_yerlesim164
+docs/drivers/codex166*	calistir_yol166
+otomasyon/chatgpt/codex166*	calistir_yol166

@@ -1,0 +1,9 @@
+işlev kim(n: tam32) -> tam32 { ver n; }
+işlev art(n: tam32) -> tam32 { ver n + 1; }
+işlev dene(f: işlev(tam32) -> tam32) -> tam32 {
+    değişken g = art; ver g(41);
+}
+işlev main() -> tam32 {
+    yazdir_tam(dene(kim));
+    ver 0;
+}

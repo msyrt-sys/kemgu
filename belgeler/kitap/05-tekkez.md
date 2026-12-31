@@ -76,6 +76,9 @@ işlev main() -> tam32 {
 ```
 
 Alan tek tüketim istiyorsa taşıyıcıyı da tek kullanımlık bildir.
+`paket` böyle bir yapıysa `kullan(paket.r)` yalnız alanı tüketir.
+Çıkmadan önce `imha(paket);` ile yapıyı da bırak. Yoksa L001 iletisi
+`paket` adını verir ve alanı tüketmenin yetmediğini söyler.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -89,6 +92,59 @@ işlev main() -> tam32 {
 ```cikti
 tip hazır
 ```
+
+## Varyant yükünü tüket
+
+Yük lineerse yalnız varyantın adını yazmak kaynağı sahipsiz bırakır.
+Yükü ada bağla ve türüne göre işlem yap. Yapı deseninden aldığın
+alan da kendi tüketim kuralını korur.
+
+| Tanı | Reddedilen yazım | Neden | Çalışan örnek |
+|---|---|---|---|
+| L001 | `Bilet::Var => { ver 1; }` | Biletin numarasını tek kullanımlık sarıcıdan bir kez al. | [`Bilet::Var(b) => { yazdir_tam(kullan(b)); }`](../../tests/kural169/ornek/varyant.kem) |
+| CP005 | `K::Var => {}` | Bellek yetkisini atmak yerine aynı kolda geri al. | [`K::Var(y) => { geri_al(y); }`](../../tests/kural169/ornek/yetki.kem) |
+| L007 | `yazdir_tam(kullan(b));` | Lineer yapı bir sarıcı değildir. Numarayı oku ve yapıyı tüket. | [`yazdir_tam(b.no); imha(b);`](../../tests/kural169/ornek/tuketim.kem) |
+
+Tip parametresi taşıyan bir varyantta da sarıcının içindeki değer
+kendi genişliğini korur. Örneğin 64 bitlik bir bilet numarasını
+taşımak için onu iki alana bölmen gerekmez.
+
+### Tanıyı kendin gör
+
+<details>
+<summary>CP005 tanısını dene</summary>
+
+<!-- örnek CP005 -->
+<!-- ret CP005 -->
+```kemgu
+// Bellek yetkisi varyantla taşınır ve aynı kolda geri alınır.
+çeşit K { Var(yetki<Bellek>), Yok }
+işlev main() -> tam32 {
+    değişken k = K::Var(yetki_olustur(3, 3));
+    eşleş k { K::Var => {} K::Yok => {} }
+    yazdir("bitti");
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>L007 tanısını dene</summary>
+
+<!-- örnek L007 -->
+<!-- ret L007 -->
+```kemgu
+yapı tekkez Bilet { no: tam32; }
+yapı tekkez Zarf { b: Bilet; }
+işlev main() -> tam32 {
+    değişken z = Zarf { b: Bilet { no: 42 } };
+    eşleş z { Zarf { b } => { yazdir_tam(kullan(b)); } }
+    ver 0;
+}
+```
+
+</details>
 
 ## Alıştırma 1
 

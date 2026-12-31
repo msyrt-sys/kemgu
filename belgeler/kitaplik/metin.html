@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::metin · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::metin</h1>
+<p><a href="../../stdlib/metin.kem">Kaynak</a> · 40 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#esit_mi">esit_mi</a></li>
+<li><a href="#farkli_mi">farkli_mi</a></li>
+<li><a href="#bos_mu">bos_mu</a></li>
+<li><a href="#dolu_mu">dolu_mu</a></li>
+<li><a href="#sarmala">sarmala</a></li>
+<li><a href="#uzunluk">uzunluk</a></li>
+<li><a href="#birlestir">birlestir</a></li>
+<li><a href="#birlestir_uc">birlestir_uc</a></li>
+<li><a href="#kes">kes</a></li>
+<li><a href="#bol">bol</a></li>
+<li><a href="#kucukharf">kucukharf</a></li>
+<li><a href="#buyukharf">buyukharf</a></li>
+<li><a href="#icerir">icerir</a></li>
+<li><a href="#baslar_ile">baslar_ile</a></li>
+<li><a href="#biter_ile">biter_ile</a></li>
+<li><a href="#kirp">kirp</a></li>
+<li><a href="#yer_degistir">yer_degistir</a></li>
+<li><a href="#tekrarla">tekrarla</a></li>
+<li><a href="#cp_bayt_sayisi">cp_bayt_sayisi</a></li>
+<li><a href="#karakter_sayisi">karakter_sayisi</a></li>
+<li><a href="#yansit">yansit</a></li>
+<li><a href="#bol_metin">bol_metin</a></li>
+<li><a href="#birlestir_liste">birlestir_liste</a></li>
+<li><a href="#indeks">indeks</a></li>
+<li><a href="#say">say</a></li>
+<li><a href="#on_ek_kaldir">on_ek_kaldir</a></li>
+<li><a href="#son_ek_kaldir">son_ek_kaldir</a></li>
+<li><a href="#doldur_sol">doldur_sol</a></li>
+<li><a href="#doldur_sag">doldur_sag</a></li>
+<li><a href="#basharf_buyut">basharf_buyut</a></li>
+<li><a href="#bul_tum">bul_tum</a></li>
+<li><a href="#degistir_ilk">degistir_ilk</a></li>
+<li><a href="#kes_arasi">kes_arasi</a></li>
+<li><a href="#sadece_rakam_mi">sadece_rakam_mi</a></li>
+<li><a href="#sadece_harf_mi">sadece_harf_mi</a></li>
+<li><a href="#son_indeks">son_indeks</a></li>
+<li><a href="#kirp_sol">kirp_sol</a></li>
+<li><a href="#kirp_sag">kirp_sag</a></li>
+<li><a href="#sozluk_karsilastir">sozluk_karsilastir</a></li>
+<li><a href="#kod_noktalari">kod_noktalari</a></li>
+</ul>
+<article id="esit_mi"><h3><a href="#esit_mi">esit_mi</a></h3>
+<p>a ile b’nin içeriklerinin eşitliğini sınar.</p><pre>genel işlev esit_mi(a: metin, b: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="dizi.html#esit_mi">dizi::esit_mi</a> <a href="opsiyonel.html#esit_mi">opsiyonel::esit_mi</a> <a href="temel-karsilastir.html#esit_mi">temel::karsilastir::esit_mi</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="farkli_mi"><h3><a href="#farkli_mi">farkli_mi</a></h3>
+<p>a ile b’nin içeriklerinin farklılığını sınar.</p><pre>genel işlev farkli_mi(a: metin, b: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="temel-karsilastir.html#farkli_mi">temel::karsilastir::farkli_mi</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bos_mu"><h3><a href="#bos_mu">bos_mu</a></h3>
+<p>s içinde hiç bayt olmadığını sınar.</p><pre>genel işlev bos_mu(s: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="dizi.html#bos_mu">dizi::bos_mu</a> <a href="opsiyonel.html#bos_mu">opsiyonel::bos_mu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dolu_mu"><h3><a href="#dolu_mu">dolu_mu</a></h3>
+<p>s içinde en az bir bayt olduğunu sınar.</p><pre>genel işlev dolu_mu(s: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="dizi.html#dolu_mu">dizi::dolu_mu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sarmala"><h3><a href="#sarmala">sarmala</a></h3>
+<p>Boş olmayan s metnini seçimlik değere sarar.</p><pre>genel işlev sarmala(s: metin) -&gt; seçimlik&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş metin için hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#ornek-4">Örnek 4 · Boş metni seçimliğe çevirme</a> <a href="opsiyonel.html#sarmala">opsiyonel::sarmala</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="uzunluk"><h3><a href="#uzunluk">uzunluk</a></h3>
+<p>s’nin UTF-8 bayt sayısını verir.</p><pre>genel işlev uzunluk(s: metin) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="dizi.html#uzunluk">dizi::uzunluk</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="birlestir"><h3><a href="#birlestir">birlestir</a></h3>
+<p>a ve b’yi sırayla birleştirir.</p><pre>genel işlev birlestir(a: metin, b: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="birlestir_uc"><h3><a href="#birlestir_uc">birlestir_uc</a></h3>
+<p>a, b ve c’yi sırayla birleştirir.</p><pre>genel işlev birlestir_uc(a: metin, b: metin, c: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kes"><h3><a href="#kes">kes</a></h3>
+<p>baslangic konumundan uzunluk kadar bayt alır.</p><pre>genel işlev kes(s: metin, baslangic: tam32, uzunluk: tam32) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bol"><h3><a href="#bol">bol</a></h3>
+<p>s metnini ayirac karakterinden böler.</p><pre>genel işlev bol(s: metin, ayirac: karakter) -&gt; Dizi&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tek baytlı ayraç kullan, çok baytlı metin için bol_metin.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kucukharf"><h3><a href="#kucukharf">kucukharf</a></h3>
+<p>s metnini küçük harfe çevirir.</p><pre>genel işlev kucukharf(s: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="buyukharf"><h3><a href="#buyukharf">buyukharf</a></h3>
+<p>s metnini büyük harfe çevirir.</p><pre>genel işlev buyukharf(s: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="icerir"><h3><a href="#icerir">icerir</a></h3>
+<p>s içinde alt metnini arar.</p><pre>genel işlev icerir(s: metin, alt: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bulunamazsa yanlış.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="dizi.html#icerir">dizi::icerir</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="baslar_ile"><h3><a href="#baslar_ile">baslar_ile</a></h3>
+<p>s metninin prefix ile başladığını sınar.</p><pre>genel işlev baslar_ile(s: metin, prefix: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Uyuşmazsa yanlış.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="biter_ile"><h3><a href="#biter_ile">biter_ile</a></h3>
+<p>s metninin sufiks ile bittiğini sınar.</p><pre>genel işlev biter_ile(s: metin, sufiks: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Uyuşmazsa yanlış.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kirp"><h3><a href="#kirp">kirp</a></h3>
+<p>s metninin iki ucundan boşlukları atar.</p><pre>genel işlev kirp(s: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yer_degistir"><h3><a href="#yer_degistir">yer_degistir</a></h3>
+<p>s içindeki tüm hedef eşleşmelerini yeni ile değiştirir.</p><pre>genel işlev yer_degistir(s: metin, hedef: metin, yeni: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tekrarla"><h3><a href="#tekrarla">tekrarla</a></h3>
+<p>s metnini n kez art arda yazar.</p><pre>genel işlev tekrarla(s: metin, n: tam32) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · n ≤ 0 ise boş metin.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="dizi.html#tekrarla">dizi::tekrarla</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="cp_bayt_sayisi"><h3><a href="#cp_bayt_sayisi">cp_bayt_sayisi</a></h3>
+<p>lead baş baytından UTF-8 dizisinin beklenen boyunu çıkarır.</p><pre>genel işlev cp_bayt_sayisi(lead: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerliliği denetlemez, işaretsiz baş bayt ver.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karakter_sayisi"><h3><a href="#karakter_sayisi">karakter_sayisi</a></h3>
+<p>s içindeki Unicode kod noktalarını sayar.</p><pre>genel işlev karakter_sayisi(s: metin) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli UTF-8 gerekir, birleşik harfler birden çok nokta tutabilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yansit"><h3><a href="#yansit">yansit</a></h3>
+<p>s metnini kod noktası sırasını ters çevirerek verir.</p><pre>genel işlev yansit(s: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli UTF-8 gerekir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bol_metin"><h3><a href="#bol_metin">bol_metin</a></h3>
+<p>s metnini ayrac eşleşmelerinden böler.</p><pre>genel işlev bol_metin(s: metin, ayrac: metin) -&gt; Dizi&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş metin için boş dizi.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="birlestir_liste"><h3><a href="#birlestir_liste">birlestir_liste</a></h3>
+<p>parcalar arasına ayrac koyarak tek bir metin üretir.</p><pre>genel işlev birlestir_liste(parcalar: Dizi&lt;metin&gt;, ayrac: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş dizi için boş metin.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="indeks"><h3><a href="#indeks">indeks</a></h3>
+<p>s içindeki ilk alt eşleşmesinin bayt indisini verir.</p><pre>genel işlev indeks(s: metin, alt: metin) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="say"><h3><a href="#say">say</a></h3>
+<p>s içinde alt metninin geçişlerini sayar.</p><pre>genel işlev say(s: metin, alt: metin) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bulunamazsa 0.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="dizi.html#say">dizi::say</a> <a href="opsiyonel.html#say">opsiyonel::say</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="on_ek_kaldir"><h3><a href="#on_ek_kaldir">on_ek_kaldir</a></h3>
+<p>s başından on önekini bir kez kaldırır.</p><pre>genel işlev on_ek_kaldir(s: metin, on: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eşleşmezse s.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="son_ek_kaldir"><h3><a href="#son_ek_kaldir">son_ek_kaldir</a></h3>
+<p>s sonundan son ekini bir kez kaldırır.</p><pre>genel işlev son_ek_kaldir(s: metin, son: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eşleşmezse s.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="doldur_sol"><h3><a href="#doldur_sol">doldur_sol</a></h3>
+<p>Eksik her kod noktası için s’nin soluna bir dolgu ekler.</p><pre>genel işlev doldur_sol(s: metin, hedef_uz: tam32, dolgu: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tam hedef için tek kod noktası kullan, uzun metin kesilmez.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="doldur_sag"><h3><a href="#doldur_sag">doldur_sag</a></h3>
+<p>Eksik her kod noktası için s’nin sağına bir dolgu ekler.</p><pre>genel işlev doldur_sag(s: metin, hedef_uz: tam32, dolgu: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tam hedef için tek kod noktası kullan, uzun metin kesilmez.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="basharf_buyut"><h3><a href="#basharf_buyut">basharf_buyut</a></h3>
+<p>s içindeki ilk kod noktasını büyük harfe dönüştürür.</p><pre>genel işlev basharf_buyut(s: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş metin değişmez.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bul_tum"><h3><a href="#bul_tum">bul_tum</a></h3>
+<p>s içindeki alt eşleşmelerinin bayt indislerini verir.</p><pre>genel işlev bul_tum(s: metin, alt: metin) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bulunamazsa boş dizi.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="degistir_ilk"><h3><a href="#degistir_ilk">degistir_ilk</a></h3>
+<p>s içindeki ilk hedef eşleşmesini yeni ile değiştirir.</p><pre>genel işlev degistir_ilk(s: metin, hedef: metin, yeni: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş veya bulunamayan hedefte s.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kes_arasi"><h3><a href="#kes_arasi">kes_arasi</a></h3>
+<p>s içinde bas ve ardından gelen son arasındaki metni verir.</p><pre>genel işlev kes_arasi(s: metin, bas: metin, son: metin) -&gt; seçimlik&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sınırlardan biri yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sadece_rakam_mi"><h3><a href="#sadece_rakam_mi">sadece_rakam_mi</a></h3>
+<p>s metninin yalnız ASCII rakamlarından oluştuğunu sınar.</p><pre>genel işlev sadece_rakam_mi(s: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sadece_harf_mi"><h3><a href="#sadece_harf_mi">sadece_harf_mi</a></h3>
+<p>s içeriğinin ASCII ve Türkçe harflerden oluştuğunu sınar.</p><pre>genel işlev sadece_harf_mi(s: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa veya desteklenmeyen harf varsa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="son_indeks"><h3><a href="#son_indeks">son_indeks</a></h3>
+<p>s içindeki son alt eşleşmesinin bayt indisini verir.</p><pre>genel işlev son_indeks(s: metin, alt: metin) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş alt için bayt boyu, bulunamazsa hiç.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Arama ve değiştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kirp_sol"><h3><a href="#kirp_sol">kirp_sol</a></h3>
+<p>s başındaki boşluk, sekme ve satır sonlarını atar.</p><pre>genel işlev kirp_sol(s: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kirp_sag"><h3><a href="#kirp_sag">kirp_sag</a></h3>
+<p>s sonundaki boşluk, sekme ve satır sonlarını atar.</p><pre>genel işlev kirp_sag(s: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · UTF-8 gerekir, bayt kesiti karakteri bölebilir.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Parçaları düzenleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sozluk_karsilastir"><h3><a href="#sozluk_karsilastir">sozluk_karsilastir</a></h3>
+<p>a ile b’yi bayt sırasına göre karşılaştırıp −1, 0 veya 1 verir.</p><pre>genel işlev sozluk_karsilastir(a: metin, b: metin) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yerel alfabe sıralaması uygulanmaz.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kod_noktalari"><h3><a href="#kod_noktalari">kod_noktalari</a></h3>
+<p>s içindeki Unicode kod noktalarını sayılara dönüştürür.</p><pre>genel işlev kod_noktalari(s: metin) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli UTF-8 kullan.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bayt ve harf sayısını ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Bayt ve harf sayısını ayırma</h2>
+<div class="baglar"><a href="#esit_mi">esit_mi</a> <a href="#farkli_mi">farkli_mi</a> <a href="#bos_mu">bos_mu</a> <a href="#dolu_mu">dolu_mu</a> <a href="#sarmala">sarmala</a> <a href="#uzunluk">uzunluk</a> <a href="#kes">kes</a> <a href="#cp_bayt_sayisi">cp_bayt_sayisi</a> <a href="#karakter_sayisi">karakter_sayisi</a> <a href="#yansit">yansit</a> <a href="#sadece_rakam_mi">sadece_rakam_mi</a> <a href="#sadece_harf_mi">sadece_harf_mi</a> <a href="#sozluk_karsilastir">sozluk_karsilastir</a> <a href="#kod_noktalari">kod_noktalari</a></div>
+<pre class="program"><code>kullan stdlib::metin::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev metin_sec(x: seçimlik&lt;metin&gt;) {
+    eşleş x { değer(s) =&gt; { yazdir_metin(s); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken s = &quot;çay&quot;;
+    durum(esit_mi(s, &quot;çay&quot;));
+    durum(farkli_mi(s, &quot;su&quot;));
+    durum(bos_mu(s));
+    durum(dolu_mu(s));
+    metin_sec(sarmala(s));
+    yazdir_tam(uzunluk(s));
+    yazdir_tam(karakter_sayisi(s));
+    yazdir_tam(cp_bayt_sayisi(195));
+    yazdir_metin(kes(s, 0, 2));
+    yazdir_metin(yansit(s));
+    liste(kod_noktalari(s));
+    durum(sadece_rakam_mi(&quot;023&quot;));
+    durum(sadece_harf_mi(s));
+    yazdir_tam(sozluk_karsilastir(&quot;ab&quot;, &quot;ac&quot;));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+evet
+hayır
+evet
+çay
+4
+3
+2
+ç
+yaç
+231,97,121
+evet
+evet
+-1
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Parçaları düzenleme</h2>
+<div class="baglar"><a href="#birlestir">birlestir</a> <a href="#birlestir_uc">birlestir_uc</a> <a href="#bol">bol</a> <a href="#kucukharf">kucukharf</a> <a href="#buyukharf">buyukharf</a> <a href="#kirp">kirp</a> <a href="#tekrarla">tekrarla</a> <a href="#bol_metin">bol_metin</a> <a href="#birlestir_liste">birlestir_liste</a> <a href="#doldur_sol">doldur_sol</a> <a href="#doldur_sag">doldur_sag</a> <a href="#basharf_buyut">basharf_buyut</a> <a href="#kirp_sol">kirp_sol</a> <a href="#kirp_sag">kirp_sag</a></div>
+<pre class="program"><code>kullan stdlib::metin::*;
+işlev main() -&gt; tam32 {
+    yazdir_metin(birlestir(&quot;el&quot;, &quot;ma&quot;));
+    yazdir_metin(birlestir_uc(&quot;a&quot;, &quot;-&quot;, &quot;b&quot;));
+    yazdir_metin(birlestir_liste(bol(&quot;elma,armut&quot;, &#x27;,&#x27;), &quot;/&quot;));
+    yazdir_metin(birlestir_liste(bol_metin(&quot;a::b&quot;, &quot;::&quot;), &quot;-&quot;));
+    yazdir_metin(kucukharf(&quot;ELMA&quot;));
+    yazdir_metin(buyukharf(&quot;elma&quot;));
+    yazdir_metin(basharf_buyut(&quot;elma&quot;));
+    yazdir_metin(kirp(&quot;  elma &quot;));
+    yazdir_metin(kirp_sol(&quot; elma&quot;));
+    yazdir_metin(kirp_sag(&quot;elma &quot;));
+    yazdir_metin(tekrarla(&quot;ha&quot;, 3));
+    yazdir_metin(doldur_sol(&quot;7&quot;, 3, &quot;0&quot;));
+    yazdir_metin(doldur_sag(&quot;7&quot;, 3, &quot;0&quot;));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>elma
+a-b
+elma/armut
+a-b
+elma
+ELMA
+Elma
+elma
+elma
+elma
+hahaha
+007
+700
+</pre></section>
+<section id="ornek-3"><h2>Örnek 3 · Arama ve değiştirme</h2>
+<div class="baglar"><a href="#icerir">icerir</a> <a href="#baslar_ile">baslar_ile</a> <a href="#biter_ile">biter_ile</a> <a href="#yer_degistir">yer_degistir</a> <a href="#indeks">indeks</a> <a href="#say">say</a> <a href="#on_ek_kaldir">on_ek_kaldir</a> <a href="#son_ek_kaldir">son_ek_kaldir</a> <a href="#bul_tum">bul_tum</a> <a href="#degistir_ilk">degistir_ilk</a> <a href="#kes_arasi">kes_arasi</a> <a href="#son_indeks">son_indeks</a></div>
+<pre class="program"><code>kullan stdlib::metin::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev metin_sec(x: seçimlik&lt;metin&gt;) {
+    eşleş x { değer(s) =&gt; { yazdir_metin(s); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken s = &quot;çay-çay&quot;;
+    durum(icerir(s, &quot;ay&quot;));
+    durum(baslar_ile(s, &quot;ça&quot;));
+    durum(biter_ile(s, &quot;ay&quot;));
+    secim(indeks(s, &quot;ay&quot;));
+    secim(son_indeks(s, &quot;ay&quot;));
+    yazdir_tam(say(s, &quot;ay&quot;));
+    liste(bul_tum(s, &quot;ay&quot;));
+    yazdir_metin(on_ek_kaldir(s, &quot;çay-&quot;));
+    yazdir_metin(son_ek_kaldir(s, &quot;-çay&quot;));
+    yazdir_metin(yer_degistir(s, &quot;çay&quot;, &quot;su&quot;));
+    yazdir_metin(degistir_ilk(s, &quot;çay&quot;, &quot;su&quot;));
+    metin_sec(kes_arasi(&quot;[çay]&quot;, &quot;[&quot;, &quot;]&quot;));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+evet
+evet
+2
+7
+2
+2,7
+çay
+çay
+su-su
+su-çay
+çay
+</pre></section>
+<section id="ornek-4"><h2>Örnek 4 · Boş metni seçimliğe çevirme</h2>
+<div class="baglar"><a href="#sarmala">sarmala</a></div>
+<pre class="program"><code>kullan stdlib::metin::*;
+işlev main() -&gt; tam32 {
+    eşleş sarmala(&quot;&quot;) {
+        değer(s) =&gt; { yazdir_metin(s); }
+        hiç =&gt; { yazdir_metin(&quot;boş&quot;); }
+    }
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>boş
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

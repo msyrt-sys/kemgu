@@ -1,0 +1,43 @@
+// Toplu bayt kopyası, bayt bayt kopyayla aynı sonucu vermeli.
+// Python: 4000 tur; bas=(13t)%700, n=(31t)%300. En uzağı 699+299=998<1000.
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, bayt_ustune, oku_u8, yaz_u8 };
+işlev main() -> tam32 {
+    değişken a: Dizi<dtam8> = bayt_sifir(1000);
+    değişken i: tam32=0;
+    iken i<1000 { yaz_u8(a,i,((i*7+i/251)&255) olarak tam64); i=i+1; }
+    değişken t: tam32=0;
+    iken t<4000 {
+        değişken bas: tam32=(t*13)%700; değişken n: tam32=(t*31)%300;
+        değişken h: Dizi<dtam8> = [];
+        eğer t%3!=0 { h=dizi_olustur(600); }
+        değişken on: tam32=t%17;
+        i=0; iken i<on { dizi_ekle(h,9 olarak dtam8); i=i+1; }
+        bayt_ekle(h,a,bas,n);
+        eğer dizi_boyut(h)!=on+n { ver 1; }
+        i=0; iken i<on { eğer oku_u8(h,i)!=9 { ver 2; } i=i+1; }
+        i=0; iken i<n { eğer oku_u8(h,on+i)!=oku_u8(a,bas+i) { ver 3; } i=i+1; }
+        // Üstüne yazma komşu baytlara dokunmaz.
+        değişken u: Dizi<dtam8> = bayt_sifir(400);
+        değişken yer: tam32=(t*8)%96; eğer t%2!=0 { yer=(t*5)%100; }
+        bayt_ustune(u,yer,a,bas,n);
+        i=0; iken i<400 {
+            değişken k: tam32=0;
+            eğer i>=yer ve i<yer+n { k=oku_u8(a,bas+i-yer); }
+            eğer oku_u8(u,i)!=k { ver 4; }
+            i=i+1;
+        }
+        t=t+1;
+    }
+    değişken c: Dizi<dtam8> = bayt_sifir(513);
+    i=0; iken i<513 { eğer oku_u8(c,i)!=0 { ver 5; } i=i+1; }
+    eğer dizi_boyut(c)!=513 veya dizi_boyut(bayt_sifir(0))!=0 veya dizi_boyut(bayt_sifir(-3))!=0 { ver 6; }
+    // Taşan aralık her üç uçta da panikle durmalı, sessizce kesilmemeli.
+    eğer arg_sayi()==2 {
+        değişken s: tam32=(metin_bayt(arg_al(1),0) olarak tam32)-48;
+        eğer s==1 { bayt_ekle(c,a,990,11); }
+        eğer s==2 { bayt_ustune(c,0,a,-1,8); }
+        eğer s==3 { bayt_ustune(c,506,a,0,8); }
+        ver 7;
+    }
+    ver 0;
+}

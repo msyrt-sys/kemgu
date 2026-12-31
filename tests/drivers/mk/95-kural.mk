@@ -12,6 +12,7 @@ KURAL_IS ?= 4
 calistir_kural_korpus: $(BUILD)/codegen$(EXE)
 	@python3 -B -X utf8 tests/kural/korpus.py
 calistir_kural_sabotaj: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
-	@python3 -B -X utf8 tools/kural/olc.py --is $(KURAL_IS)
+	@python3 -B -X utf8 tests/kural/test_fark.py
+	@python3 -B -X utf8 tools/kural/olc.py --is $(KURAL_IS) --rapor $(BUILD)/kural_noktalar.tsv
 endif
 endif

@@ -1,0 +1,9 @@
+kullan giris::*;
+
+işlev main() -> tam32 {
+    değişken n = miktar(girdi());
+    eğer n < 0 { ver reddet(); }
+    // Son tepsi boşsa onu sayma.
+    yazdir_tam((n + 4) / 5);
+    ver 0;
+}

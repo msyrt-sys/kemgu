@@ -1,0 +1,6 @@
+işlev f(s: metin) -> metin { ver s; }
+işlev g<T>(x: T) -> T { ver x; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev X(a: tam32) -> tam32 { ver a; }
+sabit c: metin = "a";
+genel işlev s0() -> tam32 { ver 0; }

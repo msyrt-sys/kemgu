@@ -19,7 +19,7 @@ from kabuk100 import seri_komut
 from seri_akis import SeriAkis
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
-from smp_kahin import bellek, sayac, semboller
+from smp_kahin import arm_fdler, arm_soket_bos, bellek, sayac, semboller
 from surec_elf import derle
 
 VERI = b'KEMGU104\n'
@@ -84,15 +84,11 @@ def omur(c, q, w, img, tekrar):
         return [r for r in struct.unpack('<8Q', bellek(q, w, tablo, 64)) if r]
 
     def soketler():
-        # AFD tablosunu doğrudan QMP üzerinden oku. KAP_BOY=160, AFD_YUVA=48.
-        adet = 0
-        for r in isler():
-            b = bellek(q, w, r+160+8, 16*48)
-            for fd in range(3, 16):
-                acik, tur = struct.unpack_from('<qq', b, fd*48+8)
-                adet += int(acik == 1 and tur in (-5, -6, -7))
-        return adet
+        # AFD tablosunu doğrudan QMP üzerinden oku.
+        return sum(tur in (-5, -6, -7) for r in isler() for tur in arm_fdler(q, w, r)[1])
 
+    # Önceki istemcilerin kayıtları da kalkmalı; ag104 dinleyicisini 0. yuvada arar.
+    arm_soket_bos(q, w, sim, c.surec)
     ilk = soketler()
     assert ilk == 0 and not isler()
     for i in range(tekrar):
@@ -112,6 +108,14 @@ def omur(c, q, w, img, tekrar):
         b = c.komut(f'bekle %{pid}')
         assert b'SONLANDIRILDI' in b and soketler() == ilk and not isler(), (i, b)
     print('Soket iadesi', tekrar, 'tur', ilk, '→', ilk+2, '→', soketler())
+
+
+def dhcp_al(seri, surec):
+    """DHCP OK isteğin gönderildiğini söyler. Süreç, adres kiralanmadan da açılabilir."""
+    b = seri_komut(seri, 'ag dhcp')
+    assert b'DHCP OK' in b, b
+    bekle('DHCP kirası', lambda: seri_komut(seri, 'ag durum'),
+          lambda b: b'DHCP 3 ip 10.0.2.15' in b, sure=20, surec=surec, aralik=.1)
 
 
 def istemciler(adlar, calistir, http):
@@ -143,8 +147,7 @@ def x86(w, derleyici, adlar):
             with ser.open('rb') as f:
                 f.seek(0, 2)
                 seri = SeriAkis(p, f)
-                dhcp = seri_komut(seri, 'ag dhcp')
-                assert b'DHCP OK' in dhcp, dhcp
+                dhcp_al(seri, p)
 
                 def calistir(komut, cikti):
                     b = seri_komut(seri, 'baslat '+komut)

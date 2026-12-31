@@ -1,0 +1,36 @@
+// Sayaç her okumada bir çevrim ilerler. Boş kuyrukta zamana bakılmamalı.
+sabit vnet_dma: tam64=0;
+sabit NO_RXUSED: tam64=160;
+küresel değişken vnet_rx_gorulen: tam32=65535;
+küresel değişken vnet_rx_id: tam32= -1;
+küresel değişken cevrim: tam64=0;
+küresel değişken gelen: tam32=65535;
+küresel değişken id_no: tam32=7;
+küresel değişken boy: tam32=2048;
+küresel değişken iade: tam32=0;
+çıplak işlev vblk_dsb() {}
+çıplak işlev dma_soluklan() {}
+çıplak işlev dma_frekans() -> tam64 { ver 100000000; }
+çıplak işlev dma_sayac() -> tam64 { cevrim=cevrim+1; ver cevrim; }
+çıplak işlev vblk_o16(p: tam64) -> dtam16 { ver gelen olarak dtam16; }
+çıplak işlev vblk_o32(p: tam64) -> tam32 {
+    eğer (p%8)==4 { ver id_no; }
+    ver boy;
+}
+çıplak işlev vnet_rx_iade(p: tam64,id: tam32) { iade=iade+1; }
+işlev main() -> tam32 {
+    güvensiz {
+        eğer vnet_al(0)!=0 veya cevrim!=0 { ver 81; }
+        gelen=0;
+        eğer vnet_al(0)!=2036 veya vnet_rx_id!=7 veya vnet_rx_gorulen!=0 { ver 82; }
+        gelen=1; boy=2049;
+        eğer vnet_al(0)!=0 veya iade!=1 { ver 83; }
+        gelen=2; boy=12;
+        eğer vnet_al(0)!=0 veya iade!=2 { ver 85; }
+        gelen=3; boy=13;
+        eğer vnet_al(0)!=1 veya iade!=2 { ver 86; }
+        gelen=4; id_no=8;
+        eğer vnet_al(0)!= -1 veya iade!=2 { ver 84; }
+    }
+    ver 0;
+}

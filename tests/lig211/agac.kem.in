@@ -1,0 +1,41 @@
+yapı Dal { sol: seçimlik<tam32>; sağ: seçimlik<tam32>; yük: tam32; }
+
+işlev gez(d: Dizi<Dal>, i: tam32) -> tam64 {
+    değişken dal = d[i];
+    değişken s: tam64 = ((dal.yük) olarak tam64);
+    eşleş dal.sol {
+        değer(a) => { s = s + gez(d, a); }
+        hiç => {}
+    }
+    eşleş dal.sağ {
+        değer(b) => { s = s + gez(d, b); }
+        hiç => {}
+    }
+    ver s;
+}
+
+işlev hesapla(n: tam32) -> tam64 {
+    değişken m: tam32 = (1 << n) - 1;
+    değişken d: Dizi<Dal> = dizi_olustur(m);
+    değişken i: tam32 = 0;
+    iken i < m {
+        değişken sol: seçimlik<tam32> = hiç;
+        değişken sağ: seçimlik<tam32> = hiç;
+        eğer i*2+2 < m {
+            sol = değer(i*2+1);
+            sağ = değer(i*2+2);
+        }
+        dizi_ekle(d, Dal { sol: sol, sağ: sağ, yük: i % 97 });
+        i = i + 1;
+    }
+    değişken toplam: tam64 = gez(d, 0);
+    ver toplam;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 22 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

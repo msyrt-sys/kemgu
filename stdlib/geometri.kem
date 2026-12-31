@@ -55,11 +55,7 @@ işlev geo_capraz64(ox: tam32, oy: tam32, ax: tam32, ay: tam32, bx: tam32, by: t
 
 // (İç yardımcı) Eleman sayısı — modül bağımsız derlensin diye yerel.
 işlev geo_boyut(xs: Dizi<tam32>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // --- Vektör işlemleri ---
@@ -180,3 +176,44 @@ genel işlev geo_alan_iki_kat(xs: Dizi<tam32>, ys: Dizi<tam32>) -> tam32 {
 
 // AÇIK SORU: dışbükey örtü (convex hull) ve nokta-çokgen-içinde
 // (ray casting) bu predikatlar üzerine V2'de kurulabilir.
+
+/// @başvuru
+/// @ad geo_capraz O başlangıçlı OA ve OB vektörlerinin determinantını verir. | Sonuç sığmıyorsa panik.
+/// @ad geo_nokta_carpim A ve B vektörlerinin skaler çarpımını hesaplar. | Sonuç sığmıyorsa panik.
+/// @ad geo_yon OA’dan OB’ye dönüşte sola 1, sağa −1, doğrusal durumda 0 verir. | Bütün tam32 koordinatlarda kesin.
+/// @ad geo_manhattan A ile B arasındaki mutlak koordinat farklarını toplar. | Sonuç sığmıyorsa panik.
+/// @ad geo_uzaklik_kare A ile B arasındaki Öklid uzaklığının karesini hesaplar. | Sonuç sığmıyorsa panik.
+/// @ad geo_dikdortgen_icinde_mi P’nin karşıt iki köşesi verilen dikdörtgende olduğunu sınar. | Bütün tam32 koordinatlarda kesin.
+/// @ad geo_parca_uzerinde_mi P’nin AB doğru parçası üzerinde olduğunu sınar. | Bütün tam32 koordinatlarda kesin.
+/// @ad geo_parcalar_kesisir_mi P1–P2 ile P3–P4 parçalarının kesişimini sınar. | Bütün tam32 koordinatlarda kesin.
+/// @ad geo_alan_iki_kat_isaretli Köşeleri xs ve ys ile verilen çokgenin yönlü alanının iki katını verir. | Eş uzunluk gerekir, kısa ys veya taşma panik.
+/// @ad geo_alan_iki_kat Çokgenin yönünden bağımsız olarak alanın iki katını verir. | Eş uzunluk gerekir, kısa ys veya taşma panik.
+/// @örnek Dik üçgenin alanı ve yönü
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev main() -> tam32 {
+///     yazdir_tam(geo_capraz(0, 0, 3, 0, 0, 4));
+///     yazdir_tam(geo_nokta_carpim(3, 0, 0, 4));
+///     yazdir_tam(geo_yon(0, 0, 3, 0, 0, 4));
+///     yazdir_tam(geo_manhattan(3, 0, 0, 4));
+///     yazdir_tam(geo_uzaklik_kare(3, 0, 0, 4));
+///     durum(geo_dikdortgen_icinde_mi(1, 1, 0, 0, 3, 4));
+///     durum(geo_parca_uzerinde_mi(2, 0, 0, 0, 3, 0));
+///     durum(geo_parcalar_kesisir_mi(0, 0, 2, 2, 0, 2, 2, 0));
+///     değişken x: Dizi<tam32> = [0, 0, 3];
+///     değişken y: Dizi<tam32> = [0, 4, 0];
+///     yazdir_tam(geo_alan_iki_kat_isaretli(x, y));
+///     yazdir_tam(geo_alan_iki_kat(x, y));
+///     ver 0;
+/// }
+/// @çıktı
+/// 12
+/// 0
+/// 1
+/// 7
+/// 25
+/// evet
+/// evet
+/// evet
+/// -12
+/// 12
+/// @son

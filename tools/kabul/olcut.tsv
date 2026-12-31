@@ -1,0 +1,59 @@
+id	iddia	esik	kapi	tur	yuzey	karar
+H0.1	Kabuk --llvm süresi	≤ 1 × C, aynı makine, girdi ve optimizasyon	calistir_derleme_olcum	otomatik	test/olcum/* selfhost/* runtime/*	D-982
+H0.2	Kabuk --llvm tepe belleği	≤ 1,25 × C	calistir_derleme_olcum	otomatik	test/olcum/* selfhost/* runtime/*	D-983
+H0.3	Kabuk --check süresi	Spark ≤ 1 × C, paylaşılan koşucu ≤ 1,25 × C	calistir_derleme_olcum	otomatik	test/olcum/* selfhost/* runtime/*	D-986
+H0.4	Kabuk --check tepe belleği	≤ 1,25 × C	calistir_derleme_olcum	otomatik	test/olcum/* selfhost/* runtime/*	D-987
+H0.5	5/10/20 bin satırda süre ölçeği	20k/5k ≤ 4,5	calistir_derleme_olcum	otomatik	test/olcum/*	D-1009
+H0.6	C oranlarının zorunlu tutulması	Her aşım hata	calistir_derleme_olcum	otomatik	test/olcum/* selfhost/* runtime/*	-
+H1.1	Depo tohumu	Karma doğrulanır, src olmadan derlenir	calistir_tohum_prova	otomatik	tools/tohum/*	D-991
+H1.2	Sabit nokta	İki kuşağın IR çıktısı özdeş	calistir_codegen_bootstrap	otomatik	test/codegen_bootstrap_harness.sh test/check_korpus/*	D-1018
+H1.3	Komut satırı ve tanılar	Donmuş senaryolarda fark yok	calistir_cli_kahin	otomatik	tests/drivers/mk/79-h1.mk	D-995
+H1.4	Dil sunucusu	Bütün LSP vakaları geçer	calistir_lsp_kahin	otomatik	tools/lsp/*	D-995
+H1.5	Gerçek zaman ve WCET	Kayıtlı tanılar aynı	calistir_rt_kahin	otomatik	tests/drivers/mk/79-h1.mk	D-995
+H1.6	Tek derleyiciyle bütün takımlar	Çekirdek, sürücü, çıplak hedef, QEMU ve G6 birlikte yeşil	takımlar+G6	dış	Makefile tests/* test/* runtime/* tohum/* selfhost/* drivers/* tools/g6/*	-
+H1.7	Altın metin çıktıları	Tanı ve dökümlerde fark yok	calistir_altin_cikti	otomatik	test/altin/cikti.tsv	D-1018
+H1.8	Altın program sonuçları	IR yapısı ve çalışma sonuçları korunur	calistir_altin_sonuc	otomatik	test/altin/sonuc*	D-1018
+H1.9	C mirası	Donmuş hükümler korunur	calistir_c_mirasi	otomatik	tools/altin/*	D-1018
+H1.10	Bozuk programlar	Donmuş kümenin tamamında açıklanmamış sapma yok	calistir_bozma_taramasi	otomatik	test/altin/bozma* tools/derleme/bozma_taramasi.py	D-1018
+H1.11	C arşivi	c-kahin-son etiketi korunur	c-kahin-son	dış	-	D-1018
+H1.12	Kabuk süresi	≤ 2 × C-son	calistir_derleme_olcum	otomatik	test/olcum/* selfhost/* runtime/*	-
+H1.13	Kabuk tepe belleği	≤ 160 MB	calistir_derleme_olcum	otomatik	test/olcum/*	-
+H1.14	Tohumdan CI	Windows ve Linux yeşil	CI	dış	.github/workflows/* tohum/* selfhost/* runtime/* Makefile	-
+H2.1	Dil tanımı	Her kuralın olumlu ve olumsuz örneği geçer	calistir_dil_tanimi	otomatik	tests/drivers/mk/81-dil.mk	D-1032…1044
+H2.2	Anahtar sözcük dizini	= 46	calistir_anahtar_kelime_kapisi	otomatik	test/anahtar_kelime_kapisi.sh tools/belge/dil_uret.py	-
+H2.3	Kaynak uyumu ve açık dil kararları	1.x sözü kesinleşir, kapsam dışı kararlar ayrılır	calistir_dil_tanimi	otomatik	belgeler/dil/* belgeler/surum/1.0.md test/garanti/* test/inceleme/* test/dilkural129/* tools/derleme/garanti.py tools/derleme/inceleme.py tools/belge/* tools/kabul/dil_kaniti.py tests/kabul156/* LOOP.md	-
+H3.1	Garanti korpusu	İhlal, modül ve geçerli programlar beklenen sonucu verir	calistir_garanti	otomatik	test/garanti/* tools/derleme/garanti.py	D-1023…1044
+H3.2	Garanti envanteri	Her garantiye karşı örnek, sabotaj ve olumlu örnek	calistir_garanti	otomatik	belgeler/dil/* belgeler/surum/1.0.md test/garanti/* test/inceleme/* test/dilkural129/* tools/derleme/garanti.py tools/derleme/inceleme.py tools/belge/* tools/kabul/dil_kaniti.py tests/kabul156/* LOOP.md	-
+H3.3	Tüm garantilerde açık sessiz yanlış	= 0	calistir_garanti	otomatik	belgeler/dil/* belgeler/surum/1.0.md test/garanti/* test/inceleme/* test/dilkural129/* tools/derleme/garanti.py tools/derleme/inceleme.py tools/belge/* tools/kabul/dil_kaniti.py tests/kabul156/* LOOP.md	-
+H4.1	Konakta E4k-A	Varsayılan tahliyede büyüme sınırlı	calistir_e4k_bellek	otomatik	test/e4k/* test/e4k_harness.sh	D-1047
+H4.2	x86_64 çekirdeğinde tahliye	Kabuk tekrarlarında tahliye etkin	calistir_bm_x86_kabuk_tahliye	otomatik	tests/qemu/surec_kahin.py	D-1070
+H4.3	ARM64 çekirdeğinde tahliye	Kabuk tekrarlarında tahliye etkin	calistir_arm_kabuk_tahliye	otomatik	tests/qemu/arm_kabuk_tahliye.py	D-1071
+H4.4	Bellek ilkesi	CLAUDE.md Hız metni D-780 ile uyumlu	CLAUDE.md	belge	CLAUDE.md	D-780
+H4.5	G6 hizmet belleği	24 saatte çekirdek ve kullanıcı yığını eğimi sıfır	dayanim	fiziksel	tools/g6/* test/ornekler/kem_*	-
+H5.1	G6 PXE açılışı	Kabuk hazır	g6_kapi	fiziksel	tools/g6/* test/ornekler/kem_os_x86*	-
+H5.2	G6 USB açılışı	Kabuk hazır	g6_kapi	fiziksel	tools/g6/* drivers/usb/* test/ornekler/kem_os_x86*	-
+H5.3	G6 masaüstü hazır işareti	PXE ve USB üzerinden görülür	g6_kapi	fiziksel	tools/g6/* test/kullanici/*	-
+H5.4	G6 yazılabilir alan	Ağdan RAM diski ve ayrılmış bölüm çalışır	g6_kapi	fiziksel	tools/g6/* drivers/disk/*	-
+H5.5	G6 disk seçimi	Ayrılmış bölüm belirlenir	-	kullanıcı kararı	-	-
+H5.6	G6 yazma yasağı	Linux NVMe ve kullanıcı USB yazma sayıları sıfır	g6_kapi	fiziksel	tools/g6/* drivers/disk/* drivers/usb/*	-
+H5.7	G6 I219	DHCP adresi alınır	g6_kapi	fiziksel	tools/g6/* drivers/ag/*	-
+H5.8	G6 ağ hizmetleri	TCP, SSH sunucusu ve Spark ile Gizli Hat çalışır	g6_kapi	fiziksel	tools/g6/* drivers/ag/* test/kullanici/*	-
+H5.9	G6 fiziksel giriş	Türkçe USB klavye ve fare çalışır	g6_kapi	fiziksel	tools/g6/* drivers/usb/*	-
+H5.10	G6 dayanıklılığı	24 saat ağ ve periyodik yük, çökme yok, bellek sınırlı	dayanim	fiziksel	tools/g6/* test/ornekler/kem_*	-
+H5.11	Açılışın otomatik denetimi	Her main birleşmesinde G6 kapısı	main-otomatik-G6	dış	tools/g6/*	-
+H6.1	G6 GOP ekranı	Hazır satırı ve bölge karmaları kâhinle eşleşir	masaustu_denetle	fiziksel	tools/g6/* test/kullanici/*	-
+H6.2	G6 pencere yönetimi	Fare ve kısayollarla aç, kapat, taşı, döşe, odakla	g6_kapi	fiziksel	tools/g6/* test/kullanici/* drivers/usb/*	-
+H6.3	Uygulama listesi	1.0 kümesi onaylanır	-	kullanıcı kararı	-	-
+H6.4	QEMU piksel denetimi	Önerilen uygulamaların çizimleri kâhinle eşleşir	calistir_masa_kabul120	otomatik	tests/qemu/*120* tools/kosucu/masa120.py test/kullanici/*	-
+H6.5	G6 masaüstü oturumu	8 saat betikli giriş, çökme yok, bellek sınırlı	masaustu_denetle	fiziksel	tools/g6/* test/kullanici/*	-
+H7.1	Kart ve kapsam	ARM64 kartın sürüme dahil edilmesi ve kart seçimi	-	kullanıcı kararı	-	-
+H7.2	Fiziksel ARM64 açılışı	En az bir kartta kabuk hazır	smp_queue_arm	fiziksel	test/ornekler/*arm* drivers/uart/*	-
+H7.3	Aynı kartta kuyruk	Bariyerli ürün yeşil, bariyersiz sabotaj kırmızı	smp_queue_arm	fiziksel	test/*smp_queue* tests/qemu/*kuyruk*	-
+H8.1	Tohumdan kurulum	Temiz kopyada ilk program ve dil sunucusu	calistir_kurulum	otomatik	tools/kapi/kurulum.py	-
+H8.2	Önyükleme kılavuzu	QEMU üzerinde ARM64, USB ve PXE adımları	calistir_kurulum_qemu	otomatik	tests/qemu/kurulum77.py	-
+H8.3	G6 kurulum kılavuzu	Fiziksel PXE ve USB adımları güncel	PXE+USB	fiziksel	belgeler/G6* belgeler/kurulum/* belgeler/KURULUM.md belgeler/KEMGU_Kurulum.md tools/g6/*	-
+H8.4	Dil kitabı	Örnek çıktıları ve retler doğrulanır	calistir_kitap	otomatik	tools/belge/ornek*	-
+H8.5	Kullanıcı kılavuzu	Komut ve çıktılar eşleşir	calistir_kilavuz	otomatik	tests/qemu/kilavuz_oturum.py	-
+H8.6	Belge bağlantıları	Yerel yollar, çapalar ve komutlar geçerli	calistir_belge_baglari	otomatik	belgeler/*	-
+H8.7	Belge ve ölçüm eşliği	Kaçış kollarının tümü sınanır	calistir_belge_kapisi	otomatik	test/belge_kapisi_harness.sh	-
+H8.8	Sürüm notları	1.0 özellikleri ve sınırları kapılara bağlı	calistir_kabul155	otomatik	belgeler/Surum_Notlari_1.0.md tools/kabul/* tests/kabul155/* tests/kabul156/* tests/drivers/mk/155-kabul.mk	-

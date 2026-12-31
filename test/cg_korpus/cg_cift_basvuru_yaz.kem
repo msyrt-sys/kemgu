@@ -1,0 +1,34 @@
+// [D-1520] Çift başvurunun alanına yazma ve adres: yerel, alan, öğe, desen, `için`, kapanış.
+yapı Ic { a: tam8; m: metin; }
+yapı Nokta { x: tam8; y: tam64; s: metin; ic: Ic; d: Dizi<tam64>; }
+yapı Tut { rr: &değişken &değişken Nokta; r: &değişken Nokta; }
+uygula Nokta { işlev art(&değişken kendin) { kendin.y = kendin.y + 1; } işlev oku(&kendin) -> tam64 { ver kendin.y; } }
+işlev yaz(rr: &değişken &değişken Nokta) { (*rr).y = 8589934600; (*rr).s = "param"; }
+işlev yaz_g<T>(rr: &değişken &değişken Nokta, x: T) -> T { (*rr).x = 7; ver x; }
+işlev main() -> tam32 {
+    değişken n = Nokta { x: 1, y: 2, s: "a", ic: Ic { a: 3, m: "b" }, d: [1, 2] };
+    değişken r: &değişken Nokta = &değişken n;
+    değişken rr: &değişken &değişken Nokta = &değişken r;
+    (*rr).x = 5; eğer n.x != 5 { ver 1; }
+    (*rr).y = 8589934592; eğer n.y != 8589934592 { ver 2; }
+    (*rr).s = "yeni"; eğer n.s != "yeni" { ver 3; }
+    (*rr).ic.a = 9; eğer n.ic.a != 9 { ver 4; }
+    (*rr).ic.m = "ic"; eğer (*rr).ic.m != "ic" { ver 5; }
+    (**rr).x = 6; eğer n.x != 6 { ver 6; }
+    yaz(rr); eğer (n.y != 8589934600) veya (n.s != "param") { ver 7; }
+    eğer yaz_g(rr, 3) != 3 { ver 8; } eğer n.x != 7 { ver 9; }
+    değişken t = Tut { rr: rr, r: r };
+    (*t.rr).x = 11; eğer n.x != 11 { ver 10; }
+    (*t.r).x = 12; eğer n.x != 12 { ver 11; }
+    t.r.ic.a = 13; eğer n.ic.a != 13 { ver 12; }
+    dizi_ekle((*rr).d, 77); eğer n.d[2] != 77 { ver 13; }
+    (*rr).d[0] = 8589934593; eğer n.d[0] != 8589934593 { ver 14; }
+    değişken ay = &(*rr).y; n.y = 50; eğer *ay != 50 { ver 15; }
+    değişken aic = &(*rr).ic.m; n.ic.m = "son"; eğer *aic != "son" { ver 16; }
+    eğer (*rr).oku() != 50 { ver 19; }
+    için q: [r] { q.x = 21; } eğer n.x != 21 { ver 20; }
+    eşleş değer(rr) { değer(z) => { (*z).x = 22; } hiç => {} } eğer n.x != 22 { ver 21; }
+    değişken f = || { (*rr).x = 23; }; f(); eğer n.x != 23 { ver 22; }
+    değişken rrr = &değişken rr; (**rrr).x = 24; eğer n.x != 24 { ver 23; }
+    ver 42;
+}

@@ -1,5 +1,5 @@
 // ARM virtio-mmio, 512 baytlık mantıksal sektörler. Ayrıştırıcı x86 yolu ile ortaktır.
-kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64 } olarak ab_bayt;
+kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64, bayt_sifir, bayt_esit } olarak ab_bayt;
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, gpt_yedek_konum, gpt_girdiler_esit };
 kullan drivers::disk::kemgu_kimlik::{ kemgu_kimlik, kemgu_turu };
@@ -19,18 +19,100 @@ işlev ab_kapasite(base: tam64) -> tam64 {
     }
     ver 0;
 }
-işlev ab_oku(base: tam64, bas: tam64, adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
-    değişken kap: tam64 = ab_kapasite(base);
-    eğer bas < 0 veya adet <= 0 veya (adet olarak tam64) > kap-bas veya adet > 4096 { ver hata("blok siniri"); }
-    değişken veri: Dizi<dtam8> = [];
-    değişken i: tam32 = 0;
-    iken i<adet {
-        eğer vblk_oku(base,bas+(i olarak tam64)) != 0 { ver hata("blok okuma"); }
-        değişken j: tam32 = 0;
-        iken j<512 { dizi_ekle(veri,vblk_data_oku(j)); j=j+1; }
+// Kapasite ve parça sınırı yalnız yapılandırma nesliyle değişir. KVM'de her
+// MMIO okuması konaktan döner: bir sektör 18 okuma yerine bir nesil okusun.
+// Anahtar taban, nesil ve uzlaşılan özelliklerdir. Eksik ölçüm saklanmaz.
+küresel değişken ab_geo_taban: tam64=0;
+küresel değişken ab_geo_nesil: tam32=0;
+küresel değişken ab_geo_ozellik: tam32=0;
+küresel değişken ab_geo_kap: tam64=0;
+küresel değişken ab_geo_sinir: tam32=0;
+işlev ab_geometri(base: tam64,nesil: tam32) -> mantıksal {
+    güvensiz {
+        eğer base!=0 ve ab_geo_taban==base ve ab_geo_nesil==nesil ve ab_geo_ozellik==vblk_ozellikler { ver doğru; }
+        ab_geo_taban=0;
+        ab_geo_kap=ab_kapasite(base);
+        ab_geo_sinir=ab_parca_siniri(base);
+        eğer ab_geo_kap<1 veya ab_geo_sinir<1 veya vblk_o32(base+252)!=nesil { ver yanlış; }
+        ab_geo_nesil=nesil; ab_geo_ozellik=vblk_ozellikler; ab_geo_taban=base;
+    }
+    ver doğru;
+}
+// Tek bitişik veri tanımlayıcısı. Sınırları aynı yapılandırma neslinden oku.
+çıplak işlev ab_parca_siniri(base: tam64) -> tam32 {
+    değişken i: tam32=0;
+    iken i<8 {
+        değişken nesil: tam32=vblk_o32(base+252);
+        vblk_dsb();
+        değişken boy: tam32=16384;
+        eğer (vblk_ozellikler&VBLK_F_SIZE_MAX)!=0 {
+            değişken ust: tam32=vblk_o32(base+264);
+            // İşaretsiz üst yarıdaki boylar da tamponumuzdan büyüktür.
+            eğer ust>=0 ve ust<boy { boy=ust; }
+        }
+        eğer (vblk_ozellikler&VBLK_F_SEG_MAX)!=0 ve vblk_o32(base+268)==0 { boy=0; }
+        vblk_dsb();
+        eğer nesil==vblk_o32(base+252) { ver boy/512; }
         i=i+1;
     }
+    ver 0;
+}
+
+// Bağ başına 256 * (512 + 4*8) = 139264 bayt ve iki dizi başlığı.
+// Her yuvada mutlak LBA, yazım sayacı, aygıt nesli ve bağ sürümü bulunur.
+// Dördü de tutmadan veri kullanılmaz. Tek sahip BSP. Planlara kopya döner.
+sabit AB_YUVA: tam32=256;
+yapı AbOkuma { etiket: Dizi<tam64>; veri: Dizi<dtam8>; }
+yapı AbNesil { yazim: tam64; nesil: tam64; bag: tam64; }
+işlev ab_yuva(lba: tam64) -> tam32 { ver (lba%(AB_YUVA olarak tam64)) olarak tam32; }
+işlev ab_gecerli(o: AbOkuma,lba: tam64,n: AbNesil) -> mantıksal {
+    eğer lba<0 { ver yanlış; }
+    değişken et: tam32=ab_yuva(lba)*4;
+    ver o.etiket[et]==lba ve o.etiket[et+1]==n.yazim ve o.etiket[et+2]==n.nesil ve o.etiket[et+3]==n.bag;
+}
+// b[bas..bas+512) tek sektörünü yayımla. Çakışan eski kayıt düşer.
+işlev ab_koy(o: AbOkuma,lba: tam64,n: AbNesil,b: Dizi<dtam8>,bas: tam32) {
+    eğer lba<0 veya bas<0 veya bas>dizi_boyut(b)-512 { ver; }
+    değişken y: tam32=ab_yuva(lba);
+    do_kopyala(afd_veri(o.veri)+(y olarak tam64)*512,afd_veri(b)+(bas olarak tam64),512);
+    o.etiket[y*4]=lba; o.etiket[y*4+1]=n.yazim; o.etiket[y*4+2]=n.nesil; o.etiket[y*4+3]=n.bag;
+}
+// Hata değeri ilk başarısız parçadan önce eksiksiz okunan sektör sayısıdır.
+işlev ab_parcali_oku(base: tam64,bas: tam64,adet: tam32) -> sonuç<Dizi<dtam8>,tam32> {
+    değişken kap: tam64=0;
+    değişken sinir: tam32=0;
+    güvensiz {
+        eğer ab_geometri(base,vblk_o32(base+252)) { kap=ab_geo_kap; sinir=ab_geo_sinir; }
+        değilse { kap=ab_kapasite(base); sinir=ab_parca_siniri(base); }
+    }
+    eğer bas<0 veya adet<=0 veya adet>4096 veya (adet olarak tam64)>kap-bas { ver hata(-1); }
+    eğer sinir<1 { ver hata(0); }
+    değişken veri: Dizi<dtam8> = ab_bayt::bayt_sifir(adet*512);
+    değişken i: tam32=0;
+    iken i<adet {
+        değişken n: tam32=adet-i;
+        eğer n>sinir { n=sinir; }
+        güvensiz {
+            eğer vblk_kilitli { ver hata(i); }
+            değişken yuva: tam64=((vblk_o16(vblk_dma+DO_USED+2) olarak tam64)&7)*8;
+            eğer vblk_zincir(base,bas+(i olarak tam64),0,n*512)!=0 { ver hata(i); }
+            // used.len içine durum baytı da girer.
+            eğer vblk_o32(vblk_dma+DO_USED+8+yuva)!=n*512+1 { ver hata(i); }
+        }
+        // sinir en çok 32 sektör. Hedef adet*512 bayt olarak kuruldu.
+        güvensiz { do_kopyala(afd_veri(veri)+(i olarak tam64)*512,vblk_dma+DO_DATA,(n olarak tam64)*512); }
+        i=i+n;
+    }
     ver tamam(veri);
+}
+işlev ab_oku(base: tam64, bas: tam64, adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    ver ab_sonuc(ab_parcali_oku(base,bas,adet));
+}
+işlev ab_sonuc(okunan: sonuç<Dizi<dtam8>,tam32>) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş okunan {
+        hata(i)=>{ eğer i<0 { ver hata("blok siniri"); } ver hata("blok okuma"); }
+        tamam(v)=>{ ver tamam(v); }
+    }
 }
 // H5 profili hiçbir hata yolunda MBR veya ham disk yazımına dönmez.
 işlev ab_h5_bolum(base: tam64) -> sonuç<Dizi<DiskBolumu>,metin> {
@@ -131,13 +213,16 @@ işlev arm_gc_dma_oku(a: tam64,n: tam32) -> Dizi<dtam8> {
     değişken d: Dizi<dtam8> = dizi_olustur(n);
     değişken i: tam32=0;
     iken i<n { dizi_ekle(d,0 olarak dtam8); i=i+1; }
-    // Olayın faz bitini taşıyan üst sözcük önce görülür. Bariyer alt sözcüğün
-    // yüklenmesini üst sözcüğün önüne geçirmez.
+    // CQ girdisinde fazı taşıyan üst sözcüğü alt sözcükten önce gözle.
+    // Veri tamponunda CQ fazı zaten iki kez doğrulandı. Tutarlı DMA'da
+    // ilk yükten önceki tek bariyer bütün veri yüklerini fazdan sonra tutar.
+    değişken cq: mantıksal=n==16 ve a%8==0;
+    eğer değil cq { kem_dma_bariyeri(); }
     eğer a%8==0 ve n%8==0 {
         iken i>0 {
             i=i-8;
             değişken v: tam64=kg_oku64(a+(i olarak tam64));
-            kem_dma_bariyeri();
+            eğer cq ve i==8 { kem_dma_bariyeri(); }
             değişken j: tam32=0;
             iken j<8 { dizi_yaz(d,i+j,(((v>>(j*8))&255) olarak tam32) olarak dtam8); j=j+1; }
         }
@@ -391,20 +476,105 @@ küresel değişken arm_seri_halka: tam64=0;
 küresel değişken arm_seri_bas: tam64=0;
 küresel değişken arm_seri_adet: tam64=0;
 küresel değişken arm_seri_vade: tam64=0;
+// Tek üretici BSP'nin RX/RT kesmesi, tek tüketici BSP'nin kabuk/FD yoludur.
+// AP bu halkaya dokunmaz. Görev başı, adedi ve incelenmemiş son eki DAIF ile korur.
+// Halkanın sonuna yalnız ISR yazar. Dolu durumda gelen ilk kesme RX/RT'yi maskeler.
+küresel değişken arm_seri_irq: tam32=0;
+küresel değişken arm_seri_yeni: tam64=0;
+küresel değişken arm_seri_durdu: tam32=0;
+küresel değişken arm_seri_olay: tam32=0;
+
+// Bir girişte en çok bir FIFO (16 bayt). FR.RXFE=4, DR alt baytı, ICR.RT=6.
+// RX düzeyini FIFO boşaltır. RT'yi okumadan önce onayla ki yeni olay silinmesin.
+gerçekzamanlı çıplak işlev arm_seri_kesme(uart: tam64) {
+    değişken ek: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 çevrim:32768 şablon: r#"mov w9, #64
+str w9, [$1, #68]
+mov x10, #0
+1:
+ldr w9, [$1, #24]
+tbnz w9, #4, 2f
+cmp x10, $4
+b.hs 2f
+add x11, $3, x10
+and x11, x11, #4095
+ldr w9, [$1]
+strb w9, [$2, x11]
+add x10, x10, #1
+cmp x10, #16
+b.lo 1b
+2:
+mov $0, x10"# çıktı("=r",&ek) girdi("r",uart) girdi("r",arm_seri_halka)
+        girdi("r",arm_seri_bas+arm_seri_adet) girdi("r",ARM_SERI_BOY-arm_seri_adet)
+        bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{cc}") bozulan("~{memory}") } }
+    arm_seri_adet=arm_seri_adet+ek;
+    arm_seri_yeni=arm_seri_yeni+ek;
+    eğer arm_seri_adet==ARM_SERI_BOY {
+        güvensiz { satıriçi_asm { mimari: arm64 çevrim:2048 şablon: r#"str wzr, [$0, #56]"# girdi("r",uart) bozulan("~{memory}") } }
+        arm_seri_durdu=1;
+    }
+    arm_seri_olay=1;
+    güvensiz { satıriçi_asm { mimari: arm64 çevrim:2048 şablon: r#"dsb sy"# bozulan("~{memory}") } }
+}
+çıplak işlev arm_seri_surdur(taban: tam64) {
+    eğer arm_seri_durdu!=0 {
+        arm_seri_durdu=0;
+        kgic_yaz32(taban+56,80);
+    }
+}
 çıplak işlev arm_seri_oku(taban: tam64) -> tam32 {
-    eğer arm_seri_adet==0 { ver arm_seri_ham(taban); }
+    değişken maske: tam64=kak_irq_kapat();
+    eğer arm_seri_adet==0 {
+        kak_irq_geri(maske);
+        eğer arm_seri_irq!=0 { ver -1; }
+        ver arm_seri_ham(taban);
+    }
+    eğer arm_seri_yeni==arm_seri_adet { arm_seri_yeni=arm_seri_yeni-1; }
     değişken b: tam32=kis_buf_oku8(arm_seri_halka+arm_seri_bas,0);
     arm_seri_bas=(arm_seri_bas+1)%ARM_SERI_BOY; arm_seri_adet=arm_seri_adet-1;
     arm_seri_vade=0;
+    arm_seri_surdur(taban);
+    kak_irq_geri(maske);
     ver b;
 }
 çıplak işlev arm_seri_hazir(taban: tam64) -> mantıksal {
+    eğer arm_seri_irq!=0 { ver kas_edin(((&arm_seri_adet) olarak *tam64) olarak tam64)>0; }
     ver arm_seri_adet>0 veya (vblk_o32(taban+24)&16)==0 veya
         (arm_seri_taban!=0 ve (kis_buf_oku8(arm_seri_taban,5)&1)!=0);
 }
+// Ctrl+C anlamı o anki ön plan ve ham kiple belirlenir. Kesmenin ardından gelen
+// baytları silme. Tüketilmeyen son eki bir sonraki ön plana/kabuğa bırak.
+çıplak işlev arm_seri_suz(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
+    iken arm_seri_yeni>0 ve değil ham {
+        değişken i: tam64=(arm_seri_bas+arm_seri_adet-arm_seri_yeni)%ARM_SERI_BOY;
+        arm_seri_yeni=arm_seri_yeni-1;
+        eğer kis_buf_oku8(arm_seri_halka+i,0)==3 {
+            arm_seri_bas=(i+1)%ARM_SERI_BOY;
+            arm_seri_adet=arm_seri_yeni;
+            arm_seri_vade=0;
+            arm_seri_surdur(taban);
+            ver 1;
+        }
+    }
+    arm_seri_yeni=0;
+    eğer arm_seri_durdu==0 { ver 0; }
+    eğer arm_seri_vade==0 { arm_seri_vade=simdi+sure; }
+    eğer arm_seri_vade>simdi { ver 0; }
+    // Yalnız süre dolup alıcı hâlâ okumadıysa önceki taşma kuralını uygula.
+    değişken sonuc: tam32=arm_seri_yokla(taban,ham,simdi,sure);
+    arm_seri_surdur(taban);
+    ver sonuc;
+}
+çıplak işlev arm_seri_topla(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
+    eğer arm_seri_irq==0 { ver arm_seri_yokla(taban,ham,simdi,sure); }
+    değişken maske: tam64=kak_irq_kapat();
+    değişken s: tam32=arm_seri_suz(taban,ham,simdi,sure);
+    kak_irq_geri(maske);
+    ver s;
+}
 // 1: Ctrl+C geldi, önceki baytlar atıldı. 2: dolu halkadan sonra bayt atılmaya başlandı. 3: ikisi aynı turda. 0: hiçbiri.
 // Dolu halka önce göndereni bekletir. Program `sure` boyunca hiç okumazsa fazlası atılır ki Ctrl+C görülebilsin.
-çıplak işlev arm_seri_topla(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
+çıplak işlev arm_seri_yokla(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
     eğer arm_seri_halka==0 { arm_seri_halka=malloc(ARM_SERI_BOY) olarak tam64; }
     eğer arm_seri_halka==0 { ver 0; }
     değişken sonuc: tam32=0;

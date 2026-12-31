@@ -18,7 +18,7 @@ def ayir(b, dizin):
         kod = h.oku(yol)
         if "// Hedef 131." in kod:
             adlar.update(re.findall(r"çıplak işlev (\w+)\(", kod.split("// Hedef 131.", 1)[1]))
-    ek = {"kem_strlen", "kem_dizi_alan32", "kem_bayt_yaz", "kdl_yetki_olustur"}
+    ek = {"kem_strlen", "kem_nul_ara", "kem_dizi_alan32", "kem_bayt_yaz", "kdl_yetki_olustur"}
     govde = {ad: sat for sat, ad in re.findall(r"^(define [^@\n]+@(\w+)\(.*?^})", ir, re.M | re.S)
              if ad in adlar | ek}
     if not adlar or govde.keys() != adlar | ek:
@@ -30,8 +30,10 @@ def ayir(b, dizin):
             kod = satir + "\n" + kod
     kod = re.sub(r"@(kdl_\w+)\(", lambda m: "@deney_" + m[1] + "(" if m[1] in govde else m[0], kod)
     kod = kod.replace(" noredzone {", " {")
-    kod = re.sub(r"^(define .*\)) \{$", r"\1 sanitize_address {", kod, flags=re.M)
-    if kod.count(" sanitize_address {") != len(govde):
+    # kem_nul_ara hizalı sözcük okur: aranan baytla aynı 8 baytlık gözede kalır
+    # ama dizinin sonunu geçebilir. ASan bunu taşma sayar, yalnız o işaretsiz.
+    kod = re.sub(r"^(define (?!.*@kem_nul_ara\().*\))((?: noinline)?) \{$", r"\1\2 sanitize_address {", kod, flags=re.M)
+    if kod.count(" sanitize_address {") != len(govde) - 1:
         raise ValueError("ASan işareti eksik")
     for genislik in (16, 64):
         for tur, islem in (("oku", "load"), ("yaz", "store")):

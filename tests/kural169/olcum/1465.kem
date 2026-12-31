@@ -1,0 +1,2 @@
+işlev dar(n: tam8) -> tam32 { ver n olarak tam32; }
+işlev main() -> tam32 { ver dar(42); }

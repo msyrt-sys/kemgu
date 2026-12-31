@@ -1,0 +1,19 @@
+// İki bayt dizisinin hücre boyu aynı. python3 -c 'print(2048*1460)'
+kullan drivers::ortak::bayt::{ bayt_sifir };
+küresel değişken yavas181: tam32=0;
+işlev main() -> tam32 {
+    değişken x: Dizi<dtam8> = bayt_sifir(1464);
+    değişken y: Dizi<dtam8> = bayt_sifir(1464);
+    değişken i: tam32=0;
+    iken i<1464 { ag_y8(x,i,(i olarak tam64)&255); i=i+1; }
+    i=0;
+    iken i<2048 { ag_kopyala(y,2,x,1,1460); i=i+1; }
+    i=0;
+    iken i<1460 { eğer ag_b8(y,2+i)!=((i+1)&255) { ver 121; } i=i+1; }
+    eğer ag_b8(y,1)!=0 veya ag_b8(y,1462)!=0 { ver 122; }
+    güvensiz { eğer yavas181!=0 { ver 123; } }
+    // Aynı dizide ileri kopyanın sıralı davranışını koru.
+    ag_kopyala(x,2,x,1,5);
+    eğer ag_b8(x,6)!=1 veya ag_b8(x,7)!=7 { ver 124; }
+    ver 0;
+}

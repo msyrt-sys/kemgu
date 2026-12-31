@@ -1,0 +1,42 @@
+// Bu gövdelerde kullanıcı tanımı yoktur. Şeritler doğrudan yazmaçlardan gelir.
+dışa işlev genis194(a: vektör<tam32, 4>) -> vektör<tam64, 4> { ver a olarak vektör<tam64, 4>; }
+dışa işlev dar194(a: vektör<dtam32, 4>) -> vektör<tam8, 4> { ver a olarak vektör<tam8, 4>; }
+dışa işlev kesir194(a: vektör<kesirli32, 4>) -> vektör<tam32, 4> { ver a olarak vektör<tam32, 4>; }
+dışa işlev alt194(a: vektör<dtam8, 16>) -> vektör<dtam8, 8> { ver vektor_alt(a); }
+dışa işlev ust194(a: vektör<dtam8, 16>) -> vektör<dtam8, 8> { ver vektor_ust(a); }
+dışa işlev bir194(a: vektör<dtam8, 8>, b: vektör<dtam8, 8>) -> vektör<dtam8, 16> { ver vektor_birlestir(a, b); }
+dışa işlev ters194(a: vektör<dtam8, 16>) -> vektör<dtam8, 16> {
+    ver vektor_karistir(a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
+}
+dışa işlev tablo194(a: vektör<dtam8, 16>, b: vektör<dtam8, 16>) -> vektör<dtam8, 16> { ver vektor_tablo(a, b); }
+dışa işlev maske194(a: vektör<mantıksal, 16>) -> dtam64 { ver vektor_maske(a); }
+dışa işlev bit194(a: vektör<mantıksal, 16>) -> tam32 { ver vektor_bit_say(a); }
+dışa işlev hepsi194(a: vektör<mantıksal, 16>) -> mantıksal { ver vektor_ve_azalt(a); }
+dışa işlev herhangi194(a: vektör<mantıksal, 16>) -> mantıksal { ver vektor_veya_azalt(a); }
+dışa işlev esit194(a: vektör<dtam8, 16>, b: vektör<dtam8, 16>) -> dtam64 { ver vektor_maske(vektor_esit(a, b)); }
+
+// python3 -c 'print(sum(1 << i for i in (1, 2, 3)), (2**32-1) & 255)'
+işlev main() -> tam32 {
+    değişken t: vektör<dtam8, 16> = vektor_doldur(42);
+    değişken d: vektör<dtam8, 16> = vektor_doldur(15);
+    d = vektor_eleman_yerlestir(d, 1, 16);
+    d = vektor_eleman_yerlestir(d, 2, 127);
+    d = vektor_eleman_yerlestir(d, 3, 255);
+    değişken v = vektor_tablo(t, d);
+    değişken z: vektör<dtam8, 16> = vektor_doldur(0);
+    değişken m = vektor_esit(v, z);
+    eğer vektor_maske(m) != 14 { ver 1; }
+    eğer vektor_bit_say(m) != 3 { ver 2; }
+    değişken x: vektör<dtam32, 4> = vektor_doldur(4294967295);
+    değişken y = x olarak vektör<tam64, 4>;
+    eğer vektor_eleman(y, 1) != 4294967295 { ver 3; }
+    değişken k = x olarak vektör<tam8, 4>;
+    eğer vektor_eleman(k, 2) != -1 { ver 4; }
+    değişken f: vektör<kesirli32, 4> = vektor_doldur(-0.75);
+    değişken u = f olarak vektör<dtam8, 4>;
+    eğer vektor_eleman(u, 2) != 0 { ver 5; }
+    değişken a = vektor_birlestir(vektor_ust(v), vektor_alt(v));
+    değişken b = vektor_karistir(a, 9, 8, 10, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    eğer vektor_eleman(b, 0) != 0 { ver 6; }
+    ver vektor_eleman(b, 1) olarak tam32;
+}

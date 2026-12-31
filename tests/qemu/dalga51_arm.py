@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 from time import monotonic
 
+from konak167 import efi, efi_gerekli
 from ag_arm_derle import derle, efi_elf
 from dalga12_imaj import DATA, ESP, gpt
 from dalga51_yuva import kayit
@@ -28,7 +29,7 @@ from uefi_imaj import hazirla_uefi
 
 
 AYARLAR = {"ayarlar": {"sistem.cfg": b"ekran=1024x768\n"}}
-FIRMWARE = Path("/usr/share/qemu-efi-aarch64/QEMU_EFI.fd")
+FIRMWARE = efi()
 
 
 def wfi_adresleri(elf):
@@ -157,7 +158,7 @@ def efi_stub_derle(kok):
 
 
 def takim(kok, efi_128=False):
-    assert FIRMWARE.is_file(), FIRMWARE
+    efi_gerekli("dalga51-arm")
     efi = efi_stub_derle(kok)
     ad = "codegen"
     w = kok / ad

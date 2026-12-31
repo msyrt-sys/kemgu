@@ -1,0 +1,36 @@
+kullan drivers::ag::bayt::{ ag_saglama, ag_saglama_iki, ag_kopyala };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+// İki ayrı kaynak, değişen hizalar ve çift/tek bölünme. İki yolda da
+// 1400 bayt ve aynı ön ek. Ara tamponu ayırma maliyeti sayılmaz.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken a: Dizi<dtam8> =bayt_sifir(1500);
+    değişken b: Dizi<dtam8> =bayt_sifir(1500);
+    değişken c: Dizi<dtam8> =bayt_sifir(1400);
+    değişken i: tam32=0;
+    iken i<1500 {
+        a[i]=(i*19) olarak dtam8; b[i]=(255-i*11) olarak dtam8; i=i+1;
+    }
+    değişken d: Dizi<tam32> =dizi_olustur(64);
+    i=0;
+    iken i<64 { dizi_ekle(d,0); i=i+1; }
+    i=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<64 {
+        değişken n: tam32=13+21*i;
+        ag_kopyala(c,0,a,i,n);
+        ag_kopyala(c,n,b,63-i,1400-n);
+        d[i]=ag_saglama(c,0,1400,i olarak tam64);
+        i=i+1;
+    }
+    bildir("birlesik ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<64 {
+        değişken n: tam32=13+21*i;
+        değişken v: tam32=ag_saglama_iki(a,i,n,b,63-i,1400-n,i olarak tam64);
+        eğer v<0 veya v!=d[i] { ver 71; }
+        i=i+1;
+    }
+    bildir("ayrik ",bas);
+    ver 0;
+}

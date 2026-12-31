@@ -3,10 +3,10 @@
 from pathlib import Path
 import os,subprocess,json
 p=Path('test/ornekler/kem_os_x86_kabuk.kem');original=p.read_bytes()
-old='eğer ps2_kesme_fare_var() { ver yanlış; }'.encode();assert original.count(old)==1
+old='iken bh_durum(0) == 1 ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var()'.encode();assert original.count(old)==1
 w=Path('build/dalga11_karma_sabotaj');w.mkdir(exist_ok=True)
 try:
- p.write_bytes(original.replace(old,b'// Sabotaj: USB beklerken fare halkasina yol verme.'))
+ p.write_bytes(original.replace(old,'iken bh_durum(0) == 1 ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir()'.encode()))
  for i in range(10):
   subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],env=os.environ|{'UEFI_YALNIZ_DERLE':'1','UEFI_PC_URET':'1','UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem'},check=True,stdout=subprocess.DEVNULL)
   code="import sys;sys.path.insert(0,'tests/qemu');sys.argv=['bm_uefi.py','build/_bm_uefi'];import bm_uefi;bm_uefi.boot(n=2,mode='usb')"

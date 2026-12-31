@@ -1,0 +1,15 @@
+yapı N { v: tam32; }
+yapı H { r: &N; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+uygula<U: Yap<U>> Dizi<U> {
+    işlev al(&kendin, n: &N, y: U) -> U { ver y; }
+}
+işlev main() -> tam32 {
+    değişken n = N { v: 42 };
+    değişken h = H { r: &n };
+    değişken d: Dizi<H> = [h];
+    değişken z = d.al(&n, h);
+    yazdir_tam(z.r.v);
+    ver 0;
+}

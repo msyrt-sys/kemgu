@@ -66,9 +66,9 @@ def kos(w, d):
     red = 'eğer n<=0 { ver 1; }'
     assert kod.count(red) == 1
     giris.write_text(kod.replace(red, '''eğer n<=0 {
-        değişken tik: tam64=sis_tik()-ilk;
+        değişken son_tik: tam64=sis_tik();
         değişken tepe: tam64=ir_heap();
-        kag_satir(tam_metin(tik)); kag_satir(tam_metin(tepe)); ver 1;
+        kag_satir(tam_metin(ilk)); kag_satir(tam_metin(son_tik)); kag_satir(tam_metin(tepe)); ver 1;
     }'''), encoding='utf-8')
     derle(d, w / 'ir_elf.kem', w / 'say.elf')
     paket['say.elf'] = (w / 'say.elf').read_bytes()
@@ -97,12 +97,15 @@ def kos(w, d):
                 'uzun.ll': sinir.ljust(131073, b'\n'),
                 'bozuk.ll': sinir + b'beklenmeyen\n',
                 'fazla.ll': sinir.ljust(2097153, b'\n'),
+                'kesirli.kem': Path('runtime/kem_kesirli.kem').read_bytes(),
                 'bayt.kem': Path('drivers/ag/bayt.kem').read_bytes()}
     dosyalar['simge.ll'], dosyalar['cok.ll'], simge_tani = simge_siniri(b'x86_64')
     usb, nvme, sata = imajlar(w, paket, dosyalar=dosyalar)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = UreticiKonsolu(w, q, p, ser)
-        for komut in ('mkdir /ev/veri/drivers', 'mkdir /ev/veri/drivers/ag',
+        for komut in ('mkdir /ev/veri/runtime',
+                      'cp /ev/veri/kesirli.kem /ev/veri/runtime/kem_kesirli.kem',
+                      'mkdir /ev/veri/drivers', 'mkdir /ev/veri/drivers/ag',
                       'cp /ev/veri/bayt.kem /ev/veri/drivers/ag/bayt.kem'):
             c.run(komut)
         for ad in ('alt', 'tek', 'tam'):
@@ -110,7 +113,8 @@ def kos(w, d):
                 if ad == 'alt':
                     assert re.fullmatch(rb'\d+\n\d+\n42\n\[olc.elf pid=\d+ cikis=0\]\n', ham), ham[-120:]
                 else:
-                    tani = tek.stderr if ad == 'tek' else b'PANIK: dizi buyutulemedi (tahsis basarisiz)\n'
+                    # Tam birim kesirli modülüyle genel tahsis sınırına ulaşıyor.
+                    tani = tek.stderr if ad == 'tek' else b'PANIK: bellek bitti\n'
                     assert re.fullmatch(re.escape(tani) + rb'\[olc.elf pid=\d+ cikis=3\]\n', ham), (
                         ad, len(ham), len(tani), ham[:80], ham[-80:])
             c.kaynak = {'tek': PARCA, 'tam': sade}.get(ad)
@@ -133,17 +137,20 @@ def kos(w, d):
             assert re.fullmatch(rb'ELF bayt, heap, tik\n(\d+\n){3}\[ir.elf pid=\d+ cikis=0\]\n', ham), ham
 
         c.run('calistir /ev/bin/ir.elf /ev/veri/konak.ll /ev/yeni.elf', buyuk)
-        olcumler = []
+        olcumler, tikler = [], []
 
         def say(ham):
-            m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n(\d+)\n(\d+)\n'
+            m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n(\d+)\n(\d+)\n(\d+)\n'
                              rb'\[say.elf pid=\d+ cikis=1\]\n', ham)
             assert m and int(m[1]) == tam.index(engel) and m[2] == engel, ham
-            olcumler.append((int(m[3])*10, int(m[4])))
+            ilk, son, tepe = map(int, m.groups()[2:])
+            tikler.append((once, ilk, son, c.sayi('kem_tik')))
+            olcumler.append(((son-ilk)*10, tepe))
 
         for _ in range(3):
+            once = c.sayi('kem_tik')
             c.run('calistir /ev/bin/say.elf /ev/veri/konak.ll /ev/yeni.elf', say)
-        konuk_olc(d, 'x86_64', olcumler, len(tam) + 266240 + 168192, 8388608)
+        konuk_olc(d, 'x86_64', olcumler, len(tam) + 266240 + 168192, 8388608, tikler=tikler)
         c.run('calistir /ev/bin/ir.elf /ev/veri/tam.ll /ev/sinir.elf', gecerli)
         c.run('calistir /ev/bin/ir.elf /ev/veri/uzun.ll /ev/uzun.elf', gecerli)
         c.run('calistir /ev/bin/ir.elf /ev/veri/bozuk.ll /ev/bozuk.elf', bozuk)
@@ -165,6 +172,7 @@ def kos(w, d):
     assert icerik(fat, 'veri/konak.ll') == tam
     assert icerik(fat, 'alt.ll') == llvm(alt)
     assert icerik(fat, 'uzun.elf') == icerik(fat, 'sinir.elf') == icerik(fat, 'alt.elf')
+    assert icerik(fat, 'veri/runtime/kem_kesirli.kem') == dosyalar['kesirli.kem']
     assert icerik(fat, 'veri/drivers/ag/bayt.kem') == dosyalar['bayt.kem']
     print('D56 OZ', d, len(PARCA.read_bytes()), len(birim.read_bytes()), len(tam),
           'tek', tek.stderr.splitlines()[0], 'yorumsuz', sade.stat().st_size, 'tahsis reddi, alt 42, 64 KiB ve 131073 bayt OK')

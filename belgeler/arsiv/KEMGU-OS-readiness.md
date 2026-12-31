@@ -1,4 +1,4 @@
-> Arşiv. İlk çekirdekten önceki durum değerlendirmesi. [Güncel karşılığı](../KEMGU_OS_Mimari.md).
+> Tarihî belge; geçerlisi: [Güncel karşılığı](../KEMGU_OS_Mimari.md).
 
 # KEMGU-OS Readiness Envanteri — SALT-OKUNUR Zemin Tespiti
 

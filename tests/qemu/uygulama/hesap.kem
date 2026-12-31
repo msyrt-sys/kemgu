@@ -1,0 +1,11 @@
+// Aynı işlemciye bağlı iki işin payını kâhin ölçüp sonlandırır.
+// Adı hesap.kem olduğundan ELF derleyicisi aynı hesap_toplam parçasını bağlar.
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    değişken son: tam64 = sis_islemci_sayisi()-1;
+    eğer sis_yakinlik_ayarla(son)!=0 veya sis_islemci_no()!=son { ver 2; }
+    iken doğru {
+        // python3 -c 'print(120000000*120000001//2)'
+        eğer hesap_toplam()!=7200000060000000 { ver 1; }
+    }
+    ver 0;
+}

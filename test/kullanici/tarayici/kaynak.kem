@@ -1,14 +1,14 @@
-kullan drivers::ortak::utf8::{ utf8_bayt_coz };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_birim };
 kullan test::kullanici::tarayici::sinir::{ BAYT };
 kullan test::kullanici::tarayici::butce::{ BUYUK_BAYT };
 
 genel işlev baytlar(s: metin) -> Dizi<dtam8> {
-    değişken b: Dizi<dtam8> = [];
-    değişken i: tam32 = 0;
-    iken i < metin_uzunluk(s) ve i <= BAYT {
-        dizi_ekle(b, metin_bayt(s,i) olarak dtam8);
-        i = i+1;
-    }
+    // Taşmayı bildiren fazladan bir baytı da taşı.
+    değişken m: metin=s;
+    eğer metin_uzunluk(s)>BAYT+1 { m=metin_kes(s,0,BAYT+1); }
+    değişken ham: Dizi<tam8> = metin_baytlari(m);
+    değişken b: Dizi<dtam8> = dizi_olustur(dizi_boyut(ham));
+    için c: ham { dizi_ekle(b,c olarak dtam8); }
     ver b;
 }
 
@@ -48,19 +48,28 @@ genel işlev atla(k: Dizi<tam32>, i: tam32) -> tam32 {
 }
 genel işlev baslar(k: Dizi<tam32>, i: tam32, s: metin) -> mantıksal {
     değişken j: tam32 = 0;
-    iken j < metin_uzunluk(s) {
+    değişken n: tam32=metin_uzunluk(s);
+    iken j < n {
         eğer kucult(bak(k,i+j)) != (metin_bayt(s,j) olarak tam32) { ver yanlış; }
         j = j+1;
     }
     ver doğru;
 }
 genel işlev kes(k: Dizi<tam32>, i: tam32, son: tam32, katla: mantıksal) -> metin {
-    değişken s: metin = "";
-    iken i < son {
-        değişken c: tam32 = k[i];
-        eğer katla { c = kucult(c); }
-        s = metin_birlestir(s,kod_metin(c));
-        i = i+1;
+    eğer i>=son { ver ""; }
+    değişken b: Dizi<tam8> = dizi_olustur(son-i);
+    iken i<son {
+        değişken c: tam32=k[i];
+        eğer katla { c=kucult(c); }
+        eğer c>0 ve c<128 { dizi_ekle(b,c olarak tam8); }
+        değilse {
+            değişken birim: tam64=utf8_birim(c);
+            iken birim!=0 {
+                dizi_ekle(b,((birim&255) olarak tam32) olarak tam8);
+                birim=birim>>8;
+            }
+        }
+        i=i+1;
     }
-    ver s;
+    ver metin_baytlardan(b,0,dizi_boyut(b));
 }

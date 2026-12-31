@@ -28,7 +28,9 @@ def komut(c, metin, sure=35, es=None, arka=False):
             es.result()
         s = c.ser.read_bytes()[ilk:]
         return s if s.endswith(b'KABUK_HAZIR\n') or (arka and b'KABUK_HAZIR\n' in s) else None
-    s = wait_for(c.p, bitti, seconds=sure)
+    # Eşin hatası seri dosyasına yazılmaz. O durumda eski yoklama da gerekli.
+    s = wait_for(c.p, bitti, seconds=sure, bildirim=c.ser if es is None else None,
+                 tavan=sure if sure > 60 else None)
     assert b'HATA' not in s and b'nc:' not in s, (metin,s)
     return s
 

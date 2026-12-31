@@ -1,0 +1,17 @@
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken d = t % 4;
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < n {
+        değişken b = (i + t) % 13;
+        eşleş d {
+            0 => { d = b % 4; }
+            1 => { d = (b + 3) % 4; }
+            2 => { d = (b * b) % 4; }
+            _ => { d = (b / 2) % 4; }
+        }
+        s = s + (d olarak tam64);
+        i = i + 1;
+    }
+    ver s;
+}

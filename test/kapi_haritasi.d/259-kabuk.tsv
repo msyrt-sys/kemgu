@@ -1,0 +1,6 @@
+tests/kabuk259/*	calistir_arm_surucu_ssh
++tests/drivers/mk/259-kabuk.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
+test/kullanici/head.kem	calistir_arm_surucu_ssh calistir_bm_x86_boru
+test/kullanici/tail.kem	calistir_arm_surucu_ssh calistir_bm_x86_boru
+docs/drivers/codex259*	calistir_belge_baglari
+otomasyon/chatgpt/codex259*	calistir_belge_baglari

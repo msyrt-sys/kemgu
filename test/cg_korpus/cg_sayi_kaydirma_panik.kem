@@ -1,0 +1,2 @@
+// [D-1461] `-2147483648` bağlamsız tam32'dir; 32 kaydırma panik.
+işlev main() -> tam32 { ver (-2147483648 >> 32) olarak tam32; }

@@ -1,0 +1,103 @@
+// Kabuk ve ELF aynı tek aygıtı kullanır. İkinci açılış RX sıfırlaması demektir.
+kullan drivers::ortak::bayt::{ bayt_sifir };
+sabit SK_ADET: tam32=2;
+sabit SK_ADIM: tam64=1024;
+küresel değişken sk_alan: tam64=0;
+küresel değişken acilis: tam32=0;
+küresel değişken teslim: tam32=0;
+yapı L3 { ip: tam64; }
+yapı ArmAg {
+    taban: tam64; l3: L3; tcp_dinle: mantıksal; tcp_yanki: mantıksal;
+    gelen: seçimlik<tam32>; tcp_bayt: Dizi<dtam8>;
+}
+yapı AvKabuk { ag: seçimlik<ArmAg>; }
+yapı KabukDisk { elf_ag: Dizi<AvElfAg>; }
+çıplak işlev kg_oku64(a: tam64) -> tam64 { değişken p: *tam64=a olarak *tam64; ver *p; }
+çıplak işlev kg_yaz64(a: tam64,x: tam64) { değişken p: *tam64=a olarak *tam64; *p=x; }
+çıplak işlev ayir181(n: tam64) -> *tam8 { ver 1024 olarak *tam8; }
+işlev kap_sifir(a: tam64,n: tam64) {}
+işlev arm_ag_yeni(t: tam32) -> ArmAg {
+    ver ArmAg {taban:t olarak tam64,l3:L3 {ip:1},tcp_dinle:yanlış,tcp_yanki:doğru,gelen:hiç,tcp_bayt:[]};
+}
+işlev arm_ag_ac() -> ArmAg { güvensiz { acilis=acilis+1; } ver arm_ag_yeni(1); }
+işlev arm_ag_kira(a: &değişken ArmAg) -> mantıksal { ver doğru; }
+işlev arm_ag_ham_oku(a: &değişken ArmAg) -> tam32 { ver 60; }
+işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal {
+    güvensiz { teslim=teslim+1; ver teslim==1; }
+}
+// Halkalar yalnız soketle doğar, bellek yoksa kayıt da kalmaz ve pay korunur.
+işlev halka181() -> tam32 {
+    değişken alan: Dizi<tam64> = [];
+    değişken sozcuk: tam32=((AV_HALKA_PAY+5*AV_HALKA_BLOK)/8) olarak tam32;
+    iken dizi_boyut(alan)<sozcuk { dizi_ekle(alan,0); }
+    değişken kayit: Dizi<tam64> = [];
+    iken dizi_boyut(kayit)<384 { dizi_ekle(kayit,0); }
+    güvensiz {
+        değişken p: *tam64=(&alan) olarak *tam64;
+        değişken q: *tam64=(&kayit) olarak *tam64;
+        eğer kem_bump!=0 { ver 120; }
+        kem_bump=((kg_oku64(*p)+15)/16)*16; kem_son=kem_bump+AV_HALKA_PAY+4*AV_HALKA_BLOK;
+        değişken bas: tam64=kem_bump;
+        değişken k: tam64=kg_oku64(*q);
+        değişken m: tam64=k+1024; değişken z: tam64=k+2048;
+        kg_yaz64(k,1); kg_yaz64(m,1); kg_yaz64(z,1);
+        eğer değil av_halka_al(k) veya değil av_halka_al(m) { ver 121; }
+        eğer kem_bump-bas!=4*AV_HALKA_BLOK { ver 122; }
+        // Pay dışında yer kalmadı: hata döner, kayıt ve yığın değişmez.
+        eğer av_halka_al(z) veya kg_oku64(z)!=0 veya kem_bump-bas!=4*AV_HALKA_BLOK { ver 123; }
+        değişken rx: Dizi<dtam8> = av_halka_dizi(kg_oku64(k+AV_HALKA_RX));
+        değişken tx: Dizi<dtam8> = av_halka_dizi(kg_oku64(k+AV_HALKA_TX));
+        eğer dizi_boyut(rx)!=65536 veya dizi_boyut(tx)!=65536 { ver 124; }
+        değişken i: tam32=0;
+        iken i<65536 { dizi_yaz(rx,i,165 olarak dtam8); dizi_yaz(tx,i,90 olarak dtam8); i=i+1; }
+        eğer dizi_al(rx,65535)!=(165 olarak dtam8) veya dizi_al(tx,0)!=(90 olarak dtam8) { ver 125; }
+        değişken komsu: Dizi<dtam8> = av_halka_dizi(kg_oku64(m+AV_HALKA_RX));
+        eğer dizi_al(komsu,0)!=(0 olarak dtam8) veya dizi_al(komsu,65535)!=(0 olarak dtam8) { ver 126; }
+        av_tcp_birak(k);
+        eğer yigin_iade!=2 veya kg_oku64(k)!=0 veya kg_oku64(k+AV_HALKA_RX)!=0 veya kg_oku64(k+AV_HALKA_TX)!=0 { ver 127; }
+        // İkinci iade boş kayıtta iş yapmaz.
+        av_tcp_birak(k);
+        eğer yigin_iade!=2 { ver 128; }
+        // Yeni sahip aynı bloğu alır, önceki sahibin baytını göremez.
+        kg_yaz64(z,1);
+        eğer değil av_halka_al(z) veya kem_bump-bas!=4*AV_HALKA_BLOK { ver 129; }
+        rx=av_halka_dizi(kg_oku64(z+AV_HALKA_RX)); tx=av_halka_dizi(kg_oku64(z+AV_HALKA_TX));
+        i=0;
+        iken i<65536 {
+            eğer dizi_al(rx,i)!=(0 olarak dtam8) veya dizi_al(tx,i)!=(0 olarak dtam8) { ver 130; }
+            i=i+1;
+        }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken d: KabukDisk=KabukDisk {elf_ag:[]};
+    değişken p: AvKabuk=AvKabuk {ag:hiç};
+    av_elf_ag_kur(&değişken d,&değişken p);
+    eşleş av_ag_baglan(&değişken p) {
+        hata(e)=>{ ver 111; }
+        tamam(a)=>{
+            değişken ag: ArmAg=a;
+            güvensiz { eğer acilis!=1 { ver 112; } }
+            eğer arm_ag_oku(&değişken ag)!=0 { ver 113; }
+            eğer arm_ag_oku(&değişken ag)!=60 { ver 114; }
+            // Kabuk yankısı ELF kopyasının sıfırlamasından etkilenmez.
+            eğer değil ag.tcp_yanki { ver 115; }
+        }
+    }
+    eğer dizi_al(d.elf_ag,0).ag.tcp_yanki { ver 116; }
+    // Kabuk önce dinlemeye başladıysa ELF ağı bağlantısını düşüremez.
+    değişken eski: ArmAg=arm_ag_yeni(1); eski.tcp_dinle=doğru; eski.gelen=değer(7);
+    değişken e: KabukDisk=KabukDisk {elf_ag:[]};
+    değişken r: AvKabuk=AvKabuk {ag:değer(eski)};
+    av_elf_ag_kur(&değişken e,&değişken r);
+    eşleş r.ag {
+        hiç=>{ ver 117; }
+        değer(b)=>{
+            eğer değil b.tcp_dinle veya değil b.tcp_yanki { ver 118; }
+            eşleş b.gelen { hiç=>{ ver 119; } değer(x)=>{ eğer x!=7 { ver 110; } } }
+        }
+    }
+    güvensiz { eğer acilis!=1 { ver 109; } }
+    ver halka181();
+}

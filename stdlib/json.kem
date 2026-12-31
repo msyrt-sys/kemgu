@@ -53,11 +53,50 @@ işlev json_ekle(d: Dizi<tam8>, s: metin) {
     }
 }
 
+// İşaretli karşılaştırma UTF-8 baytlarını da ayırır. Okuyucu onları
+// doğrular, yazıcı yalnız ASCII denetim karakterlerini kaçırır.
+işlev json_ozel(v: vektör<tam8, 16>, oku: mantıksal) -> mantıksal {
+    değişken t: vektör<tam8, 16> = vektor_doldur(34);
+    değişken k: vektör<tam8, 16> = vektor_doldur(92);
+    değişken bos: vektör<tam8, 16> = vektor_doldur(32);
+    değişken sifir: vektör<tam8, 16> = vektor_doldur(0);
+    değişken x = vektor_sec(vektor_esit(v, t), sifir, v);
+    x = vektor_sec(vektor_esit(v, k), sifir, x);
+    eğer değil oku { x = vektor_sec(vektor_kucuk(x, sifir), bos, x); }
+    ver vektor_min(x) < 32;
+}
+
+// Kaçışsız aralığı ayrı bir metne dönüştürmeden aynı tampona ekle.
+işlev json_aralik(d: Dizi<tam8>, b: Dizi<tam8>, bas: tam32, son: tam32) {
+    değişken i = bas;
+    iken i < son {
+        dizi_ekle(d, b[i]);
+        i = i + 1;
+    }
+}
+
 // JSON dizgi kaçışı: `"` ve `\` ters-bölü ile, kontrol karakterleri \u00XX.
-işlev kacisla(s: metin) -> metin {
+işlev json_kacis_ekle(sonuc: Dizi<tam8>, s: metin) {
     değişken baytlar = metin_baytlari(s);
-    değişken sonuc: Dizi<tam8> = dizi_olustur(dizi_boyut(baytlar));
-    için b: baytlar {
+    json_onek_ekle(sonuc, baytlar, dizi_boyut(baytlar));
+}
+
+işlev json_onek_ekle(sonuc: Dizi<tam8>, baytlar: Dizi<tam8>, n: tam32) {
+    değişken i = 0;
+    iken n - i >= 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(baytlar, i);
+        eğer vektor_veya_azalt(json_kacislar(v)) { json_kacis_blok(sonuc, baytlar, i, i + 16); }
+        değilse { json_aralik(sonuc, baytlar, i, i + 16); }
+        i = i + 16;
+    }
+    json_kacis_blok(sonuc, baytlar, i, n);
+}
+
+işlev json_kacis_blok(sonuc: Dizi<tam8>, baytlar: Dizi<tam8>, bas: tam32, son: tam32) {
+    değişken i = bas;
+    iken i < son {
+        değişken b = baytlar[i];
+        i = i + 1;
         eğer b == 34 veya b == 92 {
             dizi_ekle(sonuc, 92);
             dizi_ekle(sonuc, b);
@@ -78,76 +117,358 @@ işlev kacisla(s: metin) -> metin {
             dizi_ekle(sonuc, b);
         }
     }
+}
+
+// Kaçışları tek başına sınayan Dalga 113 bu girişten yararlanır.
+işlev kacisla(s: metin) -> metin {
+    değişken sonuc: Dizi<tam8> = dizi_olustur(metin_uzunluk(s));
+    json_kacis_ekle(sonuc, s);
     ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
-// -----------------------------------------------------------------------------
-// Serileştirme. Özyineli; iç içe dizi/nesne desteklenir.
-// -----------------------------------------------------------------------------
+işlev json_dizgi_ekle(sonuc: Dizi<tam8>, s: metin) {
+    dizi_ekle(sonuc, 34);
+    json_kacis_ekle(sonuc, s);
+    dizi_ekle(sonuc, 34);
+}
+
+// Tek dizgide yapısal dizin gerekmez. Okurken ASCII dışını da genel
+// yola bırak. Yazarken yüksek baytlar olduğu gibi kopyalanır.
+işlev json_yalin(b: Dizi<tam8>, bas: tam32, bitis: tam32, oku: mantıksal) -> mantıksal {
+    değişken i = bas;
+    // Okurken işaretli en küçük bayt ASCII dışını da yakalar.
+    eğer oku {
+        değişken t: vektör<tam8, 64> = vektor_doldur(34);
+        değişken k: vektör<tam8, 64> = vektor_doldur(92);
+        değişken sıfır: vektör<tam8, 64> = vektor_doldur(0);
+        iken bitis - i >= 64 {
+            değişken blok: vektör<tam8, 64> = vektor_yukle(b, i);
+            değişken x = vektor_sec(vektor_esit(blok, t) | vektor_esit(blok, k), sıfır, blok);
+            eğer vektor_min(x) < 32 { ver yanlış; }
+            i = i + 64;
+        }
+    }
+    iken bitis - i >= 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
+        eğer json_ozel(v, oku) { ver yanlış; }
+        i = i + 16;
+    }
+    // Örtüşen son blok, daha önce temiz bulunan baytları yeniden okuyabilir.
+    eğer i > bas ve i < bitis {
+        değişken kuyruk: vektör<tam8, 16> = vektor_yukle(b, bitis - 16);
+        ver değil json_ozel(kuyruk, oku);
+    }
+    iken i < bitis {
+        değişken x = b[i];
+        eğer x == 34 veya x == 92 veya (x < 32 ve (oku veya x >= 0)) { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+// Yüksek üç bitin sıfır olması tam olarak 0..31 demektir.
+// İşaretli UTF-8 baytları denetim karakteri sayılmaz.
+işlev json_kacislar(v: vektör<tam8, 16>) -> vektör<mantıksal, 16> {
+    değişken maske: vektör<tam8, 16> = vektor_doldur(-32);
+    değişken sıfır: vektör<tam8, 16> = vektor_doldur(0);
+    değişken t: vektör<tam8, 16> = vektor_doldur(34);
+    değişken k: vektör<tam8, 16> = vektor_doldur(92);
+    ver vektor_esit(v & maske, sıfır) | vektor_esit(v, t) | vektor_esit(v, k);
+}
+
+// İki tırnağa yer aç. Sağdan sola taşıdığımız için henüz okunmamış
+// baytlar korunur. Kaçış çıkarsa işlenmemiş önekin boyunu döndür.
+işlev json_tirnakla(b: Dizi<tam8>, n: tam32) -> tam32 {
+    dizi_ekle(b, 34);
+    dizi_ekle(b, 34);
+    değişken i = n;
+    iken i >= 64 {
+        i = i - 64;
+        değişken a: vektör<tam8, 16> = vektor_yukle(b, i);
+        değişken c: vektör<tam8, 16> = vektor_yukle(b, i + 16);
+        değişken e: vektör<tam8, 16> = vektor_yukle(b, i + 32);
+        değişken f: vektör<tam8, 16> = vektor_yukle(b, i + 48);
+        eğer vektor_veya_azalt(json_kacislar(a) | json_kacislar(c) | json_kacislar(e) | json_kacislar(f)) { ver i + 64; }
+        vektor_sakla(b, i + 1, a);
+        vektor_sakla(b, i + 17, c);
+        vektor_sakla(b, i + 33, e);
+        vektor_sakla(b, i + 49, f);
+    }
+    iken i >= 16 {
+        i = i - 16;
+        değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
+        eğer vektor_veya_azalt(json_kacislar(v)) { ver i + 16; }
+        vektor_sakla(b, i + 1, v);
+    }
+    iken i > 0 {
+        i = i - 1;
+        değişken x = b[i];
+        eğer x == 34 veya x == 92 veya (x >= 0 ve x < 32) { ver i + 1; }
+        b[i + 1] = x;
+    }
+    b[0] = 34;
+    ver 0;
+}
+
+işlev json_metin_boy(s: metin) -> tam64 {
+    değişken b = metin_baytlari(s);
+    değişken n = dizi_boyut(b);
+    ver json_onek_boy(b, n);
+}
+
+işlev json_onek_boy(b: Dizi<tam8>, n: tam32) -> tam64 {
+    değişken boy = (n olarak tam64) + 2;
+    değişken i = 0;
+    iken i < n {
+        değişken son = n;
+        eğer n - i >= 16 {
+            son = i + 16;
+            değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
+            eğer değil vektor_veya_azalt(json_kacislar(v)) { i = son; }
+        }
+        iken i < son {
+            değişken x = b[i];
+            eğer x == 34 veya x == 92 veya x == 9 veya x == 10 veya x == 13 { boy = boy + 1; }
+            değilse eğer x >= 0 ve x < 32 { boy = boy + 5; }
+            i = i + 1;
+        }
+    }
+    ver boy;
+}
+
+işlev json_basamak(x: tam64) -> tam32 {
+    değişken n = 1;
+    değişken v = x;
+    iken v <= -10 veya v >= 10 { v = v / 10; n = n + 1; }
+    ver n;
+}
+
+// Negatif yarıda kalmak en küçük tam64'ün de büyüklüğünü taşır.
+işlev json_tam_ekle(d: Dizi<tam8>, x: tam64) {
+    değişken v = x;
+    eğer v < 0 { dizi_ekle(d, 45); } değilse { v = -v; }
+    değişken bas = dizi_boyut(d);
+    değişken n = json_basamak(v);
+    değişken i = 0;
+    iken i < n { dizi_ekle(d, 48); i = i + 1; }
+    iken i > 0 {
+        i = i - 1;
+        d[bas + i] = metin_bayt("0123456789", (0 - v % 10) olarak tam32);
+        v = v / 10;
+    }
+}
+
+işlev json_sabit_pay(x: kesirli64) -> tam64 {
+    değişken y = x;
+    eğer y < 0.0 { y = -y; }
+    eğer y >= 0.0001 ve y < 1000000000.0 {
+        değişken m = (y * 1000000.0 + 0.5) olarak tam64;
+        eğer (m olarak kesirli64) / 1000000.0 == y {
+            ver m;
+        }
+    }
+    ver 0;
+}
+
+// Büyük tam64'te iki basamağı birlikte yaz. Negatif yarıda
+// bölmek en küçük değerin mutlak değerini almayı gerektirmez.
+işlev json_buyuk_tam(x: tam64) -> metin {
+    // python3 -c 'print("".join(f"{i:02}" for i in range(100)))'
+    değişken çift = metin_baytlari("00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899");
+    değişken d: Dizi<tam8> = dizi_olustur(20);
+    değişken i = 0;
+    iken i < 20 { dizi_ekle(d, 0); i = i + 1; }
+    değişken v = x;
+    eğer x > 0 { v = 0 - x; }
+    // Dört basamakta tek geniş bölme. Kalan iki çifti dar sayıda ayır.
+    iken v <= -10000 {
+        değişken dört = (0 - v % 10000) olarak tam32;
+        değişken üst = (dört / 100) * 2;
+        değişken alt = (dört % 100) * 2;
+        i = i - 4;
+        d[i] = çift[üst];
+        d[i + 1] = çift[üst + 1];
+        d[i + 2] = çift[alt];
+        d[i + 3] = çift[alt + 1];
+        v = v / 10000;
+    }
+    eğer v <= -100 {
+        değişken k = (0 - v % 100) olarak tam32;
+        i = i - 2;
+        d[i] = çift[k * 2];
+        d[i + 1] = çift[k * 2 + 1];
+        v = v / 100;
+    }
+    değişken k = (0 - v) olarak tam32;
+    i = i - 1;
+    d[i] = çift[k * 2 + 1];
+    eğer k >= 10 { i = i - 1; d[i] = çift[k * 2]; }
+    eğer x < 0 { i = i - 1; d[i] = 45; }
+    ver metin_baytlardan(d, i, 20 - i);
+}
+
 genel işlev yaz(d: JsonDeger) -> metin {
+    // Tek başına yazılan sabit ve sayılarda tampon gerekmez.
     eşleş d {
         JsonDeger::Bos => { ver "null"; }
-        JsonDeger::Mantik(b) => {
-            eğer b { ver "true"; }
-            ver "false";
+        JsonDeger::Mantik(b) => { eğer b { ver "true"; } ver "false"; }
+        JsonDeger::Sayi(n) => {
+            eğer n > -1000000000 ve n < 1000000000 { ver tam_metin(n); }
+            ver json_buyuk_tam(n);
         }
-        JsonDeger::Sayi(n) => { ver tam_metin(n); }
-        JsonDeger::Ondalik(x) => { değişken t: metin = kesirli_metin(x);
-            eğer değil metin_kesirli_gecerli(t) { ver ""; }
-            ver t; }   // [D-460]
+        JsonDeger::Ondalik(x) => {
+            eğer değil (x - x == 0.0) { ver ""; }
+            ver json_kesirli(x);
+        }
         JsonDeger::Metin(s) => {
-            değişken t: metin = tirnak();
-            ver metin_birlestir(t, metin_birlestir(kacisla(s), t));
+            değişken b = metin_baytlari(s);
+            değişken n = dizi_boyut(b);
+            eğer n < 1073741824 {
+                değişken kalan = json_tirnakla(b, n);
+                eğer kalan == 0 { ver metin_baytlardan(b, 0, n + 2); }
+                // Sağdaki temiz bölüm bir bayt kaydı. Son tırnak da hazır.
+                değişken boy = json_onek_boy(b, kalan) + ((n - kalan) olarak tam64);
+                eğer boy <= 1073741824 {
+                    değişken çıktı: Dizi<tam8> = dizi_olustur(boy olarak tam32);
+                    dizi_ekle(çıktı, 34);
+                    json_onek_ekle(çıktı, b, kalan);
+                    json_aralik(çıktı, b, kalan + 1, n + 2);
+                    ver metin_baytlardan(çıktı, 0, dizi_boyut(çıktı));
+                }
+            }
         }
-        JsonDeger::Dizi(ogeler) => { ver json_dizi_yaz(ogeler); }
-        JsonDeger::Nesne(anahtarlar, degerler) => { ver nesne_yaz(anahtarlar, degerler); }
+        JsonDeger::Dizi(ogeler) => { }
+        JsonDeger::Nesne(anahtarlar, degerler) => { }
     }
-    ver "null";
-}
-
-işlev json_dizi_yaz(ogeler: Dizi<JsonDeger>) -> metin {
-    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
-    json_ekle(sonuc, "[");
-    değişken i: tam32 = 0;
-    değişken n: tam32 = dizi_boyut(ogeler);
-    iken i < n {
-        eğer i > 0 { json_ekle(sonuc, ","); }
-        değişken parca: metin = yaz(dizi_al(ogeler, i));
-        eğer metin_uzunluk(parca) == 0 { ver ""; }
-        json_ekle(sonuc, parca);
-        i = i + 1;
-    }
-    json_ekle(sonuc, "]");
+    değişken boy = json_boy(d);
+    eğer boy < 0 { ver ""; }
+    // Büyük çıktıda eski büyüme ve taşma denetimi geçerli.
+    eğer boy > 1073741824 { boy = 0; }
+    değişken sonuc: Dizi<tam8> = dizi_olustur(boy olarak tam32);
+    eğer değil json_tampona(sonuc, d) { ver ""; }
     ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
-// ⚠ Anahtar sayısı değer sayısından FAZLAysa fazlalık ATLANIR (kısa olanı esas
-// alırız). Sessiz kırpma yerine patlamak daha iyi olurdu ama bu modülde panik
-// yok — çağıran iki diziyi eşit uzunlukta kurmakla yükümlü.
-işlev nesne_yaz(anahtarlar: Dizi<metin>, degerler: Dizi<JsonDeger>) -> metin {
-    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
-    json_ekle(sonuc, "{");
-    değişken n: tam32 = dizi_boyut(anahtarlar);
-    değişken m: tam32 = dizi_boyut(degerler);
-    eğer m < n { n = m; }
-    değişken t: metin = tirnak();
-    değişken i: tam32 = 0;
-    iken i < n {
-        eğer i > 0 { json_ekle(sonuc, ","); }
-        json_ekle(sonuc, t);
-        json_ekle(sonuc, kacisla(dizi_al(anahtarlar, i)));
-        json_ekle(sonuc, t);
-        json_ekle(sonuc, ":");
-        değişken parca: metin = yaz(dizi_al(degerler, i));
-        eğer metin_uzunluk(parca) == 0 { ver ""; }
-        json_ekle(sonuc, parca);
-        i = i + 1;
+// Ayraçlar, anahtarlar ve kaçışlar dahil. Nadir bilimsel gösterimde
+// pahalı yuvarlamayı iki kez yapmamak için güvenli bir üst sınır ayır.
+işlev json_boy(d: JsonDeger) -> tam64 {
+    eşleş d {
+        JsonDeger::Bos => { ver 4; }
+        JsonDeger::Mantik(b) => { eğer b { ver 4; } ver 5; }
+        JsonDeger::Sayi(x) => {
+            değişken n = json_basamak(x) olarak tam64;
+            eğer x < 0 { ver n + 1; }
+            ver n;
+        }
+        JsonDeger::Ondalik(x) => {
+            eğer değil (x - x == 0.0) { ver -1; }
+            değişken m = json_sabit_pay(x);
+            eğer m == 0 { ver 32; }
+            değişken boy = json_basamak(m / 1000000) olarak tam64;
+            eğer x < 0.0 { boy = boy + 1; }
+            değişken kalan = m % 1000000;
+            eğer kalan != 0 {
+                boy = boy + 7;
+                iken kalan % 10 == 0 { kalan = kalan / 10; boy = boy - 1; }
+            }
+            ver boy;
+        }
+        JsonDeger::Metin(s) => { ver json_metin_boy(s); }
+        JsonDeger::Dizi(ogeler) => {
+            değişken toplam: tam64 = 2;
+            için oge: ogeler {
+                değişken boy = json_boy(oge);
+                eğer boy < 0 { ver -1; }
+                eğer toplam > 2 { toplam = toplam + 1; }
+                toplam = toplam + boy;
+            }
+            ver toplam;
+        }
+        JsonDeger::Nesne(anahtarlar, degerler) => {
+            değişken n = dizi_boyut(anahtarlar);
+            eğer dizi_boyut(degerler) < n { n = dizi_boyut(degerler); }
+            değişken toplam: tam64 = 2;
+            değişken i = 0;
+            iken i < n {
+                değişken boy = json_boy(degerler[i]);
+                eğer boy < 0 { ver -1; }
+                eğer i > 0 { toplam = toplam + 1; }
+                toplam = toplam + json_metin_boy(anahtarlar[i]) + 1 + boy;
+                i = i + 1;
+            }
+            ver toplam;
+        }
     }
-    json_ekle(sonuc, "}");
-    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
+    ver -1;
 }
 
-// tam64 → ondalık metin (negatif dâhil). KEMGU'da sayı→metin yerleşiği yok.
+// En çok dokuz tam ve altı kesir basamağı. Tam payın aynı
+// ikili64'e döndüğünü sına. Bu aralıkta 15 anlamlı rakamlı %g de
+// aynı sabit gösterimi seçer. Diğerlerinde biçim kararı yerleşikte.
+işlev json_ondalik_ekle(d: Dizi<tam8>, x: kesirli64) {
+    değişken m = json_sabit_pay(x);
+    eğer m != 0 {
+        eğer x < 0.0 { dizi_ekle(d, 45); }
+        json_tam_ekle(d, m / 1000000);
+        değişken kalan = m % 1000000;
+        eğer kalan != 0 {
+            dizi_ekle(d, 46);
+            değişken bolen: tam64 = 100000;
+            iken kalan != 0 {
+                dizi_ekle(d, metin_bayt("0123456789", (kalan / bolen) olarak tam32));
+                kalan = kalan % bolen;
+                bolen = bolen / 10;
+            }
+        }
+        ver;
+    }
+    json_ekle(d, json_kesirli(x));
+}
+
+// Her alt ağacı doğrudan aynı tampona yaz. Sonlu olmayan sayı bütün
+// ağacı geçersiz kılar, kısmi çıktı çağırana dönmez.
+işlev json_tampona(sonuc: Dizi<tam8>, d: JsonDeger) -> mantıksal {
+    eşleş d {
+        JsonDeger::Bos => { json_ekle(sonuc, "null"); }
+        JsonDeger::Mantik(b) => {
+            eğer b { json_ekle(sonuc, "true"); }
+            değilse { json_ekle(sonuc, "false"); }
+        }
+        JsonDeger::Sayi(n) => { json_tam_ekle(sonuc, n); }
+        JsonDeger::Ondalik(x) => {
+            eğer değil (x - x == 0.0) { ver yanlış; }
+            json_ondalik_ekle(sonuc, x);
+        }
+        JsonDeger::Metin(s) => { json_dizgi_ekle(sonuc, s); }
+        JsonDeger::Dizi(ogeler) => {
+            dizi_ekle(sonuc, 91);
+            değişken i = 0;
+            için oge: ogeler {
+                eğer i > 0 { dizi_ekle(sonuc, 44); }
+                eğer değil json_tampona(sonuc, oge) { ver yanlış; }
+                i = i + 1;
+            }
+            dizi_ekle(sonuc, 93);
+        }
+        JsonDeger::Nesne(anahtarlar, degerler) => {
+            // Önceki sözleşme gereği kısa dizinin sonunda dur.
+            değişken n = dizi_boyut(anahtarlar);
+            eğer dizi_boyut(degerler) < n { n = dizi_boyut(degerler); }
+            dizi_ekle(sonuc, 123);
+            değişken i = 0;
+            iken i < n {
+                eğer i > 0 { dizi_ekle(sonuc, 44); }
+                json_dizgi_ekle(sonuc, anahtarlar[i]);
+                dizi_ekle(sonuc, 58);
+                eğer değil json_tampona(sonuc, degerler[i]) { ver yanlış; }
+                i = i + 1;
+            }
+            dizi_ekle(sonuc, 125);
+        }
+    }
+    ver doğru;
+}
+
 // =============================================================================
 // JSON AYRIŞTIRICI (D-436) — ikinci artım
 // =============================================================================
@@ -196,7 +517,38 @@ işlev nesne_yaz(anahtarlar: Dizi<metin>, degerler: Dizi<JsonDeger>) -> metin {
 // ⚠ Bu satır önceden `\b` ve `\f`yi "desteklenir" sayıyordu ama KOLLARI YOKTU
 // (ölçüldü) — belge kodu YANLIŞ anlatıyordu; eksik kollar eklendi.
 
-yapı JsonAyristirici { boy: tam32; baytlar: Dizi<tam8>; poz: tam32; derinlik: tam32; }
+// Her tam 16 bayt için bir dizin gözesi. 0 düz, 1 ayraç, 2 dizgide
+// denetim gereken blok, 3 yalnız boşluk. Son eksik blok skaler kalır.
+// Tırnak içindeki ayraçlar sözdizimi sayılmaz, ikinci evre karar verir.
+işlev ja_dizin(b: Dizi<tam8>) -> Dizi<tam8> {
+    değişken n = dizi_boyut(b);
+    değişken d: Dizi<tam8> = dizi_olustur(n / 16);
+    değişken bos: vektör<tam8, 16> = vektor_doldur(32);
+    değişken virgul: vektör<tam8, 16> = vektor_doldur(44);
+    değişken iki: vektör<tam8, 16> = vektor_doldur(58);
+    değişken ac: vektör<tam8, 16> = vektor_doldur(123);
+    değişken kapa: vektör<tam8, 16> = vektor_doldur(125);
+    değişken i = 0;
+    iken n - i >= 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
+        eğer json_ozel(v, doğru) { dizi_ekle(d, 2); }
+        değilse eğer vektor_ve_azalt(vektor_esit(v, bos)) { dizi_ekle(d, 3); }
+        değilse {
+            // [ ve ] ile { ve } yalnız 5. bitte ayrılır.
+            değişken katla = v | bos;
+            eğer vektor_veya_azalt(vektor_esit(katla, ac)) veya vektor_veya_azalt(vektor_esit(katla, kapa))
+                veya vektor_veya_azalt(vektor_esit(v, virgul)) veya vektor_veya_azalt(vektor_esit(v, iki)) {
+                dizi_ekle(d, 1);
+            } değilse { dizi_ekle(d, 0); }
+        }
+        i = i + 16;
+    }
+    ver d;
+}
+
+yapı JsonAyristirici {
+    boy: tam32; baytlar: Dizi<tam8>; dizin: Dizi<tam8>; poz: tam32; derinlik: tam32;
+}
 
 işlev ja_bitti(a: &değişken JsonAyristirici) -> mantıksal {
     ver a.poz >= a.boy;
@@ -211,7 +563,9 @@ işlev ja_bak(a: &değişken JsonAyristirici) -> tam32 {
 işlev ja_bosluk_atla(a: &değişken JsonAyristirici) -> tam32 {
     iken ja_bitti(a) == yanlış {
         değişken b: tam32 = ja_bak(a);
-        eğer (b == 32) veya (b == 9) veya (b == 10) veya (b == 13) {
+        eğer b == 32 ve a.poz % 16 == 0 ve a.boy - a.poz >= 16 ve a.dizin[a.poz / 16] == 3 {
+            a.poz = a.poz + 16;
+        } değilse eğer (b == 32) veya (b == 9) veya (b == 10) veya (b == 13) {
             a.poz = a.poz + 1;
         } değilse { ver 0; }
     }
@@ -221,8 +575,13 @@ işlev ja_bosluk_atla(a: &değişken JsonAyristirici) -> tam32 {
 // Beklenen sabit sözcük (`true`/`false`/`null`) girdide bu konumda mı?
 işlev ja_sozcuk_mu(a: &değişken JsonAyristirici, s: metin) -> mantıksal {
     değişken n: tam32 = metin_uzunluk(s);
-    eğer a.poz + n > a.boy { ver yanlış; }
-    ver metin_esit(metin_baytlardan(a.baytlar, a.poz, n), s);
+    eğer n > a.boy - a.poz { ver yanlış; }
+    değişken i = 1;
+    iken i < n {
+        eğer a.baytlar[a.poz + i] != metin_bayt(s, i) { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
 }
 
 işlev ja_deger(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
@@ -260,30 +619,70 @@ işlev ja_deger(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
 }
 
 // Ham dizgi baytları. En kısa kodlamayı zorla, vekilleri ve U+10FFFF
-// üstünü reddet. Eksik devamda metin_bayt sıfır verir.
-işlev ja_genislik(s: metin, i: tam32) -> tam32 {
-    değişken b: tam32 = (metin_bayt(s, i) olarak tam32) & 255;
+// üstünü reddet. Her devam baytından önce kalan uzunluğu sına.
+işlev ja_genislik(s: Dizi<tam8>, i: tam32) -> tam32 {
+    değişken b: tam32 = (s[i] olarak tam32) & 255;
     eğer b < 32 { ver 0; }
     eğer b < 128 { ver 1; }
     eğer b < 194 veya b > 244 { ver 0; }
-    değişken c: tam32 = (metin_bayt(s, i + 1) olarak tam32) & 255;
+    eğer dizi_boyut(s) - i <= 1 { ver 0; }
+    değişken c: tam32 = (s[i + 1] olarak tam32) & 255;
     eğer c < 128 veya c > 191 { ver 0; }
     eğer b < 224 { ver 2; }
     eğer (b == 224 ve c < 160) veya (b == 237 ve c > 159) { ver 0; }
-    değişken d: tam32 = (metin_bayt(s, i + 2) olarak tam32) & 255;
+    eğer dizi_boyut(s) - i <= 2 { ver 0; }
+    değişken d: tam32 = (s[i + 2] olarak tam32) & 255;
     eğer d < 128 veya d > 191 { ver 0; }
     eğer b < 240 { ver 3; }
     eğer (b == 240 ve c < 144) veya (b == 244 ve c > 143) { ver 0; }
-    değişken e: tam32 = (metin_bayt(s, i + 3) olarak tam32) & 255;
+    eğer dizi_boyut(s) - i <= 3 { ver 0; }
+    değişken e: tam32 = (s[i + 3] olarak tam32) & 255;
     eğer e < 128 veya e > 191 { ver 0; }
     ver 4;
+}
+
+işlev ja_temiz_blok(a: &değişken JsonAyristirici) -> mantıksal {
+    ver a.poz % 16 == 0 ve a.boy - a.poz >= 16 ve a.dizin[a.poz / 16] != 2;
 }
 
 // Dizgi: açılış `"` tüketilmiş DEĞİL — burada tüketilir.
 işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     a.poz = a.poz + 1;                       // açılış tırnağı
-    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
+    // İlk kaçışa dek yalnız aralık taşınır. Sonuç NUL sonlandırmalı
+    // olduğundan kapanışta tek sahipli metin üretilir (C187-001).
+    değişken bas = a.poz;
+    iken a.poz < a.boy {
+        eğer ja_temiz_blok(a) {
+            a.poz = a.poz + 16;
+        } değilse {
+            değişken b = ja_bak(a);
+            eğer b == 34 {
+                değişken s = metin_baytlardan(a.baytlar, bas, a.poz - bas);
+                a.poz = a.poz + 1;
+                ver tamam(JsonDeger::Metin(s));
+            }
+            eğer b == 92 { ver ja_metin_kacisli(a, bas); }
+            eğer b < 32 {
+                değişken en = ja_genislik(a.baytlar, a.poz);
+                eğer en == 0 { ver hata("geçersiz UTF-8 veya denetim baytı"); }
+                a.poz = a.poz + en;
+            } değilse { a.poz = a.poz + 1; }
+        }
+    }
+    ver hata("dizgi kapanmadan girdi bitti");
+}
+
+işlev ja_metin_kacisli(a: &değişken JsonAyristirici, bas: tam32) -> sonuç<JsonDeger, metin> {
+    değişken sonuc: Dizi<tam8> = dizi_olustur(a.poz - bas);
+    json_aralik(sonuc, a.baytlar, bas, a.poz);
     iken doğru {
+        // Kaçış sonrasında da tam ve temiz bloklar aynı dizinde.
+        // Özel bayt içeren bloğu UTF-8 ve kaçış denetimine bırak.
+        değişken ilk = a.poz;
+        iken ja_temiz_blok(a) {
+            a.poz = a.poz + 16;
+        }
+        eğer ilk < a.poz { json_aralik(sonuc, a.baytlar, ilk, a.poz); }
         eğer ja_bitti(a) { ver hata("dizgi kapanmadan girdi bitti"); }
         değişken b: tam32 = ja_bak(a);
         eğer b == 34 { a.poz = a.poz + 1; ver tamam(JsonDeger::Metin(metin_baytlardan(sonuc, 0, dizi_boyut(sonuc)))); }
@@ -337,9 +736,7 @@ işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
             // İşaretli tam8: üst biti dolu baytlar negatif. ASCII dışı
             // kod noktası için en çok dört baytı doğrulamak yeterli.
             eğer b < 32 {
-                değişken kalan = a.boy - a.poz;
-                eğer kalan > 4 { kalan = 4; }
-                en = ja_genislik(metin_baytlardan(a.baytlar, a.poz, kalan), 0);
+                en = ja_genislik(a.baytlar, a.poz);
             }
             eğer en == 0 { ver hata("geçersiz UTF-8 veya denetim baytı"); }
             değişken j = 0;
@@ -400,46 +797,56 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     eğer ja_bitti(a) { ver hata("sayi yarim"); }
     değişken b0: tam32 = ja_bak(a);
     eğer (b0 < 48) veya (b0 > 57) { ver hata("sayi bekleniyordu"); }
-    // ⚠ KEMGU'da `break` YOK → döngü bayrakla sonlandırılır.
-    değişken ilk: tam32 = a.poz;
-    değişken devam: mantıksal = doğru;
-    iken devam {
-        eğer ja_bitti(a) { devam = yanlış; }
-        değilse {
-            değişken b: tam32 = ja_bak(a);
-            eğer (b < 48) veya (b > 57) { devam = yanlış; }
-            değilse {
-                eğer b0 == 48 ve a.poz > ilk { ver hata("baştaki sıfır"); }
-                a.poz = a.poz + 1;
-            }
+    değişken ilk = a.poz;
+    değişken m: tam64 = (b0 - 48) olarak tam64;
+    a.poz = a.poz + 1;
+    değişken b = ja_bak(a);
+    eğer b0 == 48 ve b >= 48 ve b <= 57 { ver hata("baştaki sıfır"); }
+    // Dizinli ayraç bloğunda en çok 15 rakam. Sonraki baytın varlığı
+    // bilindiğinden tarama sırasında girdi sonu sınaması gerekmez.
+    değişken blok = ilk / 16;
+    eğer blok < dizi_boyut(a.dizin) ve a.dizin[blok] == 1 {
+        değişken son = blok * 16 + 15;
+        iken a.poz < son ve b >= 48 ve b <= 57 {
+            m = m * 10 + ((b - 48) olarak tam64);
+            a.poz = a.poz + 1;
+            b = a.baytlar[a.poz] olarak tam32;
+        }
+        eğer b == 44 veya b == 93 veya b == 125 {
+            eğer ilk != bas { m = 0 - m; }
+            ver tamam(JsonDeger::Sayi(m));
         }
     }
-    // [D-460] ONDALIK / ÜSTEL. Buraya kadar TAMSAYI kısmı okundu; şimdi `.`
-    // ya da `e/E` geliyorsa sayı ondalıktır.
-    //
-    // ⚠ Değeri BURADA aritmetikle kurmuyoruz. `tam + kesir/10^k` biriktirmek
-    // uzun ondalıklarda DOĞRU-YUVARLANMIŞ sonucu kaçırır ve D-457'nin kurduğu
-    // gidiş-dönüş garantisini bozar. Bunun yerine sayının METNİ toplanıp
-    // `metin_kesirli` (strtod) ile çevrilir — tek doğru-yuvarlama noktası.
-    değişken ondalik: mantıksal = yanlış;
-    eğer ja_bitti(a) == yanlış {
-        değişken n1: tam32 = ja_bak(a);
-        eğer n1 == 46 veya n1 == 101 veya n1 == 69 { ondalik = doğru; }
+    // Blok sınırını aşan veya kuyrukta kalan sayılar.
+    iken b >= 48 ve b <= 57 {
+        eğer a.poz - ilk < 18 { m = m * 10 + ((b - 48) olarak tam64); }
+        a.poz = a.poz + 1;
+        b = ja_bak(a);
     }
-    eğer ondalik {
+    değişken uzun = a.poz - ilk;
+    eğer b == 46 veya b == 101 veya b == 69 {
         // Kesir kısmı
         eğer ja_bak(a) == 46 {
             a.poz = a.poz + 1;
             eğer ja_bitti(a) { ver hata("ondalik kismi eksik"); }
             eğer (ja_bak(a) < 48) veya (ja_bak(a) > 57) { ver hata("ondalik kismi eksik"); }
-            değişken d2: mantıksal = doğru;
-            iken d2 {
-                eğer ja_bitti(a) { d2 = yanlış; }
-                değilse {
-                    değişken bb: tam32 = ja_bak(a);
-                    eğer (bb < 48) veya (bb > 57) { d2 = yanlış; }
-                    değilse { a.poz = a.poz + 1; }
+            // Toplam en çok 15 rakam: pay ve 10^k ikili64 içinde
+            // tamdır. Tek bölme tek yuvarlama yapar (eksi sıfır dahil).
+            değişken payda: tam64 = 1;
+            b = ja_bak(a);
+            iken b >= 48 ve b <= 57 {
+                eğer uzun < 15 {
+                    m = m * 10 + ((b - 48) olarak tam64);
+                    payda = payda * 10;
                 }
+                uzun = uzun + 1;
+                a.poz = a.poz + 1;
+                b = ja_bak(a);
+            }
+            eğer uzun <= 15 ve b != 101 ve b != 69 {
+                değişken x = (m olarak kesirli64) / (payda olarak kesirli64);
+                eğer ilk != bas { x = -x; }
+                ver tamam(JsonDeger::Ondalik(x));
             }
         }
         // Üstel kısım
@@ -469,13 +876,20 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
         eğer metin_kesirli_gecerli(ham) == yanlış { ver hata("gecersiz ondalik sayi"); }
         ver tamam(JsonDeger::Ondalik(metin_kesirli(ham)));
     }
-    // strtoll sınırda doyurur. Kanonik metne dönerek taşmayı ayır.
-    değişken sayi: metin = metin_baytlardan(a.baytlar, bas, a.poz - bas);
-    değişken deger: tam64 = metin_tam(sayi);
-    eğer değil metin_esit(sayi, "-0") ve değil metin_esit(sayi, tam_metin(deger)) {
+    // 10^18 - 1 tam64'e sığar. Ondalık yolda 15 rakam sınırı korunur.
+    eğer uzun <= 18 {
+        eğer ilk != bas { m = 0 - m; }
+        ver tamam(JsonDeger::Sayi(m));
+    }
+    // Öncü sıfır yasak. İlk 18 rakam zaten m içinde. Son basamağı
+    // eklemeden sınırı denetle, en küçük değeri negatif tarafta kur.
+    eğer uzun > 19 veya m > 922337203685477580 { ver hata("tam64 sınırı"); }
+    değişken son = (a.baytlar[a.poz - 1] olarak tam64) - 48;
+    eğer m == 922337203685477580 ve (son > 8 veya (son == 8 ve ilk == bas)) {
         ver hata("tam64 sınırı");
     }
-    ver tamam(JsonDeger::Sayi(deger));
+    eğer ilk != bas { ver tamam(JsonDeger::Sayi((0 - m * 10) - son)); }
+    ver tamam(JsonDeger::Sayi(m * 10 + son));
 }
 
 işlev ja_dizi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
@@ -546,9 +960,132 @@ işlev ja_nesne(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     ver hata("ulasilmaz");
 }
 
+// Tek başına ve boşluksuz sayıda yapısal dizin gerekmez. Başarısız
+// denemede tanıyı ve üs kurallarını yine genel ayrıştırıcı belirler.
+işlev ja_yalin_kesir(b: Dizi<tam8>, n: tam32, ilk: tam32, nokta: tam32, tam: tam64) -> seçimlik<JsonDeger> {
+    değişken i = nokta;
+    değişken m = tam;
+    // En çok 15 rakam ve bir nokta. İki tamsayı da ikili64'e tam sığar.
+    eğer n - ilk > 16 veya i + 1 == n { ver hiç; }
+    i = i + 1;
+    değişken payda: tam64 = 1;
+    iken i < n {
+        değişken rakam = (b[i] olarak tam32) - 48;
+        eğer (rakam olarak dtam32) > 9 { ver hiç; }
+        m = m * 10 + (rakam olarak tam64);
+        payda = payda * 10;
+        i = i + 1;
+    }
+    değişken x = (m olarak kesirli64) / (payda olarak kesirli64);
+    eğer ilk != 0 { x = -x; }
+    ver değer(JsonDeger::Ondalik(x));
+}
+
+// Sekiz ASCII basamağı birlikte doğrula. İlk beş ve son üç
+// basamak bağımsız hesaplanır. Geçersiz blokta -1 dön.
+işlev ja_sekiz(b: Dizi<tam8>, i: tam32) -> tam64 {
+    değişken blok: vektör<tam8, 8> = vektor_yukle(b, i);
+    eğer vektor_min(blok) < 48 veya vektor_max(blok) > 57 { ver -1; }
+    değişken sıfır: vektör<tam8, 8> = vektor_doldur(48);
+    değişken x = blok - sıfır;
+    değişken a = (vektor_eleman(x, 0) olarak tam32) * 10 + (vektor_eleman(x, 1) olarak tam32);
+    değişken c = (vektor_eleman(x, 2) olarak tam32) * 10 + (vektor_eleman(x, 3) olarak tam32);
+    değişken d = vektor_eleman(x, 4) olarak tam32;
+    değişken e = (vektor_eleman(x, 5) olarak tam32) * 100
+        + (vektor_eleman(x, 6) olarak tam32) * 10 + (vektor_eleman(x, 7) olarak tam32);
+    değişken m = a * 1000 + c * 10 + d;
+    m = m * 1000 + e;
+    ver m olarak tam64;
+}
+
+// Tam64 sınırında son rakamı eklemeden önce taşmayı sına.
+// Genel yol eksik rakam, nokta, üs ve sınır hatalarının tanısını korur.
+işlev ja_uzun_tam(b: Dizi<tam8>, n: tam32) -> seçimlik<JsonDeger> {
+    değişken ilk = 0;
+    eğer b[0] == 45 { ilk = 1; }
+    eğer n - ilk != 19 veya b[ilk] == 48 { ver hiç; }
+    değişken a = ja_sekiz(b, ilk);
+    değişken c = ja_sekiz(b, ilk + 8);
+    eğer a < 0 veya c < 0 { ver hiç; }
+    değişken i = ilk + 18;
+    değişken x = (b[i - 2] olarak tam64) - 48;
+    değişken y = (b[i - 1] olarak tam64) - 48;
+    eğer x < 0 veya x > 9 veya y < 0 veya y > 9 { ver hiç; }
+    değişken m = a * 10000000000 + c * 100 + x * 10 + y;
+    değişken son = (b[i] olarak tam64) - 48;
+    eğer son < 0 veya son > 9 veya m > 922337203685477580 { ver hiç; }
+    eğer m == 922337203685477580 ve son > 7 + (ilk olarak tam64) { ver hiç; }
+    eğer ilk != 0 { ver değer(JsonDeger::Sayi((0 - m * 10) - son)); }
+    ver değer(JsonDeger::Sayi(m * 10 + son));
+}
+
 // Genel giriş noktası: tüm girdiyi tüketmeli (arta kalan = hata).
 genel işlev json_ayristir(girdi: metin) -> sonuç<JsonDeger, metin> {
-    değişken a: JsonAyristirici = JsonAyristirici { boy: metin_uzunluk(girdi), baytlar: metin_baytlari(girdi), poz: 0, derinlik: 0 };
+    değişken b = metin_baytlari(girdi);
+    değişken n = dizi_boyut(b);
+    // En çok 18 rakam taşmaz. Noktada öneki yeniden okuma.
+    eğer n > 0 ve n <= 18 {
+        değişken ilk = 0;
+        eğer b[0] == 45 { ilk = 1; }
+        // İşaretsiz bakışta '0' altındaki bayt da 9'dan büyüktür.
+        eğer ilk < n ve (((b[ilk] olarak tam32) - 48) olarak dtam32) <= 9
+            ve (b[ilk] != 48 veya ilk + 1 == n veya b[ilk + 1] == 46) {
+            değişken m = (b[ilk] olarak tam64) - 48;
+            değişken i = ilk + 1;
+            // Nokta veya üs bulunan blokta tekil tarama ilk ayıracı bulur.
+            değişken sınır = n - 8;
+            iken i <= sınır {
+                değişken sekiz = ja_sekiz(b, i);
+                eğer sekiz >= 0 {
+                    m = m * 100000000 + sekiz;
+                    i = i + 8;
+                } değilse { sınır = 0; }
+            }
+            // İki rakam sığıyorsa tek çarpımla ekle. Ayıraç varsa
+            // tekil döngü noktayı veya ilk geçersiz baytı bulur.
+            eğer i + 1 < n {
+                değişken a = (b[i] olarak tam32) - 48;
+                değişken c = (b[i + 1] olarak tam32) - 48;
+                eğer (a olarak dtam32) <= 9 ve (c olarak dtam32) <= 9 {
+                    m = m * 100 + ((a * 10 + c) olarak tam64);
+                    i = i + 2;
+                }
+            }
+            iken i < n ve (((b[i] olarak tam32) - 48) olarak dtam32) <= 9 {
+                m = m * 10 + ((b[i] olarak tam64) - 48);
+                i = i + 1;
+            }
+            eğer i == n {
+                eğer ilk != 0 { m = 0 - m; }
+                ver tamam(JsonDeger::Sayi(m));
+            }
+            eğer b[i] == 46 {
+                eşleş ja_yalin_kesir(b, n, ilk, i, m) {
+                    değer(v) => { ver tamam(v); }
+                    hiç => { }
+                }
+            }
+        }
+    }
+    eğer n == 19 veya n == 20 {
+        eşleş ja_uzun_tam(b, n) {
+            değer(v) => { ver tamam(v); }
+            hiç => { }
+        }
+    }
+    eğer n >= 18 ve b[0] == 34 ve b[n - 1] == 34 ve json_yalin(b, 1, n - 1, doğru) {
+        ver tamam(JsonDeger::Metin(metin_baytlardan(b, 1, n - 2)));
+    }
+    ver ja_genel(girdi);
+}
+
+// Yapıya konan dizi kaçabilir. Genel yolu ayırarak tekil sayı ve
+// yalın dizgide salt okunur metin görünümünü koru.
+işlev ja_genel(girdi: metin) -> sonuç<JsonDeger, metin> {
+    değişken b = metin_baytlari(girdi);
+    değişken a: JsonAyristirici = JsonAyristirici {
+        boy: dizi_boyut(b), baytlar: b, dizin: ja_dizin(b), poz: 0, derinlik: 0
+    };
     değişken r: sonuç<JsonDeger, metin> = ja_deger(&değişken a);
     eşleş r {
         hata(m) => { ver hata(m); }
@@ -683,3 +1220,398 @@ genel işlev json_ondalik_al(d: JsonDeger) -> seçimlik<kesirli64> {
     }
     ver hiç;
 }
+
+// İkili kayan noktadan en kısa ondalığa. Ryu'daki gibi komşu iki
+// orta noktayı da dönüştürüp aralık boşalana kadar basamak atıyoruz.
+// Büyük sabit tablolar yerine 10^9 tabanında tam çarpım. En uç ikili64
+// için bile 4*m*5^1076 < 10^770. Ara çarpım tam64'e sığar.
+işlev ks_carpan(m: tam64, e: tam32) -> Dizi<tam64> {
+    değişken d: Dizi<tam64> = dizi_olustur(4);
+    dizi_ekle(d, m % 1000000000);
+    dizi_ekle(d, m / 1000000000);
+    değişken kalan = e;
+    değişken taban: tam64 = 2;
+    değişken adim = 29;
+    değişken kuvvet: tam64 = 536870912;
+    eğer e < 0 {
+        kalan = 0 - e;
+        taban = 5;
+        adim = 12;
+        kuvvet = 244140625;
+    }
+    iken kalan > 0 {
+        eğer kalan < adim {
+            kuvvet = 1;
+            iken kalan > 0 { kuvvet = kuvvet * taban; kalan = kalan - 1; }
+        } değilse { kalan = kalan - adim; }
+        değişken elde: tam64 = 0;
+        değişken i = 0;
+        iken i < dizi_boyut(d) {
+            değişken t = d[i] * kuvvet + elde;
+            d[i] = t % 1000000000;
+            elde = t / 1000000000;
+            i = i + 1;
+        }
+        eğer elde > 0 { dizi_ekle(d, elde); }
+    }
+    ver d;
+}
+
+yapı KsBolum { pay: tam64; son: tam64; artik: mantıksal; }
+
+// Üç sınırı aynı ızgaraya getir. Üst sınırın ilk 18 basamağı
+// yeterlidir. Son atılan basamak ve altındaki sıfır dışı bitler saklanır.
+işlev ks_bol(d: Dizi<tam64>, k: tam32, bolen: tam64) -> KsBolum {
+    değişken n = dizi_boyut(d);
+    eğer k < 0 { ver KsBolum { pay: d[1] * 1000000000 + d[0], son: 0, artik: yanlış }; }
+    değişken ust = d[k + 1];
+    eğer k + 2 < n { ust = ust + d[k + 2] * 1000000000; }
+    değişken pay = ust * (1000000000 / bolen) + d[k] / bolen;
+    değişken ara = bolen / 10;
+    değişken artik = d[k] % ara != 0;
+    değişken i = 0;
+    iken i < k ve değil artik { artik = d[i] != 0; i = i + 1; }
+    ver KsBolum { pay: pay, son: (d[k] / ara) % 10, artik: artik };
+}
+
+// Gereksiz sıfırları sil, kısa olan sabit veya üstel gösterimi seç.
+işlev ks_yaz(pay: tam64, us: tam32, uyum: mantıksal) -> metin {
+    değişken m = pay;
+    değişken e = us;
+    iken m % 10 == 0 { m = m / 10; e = e + 1; }
+    // Ondalık noktasının iki yanında da basamak varsa tek çalışma
+    // dizisine sondan yaz. Diğer gösterim seçimleri aşağıda aynı kalır.
+    eğer e < 0 ve e >= -16 {
+        // Pozitif payda dört basamağı tek adımda say.
+        değişken kalan = m;
+        değişken boy = 1;
+        iken kalan >= 10000 { kalan = kalan / 10000; boy = boy + 4; }
+        eğer kalan >= 100 { kalan = kalan / 100; boy = boy + 2; }
+        eğer kalan >= 10 { boy = boy + 1; }
+        eğer boy + e > 0 {
+            değişken d: Dizi<tam8> = dizi_olustur(boy + 1);
+            değişken i = 0;
+            iken i <= boy { dizi_ekle(d, 46); i = i + 1; }
+            iken i > 0 {
+                i = i - 1;
+                eğer i != boy + e {
+                    d[i] = (((48 + m % 10) olarak tam32) & 127) olarak tam8;
+                    m = m / 10;
+                }
+            }
+            ver metin_baytlardan(d, 0, boy + 1);
+        }
+    }
+    değişken s = tam_metin(m);
+    eğer e == 0 { ver s; }
+    değişken n = metin_uzunluk(s);
+    değişken yer = n + e;
+    değişken sifir = "000000000000000000";
+    eğer yer > 0 ve yer < n {
+        ver metin_birlestir(metin_birlestir(metin_kes(s, 0, yer), "."), metin_kes(s, yer, n - yer));
+    }
+    değişken ussu = tam_metin((yer - 1) olarak tam64);
+    // JSON'da eski %g düzeni: -4..14 üsleri sabit, üstel
+    // yazımda işaret ve en az iki rakam. 15 ve 16 çağıranda ayrılır.
+    eğer uyum {
+        eğer yer >= -3 ve yer <= 15 {
+            eğer e > 0 { ver metin_birlestir(s, metin_kes(sifir, 0, e)); }
+            ver metin_birlestir(metin_birlestir("0.", metin_kes(sifir, 0, 0 - yer)), s);
+        }
+        eğer yer > 0 { ussu = metin_birlestir("+", ussu); }
+        değilse eğer yer > -9 { ussu = metin_birlestir("-0", tam_metin((1 - yer) olarak tam64)); }
+    }
+    değişken ek = 1 + metin_uzunluk(ussu);
+    eğer n > 1 { ek = ek + 1; }
+    eğer değil uyum ve e > 0 ve e <= ek { ver metin_birlestir(s, metin_kes(sifir, 0, e)); }
+    eğer değil uyum ve yer <= 0 ve 2 - yer <= ek {
+        ver metin_birlestir(metin_birlestir("0.", metin_kes(sifir, 0, 0 - yer)), s);
+    }
+    eğer n > 1 { s = metin_birlestir(metin_birlestir(metin_kes(s, 0, 1), "."), metin_kes(s, 1, n - 1)); }
+    ver metin_birlestir(metin_birlestir(s, "e"), ussu);
+}
+
+// Beş göze ile yüksek basamakları taşı. Her kırpmada sonuç >= 10^36,
+// atılan parça < 1 göze birimi. En çok 90 çarpımda bağıl eksik
+// < 10^-33, son değer < 10^45 olduğundan mutlak eksik < 10^12.
+// 19. rakam için en az 18 basamak atılacak. Alt 18 basamağa 10^12
+// eklemek elde üretebiliyorsa veya kalıntı sıfır görünüyorsa tam yola dön.
+yapı KsUst { ust: tam64; orta: tam64; kayma: tam32; }
+
+// python3 -B tests/hiz195/kuvvet.py · 2 veya 5'in 128'in katı
+// kuvvetlerinin ilk 36 rakamı. Kırpma aşağı, bağıl hata < 10^-35.
+yapı KsKuvvet { a: tam64; b: tam64; c: tam64; d: tam64; kayma: tam32; }
+
+işlev ks_kuvvet(grup: tam32) -> KsKuvvet {
+    eğer grup == 1 { ver KsKuvvet { a: 431768211, b: 463374607, c: 920938463, d: 340282366, kayma: 3 }; }
+    eğer grup == 2 { ver KsKuvvet { a: 8687907, b: 423570985, c: 237316195, d: 115792089, kayma: 42 }; }
+    eğer grup == 3 { ver KsKuvvet { a: 1436138, b: 122790401, c: 963944792, d: 394020061, kayma: 80 }; }
+    eğer grup == 4 { ver KsKuvvet { a: 982058461, b: 995740249, c: 299425970, d: 134078079, kayma: 119 }; }
+    eğer grup == 5 { ver KsKuvvet { a: 570029132, b: 864117160, c: 762219521, d: 456244061, kayma: 157 }; }
+    eğer grup == 6 { ver KsKuvvet { a: 846250255, b: 514897948, c: 230070893, d: 155251809, kayma: 196 }; }
+    eğer grup == 7 { ver KsKuvvet { a: 916516606, b: 352339784, c: 135665246, d: 528294531, kayma: 234 }; }
+    eğer grup == -1 { ver KsKuvvet { a: 305561419, b: 992184134, c: 705571876, d: 293873587, kayma: 54 }; }
+    eğer grup == -2 { ver KsKuvvet { a: 280039957, b: 538635186, c: 509444462, d: 863616855, kayma: 143 }; }
+    eğer grup == -3 { ver KsKuvvet { a: 583054354, b: 327402455, c: 731564922, d: 253794183, kayma: 233 }; }
+    eğer grup == -4 { ver KsKuvvet { a: 546293383, b: 329096531, c: 120020674, d: 745834073, kayma: 322 }; }
+    eğer grup == -5 { ver KsKuvvet { a: 714112083, b: 975269310, c: 900840303, d: 219180934, kayma: 412 }; }
+    eğer grup == -6 { ver KsKuvvet { a: 336885250, b: 822703650, c: 959713330, d: 644114876, kayma: 501 }; }
+    eğer grup == -7 { ver KsKuvvet { a: 602884245, b: 755640255, c: 786683953, d: 189288349, kayma: 591 }; }
+    eğer grup == -8 { ver KsKuvvet { a: 333101016, b: 772558179, c: 626800345, d: 556268464, kayma: 680 }; }
+    ver KsKuvvet { a: 1, b: 0, c: 0, d: 0, kayma: 0 };
+}
+
+işlev ks_ust(m: tam64, e: tam32) -> KsUst {
+    değişken a = m % 1000000000;
+    değişken b = m / 1000000000;
+    değişken c: tam64 = 0;
+    değişken d: tam64 = 0;
+    değişken f: tam64 = 0;
+    değişken kayma = 0;
+    değişken kalan = e;
+    değişken taban: tam64 = 2;
+    değişken adim = 29;
+    değişken k: tam64 = 536870912;
+    eğer e < 0 {
+        kalan = 0 - e;
+        taban = 5;
+        adim = 12;
+        k = 244140625;
+    }
+    eğer kalan >= 128 {
+        // İki gözeli m ile dört gözeli önekin çarpımı. Ara toplam
+        // 2 × 10^18'i aşmaz. Altıncı göze varsa en alttakini at.
+        değişken t = ks_kuvvet(e / 128);
+        değişken p = a * t.a;
+        değişken q = a * t.b + b * t.a + p / 1000000000;
+        değişken r = a * t.c + b * t.b + q / 1000000000;
+        değişken s = a * t.d + b * t.c + r / 1000000000;
+        f = b * t.d + s / 1000000000;
+        kayma = t.kayma;
+        eğer f >= 1000000000 {
+            a = q % 1000000000;
+            b = r % 1000000000;
+            c = s % 1000000000;
+            d = f % 1000000000;
+            f = f / 1000000000;
+            kayma = kayma + 9;
+        } değilse {
+            a = p % 1000000000;
+            b = q % 1000000000;
+            c = r % 1000000000;
+            d = s % 1000000000;
+        }
+        kalan = kalan % 128;
+    }
+    iken kalan > 0 {
+        eğer kalan < adim {
+            k = 1;
+            iken kalan > 0 { k = k * taban; kalan = kalan - 1; }
+        } değilse { kalan = kalan - adim; }
+        a = a * k;
+        b = b * k + a / 1000000000;
+        c = c * k + b / 1000000000;
+        d = d * k + c / 1000000000;
+        f = f * k + d / 1000000000;
+        eğer f >= 1000000000 {
+            a = b % 1000000000;
+            b = c % 1000000000;
+            c = d % 1000000000;
+            d = f % 1000000000;
+            f = f / 1000000000;
+            kayma = kayma + 9;
+        } değilse {
+            a = a % 1000000000;
+            b = b % 1000000000;
+            c = c % 1000000000;
+            d = d % 1000000000;
+        }
+    }
+    eğer f == 0 veya (kayma > 0 ve (b >= 999999000 veya (a == 0 ve b == 0))) {
+        kayma = -1;
+    }
+    ver KsUst { ust: f * 1000000000 + d, orta: c, kayma: kayma };
+}
+
+işlev ks_ust_bol(t: KsUst, bolen: tam64) -> KsBolum {
+    değişken x = t.ust * (1000000000 / bolen) + t.orta / bolen;
+    ver KsBolum { pay: x, son: (t.orta / (bolen / 10)) % 10, artik: doğru };
+}
+
+işlev ks_aralik(m: tam64, e: tam32, dar: mantıksal, uyum: mantıksal) -> metin {
+    değişken alt: tam64 = 4 * m - 2;
+    eğer dar { alt = alt + 1; }
+    eğer e < -64 veya e > 128 {
+        değişken u = ks_ust(4 * m + 2, e);
+        eğer u.kayma > 0 {
+            değişken v = ks_ust(4 * m, e);
+            değişken w = ks_ust(alt, e);
+            eğer v.kayma == u.kayma ve w.kayma == u.kayma {
+                değişken q: tam64 = 10;
+                değişken s = u.kayma + 19;
+                eğer e < 0 { s = s + e; }
+                iken q <= u.ust / 1000000000 { q = q * 10; s = s + 1; }
+                ver ks_yuvarla(m, ks_ust_bol(w, q), ks_ust_bol(v, q), ks_ust_bol(u, q), s, uyum);
+            }
+        }
+    }
+    değişken ust = ks_carpan(4 * m + 2, e);
+    değişken k = dizi_boyut(ust) - 3;
+    değişken bolen: tam64 = 1;
+    değişken us = 0;
+    eğer e < 0 { us = e; }
+    eğer k >= 0 {
+        us = us + 9 * k;
+        iken bolen <= ust[k + 2] { us = us + 1; bolen = bolen * 10; }
+    }
+    değişken a = ks_bol(ks_carpan(alt, e), k, bolen);
+    değişken b = ks_bol(ks_carpan(4 * m, e), k, bolen);
+    değişken c = ks_bol(ust, k, bolen);
+    ver ks_yuvarla(m, a, b, c, us, uyum);
+}
+
+işlev ks_yuvarla(m: tam64, a: KsBolum, b: KsBolum, c: KsBolum, kayma: tam32, uyum: mantıksal) -> metin {
+    değişken us = kayma;
+    // Tam orta nokta yalnız çift anlamlıya aittir.
+    değişken sol = a.pay;
+    değişken sag = c.pay;
+    eğer m % 2 != 0 veya a.son != 0 veya a.artik { sol = sol + 1; }
+    eğer m % 2 != 0 ve c.son == 0 ve değil c.artik { sag = sag - 1; }
+    değişken x = b.pay;
+    değişken son = b.son;
+    değişken artik = b.artik;
+    iken (sol + 9) / 10 <= sag / 10 {
+        sol = (sol + 9) / 10;
+        sag = sag / 10;
+        artik = artik veya son != 0;
+        son = x % 10;
+        x = x / 10;
+        us = us + 1;
+    }
+    eğer son > 5 veya (son == 5 ve (artik veya x % 2 != 0)) { x = x + 1; }
+    // Tek taraflı aralıkta en yakın ondalık dışarı düşebilir.
+    // Bu durumda %g daha fazla rakam kullanır.
+    eğer uyum ve (x < sol veya x > sag) { ver ""; }
+    eğer x < sol { x = sol; }
+    eğer x > sag { x = sag; }
+    ver ks_yaz(x, us, uyum);
+}
+
+işlev ks_pozitif(x: kesirli64, esik: kesirli64, en_alt: tam32, uyum: mantıksal) -> metin {
+    // İkinin kuvvetleriyle ölçekleme tamdır. Alt normal sayılarda
+    // anlamlıyı sola dayamadan ortak en küçük üsse gelince dur.
+    değişken f = x;
+    değişken e = 0;
+    iken f >= esik * 4294967296.0 { f = f / 4294967296.0; e = e + 32; }
+    iken f >= esik * 2.0 { f = f / 2.0; e = e + 1; }
+    iken f < esik / 2147483648.0 ve e - 32 >= en_alt {
+        f = f * 4294967296.0;
+        e = e - 32;
+    }
+    iken f < esik ve e > en_alt { f = f * 2.0; e = e - 1; }
+    ver ks_aralik(f olarak tam64, e - 2, f == esik ve e > en_alt, uyum);
+}
+
+işlev ks_kisa(x: kesirli64, esik: kesirli64, en_alt: tam32, uyum: mantıksal) -> metin {
+    eğer x == 0.0 veya değil (x - x == 0.0) { ver kesirli_metin(x); }
+    değişken y = x;
+    eğer y < 0.0 { y = -y; }
+    // Alt normallerde 15 rakamlı yazım gereğinden uzun olabilir.
+    // 10^15 ve 10^16'da üstel gösterim seçimi hassasiyete bağlıdır.
+    eğer uyum ve (y < 2.2250738585072014e-308 veya (y >= 1.0e15 ve y < 1.0e17)) {
+        ver kesirli_metin(x);
+    }
+    // 10^k * y < 2^(p-1) / 2 ise son basamakta yarım birimden
+    // az hata vardır. Geri dönüş tutuyorsa başka aday gerekmez.
+    eğer y >= 0.0001 ve y < esik / 2.0 {
+        değişken on = 1.0;
+        değişken k = 0;
+        iken k <= 6 ve y * on < esik / 2.0 {
+            değişken m = (y * on + 0.5) olarak tam64;
+            değişken z = (m olarak kesirli64) / on;
+            eğer z == y {
+                değişken s = ks_yaz(m, 0 - k, uyum);
+                eğer x < 0.0 { ver metin_birlestir("-", s); }
+                ver s;
+            }
+            k = k + 1;
+            on = on * 10.0;
+        }
+    }
+    değişken s = ks_pozitif(y, esik, en_alt, uyum);
+    eğer uyum ve metin_uzunluk(s) == 0 { ver kesirli_metin(x); }
+    eğer x < 0.0 { ver metin_birlestir("-", s); }
+    ver s;
+}
+
+işlev kesirli32_kisa(x: kesirli32) -> metin {
+    ver ks_kisa(x olarak kesirli64, 8388608.0, -149, yanlış);
+}
+
+işlev kesirli64_kisa(x: kesirli64) -> metin {
+    ver ks_kisa(x, 4503599627370496.0, -1074, yanlış);
+}
+
+işlev json_kesirli(x: kesirli64) -> metin {
+    ver ks_kisa(x, 4503599627370496.0, -1074, doğru);
+}
+
+/// @başvuru
+/// @ad JsonDeger JSON’un boş, mantıksal, sayısal, metin, dizi ve nesne değerlerini taşır. | Nesnenin ad ve değer dizileri eş uzunlukta olmalı.
+/// @ad tirnak Tek çift tırnak karakteri üretir. | Yok.
+/// @ad ters_bolu Tek ters eğik çizgi üretir. | Yok.
+/// @ad yaz d değerinden JSON metni üretir. | Sonlu olmayan sayıda boş metin, alan dizileri eş uzunlukta olmalı.
+/// @ad satir_sonu Tek LF baytından bir metin üretir. | Yok.
+/// @ad json_ayristir Tek JSON değeri okur. | bozuk UTF-8, bozuk JSON, 128 kap üstü veya sayı sınırı.
+/// @ad json_alan d nesnesinde anahtarın değerini bulur. | Nesne veya alan yoksa hiç.
+/// @ad json_indeks d dizisindeki i indisli öğeyi verir. | Dizi veya indis yoksa hiç.
+/// @ad json_sayi_al d içindeki tam sayıyı açar. | Başka türde hiç.
+/// @ad json_metin_al d içindeki metni açar. | Başka türde hiç.
+/// @ad json_uzunluk d içindeki öğeleri sayar. | Geçerli ağaç ve eş uzunlukta alan dizileri.
+/// @ad json_ondalik_al d içindeki ondalık değeri açar. | Tamsayı dahil başka türde hiç.
+/// @örnek Nesne alanı ve dizi öğesi okuma
+/// işlev metin_sec(x: seçimlik<metin>) {
+///     eşleş x { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken t = tirnak();
+///     değişken s = metin_birlestir(metin_birlestir("{", t), metin_birlestir("x", t));
+///     eşleş json_ayristir(metin_birlestir(s, ":[7]}")) {
+///         hata(h) => { yazdir_metin(h); ver 1; }
+///         tamam(d) => {
+///             yazdir_metin(yaz(d));
+///             eşleş json_alan(d, "x") {
+///                 hiç => { ver 2; }
+///                 değer(a) => {
+///                     yazdir_tam(json_uzunluk(a));
+///                     eşleş json_indeks(a, 0) {
+///                         hiç => { ver 3; }
+///                         değer(v) => {
+///                             eşleş json_sayi_al(v) {
+///                                 değer(n) => { yazdir_tam64(n); }
+///                                 hiç => { ver 4; }
+///                             }
+///                         }
+///                     }
+///                 }
+///             }
+///         }
+///     }
+///     metin_sec(json_metin_al(JsonDeger::Metin("su")));
+///     eşleş json_ondalik_al(JsonDeger::Ondalik(1.5)) {
+///         değer(x) => { yazdir_tam((x * 2.0) olarak tam32); }
+///         hiç => { ver 5; }
+///     }
+///     yazdir_tam(metin_bayt(ters_bolu(), 0) olarak tam32);
+///     yazdir_tam(metin_bayt(satir_sonu(), 0) olarak tam32);
+///     ver 0;
+/// }
+/// @çıktı
+/// {"x":[7]}
+/// 1
+/// 7
+/// su
+/// 3
+/// 92
+/// 10
+/// @son

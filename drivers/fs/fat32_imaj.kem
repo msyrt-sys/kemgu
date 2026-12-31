@@ -1,5 +1,5 @@
 // FAT32 imaj erişimi: BPB toplamı fiziksel boyu, dizi ise sıfırla tamamlanan öneki temsil eder.
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, yaz_u8, yaz_le32 };
+kullan drivers::ortak::bayt::{ bayt_ekle, bayt_sifir, oku_u8, oku_le32, yaz_u8, yaz_le32 };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::fs::fat32_bicimle::{ FAT32_IMAJ_SINIRI };
@@ -73,21 +73,24 @@ genel işlev imaj_zincir(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64) -> sonuç<D
 genel işlev imaj_dizin(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64) -> sonuç<DizinResmi, metin> {
     değişken zinc: Dizi<tam64> = [];
     eşleş imaj_zincir(imaj, b, ilk) { hata(e) => { ver hata(e); } tamam(v) => { zinc = v; } }
-    değişken baytlar: Dizi<dtam8> = [];
-    değişken konumlar: Dizi<tam32> = [];
+    // Zincir denetimi her kümeyi imaj sınırı içinde ve bir kez kabul eder.
+    değişken kb: tam32 = imaj_kume_bayt(b);
+    değişken boy: tam32 = dizi_boyut(zinc)*kb;
+    değişken baytlar: Dizi<dtam8> = dizi_olustur(boy);
+    değişken konumlar: Dizi<tam32> = dizi_olustur(boy/32);
     değişken i: tam32 = 0;
     iken i < dizi_boyut(zinc) {
         değişken k: tam64 = dizi_al(zinc, i);
         değişken ofs: tam32 = 0;
         eşleş imaj_konum(b, k) { hata(e) => { ver hata(e); } tamam(v) => { ofs = v; } }
+        değişken mevcut: tam32 = dizi_boyut(imaj)-ofs;
+        eğer mevcut < 0 { mevcut=0; }
+        eğer mevcut > kb { mevcut=kb; }
+        bayt_ekle(baytlar,imaj,ofs,mevcut);
+        // Seyrek imajın fiziksel önekinden sonraki baytlar sıfırdır.
+        iken mevcut < kb { dizi_ekle(baytlar,0 olarak dtam8); mevcut=mevcut+1; }
         değişken j: tam32 = 0;
-        iken j < imaj_kume_bayt(b) {
-            değişken v: tam32 = 0;
-            eğer ofs + j < dizi_boyut(imaj) { v = oku_u8(imaj, ofs + j); }
-            dizi_ekle(baytlar, v olarak dtam8);
-            eğer j % 32 == 0 { dizi_ekle(konumlar, ofs + j); }
-            j = j + 1;
-        }
+        iken j < kb { dizi_ekle(konumlar,ofs+j); j=j+32; }
         i = i + 1;
     }
     ver tamam(DizinResmi { baytlar: baytlar, konumlar: konumlar, zincir: zinc });
@@ -98,32 +101,59 @@ genel işlev imaj_kayitlar(r: DizinResmi) -> sonuç<Dizi<FatKayit>, metin> {
     ver imaj_girdi_kayitlari(r.baytlar,dizi_boyut(r.konumlar),girdiler);
 }
 genel işlev imaj_girdi_kayitlari(baytlar: Dizi<dtam8>, adet: tam32, girdiler: Dizi<DizinGirdisi>) -> sonuç<Dizi<FatKayit>,metin> {
-    değişken sonuc: Dizi<FatKayit> = [];
+    değişken bloklar: Dizi<Dizi<dtam8>> = [];
+    dizi_ekle(bloklar,baytlar);
+    ver imaj_parca_kayitlari(bloklar,adet,girdiler);
+}
+// Kısa ad tek sektörde, LFN başlangıcı önceki sektörde olabilir.
+// bas ve son bütün dizindeki yuva numaralarıdır.
+genel işlev imaj_parca_kayitlari(bloklar: Dizi<Dizi<dtam8>>,adet: tam32,girdiler: Dizi<DizinGirdisi>) -> sonuç<Dizi<FatKayit>,metin> {
+    değişken sonuc: Dizi<FatKayit> = dizi_olustur(dizi_boyut(girdiler));
+    değişken ham: Dizi<tam8> = dizi_olustur(11);
+    iken dizi_boyut(ham)<11 { dizi_ekle(ham,0 olarak tam8); }
     değişken i: tam32 = 0;
     değişken bas: tam32 = 0;
     değişken g: tam32 = 0;
-    iken i < adet {
-        değişken ilk: tam32 = oku_u8(baytlar, i * 32);
-        değişken oz: tam32 = oku_u8(baytlar, i * 32 + 11);
-        eğer ilk == 0 { ver tamam(sonuc); }
-        eğer ilk == 229 veya ((oz & 8) != 0 ve oz != 15) { bas = i + 1; }
-        değilse eğer oz != 15 {
-            eğer g >= dizi_boyut(girdiler) { ver hata("dizin esleme"); }
-            değişken v: DizinGirdisi = dizi_al(girdiler, g);
-            değişken kisa: metin = "";
-            değişken j: tam32 = 0;
-            iken j < 11 { kisa = metin_birlestir(kisa, kod_metin(oku_u8(baytlar, i * 32 + j))); j = j + 1; }
-            dizi_ekle(sonuc, FatKayit { ad: v.ad, kisa: kisa, ozellik: v.ozellik, ilk: v.ilk_kume, boyut: v.boyut, bas: bas, son: i });
-            g = g + 1; bas = i + 1;
+    için baytlar: bloklar {
+        eğer dizi_boyut(baytlar)%32!=0 { ver hata("kisa dizin"); }
+        değişken ofs: tam32=0;
+        iken i < adet ve ofs<dizi_boyut(baytlar) {
+            değişken ilk: tam32 = oku_u8(baytlar, ofs);
+            değişken oz: tam32 = oku_u8(baytlar, ofs + 11);
+            eğer ilk == 0 { ver tamam(sonuc); }
+            eğer ilk == 229 veya ((oz & 8) != 0 ve oz != 15) { bas = i + 1; }
+            değilse eğer oz != 15 {
+                eğer g >= dizi_boyut(girdiler) { ver hata("dizin esleme"); }
+                değişken v: DizinGirdisi = dizi_al(girdiler, g);
+                değişken kisa: metin = "";
+                değişken j: tam32 = 0;
+                // Baytlarla kod noktaları yalnız sıfırsız ASCII için aynıdır.
+                değişken ascii: mantıksal=doğru;
+                iken j < 11 ve ascii {
+                    değişken kod: tam32=oku_u8(baytlar,ofs+j);
+                    ascii=kod>0 ve kod<128;
+                    ham[j]=kod olarak tam8;
+                    j=j+1;
+                }
+                eğer ascii { kisa=metin_baytlardan(ham,0,11); }
+                değilse {
+                    j=0;
+                    iken j < 11 { kisa = metin_birlestir(kisa, kod_metin(oku_u8(baytlar, ofs + j))); j = j + 1; }
+                }
+                dizi_ekle(sonuc, FatKayit { ad: v.ad, kisa: kisa, ozellik: v.ozellik, ilk: v.ilk_kume, boyut: v.boyut, bas: bas, son: i });
+                g = g + 1; bas = i + 1;
+            }
+            i = i + 1; ofs=ofs+32;
         }
-        i = i + 1;
     }
+    eğer i!=adet { ver hata("dizin esleme"); }
     ver tamam(sonuc);
 }
 işlev ascii_esit(a: metin, b: metin) -> mantıksal {
-    eğer metin_uzunluk(a) != metin_uzunluk(b) { ver yanlış; }
+    değişken n: tam32 = metin_uzunluk(a);
+    eğer n != metin_uzunluk(b) { ver yanlış; }
     değişken i: tam32 = 0;
-    iken i < (metin_uzunluk(a) olarak tam32) {
+    iken i < n {
         değişken x: tam32 = (metin_bayt(a, i) olarak tam32) & 255;
         değişken y: tam32 = (metin_bayt(b, i) olarak tam32) & 255;
         eğer x >= 97 ve x <= 122 { x = x - 32; }
@@ -169,6 +199,10 @@ genel işlev imaj_kisa_alanlari(ks: Dizi<FatKayit>,ad: metin) -> sonuç<Dizi<met
 genel işlev imaj_bul(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64, ad: metin) -> sonuç<FatKayit, metin> {
     değişken r: DizinResmi = dizin_resmi_bos();
     eşleş imaj_dizin(imaj, b, ilk) { hata(e) => { ver hata(e); } tamam(v) => { r = v; } }
+    ver imaj_resimde_bul(r,ad);
+}
+// Silen de aynı görüntüdeki yuvaları kullanır. Arada imaj değişmez.
+genel işlev imaj_resimde_bul(r: DizinResmi,ad: metin) -> sonuç<FatKayit,metin> {
     değişken ks: Dizi<FatKayit> = [];
     eşleş imaj_kayitlar(r) { hata(e) => { ver hata(e); } tamam(v) => { ks = v; } }
     değişken i: tam32=imaj_ad_sec(ks,ad);

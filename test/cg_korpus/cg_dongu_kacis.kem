@@ -1,0 +1,118 @@
+// [D-1624] Döngünün ayırdığı değer dışarı çıkıyorsa döngü kapalı değildir: atama, ekleme, alan, `seçimlik`, `&değişken` parametre,
+// takma ad, `ver`. `kapalı` yazan döngü kendi bölgesindedir. Döngüden sonra hepsi okunur.
+yapı K { ad: metin; xs: Dizi<tam32>; n: tam32; }
+yapı N { x: tam32; y: tam32; }
+küresel değişken G: *tam32 = boş;
+işlev sakla(xs: Dizi<tam32>) -> tam32 { güvensiz { G = (&xs[0]) olarak *tam32; } ver 0; }
+işlev yaz_r(r: &değişken K, i: tam32) -> tam32 { r.ad = metin_birlestir("r", tam_metin(i olarak tam64)); ver 0; }
+işlev it(xs: Dizi<metin>, i: tam32) -> tam32 { dizi_ekle(xs, metin_birlestir("i", tam_metin(i olarak tam64))); ver 0; }
+işlev yeni(i: tam32) -> Dizi<tam32> { değişken r: Dizi<tam32> = [i]; dizi_ekle(r, i + 1); ver r; }
+işlev bul(n: tam32) -> metin {
+    değişken i: tam32 = 0;
+    iken i < n { değişken s: metin = metin_birlestir("b", tam_metin(i olarak tam64)); eğer i == 5 { ver s; } i = i + 1; }
+    ver "";
+}
+// Tur başında boşaltılan bölgede yeni `s`, önceki turun ekleme tamponunun yerine düşebilir: tampon unutulmazsa eski boyun ardına eklenir.
+işlev tampon(n: tam32) -> tam32 {
+    değişken h: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken u: tam32 = 0;
+        eğer i % 2 == 1 { değişken z: metin = metin_birlestir("0123456789abcdef", "g"); u = metin_uzunluk(z); }
+        değişken s: metin = metin_birlestir("a", "b");
+        değişken t: metin = metin_birlestir("ccccc", "ddddd");
+        s = metin_birlestir(s, "0123456789abcdefghijklmnopqrstuvwxyz");
+        değişken b: Dizi<tam32> = dizi_olustur(12000);
+        dizi_ekle(b, u);
+        eğer (metin_uzunluk(s) != 38) veya (metin_esit(t, "cccccddddd") == yanlış) { h = h + 1; }
+        i = i + 1;
+    }
+    ver h;
+}
+işlev say(n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n { değişken s: metin = metin_birlestir("b", tam_metin(i olarak tam64)); eğer metin_uzunluk(s) == 3 { ver i + metin_uzunluk(s); } i = i + 1; }
+    ver 0;
+}
+işlev ic_ice(n: tam32) -> tam32 {
+    değişken t: tam32 = 0;
+    değişken a: tam32 = 0;
+    iken a < n {
+        değişken d: Dizi<metin> = ["q"];
+        değişken b: tam32 = 0;
+        iken b < 3 {
+            değişken z: metin = metin_birlestir(d[0], tam_metin(b olarak tam64));
+            t = t + metin_uzunluk(z);
+            b = b + 1;
+        }
+        dizi_ekle(d, metin_birlestir(d[0], "w"));
+        için e: d { değişken y: metin = metin_birlestir(e, e); t = t + metin_uzunluk(y); }
+        a = a + 1;
+        eğer t > 5000 { ver t; }
+    }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken son: metin = "";
+    değişken ms: Dizi<metin> = [];
+    değişken ds: Dizi<Dizi<tam32>> = [];
+    değişken k = K { ad: "", xs: [0], n: 0 };
+    değişken sm: seçimlik<metin> = hiç;
+    değişken k2 = K { ad: "", xs: [0], n: 0 };
+    değişken sk: Dizi<tam32> = [0, 0, 0];
+    değişken top: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < 50 { son = metin_birlestir("s", tam_metin(i olarak tam64)); i = i + 1; }
+    i = 0;
+    iken i < 50 { dizi_ekle(ms, metin_birlestir("m", tam_metin(i olarak tam64))); i = i + 1; }
+    i = 0;
+    iken i < 50 { değişken q: Dizi<tam32> = [i, 1, 2]; dizi_ekle(ds, q); i = i + 1; }
+    i = 0;
+    iken i < 50 { k.ad = metin_birlestir("k", tam_metin(i olarak tam64)); k.xs = yeni(i); i = i + 1; }
+    i = 0;
+    iken i < 50 { sm = değer(metin_birlestir("o", tam_metin(i olarak tam64))); i = i + 1; }
+    i = 0;
+    iken i < 50 { yaz_r(&değişken k2, i); i = i + 1; }
+    i = 0;
+    iken i < 50 { it(ms, i); i = i + 1; }
+    i = 0;
+    iken i < 50 { değişken g: Dizi<tam32> = ds[i]; dizi_ekle(g, 100 + i); i = i + 1; }
+    i = 0;
+    iken i < 50 { için g: ds { dizi_ekle(g, i); } i = i + 1; }
+    i = 0;
+    iken i < 50 { değişken q: Dizi<tam32> = [i, 1, 2]; sakla(q); i = i + 1; }   // çağrılan, adresi küresele koyar
+    güvensiz { eğer (G olarak tam64) != 0 { yazdir_tam(49); } }   // `&xs[0]` geçici kopyanın adresidir: döndükten sonra okunmaz
+    değişken go: Dizi<metin> = [];
+    i = 0;
+    iken i < 50 {   // gövdedeki adaş, kendisinden önceki yazımı örtmez
+        dizi_ekle(go, metin_birlestir("g", tam_metin(i olarak tam64)));
+        eğer i > 3 { değişken go: Dizi<metin> = ["q"]; dizi_ekle(go, "a"); }
+        i = i + 1;
+    }
+    yazdir(go[7]);
+    değişken dm: Dizi<Dizi<metin>> = [["bir"], ["iki"]];
+    i = 0;
+    iken i < 50 { için g: dm { dizi_ekle(g, metin_birlestir("g", tam_metin(i olarak tam64))); } i = i + 1; }
+    için g: dm { dizi_ekle(g, metin_birlestir("h", g[0])); }
+    yazdir(dm[0][1]); yazdir(dm[1][50]); yazdir(dm[1][51]); yazdir_tam(tampon(12));
+    i = 0;
+    iken i < 50 { dizi_ekle(sk, metin_uzunluk(metin_birlestir("a", "b"))); i = i + 1; }
+    i = 0;
+    iken i < 5000 {   // kapalı
+        değişken s: metin = "";
+        değişken j: tam32 = 0;
+        iken j < 4 { s = metin_birlestir(s, "ab"); j = j + 1; }
+        değişken ns: Dizi<N> = [N { x: i, y: 1 }];
+        değişken y: Dizi<tam32> = yeni(i);
+        sk[1] = sk[1] + metin_uzunluk(s) + ns[0].y;
+        dizi_yaz(sk, 2, y[1]);
+        k.n = k.n + metin_uzunluk(metin_birlestir(k.ad, ms[i % 50]));
+        top = top + (ns[0].x olarak tam64);
+        i = i + 1;
+    }
+    yazdir(son); yazdir(ms[3]); yazdir(ms[99]); yazdir_tam(ds[7][0]); yazdir_tam(ds[49][3]); yazdir_tam(ds[49][53]); yazdir(k.ad); yazdir_tam(k.xs[1]);
+    eşleş sm { değer(v) => { yazdir(v); } hiç => { } }
+    yazdir(k2.ad); yazdir_tam(dizi_boyut(sk)); yazdir_tam(sk[1]); yazdir_tam(sk[2]); yazdir_tam(sk[52]); yazdir_tam(k.n); yazdir_tam64(top);
+    yazdir(bul(9)); yazdir_tam(say(200)); yazdir_tam(ic_ice(1000));
+    ver 42;
+}

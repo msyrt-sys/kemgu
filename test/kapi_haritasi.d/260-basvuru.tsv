@@ -1,0 +1,7 @@
+belgeler/kitaplik/*	calistir_surucu_konak
+tests/basvuru260/*	calistir_surucu_konak
++tools/belge/*260.py	calistir_surucu_konak
++stdlib/*.kem	calistir_surucu_konak
++tests/drivers/mk/260-basvuru.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex260*	calistir_belge_baglari calistir_surucu_konak
+otomasyon/chatgpt/codex260*	calistir_belge_baglari

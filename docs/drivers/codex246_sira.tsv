@@ -1,0 +1,36 @@
+köken	iş	bayt	C/son_%	C ARM64	KEMGU ARM64
+arama	tablo.zincir	64	42.46	clig_tablo_zincir sıfırdan doğrusal tarar	tablo_yokla genel kova hesabı ve iki yoklamadan sonra tablo_zincir çağırır
+arama	metin.sirala	2048	61.50	qsort_r içinde c_kiyas doğrudan strcmp yoluna dallanır	aynı qsort_r içinde sozluk_karsilastir iki kdl.bayt_ilerle ile başlar
+arama	metin.sozluk	64	67.67	strcmp dönüşü işarete indirgenir	sozluk_karsilastir ilk baytlarda iki kdl.bayt_ilerle çağırır
+arama	metin.sirala	32768	70.92	qsort_r içinde c_kiyas doğrudan strcmp yoluna dallanır	aynı qsort_r içinde sozluk_karsilastir iki kdl.bayt_ilerle ile başlar
+arama	metin.sirala	64	75.90	qsort_r içinde c_kiyas doğrudan strcmp yoluna dallanır	aynı qsort_r içinde sozluk_karsilastir iki kdl.bayt_ilerle ile başlar
+arama	metin.sozluk	2048	87.50	strcmp dönüşü işarete indirgenir	sozluk_karsilastir ilk baytlarda iki kdl.bayt_ilerle çağırır
+arama	metin.sozluk	32768	100.00	strcmp dönüşü işarete indirgenir	sozluk_karsilastir ilk baytlarda iki kdl.bayt_ilerle çağırır
+arama	metin.uzun	64	102.85	strlen ve memmem çağrıları	metin_coklu_indeks iki uçta cmeq ile aday eler, gerektiğinde eşleşme dizisi kurar
+ayırma ve kopya	metin.birlestir_liste	64	42.76	tek ayırma, strb ile virgül ve memcpy ile parça	birlestir_liste boy geçişinden sonra parçayı ve ayracı kdl_metin_biriktir ile ekler
+ayırma ve kopya	metin.tekrarla	32768	50.50	tek kdl_bolge_ayir ardından sabit adet için açılmış memcpy çağrıları	tekrarla küçükte kdl_metin_dort_r, ortada kdl_metin_biriktir, büyükte ara dizi ve son kopya
+ayırma ve kopya	metin.tekrarla	64	54.35	tek kdl_bolge_ayir ardından sabit adet için açılmış memcpy çağrıları	tekrarla küçükte kdl_metin_dort_r, ortada kdl_metin_biriktir, büyükte ara dizi ve son kopya
+ayırma ve kopya	metin.tekrarla	2048	54.88	tek kdl_bolge_ayir ardından sabit adet için açılmış memcpy çağrıları	tekrarla küçükte kdl_metin_dort_r, ortada kdl_metin_biriktir, büyükte ara dizi ve son kopya
+ayırma ve kopya	dosya.cok_satir	64	60.87	fopen ve __getdelim ardından memchr ve memcpy	oku_satirlar ayrıca kdl_dosya_boyut, parça okuma ve bayt dönüşümü yapar
+ayırma ve kopya	metin.birlestir_liste	2048	67.86	tek ayırma, strb ile virgül ve memcpy ile parça	birlestir_liste boy geçişinden sonra parçayı ve ayracı kdl_metin_biriktir ile ekler
+ayırma ve kopya	dosya.cok_satir	2048	79.58	fopen ve __getdelim ardından memchr ve memcpy	oku_satirlar ayrıca kdl_dosya_boyut, parça okuma ve bayt dönüşümü yapar
+ayırma ve kopya	metin.birlestir_liste	32768	86.99	tek ayırma, strb ile virgül ve memcpy ile parça	birlestir_liste boy geçişinden sonra parçayı ve ayracı kdl_metin_biriktir ile ekler
+ayırma ve yazma	tablo.kur	64	19.94	kur215 yalnız işaretleri memset ile silip strb ile yazar	tablo_olustur üç alanı sıfırlar, tablo_koy ve tablo_bul ayrı çağrılır
+ayırma ve yazma	tablo.buyut	2048	20.04	kur215 ikinci tabloda ldrb ve and ile boşluk arar	lig_tablo_buyut her canlı yuvada güncellemeyi de sınayan tablo_koy çağırır
+ayırma ve yazma	tablo.kur	2048	21.09	kur215 yalnız işaretleri memset ile silip strb ile yazar	tablo_olustur üç alanı sıfırlar, tablo_koy ve tablo_bul ayrı çağrılır
+ayırma ve yazma	tablo.buyut	64	22.89	kur215 ikinci tabloda ldrb ve and ile boşluk arar	lig_tablo_buyut her canlı yuvada güncellemeyi de sınayan tablo_koy çağırır
+ayırma ve yazma	tablo.kur	32768	24.75	kur215 yalnız işaretleri memset ile silip strb ile yazar	tablo_olustur üç alanı sıfırlar, tablo_koy ve tablo_bul ayrı çağrılır
+ayırma ve yazma	tablo.buyut	32768	33.22	kur215 ikinci tabloda ldrb ve and ile boşluk arar	lig_tablo_buyut her canlı yuvada güncellemeyi de sınayan tablo_koy çağırır
+dönüşüm	metin.buyuk_i	64	62.06	strlen ve tek ayırmadan sonra ldrb ve strb ile genişletir	buyukharf ASCII sınamasından sonra ara dizi ve kdl_metin_baytlardan_r kullanır
+dönüşüm	json.tam_oku	3	75.65	__isoc23_strtoll ve bitiş baytı sınaması	json_ayristir strlen, işaret, baştaki sıfır, kesir ve genel hata yolu taşır
+dönüşüm	metin.buyuk_i	2048	76.15	strlen ve tek ayırmadan sonra ldrb ve strb ile genişletir	buyukharf ASCII sınamasından sonra ara dizi ve kdl_metin_baytlardan_r kullanır
+dönüşüm	metin.buyuk_i	32768	76.85	strlen ve tek ayırmadan sonra ldrb ve strb ile genişletir	buyukharf ASCII sınamasından sonra ara dizi ve kdl_metin_baytlardan_r kullanır
+dönüşüm	metin.kod_noktalari	32768	81.15	kod202 genişletirken orr ile yüksek bitleri toplar	kod_noktalari önce sminv ile ASCII öneki bulur, sonra genişletir
+dönüşüm	metin.kod_noktalari	2048	82.59	kod202 genişletirken orr ile yüksek bitleri toplar	kod_noktalari önce sminv ile ASCII öneki bulur, sonra genişletir
+dönüşüm	metin.kod_noktalari	64	88.87	kod202 genişletirken orr ile yüksek bitleri toplar	kod_noktalari önce sminv ile ASCII öneki bulur, sonra genişletir
+dönüşüm	json.json_ayristir	64	93.55	clig_json_json_ayristir yalın dizgiyi cmeq ile sınar ve tek tampon yazar	json_ayristir ayrı json_yalin ve kdl_metin_baytlardan_r çağırır, özel baytlar genel yola gider
+dönüşüm	json.json_ayristir	32768	99.43	clig_json_json_ayristir yalın dizgiyi cmeq ile sınar ve tek tampon yazar	json_ayristir ayrı json_yalin ve kdl_metin_baytlardan_r çağırır, özel baytlar genel yola gider
+dönüşüm	json.json_ayristir	2048	102.62	clig_json_json_ayristir yalın dizgiyi cmeq ile sınar ve tek tampon yazar	json_ayristir ayrı json_yalin ve kdl_metin_baytlardan_r çağırır, özel baytlar genel yola gider
+üyelik	dizi.benzersiz	32768	13.01	kur215 çarpım ve and ile kova seçer, ldrb ile doluluğa bakar	benzersiz küçükte dizi_uye, uzunda dizi_kume_alti ile cmeq ve addv kullanır
+üyelik	dizi.benzersiz	2048	23.67	kur215 çarpım ve and ile kova seçer, ldrb ile doluluğa bakar	benzersiz küçükte dizi_uye, uzunda dizi_kume_alti ile cmeq ve addv kullanır
+üyelik	dizi.benzersiz	64	80.18	kur215 çarpım ve and ile kova seçer, ldrb ile doluluğa bakar	benzersiz küçükte dizi_uye, uzunda dizi_kume_alti ile cmeq ve addv kullanır

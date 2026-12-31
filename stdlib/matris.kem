@@ -48,9 +48,12 @@ işlev mat_bicim(m: Dizi<tam32>, satir: tam32, sutun: tam32, ileti: metin) {
 // sınır denetimi görmüyor ve komşu satırın elemanı dönüyordu. Geçersiz konum -1'dir: dizi erişimi panikler.
 // [D-1140] Dizi tam satırlardan oluşmuyorsa `sutun` yanlıştır: panik.
 işlev mat_konum(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32) -> tam32 {
-    eğer sutun > 0 { eğer dizi_boyut(m) % sutun != 0 { panikle("PANIK: matris boyutu diziye uymuyor (mat_al, mat_yaz)"); } }
+    eğer sutun <= 0 { ver 0 - 1; }
+    değişken boy = dizi_boyut(m);
+    değişken satir = boy / sutun;
+    eğer satir * sutun != boy { panikle("PANIK: matris boyutu diziye uymuyor (mat_al, mat_yaz)"); }
     eğer (j < 0) veya (j >= sutun) { ver 0 - 1; }
-    eğer (i < 0) veya (i > dizi_boyut(m) / sutun) { ver 0 - 1; }
+    eğer (i < 0) veya (i > satir) { ver 0 - 1; }
     ver i * sutun + j;
 }
 
@@ -70,10 +73,10 @@ genel işlev mat_yaz(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32, deger: ta
 
 // Sabit değerle doldurulmuş satir x sutun matris. Eksi boyut ve tam32'ye sığmayan eleman sayısı panik.
 genel işlev mat_olustur(satir: tam32, sutun: tam32, deger: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     değişken boy: tam64 = (satir olarak tam64) * (sutun olarak tam64);
     eğer (satir < 0) veya (sutun < 0) veya (boy > 2147483647) { panikle("PANIK: matris boyutu gecersiz (mat_olustur)"); }
     değişken n: tam32 = boy olarak tam32;
+    değişken sonuc: Dizi<tam32> = dizi_olustur(n);
     değişken i: tam32 = 0;
     iken i < n {
         dizi_ekle(sonuc, deger);
@@ -84,8 +87,8 @@ genel işlev mat_olustur(satir: tam32, sutun: tam32, deger: tam32) -> Dizi<tam32
 
 // n x n birim matris (köşegen 1, kalan 0). Eksi boyut ve tam32'ye sığmayan eleman sayısı panik.
 genel işlev mat_birim(n: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     eğer (n < 0) veya ((n olarak tam64) * (n olarak tam64) > 2147483647) { panikle("PANIK: matris boyutu gecersiz (mat_birim)"); }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(n * n);
     değişken i: tam32 = 0;
     iken i < n {
         değişken j: tam32 = 0;
@@ -104,14 +107,33 @@ genel işlev mat_birim(n: tam32) -> Dizi<tam32> {
 
 // --- Eleman-bazlı işlemler (biçimden bağımsız — aynı uzunluk yeter) ---
 
+// Boyu doğrulanmış çıktı. Vektör yazımı yalnız geçerli öğelere yapılır.
+işlev mat_tampon(n: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n { dizi_ekle(d, 0); i = i + 1; }
+    ver d;
+}
+
 // Toplam — a + b, eleman bazlı. Boyları farklıysa panik (eskiden b'nin fazlası atlanıyordu).
 genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     değişken n: tam32 = mat_eleman_sayisi(a);
     eğer mat_eleman_sayisi(b) != n { panikle("PANIK: matris boylari farkli (mat_topla)"); }
-    değişken i: tam32 = 0;
+    değişken sonuc = mat_tampon(n);
+    değişken i = 0;
+    // Aynı işaretli iki girdinin toplamı işaret değiştirdiyse taşmıştır.
+    iken i <= n - 16 {
+        değişken x: vektör<tam32, 16> = vektor_yukle(a, i);
+        değişken y: vektör<tam32, 16> = vektor_yukle(b, i);
+        değişken z = x + y;
+        eğer vektor_min((x ^ z) & (y ^ z)) < 0 {
+            panikle("PANIK: sonuc donus tipine sigmiyor (mat_topla)");
+        }
+        vektor_sakla(sonuc, i, z);
+        i = i + 16;
+    }
     iken i < n {
-        dizi_ekle(sonuc, tam32_sigdir((a[i] olarak tam64) + (b[i] olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_topla)"));
+        sonuc[i] = tam32_sigdir((a[i] olarak tam64) + (b[i] olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_topla)");
         i = i + 1;
     }
     ver sonuc;
@@ -119,25 +141,241 @@ genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
 
 // Skaler çarpım — k * m, eleman bazlı.
 genel işlev mat_skaler_carp(m: Dizi<tam32>, k: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
-    için x: m {
-        dizi_ekle(sonuc, tam32_sigdir((k olarak tam64) * (x olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_skaler_carp)"));
+    değişken n = dizi_boyut(m);
+    değişken sonuc = mat_tampon(n);
+    değişken i = 0;
+    değişken çarpan: vektör<tam32, 16> = vektor_doldur(k);
+    değişken alt: vektör<tam32, 16> = vektor_doldur(0);
+    değişken üst = alt;
+    iken i <= n - 16 {
+        değişken x: vektör<tam32, 16> = vektor_yukle(m, i);
+        alt = vektor_sec(vektor_kucuk(x, alt), x, alt);
+        üst = vektor_sec(vektor_buyuk(x, üst), x, üst);
+        vektor_sakla(sonuc, i, x * çarpan);
+        i = i + 16;
+    }
+    // Sabit çarpanla uç değerlerin ikisi de sığıyorsa ara değerler sığar.
+    değişken ileti = "PANIK: sonuc donus tipine sigmiyor (mat_skaler_carp)";
+    tam32_sigdir((k olarak tam64) * (vektor_min(alt) olarak tam64), ileti);
+    tam32_sigdir((k olarak tam64) * (vektor_max(üst) olarak tam64), ileti);
+    iken i < n {
+        sonuc[i] = tam32_sigdir((k olarak tam64) * (m[i] olarak tam64), ileti);
+        i = i + 1;
     }
     ver sonuc;
 }
 
 // --- Biçimli işlemler ---
 
+// Dar şerit yolu yalnız n * max|a| * max|b| <= INT_MAX ise çalışır.
+// -2^31 değerinin mutlak değeri tam64 içinde alınır.
+işlev mat_buyukluk(d: Dizi<tam32>) -> tam64 {
+    değişken i = 0;
+    değişken alt: vektör<tam32, 16> = vektor_doldur(0);
+    değişken ust = alt;
+    iken i <= dizi_boyut(d) - 16 {
+        değişken v: vektör<tam32, 16> = vektor_yukle(d, i);
+        alt = vektor_sec(vektor_kucuk(v, alt), v, alt);
+        ust = vektor_sec(vektor_buyuk(v, ust), v, ust);
+        i = i + 16;
+    }
+    değişken en = vektor_max(ust) olarak tam64;
+    değişken eksi = 0 - (vektor_min(alt) olarak tam64);
+    eğer eksi > en { en = eksi; }
+    iken i < dizi_boyut(d) {
+        değişken x = d[i] olarak tam64;
+        eğer x > en { en = x; }
+        eğer 0 - x > en { en = 0 - x; }
+        i = i + 1;
+    }
+    ver en;
+}
+
+// Sağdan 128 × 16 paneli bir kez paketle. Dört satır aynı şeritleri
+// yeniden kullanır. Artan satırlar ve sütunlar dolgu okumaz.
+işlev mat_panel(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32) -> Dizi<tam32> {
+    değişken c = mat_olustur(m, p, 0);
+    değişken paket = mat_olustur(128, 16, 0);
+    değişken j = 0;
+    iken j <= p - 16 {
+        değişken bas = 0;
+        iken bas < n {
+            değişken boy = n - bas;
+            eğer boy > 128 { boy = 128; }
+            değişken k = 0;
+            iken k < boy {
+                değişken v: vektör<tam32, 16> = vektor_yukle(b, (bas + k) * p + j);
+                vektor_sakla(paket, k * 16, v);
+                k = k + 1;
+            }
+            değişken i = 0;
+            iken i <= m - 4 {
+                değişken t = i * p + j;
+                değişken s0: vektör<tam32, 16> = vektor_yukle(c, t);
+                değişken s1: vektör<tam32, 16> = vektor_yukle(c, t + p);
+                değişken s2: vektör<tam32, 16> = vektor_yukle(c, t + 2 * p);
+                değişken s3: vektör<tam32, 16> = vektor_yukle(c, t + 3 * p);
+                k = 0;
+                iken k < boy {
+                    değişken h = i * n + bas + k;
+                    değişken x0: vektör<tam32, 16> = vektor_doldur(a[h]);
+                    değişken x1: vektör<tam32, 16> = vektor_doldur(a[h + n]);
+                    değişken x2: vektör<tam32, 16> = vektor_doldur(a[h + 2 * n]);
+                    değişken x3: vektör<tam32, 16> = vektor_doldur(a[h + 3 * n]);
+                    değişken y: vektör<tam32, 16> = vektor_yukle(paket, k * 16);
+                    s0 = s0 + x0 * y;
+                    s1 = s1 + x1 * y;
+                    s2 = s2 + x2 * y;
+                    s3 = s3 + x3 * y;
+                    k = k + 1;
+                }
+                vektor_sakla(c, t, s0);
+                vektor_sakla(c, t + p, s1);
+                vektor_sakla(c, t + 2 * p, s2);
+                vektor_sakla(c, t + 3 * p, s3);
+                i = i + 4;
+            }
+            iken i < m {
+                değişken t = i * p + j;
+                değişken s: vektör<tam32, 16> = vektor_yukle(c, t);
+                k = 0;
+                iken k < boy {
+                    değişken x: vektör<tam32, 16> = vektor_doldur(a[i * n + bas + k]);
+                    değişken y: vektör<tam32, 16> = vektor_yukle(paket, k * 16);
+                    s = s + x * y;
+                    k = k + 1;
+                }
+                vektor_sakla(c, t, s);
+                i = i + 1;
+            }
+            bas = bas + boy;
+        }
+        j = j + 16;
+    }
+    iken j < p {
+        değişken i = 0;
+        iken i < m {
+            değişken s = 0;
+            değişken k = 0;
+            iken k < n { s = s + a[i*n+k] * b[k*p+j]; k = k + 1; }
+            c[i*p+j] = s;
+            i = i + 1;
+        }
+        j = j + 1;
+    }
+    ver c;
+}
+
 // Matris çarpımı — a (m x n) çarpı b (n x p) = sonuç (m x p). O(mnp). Boyutlar dizilere uymuyorsa panik.
 genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
                m: tam32, n: tam32, p: tam32) -> Dizi<tam32> {
     mat_bicim(a, m, n, "PANIK: matris boyutu diziye uymuyor (mat_carp)");
     mat_bicim(b, n, p, "PANIK: matris boyutu diziye uymuyor (mat_carp)");
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken boy = (m olarak tam64) * (p olarak tam64);
+    eğer boy > 2147483647 { boy = 0; }
+    eğer n == 0 ve boy > 0 { ver mat_olustur(m, p, 0); }
+    eğer m >= 8 ve n >= 32 ve p >= 16 ve boy > 0 {
+        değişken sinir: tam64 = 2147483647;
+        eğer mat_buyukluk(a) * mat_buyukluk(b) <= sinir / (n olarak tam64) {
+            ver mat_panel(a, b, m, n, p);
+        }
+    }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(boy olarak tam32);
     değişken i: tam32 = 0;
     iken i < m {
         değişken j: tam32 = 0;
-        iken j < p {
+        // Sütunları küçük bloklarda işle. Her k adımında sağ satırı
+        // ardışık oku, sonuç başına k sırasını ve geniş toplamı koru.
+        iken n > 0 ve j < p - 7 {
+            // İlk çarpım iki toplamı doğrudan kurar. Kalan döngü
+            // küçük matrislerde de bir tur daha az çalışır.
+            değişken ilk = a[i * n] olarak tam64;
+            değişken ilk0 = ilk * (b[j + 0] olarak tam64);
+            değişken ust0 = ilk0 >> 32;
+            değişken alt0 = ilk0 & 4294967295;
+            değişken ilk1 = ilk * (b[j + 1] olarak tam64);
+            değişken ust1 = ilk1 >> 32;
+            değişken alt1 = ilk1 & 4294967295;
+            değişken ilk2 = ilk * (b[j + 2] olarak tam64);
+            değişken ust2 = ilk2 >> 32;
+            değişken alt2 = ilk2 & 4294967295;
+            değişken ilk3 = ilk * (b[j + 3] olarak tam64);
+            değişken ust3 = ilk3 >> 32;
+            değişken alt3 = ilk3 & 4294967295;
+            değişken ilk4 = ilk * (b[j + 4] olarak tam64);
+            değişken ust4 = ilk4 >> 32;
+            değişken alt4 = ilk4 & 4294967295;
+            değişken ilk5 = ilk * (b[j + 5] olarak tam64);
+            değişken ust5 = ilk5 >> 32;
+            değişken alt5 = ilk5 & 4294967295;
+            değişken ilk6 = ilk * (b[j + 6] olarak tam64);
+            değişken ust6 = ilk6 >> 32;
+            değişken alt6 = ilk6 & 4294967295;
+            değişken ilk7 = ilk * (b[j + 7] olarak tam64);
+            değişken ust7 = ilk7 >> 32;
+            değişken alt7 = ilk7 & 4294967295;
+            değişken k = 1;
+            iken k < n {
+                değişken sol = a[i * n + k] olarak tam64;
+                değişken konum = k * p + j;
+                değişken c0 = sol * (b[konum] olarak tam64);
+                değişken c1 = sol * (b[konum + 1] olarak tam64);
+                değişken c2 = sol * (b[konum + 2] olarak tam64);
+                değişken c3 = sol * (b[konum + 3] olarak tam64);
+                değişken c4 = sol * (b[konum + 4] olarak tam64);
+                değişken c5 = sol * (b[konum + 5] olarak tam64);
+                değişken c6 = sol * (b[konum + 6] olarak tam64);
+                değişken c7 = sol * (b[konum + 7] olarak tam64);
+                ust0 = ust0 + (c0 >> 32);
+                ust1 = ust1 + (c1 >> 32);
+                ust2 = ust2 + (c2 >> 32);
+                ust3 = ust3 + (c3 >> 32);
+                ust4 = ust4 + (c4 >> 32);
+                ust5 = ust5 + (c5 >> 32);
+                ust6 = ust6 + (c6 >> 32);
+                ust7 = ust7 + (c7 >> 32);
+                alt0 = alt0 + (c0 & 4294967295);
+                alt1 = alt1 + (c1 & 4294967295);
+                alt2 = alt2 + (c2 & 4294967295);
+                alt3 = alt3 + (c3 & 4294967295);
+                alt4 = alt4 + (c4 & 4294967295);
+                alt5 = alt5 + (c5 & 4294967295);
+                alt6 = alt6 + (c6 & 4294967295);
+                alt7 = alt7 + (c7 & 4294967295);
+                k = k + 1;
+            }
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust0, alt0), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust1, alt1), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust2, alt2), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust3, alt3), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust4, alt4), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust5, alt5), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust6, alt6), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust7, alt7), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            j = j + 8;
+        }
+        iken j < p - 1 {
+            değişken ust0: tam64 = 0;
+            değişken alt0: tam64 = 0;
+            değişken ust1: tam64 = 0;
+            değişken alt1: tam64 = 0;
+            değişken k = 0;
+            iken k < n {
+                değişken sol = a[i * n + k] olarak tam64;
+                değişken konum = k * p + j;
+                değişken c0 = sol * (b[konum] olarak tam64);
+                değişken c1 = sol * (b[konum + 1] olarak tam64);
+                ust0 = ust0 + (c0 >> 32);
+                alt0 = alt0 + (c0 & 4294967295);
+                ust1 = ust1 + (c1 >> 32);
+                alt1 = alt1 + (c1 & 4294967295);
+                k = k + 1;
+            }
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust0, alt0), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(ust1, alt1), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
+            j = j + 2;
+        }
+        eğer j < p {
             değişken yuksek: tam64 = 0;   // toplam = yuksek * 2^32 + alcak: ara toplam tam64'ü aşabilir
             değişken alcak: tam64 = 0;
             değişken k: tam32 = 0;
@@ -148,7 +386,6 @@ genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
                 k = k + 1;
             }
             dizi_ekle(sonuc, tam32_sigdir(genis_deger(yuksek, alcak), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
-            j = j + 1;
         }
         i = i + 1;
     }
@@ -158,12 +395,48 @@ genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
 // Devrik (transpoze) — satir x sutun -> sutun x satir yeni matris. Boyutlar diziye uymuyorsa panik.
 genel işlev mat_transpoze(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> Dizi<tam32> {
     mat_bicim(m, satir, sutun, "PANIK: matris boyutu diziye uymuyor (mat_transpoze)");
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
-    değişken j: tam32 = 0;
-    iken j < sutun {
-        değişken i: tam32 = 0;
+    // Tek satır veya sütunda düz sıra değişmez.
+    eğer satir == 1 veya sutun == 1 {
+        değişken düz: Dizi<tam32> = dizi_olustur(dizi_boyut(m));
+        için x: m { dizi_ekle(düz, x); }
+        ver düz;
+    }
+    değişken sonuc = mat_tampon(dizi_boyut(m));
+    eğer satir == 0 { ver sonuc; }
+    değişken j = 0;
+    // Dört satırı tek blokta sütunlara çevir. Tam olmayan kenarlar
+    // yalnızca gerçek öğeler üzerinden kopyalanır.
+    iken j <= sutun - 4 {
+        değişken i = 0;
+        iken i <= satir - 4 {
+            değişken k = i * sutun + j;
+            değişken a: vektör<tam32, 4> = vektor_yukle(m, k);
+            değişken b: vektör<tam32, 4> = vektor_yukle(m, k + sutun);
+            değişken c: vektör<tam32, 4> = vektor_yukle(m, k + 2 * sutun);
+            değişken d: vektör<tam32, 4> = vektor_yukle(m, k + 3 * sutun);
+            değişken blok = vektor_birlestir(vektor_birlestir(a, b), vektor_birlestir(c, d));
+            değişken t = vektor_karistir(blok, 0,4,8,12, 1,5,9,13, 2,6,10,14, 3,7,11,15);
+            değişken p = j * satir + i;
+            vektor_sakla(sonuc, p, vektor_alt(vektor_alt(t)));
+            vektor_sakla(sonuc, p + satir, vektor_ust(vektor_alt(t)));
+            vektor_sakla(sonuc, p + 2 * satir, vektor_alt(vektor_ust(t)));
+            vektor_sakla(sonuc, p + 3 * satir, vektor_ust(vektor_ust(t)));
+            i = i + 4;
+        }
         iken i < satir {
-            dizi_ekle(sonuc, m[i * sutun + j]);
+            değişken k = j;
+            iken k < j + 4 {
+                sonuc[k * satir + i] = m[i * sutun + k];
+                k = k + 1;
+            }
+            i = i + 1;
+        }
+        j = j + 4;
+    }
+    iken j < sutun {
+        değişken i = 0;
+        iken i < satir {
+            sonuc[j * satir + i] = m[i * sutun + j];
             i = i + 1;
         }
         j = j + 1;
@@ -186,3 +459,51 @@ genel işlev mat_iz(m: Dizi<tam32>, n: tam32) -> tam32 {
 // AÇIK SORU: boyutları taşıyan `yapı Matris { veri, satir, sutun }`
 // sarmalayıcısı, yapı-alanı-dizi codegen'i her yolda doğrulanınca V2;
 // kesirli eleman tipi de kesirli codegen kısıtlarıyla birlikte açılır.
+
+/// @başvuru
+/// @ad mat_eleman_sayisi Satır sırasıyla saklanan m dizisinin öğelerini sayar. | Boşsa 0.
+/// @ad mat_gecerli_mi m boyunun satir ile sutun çarpımına eşitliğini sınar. | Eksi boyutta yanlış.
+/// @ad mat_al sutun genişliğinde m’nin i satırı ve j sütunundaki öğeyi okur. | Sütun dizinin boyunu bölmüyorsa ya da konum dışarıdaysa panik.
+/// @ad mat_yaz m’nin i satırı ve j sütununa deger yazar ve aynı diziyi verir. | Sütun dizinin boyunu bölmüyorsa ya da konum dışarıdaysa panik.
+/// @ad mat_olustur satir × sutun matrisi deger ile doldurur. | Eksi ya da sığmayan boyut panik.
+/// @ad mat_birim n boyutlu kare birim matris oluşturur. | Eksi ya da sığmayan boyut panik.
+/// @ad mat_topla a ile b’nin karşılıklı öğelerini toplar. | Boylar farklıysa ya da eleman sığmıyorsa panik.
+/// @ad mat_skaler_carp m’nin her öğesini k ile çarpar. | Eleman sığmıyorsa panik.
+/// @ad mat_carp m×n boyundaki a ile n×p boyundaki b’yi çarpar. | Boyutlar dizilere uymuyorsa ya da eleman sığmıyorsa panik.
+/// @ad mat_transpoze Satır sırasıyla tutulan m’nin satır ve sütunlarını değiştirir. | Boyutlar diziye uymuyorsa panik.
+/// @ad mat_iz n boyutlu kare m’nin ana köşegenini toplar. | Dizi n x n değilse ya da sonuç sığmıyorsa panik.
+/// @örnek İki satırlık matrisle çalışma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken a = mat_olustur(2, 2, 3);
+///     değişken b = mat_birim(2);
+///     yazdir_tam(mat_eleman_sayisi(a));
+///     durum(mat_gecerli_mi(a, 2, 2));
+///     liste(mat_yaz(a, 2, 0, 1, 5));
+///     yazdir_tam(mat_al(a, 2, 0, 1));
+///     liste(mat_topla(a, b));
+///     liste(mat_skaler_carp(a, 2));
+///     liste(mat_carp(a, b, 2, 2, 2));
+///     liste(mat_transpoze(a, 2, 2));
+///     yazdir_tam(mat_iz(a, 2));
+///     ver 0;
+/// }
+/// @çıktı
+/// 4
+/// evet
+/// 3,5,3,3
+/// 5
+/// 4,5,3,4
+/// 6,10,6,6
+/// 3,5,3,3
+/// 3,3,5,3
+/// 6
+/// @son

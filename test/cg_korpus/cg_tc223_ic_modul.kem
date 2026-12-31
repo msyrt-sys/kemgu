@@ -1,0 +1,20 @@
+// [D-1500][D-1505] Tek dosyada iç modül: üst düzeydeki adaş başka türdendir, modülün kendi adı her yerde öncedir.
+modül m {
+    küresel değişken say: tam32 = 1;
+    işlev f() -> tam32 { ver 1; }
+    sabit K: tam32 = 2;
+    genel işlev al() -> tam32 {
+        değişken fp: işlev() -> tam32 = f;
+        güvensiz { say = say + K; ver fp() + f() + K + say; }
+    }
+    modül i {
+        sabit f: tam32 = 10;
+        genel işlev al() -> tam32 { ver f + K; }
+        modül j { genel işlev g() -> tam32 { ver f; } }
+        genel işlev h() -> tam32 { ver j::g() - i::j::g() + m::i::j::g() - f; }
+    }
+}
+sabit f: işlev() -> tam32 = || 7;
+işlev K() -> tam32 { ver 10; }
+işlev say() -> tam32 { ver 6; }
+işlev main() -> tam32 { ver m::al() + m::i::al() + f() + K() + say() + m::i::h(); }

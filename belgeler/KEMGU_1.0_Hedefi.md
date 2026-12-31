@@ -25,6 +25,14 @@ maliyet büyüdü: tam takım 269 kapı, kabuk derleme belleği iki kez tavana d
 
 ## Ölçütler
 
+Aşağıdaki metin onaylanan hedefi tanımlar. Güncel ölçümleri
+[durum tablosunda](#durum-tablosu), eski sayılarla bugünkü kapıların
+[karşılaştırmasını](../docs/drivers/codex155_bulgular.md) okuyabilirsin.
+Örneğin H0 için onaylanan karşılaştırma C ile yapılır. `calistir_derleme_olcum` güncel kabukta
+tohum karşılaştırmasını sürdürür. Ayrıca ortak bir kabuk sürümünde,
+aynı işlemci türü için [arşivdeki son C sürümünün yeniden ölçümünü](../docs/drivers/codex156_bulgular.md)
+kullanır. Uygun taban yoksa C oranı verilmez.
+
 ### H0 — Başarım: KEMGU derleyicisi C derleyicisinden yavaş olamaz
 
 "Dil yaptık ama C'den yavaş" bir 1.0 cümlesi olamaz. Derleyici, KEMGU ile yazılmış en büyük
@@ -39,11 +47,11 @@ düzeyinde derlenmiş olarak ölçülür, aynı makinede, aynı girdiyle):
 - ölçüm kapısı bu sınırları SERT hata olarak uygular (geçici tavan yükseltmeleri D-977/D-980
   geri alınır).
 
-**Teşhis (ölçüldü 20.12, kabuk çekirdeği 29 950 satır, `--llvm`):**
+**Tarihî teşhis (20.12.2026, kabuk çekirdeği 29 950 satır, `--llvm`)**
 
 | Yapı | C | KEMGU |
 |---|---|---|
-| bugünkü Makefile (`-O0` C; KEMGU IR optimizasyonsuz) | 2,7 sn / 104 MB | 9,6 sn / 244 MB |
+| 20 Aralık Makefile sürümü (`-O0` C; KEMGU IR optimizasyonsuz) | 2,7 sn / 104 MB | 9,6 sn / 244 MB |
 | ikisi de `-O2` (KEMGU: çalışma zamanı LTO ile içe gömülü) | 1,5 sn / 104 MB | 5,0 sn / 244 MB |
 
 Darboğaz sırasıyla (sayaçlı yapı + `gprof` örneklemesi):
@@ -94,20 +102,13 @@ KEMGU kendi derleyicisiyle derlenir. C derleyicisi (`src/`) üretim yolundan ç�
   (tavanlar D-977/D-980'deki geçici yükseltmelerin geri alınmasıyla).
 - (g) Windows CI ve Linux CI tohumdan başlayarak yeşil.
 
-**Bugün (23.12, D-1018):** C derleyicisi depodan çıktı, son hâli `c-kahin-son` etiketinde. `make` tohumdan başlar. C'nin
-çıktıları donduruldu: tanı, IR yapısı, çalışma sonucu, sözcük/AST dökümü, komut satırı, dil sunucusu ve 17.982 bozuk
-programın hükmü. (e)'deki fark kapılarının yerini bu tablolar aldı. (f) son ölçüm: kabuk derlemesi C'nin 0,63 katı süre
-(`--check` 0,81), bellek 1,04 / 0,74 katı. Açık: bozma taramasındaki 42 sessiz kabul (G79).
-
 ### H2 — Dil 1.0 olarak donar
 
-**Kabul kapısı:** `belgeler/` altında tek bir "KEMGU Dil Tanımı 1.0" (sözdizimi EBNF, 41
+**Kabul kapısı:** `belgeler/` altında tek bir "KEMGU Dil Tanımı 1.0" (sözdizimi EBNF, 46
 anahtar kelime, yerleşikler, tip kuralları, bellek modeli, panik politikası); her kural için
 korpusta pozitif + negatif örnek ve kapı (`check_korpus`, `parse_korpus`); 1.0 sonrası
 uyumluluk sözü (1.0 kaynakları 1.x'te derlenir). Açık dil kararları kapanmış ya da açıkça
 1.0 dışına yazılmış (örn. D8e dinamik çağrı → 1.0 dışı).
-
-**Bugün (28.12)** [Dil tanımı](dil/KEMGU_Dil_Tanimi_1.0.md) ve [uyumluluk kapsamı](surum/1.0.md) taslak olarak mevcut. `make calistir_dil_tanimi` 40 kuralı 106 doğrulamayla sınar. Anahtar sözcük dizininde 46 kayıt var. Ölçütteki 41 ile bu fark ve açık kararlar sürüm öncesinde gözden geçirilmeli.
 
 ### H3 — İlan edilen her güvenlik garantisi kanıtlı
 
@@ -122,8 +123,6 @@ düşmanca korpus + kural başına sabotaj + pozitif şekil (CLAUDE.md "Değişm
 açık; CLAUDE.md "Hız" ilkesi D-780 metnine güncellenir; G6'da 24 saat koşan bir hizmette
 çekirdek ve kullanıcı yığını sınırlı kalır (ölçüm kapısı, eğilim sıfır).
 
-**Bugün (25.12):** tahliye konakta varsayılan, iki çekirdekte açık. Kalan tek ölçüt G6’da 24 saatlik koşu.
-
 ### H5 — KEMGU-OS gerçek x86 donanımında (G6) günlük kullanılabilir
 
 **Kabul kapısı (G6 kapısı `~/g6_kapi.sh` genişler):**
@@ -134,8 +133,6 @@ açık; CLAUDE.md "Hız" ilkesi D-780 metnine güncellenir; G6'da 24 saat koşan
 - USB klavye (Türkçe) + fare;
 - **24 saat dayanıklılık:** ağ hizmeti + periyodik iş yükü, çökme yok, bellek sınırlı;
 - her main birleşmesinde G6 kapısı otomatik koşar (bugün var: KABUK_HAZIR).
-
-**Bugün (28.12)** G6 kabuk işareti açılışı gösterir. `make calistir_pxe107` QEMU’da salt okunur kökten hizmeti, geçici RAM dosyasını ve disk yazma sayaçlarını denetler. G6 üzerinde ayrılmış bölüm, fiziksel giriş, ağ hizmetleri ve 24 saatlik yükün birlikte kabulü açık.
 
 ### H6 — Masaüstü arayüzü (G6'da)
 
@@ -151,22 +148,18 @@ KEMGU-OS'un grafik masaüstü gerçek donanımda fare ve klavyeyle kullanılır.
 - QEMU'da her uygulama için piksel kâhini (bugünkü dalga 42/45/58 kâhinleri genişler);
 - 8 saat masaüstü oturumu (betikli fare/klavye girdisiyle) çökmeden, bellek sınırlı.
 
-**Bugün (28.12)** `make calistir_masa_eslik117` iki mimarinin QEMU masaüstünü karşılaştırır. `make calistir_masa_kabul120` imzalı PXE açılışında altı uygulamayı, 21 çizim adımını ve yazma sayaçlarını sınar. [On dakikalık QEMU provasında](../docs/drivers/codex120_ilerleme.md) 54 tur tamamlandı. G6 ekranı, fiziksel giriş ve sekiz saatlik kabul açık.
-
 ### H7 — ARM64 gerçek donanımda en az bir kart
 
 **Kabul kapısı:** bir fiziksel ARM64 kartta (Pi 4 / Tinker Board / Spark üzerinde
 boot) KEMGU-OS kabuğa açılır; `smp_queue_arm` + bariyer sabotajı (E1d/E1e, D-490):
 sabotajda KIRMIZI, bariyerle YEŞİL.
 
-**Bugün (28.12)** `make calistir_pi_kuyruk` ile QEMU’da ürün ve 24 DC/DSB çifti kaldırılan imaj 32 turu kayıpsız tamamladı. Sabotaj sanal makinede kırmızı vermedi. Fiziksel kartta kabuk açılışının, kuyruk sonucunun ve bariyer sabotajının birlikte kaydı bekleniyor.
-
 ### H8 — Belgeler ve kurulum
 
 **Kabul kapısı:** kurulum kılavuzu (tohumdan derleme, G6'ya PXE/USB), dil kitabı (H2'nin
 öğretici eşi), KEMGU-OS kullanıcı kılavuzu güncel; belge kapıları yeşil; sürüm notları 1.0.
 
-**Bugün (28.12)** `make calistir_kurulum` temiz kopyayı, `make calistir_kurulum_qemu` üç açılış yolunu, `make calistir_kitap` örnekleri, `make calistir_kilavuz` kabuk oturumlarını denetler. [Komut dökümü](../docs/drivers/codex120_komutlar.md) sınanmayan örnekleri ayırır. [Sürüm notları](Surum_Notlari_1.0.md) taslaktır.
+**Bugün (29.12)** [Belge denetimi](KEMGU_Test_Altyapisi.md#belge-değişikliğini-sınama) okur dizinini, kaynak başvurularını ve örnekleri tarar. `make calistir_kurulum` temiz kopyayı, `make calistir_kurulum_qemu` üç açılış yolunu, `make calistir_kitap` örnekleri, `make calistir_kilavuz` kabuk oturumlarını denetler. [Komut dökümü](../docs/drivers/codex120_komutlar.md) sınanmayan örnekleri ayırır. [Sürüm notları](Surum_Notlari_1.0.md) taslaktır.
 
 ## 1.0 sonrası (kapsam dışı)
 
@@ -177,17 +170,86 @@ D8e dinamik çağrı.
 
 ## Durum tablosu
 
-| Ölçüt | Hat | Durum | Kapı | D |
-|---|---|---|---|---|
-| H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,06×C / 1,09×C (29.12; C’nin son ölçümüne göre, sınır 1,25); ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
-| H1 Tek derleyici | Claude | C derleyicisi kaldırıldı (`c-kahin-son`), kurulum depodaki tohumdan; C çıktıları altın tablolarda donuk; 42 sessiz kabul (G79) kapandı | altin_sonuc, altin_cikti, c_mirasi, bozma_taramasi, codegen_bootstrap, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1018 |
-| H2 Dil 1.0 | Claude | 40 kural ve 106 doğrulama. Anahtar sözcük sayısı gözden geçirilecek | calistir_dil_tanimi | D-1032…D-1044 |
-| H3 Garantiler | Claude | 346 programın (185 ihlal, 147 modül sınırı, 14 geçerli) 345’i beklendiği gibi, 1’i açık ve dil tanımında yazılı (LOOP G109); görevler arası paylaşım değerle izleniyor; ihlaller 11 bağlamda ve ikişerli birleşimlerinde (23.837 program) reddini koruyor | garanti, uretken | D-1023…D-1044 |
-| H4 Bellek ilkesi | Claude | tahliye konakta varsayılan açık, x86_64 ve ARM64 çekirdeğinde açık; uzun kabuk oturumunda yığın büyümesi 0; bellek bitince panik. Kalan: G6’da 24 saatlik koşu | bm_x86_kabuk_tahliye, arm_kabuk_tahliye, bellek_bitti, derleme_olcum | D-780, D-1047, D-1070, D-1071 |
-| H5 G6 günlük kullanım | Codex | Sanal PXE hizmeti ve yazma denetimi var. G6 günlük kabulü açık | calistir_pxe107 | — |
-| H6 Masaüstü (G6) | Codex | QEMU’da altı uygulama ve 21 çizim. G6 ölçümü açık | calistir_masa_eslik117, calistir_masa_kabul120 | — |
-| H7 ARM64 gerçek kart | Codex + fiziksel | Pi deneyi sanal. Fiziksel kart sonucu yok | calistir_pi_kuyruk | — |
-| H8 Belgeler | ikisi | Kurulum, kitap ve örnek oturumlar kapıda. Sürüm notları taslak | calistir_kurulum, calistir_kurulum_qemu, calistir_kitap, calistir_kilavuz | — |
+Çalışma kopyasında `python3 -B -X utf8 tools/kabul/durum.py` çalıştır.
+`--json` kanıt kaynağını, ölçümü ve kararın gerekçesini de gösterir.
+[Ölçütler](../tools/kabul/olcut.tsv) ve [kullanım](../tools/kabul/README.md)
+ayrı tutulur. Aşağıdaki bölüm `--kayitli --md` ile depodaki kanıtlardan
+üretilir. Yerel koşumlar tabloya kendiliğinden girmez.
+
+Otomatik kapı adları `calistir_` öneki olmadan gösterilir. Fiziksel
+izlerdeki tarih ve commit eski belgenindir. D sütunu ilişkili kararı
+gösterir. Bir satır ancak kendi kanıtı güncelse karşılanır. H2 için
+[dil tanımı](dil/KEMGU_Dil_Tanimi_1.0.md) ve [uyumluluk](surum/1.0.md),
+H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
+
+**H2.2 · Anahtar sözcük dizini · = 46** (29.12.2026, onaylandı).
+[Derleyiciden üretilen dizin](dil/anahtar.md) 46 sözcük içerir.
+Aşağıdaki otomatik kayıtta görünen 41, önceki sayımın eşiğidir.
+
+<!-- kabul155 başlangıç -->
+
+| Madde | İddia ve eşik | Kapı veya kayıt | Durum | Tarih · commit | D |
+|---|---|---|---|---|---|
+| H0.1 | Kabuk --llvm süresi · ≤ 1 × C, aynı makine, girdi ve optimizasyon | derleme_olcum | açık | — | D-982 |
+| H0.2 | Kabuk --llvm tepe belleği · ≤ 1,25 × C | derleme_olcum | açık | — | D-983 |
+| H0.3 | Kabuk --check süresi · Spark ≤ 1 × C, paylaşılan koşucu ≤ 1,25 × C | derleme_olcum | açık | — | D-986 |
+| H0.4 | Kabuk --check tepe belleği · ≤ 1,25 × C | derleme_olcum | açık | — | D-987 |
+| H0.5 | 5/10/20 bin satırda süre ölçeği · 20k/5k ≤ 4,5 | derleme_olcum | açık | — | D-1009 |
+| H0.6 | C oranlarının zorunlu tutulması · Her aşım hata | derleme_olcum | açık | — | - |
+| H1.1 | Depo tohumu · Karma doğrulanır, src olmadan derlenir | tohum_prova | açık | — | D-991 |
+| H1.2 | Sabit nokta · İki kuşağın IR çıktısı özdeş | codegen_bootstrap | açık | — | D-1018 |
+| H1.3 | Komut satırı ve tanılar · Donmuş senaryolarda fark yok | cli_kahin | bayat · Makefile | 2026-12-29 · 766ed45494 | D-995 |
+| H1.4 | Dil sunucusu · Bütün LSP vakaları geçer | lsp_kahin | açık | — | D-995 |
+| H1.5 | Gerçek zaman ve WCET · Kayıtlı tanılar aynı | rt_kahin | bayat · Makefile | 2026-12-29 · 766ed45494 | D-995 |
+| H1.6 | Tek derleyiciyle bütün takımlar · Çekirdek, sürücü, çıplak hedef, QEMU ve G6 birlikte yeşil | takımlar+G6 | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · Entegrasyon sorumlusu takım commit’i için G6 kabul günlüğünün satırını kaydetmeli. | — | - |
+| H1.7 | Altın metin çıktıları · Tanı ve dökümlerde fark yok | altin_cikti | açık | — | D-1018 |
+| H1.8 | Altın program sonuçları · IR yapısı ve çalışma sonuçları korunur | altin_sonuc | açık | — | D-1018 |
+| H1.9 | C mirası · Donmuş hükümler korunur | c_mirasi | açık | — | D-1018 |
+| H1.10 | Bozuk programlar · Donmuş kümenin tamamında açıklanmamış sapma yok | bozma_taramasi | açık | — | D-1018 |
+| H1.11 | C arşivi · c-kahin-son etiketi korunur | c-kahin-son | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · Yayın sorumlusu c-kahin-son etiketinin yayımlanan hedefini kaydetmeli. | — | D-1018 |
+| H1.12 | Kabuk süresi · ≤ 2 × C-son | derleme_olcum | açık | — | - |
+| H1.13 | Kabuk tepe belleği · ≤ 160 MB | derleme_olcum | açık | — | - |
+| H1.14 | Tohumdan CI · Windows ve Linux yeşil | CI | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · CI sorumlusu aynı commit için tohumdan Windows ve Linux koşu kimliklerini kaydetmeli. | — | - |
+| H2.1 | Dil tanımı · Her kuralın olumlu ve olumsuz örneği geçer | dil_tanimi | bayat · Makefile | 2026-12-29 · 766ed45494 | D-1032…1044 |
+| H2.2 | Anahtar sözcük dizini · = 46 | anahtar_kelime_kapisi | bayat · Makefile | 2026-12-29 · 766ed45494 | - |
+| H2.3 | Kaynak uyumu ve açık dil kararları · 1.x sözü kesinleşir, kapsam dışı kararlar ayrılır | dil_tanimi | açık · 1.x sözü taslak veya eksik, dil kararları kesinleşmedi, G62, G375 | 2026-12-29 · 766ed45494 | - |
+| H3.1 | Garanti korpusu · İhlal, modül ve geçerli programlar beklenen sonucu verir | garanti | açık | — | D-1023…1044 |
+| H3.2 | Garanti envanteri · Her garantiye karşı örnek, sabotaj ve olumlu örnek | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G441 (kural bağı gerekli), G443 (kural bağı gerekli), G500 (kural bağı gerekli), C129-002 | — | - |
+| H3.3 | Tüm garantilerde açık sessiz yanlış · = 0 | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G441 (kural bağı gerekli), G443 (kural bağı gerekli), G500 (kural bağı gerekli), C129-002 | — | - |
+| H4.1 | Konakta E4k-A · Varsayılan tahliyede büyüme sınırlı | e4k_bellek | açık | — | D-1047 |
+| H4.2 | x86_64 çekirdeğinde tahliye · Kabuk tekrarlarında tahliye etkin | bm_x86_kabuk_tahliye | açık | — | D-1070 |
+| H4.3 | ARM64 çekirdeğinde tahliye · Kabuk tekrarlarında tahliye etkin | arm_kabuk_tahliye | açık | — | D-1071 |
+| H4.4 | Bellek ilkesi · CLAUDE.md Hız metni D-780 ile uyumlu | CLAUDE.md | karşılandı | — | D-780 |
+| H4.5 | G6 hizmet belleği · 24 saatte çekirdek ve kullanıcı yığını eğimi sıfır | fiziksel · dayanim | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.1 | G6 PXE açılışı · Kabuk hazır | fiziksel · g6_kapi | açık · belge izi, imaj bilinmiyor | 2026-12-28 · 4e2a0407 | - |
+| H5.2 | G6 USB açılışı · Kabuk hazır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.3 | G6 masaüstü hazır işareti · PXE ve USB üzerinden görülür | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.4 | G6 yazılabilir alan · Ağdan RAM diski ve ayrılmış bölüm çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.5 | G6 disk seçimi · Ayrılmış bölüm belirlenir | - | kullanıcı kararı · sahibinin kararı bekleniyor | — | - |
+| H5.6 | G6 yazma yasağı · Linux NVMe ve kullanıcı USB yazma sayıları sıfır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.7 | G6 I219 · DHCP adresi alınır | fiziksel · g6_kapi | açık · belge izi, imaj bilinmiyor | 2026-12-20 · 676478d1 | - |
+| H5.8 | G6 ağ hizmetleri · TCP, SSH sunucusu ve Spark ile Gizli Hat çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.9 | G6 fiziksel giriş · Türkçe USB klavye ve fare çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.10 | G6 dayanıklılığı · 24 saat ağ ve periyodik yük, çökme yok, bellek sınırlı | fiziksel · dayanim | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.11 | Açılışın otomatik denetimi · Her main birleşmesinde G6 kapısı | main-otomatik-G6 | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · G6 koşucusu her main birleşmesi için otomatik açılış günlüğünün satırını kaydetmeli. Ardışık birleşme eşiği kullanıcı kararı. | — | - |
+| H6.1 | G6 GOP ekranı · Hazır satırı ve bölge karmaları kâhinle eşleşir | fiziksel · masaustu_denetle | açık · belge izi, imaj bilinmiyor | 2026-12-22 · 48f045ed | - |
+| H6.2 | G6 pencere yönetimi · Fare ve kısayollarla aç, kapat, taşı, döşe, odakla | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H6.3 | Uygulama listesi · 1.0 kümesi onaylanır | - | kullanıcı kararı · sahibinin kararı bekleniyor | — | - |
+| H6.4 | QEMU piksel denetimi · Önerilen uygulamaların çizimleri kâhinle eşleşir | masa_kabul120 | açık | — | - |
+| H6.5 | G6 masaüstü oturumu · 8 saat betikli giriş, çökme yok, bellek sınırlı | fiziksel · masaustu_denetle | açık · fiziksel kayıt bekleniyor | — | - |
+| H7.1 | Kart ve kapsam · ARM64 kartın sürüme dahil edilmesi ve kart seçimi | - | kullanıcı kararı · sahibinin kararı bekleniyor | — | - |
+| H7.2 | Fiziksel ARM64 açılışı · En az bir kartta kabuk hazır | fiziksel · smp_queue_arm | açık · fiziksel kayıt bekleniyor | — | - |
+| H7.3 | Aynı kartta kuyruk · Bariyerli ürün yeşil, bariyersiz sabotaj kırmızı | fiziksel · smp_queue_arm | açık · fiziksel kayıt bekleniyor | — | - |
+| H8.1 | Tohumdan kurulum · Temiz kopyada ilk program ve dil sunucusu | kurulum | açık | — | - |
+| H8.2 | Önyükleme kılavuzu · QEMU üzerinde ARM64, USB ve PXE adımları | kurulum_qemu | açık | — | - |
+| H8.3 | G6 kurulum kılavuzu · Fiziksel PXE ve USB adımları güncel | fiziksel · PXE+USB | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · Donanım sorumlusu kılavuzla PXE ve USB açılışlarını imaj commit’i ve günlük satırıyla kaydetmeli. | — | - |
+| H8.4 | Dil kitabı · Örnek çıktıları ve retler doğrulanır | kitap | açık | — | - |
+| H8.5 | Kullanıcı kılavuzu · Komut ve çıktılar eşleşir | kilavuz | açık | — | - |
+| H8.6 | Belge bağlantıları · Yerel yollar, çapalar ve komutlar geçerli | belge_baglari | açık | — | - |
+| H8.7 | Belge ve ölçüm eşliği · Kaçış kollarının tümü sınanır | belge_kapisi | açık | — | - |
+| H8.8 | Sürüm notları · 1.0 özellikleri ve sınırları kapılara bağlı | kabul155 | açık | — | - |
+
+<!-- kabul155 bitiş -->
 
 ## Kaba boyut (TAHMİN, ölçüm değil)
 
@@ -206,3 +268,7 @@ yeniden tahmin edilir.
 6. H5: "KEMGU'ya ayrılmış bölüm" hangi diskte? Bugünkü kural KEMGU kodunun G6 iç diskine ve
    kullanıcının USB belleğine yazmasını yasaklar; bu madde ancak sahibi bir disk/bölüm
    ayırdığında açılır. O güne kadar H5'in yazılabilir alanı yalnız RAM diskidir.
+7. ~~Anahtar sözcük sayısı (H2.2)~~ Karar 29.12.2026'da kapandı.
+   Kullanıcı 46 sözcüğü onayladı. Tarihî sayım açıklamalı beş satırı
+   kaçırmıştı. Eski ve güncel listelerin ikisi de 46 sözcük içeriyor.
+   [Sayımın yeniden üretimi](../docs/drivers/codex156_bulgular.md).

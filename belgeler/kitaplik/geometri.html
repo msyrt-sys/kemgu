@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::geometri · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::geometri</h1>
+<p><a href="../../stdlib/geometri.kem">Kaynak</a> · 10 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#geo_capraz">geo_capraz</a></li>
+<li><a href="#geo_nokta_carpim">geo_nokta_carpim</a></li>
+<li><a href="#geo_yon">geo_yon</a></li>
+<li><a href="#geo_manhattan">geo_manhattan</a></li>
+<li><a href="#geo_uzaklik_kare">geo_uzaklik_kare</a></li>
+<li><a href="#geo_dikdortgen_icinde_mi">geo_dikdortgen_icinde_mi</a></li>
+<li><a href="#geo_parca_uzerinde_mi">geo_parca_uzerinde_mi</a></li>
+<li><a href="#geo_parcalar_kesisir_mi">geo_parcalar_kesisir_mi</a></li>
+<li><a href="#geo_alan_iki_kat_isaretli">geo_alan_iki_kat_isaretli</a></li>
+<li><a href="#geo_alan_iki_kat">geo_alan_iki_kat</a></li>
+</ul>
+<article id="geo_capraz"><h3><a href="#geo_capraz">geo_capraz</a></h3>
+<p>O başlangıçlı OA ve OB vektörlerinin determinantını verir.</p><pre>genel işlev geo_capraz(ox: tam32, oy: tam32, ax: tam32, ay: tam32, bx: tam32, by: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_nokta_carpim"><h3><a href="#geo_nokta_carpim">geo_nokta_carpim</a></h3>
+<p>A ve B vektörlerinin skaler çarpımını hesaplar.</p><pre>genel işlev geo_nokta_carpim(ax: tam32, ay: tam32, bx: tam32, by: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_yon"><h3><a href="#geo_yon">geo_yon</a></h3>
+<p>OA’dan OB’ye dönüşte sola 1, sağa −1, doğrusal durumda 0 verir.</p><pre>genel işlev geo_yon(ox: tam32, oy: tam32, ax: tam32, ay: tam32, bx: tam32, by: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bütün tam32 koordinatlarda kesin.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_manhattan"><h3><a href="#geo_manhattan">geo_manhattan</a></h3>
+<p>A ile B arasındaki mutlak koordinat farklarını toplar.</p><pre>genel işlev geo_manhattan(ax: tam32, ay: tam32, bx: tam32, by: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_uzaklik_kare"><h3><a href="#geo_uzaklik_kare">geo_uzaklik_kare</a></h3>
+<p>A ile B arasındaki Öklid uzaklığının karesini hesaplar.</p><pre>genel işlev geo_uzaklik_kare(ax: tam32, ay: tam32, bx: tam32, by: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_dikdortgen_icinde_mi"><h3><a href="#geo_dikdortgen_icinde_mi">geo_dikdortgen_icinde_mi</a></h3>
+<p>P’nin karşıt iki köşesi verilen dikdörtgende olduğunu sınar.</p><pre>genel işlev geo_dikdortgen_icinde_mi(px: tam32, py: tam32, x1: tam32, y1: tam32, x2: tam32, y2: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bütün tam32 koordinatlarda kesin.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_parca_uzerinde_mi"><h3><a href="#geo_parca_uzerinde_mi">geo_parca_uzerinde_mi</a></h3>
+<p>P’nin AB doğru parçası üzerinde olduğunu sınar.</p><pre>genel işlev geo_parca_uzerinde_mi(px: tam32, py: tam32, ax: tam32, ay: tam32, bx: tam32, by: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bütün tam32 koordinatlarda kesin.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_parcalar_kesisir_mi"><h3><a href="#geo_parcalar_kesisir_mi">geo_parcalar_kesisir_mi</a></h3>
+<p>P1–P2 ile P3–P4 parçalarının kesişimini sınar.</p><pre>genel işlev geo_parcalar_kesisir_mi(p1x: tam32, p1y: tam32, p2x: tam32, p2y: tam32, p3x: tam32, p3y: tam32, p4x: tam32, p4y: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bütün tam32 koordinatlarda kesin.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_alan_iki_kat_isaretli"><h3><a href="#geo_alan_iki_kat_isaretli">geo_alan_iki_kat_isaretli</a></h3>
+<p>Köşeleri xs ve ys ile verilen çokgenin yönlü alanının iki katını verir.</p><pre>genel işlev geo_alan_iki_kat_isaretli(xs: Dizi&lt;tam32&gt;, ys: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eş uzunluk gerekir, kısa ys veya taşma panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="geo_alan_iki_kat"><h3><a href="#geo_alan_iki_kat">geo_alan_iki_kat</a></h3>
+<p>Çokgenin yönünden bağımsız olarak alanın iki katını verir.</p><pre>genel işlev geo_alan_iki_kat(xs: Dizi&lt;tam32&gt;, ys: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eş uzunluk gerekir, kısa ys veya taşma panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dik üçgenin alanı ve yönü</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Dik üçgenin alanı ve yönü</h2>
+<div class="baglar"><a href="#geo_capraz">geo_capraz</a> <a href="#geo_nokta_carpim">geo_nokta_carpim</a> <a href="#geo_yon">geo_yon</a> <a href="#geo_manhattan">geo_manhattan</a> <a href="#geo_uzaklik_kare">geo_uzaklik_kare</a> <a href="#geo_dikdortgen_icinde_mi">geo_dikdortgen_icinde_mi</a> <a href="#geo_parca_uzerinde_mi">geo_parca_uzerinde_mi</a> <a href="#geo_parcalar_kesisir_mi">geo_parcalar_kesisir_mi</a> <a href="#geo_alan_iki_kat_isaretli">geo_alan_iki_kat_isaretli</a> <a href="#geo_alan_iki_kat">geo_alan_iki_kat</a></div>
+<pre class="program"><code>kullan stdlib::geometri::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev main() -&gt; tam32 {
+    yazdir_tam(geo_capraz(0, 0, 3, 0, 0, 4));
+    yazdir_tam(geo_nokta_carpim(3, 0, 0, 4));
+    yazdir_tam(geo_yon(0, 0, 3, 0, 0, 4));
+    yazdir_tam(geo_manhattan(3, 0, 0, 4));
+    yazdir_tam(geo_uzaklik_kare(3, 0, 0, 4));
+    durum(geo_dikdortgen_icinde_mi(1, 1, 0, 0, 3, 4));
+    durum(geo_parca_uzerinde_mi(2, 0, 0, 0, 3, 0));
+    durum(geo_parcalar_kesisir_mi(0, 0, 2, 2, 0, 2, 2, 0));
+    değişken x: Dizi&lt;tam32&gt; = [0, 0, 3];
+    değişken y: Dizi&lt;tam32&gt; = [0, 4, 0];
+    yazdir_tam(geo_alan_iki_kat_isaretli(x, y));
+    yazdir_tam(geo_alan_iki_kat(x, y));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>12
+0
+1
+7
+25
+evet
+evet
+evet
+-12
+12
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

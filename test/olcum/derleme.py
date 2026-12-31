@@ -20,6 +20,7 @@ import shutil
 import statistics
 import subprocess
 
+import c_son
 from birim_uret import uret
 
 OLCUTLER = ('saniye','rss_kib','ir_satir','en_buyuk_ir')
@@ -383,6 +384,7 @@ def main():
             hatalar.append(f'kabuk {kip} bellek yeni/tohum {yeni/taban:.2f} > {BELLEK_KATI}')
         if kip=='--check' and yeni>kc:
             hatalar.append(f'kabuk_check rss_kib {yeni} > {kc}')
+    hatalar+=c_son.denetle(a.dizin, hizli_cekirdekler)
     hatalar+=sabit_hatalari(str(a.cekirdek),a.dizin,a.sabit_taban_yaz)
     hatalar+=olcek_hatalari(str(kaynaklar['5000']),str(kaynaklar['20000']))
     (a.dizin/'olcum.json').write_text(json.dumps(satirlar,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

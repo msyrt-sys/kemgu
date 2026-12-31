@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::fft · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::fft</h1>
+<p><a href="../../stdlib/fft.kem">Kaynak</a> · 2 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#fft_karmasik">fft_karmasik</a></li>
+<li><a href="#fft_gercek">fft_gercek</a></li>
+</ul>
+<article id="fft_karmasik"><h3><a href="#fft_karmasik">fft_karmasik</a></h3>
+<p>Gerçek ve sanal bileşen çiftlerini ileri veya ters doğruysa 1/n ölçekli geri dönüştürür.</p><pre>genel işlev fft_karmasik(d: Dizi&lt;kesirli64&gt;, ters: mantıksal) -&gt; sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · 1..2²⁸ çift dışında 1, sonlu olmayan sonuç 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tayfın ilk gerçek bileşenini okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="fft_gercek"><h3><a href="#fft_gercek">fft_gercek</a></h3>
+<p>d dizisinin tam tayfını n adet gerçek ve sanal bileşen çifti olarak verir.</p><pre>genel işlev fft_gercek(d: Dizi&lt;kesirli64&gt;) -&gt; sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · 1..2²⁸ öğe dışında 1, sonlu olmayan sonuç 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tayfın ilk gerçek bileşenini okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Tayfın ilk gerçek bileşenini okuma</h2>
+<div class="baglar"><a href="#fft_karmasik">fft_karmasik</a> <a href="#fft_gercek">fft_gercek</a></div>
+<pre class="program"><code>kullan stdlib::fft::*;
+işlev ilk_sayi(r: sonuç&lt;Dizi&lt;kesirli64&gt;, tam32&gt;) {
+    eşleş r { tamam(d) =&gt; { yazdir_tam(d[0] olarak tam32); } hata(h) =&gt; { yazdir_tam(-h); } }
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;kesirli64&gt; = [2.0, 3.0];
+    ilk_sayi(fft_gercek(d));
+    değişken z: Dizi&lt;kesirli64&gt; = [2.0, 0.0, 3.0, 0.0];
+    ilk_sayi(fft_karmasik(z, yanlış));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>5
+5
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

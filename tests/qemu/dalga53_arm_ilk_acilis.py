@@ -13,6 +13,7 @@ from dalga12_fat import Fat
 from dalga12_imaj import DATA, ESP, gpt
 from dalga31_arm_kullanici_kahin import parola_yurut
 from dalga43_arm import piksel_kahini, tus
+from konak167 import efi_gerekli
 from dalga51_arm import FIRMWARE, efi_stub_derle
 from dalga51_guncel import kurulu_esp
 from fat_yazici import bolum
@@ -139,5 +140,6 @@ if __name__ == '__main__':
     p.add_argument('--ekran', type=Path)
     p.add_argument('--erisim-ekran', type=Path)
     args = p.parse_args()
+    efi_gerekli('dalga53-arm')
     with calisma_dizini(prefix='d53-arm-ilk-') as tmp:
         kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.erisim_ekran)

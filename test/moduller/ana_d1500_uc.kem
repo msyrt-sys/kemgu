@@ -1,0 +1,5 @@
+// [D-1500] Modülden modüle: seçili ad, kendi adı ve yolla çağrılan ad; girişin aynı adlı sabitleri araya girmez.
+kullan d1500_c;
+sabit f: tam32 = 5;
+sabit k: tam32 = 9;
+işlev main() -> tam32 { ver d1500_c::al() + f + k; }

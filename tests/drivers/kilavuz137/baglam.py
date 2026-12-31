@@ -1,4 +1,5 @@
 """Aynı girdi, farklı uygulama veya disk. Beklenti metni konuktan bağımsızdır."""
+import gorunum139
 from hashlib import sha256
 import re
 
@@ -8,7 +9,7 @@ from dalga12_fat import Fat
 from dalga12_kahin import boot
 from dalga31_kullanici_kahin import parola_komut
 from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
-from dalga42_masaustu_kahin import uygulama_hucre, tus_vur
+from dalga42_masaustu_kahin import uygulama_hucre
 from dalga43_masaustu import baslat, kapat, tikla
 from duzenle_kahin import ge_ekran, ge_girdiler
 from surec_imaj import kurulu_imaj
@@ -39,49 +40,49 @@ def baglam(w):
         c.vurus('spc', 'ctrl')
         c.run('echo iş', 'iş\n'.encode())
         konum = baslat(c)
-        tus_vur(c, 'f1', 'alt')
-        tus_vur(c, 'down')
-        tus_vur(c, 'ret')
+        c.vurus('f1', 'alt')
+        c.vurus('down')
+        c.vurus('ret')
         uygulama_hucre(c, *baslik(2), 'Dosyalar', arka=ODAK)
 
         def sec(ad, klasor=False):
             on = DIZIN if klasor else ON
-            y, _ = uygulama_hucre(c, 280, 176, ad, on=on, satirlar=6)
+            y, _ = uygulama_hucre(c, *gorunum139.dosya(), ad, on=on, satirlar=6)
             tikla(c, 292, y+6)
             uygulama_hucre(c, 280, y, ad, on=BEYAZ, arka=SECIM)
             if klasor:
-                tus_vur(c, 'ret')
+                c.vurus('ret')
 
         sec('IS/', True)
         sec('not.txt')
-        tus_vur(c, 'c', 'ctrl')
-        uygulama_hucre(c, 120, 608, 'Dosya panoda', arka=ALT)
-        tus_vur(c, 'backspace')
+        c.vurus('c', 'ctrl')
+        uygulama_hucre(c, *gorunum139.durum(), 'Dosya panoda', arka=ALT)
+        c.vurus('backspace')
         sec('BOS/', True)
-        tus_vur(c, 'v', 'ctrl')
-        uygulama_hucre(c, 120, 608, 'İşlem tamamlandı', arka=ALT)
-        tus_vur(c, 'backspace')
-        uygulama_hucre(c, 280, 160, '/ev ', arka=ALT)
+        c.vurus('v', 'ctrl')
+        uygulama_hucre(c, *gorunum139.durum(), 'İşlem tamamlandı', arka=ALT)
+        c.vurus('backspace')
+        uygulama_hucre(c, *gorunum139.dosya(satir=0), '/ev ', arka=ALT)
         if Fat(veri.read()).get('/BOS/not.txt') != b'not':
             raise ValueError('Ctrl+V kopyasının FAT içeriği yanlış')
         sec('IS/', True)
         sec('not.txt')
-        tus_vur(c, 'f5')
-        uygulama_hucre(c, 120, 136, 'Kopyala hedefi:', arka=ALT)
+        c.vurus('f5')
+        uygulama_hucre(c, *gorunum139.istem(), 'Kopyala hedefi:', arka=ALT)
         c.input('/ev/bos/kopya.txt')
-        uygulama_hucre(c, 120, 608, 'İşlem tamamlandı', arka=ALT)
-        tus_vur(c, 'f7')
-        uygulama_hucre(c, 280, 160, 'Çöp kutusu', arka=ALT)
-        tus_vur(c, 'f7')
-        tus_vur(c, 'f4')
-        uygulama_hucre(c, 120, 136, 'Yeni klasör:', arka=ALT)
-        tus_vur(c, 'esc')
-        tus_vur(c, 'f4', 'alt')
+        uygulama_hucre(c, *gorunum139.durum(), 'İşlem tamamlandı', arka=ALT)
+        c.vurus('f7')
+        uygulama_hucre(c, *gorunum139.dosya(satir=0), 'Çöp kutusu', arka=ALT)
+        c.vurus('f7')
+        c.vurus('f4')
+        uygulama_hucre(c, *gorunum139.istem(), 'Yeni klasör:', arka=ALT)
+        c.vurus('esc')
+        c.vurus('f4', 'alt')
         for ad in ('US', 'TR-F', 'TR-Q'):
-            tus_vur(c, 'spc', 'ctrl', 'alt')
+            c.vurus('spc', 'ctrl', 'alt')
             uygulama_hucre(c, 1112, 784, ad, on=IPUCU, arka=ALT)
         for tuslar in [('meta_l',), ('ctrl', 'alt')]:
-            tus_vur(c, 'l', *tuslar)
+            c.vurus('l', *tuslar)
             uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=PASIF)
             uygulama_hucre(c, 32, 112, 'TR-Q  Büyük harf kapalı', arka=PASIF)
             uygulama_hucre(c, 32, 128, 'Parolanı unuttuysan yöneticine başvur', arka=PASIF)
@@ -89,23 +90,23 @@ def baglam(w):
             uygulama_hucre(c, *baslik(), 'Terminal 1', arka=ODAK)
 
         def menu(ad, sayi, y):
-            tus_vur(c, 'f1', 'alt')
+            c.vurus('f1', 'alt')
             for _ in range(sayi):
-                tus_vur(c, 'down')
+                c.vurus('down')
             uygulama_hucre(c, 20, y, ad, on=BEYAZ, arka=SECIM)
-            tus_vur(c, 'ret')
+            c.vurus('ret')
 
         # Menü son seçimi korur. Dosyalar sonrası Ayarlar, izleyici ve çıkış.
         menu('Ayarlar', 3, 559)
-        uygulama_hucre(c, 128, 270, 'UTC farkı')
+        uygulama_hucre(c, *gorunum139.ayar(2, 4), 'UTC farkı')
         tikla(c, 144, 277)
         c.vurus('4', 'shift')
         c.input('03:00')
-        uygulama_hucre(c, 360, 270, '180 dk', on=BEYAZ, arka=SECIM)
-        tus_vur(c, 'f4', 'alt')
+        uygulama_hucre(c, *gorunum139.ayar(2, 4, deger=True), '180 dk', on=BEYAZ, arka=SECIM)
+        c.vurus('f4', 'alt')
         menu('Görev yöneticisi', 2, 611)
-        uygulama_hucre(c, 120, 608, 'Süreçler', arka=ALT)
-        tus_vur(c, 'f4', 'alt')
+        uygulama_hucre(c, *gorunum139.durum(), 'Süreçler', arka=ALT)
+        c.vurus('f4', 'alt')
         menu('Masaüstünden çık', 5, 747)
         kapat(c, konum, esc=False)
         c.run('cat /ev/bos/not.txt', b'not\n')
@@ -120,7 +121,13 @@ def baglam(w):
         c.input('yeni')
 
         def dizin():
-            fat = Fat(veri.read())
+            try:
+                fat = Fat(veri.read())
+            except AssertionError as hata:
+                # Konuk iki FAT kopyasını sırayla yazar; arada okunan görüntü farklıdır. Kalıcı fark süre sonunda düşürür.
+                if str(hata) != 'FAT kopyaları farklı':
+                    raise
+                return False
             return any(ad.lower() == 'yeni' and kayit[2]
                        for ad, kayit in fat.directory(fat.root).items())
 

@@ -1,0 +1,134 @@
+// python3 -c 'print(65536+81920,65536+16384+15*4096,15*8)'
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le64, yaz_le32, yaz_le64 };
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni, nvme_oku, nvme_adim };
+kullan drivers::nvme::komut::{ nvme_io_kur };
+kullan tests::drivers::nvme::sahte_nvme::{ SahteNvme, sahte_nvme_yeni };
+kullan tests::drivers::nvme::sahte_nvme_sur::{ nvme_test_sur };
+
+işlev liste238() -> tam32 {
+    değişken a: SahteNvme=sahte_nvme_yeni();
+    eşleş nvme_yeni(65536,4) { hata(e)=>{ver 1;} tamam(d)=>{
+        değişken s: NvmeDurum=d;
+        eşleş nvme_test_sur(&değişken s,&değişken a) { hata(e)=>{ver 2;} tamam(v)=>{} }
+        // Modelde 8 KiB sınırı var, QEMU'nun 64 KiB yolunu da iste.
+        s.azami=65536;
+        eşleş nvme_oku(&değişken s,2,128) { hata(e)=>{ver 3;} tamam(v)=>{} }
+        eşleş nvme_adim(&değişken s,gc_bos()) {
+            GcIstek::BellekYaz(p,b)=>{
+                eğer p!=147456 veya dizi_boyut(b)!=120 veya oku_le64(b,112)!=143360 { ver 4; }
+            }
+            _=>{ver 5;}
+        }
+    } }
+    eşleş nvme_io_kur(doğru,1,4294967296,0,1,4096,0) { tamam(v)=>{ver 6;} hata(e)=>{} }
+    eşleş nvme_io_kur(doğru,1,1,0,1,4096,-1) { tamam(v)=>{ver 7;} hata(e)=>{} }
+    ver 0;
+}
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_adim };
+
+// python3 -c 'print(65536+4096,0x100+0x38,0x100+0x10,0x100+0x20)'
+işlev gecikme238() -> tam32 {
+    eşleş nvme_yeni(65536,4) { hata(e)=>{ver 10;} tamam(d)=>{
+        değişken s: NvmeDurum=d; s.adim=26;
+        değişken y: GcYanit=gc_bos(); y.baytlar=bayt_sifir(16);
+        // İlk yedi kısa beklemenin toplamı tam 1 ms. Sonra CFS okunmalı.
+        değişken i: tam32=0;
+        iken i<7 {
+            eşleş nvme_adim(&değişken s,y) { GcIstek::Bekle(u)=>{} _=>{ver 11;} }
+            eşleş nvme_adim(&değişken s,gc_bos()) {
+                GcIstek::BellekOku(a,n)=>{ eğer a!=69632 veya n!=16 veya i==6 {ver 12;} }
+                GcIstek::Oku32(a)=>{ eğer a!=28 veya i!=6 {ver 13;} }
+                _=>{ver 14;}
+            }
+            i=i+1;
+        }
+        // Kısa arada yeni faz görüldüğünde CFS hatası gizlenmemeli.
+        s.adim=24;
+        eşleş nvme_adim(&değişken s,gc_bos()) { GcIstek::Oku32(a)=>{} _=>{ver 15;} }
+        eşleş nvme_adim(&değişken s,gc_bos()) { GcIstek::BellekOku(a,n)=>{} _=>{ver 16;} }
+        eşleş nvme_adim(&değişken s,y) { GcIstek::Bekle(u)=>{} _=>{ver 17;} }
+        eşleş nvme_adim(&değişken s,gc_bos()) { GcIstek::BellekOku(a,n)=>{} _=>{ver 18;} }
+        yaz_le32(y.baytlar,12,65536);
+        eşleş nvme_adim(&değişken s,y) { GcIstek::Oku32(a)=>{eğer a!=28 {ver 19;}} _=>{ver 20;} }
+        y.deger=2;
+        eşleş nvme_adim(&değişken s,y) { GcIstek::Hata(e)=>{eğer değil metin_esit(e,"nvme cfs") {ver 21;}} _=>{ver 22;} }
+    } }
+    eşleş ahci_yeni(65536,0) { hata(e)=>{ver 23;} tamam(d)=>{
+        değişken s: AhciDurum=d; s.port=0; s.adim=39; s.hazir=doğru;
+        değişken y: GcYanit=gc_bos(); y.deger=1;
+        değişken i: tam32=0;
+        iken i<2 {
+            eşleş ahci_adim(&değişken s,gc_bos()) { GcIstek::Oku32(a)=>{eğer a!=272 {ver 24;}} _=>{ver 25;} }
+            eşleş ahci_adim(&değişken s,gc_bos()) { GcIstek::Oku32(a)=>{eğer a!=312 {ver 26;}} _=>{ver 27;} }
+            eşleş ahci_adim(&değişken s,y) {
+                GcIstek::Bekle(u)=>{eğer i!=0 {ver 28;}}
+                GcIstek::Oku32(a)=>{eğer i!=1 veya a!=288 {ver 29;}}
+                _=>{ver 30;}
+            }
+            y.deger=0; i=i+1;
+        }
+        y.deger=1;
+        eşleş ahci_adim(&değişken s,y) { GcIstek::Oku32(a)=>{eğer s.adim!=60 {ver 31;}} _=>{ver 32;} }
+    } }
+    ver 0;
+}
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_adim, usb_depo_oku, usb_depo_flush };
+kullan drivers::usb::xhci_trb::{ xhci_toplu_cifti };
+kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni, sahte_depo_yanit };
+kullan tests::drivers::usb::sahte_depo_sur::{ usb_test_sur };
+
+// Python: print((1<<24)|(4<<16)|(32<<10)|1,65536+256+8)
+// Yuvanın son olayı. Kısa paket veya artık bayt, başarılı BOT verisi olamaz.
+işlev son238(durum: tam64) -> tam32 {
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e)=>{ver 40;} tamam(d)=>{
+        değişken s: UsbDepo=d; s.t=5; s.olay_bas=15; s.trb_adres=65536; s.hedef=4;
+        değişken y: GcYanit=gc_bos(); y.baytlar=bayt_sifir(16);
+        yaz_le64(y.baytlar,0,65536); yaz_le32(y.baytlar,8,durum); yaz_le32(y.baytlar,12,17072129);
+        eşleş usb_depo_adim(&değişken s,y) {
+            GcIstek::Yaz64(a,n)=>{
+                eğer durum!=16777216 veya a!=4152 veya n!=65800 veya s.olay_bas!=0 veya s.olay_dongu { ver 41; }
+            }
+            GcIstek::Hata(e)=>{
+                eğer durum==16777216 veya s.olay_bas!=15 veya s.evre!=-1 { ver 42; }
+            }
+            _=>{ver 43;}
+        }
+    } }
+    ver 0;
+}
+işlev usb238() -> tam32 {
+    // Tamamlanma kodu ve kalan uzunluğu konak birbirinden bağımsız üretir.
+    değişken durumlar: Dizi<tam64> = [DURUMLAR];
+    için durum: durumlar { değişken k: tam32=son238(durum); eğer k!=0 { ver k; } }
+    eşleş xhci_toplu_cifti(65537,65536,doğru,65536) { tamam(v)=>{ver 44;} hata(e)=>{} }
+    eşleş xhci_toplu_cifti(131072,65536,doğru,65537) { tamam(v)=>{ver 45;} hata(e)=>{} }
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e)=>{ver 46;} tamam(d)=>{
+        değişken s: UsbDepo=d; değişken a: SahteDepo=sahte_depo_yeni();
+        eşleş usb_test_sur(&değişken s,&değişken a) { hata(e)=>{ver 47;} tamam(v)=>{} }
+        eşleş usb_depo_oku(&değişken s,0,128) { hata(e)=>{ver 48;} tamam(v)=>{} }
+        değişken y: GcYanit=gc_bos(); değişken zil: tam32=0; değişken onay: tam32=0;
+        değişken i: tam32=0;
+        iken i<40 {
+            değişken r: GcIstek=usb_depo_adim(&değişken s,y);
+            eşleş r {
+                GcIstek::Yaz32(p,n)=>{
+                    eşleş usb_depo_flush(&değişken s) { tamam(v)=>{ver 49;} hata(e)=>{} }
+                    eğer zil!=onay { ver 50; } zil=zil+1;
+                }
+                GcIstek::Yaz64(p,n)=>{ onay=onay+1; eğer onay!=zil { ver 51; } }
+                GcIstek::Bekle(u)=>{ver 52;}
+                GcIstek::Bitti=>{eğer zil==3 ve onay==3 ve dizi_boyut(s.sonuc)==65536 {ver 0;} ver 53;}
+                GcIstek::Hata(e)=>{ver 54;}
+                _=>{}
+            }
+            y=sahte_depo_yanit(&değişken a,r); i=i+1;
+        }
+    } }
+    ver 55;
+}
+işlev main() -> tam32 {
+    değişken k: tam32=liste238(); eğer k!=0 { ver k; }
+    k=gecikme238(); eğer k!=0 { ver k; }
+    ver usb238();
+}

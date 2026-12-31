@@ -1,4 +1,5 @@
 """Üretim ELF’sinde gerçek tablet basışını, bırakmayı ve kutu odağını sına."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -21,13 +22,13 @@ def dene(c):
                 arka=0x123862 if basili else 0x223042)
 
     def onay():
-        m.hucre(c, 336, 326, 'Kaydetmeden kapat? E/H', arka=0x101720, on=0xffffff)
-        m.hucre(c, 336, 362, 'Değişiklikler silinecek.', arka=0x101720, on=0xffffff)
+        m.hucre(c, *gorunum139.kutu(1280, 800), 'Kaydetmeden kapat? E/H', arka=0x101720, on=0xffffff)
+        m.hucre(c, *gorunum139.kutu(1280, 800, aciklama=True), 'Değişiklikler silinecek.', arka=0x101720, on=0xffffff)
 
     m.odak(c, 1)
     for no, araclar in ARACLAR.items():
         m.menu(c, no, 0, True)
-        m.hucre(c, 120, 104, m.UYG[no], arka=m.ODAK)
+        m.hucre(c, *gorunum139.baslik(2), m.UYG[no], arka=m.ODAK)
         x = 120
         for arac in araclar.split('|'):
             ad = arac.rsplit(' ', 1)[0]
@@ -43,22 +44,22 @@ def dene(c):
             x = sag+6
         if no == 0:
             c.input('cd /ev/yok')
-            m.hucre(c, 336, 326, 'Dizin açılamadı.', arka=0x2b1a20, on=0xffe4e6)
+            m.hucre(c, *gorunum139.kutu(1280, 800), 'Dizin açılamadı.', arka=0x2b1a20, on=0xffe4e6)
             c.tikla(620, 410)
             dugme(120, 'Kopyala')
         if no == 1:
             c.tikla(130, 141)
-            m.hucre(c, 120, 608, 'Yardım', arka=m.ALT)
+            m.hucre(c, *gorunum139.durum(), 'Yardım', arka=m.ALT)
             dugme(120, 'Geri')
             c.tikla(130, 141)
             dugme(120, 'Yardım')
             c.tikla(207, 141)
-            m.hucre(c, 336, 326, 'Önce oklarla bir dosya seçin', arka=0x2b1a20, on=0xffe4e6)
+            m.hucre(c, *gorunum139.kutu(1280, 800), 'Önce oklarla bir dosya seçin', arka=0x2b1a20, on=0xffe4e6)
             c.vurus('esc')
             dugme(120, 'Yardım')
         if no == 2:
             c.tikla(265, 145)
-            m.hucre(c, 120, 136, 'Bul:', arka=m.ALT)
+            m.hucre(c, *gorunum139.istem(), 'Bul:', arka=m.ALT)
             c.vurus('esc')
             c.vurus('a')
             c.vurus('f4', 'alt')
@@ -77,7 +78,7 @@ def dene(c):
             dugme(120, 'Ağ')
         if no == 6:
             c.tikla(130, 141)
-            m.hucre(c, 512, 352, 'Bellek %  10 dk')
+            m.hucre(c, *gorunum139.hucre(2, 49, 12), 'Bellek %  10 dk')
         if no != 2:
             c.vurus('f4', 'alt')
         m.odak(c, 1)

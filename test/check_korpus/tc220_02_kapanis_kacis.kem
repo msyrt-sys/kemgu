@@ -1,0 +1,16 @@
+// [D-1440], [D-1441] Kap kapanışın yereli ya da kendi parametresiyse, konan değer başvuru taşımıyorsa ya da başvuru dışarıdan yakalanmışsa eklenir.
+yapı M { ad: metin; p: &tam32; }
+yapı R { p: &tam32; }
+yapı W { p: &tam32; d: Dizi<tam32>; }
+işlev u(f: işlev(&tam32) -> tam32) -> tam32 { değişken n: tam32 = 9; ver f(&n); }
+işlev um(f: işlev(M) -> tam32) -> tam32 { değişken n: tam32 = 9; ver f(M { ad: "a", p: &n }); }
+işlev ur(f: işlev(R) -> tam32) -> tam32 { değişken n: tam32 = 9; ver f(R { p: &n }); }
+işlev u2(f: işlev(Dizi<&tam32>, &tam32) -> tam32) -> tam32 { değişken n: tam32 = 9; değişken d: Dizi<&tam32> = []; f(d, &n); ver *d[0]; }
+işlev a() -> tam32 { ver ur(|w: R| { değişken e: Dizi<R> = []; dizi_ekle(e, w); ver *e[0].p; }); }
+işlev b() -> tam32 { ver u2(|d: Dizi<&tam32>, p: &tam32| { değişken e = d; dizi_ekle(e, p); ver 0; }); }
+işlev c() -> tam32 { ver u2(|d: Dizi<&tam32>, p: &tam32| { değişken g = || { dizi_ekle(d, p); ver 0; }; ver g(); }); }
+işlev d(x: Dizi<tam32>) -> tam32 { ver u(|p: &tam32| { değişken e = x; dizi_ekle(e, *p); ver 0; }); }
+işlev e(x: Dizi<metin>) -> tam32 { ver um(|w: M| { dizi_ekle(x, w.ad); ver 0; }); }
+işlev f(x: Dizi<&tam32>, b: &tam32) -> tam32 { ver u(|p: &tam32| { değişken e = x; dizi_ekle(e, b); ver *p; }); }
+işlev g(w: W) -> tam32 { değişken n: tam32 = 9; w.p = &n; ver *w.p; }
+işlev main() -> tam32 { ver 0; }

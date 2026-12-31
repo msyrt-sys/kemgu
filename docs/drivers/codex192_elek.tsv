@@ -1,0 +1,307 @@
+no	dosya	satir	islev	karar	gerekce
+1	drivers/acilis/acilis_gunluk.kem	104	acilis_gunluk_yaz	doğru	Korunan günlük dilimi bas ile son arasında tek tek ekleniyor.
+2	drivers/acilis/acilis_gunluk.kem	108	acilis_gunluk_yaz	doğru	Yeni günlük de aynı tamponun sonuna eleman eleman ekleniyor.
+3	drivers/acilis/multiboot2.kem	48	komut_satiri_coz	önemsiz	Anahtar çiftleri taranıyor ama yalnız açılış komut satırında.
+4	drivers/acilis/multiboot2.kem	57	parca	doğru	parca her etiketin n baytını ayrı diziye itiyor.
+5	drivers/acpi/mcfg.kem	17	mcfg_coz	önemsiz	Çift taraması gerçek fakat MCFG pencereleri yalnız aygıt keşfinde çözülüyor.
+6	drivers/acpi/tablo.kem	11	ascii_oku	önemsiz	Birikim tekrar kopyalanıyor ama ACPI sabit genişlikli alanlarda.
+7	drivers/ag/dhcp.kem	38	dhcp_istek	önemsiz	İstek başına sabit 300 sıfırlama DHCP kurulumuyla sınırlı.
+8	drivers/ag/dhcp_sunucu.kem	93	dhcp_s_cevap	önemsiz	Yanıt başına 300 yazma var ve dosya işlemlerine uğramıyor.
+9	drivers/ag/dns.kem	154	dns_ek_metin	doğru	PTR etiketi boyunca eski ad her karakterde yeniden kopyalanıyor.
+10	drivers/ag/dns_sunucu.kem	22	ds_satir	doğru	Satırın büyüyen öneki her karakterde taşınıyor.
+11	drivers/ag/e1000.kem	26	e1k_adim	yanlış	GcIstek bekleme birimi mikrosaniye olduğundan değer bir milisaniye.
+12	drivers/ag/e1000.kem	32	e1k_adim	yanlış	Yeniden deneme 1000 mikrosaniye bekliyor.
+13	drivers/ag/e1000.kem	77	e1k_adim	yanlış	MDIC için 100 mikrosaniye isteniyor.
+14	drivers/ag/ssh_anahtar.kem	12	ssh_baytlari_sil	önemsiz	Silme tek tek ama gizli alanın temizlenmesi gerekli ve oturumla sınırlı.
+15	drivers/ag/ssh_anahtar.kem	18	ssh_anahtar_es	önemsiz	İlk farkta kesilen karşılaştırma kısa kimlik alanlarında.
+16	drivers/ag/ssh_anahtar.kem	32	ssh_acik_anahtar_satiri	önemsiz	Açık anahtar satırında tek kısa kodlama ekleniyor.
+17	drivers/ag/ssh_anahtar.kem	64	ssh_ozel_anahtar_yaz	önemsiz	Kodun taşınması anahtar dosyası üretimiyle sınırlı.
+18	drivers/ag/ssh_sftp.kem	19	sftp_paket	doğru	Paket yükünün tümü bir kez daha ekleniyor.
+19	drivers/ag/tcp.kem	91	tcp_yaz	yanlış	tcp_halkaya sarılmada iki ag_kopyala kullanıyor.
+20	drivers/ag/tcp.kem	112	tcp_oku	yanlış	tcp_tx_kopyala doğrusal parçaları ayrı taşıyor.
+21	drivers/ag/tcp.kem	204	tcp_ara_al	doğru	Sıra dışı aralığın korunması için her baytta sıra sınanıyor.
+22	drivers/ag/tcp.kem	294	tcp_al	yanlış	Olağan sıralı yol toplu taşıyor ve bayt döngüsü eski delikle örtüşmeye özgü.
+23	drivers/ahci/ata_kimlik.kem	9	ata_metin	önemsiz	ATA dizgesi sabit kimlik alanında açılışta kuruluyor.
+24	drivers/ahci/cekirdek.kem	67	emir_hazirla	doğru	AHCI yazma parçası kaynak indisi hesaplanarak tek tek ekleniyor.
+25	drivers/ahci/cekirdek.kem	203	ahci_adim	doğru	Tamamlanan okuma sonucu s.bayt turda büyütülüyor.
+26	drivers/ahci/komut.kem	46	ahci_komut_kur	önemsiz	PRDT tablo kopyası var fakat yalnız tanımlayıcıları kapsıyor.
+27	drivers/bellek/harita.kem	26	harita_duzenle	doğru	Uç eklerken önceki elemanlar geriye kaydırılıyor.
+28	drivers/bellek/harita.kem	43	harita_duzenle	doğru	Her uç aralığında örtüşen bölgeleri bulmak için xs baştan geziliyor.
+29	drivers/blok/aygit.kem	82	blok_cerceve_aktar	önemsiz	Değer geçişi var fakat sektör sorgusu veri tamponunu çoğaltmıyor.
+30	drivers/blok/aygit.kem	31	blok_adim	yanlış	Durum içindeki Dizi değerinin aktarılması RAM içeriğini kopyalamıyor.
+31	drivers/blok/onbellek.kem	8	onbellek_baytlari	doğru	Bağımsız kopyada n adet dizi_ekle var.
+32	drivers/blok/onbellek.kem	23	onbellek_yeni	doğru	Kuruluşta her yuvanın tüm baytları ayrı ekleniyor.
+33	drivers/blok/onbellek.kem	31	bul	yanlış	bul yalnız ilgili kova zincirini dolaşıyor.
+34	drivers/blok/onbellek.kem	42	sona	yanlış	sona bağlı indisleri değiştiriyor ve baş isabetinde iki kayıt takas ediyor.
+35	drivers/blok/onbellek.kem	55	onbellek_oku_yaz	doğru	İsabette hedefe sektör boyu kadar ayrı yazma yapılıyor.
+36	drivers/blok/onbellek.kem	69	onbellek_koy	doğru	Hazır yuvanın tüm baytları indisle değiştiriliyor.
+37	drivers/blok/onbellek.kem	89	onbellek_ham_yazildi	doğru	Örtüşen temiz kayıtlarda her sektör bayt bayt tazeleniyor.
+38	drivers/blok/sifreli.kem	30	sz_sil	önemsiz	Temizleme gerekli ve salt sıfırlama çağrısının kazancı kanıtlanmamış.
+39	drivers/disk/bolum.kem	40	gpt_coz	önemsiz	Başlık kopyası bölüm açılışında sağlama için sınırlı.
+40	drivers/disk/bolum_kimlik.kem	21	bk_kes	doğru	bk_kes ofsetli alanı oku_u8 ve yaz_u8 ile taşıyor.
+41	drivers/disk/bolum_kimlik.kem	102	gpt_kimlikli	doğru	bk_ekle mevcut kayıtları her geçerli girdide tekrar geziyor.
+42	drivers/disk/bolum_kimlik.kem	182	gpt_turlu_olustur	doğru	Üretimde de her eklemede önceki bölümler denetleniyor.
+43	drivers/disk/bolum_kimlik.kem	227	gpt_girdiler_esit	doğru	İki GPT dizisi ilk farka dek bayt bayt okunuyor.
+44	drivers/disk/crc32.kem	34	crc32	doğru	Her baytta crc32_adim iç içe iki crc_dort çağırıyor.
+45	drivers/disk/guid.kem	21	guid_bicimle	önemsiz	Birleştirme var fakat GUID boyu sabit.
+46	drivers/disk/guid.kem	14	guid_bicimle	önemsiz	Sıra tablosu yalnız 16 elemanlık dönüşümde ayrılıyor.
+47	drivers/disk/kurulum.kem	81	kur_isaret_kip_yaz	önemsiz	Sabit başlık yalnız kurulum işareti yazılırken taşınıyor.
+48	drivers/disk/kurulum.kem	96	kur_isaret_sifre	önemsiz	Başlık ayrıştırması sabit boyda tek kopya yapıyor.
+49	drivers/disk/ortak_kur.kem	17	aktar	doğru	aktar girdi tablosunun iki kopyasında da indisle çalışıyor.
+50	drivers/disk/ortak_kur.kem	33	bosluk	doğru	Boşluk adayı ilerledikçe xs yeniden geziliyor.
+51	drivers/disk/ortak_kur.kem	66	ortak_plan	doğru	Her p için küçük numaralı tüm q değerleri karşılaştırılıyor.
+52	drivers/duzenle/renk.kem	15	du_anahtar_esit	doğru	Tablo sabit metin olsa da her sözcükte yeniden taranıyor.
+53	drivers/ekran/bmp.kem	48	renk_bileseni	doğru	Her bileşende aynı maske yeniden sağa kaydırılıyor.
+54	drivers/ekran/bmp.kem	91	bmp_ciz	doğru	Çizim döngüsü aynı yy için bmp_renk konumunu her pikselde kuruyor.
+55	drivers/ekran/cerceve.kem	48	dikdortgen_doldur	doğru	Dolgu iç döngüsü aynı rengi her pikselde ayrı yazıyor.
+56	drivers/ekran/cerceve.kem	57	kaydir_yukari	doğru	Kaydırılan her piksel okunup üst satıra yazılıyor.
+57	drivers/ekran/cerceve.kem	70	kopyala	doğru	Ayrık bölgeler de geçici renk dizisine giriyor.
+58	drivers/ekran/istem.kem	20	istem_bicim	doğru	Değişken genişletirken eski sonuç iki birleştirmeden geçiyor.
+59	drivers/ekran/istem.kem	15	istem_bicim	önemsiz	Tekrar dönüşümü yalnız yinelenen kısa istem kodunda görülüyor.
+60	drivers/ekran/izleme.kem	84	izle_etiket	doğru	Çıplak metin uzunluğu NUL aradığından koşul tekrar tarıyor.
+61	drivers/ekran/yazi.kem	21	glif_ciz	doğru	Glif satırının aynı baytı sekiz sütunda tekrar okunuyor.
+62	drivers/fs/bagla.kem	24	bag_tablosu	doğru	Bağ adı denetimi önceki tüm bölümleri dolaşıyor.
+63	drivers/fs/bagla.kem	24	bag_tablosu	doğru	Aynı b adı j döngüsünün içinde hesaplanıyor.
+64	drivers/fs/ext2_kontrol.kem	19	ext2_bos_say	doğru	Bit eşleminde aynı bayttan her tur yalnız bir bit sayılıyor.
+65	drivers/fs/ext2_oku.kem	150	ext2_oku	doğru	Birden çok parça gerektiğinde okunan her bayt yeniden ekleniyor.
+66	drivers/fs/ext2_oku.kem	80	ext2_dosya_parcasi	doğru	Ardışıklık araması sonraki blok numaralarını tek tek çözüyor.
+67	drivers/fs/ext2_oku.kem	148	ext2_oku	yanlış	dizi_olustur kapasite ayırıyor ve tek parçada zaten doğrudan b dönüyor.
+68	drivers/fs/ext2_oku.kem	47	ext2_blok_no	önemsiz	Dörde bölüm sabit kaydırma maliyetinde.
+69	drivers/fs/ext_alan.kem	41	ext_du	doğru	Her dizin kaydında düğüm araması sıfırdan başlıyor.
+70	drivers/fs/fat32_bicimle.kem	41	fat32_bicimle	önemsiz	Sabit üç sektör kopyası yalnız biçimlendirme sırasında.
+71	drivers/fs/fat32_kisa_ad.kem	14	buyuk_ascii	doğru	Büyük harfe çevirme önceki metni her karakterde taşıyor.
+72	drivers/fs/fat32_kisa_ad.kem	25	temizle	doğru	Temizlenen ad her kabul edilen kodda yeniden kuruluyor.
+73	drivers/fs/fat32_kisa_ad.kem	38	fat_kisa_ad_kullanimda	doğru	Aranan aday değişince mevcut adlar da tekrar büyütülüyor.
+74	drivers/fs/fat32_kisa_ad.kem	101	kisa_ad_uret	doğru	Her çakışmada mevcut kısa adlar baştan sınanıyor.
+75	drivers/fs/fat32_oku.kem	38	oku_ic	doğru	Küme verisi çıkışa bayt bayt ve eksikse sıfırla ekleniyor.
+76	drivers/fs/fat32_oku.kem	40	oku_ic	önemsiz	Boy erişimi sabit maliyetli ve aralık koruması gerekli.
+77	drivers/fs/fat32_sektor_yaz.kem	16	fsy_sektor_ekle	doğru	Plan için bağımsız sektör kopyasına 512 ayrı ekleme yapılıyor.
+78	drivers/fs/fat32_sektor_yaz.kem	26	fsy_duzenle	doğru	Yeni LBA bulunmazsa değişiklik planı sonuna kadar geriye taranıyor.
+79	drivers/fs/fat32_sektor_yaz.kem	65	fsy_zincir	doğru	Her küme öncekilerin hepsiyle karşılaştırılıyor.
+80	drivers/fs/fat32_sektor_yaz.kem	202	fsy_veri_kur	doğru	Veri konumu sektör dolana kadar bayt başına ilerliyor.
+81	drivers/fs/fat_kucuk.kem	154	fk_oku	doğru	fk_oku veri parçasını sonuç dizisine tek tek ekliyor.
+82	drivers/fs/ustar.kem	150	tar_yaz	doğru	Yazılacak her üye önceki adların tamamıyla karşılaştırılıyor.
+83	drivers/fs/ustar.kem	91	tar_verisi	doğru	Sınırlar doğrulandıktan sonra her veri baytı ayrı ekleniyor.
+84	drivers/fs/ustar.kem	181	tar_yaz	doğru	Çıktıdaki veri alanı tek tek dolduruluyor.
+85	drivers/fs/ustar.kem	46	tar_listele	doğru	Her üyenin 512 baytlık başlığında sağlama alanı koşulu tekrar ediliyor.
+86	drivers/fs/ustar.kem	176	tar_yaz	doğru	Yazıcı sabit başlık uzunluğunu her üyede bayt bayt topluyor.
+87	drivers/fs/ustar.kem	7	sifir_blok	önemsiz	İlk dolu baytta kesiliyor ve tam sıfır taraması son bloklarla sınırlı.
+88	drivers/fs/yol_harf.kem	33	yol_bilesen_esit	önemsiz	Dizi boyu sabit zamanlı üstveri okuması.
+89	drivers/fs/zip.kem	143	zip_yaz	doğru	Üye eklerken önceki meta adlarının tümü aranıyor.
+90	drivers/fs/zip.kem	156	zip_yaz	doğru	Paket yükü p artırılarak tek tek yazılıyor.
+91	drivers/fs/zip.kem	174	zip_yaz	doğru	Sonuç için p artı 22 bayt ikinci kez taşınıyor.
+92	drivers/fs/zip.kem	113	zip_yaz_veri	doğru	Sıkıştırıcının dolu kısmı yeniden diziye ekleniyor.
+93	drivers/fs/zip.kem	186	zip_ac	doğru	Saklı girdide her bayt sonuç dizisine ekleniyor.
+94	drivers/fs/zip.kem	189	zip_ac	doğru	Açıcı hedef uzunluğunu sıfır ekleyerek kuruyor.
+95	drivers/girdi/halka.kem	23	bos_mu	yanlış	Halka değerinin içindeki dizi başvuru olarak taşınıyor.
+96	drivers/girdi/halka.kem	24	sayi	yanlış	adet okunurken halka verisinin derin kopyası yok.
+97	drivers/girdi/imlec.kem	16	imlec_olay	önemsiz	Boş olay dizisi bildirimi tek başına büyük tahsis kanıtı değil.
+98	drivers/girdi/klavye_tablo.kem	13	duzen_bayt	doğru	Tuş eşlemesi tabloyu ilk kayıttan itibaren arıyor.
+99	drivers/girdi/klavye_tablo.kem	14	duzen_bayt	önemsiz	Küçük eşleme kaydının değer olarak alınması derin kopya değil.
+100	drivers/girdi/klavye_tablo.kem	13	duzen_bayt	önemsiz	Uzunluk her turda sabit zamanlı bir alan okuması.
+101	drivers/girdi/klavye_us.kem	58	klavye_us_bayt	doğru	Her çağrı us_tablo sonucunu yeniden kuruyor.
+102	drivers/girdi/satir.kem	120	satir_icerir	doğru	Her başlangıçta sorgu yeniden karşılaştırılıyor.
+103	drivers/girdi/satir.kem	130	satir_ara	doğru	Arama değiştiğinde geçmişteki aday satırlar yeniden sınanıyor.
+104	drivers/girdi/satir.kem	166	duzenle	doğru	Satır düzenlemesi korunacak kodları yeni dizide biriktiriyor.
+105	drivers/kripto/gizli_defter.kem	55	gd_ayir	doğru	Ayrım döngüsü veri ile eki tek tek taşıyor.
+106	drivers/kripto/gizli_defter.kem	63	gd_ayir	önemsiz	Temizleme hata yoluna özgü ve atlanamaz.
+107	drivers/kripto/gizli_hat.kem	29	gh_gizle	doğru	Dönüşümde her bayt ayrı sarılarak ekleniyor.
+108	drivers/kripto/keccak.kem	78	kc_ozet	doğru	Girdi sözcüğü her baytta tekrar güncelleniyor.
+109	drivers/kripto/keccak.kem	93	kc_ozet	doğru	Çıktı aynı sözcükten ayrı kaydırmalarla çıkarılıyor.
+110	drivers/kripto/keccak.kem	43	kc_ozet	doğru	Yerel tur tabloları her özet başlangıcında kuruluyor.
+111	drivers/kripto/x509_pem.kem	96	pem_sertifika_yaz	doğru	PEM satır bölücüsü her kod baytını yeniden ekliyor.
+112	drivers/mavlink/istasyon.kem	73	mv_ozetle	önemsiz	Durum metninde yeniden birleştirme kısa iletiyle sınırlı.
+113	drivers/mavlink/kopru.kem	33	mv_izin	önemsiz	İzin listesi altı sabit sayıdan oluşuyor.
+114	drivers/mavlink/mesaj.kem	17	mv_yuk	önemsiz	Uzunluk aynı kısa paket başlığından okunuyor.
+115	drivers/mavlink/mesaj.kem	17	mv_yuk	doğru	Yük boyu kadar ayrı indisli kopya var.
+116	drivers/mavlink/telsiz.kem	21	mv_sar	doğru	Çerçeve kurulurken kg dizisi yeniden taşınıyor.
+117	drivers/mavlink/telsiz.kem	47	mv_coz	doğru	Kod çözümünde sıfırsız aralıklar bile tek tek ekleniyor.
+118	drivers/ortak/harf.kem	14	donustur	doğru	Dönüşüm her parçada birikmiş öneki baştan taşıyor.
+119	drivers/ortak/utf8.kem	70	utf8_kodla	doğru	Kodlama her kod noktasında birikmiş UTF-8 metnini yeniden kuruyor.
+120	drivers/pci/surucu.kem	33	pci_ag_model	önemsiz	Sabit kimlik listeleri yalnız PCI aygıt seçiminde kuruluyor.
+121	drivers/rpi/genet.kem	41	genet_gonder	doğru	Paket kopyası her yük baytına uğruyor.
+122	drivers/rpi/genet.kem	41	genet_gonder	önemsiz	Dizi boyunu okumak veriyi yeniden taramıyor.
+123	drivers/rpi/genet.kem	39	genet_gonder	doğru	bayt_sifir ile hazırlanan tamponun yük kısmı hemen eziliyor.
+124	drivers/usb/tanim.kem	50	usb_yapilandirma_coz	önemsiz	Çift denetimi var fakat USB yapılandırma keşfi ile sınırlı.
+125	drivers/uygulama/ayarlar.kem	206	ayar_coz_baslangic	doğru	Ayar satırı her baytta büyüyen metin olarak kuruluyor.
+126	drivers/uygulama/bicim.kem	120	bicim_metin	doğru	Biçim parçaları büyüyen sonuca yeniden ekleniyor.
+127	drivers/uygulama/bicim.kem	40	bc_doldur	doğru	Hücre sayısı için tüm kod noktaları geçici dizide tutuluyor.
+128	drivers/uygulama/bul.kem	12	satirda_bul	doğru	Benzer öneklerde her başlangıç için aynı karşılaştırmalar yapılıyor.
+129	drivers/uygulama/degistir.kem	32	dg_parca	doğru	Kaçışlarda önceki birikim tekrar kopyalanıyor.
+130	drivers/uygulama/degistir.kem	107	dg_yedek	doğru	Yedek parçaları biriktikçe eski çıktı taşınıyor.
+131	drivers/uygulama/degistir.kem	142	degis_satir	doğru	Eşleşmede kalan parçanın başına x eklenerek yeni metin kuruluyor.
+132	drivers/uygulama/degistir.kem	154	degis_satir	doğru	Global değiştirmede eski çıktı her eşleşmede tekrar taşınıyor.
+133	drivers/uygulama/kayan.kem	147	ky_sifirlar	önemsiz	Sıfır sayısı gösterim ölçeğiyle sınırlı.
+134	drivers/uygulama/kullanici.kem	100	kullanici_ekle	önemsiz	Çift taraması KULLANICI_SINIR ile sınırlandırılmış yönetim yolunda.
+135	drivers/uygulama/kullanici.kem	70	kullanici_bayt_ekle	doğru	Kayıt metni bayt başına uzunluk ve ekleme işlemi yapıyor.
+136	drivers/uygulama/masa_menu.kem	59	menu_esit	önemsiz	Menü adları için ilk farkta kesilen kısa karşılaştırma.
+137	drivers/uygulama/ozet.kem	21	ozet_heks	doğru	Her yarım bayt için artan onaltılık metin tekrar taşınıyor.
+138	drivers/uygulama/ozet.kem	37	ozet_sha256_yeni	önemsiz	K tablosu her blokta değil yalnız özet başında kuruluyor.
+139	drivers/uygulama/ozet.kem	120	ozet_md5	önemsiz	MD5 sabitleri girdi başına bir kez kuruluyor.
+140	drivers/uygulama/ozet.kem	137	ozet_md5	önemsiz	Kaydırmalar yalnız 16 öğelik çağrı başı dizi.
+141	drivers/uygulama/ozet.kem	75	ozet_sha256_blok	doğru	Blok sözcükleri her baytta dolgu denetimli ozet_bayt ile kuruluyor.
+142	drivers/uygulama/ozet.kem	149	ozet_md5	doğru	MD5 sözcükleri de dört ayrı bayt çağrısından geçiyor.
+143	drivers/uygulama/yilan.kem	29	yilan_hucre	doğru	Her hücrenin doluluk sınaması gövdeyi dolaşıyor.
+144	drivers/uygulama/yilan.kem	66	yilan_adim	doğru	Yem yerleştirilirken her dolu aday için gövde yeniden aranıyor.
+145	drivers/virtio/dokuzp.kem	223	p9_oku_fid	doğru	Okuma gövdesi paketten tek tek sonuç dizisine ekleniyor.
+146	drivers/virtio/dokuzp.kem	316	p9_yaz_fid	doğru	Yazma gövdesi konumdan itibaren tek tek taşınıyor.
+147	drivers/virtio/virtio_blk_oku.kem	145	blk_oku_cekirdek	yanlış	MMIO yazma işlemleri normal bellek dolgusu ile eşdeğer değil.
+148	runtime/kullanici/arm64/parcalar/agacden.kem	4	agacden_is	yanlış	Döngünün kendisi süreç yükü ölçümünün girdisi.
+149	runtime/kullanici/arm64/parcalar/hesap.kem	7	hesap_toplam	yanlış	Sabit hesap süresi zamanlayıcı deneyinin amaçlanan yükü.
+150	runtime/kullanici/arm64/parcalar/smpden.kem	6	od_topla	yanlış	Paralel toplama sınamasında çalıştırılan döngü gerekli.
+151	runtime/kullanici/ortak/kem_guven.kem	39	kguven_dosya	doğru	Sertifika okuma bloğu tek tek ekleniyor.
+152	runtime/kullanici/ortak/kem_guven.kem	145	kguven_kaydet	doğru	Kodlanmış çıktı yazma tamponuna indisle taşınıyor.
+153	runtime/kullanici/ortak/kem_http.kem	15	kh_satir_ham	doğru	Satır çözümü tamponu her adımda bir bayt tüketiyor.
+154	runtime/kullanici/ortak/kem_http.kem	30	kh_satir_ayir	doğru	Son iki bayt dışındaki satır NUL için tekrar taranıyor.
+155	runtime/kullanici/ortak/kem_metin_arac.kem	54	mt_siradaki	doğru	Okuyucu her karakteri ayrı alıp satır tamponuna koyuyor.
+156	runtime/kullanici/ortak/kem_metin_arac.kem	164	mt_karsilastir	doğru	İlk farka kadar iki ayrı bayt okuması var.
+157	runtime/kullanici/ortak/kem_sis.kem	81	kul_metin_al	doğru	Her olayda etiket ve girdi birleştirilerek yeni ileti kuruluyor.
+158	runtime/kullanici/ortak/kem_ssh_kimlik.kem	89	ssh_kimlik_bekle	yanlış	ssh_oku_ham süre sınırıyla ağdan alım çağırıyor.
+159	runtime/kullanici/ortak/kem_ssh_kimlik.kem	135	ssh_acik_istek	önemsiz	Tek kimlik iletisinde kısa dizi eklemesi var.
+160	runtime/kullanici/ortak/kem_ssh_kimlik.kem	59	ssh_parola_al	önemsiz	Sabit maskenin sarılması kısa UTF-8 artçı dizisinde.
+161	runtime/kullanici/ortak/kem_ssh_terminal.kem	33	ssh_terminal_ciz	doğru	Hücre koşusu uzadıkça birikmiş metin tekrar taşınıyor.
+162	runtime/kullanici/x86_64/kem_ag.kem	8	kag_sayi	önemsiz	Uzunluk değişmiyor ama sayı alanı kısa.
+163	runtime/kullanici/x86_64/kem_ag.kem	20	kag_esit	doğru	İki metnin her indisi için ayrı metin_bayt çağrılıyor.
+164	runtime/kullanici/x86_64/kem_ag.kem	75	kag_satir_oku	doğru	LF bulunana dek tampon bayt başına okunuyor.
+165	runtime/kullanici/x86_64/kem_dosya_parca.kem	112	kdl_dosya_parca_oku	doğru	Satır kipi LF için tek tek tarıyor ama ardından memcpy kullanıyor.
+166	runtime/kullanici/x86_64/kem_dosya_parca.kem	166	kdl_dosya_parca_yaz	doğru	Küçük yazma sınırı aşılınca eski içerik baştan okunuyor.
+167	runtime/kullanici/x86_64/kem_guven.kem	39	kguven_dosya	doğru	x86 sertifika okumasında da her bayt ayrı ekleniyor.
+168	runtime/kullanici/x86_64/kem_guven.kem	145	kguven_kaydet	doğru	x86 yazma tamponuna k adet ayrı aktarım var.
+169	runtime/kullanici/x86_64/kem_http.kem	21	kh_satir_ham	doğru	x86 satır döngüsü r.konum üzerinden tek tek ilerliyor.
+170	runtime/kullanici/x86_64/kem_http.kem	30	kh_satir_ayir	doğru	x86 satırındaki NUL denetimi uzunluk boyunca sürüyor.
+171	runtime/kullanici/x86_64/kem_metin_arac.kem	54	mt_siradaki	doğru	x86 satır biriktirme her bayta ayrı erişiyor.
+172	runtime/kullanici/x86_64/kem_metin_arac.kem	164	mt_karsilastir	doğru	x86 karşılaştırması iki ayrı okuma ile ilerliyor.
+173	runtime/kullanici/x86_64/kem_ssh_kimlik.kem	89	ssh_kimlik_bekle	yanlış	Bekleme döngüsü yalnız saat okumuyor ve süreli SSH alımı çağırıyor.
+174	runtime/kullanici/x86_64/kem_ssh_konak.kem	27	ssh_fd_yaz_sonucu	doğru	Alınan dizi dosya tamponuna tekrar yazılıyor.
+175	runtime/kullanici/x86_64/kem_ssh_konak.kem	45	ssh_dosya_al	doğru	Dosya bloğunun her baytı diziye ekleniyor.
+176	runtime/kullanici/x86_64/kem_ssh_konak.kem	111	ssh_konak_dogrula	önemsiz	Konak satırı bağlantı kurulurken bir kez çoğaltılıyor.
+177	runtime/kullanici/x86_64/kem_ssh_sftp.kem	20	sftp_kanal_al	doğru	Kanal verisi gelen_boy artırılarak kopyalanıyor.
+178	runtime/kullanici/x86_64/kem_ssh_sftp.kem	32	sftp_cevap	yanlış	Eksik paket yolunda süreli kanal alımı çağrılıyor.
+179	runtime/kullanici/x86_64/kem_ssh_sftp.kem	40	sftp_cevap	doğru	Tüketilen paketin ardındaki veri başa taşınıyor.
+180	runtime/kullanici/x86_64/kem_ssh_sftp.kem	189	sftp_yukle_akis	doğru	ssh_kopya ile üretilen ara dizi iletiye tekrar ekleniyor.
+181	runtime/kullanici/x86_64/kem_ssh_terminal.kem	33	ssh_terminal_ciz	doğru	x86 terminal koşusu da her hücrede önceki metni taşıyor.
+182	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	21	ssh_kopya	doğru	Paket boyu kadar ayrı ekleme yapılıyor.
+183	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	157	ssh_tampon_gonder	doğru	Gönderim tamponu tek tek dolduruluyor.
+184	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	46	ssh_kimlik_al	doğru	Sürüm satırında ssh_hepsini_al bir bayt istiyor.
+185	runtime/kullanici/x86_64/parcalar/agacden.kem	7	agacden_is	yanlış	x86 döngüsü ağaç yükünün parçası.
+186	runtime/kullanici/x86_64/parcalar/hesap.kem	7	hesap_toplam	yanlış	x86 toplama zamanlayıcı için kasıtlı işlem yükü.
+187	runtime/mimari/arm64/kem_fd_hw.kem	770	afd_akis	doğru	Akışın bitişinde çekirdekten v dizisine n ayrı yazma var.
+188	runtime/mimari/arm64/kem_fd_hw.kem	793	afd_akis	doğru	Okuma kipinde kv_tum çıktısı belleğe bayt başına yazılıyor.
+189	runtime/mimari/arm64/kem_gic_hw.kem	81	kgic_rd_bul	yanlış	İkinci uç sınır geçişini denetlediğinden eşdeğerliği kanıtlanmamış.
+190	runtime/mimari/arm64/kem_gorev_hw.kem	45	kg_cerceve_kur	önemsiz	Çerçeve temizliği sabit boyda ve görev kurulumu sırasında.
+191	runtime/mimari/arm64/kem_ipi_hw.kem	62	kas_ipi_cagir	önemsiz	Yanıt bekleme eşzamanlama protokolünün parçası.
+192	runtime/mimari/arm64/kem_kilit_hw.kem	74	kak_sureli_al	önemsiz	İkinci sayaç okuması yalnız süre aşımı dalında.
+193	runtime/mimari/arm64/kem_surec_hw.kem	293	kap_hizmet	doğru	Dosya çağrısı vblk verisini n tekil erişimle aktarıyor.
+194	runtime/mimari/arm64/kem_surec_hw.kem	537	ael_iade	doğru	Süreç bırakılırken sahip tablosu baştan taranıyor.
+195	runtime/mimari/arm64/kem_uart.kem	14	kdl_mimari_dizi_oob	önemsiz	Ölümcül sınır hatasından sonraki duruş olağan çalışma yolu dışında.
+196	runtime/mimari/arm64/rpi/dwc2.kem	27	du_aktar	doğru	USB süre koşulunda frekans yeniden okunuyor.
+197	runtime/mimari/arm64/rpi/dwc2.kem	49	du_le	önemsiz	İki baytlık alanı okumada hizalı erişim garantisi yok.
+198	runtime/mimari/arm64/rpi/dwc2.kem	86	du_baslat	doğru	Kurulum yoklamasında frekans her denemede tekrar alınıyor.
+199	runtime/mimari/arm64/rpi/kabuk.kem	17	pi_yaz	doğru	NUL taraması çıktı döngüsünün koşulunda yineleniyor.
+200	runtime/mimari/arm64/rpi/sd.kem	13	sd_bekle	doğru	SD bekleme sınırı her sorguda frekansı tekrar okuyor.
+201	runtime/mimari/arm64/rpi/sd.kem	102	sd_baslat	doğru	OCR süresi her tur aynı frekanstan hesaplanıyor.
+202	runtime/mimari/arm64/rpi/smp.kem	34	pi_smp	doğru	İkincil işlemci beklemesinde frekans döngüye bağlı değil.
+203	runtime/mimari/x86_64/kem_acpi_uefi.kem	14	uefi_acpi_kapsam	doğru	Her kapsam ilerlemesinde harita baştan aranıyor.
+204	runtime/mimari/x86_64/kem_uefi.kem	9	uefi_bilgi	önemsiz	Sabit bilgi bloku yalnız UEFI açılışında okunuyor.
+205	runtime/mimari/x86_64/kullanici/kem_metin_elf.kem	25	kdl_metin_esit	doğru	Eşit önek sonuna dek iki metin bayt başına okunuyor.
+206	stdlib/kripto/hkdf_sha256.kem	29	hkdf_sha256_genislet	doğru	Bilgi alanı her çıkış turunun iletisine yeniden ekleniyor.
+207	stdlib/kuyruk.kem	72	kuyruk_cikar	doğru	Kuyruktan kalanlar yeni diziye taşınıyor.
+208	stdlib/tablo.kem	81	tablo_bos_mu	yanlış	tablo_bos_mu ilk dolu yuvada dönüyor ve tablo_boyut çağırmıyor.
+209	stdlib/temel/sayisal.kem	40	us	doğru	us çarpım sayısını üs değeri kadar artırıyor.
+210	stdlib/yigin.kem	82	yigin_cek	doğru	Her çekmede kalan yığın yeni diziye yazılıyor.
+211	test/kullanici/buyukelf.kem	12	kullanici_main	yanlış	ELF sıfır dolgusunun her baytını doğrulamak testin amacı.
+212	test/kullanici/buyukelf.kem	20	kullanici_main	yanlış	Büyük ELF sınamasında tüm alanın yazılması kasıtlı.
+213	test/kullanici/buyukelf.kem	25	kullanici_main	yanlış	Deseni baştan sona karşılaştırmak testin kâhini.
+214	test/kullanici/daha.kem	82	daha_es	doğru	Ortak önek boyunca her başlangıçta aynı baytlar tekrar karşılaştırılıyor.
+215	test/kullanici/dalga43_gorev_yuku.kem	5	kullanici_main	yanlış	Görev yükü deneyi bilerek işlemciyi meşgul tutuyor.
+216	test/kullanici/dalga50_oturum_tanik.kem	26	kullanici_main	önemsiz	Oturum tanığı uyumalı ve sınırlı bir test yoklaması yapıyor.
+217	test/kullanici/degistir.kem	35	kullanici_main	doğru	Satır NUL için her baytta ayrıca denetleniyor.
+218	test/kullanici/duzenle.kem	15	du_yukle	doğru	Her yükleme baytında hem ekleme hem t.boy güncellemesi yapılıyor.
+219	test/kullanici/duzenle.kem	32	du_kaydet	doğru	Kaydetmede doğrusal aralık için her adımda du_bayt kullanılıyor.
+220	test/kullanici/duzenle.kem	68	du_ciz	doğru	Üst satıra ulaşmak için her kare sıfırdan satır sonu arıyor.
+221	test/kullanici/duzenle.kem	78	du_ciz	doğru	Her numarada iki ara metin ve dolgu dilimi kuruluyor.
+222	test/kullanici/duzenle.kem	84	du_ciz	doğru	Görünür aralık indis başına yeniden okunuyor.
+223	test/kullanici/duzenle.kem	93	du_ciz	doğru	Daha önce taşınan renkli bölüm ikinci kez kopyalanıyor.
+224	test/kullanici/duzenle.kem	100	du_ciz	doğru	du_goster sonrası konum bilgisi yeniden çıkarılıyor.
+225	test/kullanici/goster.kem	37	go_oku	doğru	Görüntü gövdesi arabelleğe tek tek yazılıyor.
+226	test/kullanici/goster.kem	110	go_piksel_yaz	doğru	Her pikselde aynı yüzey tanımı yeniden kuruluyor.
+227	test/kullanici/goster.kem	296	go_metin_ciz_sira	doğru	Aynı satırın glifleri yüzeyi tekrar bağlıyor.
+228	test/kullanici/grep.kem	56	grep_duyarsiz	doğru	Sınıf eklenirken biriken desen yeniden taşınıyor.
+229	test/kullanici/grep.kem	66	grep_duyarsiz	doğru	Harf çiftinde dört iç içe birleştirme büyüyen öneki taşıyor.
+230	test/kullanici/grep.kem	67	grep_duyarsiz	doğru	Değişmeyen desen parçaları da ayrı ayrı ekleniyor.
+231	test/kullanici/herbiri.kem	9	hb_bayt	yanlış	sis_bayt_al sistem çağrısı değil yerel bellek erişimi.
+232	test/kullanici/herbiri.kem	25	hb_sozcuk	doğru	Sözcük her kabul edilen baytta tampona yazılıyor.
+233	test/kullanici/hesap.kem	46	hesap_ifade	önemsiz	Kısa komut satırı ifadesi başlangıçta bir defa birleşiyor.
+234	test/kullanici/hesapla.kem	4	kullanici_main	önemsiz	İfade kopyası yalnız argv parçalarının sayısına bağlı.
+235	test/kullanici/indir.kem	34	indir_ek	doğru	ASCII kipinde tüm gövde ek denetimden geçiyor.
+236	test/kullanici/indir.kem	56	indir_okuyucu	doğru	Sayfa boyu kadar ekleme yapılıyor.
+237	test/kullanici/indir.kem	93	indir_sayfa_yaz	doğru	Sayfa yazıcı da ASCII kipinde tüm gövdeyi tarıyor.
+238	test/kullanici/izlemeyuk.kem	4	kullanici_main	yanlış	Dört saniyelik kullanıcı yükü grafik kâhininin girdisi.
+239	test/kullanici/kaynakden.kem	7	kullanici_main	önemsiz	Yetki deneyi yalnız beklenen hata durumunda uyuyor.
+240	test/kullanici/kaynakden.kem	23	kullanici_main	önemsiz	Aynı argv erişimi sadece süreç deneyi içinde tekrarlanıyor.
+241	test/kullanici/kemgu.kem	13	kemgu_ornek_yaz	önemsiz	Örnek kaynağın sabit satırları bir kez hazırlanıyor.
+242	test/kullanici/kilavuz/pencere.kem	5	piksel	doğru	Satır yüzeyi her piksel yazısında yeniden açılıyor.
+243	test/kullanici/kilitle.kem	5	kilit_sure	önemsiz	Süre doğrulaması kısa seçenek metnini tarıyor.
+244	test/kullanici/masaustu.kem	707	term_gorunum	yanlış	Çizim aynı kimlik boyunca gorunen alanını yeniden kullanıyor.
+245	test/kullanici/masaustu.kem	1097	term_girdi_ekle	doğru	Kuyruk her karakterde mod ve metin erişimi yapıyor.
+246	test/kullanici/masaustu.kem	999	term_betik	doğru	Betik boyu ayrılmış olsa da baytlar tek tek ekleniyor.
+247	test/kullanici/masaustu.kem	1120	term_girdi_yaz	yanlış	Yazma uzunluğu bilinen boru boşluğuna göre topluca seçiliyor.
+248	test/kullanici/masaustu.kem	1197	term_duzen_bolge	doğru	Komut dalında oturum yerel değere alınıp geri yazılıyor.
+249	test/kullanici/masaustu.kem	3254	masa_kilit_sil	önemsiz	Küçük kilit tamponunun temizliği zorunlu.
+250	test/kullanici/masaustu.kem	3280	masa_kilit_ekran	önemsiz	Uyku yalnız terminal olayı başarısız olduğunda.
+251	test/kullanici/masaustu.kem	3359	masa_erisim_oku	yanlış	Kısa devre koşulu dilimi yalnız satır başında kuruyor.
+252	test/kullanici/masaustu.kem	3457	masa_erisim_yaz	doğru	Duvar metni tek tek aktarılıyor.
+253	test/kullanici/masaustu.kem	3473	masa_ayar_sistem	doğru	Ayar satırları yazma tamponuna bayt bayt giriyor.
+254	test/kullanici/masaustu.kem	6602	belge_baytlar	doğru	Her görünür belge aralığı geçici alana tekrar kopyalanıyor.
+255	test/kullanici/masaustu.kem	6625	belge_renk_basla	doğru	Sürüm farklıysa renk_bas sıfırlanıp başa kadar taranıyor.
+256	test/kullanici/masaustu.kem	6938	belge_kaydet_izinli	doğru	Akışa giden her 1024 bayt ayrı ayrı hazırlanıyor.
+257	test/kullanici/notlar.kem	90	not_yazi	önemsiz	Argüman birleştirme kısa not komutunun başlangıcıyla sınırlı.
+258	test/kullanici/paket.kem	62	pk_liste_metin	doğru	Paket listesi her kayıtta iki kez yeniden taşınıyor.
+259	test/kullanici/paket.kem	128	pk_sha_blok	doğru	Her blok için bölge kurulup bırakılıyor.
+260	test/kullanici/parcalar/ir_arm_giris.kem	22	kag_hepsini_yaz	doğru	Tampon karakter çağrılarıyla doldurulup sonunda boşaltılıyor.
+261	test/kullanici/sinyal.kem	22	kullanici_main	yanlış	Kâhin çağrı yapmayan süreçte sinyal teslimini sınamak istiyor.
+262	test/kullanici/sinyal.kem	26	kullanici_main	yanlış	Sinyal dönüşü sonrası sonlandırmayı beklemek deneyin parçası.
+263	test/kullanici/sohbet.kem	41	kullanici_main	önemsiz	Sohbet başlangıcında yalnız komut argümanları birleşiyor.
+264	test/kullanici/ssh-anahtar.kem	36	ssh_anahtar_uret	önemsiz	Tek anahtar oluşturma sırasında sabit alan temizleniyor.
+265	test/kullanici/ssh.kem	100	kullanici_main	önemsiz	Uzak komut metni oturum başlangıcında argv ile sınırlı.
+266	test/kullanici/tarayici/baglanti.kem	48	sadelestir	doğru	Her ek yol parçasında önceki tam yol taşınıyor.
+267	test/kullanici/tarayici/baglanti.kem	45	sadelestir	doğru	Üst dizine geçişte eski yolun öneki yeniden ayrılıyor.
+268	test/kullanici/tarayici/blok.kem	98	dort	önemsiz	Dört sayının birleşim adedi sabit.
+269	test/kullanici/tarayici/boya.kem	83	zemin_ciz	doğru	Aynı zemin rengi çizimde yeniden çözülüyor.
+270	test/kullanici/tarayici/boya.kem	85	zemin_ciz	doğru	Çerçeve rengi çizim döngüsünde metinden okunuyor.
+271	test/kullanici/tarayici/boya.kem	86	zemin_ciz	doğru	Özel kenar rengi çizimde tekrar yorumlanıyor.
+272	test/kullanici/tarayici/boya.kem	164	ciz	doğru	Aynı öğenin her harfi için renk ayrıştırılıyor.
+273	test/kullanici/tarayici/css.kem	19	kucuk	doğru	Küçültülen karakterler artan öneke tek tek ekleniyor.
+274	test/kullanici/tarayici/css.kem	100	bildirim	doğru	Bildirim değeri her parçada yeniden birleştiriliyor.
+275	test/kullanici/tarayici/css.kem	69	numara	doğru	Özellik başına ad listesi kurulup aranıyor.
+276	test/kullanici/tarayici/dis.kem	89	paket_ac	doğru	Çerez büyürken önceki metin her baytta kopyalanıyor.
+277	test/kullanici/tarayici/dis.kem	57	ekler	doğru	Kaynak sayfa sabitken adaylar aynı köken denetimini tekrarlıyor.
+278	test/kullanici/tarayici/dis.kem	84	paket_ac	doğru	HTML yükünün her baytı paket dizisinden tekrar ekleniyor.
+279	test/kullanici/tarayici/dis.kem	97	paket_ac	doğru	Görsel alanı boy kadar tekil ekleme ile ayrılıyor.
+280	test/kullanici/tarayici/dis.kem	108	paket_ac	doğru	Stil alanı da bayt başına kopyalanıyor.
+281	test/kullanici/tarayici/dokum.kem	14	satir	doğru	Düğüm satırı her nitelikte önceki öneki taşıyor.
+282	test/kullanici/tarayici/dokum.kem	31	dokum	doğru	Düğüm derinliği kadar ata adımı yeniden yürütülüyor.
+283	test/kullanici/tarayici/form.kem	27	icerigi	doğru	Alt metinler biriktikçe eski alan içeriği taşınıyor.
+284	test/kullanici/tarayici/form.kem	185	goster	doğru	Denetim görünümü her kod noktasında önceki metni kopyalıyor.
+285	test/kullanici/tarayici/form.kem	54	radyo_sec	doğru	Seçili radyo için tüm alanlar tekrar geziliyor.
+286	test/kullanici/tarayici/html.kem	187	tara_sinirli	doğru	Stil parçaları geldikçe önceki stil dizgesi taşınıyor.
+287	test/kullanici/tarayici/html.kem	63	basvuru	doğru	Varlık çözümü yerel ad ve sayı listelerini kuruyor.
+288	test/kullanici/tarayici/kaynak.kem	62	kes	doğru	Dilim kod noktası başına yeniden birleşiyor.
+289	test/kullanici/tarayici/metin_sec.kem	58	sec_metin	doğru	Altmış dört baytlık gruplarda da birikmiş çıktı yeniden taşınıyor.
+290	test/kullanici/tarayici/metin_sec.kem	97	sec_sorgu	doğru	Satır ayırıcıları değiştirilirken iki dilim yeniden kuruluyor.
+291	test/kullanici/tarayici/okuma.kem	73	ozetler	doğru	İç içe ayrıntılar aynı alt düğümleri tekrar gezebiliyor.
+292	test/kullanici/tarayici/okuma.kem	114	oku_ayrinti	doğru	Ses öğelerinde bağlantı adayları yeniden aranıyor.
+293	test/kullanici/tarayici/okuma.kem	141	oku_ayrinti	doğru	Form denetimi için alan listesi baştan taranıyor.
+294	test/kullanici/tarayici/okuma.kem	147	oku_ayrinti	doğru	Form görünürlüğü için alt düğümler yeniden geziliyor.
+295	test/kullanici/tarayici/okuma.kem	240	bag_sec	doğru	Bağlı gliflerde geçerli adres bulunana kadar liste aranıyor.
+296	test/kullanici/tarayici/okuma.kem	285	odak_sonraki	yanlış	no değişmedikçe bag_hedef çağrılmıyor.
+297	test/kullanici/tarayici/okuma.kem	290	odak_sonraki	yanlış	Aynı no için ardışık harflerde alan araması atlanıyor.
+298	test/kullanici/tarayici/okuma.kem	305	odak_sonraki	doğru	Sekme önceliği adayları eklemeli sıralamayla kaydırılıyor.
+299	test/kullanici/tarayici/sec.kem	12	sinif	doğru	Sınıf taraması metin boyunu her tur yeniden buluyor.
+300	test/kullanici/tarayici/sec.kem	14	sinif	doğru	Eşit uzunluktaki adaylar karşılaştırmadan önce dilimleniyor.
+301	test/kullanici/tftp.kem	13	kt_isle	önemsiz	Tek istek başlığının boyu sınırlı.
+302	test/kullanici/tftp.kem	35	kt_isle	doğru	Her veri paketi tampona indisle aktarılıyor.
+303	test/kullanici/tls.kem	22	ktani_ad	doğru	Tanı adı büyüdükçe önceki metin yeniden taşınıyor.
+304	test/kullanici/tus.kem	16	kullanici_main	yanlış	Uyku süresinin alt sınırını doğrulamak tuş testinin parçası.
+305	test/kullanici/yilan.kem	113	kullanici_main	doğru	Skor değişiminde kalıcı rekor yolu çağrılıyor.
+306	test/kullanici/yilan.kem	51	oyun_ciz	önemsiz	Kısa skor satırı sabit sayıda parçadan oluşuyor.

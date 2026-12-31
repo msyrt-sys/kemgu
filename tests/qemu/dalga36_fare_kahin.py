@@ -5,9 +5,15 @@ from pathlib import Path
 import shutil
 import sys
 
-from dalga33_pencere_kahin import boot, derle, dugme, ekran, fare_olayi, git, imajlar, uygulamayi_kapat
+from dalga33_pencere_kahin import boot, derle, dugme, ekran, fare_olayi, git as fare_git, imajlar, uygulamayi_kapat
 from dalga36_terminal_kahin import satiri_bul
 from surec_kahin import SurecConsole
+
+
+def git(c, x, y):
+    def izle(eksen, once, fark, son):
+        print(f'HID tik={c.tik()} {eksen} {once}{fark:+d} → {son}', flush=True)
+    fare_git(c, x, y, izle=izle)
 
 
 def tikla(c, x, y, dugme_adi='left'):
@@ -52,7 +58,12 @@ def kos(w):
         satiri_bul(c,'fare klasik alindi')
         c.vurus('v','ctrl','shift')
         satiri_bul(c,'fare kapali')
+        # Aynı hücrede ikinci sol tık sabit terminalin sözcük seçimini çalıştırır.
+        ilk = c.tik()
         tikla(c,236,193)
+        tikla(c,236,193)
+        son = c.tik()
+        assert 0 <= son-ilk <= 40, ('çift tık penceresi', ilk, son)
         c.vurus('x')
         satiri_bul(c,'fare bitti')
         satiri_bul(c,'> ',sonra=250)

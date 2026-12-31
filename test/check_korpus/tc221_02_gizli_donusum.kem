@@ -1,0 +1,14 @@
+// [D-1467] `tc221_01`in geçerli ikizi: aynı iç tip, genişletme, 32 bit üzerinden daraltma, karakter ve kesirli.
+işlev g(x: tam64, m: mantıksal, b: sabitsüre<tam64>, k: sabitsüre<tam8>) -> tam32 {
+    değişken a = x olarak sabitsüre<tam64>;
+    değişken c = m olarak sabitsüre<mantıksal>;
+    değişken d = x olarak sabitsüre<tam32>;
+    değişken e = b olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>;
+    değişken h = k olarak sabitsüre<tam64>;
+    değişken i = 'A' olarak sabitsüre<tam32>;
+    değişken j = 3.7 olarak sabitsüre<tam32>;
+    değişken l = 300 olarak sabitsüre<tam8>;
+    değişken o = b olarak sabitsüre<tam64>;
+    ver ifşa(d) + ifşa(i) + ifşa(j);
+}
+işlev main() -> tam32 { ver g(1, doğru, sabitsüre_olustur(2), sabitsüre_olustur(3)); }

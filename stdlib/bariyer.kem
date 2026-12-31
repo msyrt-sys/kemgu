@@ -38,3 +38,20 @@ genel işlev yok_et(b: Bariyer) -> tam32 {
     bariyer_yok(b.h);
     ver 0;
 }
+
+/// @başvuru
+/// @ad Bariyer Belirli sayıda katılımcının aynı noktaya ulaşmasını bekleten tutamacı taşır. | Kullanımdan sonra bir kez yok et.
+/// @ad olustur hedef katılımcı için bir bariyer oluşturur. | Pozitif hedef kullan.
+/// @ad bekle b üzerinde son katılımcıya kadar bekler ve 0 verir. | Eksik katılımcıda bekleme sürer.
+/// @ad yok_et Bariyeri bırakır. | Canlı tutamaç, silerken bekleyen olmamalı.
+/// @örnek Tek katılımcı ile geçiş
+/// işlev main() -> tam32 {
+///     değişken b: Bariyer = olustur(1);
+///     yazdir_tam(bekle(b));
+///     yazdir_tam(yok_et(b));
+///     ver 0;
+/// }
+/// @çıktı
+/// 0
+/// 0
+/// @son

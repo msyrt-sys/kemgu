@@ -86,6 +86,6 @@ yeniden göndermez. Ctrl+L yeni adres açar.
 ## Doğrulama
 
 `make -f tests/drivers/Makefile.drivers dalga63-konak dalga63-okuyucu`
-iki derleyiciyi sınar. Python beklenen hücreleri depodaki PSF ile çizer.
+konak ve QEMU deneylerini çalıştırır. Python beklenen hücreleri depodaki PSF ile çizer.
 QMP ekranı, yerel sunucunun istek dizisi ve konakta okunan FAT içeriği
 bağımsız olarak denetlenir. Yukarıdaki PNG dosyaları yalnız örnektir.

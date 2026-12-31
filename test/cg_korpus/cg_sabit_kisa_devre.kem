@@ -1,0 +1,21 @@
+// [D-1522] `sabit`in ilk değeri panikleyebilirse `ve`/`veya`nın sağında önden hesaplanmaz.
+sabit PATLA: tam32 = 1 / 0;
+sabit DOLAY: tam32 = PATLA;
+sabit KAY: tam32 = 1 << 40;
+sabit IYI: tam32 = 3 + 4;
+sabit IND: tam32 = [1, 2][5];
+modül m { genel sabit P: tam32 = 7 % 0; genel sabit Q: tam32 = P + 1; genel işlev f(a: mantıksal) -> mantıksal { ver a ve (Q == 0); } }
+işlev giz(s: sabitsüre<tam32>, t: sabitsüre<mantıksal>) -> mantıksal { ver ifşa(t ve (s == IYI)); }
+işlev main() -> tam32 {
+    değişken a = yanlış; değişken b = doğru;
+    eğer a ve (PATLA == 0) { ver 1; }
+    eğer (b veya (DOLAY == 0)) == yanlış { ver 2; }
+    eğer a ve (KAY == 0) { ver 3; }
+    eğer a ve (IND == 0) { ver 4; }
+    eğer a ve (m::Q == 0) { ver 5; }
+    eğer m::f(a) { ver 6; }
+    eğer a ve ((PATLA olarak tam64) == 0) { ver 7; }
+    { değişken PATLA = 5; eğer (b ve (PATLA == 5)) == yanlış { ver 8; } }
+    eğer giz(sabitsüre_olustur(7), sabitsüre_olustur(doğru)) == yanlış { ver 9; }
+    ver 42;
+}

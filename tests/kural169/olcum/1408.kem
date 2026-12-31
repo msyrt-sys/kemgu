@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(42);
+    eşleş v { _ => { ver vektor_eleman(v, 1); } }
+    ver 0;
+}

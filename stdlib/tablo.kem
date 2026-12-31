@@ -41,7 +41,7 @@ genel işlev tablo_olustur(kapasite: tam32) -> Dizi<tam32> {
     değişken k: tam32 = kapasite;
     eğer k < 1 { k = 1; }
     eğer k > 715827882 { panikle("PANIK: tablo kapasitesi cok buyuk (tablo_olustur)"); }
-    değişken t: Dizi<tam32> = dizi_olustur(0);
+    değişken t: Dizi<tam32> = dizi_olustur(1 + 3 * k);
     dizi_ekle(t, k);
     değişken i: tam32 = 0;
     iken i < 3 * k {
@@ -60,6 +60,11 @@ genel işlev tablo_kapasite(t: Dizi<tam32>) -> tam32 {
 
 // (İç yardımcı) Anahtarı [0, K) kovasına indirge (negatif dahil).
 işlev tablo_kova(anahtar: tam32, kapasite: tam32) -> tam32 {
+    // Anahtar zaten geçerli bir kova numarasıysa kalana gerek yok.
+    // Pozitif kapasitede negatif anahtar işaretsiz bakışta daima dışarıda.
+    eğer (anahtar olarak dtam32) < (kapasite olarak dtam32) ve kapasite > 0 { ver anahtar; }
+    // İkinin kuvvetinde alt bitler, negatif anahtarın da normalize kalanıdır.
+    eğer kapasite > 0 ve (kapasite & (kapasite - 1)) == 0 { ver anahtar & (kapasite - 1); }
     değişken h: tam32 = anahtar % kapasite;
     eğer h < 0 { h = h + kapasite; }
     ver h;
@@ -70,6 +75,16 @@ genel işlev tablo_boyut(t: Dizi<tam32>) -> tam32 {
     değişken k: tam32 = t[0];
     değişken n: tam32 = 0;
     değişken i: tam32 = 0;
+    eğer k <= 0 { ver 0; }
+    değişken birler: vektör<tam32, 16> = vektor_doldur(1);
+    değişken sifir: vektör<tam32, 16> = vektor_doldur(0);
+    değişken say = sifir;
+    iken i <= k - 16 {
+        değişken v: vektör<tam32, 16> = vektor_yukle(t, 1 + 2 * k + i);
+        say = say + vektor_sec(vektor_esit(v, birler), birler, sifir);
+        i = i + 16;
+    }
+    n = vektor_topla(say);
     iken i < k {
         eğer t[1 + 2 * k + i] == 1 { n = n + 1; }
         i = i + 1;
@@ -79,73 +94,164 @@ genel işlev tablo_boyut(t: Dizi<tam32>) -> tam32 {
 
 // Boş mu?
 genel işlev tablo_bos_mu(t: Dizi<tam32>) -> mantıksal {
-    ver tablo_boyut(t) == 0;
+    değişken k = t[0];
+    değişken i = 0;
+    iken i < k {
+        eğer t[1 + 2 * k + i] == 1 { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
 }
 
 // --- Erişim ---
 
-// Anahtarın değeri — yoksa hiç. Yoklama boş yuvada (işaret 0) durur;
-// mezartaşı (2) üzerinden geçer. En çok K yoklama.
-genel işlev tablo_bul(t: Dizi<tam32>, anahtar: tam32) -> seçimlik<tam32> {
-    değişken k: tam32 = t[0];
-    değişken kova: tam32 = tablo_kova(anahtar, k);
-    değişken adim: tam32 = 0;
-    iken adim < k {
-        değişken yuva: tam32 = (kova + adim) % k;
-        değişken isaret: tam32 = t[1 + 2 * k + yuva];
-        eğer isaret == 0 { ver hiç; }
-        eğer isaret == 1 {
-            eğer t[1 + yuva] == anahtar {
-                ver değer(t[1 + k + yuva]);
-            }
+// Önce [başlangıç, k), sonra [0, başlangıç). İç döngüde sarma
+// sınaması yok. Mezartaşı zinciri kesmez, boş yuva keser.
+işlev tablo_yokla(t: Dizi<tam32>, anahtar: tam32, k: tam32) -> tam32 {
+    değişken bas = tablo_kova(anahtar, k);
+    değişken yuva = bas;
+    değişken isaret = 1 + 2 * k;
+    // İlk yuvada biten aramada grup hazırlama.
+    eğer k > 0 {
+        değişken ilk = t[isaret + yuva];
+        eğer ilk == 1 ve t[1 + yuva] == anahtar { ver yuva; }
+        eğer ilk == 0 { ver -1; }
+        yuva = yuva + 1;
+        eğer yuva < k {
+            değişken ikinci = t[isaret + yuva];
+            eğer ikinci == 0 { ver -1; }
+            eğer ikinci == 1 ve t[1 + yuva] == anahtar { ver yuva; }
+            yuva = yuva + 1;
         }
-        adim = adim + 1;
     }
-    ver hiç;
+    // Tek vektörü doldurmayan son parçayı burada bitir.
+    // Başa sarılacaksa zincir ilk kovaya kadar devam eder.
+    eğer k > 0 ve k - yuva < 16 {
+        iken yuva < k {
+            değişken durum = t[isaret + yuva];
+            eğer durum == 0 { ver -1; }
+            eğer durum == 1 ve t[1 + yuva] == anahtar { ver yuva; }
+            yuva = yuva + 1;
+        }
+        eğer bas == 0 { ver -1; }
+    }
+    ver tablo_zincir(t, anahtar, k, bas, yuva);
 }
 
-// Anahtar var mı?
-genel işlev tablo_var_mi(t: Dizi<tam32>, anahtar: tam32) -> mantıksal {
-    eşleş tablo_bul(t, anahtar) {
-        değer(v) => { ver doğru; }
-        hiç => { ver yanlış; }
+// İlk yuvayı bir daha okuma. Vektörleri yalnız çakışmada hazırla.
+işlev tablo_zincir(t: Dizi<tam32>, anahtar: tam32, k: tam32, bas: tam32, başlangıç: tam32) -> tam32 {
+    değişken son = k;
+    değişken isaret = 1 + 2 * k;
+    değişken yuva = başlangıç;
+    // Yalnız tam bir tabloda ileri oku. Boş yuva veya canlı eşleşme
+    // içeren grubun sırasını aşağıdaki tekil döngü belirler.
+    değişken toplu = k >= 16 ve k <= 715827882 ve 3 * k < dizi_boyut(t);
+    iken son > 0 {
+        eğer toplu {
+            değişken hedef: vektör<tam32, 16> = vektor_doldur(anahtar);
+            değişken sıfırlar: vektör<tam32, 16> = vektor_doldur(0);
+            değişken canlı: vektör<tam32, 16> = vektor_doldur(1);
+            değişken sür = doğru;
+            iken sür ve yuva <= son - 16 {
+                değişken h: vektör<tam32, 16> = vektor_yukle(t, isaret + yuva);
+                değişken a: vektör<tam32, 16> = vektor_yukle(t, 1 + yuva);
+                değişken eş = vektor_esit(h, canlı) & vektor_esit(a, hedef);
+                eğer vektor_veya_azalt(eş | vektor_esit(h, sıfırlar)) { sür = yanlış; }
+                değilse { yuva = yuva + 16; }
+            }
+        }
+        iken yuva < son {
+            değişken durum = t[isaret + yuva];
+            eğer durum == 1 {
+                eğer t[1 + yuva] == anahtar { ver yuva; }
+            } değilse eğer durum == 0 { ver -1; }
+            yuva = yuva + 1;
+        }
+        eğer son == bas { ver -1; }
+        son = bas;
+        yuva = 0;
     }
-    ver yanlış;
+    ver -1;
+}
+
+genel işlev tablo_bul(t: Dizi<tam32>, anahtar: tam32) -> seçimlik<tam32> {
+    değişken k = t[0];
+    // İlk iki isabette değeri aynı gövdeden döndür. Zincir
+    // ilk okunmamış yuvadan başlar, mezartaşı aramayı kesmez.
+    değişken bas = tablo_kova(anahtar, k);
+    eğer k <= 0 { ver hiç; }
+    değişken ilk = t[1 + 2 * k + bas];
+    eğer ilk == 0 { ver hiç; }
+    eğer ilk == 1 ve t[1 + bas] == anahtar { ver değer(t[1 + k + bas]); }
+    değişken sıradaki = bas + 1;
+    eğer sıradaki < k {
+        değişken durum = t[1 + 2 * k + sıradaki];
+        eğer durum == 0 { ver hiç; }
+        eğer durum == 1 ve t[1 + sıradaki] == anahtar { ver değer(t[1 + k + sıradaki]); }
+        sıradaki = sıradaki + 1;
+    }
+    değişken yuva = tablo_zincir(t, anahtar, k, bas, sıradaki);
+    eğer yuva < 0 { ver hiç; }
+    ver değer(t[1 + k + yuva]);
+}
+
+genel işlev tablo_var_mi(t: Dizi<tam32>, anahtar: tam32) -> mantıksal {
+    ver tablo_yokla(t, anahtar, t[0]) >= 0;
 }
 
 // --- Dönüşümler (yerinde) ---
+
+işlev tablo_ekle(t: Dizi<tam32>, k: tam32, bos_yuva: tam32, anahtar: tam32, deger_yeni: tam32) -> tam32 {
+    dizi_yaz(t, 1 + bos_yuva, anahtar);
+    dizi_yaz(t, 1 + k + bos_yuva, deger_yeni);
+    dizi_yaz(t, 1 + 2 * k + bos_yuva, 1);
+    ver 1;
+}
 
 // Koy — anahtar varsa değeri günceller (0), yoksa ilk mezartaşı/boş
 // yuvaya ekler (1). Uygun yuva kalmadıysa -1 (tablo dolu). YERİNDE.
 genel işlev tablo_koy(t: Dizi<tam32>, anahtar: tam32, deger_yeni: tam32) -> tam32 {
     değişken k: tam32 = t[0];
-    değişken kova: tam32 = tablo_kova(anahtar, k);
-    değişken bos_yuva: tam32 = 0 - 1;
-    değişken adim: tam32 = 0;
-    iken adim < k {
-        değişken yuva: tam32 = (kova + adim) % k;
-        değişken isaret: tam32 = t[1 + 2 * k + yuva];
-        eğer isaret == 1 {
+    değişken bas = tablo_kova(anahtar, k);
+    değişken isaret = 1 + 2 * k;
+    değişken bos_yuva = -1;
+    // İlk yuva boşsa anahtarı ve değeri doğrudan yaz.
+    değişken ilk = t[isaret + bas];
+    eğer ilk == 1 {
+        eğer t[1 + bas] == anahtar {
+            dizi_yaz(t, 1 + k + bas, deger_yeni);
+            ver 0;
+        }
+    } değilse {
+        eğer ilk == 0 {
+            t[1 + bas] = anahtar;
+            t[1 + k + bas] = deger_yeni;
+            t[isaret + bas] = 1;
+            ver 1;
+        }
+        bos_yuva = bas;
+    }
+    // Yalnız kalan k - 1 yuvayı yokla. İlk mezartaşını sakla,
+    // daha ileride aynı anahtar bulunursa onu yerinde güncelle.
+    değişken yuva = bas;
+    değişken say = 1;
+    iken say < k {
+        yuva = yuva + 1;
+        eğer yuva == k { yuva = 0; }
+        değişken durum = t[isaret + yuva];
+        eğer durum == 1 {
             eğer t[1 + yuva] == anahtar {
                 dizi_yaz(t, 1 + k + yuva, deger_yeni);
                 ver 0;
             }
-        }
-        eğer isaret == 2 {
-            eğer bos_yuva < 0 { bos_yuva = yuva; }
-        }
-        eğer isaret == 0 {
-            eğer bos_yuva < 0 { bos_yuva = yuva; }
-            adim = k;
         } değilse {
-            adim = adim + 1;
+            eğer bos_yuva < 0 { bos_yuva = yuva; }
+            eğer durum == 0 { ver tablo_ekle(t, k, bos_yuva, anahtar, deger_yeni); }
         }
+        say = say + 1;
     }
-    eğer bos_yuva < 0 { ver 0 - 1; }
-    dizi_yaz(t, 1 + bos_yuva, anahtar);
-    dizi_yaz(t, 1 + k + bos_yuva, deger_yeni);
-    dizi_yaz(t, 1 + 2 * k + bos_yuva, 1);
-    ver 1;
+    eğer bos_yuva < 0 { ver -1; }
+    ver tablo_ekle(t, k, bos_yuva, anahtar, deger_yeni);
 }
 
 // Sil — anahtar varsa yuvasına MEZARTAŞI (2) bırakır, doğru döner;
@@ -153,23 +259,49 @@ genel işlev tablo_koy(t: Dizi<tam32>, anahtar: tam32, deger_yeni: tam32) -> tam
 // ulaşılmaz yapardı — bkz. başlık.)
 genel işlev tablo_sil(t: Dizi<tam32>, anahtar: tam32) -> mantıksal {
     değişken k: tam32 = t[0];
-    değişken kova: tam32 = tablo_kova(anahtar, k);
-    değişken adim: tam32 = 0;
-    iken adim < k {
-        değişken yuva: tam32 = (kova + adim) % k;
-        değişken isaret: tam32 = t[1 + 2 * k + yuva];
-        eğer isaret == 0 { ver yanlış; }
-        eğer isaret == 1 {
-            eğer t[1 + yuva] == anahtar {
-                dizi_yaz(t, 1 + 2 * k + yuva, 2);
-                ver doğru;
-            }
-        }
-        adim = adim + 1;
-    }
-    ver yanlış;
+    değişken yuva = tablo_yokla(t, anahtar, k);
+    eğer yuva < 0 { ver yanlış; }
+    dizi_yaz(t, 1 + 2 * k + yuva, 2);
+    ver doğru;
 }
 
 // AÇIK SORU: otomatik büyütme (rehash) V2 — doluluk oranı 1/2'yi
 // aşınca 2K kapasiteli yeni tabloya taşıma; metin anahtar karma.kem'e
 // karakter erişimi gelince (karma_kova köprüsüyle) bağlanır.
+
+/// @başvuru
+/// @ad tablo_olustur Verilen kapasitede boş bir tam sayı tablosu oluşturur. | Kapasite > 715827882 panik.
+/// @ad tablo_kapasite t tablosunun yuva sayısını verir. | Kurucu düzeninde tablo gerekir.
+/// @ad tablo_boyut t tablosunun dolu yuvalarını sayar. | Kurucu düzeninde tablo gerekir.
+/// @ad tablo_bos_mu t içinde hiç kayıt olmadığını sınar. | Kurucu düzeninde tablo gerekir.
+/// @ad tablo_bul Anahtara karşılık gelen değeri okur. | Yoksa hiç.
+/// @ad tablo_var_mi Anahtarın t içinde olup olmadığını sınar. | Kurucu düzeninde tablo gerekir.
+/// @ad tablo_koy Anahtara deger_yeni değerini yazar, eklerse 1, güncellerse 0 verir. | Doluysa −1.
+/// @ad tablo_sil Anahtarın yuvasını silinmiş olarak işaretler. | Bulunamazsa yanlış.
+/// @örnek Anahtarı güncelleme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken t = tablo_olustur(4);
+///     yazdir_tam(tablo_kapasite(t));
+///     durum(tablo_bos_mu(t));
+///     yazdir_tam(tablo_koy(t, 3, 8));
+///     yazdir_tam(tablo_koy(t, 3, 9));
+///     yazdir_tam(tablo_boyut(t));
+///     secim(tablo_bul(t, 3));
+///     durum(tablo_var_mi(t, 3));
+///     durum(tablo_sil(t, 3));
+///     ver 0;
+/// }
+/// @çıktı
+/// 4
+/// evet
+/// 1
+/// 0
+/// 1
+/// 9
+/// evet
+/// evet
+/// @son

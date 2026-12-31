@@ -2,8 +2,12 @@
 from contextlib import contextmanager, suppress
 import json
 import secrets
-import termios
 from time import monotonic, sleep
+
+try:
+    import termios
+except ModuleNotFoundError:   # Windows: yalnız modül yüklenir
+    termios = None
 
 from masaustu_oyna import baglan as seri_ac
 from yuk.kabul_turu import dogrula

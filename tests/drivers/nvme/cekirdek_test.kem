@@ -37,7 +37,7 @@ işlev test_fatal_timeout() -> mantıksal {
     değişken a: SahteNvme = sahte_nvme_yeni(); a.ariza=1;
     eşleş nvme_yeni(65536,2) { hata(e) => { ver yanlış; } tamam(d) => { değişken s: NvmeDurum = d; eğer sur(&değişken s,&değişken a) { ver yanlış; } } }
     a=sahte_nvme_yeni(); a.ariza=2;
-    eşleş nvme_yeni(65536,2) { hata(e) => { ver yanlış; } tamam(d) => { değişken s: NvmeDurum = d; eğer sur(&değişken s,&değişken a) veya a.bekleme != 500 { ver yanlış; } } }
+    eşleş nvme_yeni(65536,2) { hata(e) => { ver yanlış; } tamam(d) => { değişken s: NvmeDurum = d; eğer sur(&değişken s,&değişken a) veya a.bekleme_us != 500000 { ver yanlış; } } }
     eşleş nvme_yeni(65537,2) { tamam(v) => { ver yanlış; } hata(e) => { } }
     eşleş nvme_yeni(65536,1) { tamam(v) => { ver yanlış; } hata(e) => { ver doğru; } }
 }

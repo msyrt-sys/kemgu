@@ -1,0 +1,8 @@
+// [D-1547] Tek kat başvuru kendiliğinden açılır; çift katta `*` ile bir kat açılır.
+yapı S { a: tam32; }
+özellik O { işlev o(&kendin) -> tam32; }
+uygula O için S { işlev o(&kendin) -> tam32 { ver kendin.a; } }
+uygula S { işlev m(&kendin) -> tam32 { ver kendin.a; } }
+işlev a(r: &S, q: &&S) -> tam32 { ver r.m() + (*q).m() + (**q).m(); }
+işlev h<T: O>(t: &T, u: &&T) -> tam32 { ver t.o() + (*u).o(); }
+işlev main() -> tam32 { değişken s = S { a: 1 }; ver (&s).m() - 1; }

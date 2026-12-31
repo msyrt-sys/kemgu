@@ -1,0 +1,4 @@
+tests/vektor205/*	calistir_arm_surucu_ssh
++tests/drivers/mk/205-vektor.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
+docs/drivers/codex205*	calistir_belge_baglari
+otomasyon/chatgpt/codex205*	calistir_belge_baglari

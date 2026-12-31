@@ -1,0 +1,117 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -340,6 +340,7 @@
+     sih_k: Dizi<tam32>;  // [H0] si_ad ÇOKLU karma dizini (zincir başı; sih_snr sonraki, sih_son zincir sonu)
+     sih_kap: tam32;
+     sih_boy: tam32;
++    si_tam: Dizi<metin>;   // si_nok ve si_ad çiftinin noktalı yazımı
+     sih_snr: Dizi<tam32>;
+     sih_son: Dizi<tam32>;
+     oh_k: Dizi<tam32>;   // [H0] priv_ad ÇOKLU karma dizini (ozel_uye_mi)
+@@ -1964,19 +1965,9 @@
+     eğer d == 8 { ver "8"; }   ver "9";
+ }
+ işlev tam64_str(v: tam64) -> metin {
+-    eğer v == 0 { ver "0"; }
+-    // D-629: `0 - v` INT64_MIN'de TAŞAR (yine INT64_MIN) → sonsuz özyineleme →
+-    // yığın taşması (ölçüldü: 2^63 literali self-host'u SEGFAULT'a düşürdü; önceden
+-    // hiçbir literal INT64_MIN üretmediği için GİZLİYDİ). Mutlak değeri almadan son
+-    // basamağı ayır: v/10 ve v%10 sıfıra doğru keser, hiçbiri taşmaz.
+-    eğer v < 0 {
+-        değişken q: tam64 = 0 - (v / 10);
+-        değişken r: tam32 = (0 - (v % 10)) olarak tam32;
+-        eğer q == 0 { ver metin_birlestir("-", hane_str(r)); }
+-        ver metin_birlestir("-", metin_birlestir(tam64_str(q), hane_str(r)));
+-    }
+-    eğer v < 10 { ver hane_str(v olarak tam32); }
+-    ver metin_birlestir(tam64_str(v / 10), hane_str((v % 10) olarak tam32));
++    // Tek hane sabittir. Öteki değerleri en küçük tam64 dahil tek seferde yaz.
++    eğer (v olarak dtam64) < 10 { ver hane_str(v olarak tam32); }
++    ver tam_metin(v);
+ }
+ // Hex hane string'i (KARAKTER U+XXXX için).
+ işlev hex_str(d: tam32) -> metin {
+@@ -5199,13 +5190,23 @@
+     ver yanlış;
+ }
+ // Seçili alınan yalın `ad`ın asıl adı (`modül.yolu.ad`), `yer` kapsamından dışa doğru; yoksa "".
++// Ayrıştırıcı iki diziye birlikte ekler. Yeniden adlandırma, arşiv ve yıldız
++// açılımında tablo bırakılır. Zincir başka ad verirse eski yolu izle.
++işlev secili_tam_ad(p: &değişken Ayr, i: tam32, ad: metin) -> metin {
++    eğer metin_esit(dizi_al(p.si_ad, i), ad) == yanlış { ver mangle(dizi_al(p.si_nok, i), ad); }
++    iken dizi_boyut(p.si_tam) <= i {
++        değişken j: tam32 = dizi_boyut(p.si_tam);
++        dizi_ekle(p.si_tam, mangle(dizi_al(p.si_nok, j), dizi_al(p.si_ad, j)));
++    }
++    ver dizi_al(p.si_tam, i);
++}
+ işlev si_anahtari(p: &değişken Ayr, ad: metin, yer: metin) -> metin {
+     değişken bas: tam32 = si_ilk(p, ad);
+     değişken y: metin = yer;
+     iken bas >= 0 {
+         değişken i: tam32 = bas;
+         iken i >= 0 {
+-            eğer metin_esit(dizi_al(p.si_kim, i), y) { ver mangle(dizi_al(p.si_nok, i), ad); }
++            eğer metin_esit(dizi_al(p.si_kim, i), y) { ver secili_tam_ad(p, i, ad); }
+             i = dizi_al(p.sih_snr, i);
+         }
+         eğer (metin_uzunluk(y) == 0) veya metin_esit(y, p.kim_dosya) { ver ""; }
+@@ -5309,6 +5310,7 @@
+         değişken k: tam32 = yeniden_son(p, dizi_al(p.si_nok, j), dizi_al(p.si_ad, j));
+         eğer k >= 0 {
+             dizi_yaz(p.si_yol, j, dizi_al(p.ye_yol, k));
++            p.si_tam = [];
+             dizi_yaz(p.si_nok, j, modul_anahtari(dizi_al(p.ye_yol, k)));
+         }
+         j = j + 1;
+@@ -5839,7 +5841,7 @@
+         değişken i: tam32 = bas;
+         iken i >= 0 {
+             eğer metin_esit(dizi_al(p.si_mo, i), mo) {
+-                değişken sm: metin = mangle(dizi_al(p.si_nok, i), ad);
++                değişken sm: metin = secili_tam_ad(p, i, ad);
+                 t = bag_turu(p, sm, yanlış);
+                 eğer t > 0 { ver AdBag { tur: t, ad: sm }; }
+             }
+@@ -26227,7 +26229,7 @@
+     eğer metin_esit(y, "?") { ver ad; }
+     iken i >= 0 {
+         değişken m: metin = dizi_al(p.si_nok, i);
+-        değişken k: metin = mangle(m, ad);
++        değişken k: metin = secili_tam_ad(p, i, ad);
+         eğer metin_esit(dizi_al(p.si_kim, i), y) ve (ozel_uye_mi(p, m, ad) == yanlış) {
+             eğer fn_kayitli_mi(p, k) { ver k; }
+             değişken u: tam32 = nu_idx(p, k);   // seçili sabit de yerleşiği örter: `k` adlı işlev yoktur
+@@ -45170,6 +45172,7 @@
+         }
+         i = i + 1;
+     }
++    p.si_tam = [];
+     p.si_ad = na;
+     p.aa_n = 0 - 1;
+     p.sih_kap = 0;   // [H0] si_ad değişti → karma dizin yeniden kurulur
+@@ -45602,7 +45605,7 @@
+         eğer ay_metin_listede(p.ck_ad, a) {
+             değişken y: metin = dizi_al(p.si_kim, n);
+             değişken t: metin = alinan_tip(p, a, y, doğru);
+-            eğer metin_esit(tip_yeri(p, y, a, yanlış), "?") ve (metin_esit(t, "?") == yanlış) ve (metin_esit(t, "*") == yanlış) { dizi_yaz(p.si_ad, n, ayri_ad(a, t)); p.aa_n = 0 - 1; }
++            eğer metin_esit(tip_yeri(p, y, a, yanlış), "?") ve (metin_esit(t, "?") == yanlış) ve (metin_esit(t, "*") == yanlış) { p.si_tam = []; dizi_yaz(p.si_ad, n, ayri_ad(a, t)); p.aa_n = 0 - 1; }
+         }
+         n = n + 1;
+     }
+@@ -46177,6 +46180,7 @@
+     p.ph_sut = h.ph_sut;
+     p.ps_mod = h.ps_mod;
+     p.rt_node = h.rt_node;
++    p.si_tam = [];
+     eğer dizi_boyut(h.si_ad) > 0 { p.si_ad = arsiv_metin(h.si_ad, 0); p.aa_n = 0 - 1; }
+     eğer dizi_boyut(h.si_kim) > 0 { p.si_kim = arsiv_metin(h.si_kim, 0); }
+     eğer dizi_boyut(h.si_mo) > 0 { p.si_mo = arsiv_metin(h.si_mo, 0); }
+@@ -47778,6 +47782,7 @@
+ işlev ayr_olustur(kaynak: metin) -> Ayr {
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        si_tam: [],
+         bekleyen: [],
+         sih_sonuc: SonArama { ad: "", yer: 0 - 2 },
+         fgh_sonuc: SonArama { ad: "", yer: 0 - 2 },

@@ -1,0 +1,46 @@
+// QEMU'nun iki aygıtlı kaydını devir sınırına taşı. Python:
+// 64+1024=1088, (4<<10)|3=4099, U3 için 4099|(3<<5)=4195.
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim };
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan tests::drivers::usb::sahte_xhci::{ XhciIz, SahteXhci, sahte_xhci_yanit };
+kullan tests::drivers::usb::xhci_qemu_fikstur::{ xhci_qemu_izi };
+
+işlev dene(s: &değişken XhciDurum, durum: tam64, hizli: mantıksal) -> mantıksal {
+    s.evre=89;
+    değişken y: GcYanit=gc_bos(); y.deger=durum;
+    eşleş xhci_adim(s,y) {
+        GcIstek::Bitti=>{ver hizli;}
+        GcIstek::Bekle(us)=>{ver değil hizli ve us==30000;}
+        _=>{ver yanlış;}
+    }
+}
+
+işlev main() -> tam32 {
+    değişken m: SahteXhci=SahteXhci {iz:xhci_qemu_izi(0),konum:0,bozuk:yanlış};
+    eşleş xhci_yeni(1048576,16384) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken s: XhciDurum=v;
+        değişken y: GcYanit=gc_bos();
+        iken m.konum<dizi_boyut(m.iz) ve değil m.bozuk {
+            y=sahte_xhci_yanit(&değişken m,xhci_adim(&değişken s,y));
+        }
+        eğer m.bozuk veya dizi_boyut(s.aygitlar)!=2 { ver 2; }
+        s.yuva=dizi_al(s.aygitlar,0).yuva;
+        s.evre=84;
+        eşleş xhci_adim(&değişken s,gc_bos()) {
+            GcIstek::Bekle(us)=>{eğer us!=30000 { ver 3; }}
+            _=>{ver 4;}
+        }
+        değişken klavye: XhciAygit=dizi_al(s.aygitlar,1);
+        klavye.yuva=0; dizi_yaz(s.aygitlar,1,klavye);
+        s.evre=84;
+        eşleş xhci_adim(&değişken s,gc_bos()) {
+            GcIstek::Oku32(a)=>{eğer a!=1088 veya s.evre!=89 { ver 5; }}
+            _=>{ver 6;}
+        }
+        eğer değil dene(&değişken s,4099,doğru) { ver 7; }
+        için durum: [4195,4098,4097,3075] {
+            eğer değil dene(&değişken s,durum olarak tam64,yanlış) { ver 8; }
+        }
+        ver 0;
+    } }
+}

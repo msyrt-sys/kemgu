@@ -1,0 +1,35 @@
+işlev sırala(a: &değişken Dizi<tam32>, l: tam32, h: tam32) {
+    eğer l >= h { ver; }
+    değişken p = a[l + (h-l)/2];
+    değişken i = l;
+    değişken j = h;
+    iken i <= j {
+        iken a[i] < p { i = i + 1; }
+        iken a[j] > p { j = j - 1; }
+        eğer i <= j {
+            değişken x = a[i];
+            a[i] = a[j]; a[j] = x;
+            i = i + 1; j = j - 1;
+        }
+    }
+    sırala(a, l, j);
+    sırala(a, i, h);
+}
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken x = t olarak tam64;
+    değişken i = 0;
+    iken i < n {
+        x = x * 48271 % 2147483647;
+        dizi_ekle(a, x olarak tam32);
+        i = i + 1;
+    }
+    sırala(&değişken a, 0, n-1);
+    değişken s: tam64 = 0;
+    i = 0;
+    iken i < n {
+        s = s + (a[i] olarak tam64) * ((i % 7 + 1) olarak tam64);
+        i = i + 1;
+    }
+    ver s;
+}

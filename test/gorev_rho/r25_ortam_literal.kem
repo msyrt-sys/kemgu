@@ -8,6 +8,6 @@ işlev main() -> tam32 {
     değişken b: tam64 = 5;
     değişken t: tam32 = bekle(görev_başlat(|| x + 1));
     değişken i: tam32 = 0;
-    iken i < 5 { t = t + bekle(görev_başlat(|| { değişken y: tam32 = i; x = x + 1; ver y + x; })); i = i + 1; }
+    iken i < 5 { t = t + bekle(görev_başlat(|| { değişken y: tam32 = i; değişken z: tam32 = x + 1; ver y + z; })); i = i + 1; }
     ver t + bekle(görev_başlat(|| x + (b olarak tam32))) + x - 3;
 }

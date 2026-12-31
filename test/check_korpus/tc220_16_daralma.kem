@@ -1,0 +1,8 @@
+// [D-1448] `&değişken T`, `&T` beklenen dizi öğesine, yazan yerleşiğe, varyant yüküne ve kapanış sonucuna bildirimdeki gibi daralır.
+çeşit Q<T> { A(T), B }
+işlev a(x: tam32) -> tam32 { değişken d: Dizi<&tam32> = [&değişken x, &x]; değişken e: Dizi<Dizi<&tam32>> = [[&değişken x]]; ver *d[0] + *e[0][0]; }
+işlev b(x: tam32) { değişken d: Dizi<&tam32> = []; dizi_ekle(d, &değişken x); d[0] = &değişken x; dizi_yaz(d, 0, &değişken x); }
+işlev c(x: tam32) { değişken q: Q<&tam32> = Q::A(&değişken x); }
+işlev d(x: tam32) -> tam32 { değişken f: işlev(&değişken tam32) -> &tam32 = |r: &değişken tam32| r; ver *f(&değişken x); }
+işlev e(r: &değişken tam32) -> Dizi<&tam32> { ver [r]; }
+işlev main() -> tam32 { ver 0; }

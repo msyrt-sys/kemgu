@@ -1,0 +1,59 @@
+// [D-1480] Aynı generic gövdeler; T başvuru taşımıyorsa, ya da başvuru taşıyan T dışarı konmuyorsa geçerlidir.
+işlev koy<T>(mk: işlev(işlev(T) -> tam32) -> tam32, d: Dizi<T>) -> tam32 { ver mk(|x: T| { dizi_ekle(d, x); ver 0; }); }
+işlev koy_dis<U>(mk: işlev(işlev(U) -> tam32) -> tam32, d: Dizi<U>) -> tam32 { ver koy(mk, d); }
+işlev koy_ic<U>(mk: işlev(işlev(Dizi<U>) -> tam32) -> tam32, d: Dizi<Dizi<U>>) -> tam32 { ver koy(mk, d); }
+işlev duz<T>(mk: işlev(işlev(Dizi<T>) -> tam32) -> tam32, d: Dizi<T>) -> tam32 { ver mk(|l: Dizi<T>| { için x: l { dizi_ekle(d, x); } ver 0; }); }
+işlev topla<T>(mk: işlev(işlev(T) -> tam32) -> tam32) -> Dizi<T> { değişken r: Dizi<T> = []; mk(|x: T| { dizi_ekle(r, x); ver 0; }); ver r; }
+işlev es<T, U>(mk: işlev(işlev(T) -> tam32) -> tam32, f: işlev(T) -> U, d: Dizi<U>) -> tam32 { ver mk(|x: T| { dizi_ekle(d, f(x)); ver 0; }); }
+işlev es_dis<A>(f: işlev(&N) -> A, d: Dizi<A>) -> tam32 { ver es(kn, f, d); }
+işlev yaz<T>(mk: işlev(işlev(T) -> tam32) -> tam32, r: &değişken H<T>) -> tam32 { ver mk(|x: T| { r.p = x; ver 0; }); }
+işlev r1<T>(n: tam32, mk: işlev(işlev(T) -> tam32) -> tam32, d: Dizi<T>) -> tam32 { eğer n > 0 { ver r2(n - 1, mk, d); } ver koy(mk, d); }
+işlev r2<V>(n: tam32, mk: işlev(işlev(V) -> tam32) -> tam32, d: Dizi<V>) -> tam32 { ver r1(n, mk, d); }
+yapı N { a: tam32; b: tam32; }
+yapı H<T> { p: T; }
+yapı R { p: &tam32; }
+yapı B { a: tam32; }
+yapı Tut<T> { d: Dizi<T>; mk: işlev(işlev(T) -> tam32) -> tam32; }
+uygula B { işlev top<T>(&kendin, mk: işlev(işlev(T) -> tam32) -> tam32, d: Dizi<T>) -> tam32 { ver mk(|x: T| { dizi_ekle(d, x); ver kendin.a; }); } }
+özellik P { işlev al<T>(&kendin, mk: işlev(işlev(T) -> tam32) -> tam32, d: Dizi<T>) -> tam32 { ver mk(|x: T| { dizi_ekle(d, x); ver 0; }); } }
+uygula P için B {}
+özellik Git { işlev git(&kendin) -> tam32; işlev git2(&kendin) -> tam32 { ver kendin.git(); } }
+uygula<T> Git için Tut<T> { işlev git(&kendin) -> tam32 { değişken e = kendin.d; değişken m = kendin.mk; ver m(|x: T| { dizi_ekle(e, x); ver 0; }); } }
+işlev sinirdan<Q: Git>(q: &Q) -> tam32 { ver q.git2(); }
+işlev sinirdan_al<Q: P, T>(q: &Q, mk: işlev(işlev(T) -> tam32) -> tam32, d: Dizi<T>) -> tam32 { ver q.al(mk, d); }
+işlev kn(f: işlev(&N) -> tam32) -> tam32 { değişken n: N = N { a: 42, b: 1 }; ver f(&n); }
+işlev ks(f: işlev(tam32) -> tam32) -> tam32 { ver f(42); }
+işlev kd(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { ver f([42]); }
+işlev kb(f: işlev(&tam32) -> tam32) -> tam32 { değişken n: tam32 = 42; ver f(&n); }
+işlev gez<T>(mk: işlev(işlev(T) -> tam32) -> tam32, f: işlev(T) -> tam32) -> tam32 { ver mk(|x: T| { değişken l: Dizi<T> = []; dizi_ekle(l, x); ver f(l[0]); }); }
+işlev iki<T, U>(mk: işlev(işlev(T, U) -> tam32) -> tam32, d: Dizi<U>, f: işlev(T) -> tam32) -> tam32 { ver mk(|x: T, u: U| { dizi_ekle(d, u); ver f(x); }); }
+işlev k2(f: işlev(&tam32, tam32) -> tam32) -> tam32 { değişken n: tam32 = 40; ver f(&n, 2); }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [];
+    değişken dd: Dizi<Dizi<tam32>> = [];
+    değişken h: H<tam32> = H { p: 1 };
+    değişken b: B = B { a: 1 };
+    değişken t: Tut<tam32> = Tut { d: d, mk: ks };
+    koy(ks, d);
+    koy::<tam32>(ks, d);
+    koy_dis(ks, d);
+    koy_ic(kd, dd);
+    duz(kd, d);
+    değişken e: Dizi<tam32> = topla(ks);
+    es(kn, |n: &N| n.a, d);
+    es_dis(|n: &N| n.a, d);
+    yaz(ks, &değişken h);
+    r2(3, ks, d);
+    b.top(ks, d);
+    b.al(ks, d);
+    t.git();
+    t.git2();
+    sinirdan(&t);
+    sinirdan_al(&b, ks, d);
+    değişken top: tam32 = 0;
+    için x: d { eğer x != 42 { ver 1; } top = top + 1; }
+    eğer (top != 13) veya (dd[0][0] != 42) veya (e[0] != 42) veya (h.p != 42) { ver 2; }
+    eğer gez(kb, |p: &tam32| *p) != 42 { ver 3; }
+    eğer iki(k2, d, |p: &tam32| *p) + d[13] != 42 { ver 4; }
+    ver 42;
+}

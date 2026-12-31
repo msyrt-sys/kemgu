@@ -1,0 +1,15 @@
+kullan stdlib::dizi::{ benzersiz };
+kullan stdlib::gruplu::{ grup_benzersiz };
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [];
+    iken dizi_boyut(a) < 8192 { dizi_ekle(a, dizi_boyut(a)%257-128); }
+    değişken b = benzersiz(a);
+    değişken c = grup_benzersiz(a);
+    eğer dizi_boyut(b) != 257 veya dizi_boyut(c) != 257 { ver 1; }
+    değişken i = 0;
+    iken i < 257 {
+        eğer b[i] != i-128 veya b[i] != c[i] { ver 2; }
+        i = i + 1;
+    }
+    ver 0;
+}

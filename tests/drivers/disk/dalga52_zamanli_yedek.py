@@ -68,7 +68,7 @@ def kos(w, derleyici, kaynak, kip, ornek):
     with boot(w, nvme, diger, sata, acilis="nvme", rtc_baslangic=ILK + gecen, **KAPALI_AG) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         c.input("baslat /ev/sistem/masaustu.elf oturum")
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         def beklemede():
             assert SONUC not in ser.read_bytes(), "Başka USB takılıyken zamanlı yedek alındı"
         gozle("Yanlış USB ile bekleyen yedek", 2, beklemede, surec=p, aralik=.1)

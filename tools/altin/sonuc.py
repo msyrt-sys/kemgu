@@ -26,7 +26,7 @@ TABLO = Path("test/altin/sonuc.tsv")
 BASLIK = "dosya\tkaynak_sha256\tkip\tçıkış\tstdout_sha256\tilk_satırlar_veya_tanılar\tyapı"
 ACIK = Path("test/gomulu_korpus/acik.tsv")
 KONAK = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
-X86 = {"cg_asm_cok_diyez", "cg_asm_sablon_yuzde", "cg_satirici_asm", "cg_satirici_asm_alan"}
+X86 = {"cg_asm_cok_diyez", "cg_asm_sablon_yuzde", "cg_satirici_asm", "cg_asm_bayrak", "cg_satirici_asm_alan"}
 
 
 def ozet(veri):
@@ -105,7 +105,8 @@ def program(yol, ir, yabanci):
         if yol.stem in ("kem_mmio_ham", "kem_pointer") and rc == (
                 0xC0000005 if os.name == "nt" else -signal.SIGSEGV):
             rc = "eşlenmemiş-MMIO"
-        elif (os.name == "nt" and rc == 127) or (os.name != "nt" and rc == -signal.SIGABRT):
+        elif (os.name == "nt" and rc in (127, 0xC0000409)) or (os.name != "nt" and rc == -signal.SIGABRT):
+            # Yeni UCRT'de abort() 127 yerine hızlı düşüş (0xC0000409) verir.
             rc = "abort"
         elif rc < 0 or rc > 255:
             raise ValueError(f"{yol} beklenmeyen çıkış {rc}: {p.stderr[:150]!r}")
@@ -120,7 +121,7 @@ def kaynaklar():
         if not yollar:
             raise ValueError(f"Boş korpus {dizin}")
         for yol in yollar:
-            if dizin in ("test/ornekler", "stdlib/temel") and "işlev main()" not in yol.read_text(encoding="utf-8"):
+            if dizin in ("test/ornekler", "stdlib/temel") and not re.search(r"^(?!\s*//).*işlev main\(\)", yol.read_text(encoding="utf-8"), re.M):
                 continue
             yield yol
 

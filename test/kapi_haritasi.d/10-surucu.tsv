@@ -1,4 +1,4 @@
-tests/drivers/mk/*.mk	calistir_chatgpt_kopru calistir_kapi_secici calistir_kapi_kayit
+tests/drivers/mk/*.mk	calistir_chatgpt_kopru calistir_kapi_secici calistir_kapi_kayit calistir_senaryo167
 tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici calistir_kapi_kayit
 tests/drivers/ag/tcp_coklu*	calistir_x86_surucu_ag
 tests/drivers/ag/dhcp_kira.py	calistir_x86_surucu_ag

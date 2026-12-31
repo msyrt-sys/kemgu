@@ -32,16 +32,24 @@ genel çıplak işlev yuzey_alan_adresi(c: Yuzey,x: tam32,y: tam32,g: tam32,h: t
 
 genel çıplak işlev yuzey_yaz(c: Yuzey,x: tam32,y: tam32,renk: tam32) {
     eğer x<0 veya x>=c.gen veya y<0 veya y>=c.yuk { ver; }
-    güvensiz {
-        değişken p: *tam32=(yuzey_satir(c,y)+(x olarak tam64)*4) olarak *tam32;
-        *p=renk;
-    }
+    yuzey_koy(yuzey_satir(c,y)+(x olarak tam64)*4,renk);
 }
 
 genel çıplak işlev yuzey_oku(c: Yuzey,x: tam32,y: tam32) -> tam32 {
     eğer x<0 veya x>=c.gen veya y<0 veya y>=c.yuk { ver 0; }
+    ver yuzey_al(yuzey_satir(c,y)+(x olarak tam64)*4);
+}
+
+// Yalnız bu modülün kırptığı satır aralıklarında çağrılır.
+çıplak işlev yuzey_koy(adres: tam64,renk: tam32) {
     güvensiz {
-        değişken p: *tam32=(yuzey_satir(c,y)+(x olarak tam64)*4) olarak *tam32;
+        değişken p: *tam32=adres olarak *tam32;
+        *p=renk;
+    }
+}
+çıplak işlev yuzey_al(adres: tam64) -> tam32 {
+    güvensiz {
+        değişken p: *tam32=adres olarak *tam32;
         ver *p;
     }
 }
@@ -58,8 +66,10 @@ genel çıplak işlev yuzey_doldur(c: Yuzey,x: tam32,y: tam32,g: tam32,h: tam32,
     eğer x<0 { x=0; }
     eğer (x olarak tam64)>=son { ver; }
     iken (j olarak tam64)<alt {
-        değişken i: tam32=x;
-        iken (i olarak tam64)<son { yuzey_yaz(c,i,j,renk); i=i+1; }
+        değişken satir: tam64=yuzey_satir(c,j);
+        değişken i: tam64=satir+(x olarak tam64)*4;
+        değişken bitis: tam64=satir+son*4;
+        iken i<bitis { yuzey_koy(i,renk); i=i+4; }
         j=j+1;
     }
 }
@@ -77,12 +87,15 @@ genel çıplak işlev yuzey_kopyala(d: Yuzey,x: tam32,y: tam32,k: Yuzey,sx: tam3
     iken j<alt {
         değişken b: tam32=j olarak tam32;
         eğer y>sy { b=(alt-1-(j-ust)) olarak tam32; }
-        değişken i: tam64=sol;
-        iken i<sag {
-            değişken a: tam32=i olarak tam32;
-            eğer x>sx { a=(sag-1-(i-sol)) olarak tam32; }
-            yuzey_yaz(d,x+a,y+b,yuzey_oku(k,sx+a,sy+b));
-            i=i+1;
+        değişken bas: tam64=sol;
+        değişken adim: tam64=4;
+        eğer x>sx { bas=sag-1; adim= -4; }
+        değişken yaz: tam64=yuzey_satir(d,y+b)+((x olarak tam64)+bas)*4;
+        değişken oku: tam64=yuzey_satir(k,sy+b)+((sx olarak tam64)+bas)*4;
+        değişken kalan: tam64=sag-sol;
+        iken kalan>0 {
+            yuzey_koy(yaz,yuzey_al(oku));
+            yaz=yaz+adim; oku=oku+adim; kalan=kalan-1;
         }
         j=j+1;
     }

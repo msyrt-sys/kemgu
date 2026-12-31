@@ -1,0 +1,16 @@
+// Yalnız ölçüm imajı. Her açılışta ve her istemciye ayrı konak rastgeleliği.
+işlev deney205_kaynak() -> tam32 { ver 1; }
+işlev deney205_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    değişken p: tam64=kag_ayir(1088);
+    değişken fd: tam64=sis_ac("/veri/@AD@.bin",0);
+    eğer p==0 veya fd<3 veya sis_oku(fd,p,1088)!=1088 veya sis_kapat(fd)!=0 { ver hata("deney girdisi"); }
+    değişken b: Dizi<dtam8> = dizi_olustur(1088);
+    değişken i: tam64=0;
+    iken i<1088 { dizi_ekle(b,sis_bayt_al(p+i) olarak dtam8); i=i+1; }
+    ver tamam(b);
+}
+işlev rapor205(el: tam64,aktar: tam64) {
+    kag_satir(tam_metin(kz_cntfrq()));
+    kag_satir(tam_metin(el));
+    kag_satir(tam_metin(aktar));
+}

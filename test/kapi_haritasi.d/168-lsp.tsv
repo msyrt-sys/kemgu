@@ -1,0 +1,6 @@
+tests/lsp168/*	calistir_lsp168
++tests/girdi98/oturum.py	calistir_lsp168
++tools/lsp/istemci.py	calistir_lsp168
++tests/drivers/mk/168-lsp.mk	calistir_lsp168 calistir_kapi_kayit
+docs/drivers/codex168*	calistir_lsp168
+otomasyon/chatgpt/codex168*	calistir_lsp168

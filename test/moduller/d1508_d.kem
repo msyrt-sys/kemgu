@@ -1,0 +1,3 @@
+kullan d1508_e;
+genel yapı X { genel a: tam32; }
+genel işlev sifir() -> tam32 { değişken v: d1508_e::X = d1508_e::X { b: 0 }; ver v.b; }

@@ -1,0 +1,2 @@
+// OK 1814834286
+işlev f(d: Dizi<tam32>) { dizi_ekle(d,1); }

@@ -1,0 +1,88 @@
+// Modelde taban 65536. Python: divmod(67,32) == (2,3).
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak ab_bayt;
+sabit vblk_dma: tam64=0;
+küresel değişken zil: tam32=0;
+küresel değişken boy: tam32=0;
+küresel değişken lba: tam64=0;
+küresel değişken say: tam32=0;
+küresel değişken hata_zili: tam32=0;
+küresel değişken azami: tam32=16384;
+küresel değişken parca: tam32=1;
+küresel değişken kisa: tam32=0;
+küresel değişken nesil174: tam32=0;
+küresel değişken bozuk: tam32=0;
+// Aygıt yapılandırmayı değiştirince neslini de artırır (VirtIO 1.2, 2.5.1).
+küresel değişken konfig174: tam32=0;
+çıplak işlev dma_frekans() -> tam64 { ver 100; }
+çıplak işlev dma_sayac() -> tam64 { ver 1; }
+çıplak işlev dma_soluklan() {}
+çıplak işlev kem_dma_bariyeri() {}
+çıplak işlev vblk_o32(a: tam64) -> tam32 {
+    eğer a==65536+252 ve nesil174>0 { nesil174=nesil174+1; ver nesil174; }
+    eğer a==65536+252 { ver konfig174; }
+    eğer a==65536+256 { ver 4096; }
+    eğer a==65536+264 { ver azami; }
+    eğer a==65536+268 { ver parca; }
+    eğer a<256 { ver boy+1-kisa; }
+    ver 0;
+}
+çıplak işlev vblk_y32(a: tam64,v: tam32) {
+    eğer a==24 { boy=v; }
+    eğer a==65536+VM_QUEUE_NOTIFY {
+        eğer boy<=0 veya boy>16384 veya boy%512!=0 veya lba!=7+(say olarak tam64) veya (DO_STATUS>=DO_DATA ve DO_DATA+(boy olarak tam64)>DO_STATUS) veya DO_STATUS<230 { bozuk=1; }
+        say=say+boy/512; zil=zil+1;
+    }
+}
+çıplak işlev vblk_y64(a: tam64,v: tam64) { eğer a==DO_REQ+8 { lba=v; } }
+çıplak işlev vblk_y16(a: tam64,v: dtam16) {}
+çıplak işlev vblk_y8(a: tam64,v: dtam8) {}
+çıplak işlev vblk_o16(a: tam64) -> dtam16 { ver zil olarak dtam16; }
+çıplak işlev vblk_o8(a: tam64) -> dtam8 {
+    eğer a==DO_STATUS { eğer zil==hata_zili { ver 1 olarak dtam8; } ver 0 olarak dtam8; }
+    ver (((lba+(a-DO_DATA)/512)&255) olarak tam32) olarak dtam8;
+}
+// DMA alanı modelde bellek değildir, baytları vblk_o8 üretir.
+çıplak işlev afd_veri(v: Dizi<dtam8>) -> tam64 { değişken p: *tam64=(&v) olarak *tam64; değişken q: *tam64=(*p) olarak *tam64; ver *q; }
+çıplak işlev do_kopyala(d: tam64,s: tam64,n: tam64) {
+    değişken i: tam64=0;
+    iken i<n { değişken p: *dtam8=(d+i) olarak *dtam8; *p=vblk_o8(s+i); i=i+1; }
+}
+işlev oku174(n: tam32) -> tam32 {
+    eşleş ab_oku(65536,7,n) { hata(e)=>{ver -1;} tamam(b)=>{
+        eğer dizi_boyut(b)!=512*n { ver -2; }
+        değişken i: tam32=0;
+        iken i<n*512 {
+            eğer dizi_al(b,i)!=((7+i/512) olarak dtam8) { ver -3; }
+            i=i+1;
+        }
+        ver 0;
+    } }
+}
+işlev main() -> tam32 {
+    güvensiz {
+        vblk_ozellikler=6;
+        eğer oku174(67)!=0 veya bozuk!=0 { ver 1; }
+        yazdir_tam(zil);
+        eğer zil!=3 { ver 2; }
+        zil=0; say=0; azami=1025; konfig174=1;
+        eğer oku174(5)!=0 veya zil!=3 veya bozuk!=0 { ver 3; }
+        zil=0; say=0; hata_zili=2;
+        eşleş ab_parcali_oku(65536,7,7) {
+            tamam(v)=>{ ver 4; }
+            hata(i)=>{ eğer i!=2 veya zil!=2 veya say!=4 { ver 4; } }
+        }
+        zil=0; say=0; azami=511; konfig174=2;
+        eğer oku174(1)!=-1 veya zil!=0 { ver 5; }
+        azami=16384; parca=0; konfig174=3;
+        eğer oku174(1)!=-1 veya zil!=0 { ver 6; }
+        parca=1; konfig174=4;
+        eğer oku174(4090)!=-1 veya oku174(0)!=-1 veya zil!=0 { ver 7; }
+        // Sürekli değişen nesli sekiz denemeden sonra reddet.
+        nesil174=1;
+        eğer ab_parca_siniri(65536)!=0 veya nesil174!=17 veya zil!=0 { ver 9; }
+        nesil174=0;
+        kisa=1; hata_zili=0;
+        eğer oku174(1)!=-1 veya zil!=1 { ver 8; }
+    }
+    ver 0;
+}

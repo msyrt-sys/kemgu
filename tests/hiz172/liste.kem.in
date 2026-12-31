@@ -1,0 +1,19 @@
+yapı Düğüm { ileri: tam32; yük: tam32; }
+
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken a: Dizi<Düğüm> = dizi_olustur(8192);
+    değişken i = 0;
+    iken i < 8192 {
+        dizi_ekle(a, Düğüm { ileri: (i * 5 + 1) % 8192, yük: (i + t) % 197 });
+        i = i + 1;
+    }
+    değişken s: tam64 = 0;
+    değişken j = t;
+    i = 0;
+    iken i < n {
+        s = s + (a[j].yük olarak tam64);
+        j = a[j].ileri;
+        i = i + 1;
+    }
+    ver s;
+}

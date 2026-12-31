@@ -39,15 +39,16 @@ genel işlev farkli_mi(a: metin, b: metin) -> mantıksal {
 }
 
 // Boş mu (uzunluk 0). D-440: `s == ""` İŞARETÇİ karşılaştırmasıdır —
-// hesaplanmış boş dizgide yanlış cevap verirdi. Uzunluk sorgusu hem doğru
-// hem de niyeti doğrudan söylüyor.
+// hesaplanmış boş dizgide yanlış cevap verirdi. İlk bayt denetimi hesaplanmış
+// metinlerde de geçerlidir.
 genel işlev bos_mu(s: metin) -> mantıksal {
-    ver metin_uzunluk(s) == 0;
+    // NUL sonlandırıcı boş metinde ilk bayttır. Tümünü tarama.
+    ver metin_bayt(s, 0) == 0;
 }
 
 // Dolu mu.
 genel işlev dolu_mu(s: metin) -> mantıksal {
-    ver metin_uzunluk(s) > 0;
+    ver değil bos_mu(s);
 }
 
 // Tek elemanlı opsiyonel sarmalama (helper).
@@ -72,7 +73,7 @@ genel işlev birlestir(a: metin, b: metin) -> metin {
 
 // Uc metni birlestir.
 genel işlev birlestir_uc(a: metin, b: metin, c: metin) -> metin {
-    ver birlestir(birlestir(a, b), c);
+    ver metin_birlestir(metin_birlestir(a, b), c);
 }
 
 // Kes (substring) — [baslangic, baslangic+uzunluk) byte aralik.
@@ -89,26 +90,58 @@ genel işlev bol(s: metin, ayirac: karakter) -> Dizi<metin> {
 
 // Kucuk harfe donustur — Turkce I->ı, İ->i (ASCII + UTF-8 farkindali).
 genel işlev kucukharf(s: metin) -> metin {
-    // C90-004: yerleşik yalnız ASCII ve I/İ çiftlerini dönüştürür.
-    değişken t: metin = metin_kucuk(s);
-    t = metin_yer_degistir(t, "Ç", "ç");
-    t = metin_yer_degistir(t, "Ğ", "ğ");
-    t = metin_yer_degistir(t, "Ö", "ö");
-    t = metin_yer_degistir(t, "Ş", "ş");
-    t = metin_yer_degistir(t, "Ü", "ü");
-    ver t;
+    eğer metin_duz_harf(s, 73) { ver metin_kucuk_ascii(s); }
+    ver metin_kucuk(s);
 }
 
 // Buyuk harfe donustur — Turkce i->İ, ı->I.
 genel işlev buyukharf(s: metin) -> metin {
-    // C90-004: yerleşik yalnız ASCII ve I/İ çiftlerini dönüştürür.
-    değişken t: metin = metin_buyuk(s);
-    t = metin_yer_degistir(t, "ç", "Ç");
-    t = metin_yer_degistir(t, "ğ", "Ğ");
-    t = metin_yer_degistir(t, "ö", "Ö");
-    t = metin_yer_degistir(t, "ş", "Ş");
-    t = metin_yer_degistir(t, "ü", "Ü");
-    ver t;
+    eğer metin_duz_harf(s, 105) { ver metin_buyuk_ascii(s); }
+    // Türkçe i bulunan ASCII'de dönüşen her bayt en çok iki bayt olur.
+    değişken d = metin_baytlari(s);
+    değişken n = dizi_boyut(d);
+    eğer n >= 16 ve n <= 1073741823 {
+        değişken i = 0;
+        iken i <= n - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_min(v) < 0 { ver metin_buyuk(s); }
+            i = i + 16;
+        }
+        iken i < n {
+            eğer d[i] < 0 { ver metin_buyuk(s); }
+            i = i + 1;
+        }
+        değişken çıktı: Dizi<tam8> = dizi_olustur(2*n);
+        için b: d {
+            değişken c = b;
+            eğer b >= 97 ve b <= 122 { c = (b - 32) olarak tam8; }
+            // python3 -c 'print([x-256 for x in "İ".encode()])'
+            eğer b == 105 { dizi_ekle(çıktı, -60); c = -80; }
+            dizi_ekle(çıktı, c);
+        }
+        ver metin_baytlardan(çıktı, 0, dizi_boyut(çıktı));
+    }
+    ver metin_buyuk(s);
+}
+
+// Türkçe dönüşümde genişleyen I/i ve çok baytlı tüm karakterler
+// yerleşik yola gider. Düz ASCII için tek genişlik yeterlidir.
+işlev metin_duz_harf(s: metin, ozel: tam8) -> mantıksal {
+    değişken d = metin_baytlari(s);
+    değişken n = dizi_boyut(d);
+    eğer n < 16 veya n == 2147483646 { ver yanlış; }
+    değişken i = 0;
+    değişken h: vektör<tam8, 16> = vektor_doldur(ozel);
+    iken i <= n - 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+        eğer vektor_min(v) < 0 veya vektor_veya_azalt(vektor_esit(v, h)) { ver yanlış; }
+        i = i + 16;
+    }
+    iken i < n {
+        eğer d[i] < 0 veya d[i] == ozel { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
 }
 
 // Icerir — alt metni iceriyor mu (byte tabanli, UTF-8 prefix-safe).
@@ -136,15 +169,72 @@ genel işlev yer_degistir(s: metin, hedef: metin, yeni: metin) -> metin {
     ver metin_yer_degistir(s, hedef, yeni);
 }
 
+işlev metin_dort(s: metin) -> metin {
+    ver metin_birlestir(metin_birlestir(metin_birlestir(s, s), s), s);
+}
+
+işlev metin_dortlu(s: metin, n: tam32) -> metin {
+    değişken parça = s;
+    değişken adet = n;
+    iken (adet & 3) == 0 {
+        parça = metin_dort(parça);
+        adet = adet / 4;
+    }
+    eğer adet == 1 { ver parça; }
+    ver tekrarla(parça, adet);
+}
+
+işlev metin_yinele(s: metin, n: tam32) -> metin {
+    değişken r = "";
+    değişken j = 0;
+    iken j < n {
+        r = metin_birlestir(r, s);
+        j = j + 1;
+    }
+    ver r;
+}
+
 // Tekrarla — metni n kez yan yana ver.
 genel işlev tekrarla(s: metin, n: tam32) -> metin {
     eğer n <= 0 { ver ""; }
+    eğer n == 1 { ver birlestir("", s); }
+    eğer n >= 8 {
+        değişken boy = metin_uzunluk(s);
+        eğer boy == 0 { ver ""; }
+        değişken toplam = (boy olarak tam64) * (n olarak tam64);
+        // Dört eş parçayı tek tahsiste kur. Kalan çarpan artık
+        // dörde bölünmediği için özyineleme en çok bir adım sürer.
+        eğer toplam < 4096 ve (n & 3) == 0 {
+            ver metin_dortlu(s, n);
+        }
+        // Orta boyda büyüyen tampon son kopyayı kaldırır. Kısa
+        // parçalarda her eklemedeki çağrı gideri daha ağır basar.
+        eğer boy >= 512 ve toplam <= 65536 {
+            ver metin_yinele(s, n);
+        }
+        eğer boy >= 32 ve toplam >= 4096 ve toplam < 2147483647 {
+            değişken baytlar = metin_baytlari(s);
+            değişken çıktı: Dizi<tam8> = dizi_olustur(toplam olarak tam32);
+            değişken tur = 0;
+            iken tur < n {
+                değişken i = 0;
+                iken i < boy { dizi_ekle(çıktı, baytlar[i]); i = i + 1; }
+                tur = tur + 1;
+            }
+            ver metin_baytlardan(çıktı, 0, dizi_boyut(çıktı));
+        }
+    }
     // Blokları ikiye katla. Kopyalanan toplam bayt çıktı boyuyla orantılıdır.
+    // İlk dolu bloğu kopyalamadan kullan.
     değişken r: metin = "";
+    değişken ilk = doğru;
     değişken blok: metin = s;
     değişken kalan: tam32 = n;
     iken kalan > 0 {
-        eğer kalan % 2 == 1 { r = birlestir(r, blok); }
+        eğer kalan % 2 == 1 {
+            eğer ilk { r = blok; ilk = yanlış; }
+            değilse { r = birlestir(r, blok); }
+        }
         kalan = kalan / 2;
         eğer kalan > 0 { blok = birlestir(blok, blok); }
     }
@@ -208,13 +298,46 @@ genel işlev yansit(s: metin) -> metin {
 // Bayt konumlarıyla bölme, birleştirme ve arama
 // =============================================================================
 
+işlev metin_ilk_aday(d: Dizi<tam8>, ilk_bayt: tam8, son_bayt: tam8, m: tam32) -> tam32 {
+    // Her şerit bir başlangıçtır. İki ucu tutmayan aday kesin elenir.
+    // İlk aday bloktan itibaren KMP, yoğun ve örtüşen girdide de doğrusal.
+    değişken baş = 0;
+    değişken sınır = dizi_boyut(d) - m;
+    // Uzunda ilk baytın olmadığı 64'lü gruplar ikinci yükü gerektirmez.
+    eğer sınır >= 512 { baş = metin_atla(d, 0, ilk_bayt); }
+    eğer sınır >= 15 {
+        değişken a: vektör<tam8, 16> = vektor_doldur(ilk_bayt);
+        değişken b: vektör<tam8, 16> = vektor_doldur(son_bayt);
+        iken baş <= sınır - 15 {
+            değişken x: vektör<tam8, 16> = vektor_yukle(d, baş);
+            değişken y: vektör<tam8, 16> = vektor_yukle(d, baş + m - 1);
+            eğer vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) { ver baş; }
+            baş = baş + 16;
+        }
+        // Dört ve daha uzun desenlerde örtüşen son blok da boşsa
+        // KMP önekini kurma. Kısa desenin tekil kuyruğu daha ucuz.
+        eğer m > 3 ve baş <= sınır {
+            değişken x: vektör<tam8, 16> = vektor_yukle(d, sınır - 15);
+            değişken y: vektör<tam8, 16> = vektor_yukle(d, sınır + m - 16);
+            eğer değil vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) {
+                ver sınır + 1;
+            }
+        }
+    }
+    ver baş;
+}
+
 // Knuth–Morris–Pratt. Eşleşme bozulunca yeniden denenebilecek en uzun
 // öz öneke dön. Her iki taramada da kaynak işaretçisi geri gitmez.
-işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: mantıksal) -> Dizi<tam32> {
+işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: mantıksal, aday: tam32) -> Dizi<tam32> {
     değişken yerler: Dizi<tam32> = dizi_olustur(0);
     değişken m = metin_uzunluk(alt);
     eğer m == 0 veya m > dizi_boyut(d) { ver yerler; }
     değişken p = metin_baytlari(alt);
+    // İlk eşleşme araması uç baytları taradıysa aynı öneği yeniden okuma.
+    değişken baş = aday;
+    eğer baş < 0 { baş = metin_ilk_aday(d, p[0], p[m - 1], m); }
+    eğer baş > dizi_boyut(d) - m { ver yerler; }
     değişken önek: Dizi<tam32> = dizi_olustur(m);
     dizi_ekle(önek, 0);
     değişken j = 0;
@@ -226,7 +349,7 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
         i = i + 1;
     }
     j = 0;
-    i = 0;
+    i = baş;
     iken i < dizi_boyut(d) {
         iken j > 0 ve d[i] != p[j] { j = önek[j - 1]; }
         eğer d[i] == p[j] { j = j + 1; }
@@ -238,6 +361,53 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
         i = i + 1;
     }
     ver yerler;
+}
+
+// Önce baytları böl. Geniş mantıksal maskeyi bölmek ARM64'te
+// şeritlerin tek tek genişletilmesine neden oluyor.
+işlev metin_aday(blok: vektör<tam8, 64>, hedef: vektör<tam8, 16>) -> mantıksal {
+    değişken sol = vektor_alt(blok);
+    değişken sağ = vektor_ust(blok);
+    değişken x = vektor_esit(vektor_alt(sol), hedef) | vektor_esit(vektor_ust(sol), hedef);
+    değişken y = vektor_esit(vektor_alt(sağ), hedef) | vektor_esit(vektor_ust(sağ), hedef);
+    ver vektor_veya_azalt(x | y);
+}
+
+// İlk aday grubun veya kuyruğun başı. Eşleşmeyen grupta
+// şerit ayıklama yok. Çok sık ayraçta aynı alanı yeniden tarama.
+işlev metin_dar_atla(d: Dizi<tam8>, bas: tam32, b: tam8) -> tam32 {
+    değişken i = bas;
+    değişken n = dizi_boyut(d);
+    değişken aranan: vektör<tam8, 16> = vektor_doldur(b);
+    iken i <= n - 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+        değişken eş = vektor_esit(v, aranan);
+        eğer vektor_veya_azalt(eş) {
+            // İlk dolu şeridi bit maskesinden seç. Boş bloklarda maske kurulmaz.
+            değişken m = vektor_maske(eş) olarak tam32;
+            eğer (m & 255) == 0 { i = i + 8; m = m >> 8; }
+            eğer (m & 15) == 0 { i = i + 4; m = m >> 4; }
+            eğer (m & 3) == 0 { i = i + 2; m = m >> 2; }
+            eğer (m & 1) == 0 { i = i + 1; }
+            ver i;
+        }
+        i = i + 16;
+    }
+    ver i;
+}
+
+işlev metin_atla(d: Dizi<tam8>, bas: tam32, b: tam8) -> tam32 {
+    değişken i = bas;
+    değişken n = dizi_boyut(d);
+    eğer n - bas >= 512 {
+        değişken hedef: vektör<tam8, 16> = vektor_doldur(b);
+        iken i <= n - 64 {
+            değişken blok: vektör<tam8, 64> = vektor_yukle(d, i);
+            eğer metin_aday(blok, hedef) { ver metin_dar_atla(d, i, b); }
+            i = i + 64;
+        }
+    }
+    ver metin_dar_atla(d, i, b);
 }
 
 // Bol_metin (split) — `ayrac` alt metnine göre böl, Dizi<metin> ver.
@@ -254,17 +424,19 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
     eğer m == 1 {
         değişken ayraç = metin_bayt(ayrac, 0);
         değişken i = 0;
-        için b: d {
-            eğer b == ayraç {
+        iken i < dizi_boyut(d) {
+            i = metin_atla(d, i, ayraç);
+            iken i < dizi_boyut(d) ve d[i] != ayraç { i = i + 1; }
+            eğer i < dizi_boyut(d) {
                 dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
                 baş = i + 1;
+                i = baş;
             }
-            i = i + 1;
         }
         dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
         ver sonuc;
     }
-    için i: metin_eslesmeleri(d, ayrac, yanlış, yanlış) {
+    için i: metin_eslesmeleri(d, ayrac, yanlış, yanlış, -1) {
         dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
         baş = i + m;
     }
@@ -272,44 +444,115 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
     ver sonuc;
 }
 
+işlev metin_liste_ekle(parcalar: Dizi<metin>, ayrac: metin) -> metin {
+    // Öğeyi iki eklemeden önce al. Döngü boyunca liste değişmiyor.
+    değişken r = "";
+    değişken ilk = doğru;
+    için p: parcalar {
+        eğer ilk { r = p; ilk = yanlış; }
+        değilse {
+            r = metin_birlestir(r, ayrac);
+            r = metin_birlestir(r, p);
+        }
+    }
+    ver r;
+}
+
 // Birleştir_liste (join) — parçaları ayraç ile birleştir. bol_metin'in tersi.
 // Boş dizi -> "". Tek eleman -> o eleman (ayraç eklenmez).
 genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
-    değişken d: Dizi<tam8> = dizi_olustur(0);
-    değişken ilk_mi = doğru;
-    için p: parcalar {
-        eğer değil ilk_mi { metin_parca_ekle(d, ayrac); }
-        metin_parca_ekle(d, p);
-        ilk_mi = yanlış;
+    değişken adet = dizi_boyut(parcalar);
+    eğer adet == 0 { ver ""; }
+    // Toplamı geniş hesapla. Sığmayan boyda eski büyüme denetimi geçerli.
+    değişken en = metin_uzunluk(ayrac);
+    değişken boy = ((adet - 1) olarak tam64) * (en olarak tam64);
+    için p: parcalar { boy = boy + (metin_uzunluk(p) olarak tam64); }
+    // İki parçada ara diziden daha ucuz. Sınırdaki eski tahsis ve
+    // taşma davranışını korumak için yalnız sığan sonucu kısalt.
+    eğer adet == 2 ve boy < 2147483647 {
+        ver metin_birlestir(metin_birlestir(parcalar[0], ayrac), parcalar[1]);
+    }
+    // Çıktı boyu belli. Kısa listede ara bayt dizisi ayırma.
+    // Daha çok parçada ekleme giderini ancak yeterli veri karşılar.
+    eğer adet >= 3 ve adet <= 128 ve boy < 2147483647
+        ve ((adet >= 4 ve adet <= 64) veya boy >= (adet olarak tam64) * 16) {
+        ver metin_liste_ekle(parcalar, ayrac);
+    }
+    eğer boy > 2147483647 { boy = 0; }
+    değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
+    // Tek baytlık ayraçta her aralık için yeniden görünüm kurma.
+    değişken ayir = metin_bayt(ayrac, 0);
+    metin_parca_ekle(d, parcalar[0]);
+    değişken i = 1;
+    iken i < adet {
+        eğer en == 1 { dizi_ekle(d, ayir); }
+        değilse eğer en > 1 { metin_parca_ekle(d, ayrac); }
+        metin_parca_ekle(d, parcalar[i]);
+        i = i + 1;
     }
     ver metin_baytlardan(d, 0, dizi_boyut(d));
 }
 
 işlev metin_parca_ekle(d: Dizi<tam8>, s: metin) {
-    değişken n = metin_uzunluk(s);
+    // Salt okunur görünümden sayılı kopya. En büyük metinde
+    // görünüm bir bayt kısa olabildiğinden son baytı ayrıca al.
+    değişken kaynak = metin_baytlari(s);
+    değişken n = dizi_boyut(kaynak);
     değişken i = 0;
     iken i < n {
-        dizi_ekle(d, metin_bayt(s, i));
+        dizi_ekle(d, kaynak[i]);
         i = i + 1;
     }
+    eğer n == 2147483646 ve metin_uzunluk(s) > n { dizi_ekle(d, metin_bayt(s, n)); }
+}
+
+işlev metin_coklu_indeks(s: metin, alt: metin, m: tam32) -> seçimlik<tam32> {
+    eğer m == 0 { ver değer(0); }
+    // İki ve üç baytta aday başına sabit iş yeter. KMP öneki,
+    // desen kopyası ve sonuç dizisi ayırmadan ilk eşleşmeyi döndür.
+    eğer m <= 3 {
+        değişken d = metin_baytlari(s);
+        değişken a = metin_bayt(alt, 0);
+        değişken b = metin_bayt(alt, m - 1);
+        değişken i = metin_ilk_aday(d, a, b, m);
+        değişken son = dizi_boyut(d) - m;
+        değişken orta = metin_bayt(alt, 1);
+        iken i <= son {
+            eğer d[i] == a ve d[i + 1] == orta ve d[i + m - 1] == b { ver değer(i); }
+            i = i + 1;
+        }
+        ver hiç;
+    }
+    // Örtüşen son blokla tüm başlangıçlar elenirse KMP kurma.
+    değişken d = metin_baytlari(s);
+    değişken aday = -1;
+    eğer m <= 128 {
+        değişken p = metin_baytlari(alt);
+        aday = metin_ilk_aday(d, p[0], p[m - 1], m);
+        eğer aday > dizi_boyut(d) - m { ver hiç; }
+    }
+    // Kısa metinde yokluğu doğrudan sınamak önek kurulumundan ucuz.
+    eğer metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver hiç; }
+    değişken yerler = metin_eslesmeleri(d, alt, doğru, yanlış, aday);
+    eğer dizi_boyut(yerler) == 0 { ver hiç; }
+    ver değer(yerler[0]);
 }
 
 // İndeks — `alt` alt metninin `s` içindeki ilk BYTE konumu (yoksa hiç).
 // Boş alt -> değer(0). Byte-indeksli (codepoint değil).
 genel işlev indeks(s: metin, alt: metin) -> seçimlik<tam32> {
-    eğer metin_uzunluk(alt) == 1 {
+    değişken m = metin_uzunluk(alt);
+    eğer m == 1 {
         değişken aranan = metin_bayt(alt, 0);
-        değişken i = 0;
-        için b: metin_baytlari(s) {
-            eğer b == aranan { ver değer(i); }
+        değişken d = metin_baytlari(s);
+        değişken i = metin_atla(d, 0, aranan);
+        iken i < dizi_boyut(d) {
+            eğer d[i] == aranan { ver değer(i); }
             i = i + 1;
         }
         ver hiç;
     }
-    eğer bos_mu(alt) { ver değer(0); }
-    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, doğru, yanlış);
-    eğer dizi_boyut(yerler) == 0 { ver hiç; }
-    ver değer(yerler[0]);
+    ver metin_coklu_indeks(s, alt, m);
 }
 
 // Say — `alt` alt metninin örtüşmeyen geçiş sayısı. Boş alt -> 0.
@@ -317,8 +560,31 @@ genel işlev say(s: metin, alt: metin) -> tam32 {
     eğer metin_uzunluk(alt) == 1 {
         değişken aranan = metin_bayt(alt, 0);
         değişken adet = 0;
-        için b: metin_baytlari(s) {
-            eğer b == aranan { adet = adet + 1; }
+        değişken d = metin_baytlari(s);
+        değişken i = 0;
+        değişken a: vektör<tam8, 16> = vektor_doldur(aranan);
+        değişken birler: vektör<tam8, 16> = vektor_doldur(1);
+        değişken sifir: vektör<tam8, 16> = vektor_doldur(0);
+        // Bir şeritte en çok dört, yatay toplamda en çok 64 eşleşme.
+        iken i <= dizi_boyut(d) - 64 {
+            değişken v0: vektör<tam8, 16> = vektor_yukle(d, i);
+            değişken v1: vektör<tam8, 16> = vektor_yukle(d, i + 16);
+            değişken v2: vektör<tam8, 16> = vektor_yukle(d, i + 32);
+            değişken v3: vektör<tam8, 16> = vektor_yukle(d, i + 48);
+            değişken x = vektor_sec(vektor_esit(v0, a), birler, sifir) + vektor_sec(vektor_esit(v1, a), birler, sifir);
+            değişken y = vektor_sec(vektor_esit(v2, a), birler, sifir) + vektor_sec(vektor_esit(v3, a), birler, sifir);
+            adet = adet + (vektor_topla(x + y) olarak tam32);
+            i = i + 64;
+        }
+        iken i <= dizi_boyut(d) - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            değişken m = vektor_esit(v, a);
+            adet = adet + (vektor_topla(vektor_sec(m, birler, sifir)) olarak tam32);
+            i = i + 16;
+        }
+        iken i < dizi_boyut(d) {
+            eğer d[i] == aranan { adet = adet + 1; }
+            i = i + 1;
         }
         ver adet;
     }
@@ -389,13 +655,20 @@ genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
         değişken aranan = metin_bayt(alt, 0);
         değişken konumlar: Dizi<tam32> = [];
         değişken i = 0;
-        için b: metin_baytlari(s) {
-            eğer b == aranan { dizi_ekle(konumlar, i); }
-            i = i + 1;
+        değişken d = metin_baytlari(s);
+        değişken n = dizi_boyut(d);
+        iken i < n {
+            i = metin_atla(d, i, aranan);
+            değişken son = n;
+            eğer i <= n - 16 { son = i + 16; }
+            iken i < son {
+                eğer d[i] == aranan { dizi_ekle(konumlar, i); }
+                i = i + 1;
+            }
         }
         ver konumlar;
     }
-    ver metin_eslesmeleri(metin_baytlari(s), alt, yanlış, yanlış);
+    ver metin_eslesmeleri(metin_baytlari(s), alt, yanlış, yanlış, -1);
 }
 
 // Değiştir_ilk — `hedef`in YALNIZ ilk geçişini `yeni` ile değiştir. `yer_degistir`
@@ -403,6 +676,20 @@ genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
 genel işlev degistir_ilk(s: metin, hedef: metin, yeni: metin) -> metin {
     değişken M: tam32 = metin_uzunluk(hedef);
     eğer M == 0 { ver s; }
+    // Aynı genişlikte bir baytı özel kopyada değiştir.
+    eğer M == 1 ve metin_uzunluk(yeni) == 1 {
+        değişken d = metin_baytlari(s);
+        değişken h = metin_bayt(hedef, 0);
+        değişken i = metin_atla(d, 0, h);
+        iken i < dizi_boyut(d) {
+            eğer d[i] == h {
+                d[i] = metin_bayt(yeni, 0);
+                ver metin_baytlardan(d, 0, dizi_boyut(d));
+            }
+            i = i + 1;
+        }
+        ver s;
+    }
     eşleş indeks(s, hedef) {
         değer(i) => {
             değişken L: tam32 = metin_uzunluk(s);
@@ -475,6 +762,14 @@ genel işlev sadece_rakam_mi(s: metin) -> mantıksal {
     değişken L: tam32 = metin_uzunluk(s);
     eğer L == 0 { ver yanlış; }
     değişken i: tam32 = 0;
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        iken i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_min(v) < 48 veya vektor_max(v) > 57 { ver yanlış; }
+            i = i + 16;
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
@@ -492,6 +787,19 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
     değişken L: tam32 = metin_uzunluk(s);
     eğer L == 0 { ver yanlış; }
     değişken i: tam32 = 0;
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        // Tümü büyük veya tümü küçük harfli blokları hızla geç. Karışık blok ve Türkçe
+        // harflerde baytları eski kurallarla baştan denetle.
+        değişken ascii = doğru;
+        iken ascii ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            değişken alt = vektor_min(v);
+            değişken ust = vektor_max(v);
+            eğer (alt >= 97 ve ust <= 122) veya (alt >= 65 ve ust <= 90) { i = i + 16; }
+            değilse { ascii = yanlış; }
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
@@ -514,10 +822,35 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
 
 // [D-731] son_indeks — `alt`ın SON geçişinin bayt indeksi; boş alt -> uzunluk; yoksa hiç.
 genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
+    // Yerleşik yokluk sınaması girdiyi kopyalamaz. Ters tarama
+    // yalnız konumu gereken bir eşleşme varsa yapılır.
+    eğer değil metin_icerir(s, alt) { ver hiç; }
     eğer metin_uzunluk(alt) == 1 {
         değişken aranan = metin_bayt(alt, 0);
+        değişken boy = metin_uzunluk(s);
+        eğer boy <= 64 {
+            iken boy > 0 {
+                boy = boy - 1;
+                eğer metin_bayt(s, boy) == aranan { ver değer(boy); }
+            }
+            ver hiç;
+        }
         değişken d = metin_baytlari(s);
         değişken i = dizi_boyut(d);
+        değişken hedef: vektör<tam8, 16> = vektor_doldur(aranan);
+        değişken tara = i >= 512;
+        iken tara ve i >= 64 {
+            değişken blok: vektör<tam8, 64> = vektor_yukle(d, i - 64);
+            eğer metin_aday(blok, hedef) { tara = yanlış; }
+            değilse { i = i - 64; }
+        }
+        değişken h: vektör<tam8, 16> = vektor_doldur(aranan);
+        değişken ara = doğru;
+        iken i >= 16 ve ara {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i - 16);
+            eğer vektor_veya_azalt(vektor_esit(v, h)) { ara = yanlış; }
+            değilse { i = i - 16; }
+        }
         iken i > 0 {
             i = i - 1;
             eğer d[i] == aranan { ver değer(i); }
@@ -525,7 +858,7 @@ genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
         ver hiç;
     }
     eğer bos_mu(alt) { ver değer(metin_uzunluk(s)); }
-    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, yanlış, doğru);
+    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, yanlış, doğru, -1);
     değişken n = dizi_boyut(yerler);
     eğer n == 0 { ver hiç; }
     ver değer(yerler[n - 1]);
@@ -540,6 +873,17 @@ işlev bosluk_bayt_mi(u: tam32) -> mantıksal {
 genel işlev kirp_sol(s: metin) -> metin {
     değişken L: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;
+    // Yalnız düz boşluk bloklarını geç. Karışık blokta dört eski kuralı uygula.
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        değişken bos: vektör<tam8, 16> = vektor_doldur(32);
+        değişken tara = doğru;
+        iken tara ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_ve_azalt(vektor_esit(v, bos)) { i = i + 16; }
+            değilse { tara = yanlış; }
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
@@ -553,6 +897,17 @@ genel işlev kirp_sol(s: metin) -> metin {
 genel işlev kirp_sag(s: metin) -> metin {
     değişken L: tam32 = metin_uzunluk(s);
     değişken son: tam32 = L;
+    // Yalnız düz boşluk bloklarını geç. Karışık blokta dört eski kuralı uygula.
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        değişken bos: vektör<tam8, 16> = vektor_doldur(32);
+        değişken tara = doğru;
+        iken tara ve son >= 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, son - 16);
+            eğer vektor_ve_azalt(vektor_esit(v, bos)) { son = son - 16; }
+            değilse { tara = yanlış; }
+        }
+    }
     iken son > 0 {
         değişken u: tam32 = metin_bayt(s, son - 1) olarak tam32;
         eğer u < 0 { u = u + 256; }
@@ -564,11 +919,42 @@ genel işlev kirp_sag(s: metin) -> metin {
 
 // [D-731] sozluk_karsilastir — İŞARETSİZ bayt bayt karşılaştırma.
 genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
+    // NUL en küçük anahtardır. İlk bayt ayrışıyorsa kalan uzunluğa bakma.
+    değişken ilk = (metin_bayt(a, 0) olarak tam32) & 255;
+    değişken öteki = (metin_bayt(b, 0) olarak tam32) & 255;
+    eğer ilk != öteki {
+        eğer ilk < öteki { ver -1; }
+        ver 1;
+    }
+    eğer ilk == 0 { ver 0; }
+    // Ortak ilk bayttan sonra da kısa önekte uzunluk hesaplama.
+    değişken ikinci = (metin_bayt(a, 1) olarak tam32) & 255;
+    değişken diğer = (metin_bayt(b, 1) olarak tam32) & 255;
+    eğer ikinci != diğer {
+        eğer ikinci < diğer { ver -1; }
+        ver 1;
+    }
+    eğer ikinci == 0 { ver 0; }
     değişken La: tam32 = metin_uzunluk(a);
     değişken Lb: tam32 = metin_uzunluk(b);
     değişken n: tam32 = La;
     eğer Lb < n { n = Lb; }
-    değişken i: tam32 = 0;
+    değişken i: tam32 = 2;
+    eğer n >= 32 {
+        // Bir metin ötekinin tam önekiyse ara kopya gerekmiyor.
+        eğer La == Lb ve metin_esit(a, b) { ver 0; }
+        eğer La < Lb ve metin_baslar(b, a) { ver -1; }
+        eğer Lb < La ve metin_baslar(a, b) { ver 1; }
+        değişken x = metin_baytlari(a);
+        değişken y = metin_baytlari(b);
+        değişken ayni = doğru;
+        iken ayni ve i <= n - 16 {
+            değişken u: vektör<tam8, 16> = vektor_yukle(x, i);
+            değişken v: vektör<tam8, 16> = vektor_yukle(y, i);
+            ayni = vektor_ve_azalt(vektor_esit(u, v));
+            eğer ayni { i = i + 16; }
+        }
+    }
     iken i < n {
         değişken ua: tam32 = metin_bayt(a, i) olarak tam32;
         eğer ua < 0 { ua = ua + 256; }
@@ -586,22 +972,73 @@ genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
 // [D-731] kod_noktalari — UTF-8 çöz, kod noktalarını diziye ekle.
 // Geçersiz bayt 65533 (U+FFFD) olur. [D-1091] Aşırı uzun yazım, vekil (U+D800..DFFF) ve U+10FFFF üstü de geçersizdir.
 genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
-    değişken d: Dizi<tam32> = [];
-    değişken L: tam32 = metin_uzunluk(s);
+    // Bayt dizisi uzunluğu zaten ölçtü. Üst sınırda yerleşiğin
+    // kırptığı bir bayt varsa önceki uzunluk denetimini koru.
+    değişken bayt = metin_baytlari(s);
+    değişken L = dizi_boyut(bayt);
+    eğer L == 2147483646 { L = metin_uzunluk(s); }
+    değişken d: Dizi<tam32> = dizi_olustur(L);
     değişken i: tam32 = 0;
+    // ASCII önekini tek sayılı döngüde genişlet.
+    değişken sınır = 0;
+    değişken tara = doğru;
+    iken tara ve sınır <= L - 64 {
+        değişken blok: vektör<tam8, 64> = vektor_yukle(bayt, sınır);
+        eğer vektor_min(blok) >= 0 { sınır = sınır + 64; }
+        değilse { tara = yanlış; }
+    }
+    // Tam ASCII önekini tek seferde genişlet.
+    değişken dene = sınır;
+    // İlk karma bloğun başında tekil çözücüye geç. Sonraki
+    // bayttan itibaren yeni bir ASCII dizisi başlayabilir.
+    eğer değil tara { dene = sınır + 1; }
+    iken L < 64 ve dene == sınır ve sınır <= L - 16 {
+        değişken parça: vektör<tam8, 16> = vektor_yukle(bayt, sınır);
+        dene = sınır + 16;
+        eğer vektor_min(parça) >= 0 { sınır = dene; }
+    }
+    iken i < sınır {
+        dizi_ekle(d, bayt[i] olarak tam32);
+        i = i + 1;
+    }
     iken i < L {
-        değişken u: tam32 = metin_bayt(s, i) olarak tam32;
+        // Çok baytlı karakterden sonra başlayan ASCII dizisini de
+        // tek sayılı döngüde genişlet. Karma bloğu bir kez sına.
+        eğer i >= dene ve i <= L - 32 {
+            değişken son = i;
+            dene = i;
+            iken son == dene ve son <= L - 32 {
+                değişken v: vektör<tam8, 32> = vektor_yukle(bayt, son);
+                dene = son + 32;
+                eğer vektor_min(v) >= 0 { son = dene; }
+            }
+            // Tam grup bulunmuşsa son kısa parçanın tümünü tek seferde doğrula.
+            eğer son > i ve L - son < 32 ve L == dizi_boyut(bayt) {
+                değişken kuyruk: vektör<tam8, 32> = vektor_yukle(bayt, L - 32);
+                eğer vektor_min(kuyruk) >= 0 { son = L; }
+            }
+            // Son ASCII kuyruğunu da aynı döngüye kat.
+            iken son < L ve bayt[son] >= 0 { son = son + 1; }
+            iken i < son {
+                dizi_ekle(d, bayt[i] olarak tam32);
+                i = i + 1;
+            }
+        }
+        eğer i == L { ver d; }
+        değişken u: tam32 = bayt[i] olarak tam32;
         eğer u < 0 { u = u + 256; }
         eğer u < 128 {
             dizi_ekle(d, u);
             i = i + 1;
         } değilse eğer u >= 194 ve u <= 223 {
             eğer i + 1 < L {
-                değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
+                değişken b1: tam32 = bayt[i + 1] olarak tam32;
                 eğer b1 < 0 { b1 = b1 + 256; }
                 eğer b1 >= 128 ve b1 <= 191 {
                     dizi_ekle(d, (u - 192) * 64 + (b1 - 128));
                     i = i + 2;
+                    // Çok baytlı önekten sonra yeni blok başlayabilir.
+                    dene = i;
                 } değilse {
                     dizi_ekle(d, 65533);
                     i = i + 1;
@@ -613,9 +1050,9 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
         } değilse eğer u >= 224 ve u <= 239 {
             değişken ok: mantıksal = yanlış;
             eğer i + 2 < L {
-                değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
+                değişken b1: tam32 = bayt[i + 1] olarak tam32;
                 eğer b1 < 0 { b1 = b1 + 256; }
-                değişken b2: tam32 = metin_bayt(s, i + 2) olarak tam32;
+                değişken b2: tam32 = bayt[i + 2] olarak tam32;
                 eğer b2 < 0 { b2 = b2 + 256; }
                 değişken k: tam32 = (u - 224) * 4096 + (b1 - 128) * 64 + (b2 - 128);
                 eğer b1 >= 128 ve b1 <= 191 ve b2 >= 128 ve b2 <= 191 ve k >= 2048 ve (k < 55296 veya k > 57343) {
@@ -631,11 +1068,11 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
         } değilse eğer u >= 240 ve u <= 247 {
             değişken ok: mantıksal = yanlış;
             eğer i + 3 < L {
-                değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
+                değişken b1: tam32 = bayt[i + 1] olarak tam32;
                 eğer b1 < 0 { b1 = b1 + 256; }
-                değişken b2: tam32 = metin_bayt(s, i + 2) olarak tam32;
+                değişken b2: tam32 = bayt[i + 2] olarak tam32;
                 eğer b2 < 0 { b2 = b2 + 256; }
-                değişken b3: tam32 = metin_bayt(s, i + 3) olarak tam32;
+                değişken b3: tam32 = bayt[i + 3] olarak tam32;
                 eğer b3 < 0 { b3 = b3 + 256; }
                 değişken k: tam32 = (u - 240) * 262144 + (b1 - 128) * 4096 + (b2 - 128) * 64 + (b3 - 128);
                 eğer b1 >= 128 ve b1 <= 191 ve b2 >= 128 ve b2 <= 191 ve b3 >= 128 ve b3 <= 191 ve k >= 65536 ve k <= 1114111 {
@@ -655,3 +1092,181 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
     }
     ver d;
 }
+
+/// @başvuru
+/// @ad esit_mi a ile b’nin içeriklerinin eşitliğini sınar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad farkli_mi a ile b’nin içeriklerinin farklılığını sınar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad bos_mu s içinde hiç bayt olmadığını sınar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad dolu_mu s içinde en az bir bayt olduğunu sınar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad sarmala Boş olmayan s metnini seçimlik değere sarar. | Boş metin için hiç.
+/// @ad uzunluk s’nin UTF-8 bayt sayısını verir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad birlestir a ve b’yi sırayla birleştirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad birlestir_uc a, b ve c’yi sırayla birleştirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad kes baslangic konumundan uzunluk kadar bayt alır. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad bol s metnini ayirac karakterinden böler. | Tek baytlı ayraç kullan, çok baytlı metin için bol_metin.
+/// @ad kucukharf s metnini küçük harfe çevirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad buyukharf s metnini büyük harfe çevirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad icerir s içinde alt metnini arar. | Bulunamazsa yanlış.
+/// @ad baslar_ile s metninin prefix ile başladığını sınar. | Uyuşmazsa yanlış.
+/// @ad biter_ile s metninin sufiks ile bittiğini sınar. | Uyuşmazsa yanlış.
+/// @ad kirp s metninin iki ucundan boşlukları atar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad yer_degistir s içindeki tüm hedef eşleşmelerini yeni ile değiştirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad tekrarla s metnini n kez art arda yazar. | n ≤ 0 ise boş metin.
+/// @ad cp_bayt_sayisi lead baş baytından UTF-8 dizisinin beklenen boyunu çıkarır. | Geçerliliği denetlemez, işaretsiz baş bayt ver.
+/// @ad karakter_sayisi s içindeki Unicode kod noktalarını sayar. | Geçerli UTF-8 gerekir, birleşik harfler birden çok nokta tutabilir.
+/// @ad yansit s metnini kod noktası sırasını ters çevirerek verir. | Geçerli UTF-8 gerekir.
+/// @ad bol_metin s metnini ayrac eşleşmelerinden böler. | Boş metin için boş dizi.
+/// @ad birlestir_liste parcalar arasına ayrac koyarak tek bir metin üretir. | Boş dizi için boş metin.
+/// @ad indeks s içindeki ilk alt eşleşmesinin bayt indisini verir. | Yoksa hiç.
+/// @ad say s içinde alt metninin geçişlerini sayar. | Bulunamazsa 0.
+/// @ad on_ek_kaldir s başından on önekini bir kez kaldırır. | Eşleşmezse s.
+/// @ad son_ek_kaldir s sonundan son ekini bir kez kaldırır. | Eşleşmezse s.
+/// @ad doldur_sol Eksik her kod noktası için s’nin soluna bir dolgu ekler. | Tam hedef için tek kod noktası kullan, uzun metin kesilmez.
+/// @ad doldur_sag Eksik her kod noktası için s’nin sağına bir dolgu ekler. | Tam hedef için tek kod noktası kullan, uzun metin kesilmez.
+/// @ad basharf_buyut s içindeki ilk kod noktasını büyük harfe dönüştürür. | Boş metin değişmez.
+/// @ad bul_tum s içindeki alt eşleşmelerinin bayt indislerini verir. | Bulunamazsa boş dizi.
+/// @ad degistir_ilk s içindeki ilk hedef eşleşmesini yeni ile değiştirir. | Boş veya bulunamayan hedefte s.
+/// @ad kes_arasi s içinde bas ve ardından gelen son arasındaki metni verir. | Sınırlardan biri yoksa hiç.
+/// @ad sadece_rakam_mi s metninin yalnız ASCII rakamlarından oluştuğunu sınar. | Boşsa yanlış.
+/// @ad sadece_harf_mi s içeriğinin ASCII ve Türkçe harflerden oluştuğunu sınar. | Boşsa veya desteklenmeyen harf varsa yanlış.
+/// @ad son_indeks s içindeki son alt eşleşmesinin bayt indisini verir. | Boş alt için bayt boyu, bulunamazsa hiç.
+/// @ad kirp_sol s başındaki boşluk, sekme ve satır sonlarını atar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad kirp_sag s sonundaki boşluk, sekme ve satır sonlarını atar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad sozluk_karsilastir a ile b’yi bayt sırasına göre karşılaştırıp −1, 0 veya 1 verir. | Yerel alfabe sıralaması uygulanmaz.
+/// @ad kod_noktalari s içindeki Unicode kod noktalarını sayılara dönüştürür. | Geçerli UTF-8 kullan.
+/// @örnek Bayt ve harf sayısını ayırma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev metin_sec(x: seçimlik<metin>) {
+///     eşleş x { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken s = "çay";
+///     durum(esit_mi(s, "çay"));
+///     durum(farkli_mi(s, "su"));
+///     durum(bos_mu(s));
+///     durum(dolu_mu(s));
+///     metin_sec(sarmala(s));
+///     yazdir_tam(uzunluk(s));
+///     yazdir_tam(karakter_sayisi(s));
+///     yazdir_tam(cp_bayt_sayisi(195));
+///     yazdir_metin(kes(s, 0, 2));
+///     yazdir_metin(yansit(s));
+///     liste(kod_noktalari(s));
+///     durum(sadece_rakam_mi("023"));
+///     durum(sadece_harf_mi(s));
+///     yazdir_tam(sozluk_karsilastir("ab", "ac"));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// hayır
+/// evet
+/// çay
+/// 4
+/// 3
+/// 2
+/// ç
+/// yaç
+/// 231,97,121
+/// evet
+/// evet
+/// -1
+/// @son
+/// @örnek Parçaları düzenleme
+/// işlev main() -> tam32 {
+///     yazdir_metin(birlestir("el", "ma"));
+///     yazdir_metin(birlestir_uc("a", "-", "b"));
+///     yazdir_metin(birlestir_liste(bol("elma,armut", ','), "/"));
+///     yazdir_metin(birlestir_liste(bol_metin("a::b", "::"), "-"));
+///     yazdir_metin(kucukharf("ELMA"));
+///     yazdir_metin(buyukharf("elma"));
+///     yazdir_metin(basharf_buyut("elma"));
+///     yazdir_metin(kirp("  elma "));
+///     yazdir_metin(kirp_sol(" elma"));
+///     yazdir_metin(kirp_sag("elma "));
+///     yazdir_metin(tekrarla("ha", 3));
+///     yazdir_metin(doldur_sol("7", 3, "0"));
+///     yazdir_metin(doldur_sag("7", 3, "0"));
+///     ver 0;
+/// }
+/// @çıktı
+/// elma
+/// a-b
+/// elma/armut
+/// a-b
+/// elma
+/// ELMA
+/// Elma
+/// elma
+/// elma
+/// elma
+/// hahaha
+/// 007
+/// 700
+/// @son
+/// @örnek Arama ve değiştirme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev metin_sec(x: seçimlik<metin>) {
+///     eşleş x { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken s = "çay-çay";
+///     durum(icerir(s, "ay"));
+///     durum(baslar_ile(s, "ça"));
+///     durum(biter_ile(s, "ay"));
+///     secim(indeks(s, "ay"));
+///     secim(son_indeks(s, "ay"));
+///     yazdir_tam(say(s, "ay"));
+///     liste(bul_tum(s, "ay"));
+///     yazdir_metin(on_ek_kaldir(s, "çay-"));
+///     yazdir_metin(son_ek_kaldir(s, "-çay"));
+///     yazdir_metin(yer_degistir(s, "çay", "su"));
+///     yazdir_metin(degistir_ilk(s, "çay", "su"));
+///     metin_sec(kes_arasi("[çay]", "[", "]"));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// evet
+/// 2
+/// 7
+/// 2
+/// 2,7
+/// çay
+/// çay
+/// su-su
+/// su-çay
+/// çay
+/// @son
+/// @örnek Boş metni seçimliğe çevirme
+/// işlev main() -> tam32 {
+///     eşleş sarmala("") {
+///         değer(s) => { yazdir_metin(s); }
+///         hiç => { yazdir_metin("boş"); }
+///     }
+///     ver 0;
+/// }
+/// @çıktı
+/// boş
+/// @son

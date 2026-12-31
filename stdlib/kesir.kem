@@ -94,11 +94,7 @@ genel işlev kesir_payda(k: Dizi<tam32>) -> tam32 {
 
 // Geçerli mi — 2 elemanlı ve payda > 0 mu?
 genel işlev kesir_gecerli_mi(k: Dizi<tam32>) -> mantıksal {
-    değişken n: tam32 = 0;
-    için x: k {
-        n = n + 1;
-    }
-    eğer n != 2 { ver yanlış; }
+    eğer dizi_boyut(k) != 2 { ver yanlış; }
     ver k[1] > 0;
 }
 
@@ -175,3 +171,60 @@ genel işlev kesir_tam_kisim(a: Dizi<tam32>) -> tam32 {
 // AÇIK SORU: yapı-dönüş codegen'i her yolda doğrulanınca temsil
 // `yapı Kesir { pay, payda }`ya taşınmalı (dizi-uzunluk hatası sınıfı
 // tümden kalkar).
+
+/// @başvuru
+/// @ad kesir_gecersiz Geçersiz kesri temsil eden [0, 0] çiftini kurar. | İşlemden önce geçerliliği sına.
+/// @ad kesir_olustur Payı ve paydayı sadeleştirip işareti paya taşır. | Payda sıfırsa veya sadeleşmiş sonuç sığmazsa [0, 0].
+/// @ad kesir_pay k çiftinin ilk öğesini okur. | Boşsa indis paniği.
+/// @ad kesir_payda k çiftinin ikinci öğesini okur. | İki öğeden kısaysa indis paniği.
+/// @ad kesir_gecerli_mi k’nin iki öğeli ve paydasının pozitif olduğunu sınar. | Sadelik denetlenmez.
+/// @ad kesir_topla a ve b kesirlerinin sadeleşmiş toplamını verir. | İki öğe, ara değerler sığmalı. Geçersiz kesir [0,0].
+/// @ad kesir_cikar a’dan b’yi çıkarıp sadeleştirir. | İki öğe, ara değerler sığmalı. Geçersiz kesir [0,0].
+/// @ad kesir_carp a ve b’yi çarpıp sadeleştirir. | İki öğe, ara değerler sığmalı. Geçersiz kesir [0,0].
+/// @ad kesir_bol a’yı b’ye bölüp sadeleştirir. | Sıfıra bölmede, geçersiz girdide veya taşmada [0, 0].
+/// @ad kesir_neg a’nın işaretini tersine çevirir. | İki öğe, ara değerler sığmalı. Geçersiz kesir [0,0].
+/// @ad kesir_ters a’nın çarpma tersini verir. | Sıfırda, geçersiz girdide veya taşmada [0, 0].
+/// @ad kesir_esit_mi a ve b’nin paylarını ve paydalarını ayrı ayrı karşılaştırır. | Önce sadeleştir, geçersiz girdide yanlış.
+/// @ad kesir_kucuk_mu Çapraz çarpımlarla a’nın b’den küçük olduğunu sınar. | Geçersiz girdide yanlış.
+/// @ad kesir_tam_kisim a’nın tam kısmını sıfıra doğru keser. | Geçersiz girdide 0.
+/// @örnek Pay ve paydayı sadeleştirme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken a = kesir_olustur(2, 4);
+///     değişken b = kesir_olustur(1, 3);
+///     durum(kesir_gecerli_mi(kesir_gecersiz()));
+///     yazdir_tam(kesir_pay(a));
+///     yazdir_tam(kesir_payda(a));
+///     liste(kesir_topla(a, b));
+///     liste(kesir_cikar(a, b));
+///     liste(kesir_carp(a, b));
+///     liste(kesir_bol(a, b));
+///     liste(kesir_neg(a));
+///     liste(kesir_ters(a));
+///     durum(kesir_esit_mi(a, b));
+///     durum(kesir_kucuk_mu(b, a));
+///     yazdir_tam(kesir_tam_kisim(a));
+///     ver 0;
+/// }
+/// @çıktı
+/// hayır
+/// 1
+/// 2
+/// 5,6
+/// 1,6
+/// 1,6
+/// 3,2
+/// -1,2
+/// 2,1
+/// hayır
+/// evet
+/// 0
+/// @son

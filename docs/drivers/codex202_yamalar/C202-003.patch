@@ -1,0 +1,15 @@
+--- a/runtime/kdl_runtime.c
++++ b/runtime/kdl_runtime.c
+@@ -2439,7 +2439,11 @@
+     KDL_DOSYA_KILITLE(f);
+     if (satir || d->eleman_byte != 1) {   /* göze genişliği başlıktan (D-778) */
+         while (n < en && !(satir && c == '\n') && (c = KDL_DOSYA_BAYT(f)) != EOF) {
+-            kdl_dizi_ekle_tam(rho, d, c);
++            /* Satır sonundan sonrasını okumadan dolu diziyi eski yoldan büyüt. */
++            if (d->eleman_byte == 1 && d->boyut < d->kapasite)
++                ((uint8_t *)d->veri)[d->boyut++] = (uint8_t)c;
++            else
++                kdl_dizi_ekle_tam(rho, d, c);
+             n++;
+         }
+     } else {

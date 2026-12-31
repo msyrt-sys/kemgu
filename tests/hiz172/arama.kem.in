@@ -1,0 +1,20 @@
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken a: Dizi<tam32> = dizi_olustur(65536);
+    değişken i = 0;
+    iken i < 65536 { dizi_ekle(a, i * 3); i = i + 1; }
+    değişken s: tam64 = 0;
+    değişken x = t;
+    i = 0;
+    iken i < n {
+        x = (x * 73 + 17) % 196608;
+        değişken l = 0;
+        değişken h = 65536;
+        iken l < h {
+            değişken m = l + (h-l)/2;
+            eğer a[m] < x { l = m + 1; } değilse { h = m; }
+        }
+        s = s + (l olarak tam64);
+        i = i + 1;
+    }
+    ver s;
+}

@@ -1,0 +1,108 @@
+// Kapı ve kat durumlarını kapalı çeşitle izler, açık kapıda hareketi reddeder.
+// Girdi → katlar (0–20), -1 aç ve -2 kapat
+// Örnek → 3,-1,-2,1,-1 → 1 5 açık
+kullan girdi::*;
+
+çeşit Kapı { Açık, Kapalı }
+
+işlev bildir(k: Kapı) -> metin {
+    eşleş k {
+        Kapı::Açık => {
+            ver "açık";
+        }
+        Kapı::Kapalı => {
+            ver "kapalı";
+        }
+    }
+}
+
+işlev yol(a: tam32, b: tam32) -> tam32 {
+    eğer a < b {
+        ver b - a;
+    }
+    ver a - b;
+}
+
+işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken kat_no = 0;
+    değişken mesafe = 0;
+    değişken kapı = Kapı::Kapalı;
+    için istek: d {
+        eğer istek == -1 {
+            eğer kapı == Kapı::Açık {
+                ver hata("zaten açık");
+            }
+            kapı = Kapı::Açık;
+        } değilse eğer istek == -2 {
+            eğer kapı == Kapı::Kapalı {
+                ver hata("zaten kapalı");
+            }
+            kapı = Kapı::Kapalı;
+        } değilse {
+            eğer kapı != Kapı::Kapalı {
+                ver hata("kapı");
+            }
+            mesafe = mesafe + yol(kat_no, istek);
+            kat_no = istek;
+        }
+    }
+    değişken sayılar = kat(yazı(kat_no), yazı(mesafe));
+    ver tamam(kat(sayılar, bildir(kapı)));
+}
+
+// Daraltmadan önce her öğenin sınırını denetle.
+işlev oku(s: metin) -> sonuç<metin, metin> {
+    değişken parçalar = böl(s, 44);
+    değişken adet = dizi_boyut(parçalar);
+    eğer adet < 1 veya adet > 100 {
+        ver hata("adet");
+    }
+    // Hata yerleri kullanıcı için birden başlar.
+    değişken sıra = 0;
+    değişken veriler: Dizi<tam32> = dizi_olustur(adet);
+    için parça: parçalar {
+        sıra = sıra + 1;
+        eşleş sayı(parça, -2, 20) {
+            değer(n) => {
+                dizi_ekle(veriler, n);
+            }
+            hiç => {
+                ver hata(kat("sayı", yazı(sıra)));
+            }
+        }
+    }
+    ver hesapla(veriler);
+}
+
+işlev yardım() {
+    yazdir_metin("Kapı ve kat durumlarını kapalı çeşitle izler, açık kapıda hareketi reddeder.");
+    yazdir_metin("Girdi → katlar (0–20), -1 aç ve -2 kapat");
+    yazdir_metin("Örnek → asansor '3,-1,-2,1,-1'");
+    yazdir_metin("Çıktı → 1 5 açık");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

@@ -7,13 +7,14 @@ from struct import unpack_from
 import subprocess
 
 from ag_arm_derle import arac
+from uretim233 import c_nesnesi
 from arm_deney_derle import deney_derle
 from arm_smp_kahin import makine
 from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, ORTAK, SON, disk_yaz, nesne
 from qemu_arm import hizlandirici
-from surec_elf import BELLEK_RT, KEMGU_KESIR_ABI, KEMGU_METIN_ABI, KEMGU_ONDALIK, KEMGU_SURUCU, KEMGU_TUTAMAC_RT, TUTAMAC_DENEME
+from surec_elf import kullanici_bayraklari, BELLEK_RT, KEMGU_KESIR_ABI, KEMGU_METIN_ABI, KEMGU_ONDALIK, KEMGU_SURUCU, KEMGU_TUTAMAC_RT, TUTAMAC_DENEME
 
 RUNTIME = Path('runtime/mimari/arm64/kullanici/kem_llvm.kem')
 GIRIS = Path('test/kullanici/kemgu_arm_llvm.kem.in')
@@ -42,7 +43,8 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     derleyici_kaynak.write_bytes(surucu.read_bytes() + giris.read_bytes())
     # Derleyici 2 MB'lık süreç penceresinde havuzun (KAT_LLVM_HEAP) altına sığmalı: hız değil boyut.
     # Ortak dizileri ayrı işlevlere toplamak kodu 157 KB küçültür; -Oz bunu IR girdisinde kendiliğinden yapmaz.
-    ek = ('-mgeneral-regs-only', '-Oz', '-mllvm', '-enable-machine-outliner=always')
+    # İkinci geçiş sürücüyü 64 KiB daha küçültür. IR girdisi de havuzun altında kalır.
+    ek = ('-Oz', '-mllvm', '-enable-machine-outliner=always', '-mllvm', '-machine-outliner-reruns=1')
     arac_nesne = nesne(w, derleyici, arac_kaynak, 'arac', ek=ek)
     surucu_nesne = nesne(w, derleyici, derleyici_kaynak, 'surucu', ek=ek)
     subprocess.run([arac('llvm-objcopy'), '--keep-global-symbol', 'kemgu_arm_llvm_main', surucu_nesne], check=True)
@@ -51,9 +53,9 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
         nesneler.append(girdi)
     for kaynak in (KEMGU_KESIR_ABI, KEMGU_ONDALIK):
         sonuc = w / (kaynak.stem + '.o')
-        subprocess.run([arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib',
-                        '-O2', '-ffunction-sections', '-fdata-sections', *ek,
-                        '-c', kaynak, '-o', sonuc], check=True)
+        bayraklar = ('-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib',
+                     '-O2', '-ffunction-sections', '-fdata-sections', *kullanici_bayraklari(True), *ek)
+        c_nesnesi(arac('clang'), bayraklar, kaynak, sonuc)
         nesneler.append(sonuc)
     elf = w / 'kemgu.elf'
     subprocess.run([arac('ld.lld'), '-m', 'aarch64linux', '-z', 'max-page-size=4096',

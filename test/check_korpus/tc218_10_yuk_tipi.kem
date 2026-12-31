@@ -1,0 +1,9 @@
+// [D-1409], [D-1410] Sığan literal ve kullanılmayan yük geçerlidir. [D-1411] `boş`un tek değeri vardır: `boş` kolu kapsar.
+işlev a(x: kesirli32) -> tam32 { eşleş x { 1e38 => { ver 1; } _ => { ver 0; } } }
+işlev b() -> tam32 { eşleş tamam(42) { tamam(n) => { ver n; } hata(e) => { ver 1; } } }
+işlev c() -> tam32 { eşleş değer(tamam(42)) { değer(tamam(n)) => { ver n; } _ => { ver 1; } } }
+işlev d(o: seçimlik<boş>) -> tam32 { eşleş o { değer(boş) => { ver 1; } hiç => { ver 2; } } }
+işlev e(o: sonuç<boş, metin>) -> tam32 { eşleş o { tamam(boş) => { ver 1; } hata(m) => { ver 2; } } }
+işlev f(o: seçimlik<seçimlik<tam32>>) -> tam32 { eşleş o { değer(hiç) => { ver 1; } değer(değer(n)) => { ver n; } hiç => { ver 2; } } }
+işlev g<T>(o: &seçimlik<T>) -> tam32 { eşleş o { hiç => { ver 1; } _ => { ver 2; } } }
+işlev main() -> tam32 { ver 0; }

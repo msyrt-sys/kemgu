@@ -1,0 +1,7 @@
+editor/vscode-kemgu/*	calistir_duzenleyici160
+editor/kemgu.vsix	calistir_duzenleyici160
+tests/lsp160/*	calistir_duzenleyici160
++tools/surum/vsix.py	calistir_duzenleyici160
++belgeler/Duzenleyici.md	calistir_duzenleyici160
+tests/qemu/dalga33_pencere_kahin.py	calistir_duzenleyici160 calistir_bm_x86_belge15 calistir_bm_x86_ekran_fare_bolum_ps2 calistir_kem_os_arm_ag
++tests/drivers/mk/160-duzenleyici.mk	calistir_duzenleyici160 calistir_kapi_kayit

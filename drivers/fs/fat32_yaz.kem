@@ -1,12 +1,13 @@
 // Bellek içi FAT32 yazıcısı: bütün hata denetimleri değişikliklerden önce yapılır.
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
+kullan drivers::fs::fat32_ara::{ fat_grup_bos };
 kullan drivers::ortak::utf8::{ utf8_coz, utf16le_kodla };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
 kullan drivers::fs::fat32_kayit::{ kayit_verisi, uzun_ad_gecerli };
 kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret, lfn_gerekli_mi };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::fat32_imaj::{ DizinResmi, dizin_resmi_bos, FatKayit, imaj_bpb, imaj_fat_oku, imaj_fat_yaz, imaj_kume_bayt,
-    imaj_konum, imaj_buyut, imaj_zincir, imaj_dizin, imaj_kayitlar, imaj_ad_esit, imaj_kisa_alanlari, imaj_dizin_yolu, imaj_bul };
+    imaj_konum, imaj_buyut, imaj_zincir, imaj_dizin, imaj_kayitlar, imaj_ad_esit, imaj_kisa_alanlari, imaj_dizin_yolu, imaj_resimde_bul };
 işlev fsinfo_gecerli(imaj: Dizi<dtam8>, b: Fat32Bpb) -> mantıksal {
     eğer b.fsinfo < 1 veya b.fsinfo >= b.ayrilmis { ver yanlış; }
     değişken o: tam32 = b.fsinfo * b.sektor_bayt;
@@ -16,11 +17,23 @@ işlev fsinfo_yenile(imaj: Dizi<dtam8>, b: Fat32Bpb) {
     değişken bos: tam64 = 0;
     değişken sonraki: tam64 = 4294967295;
     değişken k: tam64 = 2;
+    // imaj_bpb birinci tablonun tüm kümeleri içerdiğini doğruladı.
+    değişken yer: tam32=b.ayrilmis*b.sektor_bayt+8;
+    // Tamamı sıfırsa 2048 bayttaki 512 kümenin tamamı boştur.
     iken k < b.kume_sayisi + 2 {
-        eğer imaj_fat_oku(imaj, b, k) == 0 {
-            bos = bos + 1; eğer sonraki == 4294967295 { sonraki = k; }
+        değişken son: tam64=k+512;
+        eğer son>b.kume_sayisi+2 { son=b.kume_sayisi+2; }
+        eğer son-k==512 ve fat_grup_bos(imaj,yer,2048) {
+            eğer sonraki==4294967295 { sonraki=k; }
+            bos=bos+512; k=son; yer=yer+2048;
+        } değilse {
+            iken k<son {
+                eğer (oku_le32(imaj,yer)&268435455)==0 {
+                    bos=bos+1; eğer sonraki==4294967295 { sonraki=k; }
+                }
+                k=k+1; yer=yer+4;
+            }
         }
-        k = k + 1;
     }
     değişken o: tam32 = b.fsinfo * b.sektor_bayt;
     yaz_le32(imaj, o + 488, bos); yaz_le32(imaj, o + 492, sonraki);
@@ -171,7 +184,9 @@ işlev sil_ic(imaj: Dizi<dtam8>, b: Fat32Bpb, yol: metin) -> sonuç<mantıksal, 
     değişken ebeveyn: tam64 = 0;
     eşleş imaj_dizin_yolu(imaj, b, parcalar, adet - 1) { hata(e) => { ver hata(e); } tamam(v) => { ebeveyn = v; } }
     değişken ad: metin = dizi_al(parcalar, adet - 1);
-    eşleş imaj_bul(imaj, b, ebeveyn, ad) {
+    değişken r: DizinResmi = dizin_resmi_bos();
+    eşleş imaj_dizin(imaj, b, ebeveyn) { hata(e) => { ver hata(e); } tamam(dr) => { r = dr; } }
+    eşleş imaj_resimde_bul(r, ad) {
         hata(e) => { ver hata(e); }
         tamam(v) => {
             değişken k: FatKayit = v;
@@ -180,8 +195,6 @@ işlev sil_ic(imaj: Dizi<dtam8>, b: Fat32Bpb, yol: metin) -> sonuç<mantıksal, 
             eğer k.ilk != 0 {
                 eşleş imaj_zincir(imaj, b, k.ilk) { hata(e) => { ver hata(e); } tamam(z) => { zinc = z; } }
             } değilse eğer k.boyut != 0 { ver hata("bozuk zincir"); }
-            değişken r: DizinResmi = dizin_resmi_bos();
-            eşleş imaj_dizin(imaj, b, ebeveyn) { hata(e) => { ver hata(e); } tamam(dr) => { r = dr; } }
             değişken i: tam32 = 0;
             iken i < dizi_boyut(zinc) { değişken c: tam64 = dizi_al(zinc, i); imaj_fat_yaz(imaj, b, c, 0 olarak tam64); i = i + 1; }
             i = k.bas;

@@ -1,0 +1,8 @@
+tests/hizos186/*	calistir_arm_surucu_ssh
+docs/drivers/codex186*	calistir_belge_baglari
+otomasyon/chatgpt/codex186*	calistir_belge_baglari
+runtime/mimari/arm64/kem_surec*.kem	calistir_arm_smp calistir_arm_fd calistir_arm_surucu_ssh
++runtime/mimari/arm64/kem_fd_hw*.kem	calistir_arm_surucu_ssh
++runtime/mimari/arm64/kem_blok_hw*.kem	calistir_arm_surucu_ssh
++runtime/kem_virtio_blk*.kem	calistir_arm_surucu_ssh
++tests/hizos173/is.kem	calistir_surucu_konak

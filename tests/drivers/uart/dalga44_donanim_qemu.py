@@ -62,22 +62,22 @@ def deney(w, elf, negatif):
         konum = baslat(c)
         # İkinci güç menüsü satırına başka bir aygıt eklenmesi Sistem Bilgisi'nin ilk sıradaki yerini değiştirmez.
         tikla(c, 1180, 788)
-        y = uygulama_hucre(c, 1120, 720, " Sistem Bilgisi   ", arka=gorunum139.PNC_ODAK, satirlar=2)[0]
+        y = uygulama_hucre(c, *gorunum139.menu_satiri(0, 4 if c.sayi("guc_s3_vektor") else 3, guc=True), "Sistem Bilgisi", on=gorunum139.BEYAZ, arka=gorunum139.SECIM)[0]
         tikla(c, 1160, y + 8)
-        uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=gorunum139.PNC_ODAK)
-        uygulama_hucre(c, 88, 100, "CPU KEMGUQEMUCPU")
+        uygulama_hucre(c, *gorunum139.yalin(2, baslik=True), "Sistem Bilgisi", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.yalin(2), "CPU KEMGUQEMUCPU")
         seri = c.ser.read_bytes()
         cevrim_ms = int(re.search(rb"^ACILIS_CEVRIM_MS (\d+)$", seri, re.M)[1])
         kabuk_cevrimi = int(re.search(rb"^ACILIS_TSC kabuk (\d+)$", seri, re.M)[1])
         sure = c.sayi("ks_acilis_ms")
         assert 0 < kabuk_cevrimi // cevrim_ms <= sure < 60_000
-        _, ekran = uygulama_hucre(c, 88, 116, f"Son açılış süresi (çekirdek, ms) {sure}")
+        _, ekran = uygulama_hucre(c, *gorunum139.yalin(2, satir=1), f"Son açılış süresi (çekirdek, ms) {sure}")
         (w / "ornek.ppm").write_bytes(ekran.read_bytes())
         if not negatif:
             kapat(c, konum)
             c.input(KOMUT)
-            uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=gorunum139.PNC_ODAK)
-            uygulama_hucre(c, 88, 100, "CPU KEMGUQEMUCPU")
+            uygulama_hucre(c, *gorunum139.yalin(2, baslik=True), "Sistem Bilgisi", arka=gorunum139.PNC_ODAK)
+            uygulama_hucre(c, *gorunum139.yalin(2), "CPU KEMGUQEMUCPU")
         q.call("quit")
         assert p.wait(timeout=5) == 0
     fat = Fat(veri.read())

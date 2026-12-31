@@ -99,7 +99,7 @@ BOZ = [
 ]
 
 
-def onarim(bas):
+def bozma_govdesi():
     s = KAYNAK.read_text(encoding='utf-8')
     sabit = s[s.index('sabit BELGE_KAYDET:'):s.index('sabit BELGE_IR_SINIRI:')]
     adlar = ['belge_kaydet_goster', 'belge_kaydet_izinli', 'belge_girdi_uygula',
@@ -134,6 +134,11 @@ def onarim(bas):
     govde += 'işlev program(pid: tam64) -> metin {'+satir('Program bulunamadı').split('değilse ')[1].split('kutu_ac')[0].replace('term_satir(t,','ver ').replace(');',';')+'}'+' ver ""; }\n'
     govde += 'işlev menuden(eylem: tam32) -> mantıksal {'+satir('değişken menu_cik:')+' ver menu_cik; }\n'
     adlar += ['isimsiz', 'ipucu', 'secimsiz', 'kuyruk', 'program', 'menuden']
+    return govde, adlar, sabit
+
+
+def onarim(bas):
+    govde, adlar, sabit = bozma_govdesi()
     kod = bas.split('işlev ayni')[0]+ORTAK+sabit
     ana = 'işlev main() -> tam32 {\n'
     for no, (eski, yeni) in enumerate([('', ''), *BOZ]):

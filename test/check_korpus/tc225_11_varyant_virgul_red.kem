@@ -1,0 +1,8 @@
+// [D-1549] Varyantların arasındaki virgül zorunludur (P353): unutulan bir ad sessizce ikinci varyant oluyordu.
+çeşit C { A B }
+çeşit D { A(tam32) B, C }
+çeşit E {
+    Bir
+    Iki,
+}
+işlev main() -> tam32 { ver 0; }

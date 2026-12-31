@@ -11,7 +11,8 @@ from PIL import Image
 
 from dalga12_fat import Fat
 from dalga12_kahin import boot
-from dalga33_pencere_kahin import YAZI_ON, kare, uygulamayi_kapat
+from dalga33_pencere_kahin import YAZI_ON, uygulamayi_kapat
+from masa_model139 import model
 from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga42_masaustu_kahin import bildirim_goster, cubuk_goruntu, ekran, tus_vur, uygulama_hucre
 from program15_kahin import rtc_yolu
@@ -38,7 +39,7 @@ def cubuk_eslesir(goruntu, beklenen):
     # Anlık CPU yükü bağımsız olarak öngörülemez. Her örnek alttan
     # kesintisiz yükselen iki piksel genişliğinde bir sütun olmalı.
     model = bytearray(beklenen)
-    for x in range(GEN - 294, GEN - 272, 2):
+    for x in range(GEN - 400, GEN - 378, 2):
         for y in range(16, 6, -1):
             bas = 3 * (y * GEN + x)
             if goruntu[bas:bas + 6] != YAZI_ON * 2:
@@ -62,7 +63,7 @@ def sinama(w, elf, ornek=None):
         rtc = rtc_yolu(c.q)
         komut_satiri = 'baslat /ev/masaustu.elf oturum'
         c.input(komut_satiri)
-        pencereler = ((1, 64, 64),)
+        pencereler = (gorunum139.pencere(GEN, YUK+24),)
         for indis, satirlar in enumerate((['> '], ['> echo ekran', 'ekran', '> '])):
             if indis == 1:
                 c.input('echo ekran')
@@ -72,8 +73,7 @@ def sinama(w, elf, ornek=None):
             disk = doluluk(veri)
             toplam, = struct.unpack('<I', c.mem(c.sayi('uefi_surec_ayirici') + 24, 4))
             bellek = 100 * (toplam - c.bos_cerceve()) // toplam
-            govde = kare(pencereler, 1, (0, 0), {1: satirlar}, gen=GEN, yuk=YUK,
-                         denetimler=True, duvar=True)
+            govde = model(GEN, YUK+24, pencereler, gecmis=satirlar[:-1])[:GEN*YUK*3]
             once = saat(c, rtc)
             tus_vur(c, 'print')
             sonra = saat(c, rtc)
@@ -102,8 +102,14 @@ def sinama(w, elf, ornek=None):
             assert png.format == 'PNG' and png.mode == 'RGB' and png.size == (GEN, YUK + 24)
             pikseller = png.tobytes()
             assert pikseller[:len(govde)] == govde, (i, 'pencere ve duvar pikselleri')
-            assert any(cubuk_eslesir(pikseller[len(govde):], b) for b in cubuklar), (
-                i, 'görev çubuğu pikselleri')
+            cubuk = pikseller[len(govde):]
+            if not any(cubuk_eslesir(cubuk, b) for b in cubuklar):
+                j = next((j for j in range(0, len(cubuk), 3)
+                         if not any(cubuk[j:j+3] == b[j:j+3] for b in cubuklar)), None)
+                if j is None:
+                    raise AssertionError((i, "Görev çubuğu tek bir saat örneğiyle eşleşmedi"))
+                raise AssertionError((i, 'görev çubuğu', j//3 % GEN, j//3//GEN,
+                                      cubuk[j:j+3].hex(), cubuklar[0][j:j+3].hex()))
     print('DALGA42 PNG OK iki bağımsız PSF karşılaştırması ve önceki dosya korunuyor')
 
 

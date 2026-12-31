@@ -1,100 +1,146 @@
-// 2^255−19 alanı. Düşükten yükseğe 16 adet 16 bitlik sözcük kullanılır.
-// İşaretli ara değerler toplama, çıkarma ve taşıma için 64 bittir.
-işlev e25_deger(n: tam64) -> sabitsüre<tam64> { ver sabitsüre_olustur(n); }
-işlev e25_yeni(n: tam32) -> Dizi<sabitsüre<tam64>> {
-    değişken a: Dizi<sabitsüre<tam64>> = dizi_olustur(n);
-    değişken i: tam32=0;
-    iken i<n { dizi_ekle(a,e25_deger(0)); i=i+1; }
-    ver a;
+// 2^255−19 alanı. Beş adet 51 bitlik basamak, değer olarak taşınır (dizi ve sınır denetimi yok).
+// Çarpım çıktısında basamak 2^51 + 2^16'dan küçüktür. Toplama eldesizdir, çıkarma 4p ekler. Çarpıma giren basamak 2^54'ü geçmez.
+yapı E25 {
+    a: sabitsüre<dtam64>; b: sabitsüre<dtam64>; c: sabitsüre<dtam64>; d: sabitsüre<dtam64>; e: sabitsüre<dtam64>;
 }
-işlev e25_kopya(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>) {
-    değişken i: tam32=0;
-    iken i<16 { c[i]=a[i]; i=i+1; }
+sabit E25_MASKE: dtam64 = 0x7ffffffffffff;
+
+// 64x64 çarpımın üst yarısı. Derleyici bu kalıbı tanır ve konakta tek geniş çarpım üretir (D-1631); kalıbı bozma.
+işlev e25_ust(a: sabitsüre<dtam64>, b: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    değişken al: sabitsüre<dtam64> = a & 0xffffffff;
+    değişken ah: sabitsüre<dtam64> = a >> 32;
+    değişken bl: sabitsüre<dtam64> = b & 0xffffffff;
+    değişken bh: sabitsüre<dtam64> = b >> 32;
+    değişken x: sabitsüre<dtam64> = ah * bl + ((al * bl) >> 32);
+    değişken y: sabitsüre<dtam64> = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
 }
-işlev e25_top(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,b: Dizi<sabitsüre<tam64>>) {
-    değişken i: tam32=0;
-    iken i<16 { c[i]=a[i]+b[i]; i=i+1; }
+işlev e25_yap(a: dtam64, b: dtam64, c: dtam64, d: dtam64, e: dtam64) -> E25 {
+    ver E25 { a: sabitsüre_olustur(a), b: sabitsüre_olustur(b), c: sabitsüre_olustur(c), d: sabitsüre_olustur(d), e: sabitsüre_olustur(e) };
 }
-işlev e25_cik(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,b: Dizi<sabitsüre<tam64>>) {
-    değişken i: tam32=0;
-    iken i<16 { c[i]=a[i]-b[i]; i=i+1; }
+işlev e25_top(x: E25, y: E25) -> E25 { ver E25 { a: x.a + y.a, b: x.b + y.b, c: x.c + y.c, d: x.d + y.d, e: x.e + y.e }; }
+işlev e25_cik(x: E25, y: E25) -> E25 {
+    ver E25 { a: x.a + 0x1fffffffffffb4 - y.a, b: x.b + 0x1ffffffffffffc - y.b, c: x.c + 0x1ffffffffffffc - y.c,
+              d: x.d + 0x1ffffffffffffc - y.d, e: x.e + 0x1ffffffffffffc - y.e };
 }
-işlev e25_tasi(a: Dizi<sabitsüre<tam64>>) {
-    değişken i: tam32=0;
-    iken i<16 {
-        değişken c: sabitsüre<tam64> = a[i]>>16;
-        a[i]=a[i]-(c<<16);
-        eğer i<15 { a[i+1]=a[i+1]+c; }
-        değilse { a[0]=a[0]+c*e25_deger(38); }
-        i=i+1;
-    }
+// Her basamak 2^64'ten küçük; tek geçişte 2^51 + 2^16 altına iner.
+işlev e25_tasi(a: sabitsüre<dtam64>, b: sabitsüre<dtam64>, c: sabitsüre<dtam64>, d: sabitsüre<dtam64>, e: sabitsüre<dtam64>) -> E25 {
+    ver E25 { a: (a & E25_MASKE) + (e >> 51) * 19, b: (b & E25_MASKE) + (a >> 51), c: (c & E25_MASKE) + (b >> 51),
+              d: (d & E25_MASKE) + (c >> 51), e: (e & E25_MASKE) + (d >> 51) };
 }
-işlev e25_carp(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,b: Dizi<sabitsüre<tam64>>,t: Dizi<sabitsüre<tam64>>) {
-    değişken i: tam32=0;
-    iken i<32 { t[i]=e25_deger(0); i=i+1; }
-    i=0;
-    iken i<16 {
-        değişken v: sabitsüre<tam64> = a[i];
-        değişken j: tam32=0;
-        iken j<16 { t[i+j]=t[i+j]+v*b[j]; j=j+1; }
-        i=i+1;
-    }
-    i=0;
-    iken i<16 { c[i]=t[i]+e25_deger(38)*t[i+16]; i=i+1; }
-    e25_tasi(c); e25_tasi(c);
+// x·2^10 ile y·2^3 çarpılınca üst yarı x·y / 2^51, alt yarının üst 51 biti x·y mod 2^51 olur. İki parça ayrı toplanır, 128 bitlik
+// toplama ve elde gerekmez. 2^255 ≡ 19.
+işlev e25_carp(x: E25, y: E25) -> E25 {
+    değişken p0: sabitsüre<dtam64> = x.a << 10; değişken q0: sabitsüre<dtam64> = y.a << 3;
+    değişken p1: sabitsüre<dtam64> = x.b << 10; değişken q1: sabitsüre<dtam64> = y.b << 3;
+    değişken p2: sabitsüre<dtam64> = x.c << 10; değişken q2: sabitsüre<dtam64> = y.c << 3;
+    değişken p3: sabitsüre<dtam64> = x.d << 10; değişken q3: sabitsüre<dtam64> = y.d << 3;
+    değişken p4: sabitsüre<dtam64> = x.e << 10; değişken q4: sabitsüre<dtam64> = y.e << 3;
+    değişken a0: sabitsüre<dtam64> = ((p0 * q0) >> 13);
+    değişken u0: sabitsüre<dtam64> = e25_ust(p0, q0);
+    değişken a1: sabitsüre<dtam64> = ((p0 * q1) >> 13) + ((p1 * q0) >> 13);
+    değişken u1: sabitsüre<dtam64> = e25_ust(p0, q1) + e25_ust(p1, q0);
+    değişken a2: sabitsüre<dtam64> = ((p0 * q2) >> 13) + ((p1 * q1) >> 13) + ((p2 * q0) >> 13);
+    değişken u2: sabitsüre<dtam64> = e25_ust(p0, q2) + e25_ust(p1, q1) + e25_ust(p2, q0);
+    değişken a3: sabitsüre<dtam64> = ((p0 * q3) >> 13) + ((p1 * q2) >> 13) + ((p2 * q1) >> 13) + ((p3 * q0) >> 13);
+    değişken u3: sabitsüre<dtam64> = e25_ust(p0, q3) + e25_ust(p1, q2) + e25_ust(p2, q1) + e25_ust(p3, q0);
+    değişken a4: sabitsüre<dtam64> = ((p0 * q4) >> 13) + ((p1 * q3) >> 13) + ((p2 * q2) >> 13) + ((p3 * q1) >> 13) + ((p4 * q0) >> 13);
+    değişken u4: sabitsüre<dtam64> = e25_ust(p0, q4) + e25_ust(p1, q3) + e25_ust(p2, q2) + e25_ust(p3, q1) + e25_ust(p4, q0);
+    değişken a5: sabitsüre<dtam64> = ((p1 * q4) >> 13) + ((p2 * q3) >> 13) + ((p3 * q2) >> 13) + ((p4 * q1) >> 13);
+    değişken u5: sabitsüre<dtam64> = e25_ust(p1, q4) + e25_ust(p2, q3) + e25_ust(p3, q2) + e25_ust(p4, q1);
+    değişken a6: sabitsüre<dtam64> = ((p2 * q4) >> 13) + ((p3 * q3) >> 13) + ((p4 * q2) >> 13);
+    değişken u6: sabitsüre<dtam64> = e25_ust(p2, q4) + e25_ust(p3, q3) + e25_ust(p4, q2);
+    değişken a7: sabitsüre<dtam64> = ((p3 * q4) >> 13) + ((p4 * q3) >> 13);
+    değişken u7: sabitsüre<dtam64> = e25_ust(p3, q4) + e25_ust(p4, q3);
+    değişken a8: sabitsüre<dtam64> = ((p4 * q4) >> 13);
+    değişken u8: sabitsüre<dtam64> = e25_ust(p4, q4);
+    ver e25_tasi(a0 + (a5 + u4) * 19, a1 + u0 + (a6 + u5) * 19, a2 + u1 + (a7 + u6) * 19, a3 + u2 + (a8 + u7) * 19, a4 + u3 + u8 * 19);
 }
-işlev e25_degistir(a: Dizi<sabitsüre<tam64>>,b: Dizi<sabitsüre<tam64>>,bit: sabitsüre<tam64>) {
-    değişken maske: sabitsüre<tam64> = e25_deger(0)-bit;
-    değişken i: tam32=0;
-    iken i<16 {
-        değişken x: sabitsüre<tam64> = (a[i]^b[i])&maske;
-        a[i]=a[i]^x; b[i]=b[i]^x; i=i+1;
-    }
+işlev e25_kare(x: E25) -> E25 {
+    değişken p0: sabitsüre<dtam64> = x.a << 10; değişken q0: sabitsüre<dtam64> = x.a << 3;
+    değişken p1: sabitsüre<dtam64> = x.b << 10; değişken q1: sabitsüre<dtam64> = x.b << 3; değişken r1: sabitsüre<dtam64> = x.b << 4;
+    değişken p2: sabitsüre<dtam64> = x.c << 10; değişken q2: sabitsüre<dtam64> = x.c << 3; değişken r2: sabitsüre<dtam64> = x.c << 4;
+    değişken p3: sabitsüre<dtam64> = x.d << 10; değişken q3: sabitsüre<dtam64> = x.d << 3; değişken r3: sabitsüre<dtam64> = x.d << 4;
+    değişken p4: sabitsüre<dtam64> = x.e << 10; değişken q4: sabitsüre<dtam64> = x.e << 3; değişken r4: sabitsüre<dtam64> = x.e << 4;
+    değişken a0: sabitsüre<dtam64> = ((p0 * q0) >> 13);
+    değişken u0: sabitsüre<dtam64> = e25_ust(p0, q0);
+    değişken a1: sabitsüre<dtam64> = ((p0 * r1) >> 13);
+    değişken u1: sabitsüre<dtam64> = e25_ust(p0, r1);
+    değişken a2: sabitsüre<dtam64> = ((p0 * r2) >> 13) + ((p1 * q1) >> 13);
+    değişken u2: sabitsüre<dtam64> = e25_ust(p0, r2) + e25_ust(p1, q1);
+    değişken a3: sabitsüre<dtam64> = ((p0 * r3) >> 13) + ((p1 * r2) >> 13);
+    değişken u3: sabitsüre<dtam64> = e25_ust(p0, r3) + e25_ust(p1, r2);
+    değişken a4: sabitsüre<dtam64> = ((p0 * r4) >> 13) + ((p1 * r3) >> 13) + ((p2 * q2) >> 13);
+    değişken u4: sabitsüre<dtam64> = e25_ust(p0, r4) + e25_ust(p1, r3) + e25_ust(p2, q2);
+    değişken a5: sabitsüre<dtam64> = ((p1 * r4) >> 13) + ((p2 * r3) >> 13);
+    değişken u5: sabitsüre<dtam64> = e25_ust(p1, r4) + e25_ust(p2, r3);
+    değişken a6: sabitsüre<dtam64> = ((p2 * r4) >> 13) + ((p3 * q3) >> 13);
+    değişken u6: sabitsüre<dtam64> = e25_ust(p2, r4) + e25_ust(p3, q3);
+    değişken a7: sabitsüre<dtam64> = ((p3 * r4) >> 13);
+    değişken u7: sabitsüre<dtam64> = e25_ust(p3, r4);
+    değişken a8: sabitsüre<dtam64> = ((p4 * q4) >> 13);
+    değişken u8: sabitsüre<dtam64> = e25_ust(p4, q4);
+    ver e25_tasi(a0 + (a5 + u4) * 19, a1 + u0 + (a6 + u5) * 19, a2 + u1 + (a7 + u6) * 19, a3 + u2 + (a8 + u7) * 19, a4 + u3 + u8 * 19);
 }
-işlev e25_ters(o: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,t: Dizi<sabitsüre<tam64>>) {
-    // p−2 = 2^255−21. Üs bitleri açıktır.
-    değişken c: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    e25_kopya(c,a);
-    değişken i: tam32=253;
-    iken i>=0 {
-        e25_carp(c,c,c,t);
-        eğer i!=2 ve i!=4 { e25_carp(c,c,a,t); }
-        i=i-1;
-    }
-    e25_kopya(o,c);
+işlev e25_kare_n(x: E25, n: tam32) -> E25 {
+    değişken r: E25 = x;
+    değişken i: tam32 = 0;
+    iken i < n { r = e25_kare(r); i = i + 1; }
+    ver r;
 }
-işlev e25_bayt(x: sabitsüre<dtam8>) -> sabitsüre<tam64> {
-    ver (x olarak sabitsüre<dtam64>) olarak sabitsüre<tam64>;
+// `maske` bütün bitleri bir ya da sıfırdır.
+işlev e25_degistir(a: &değişken E25, b: &değişken E25, maske: sabitsüre<dtam64>) {
+    değişken x: E25 = E25 { a: (a.a ^ b.a) & maske, b: (a.b ^ b.b) & maske, c: (a.c ^ b.c) & maske, d: (a.d ^ b.d) & maske, e: (a.e ^ b.e) & maske };
+    a.a = a.a ^ x.a; a.b = a.b ^ x.b; a.c = a.c ^ x.c; a.d = a.d ^ x.d; a.e = a.e ^ x.e;
+    b.a = b.a ^ x.a; b.b = b.b ^ x.b; b.c = b.c ^ x.c; b.d = b.d ^ x.d; b.e = b.e ^ x.e;
 }
-işlev e25_ac(x: Dizi<sabitsüre<tam64>>,s: Dizi<sabitsüre<dtam8>>) {
-    değişken i: tam32=0;
-    iken i<16 { x[i]=e25_bayt(s[2*i])|(e25_bayt(s[2*i+1])<<8); i=i+1; }
-    x[15]=x[15]&e25_deger(32767);
+// z^(2^250−1). Üs açıktır, işlem dizisi sabittir. `son` 1 ise z^(p−2), 0 ise z^((p−5)/8) döner.
+işlev e25_us(z: E25, son: tam32) -> E25 {
+    değişken z2: E25 = e25_kare(z);
+    değişken z9: E25 = e25_carp(e25_kare_n(z2, 2), z);
+    değişken z11: E25 = e25_carp(z9, z2);
+    değişken a: E25 = e25_carp(e25_kare(z11), z9);
+    değişken b: E25 = e25_carp(e25_kare_n(a, 5), a);
+    değişken c: E25 = e25_carp(e25_kare_n(b, 10), b);
+    değişken d: E25 = e25_carp(e25_kare_n(c, 20), c);
+    d = e25_carp(e25_kare_n(d, 10), b);
+    c = e25_carp(e25_kare_n(d, 50), d);
+    a = e25_carp(e25_kare_n(c, 100), c);
+    a = e25_carp(e25_kare_n(a, 50), d);
+    eğer son == 1 { ver e25_carp(e25_kare_n(a, 5), z11); }
+    ver e25_carp(e25_kare_n(a, 2), z);
 }
-işlev e25_paket(a: Dizi<sabitsüre<tam64>>) -> Dizi<sabitsüre<dtam8>> {
-    değişken t: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken m: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    e25_kopya(t,a);
-    e25_tasi(t); e25_tasi(t); e25_tasi(t);
-    değişken k: tam32=0;
-    iken k<2 {
-        m[0]=t[0]-e25_deger(65517);
-        değişken i: tam32=1;
-        iken i<16 {
-            değişken p: tam64=65535;
-            eğer i==15 { p=32767; }
-            m[i]=t[i]-e25_deger(p)-((m[i-1]>>16)&e25_deger(1));
-            m[i-1]=m[i-1]&e25_deger(65535); i=i+1;
-        }
-        e25_degistir(t,m,e25_deger(1)-((m[15]>>16)&e25_deger(1)));
-        k=k+1;
-    }
-    değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
-    için x: t {
-        dizi_ekle(b,x olarak sabitsüre<dtam8>);
-        dizi_ekle(b,(x>>8) olarak sabitsüre<dtam8>);
-    }
-    ver b;
+işlev e25_oku(s: Dizi<sabitsüre<dtam8>>, bas: tam32) -> sabitsüre<dtam64> {
+    değişken v: sabitsüre<dtam64> = s[bas] olarak sabitsüre<dtam64>;
+    değişken i: tam32 = 1;
+    iken i < 8 { v = v | ((s[bas + i] olarak sabitsüre<dtam64>) << (8 * i)); i = i + 1; }
+    ver v;
+}
+işlev e25_yaz(d: Dizi<sabitsüre<dtam8>>, x: sabitsüre<dtam64>) {
+    değişken i: tam32 = 0;
+    iken i < 64 { dizi_ekle(d, (x >> i) olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>); i = i + 8; }
+}
+işlev e25_sozden(a: sabitsüre<dtam64>, b: sabitsüre<dtam64>, c: sabitsüre<dtam64>, d: sabitsüre<dtam64>) -> E25 {
+    ver E25 { a: a & E25_MASKE, b: ((a >> 51) | (b << 13)) & E25_MASKE, c: ((b >> 38) | (c << 26)) & E25_MASKE,
+              d: ((c >> 25) | (d << 39)) & E25_MASKE, e: (d >> 12) & E25_MASKE };
+}
+işlev e25_ac(s: Dizi<sabitsüre<dtam8>>) -> E25 { ver e25_sozden(e25_oku(s, 0), e25_oku(s, 8), e25_oku(s, 16), e25_oku(s, 24)); }
+// Kanonik 32 bayt.
+işlev e25_paket(x: E25) -> Dizi<sabitsüre<dtam8>> {
+    değişken t: E25 = e25_tasi(x.a, x.b, x.c, x.d, x.e);
+    t = e25_tasi(t.a, t.b, t.c, t.d, t.e);
+    // t < 2p. t+19'un 2^255 taşması t ≥ p ise birdir.
+    değişken k: sabitsüre<dtam64> = (t.a + 19) >> 51;
+    k = (t.b + k) >> 51; k = (t.c + k) >> 51; k = (t.d + k) >> 51; k = (t.e + k) >> 51;
+    değişken a: sabitsüre<dtam64> = t.a + k * 19;
+    değişken b: sabitsüre<dtam64> = t.b + (a >> 51);
+    değişken c: sabitsüre<dtam64> = t.c + (b >> 51);
+    değişken d: sabitsüre<dtam64> = t.d + (c >> 51);
+    değişken e: sabitsüre<dtam64> = (t.e + (d >> 51)) & E25_MASKE;
+    a = a & E25_MASKE; b = b & E25_MASKE; c = c & E25_MASKE; d = d & E25_MASKE;
+    değişken s: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    e25_yaz(s, a | (b << 51)); e25_yaz(s, (b >> 13) | (c << 38)); e25_yaz(s, (c >> 26) | (d << 25)); e25_yaz(s, (d >> 39) | (e << 12));
+    ver s;
 }
 
 // RFC 7748 Montgomery merdiveni. Skaler bitleri yalnız maskeli değişime girer.
@@ -105,142 +151,232 @@ genel işlev x25519(skaler: Dizi<sabitsüre<dtam8>>,u: Dizi<sabitsüre<dtam8>>) 
     değişken i: tam32=1;
     iken i<31 { dizi_ekle(z,skaler[i]); i=i+1; }
     dizi_ekle(z,(skaler[31]&sabitsüre_olustur(127 olarak dtam8))|sabitsüre_olustur(64 olarak dtam8));
-    değişken x: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken a: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken b: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken c: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken d: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken e: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken f: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken sabit_carpan: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken t: Dizi<sabitsüre<tam64>> = e25_yeni(32);
-    sabit_carpan[0]=e25_deger(121665);
-    e25_ac(x,u); e25_kopya(b,x); a[0]=e25_deger(1); d[0]=e25_deger(1);
-    i=254;
-    iken i>=0 {
-        değişken bit: sabitsüre<tam64> = (e25_bayt(z[i/8])>>(i%8))&e25_deger(1);
-        e25_degistir(a,b,bit); e25_degistir(c,d,bit);
-        e25_top(e,a,c); e25_cik(a,a,c); e25_top(c,b,d); e25_cik(b,b,d);
-        e25_carp(d,e,e,t); e25_carp(f,a,a,t); e25_carp(a,c,a,t); e25_carp(c,b,e,t);
-        e25_top(e,a,c); e25_cik(a,a,c); e25_carp(b,a,a,t); e25_cik(c,d,f);
-        e25_carp(a,c,sabit_carpan,t); e25_top(a,a,d); e25_carp(c,c,a,t);
-        e25_carp(a,d,f,t); e25_carp(d,b,x,t); e25_carp(b,e,e,t);
-        e25_degistir(a,b,bit); e25_degistir(c,d,bit); i=i-1;
+    değişken x: E25 = e25_ac(u);
+    değişken carpan: E25 = e25_yap(121665, 0, 0, 0, 0);
+    değişken a: E25 = e25_yap(1, 0, 0, 0, 0);
+    değişken c: E25 = e25_yap(0, 0, 0, 0, 0);
+    değişken b: E25 = x;
+    değişken d: E25 = a;
+    değişken onceki: sabitsüre<dtam64> = c.a;
+    i = 254;
+    iken i >= 0 {
+        değişken bit: sabitsüre<dtam64> = ((z[i / 8] >> (i % 8)) olarak sabitsüre<dtam64>) & 1;
+        değişken m: sabitsüre<dtam64> = 0 - (bit ^ onceki);
+        onceki = bit;
+        e25_degistir(&değişken a, &değişken b, m); e25_degistir(&değişken c, &değişken d, m);
+        değişken p: E25 = e25_top(a, c); değişken q: E25 = e25_cik(a, c);
+        değişken r: E25 = e25_carp(e25_cik(b, d), p); değişken s: E25 = e25_carp(e25_top(b, d), q);
+        değişken pp: E25 = e25_kare(p); değişken qq: E25 = e25_kare(q);
+        değişken f: E25 = e25_cik(pp, qq);
+        b = e25_kare(e25_top(r, s));
+        d = e25_carp(e25_kare(e25_cik(r, s)), x);
+        a = e25_carp(pp, qq);
+        c = e25_carp(f, e25_top(pp, e25_carp(f, carpan)));
+        i = i - 1;
     }
-    e25_ters(c,c,t); e25_carp(a,a,c,t);
-    değişken sonuc: Dizi<sabitsüre<dtam8>> = e25_paket(a);
+    değişken m: sabitsüre<dtam64> = 0 - onceki;
+    e25_degistir(&değişken a, &değişken b, m); e25_degistir(&değişken c, &değişken d, m);
+    değişken sonuc: Dizi<sabitsüre<dtam8>> = e25_paket(e25_carp(a, e25_us(c, 1)));
     değişken birikim: sabitsüre<dtam8> = sabitsüre_olustur(0 olarak dtam8);
-    için b: sonuc { birikim=birikim|b; }
+    için v: sonuc { birikim=birikim|v; }
     değişken sifir: sabitsüre<mantıksal> = birikim==sabitsüre_olustur(0 olarak dtam8);
     eğer ifşa(sifir) { ver hata("X25519 sifir ortak sir"); }
     ver tamam(sonuc);
 }
 
-// RFC 8032 Ed25519. Noktalar uzatılmış Edwards koordinatlarında tutulur.
-yapı EdNokta {
-    x: Dizi<sabitsüre<tam64>>; y: Dizi<sabitsüre<tam64>>;
-    z: Dizi<sabitsüre<tam64>>; t: Dizi<sabitsüre<tam64>>;
+// RFC 8032 Ed25519. Noktalar uzatılmış Edwards koordinatlarındadır; birleşik toplama her nokta çiftinde geçerlidir.
+yapı EdNokta { x: E25; y: E25; z: E25; t: E25; }
+// Toplanmaya hazır nokta: y+x, y−x, 2z, 2dt.
+yapı EdHazir { p: E25; m: E25; z: E25; t: E25; }
+// İşlem başına bir kez kurulan sabitler. Tablo ve L açıktır.
+yapı EdSabit {
+    sifir: E25; bir: E25; d2: E25;
+    l: Dizi<dtam64>; mu: Dizi<dtam64>; tablo: Dizi<dtam64>;
 }
-işlev ed_d() -> Dizi<sabitsüre<tam64>> {
-    ver [
-        e25_deger(0x78a3), e25_deger(0x1359), e25_deger(0x4dca), e25_deger(0x75eb),
-        e25_deger(0xd8ab), e25_deger(0x4141), e25_deger(0x0a4d), e25_deger(0x0070),
-        e25_deger(0xe898), e25_deger(0x7779), e25_deger(0x4079), e25_deger(0x8cc7),
-        e25_deger(0xfe73), e25_deger(0x2b6f), e25_deger(0x6cee), e25_deger(0x5203)
-    ];
+işlev ed_sabit() -> EdSabit {
+    ver EdSabit {
+        sifir: e25_yap(0, 0, 0, 0, 0), bir: e25_yap(1, 0, 0, 0, 0),
+        d2: e25_yap(0x69b9426b2f159, 0x35050762add7a, 0x3cf44c0038052, 0x6738cc7407977, 0x2406d9dc56dff),
+        l: [0x5812631a5cf5d3ed, 0x14def9dea2f79cd6, 0, 0x1000000000000000],
+        mu: [0xed9ce5a30a2c131b, 0x2106215d086329a7, 0xffffffffffffffeb, 0xffffffffffffffff, 0xf],
+        tablo: ed_tablo()
+    };
 }
-işlev ed_d2() -> Dizi<sabitsüre<tam64>> {
-    ver [
-        e25_deger(0xf159), e25_deger(0x26b2), e25_deger(0x9b94), e25_deger(0xebd6),
-        e25_deger(0xb156), e25_deger(0x8283), e25_deger(0x149a), e25_deger(0x00e0),
-        e25_deger(0xd130), e25_deger(0xeef3), e25_deger(0x80f2), e25_deger(0x198e),
-        e25_deger(0xfce7), e25_deger(0x56df), e25_deger(0xd9dc), e25_deger(0x2406)
-    ];
+işlev ed_birim(s: EdSabit) -> EdNokta { ver EdNokta { x: s.sifir, y: s.bir, z: s.bir, t: s.sifir }; }
+işlev ed_kapat(x: E25, y: E25, z: E25, t: E25) -> EdNokta {
+    ver EdNokta { x: e25_carp(x, t), y: e25_carp(y, z), z: e25_carp(z, t), t: e25_carp(x, y) };
 }
-işlev ed_ix() -> Dizi<sabitsüre<tam64>> {
-    ver [
-        e25_deger(0xa0b0), e25_deger(0x4a0e), e25_deger(0x1b27), e25_deger(0xc4ee),
-        e25_deger(0xe478), e25_deger(0xad2f), e25_deger(0x1806), e25_deger(0x2f43),
-        e25_deger(0xd7a7), e25_deger(0x3dfb), e25_deger(0x0099), e25_deger(0x2b4d),
-        e25_deger(0xdf0b), e25_deger(0x4fc1), e25_deger(0x2480), e25_deger(0x2b83)
-    ];
+işlev ed_iki(p: EdNokta) -> EdNokta {
+    değişken a: E25 = e25_kare(p.x); değişken b: E25 = e25_kare(p.y); değişken c: E25 = e25_kare(p.z);
+    değişken y: E25 = e25_top(b, a); değişken z: E25 = e25_cik(b, a);
+    değişken x: E25 = e25_cik(e25_kare(e25_top(p.x, p.y)), y);
+    ver ed_kapat(x, y, z, e25_cik(e25_top(e25_top(c, c), a), b));
 }
-işlev ed_taban_x() -> Dizi<sabitsüre<tam64>> {
-    ver [
-        e25_deger(0xd51a), e25_deger(0x8f25), e25_deger(0x2d60), e25_deger(0xc956),
-        e25_deger(0xa7b2), e25_deger(0x9525), e25_deger(0xc760), e25_deger(0x692c),
-        e25_deger(0xdc5c), e25_deger(0xfdd6), e25_deger(0xe231), e25_deger(0xc0a4),
-        e25_deger(0x53fe), e25_deger(0xcd6e), e25_deger(0x36d3), e25_deger(0x2169)
-    ];
+// 16p. Ara adımlarda t hesaplanmaz.
+işlev ed_onalti(p: EdNokta) -> EdNokta {
+    değişken q: EdNokta = p;
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        değişken a: E25 = e25_kare(q.x); değişken b: E25 = e25_kare(q.y); değişken c: E25 = e25_kare(q.z);
+        değişken y: E25 = e25_top(b, a); değişken z: E25 = e25_cik(b, a);
+        değişken x: E25 = e25_cik(e25_kare(e25_top(q.x, q.y)), y);
+        değişken t: E25 = e25_cik(e25_top(e25_top(c, c), a), b);
+        q.x = e25_carp(x, t); q.y = e25_carp(y, z); q.z = e25_carp(z, t);
+        i = i + 1;
+    }
+    ver ed_iki(q);
 }
-işlev ed_taban_y() -> Dizi<sabitsüre<tam64>> {
-    ver [
-        e25_deger(0x6658), e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666),
-        e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666),
-        e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666),
-        e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666), e25_deger(0x6666)
-    ];
+işlev ed_hazir(p: EdNokta, d2: E25) -> EdHazir {
+    ver EdHazir { p: e25_top(p.y, p.x), m: e25_cik(p.y, p.x), z: e25_top(p.z, p.z), t: e25_carp(p.t, d2) };
 }
-işlev ed_l() -> Dizi<dtam8> {
-    ver [0xed, 0xd3, 0xf5, 0x5c, 0x1a, 0x63, 0x12, 0x58, 0xd6, 0x9c, 0xf7, 0xa2, 0xde, 0xf9, 0xde, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10];
+işlev ed_bitir(p: EdNokta, q: EdHazir, d: E25) -> EdNokta {
+    değişken a: E25 = e25_carp(e25_cik(p.y, p.x), q.m);
+    değişken b: E25 = e25_carp(e25_top(p.y, p.x), q.p);
+    değişken c: E25 = e25_carp(p.t, q.t);
+    ver ed_kapat(e25_cik(b, a), e25_top(b, a), e25_top(d, c), e25_cik(d, c));
+}
+işlev ed_topla(p: EdNokta, q: EdHazir) -> EdNokta { ver ed_bitir(p, q, e25_carp(p.z, q.z)); }
+// Maske birse −q.
+işlev ed_eksi(q: EdHazir, maske: sabitsüre<dtam64>, sifir: E25) -> EdHazir {
+    değişken a: E25 = q.p; değişken b: E25 = q.m; değişken t: E25 = q.t; değişken n: E25 = e25_cik(sifir, q.t);
+    e25_degistir(&değişken a, &değişken b, maske);
+    e25_degistir(&değişken t, &değişken n, maske);
+    ver EdHazir { p: a, m: b, z: q.z, t: t };
+}
+// i == k ise bütün bitler bir, değilse sıfır. i ve k 2^63'ten küçük.
+işlev ed_ayni(i: tam32, k: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver 0 - ((((i olarak dtam64) ^ k) - 1) >> 63); }
+// Tablonun j. öbeğinden k. giriş. Sekiz girişin tümü okunur, k yalnız maskeye girer. z kullanılmaz.
+işlev ed_sec(s: EdSabit, j: tam32, k: sabitsüre<dtam64>) -> EdHazir {
+    değişken t: Dizi<dtam64> = s.tablo;
+    değişken a0: sabitsüre<dtam64> = s.sifir.a; değişken a1: sabitsüre<dtam64> = a0; değişken a2: sabitsüre<dtam64> = a0;
+    değişken a3: sabitsüre<dtam64> = a0; değişken b0: sabitsüre<dtam64> = a0; değişken b1: sabitsüre<dtam64> = a0;
+    değişken b2: sabitsüre<dtam64> = a0; değişken b3: sabitsüre<dtam64> = a0; değişken c0: sabitsüre<dtam64> = a0;
+    değişken c1: sabitsüre<dtam64> = a0; değişken c2: sabitsüre<dtam64> = a0; değişken c3: sabitsüre<dtam64> = a0;
+    değişken g: tam32 = j * 96;
+    değişken i: tam32 = 0;
+    iken i < 8 {
+        değişken m: sabitsüre<dtam64> = ed_ayni(i, k);
+        a0 = a0 | (m & t[g + 12 * i]); a1 = a1 | (m & t[g + 12 * i + 1]); a2 = a2 | (m & t[g + 12 * i + 2]); a3 = a3 | (m & t[g + 12 * i + 3]);
+        b0 = b0 | (m & t[g + 12 * i + 4]); b1 = b1 | (m & t[g + 12 * i + 5]); b2 = b2 | (m & t[g + 12 * i + 6]); b3 = b3 | (m & t[g + 12 * i + 7]);
+        c0 = c0 | (m & t[g + 12 * i + 8]); c1 = c1 | (m & t[g + 12 * i + 9]); c2 = c2 | (m & t[g + 12 * i + 10]); c3 = c3 | (m & t[g + 12 * i + 11]);
+        i = i + 1;
+    }
+    ver EdHazir { p: e25_sozden(a0, a1, a2, a3), m: e25_sozden(b0, b1, b2, b3), z: s.sifir, t: e25_sozden(c0, c1, c2, c3) };
 }
 
-işlev ed_birim() -> EdNokta {
-    değişken p: EdNokta=EdNokta {x:e25_yeni(16),y:e25_yeni(16),z:e25_yeni(16),t:e25_yeni(16)};
-    p.y[0]=e25_deger(1); p.z[0]=e25_deger(1);
-    ver p;
+// 64 bitlik sözcüklerle L kipinde hesap.
+işlev ed_elde(a: sabitsüre<dtam64>, b: sabitsüre<dtam64>, s: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver ((a & b) | ((a | b) & ~s)) >> 63; }   // s = a+b(+1)
+işlev ed_borc(a: sabitsüre<dtam64>, b: sabitsüre<dtam64>, s: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver ((~a & b) | ((~a | b) & s)) >> 63; }   // s = a−b(−1)
+işlev ed_sifirlar(n: tam32) -> Dizi<sabitsüre<dtam64>> {
+    değişken d: Dizi<sabitsüre<dtam64>> = dizi_olustur(n);
+    değişken s: sabitsüre<dtam64> = sabitsüre_olustur(0 olarak dtam64);
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(d, s); i = i + 1; }
+    ver d;
 }
-işlev ed_taban() -> EdNokta {
-    değişken p: EdNokta=ed_birim();
-    p.x=ed_taban_x(); p.y=ed_taban_y();
-    e25_carp(p.t,p.x,p.y,e25_yeni(32));
-    ver p;
+işlev ed_gizle(a: Dizi<dtam64>) -> Dizi<sabitsüre<dtam64>> {
+    değişken d: Dizi<sabitsüre<dtam64>> = dizi_olustur(dizi_boyut(a));
+    için x: a { dizi_ekle(d, sabitsüre_olustur(x)); }
+    ver d;
 }
-işlev ed_kopya(q: EdNokta) -> EdNokta {
-    değişken p: EdNokta=ed_birim();
-    e25_kopya(p.x,q.x); e25_kopya(p.y,q.y); e25_kopya(p.z,q.z); e25_kopya(p.t,q.t);
-    ver p;
+// a[bas..] ile b'nin çarpımı.
+işlev ed_buyuk(a: Dizi<sabitsüre<dtam64>>, bas: tam32, n: tam32, b: Dizi<sabitsüre<dtam64>>) -> Dizi<sabitsüre<dtam64>> {
+    değişken m: tam32 = dizi_boyut(b);
+    değişken r: Dizi<sabitsüre<dtam64>> = ed_sifirlar(n + m);
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken x: sabitsüre<dtam64> = a[bas + i];
+        değişken c: sabitsüre<dtam64> = x ^ x;
+        değişken j: tam32 = 0;
+        iken j < m {
+            değişken y: sabitsüre<dtam64> = b[j];
+            değişken alt: sabitsüre<dtam64> = x * y;
+            değişken v: sabitsüre<dtam64> = r[i + j];
+            değişken s: sabitsüre<dtam64> = alt + v;
+            değişken s2: sabitsüre<dtam64> = s + c;
+            c = e25_ust(x, y) + ed_elde(alt, v, s) + ed_elde(s, c, s2);
+            r[i + j] = s2;
+            j = j + 1;
+        }
+        r[i + m] = c;
+        i = i + 1;
+    }
+    ver r;
 }
-işlev ed_takas(p: EdNokta,q: EdNokta,b: sabitsüre<tam64>) {
-    e25_degistir(p.x,q.x,b); e25_degistir(p.y,q.y,b); e25_degistir(p.z,q.z,b); e25_degistir(p.t,q.t,b);
+// x < 2^512 için x mod L (Barrett, b = 2^64, k = 4). Bölüm en çok 2 eksik çıkar.
+işlev ed_mod_l(x: Dizi<sabitsüre<dtam64>>, sb: EdSabit) -> Dizi<sabitsüre<dtam64>> {
+    değişken l: Dizi<sabitsüre<dtam64>> = ed_gizle(sb.l);
+    değişken t: Dizi<sabitsüre<dtam64>> = ed_buyuk(ed_buyuk(x, 3, 5, ed_gizle(sb.mu)), 5, 5, l);
+    değişken r: Dizi<sabitsüre<dtam64>> = ed_sifirlar(5);
+    değişken k: sabitsüre<dtam64> = r[0];
+    değişken i: tam32 = 0;
+    iken i < 5 {
+        değişken s: sabitsüre<dtam64> = x[i] - t[i] - k;
+        k = ed_borc(x[i], t[i], s); r[i] = s; i = i + 1;
+    }
+    dizi_ekle(l, sabitsüre_olustur(0 olarak dtam64));
+    değişken f: Dizi<sabitsüre<dtam64>> = ed_sifirlar(5);
+    değişken n: tam32 = 0;
+    iken n < 2 {
+        k = k ^ k; i = 0;
+        iken i < 5 {
+            değişken s: sabitsüre<dtam64> = r[i] - l[i] - k;
+            k = ed_borc(r[i], l[i], s); f[i] = s; i = i + 1;
+        }
+        değişken m: sabitsüre<dtam64> = k - 1;
+        i = 0;
+        iken i < 5 { r[i] = r[i] ^ ((r[i] ^ f[i]) & m); i = i + 1; }
+        n = n + 1;
+    }
+    ver r;
 }
-işlev ed_topla(p: EdNokta,q: EdNokta,s: Dizi<Dizi<sabitsüre<tam64>>>) {
-    değişken a: Dizi<sabitsüre<tam64>> = s[0]; değişken b: Dizi<sabitsüre<tam64>> = s[1];
-    değişken c: Dizi<sabitsüre<tam64>> = s[2]; değişken d: Dizi<sabitsüre<tam64>> = s[3];
-    değişken e: Dizi<sabitsüre<tam64>> = s[4]; değişken f: Dizi<sabitsüre<tam64>> = s[5];
-    değişken g: Dizi<sabitsüre<tam64>> = s[6]; değişken h: Dizi<sabitsüre<tam64>> = s[7];
-    değişken t: Dizi<sabitsüre<tam64>> = s[8]; değişken iki_d: Dizi<sabitsüre<tam64>> = s[9];
-    e25_cik(a,p.y,p.x); e25_cik(e,q.y,q.x); e25_carp(a,a,e,t);
-    e25_top(b,p.x,p.y); e25_top(e,q.x,q.y); e25_carp(b,b,e,t);
-    e25_carp(c,p.t,q.t,t); e25_carp(c,c,iki_d,t);
-    e25_carp(d,p.z,q.z,t); e25_top(d,d,d);
-    e25_cik(e,b,a); e25_cik(f,d,c); e25_top(g,d,c); e25_top(h,b,a);
-    e25_carp(p.x,e,f,t); e25_carp(p.y,h,g,t); e25_carp(p.z,g,f,t); e25_carp(p.t,e,h,t);
+// a·b + c mod L
+işlev ed_carp_topla(a: Dizi<sabitsüre<dtam64>>, b: Dizi<sabitsüre<dtam64>>, c: Dizi<sabitsüre<dtam64>>, sb: EdSabit) -> Dizi<sabitsüre<dtam64>> {
+    değişken t: Dizi<sabitsüre<dtam64>> = ed_buyuk(a, 0, 4, b);
+    değişken k: sabitsüre<dtam64> = t[0] ^ t[0];
+    değişken sifir: sabitsüre<dtam64> = k;
+    değişken i: tam32 = 0;
+    iken i < 8 {
+        değişken y: sabitsüre<dtam64> = sifir;
+        eğer i < 4 { y = c[i]; }
+        değişken s: sabitsüre<dtam64> = t[i] + y + k;
+        k = ed_elde(t[i], y, s); t[i] = s; i = i + 1;
+    }
+    ver ed_mod_l(t, sb);
 }
-işlev ed_alanlar() -> Dizi<Dizi<sabitsüre<tam64>>> {
-    ver [e25_yeni(16),e25_yeni(16),e25_yeni(16),e25_yeni(16),e25_yeni(16),e25_yeni(16),
-         e25_yeni(16),e25_yeni(16),e25_yeni(32),ed_d2()];
+işlev ed_sozcukler(b: Dizi<sabitsüre<dtam8>>, bas: tam32, n: tam32) -> Dizi<sabitsüre<dtam64>> {
+    değişken x: Dizi<sabitsüre<dtam64>> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(x, e25_oku(b, bas + 8 * i)); i = i + 1; }
+    ver x;
 }
-işlev ed_carp(q: EdNokta,s: Dizi<sabitsüre<dtam8>>) -> EdNokta {
-    değişken p: EdNokta=ed_birim();
-    değişken t: Dizi<Dizi<sabitsüre<tam64>>> = ed_alanlar();
-    değişken i: tam32=255;
-    iken i>=0 {
-        değişken b: sabitsüre<tam64> = (e25_bayt(s[i/8])>>(i%8))&e25_deger(1);
-        ed_takas(p,q,b); ed_topla(q,p,t); ed_topla(p,p,t); ed_takas(p,q,b);
-        i=i-1;
+
+// k·B. k' = (k + 2^256 − 1)/2 mod L alınınca k'nin her biti ±1 basamaktır: k = Σ (2·k'_i − 1)·2^i. 256 basamak 8 öbeğe ve 4 dişe
+// dağılır; tur başına 8 karma toplama, turlar arasında bir ikileme yapılır. En üst diş işareti, öteki üçü tablo girişini verir.
+işlev ed_tabanla(k: Dizi<sabitsüre<dtam64>>, s: EdSabit) -> EdNokta {
+    değişken v: Dizi<sabitsüre<dtam64>> = ed_carp_topla(k, ed_gizle([0x2c09318d2e7ae9f7, 0x0a6f7cef517bce6b, 0, 0x0800000000000000]),
+        ed_gizle([0x6b7618ba46cc4a8e, 0x6377adfa39bee7b8, 0xffffffffffffffff, 0x07ffffffffffffff]), s);
+    değişken p: EdNokta = ed_birim(s);
+    değişken i: tam32 = 7;
+    iken i >= 0 {
+        eğer i < 7 { p = ed_iki(p); }
+        değişken j: tam32 = 0;
+        iken j < 8 {
+            değişken w: sabitsüre<dtam64> = v[j / 2] >> (32 * (j % 2) + i);
+            değişken e: sabitsüre<dtam64> = ((w >> 24) & 1) - 1;
+            değişken n: sabitsüre<dtam64> = (w & 1) | ((w >> 7) & 2) | ((w >> 14) & 4);
+            değişken q: EdHazir = ed_eksi(ed_sec(s, j, (n ^ e) & 7), e, s.sifir);
+            p = ed_bitir(p, q, e25_top(p.z, p.z));
+            j = j + 1;
+        }
+        i = i - 1;
     }
     ver p;
 }
-işlev ed_paket(p: EdNokta) -> Dizi<sabitsüre<dtam8>> {
-    değişken t: Dizi<sabitsüre<tam64>> = e25_yeni(32);
-    değişken z: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken x: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken y: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    e25_ters(z,p.z,t); e25_carp(x,p.x,z,t); e25_carp(y,p.y,z,t);
-    değişken bx: Dizi<sabitsüre<dtam8>> = e25_paket(x);
-    değişken by: Dizi<sabitsüre<dtam8>> = e25_paket(y);
-    by[31]=by[31]|((bx[0]&sabitsüre_olustur(1 olarak dtam8))<<7);
+işlev ed_paket(p: EdNokta, ters: E25) -> Dizi<sabitsüre<dtam8>> {
+    değişken bx: Dizi<sabitsüre<dtam8>> = e25_paket(e25_carp(p.x, ters));
+    değişken by: Dizi<sabitsüre<dtam8>> = e25_paket(e25_carp(p.y, ters));
+    by[31]=by[31]|(bx[0]<<7);
     ver by;
 }
 işlev ed_bayt_esit(a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,n: tam32) -> mantıksal {
@@ -251,148 +387,383 @@ işlev ed_bayt_esit(a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,n: tam
     değişken ayni: sabitsüre<mantıksal> = d==sabitsüre_olustur(0 olarak dtam8);
     ver ifşa(ayni);
 }
-işlev ed_bos(p: EdNokta) -> mantıksal {
-    değişken b: Dizi<sabitsüre<dtam8>> = ed_paket(p);
-    değişken kimlik: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
-    dizi_ekle(kimlik,sabitsüre_olustur(1 olarak dtam8));
-    değişken i: tam32=1;
-    iken i<32 { dizi_ekle(kimlik,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
-    ver ed_bayt_esit(b,kimlik,32);
-}
-işlev ed_us2523(c: Dizi<sabitsüre<tam64>>,a: Dizi<sabitsüre<tam64>>,t: Dizi<sabitsüre<tam64>>) {
-    değişken y: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    e25_kopya(y,a);
-    değişken i: tam32=250;
-    iken i>=0 { e25_carp(y,y,y,t); eğer i!=1 { e25_carp(y,y,a,t); } i=i-1; }
-    e25_kopya(c,y);
-}
-işlev ed_eksi_ac(s: Dizi<sabitsüre<dtam8>>) -> seçimlik<EdNokta> {
-    değişken p: EdNokta=ed_birim();
-    e25_ac(p.y,s);
-    değişken by: Dizi<sabitsüre<dtam8>> = e25_paket(p.y);
+işlev ed_alan_esit(x: E25, y: E25) -> mantıksal { ver ed_bayt_esit(e25_paket(x), e25_paket(y), 32); }
+// Açık anahtarın eksilisi. Kodlama kanonik değilse, nokta eğride değilse hiç.
+işlev ed_eksi_ac(s: Dizi<sabitsüre<dtam8>>, sb: EdSabit) -> seçimlik<EdNokta> {
+    değişken y: E25 = e25_ac(s);
+    değişken by: Dizi<sabitsüre<dtam8>> = e25_paket(y);
     eğer değil ed_bayt_esit(by,s,31) { ver hiç; }
     değişken son: sabitsüre<mantıksal> = by[31]==(s[31]&sabitsüre_olustur(127 olarak dtam8));
     eğer değil ifşa(son) { ver hiç; }
-    değişken n: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken d: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken d2: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken d4: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken d6: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken w: Dizi<sabitsüre<tam64>> = e25_yeni(16);
-    değişken t: Dizi<sabitsüre<tam64>> = e25_yeni(32);
-    e25_carp(n,p.y,p.y,t); e25_carp(d,n,ed_d(),t); e25_cik(n,n,p.z); e25_top(d,d,p.z);
-    e25_carp(d2,d,d,t); e25_carp(d4,d2,d2,t); e25_carp(d6,d4,d2,t);
-    e25_carp(w,d6,n,t); e25_carp(w,w,d,t); ed_us2523(w,w,t);
-    e25_carp(w,w,n,t); e25_carp(w,w,d,t); e25_carp(w,w,d,t); e25_carp(p.x,w,d,t);
-    e25_carp(w,p.x,p.x,t); e25_carp(w,w,d,t);
-    eğer değil ed_bayt_esit(e25_paket(w),e25_paket(n),32) { e25_carp(p.x,p.x,ed_ix(),t); }
-    e25_carp(w,p.x,p.x,t); e25_carp(w,w,d,t);
-    eğer değil ed_bayt_esit(e25_paket(w),e25_paket(n),32) { ver hiç; }
-    değişken bx: Dizi<sabitsüre<dtam8>> = e25_paket(p.x);
+    değişken yy: E25 = e25_kare(y);
+    değişken n: E25 = e25_cik(yy, sb.bir);
+    değişken d: E25 = e25_top(e25_carp(yy, e25_yap(0x34dca135978a3, 0x1a8283b156ebd, 0x5e7a26001c029, 0x739c663a03cbb, 0x52036cee2b6ff)), sb.bir);
+    // x = n·d³·(n·d⁷)^((p−5)/8), gerekirse √−1 ile düzeltilir.
+    değişken d3: E25 = e25_carp(e25_kare(d), d);
+    değişken x: E25 = e25_us(e25_carp(e25_carp(e25_kare(d3), d), n), 0);
+    x = e25_carp(e25_carp(x, d3), n);
+    eğer değil ed_alan_esit(e25_carp(e25_kare(x), d), n) {
+        x = e25_carp(x, e25_yap(0x61b274a0ea0b0, 0xd5a5fc8f189d, 0x7ef5e9cbd0c60, 0x78595a6804c9e, 0x2b8324804fc1d));
+        eğer değil ed_alan_esit(e25_carp(e25_kare(x), d), n) { ver hiç; }
+    }
+    değişken bx: Dizi<sabitsüre<dtam8>> = e25_paket(x);
     değişken isaret: sabitsüre<dtam8> = s[31]>>7;
     değişken b: sabitsüre<mantıksal> = (bx[0]&sabitsüre_olustur(1 olarak dtam8))==isaret;
-    eğer ifşa(b) { e25_cik(p.x,e25_yeni(16),p.x); }
     // x=0 için yalnız sıfır işaret biti standart kodlamadır.
-    değişken sifir: Dizi<sabitsüre<dtam8>> = e25_paket(e25_yeni(16));
     değişken negatif: sabitsüre<mantıksal> = isaret==sabitsüre_olustur(1 olarak dtam8);
-    eğer ifşa(negatif) ve ed_bayt_esit(bx,sifir,32) { ver hiç; }
-    e25_carp(p.t,p.x,p.y,t);
-    ver değer(p);
+    eğer ifşa(negatif) ve ed_alan_esit(x, sb.sifir) { ver hiç; }
+    eğer ifşa(b) { x = e25_cik(sb.sifir, x); }
+    x = e25_tasi(x.a, x.b, x.c, x.d, x.e);
+    ver değer(EdNokta { x: x, y: y, z: sb.bir, t: e25_carp(x, y) });
 }
 
-işlev ed_mod_l(x: Dizi<sabitsüre<tam64>>) -> Dizi<sabitsüre<dtam8>> {
-    değişken l: Dizi<dtam8> = ed_l();
-    değişken i: tam32=63;
-    iken i>=32 {
-        değişken c: sabitsüre<tam64> = e25_deger(0);
-        değişken j: tam32=i-32;
-        iken j<i-12 {
-            x[j]=x[j]+c-e25_deger(16*((l[j-i+32] olarak tam64)&255))*x[i];
-            c=(x[j]+e25_deger(128))>>8; x[j]=x[j]-(c<<8); j=j+1;
-        }
-        x[j]=x[j]+c; x[i]=e25_deger(0); i=i-1;
+// Sekiz kova: kova j, basamağı ±j olan noktaların toplamıdır. Kova başına 20 sözcük (x, y, z, t).
+yapı EdYari { a: E25; b: E25; }
+işlev ed_kovalar(s: EdSabit) -> Dizi<sabitsüre<dtam64>> {
+    değişken d: Dizi<sabitsüre<dtam64>> = ed_sifirlar(160);
+    değişken i: tam32 = 0;
+    iken i < 8 { d[20 * i + 5] = s.bir.a; d[20 * i + 10] = s.bir.a; i = i + 1; }
+    ver d;
+}
+işlev ed_yari_oku(k: Dizi<sabitsüre<dtam64>>, y: tam32) -> EdYari {   // açık yer
+    ver EdYari { a: E25 { a: k[y], b: k[y + 1], c: k[y + 2], d: k[y + 3], e: k[y + 4] },
+                 b: E25 { a: k[y + 5], b: k[y + 6], c: k[y + 7], d: k[y + 8], e: k[y + 9] } };
+}
+işlev ed_kova_oku(k: Dizi<sabitsüre<dtam64>>, i: tam32) -> EdNokta {
+    değişken a: EdYari = ed_yari_oku(k, 20 * i); değişken b: EdYari = ed_yari_oku(k, 20 * i + 10);
+    ver EdNokta { x: a.a, y: a.b, z: b.a, t: b.b };
+}
+// Bütün kovalar okunur; j yalnız maskeye girer. j = 0 ise sonuç sıfırdır.
+işlev ed_yari_sec(k: Dizi<sabitsüre<dtam64>>, y: tam32, j: sabitsüre<dtam64>, sifir: E25) -> EdYari {
+    değişken s: EdYari = EdYari { a: sifir, b: sifir };
+    değişken i: tam32 = 0;
+    iken i < 8 {
+        değişken m: sabitsüre<dtam64> = ed_ayni(i + 1, j);
+        s.a.a = s.a.a | (m & k[y + 20 * i]); s.a.b = s.a.b | (m & k[y + 20 * i + 1]); s.a.c = s.a.c | (m & k[y + 20 * i + 2]);
+        s.a.d = s.a.d | (m & k[y + 20 * i + 3]); s.a.e = s.a.e | (m & k[y + 20 * i + 4]); s.b.a = s.b.a | (m & k[y + 20 * i + 5]);
+        s.b.b = s.b.b | (m & k[y + 20 * i + 6]); s.b.c = s.b.c | (m & k[y + 20 * i + 7]); s.b.d = s.b.d | (m & k[y + 20 * i + 8]);
+        s.b.e = s.b.e | (m & k[y + 20 * i + 9]);
+        i = i + 1;
     }
-    değişken c: sabitsüre<tam64> = e25_deger(0);
-    i=0;
-    iken i<32 { x[i]=x[i]+c-(x[31]>>4)*e25_deger((l[i] olarak tam64)&255); c=x[i]>>8; x[i]=x[i]&e25_deger(255); i=i+1; }
-    i=0;
-    iken i<32 { x[i]=x[i]-c*e25_deger((l[i] olarak tam64)&255); i=i+1; }
-    değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
-    i=0;
-    iken i<32 { x[i+1]=x[i+1]+(x[i]>>8); dizi_ekle(b,x[i] olarak sabitsüre<dtam8>); i=i+1; }
-    ver b;
+    ver s;
 }
-işlev ed_indir(b: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
-    değişken x: Dizi<sabitsüre<tam64>> = e25_yeni(64);
-    değişken i: tam32=0;
-    iken i<64 { x[i]=e25_bayt(b[i]); i=i+1; }
-    ver ed_mod_l(x);
+// Bütün kovalar yazılır; yalnız j. kova değişir.
+işlev ed_bes_yaz(k: Dizi<sabitsüre<dtam64>>, y: tam32, j: sabitsüre<dtam64>, v: E25) {
+    değişken i: tam32 = 0;
+    iken i < 8 {
+        değişken m: sabitsüre<dtam64> = ed_ayni(i + 1, j);
+        k[y + 20 * i] = k[y + 20 * i] ^ ((k[y + 20 * i] ^ v.a) & m);
+        k[y + 20 * i + 1] = k[y + 20 * i + 1] ^ ((k[y + 20 * i + 1] ^ v.b) & m);
+        k[y + 20 * i + 2] = k[y + 20 * i + 2] ^ ((k[y + 20 * i + 2] ^ v.c) & m);
+        k[y + 20 * i + 3] = k[y + 20 * i + 3] ^ ((k[y + 20 * i + 3] ^ v.d) & m);
+        k[y + 20 * i + 4] = k[y + 20 * i + 4] ^ ((k[y + 20 * i + 4] ^ v.e) & m);
+        i = i + 1;
+    }
 }
-işlev ed_aralik(b: Dizi<sabitsüre<dtam8>>,bas: tam32,son: tam32) -> Dizi<sabitsüre<dtam8>> {
-    değişken x: Dizi<sabitsüre<dtam8>> = dizi_olustur(son-bas);
-    değişken i: tam32=bas;
-    iken i<son { dizi_ekle(x,b[i]); i=i+1; }
-    ver x;
+işlev ed_kova_ekle(k: Dizi<sabitsüre<dtam64>>, j: sabitsüre<dtam64>, q: EdHazir, s: EdSabit) {
+    değişken a: EdYari = ed_yari_sec(k, 0, j, s.sifir); değişken b: EdYari = ed_yari_sec(k, 10, j, s.sifir);
+    değişken r: EdNokta = ed_topla(EdNokta { x: a.a, y: a.b, z: b.a, t: b.b }, q);
+    ed_bes_yaz(k, 0, j, r.x); ed_bes_yaz(k, 5, j, r.y); ed_bes_yaz(k, 10, j, r.z); ed_bes_yaz(k, 15, j, r.t);
 }
-işlev ed_skaler(h: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
-    değişken a: Dizi<sabitsüre<dtam8>> = ed_aralik(h,0,32);
-    a[0]=a[0]&sabitsüre_olustur(248 olarak dtam8);
-    a[31]=(a[31]&sabitsüre_olustur(63 olarak dtam8))|sabitsüre_olustur(64 olarak dtam8);
+işlev ed_kova_topla(k: Dizi<sabitsüre<dtam64>>, d2: E25) -> EdNokta {   // Σ j·kova_j
+    değişken a: EdNokta = ed_kova_oku(k, 7);
+    değişken t: EdNokta = a;
+    değişken i: tam32 = 6;
+    iken i >= 0 {
+        a = ed_topla(a, ed_hazir(ed_kova_oku(k, i), d2));
+        t = ed_topla(t, ed_hazir(a, d2));
+        i = i - 1;
+    }
+    ver t;
+}
+işlev ed_skaler(h: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam64>> {
+    değişken a: Dizi<sabitsüre<dtam64>> = ed_sozcukler(h, 0, 4);
+    a[0] = a[0] & 0xfffffffffffffff8;
+    a[3] = (a[3] & 0x3fffffffffffffff) | 0x4000000000000000;
     ver a;
 }
-işlev ed_zorluk(ozetle: işlev(Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>,r: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
-    değişken x: Dizi<sabitsüre<dtam8>> = ed_aralik(r,0,32);
+işlev ed_zorluk(ozetle: işlev(Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>,r: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,m: Dizi<sabitsüre<dtam8>>,
+        s: EdSabit) -> Dizi<sabitsüre<dtam64>> {
+    değişken x: Dizi<sabitsüre<dtam8>> = dizi_olustur(64 + dizi_boyut(m));
+    değişken i: tam32 = 0;
+    iken i < 32 { dizi_ekle(x, r[i]); i = i + 1; }
     için b: a { dizi_ekle(x,b); }
     için b: m { dizi_ekle(x,b); }
-    ver ed_indir(ozetle(x));
+    ver ed_mod_l(ed_sozcukler(ozetle(x), 0, 8), s);
 }
 
 genel işlev ed25519_acik_anahtar(ozetle: işlev(Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>,
         tohum: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
     eğer dizi_boyut(tohum)!=32 { ver hata("Ed25519 tohum boyu"); }
-    ver tamam(ed_paket(ed_carp(ed_taban(),ed_skaler(ozetle(tohum)))));
+    değişken p: EdNokta = ed_tabanla(ed_skaler(ozetle(tohum)), ed_sabit());
+    ver tamam(ed_paket(p, e25_us(p.z, 1)));
 }
 genel işlev ed25519_imzala(ozetle: işlev(Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>,
         tohum: Dizi<sabitsüre<dtam8>>,mesaj: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
     eğer dizi_boyut(tohum)!=32 { ver hata("Ed25519 tohum boyu"); }
+    değişken s: EdSabit = ed_sabit();
     değişken ozet: Dizi<sabitsüre<dtam8>> = ozetle(tohum);
-    değişken a: Dizi<sabitsüre<dtam8>> = ed_skaler(ozet);
-    değişken acik: Dizi<sabitsüre<dtam8>> = ed_paket(ed_carp(ed_taban(),a));
-    değişken karma: Dizi<sabitsüre<dtam8>> = ed_aralik(ozet,32,64);
+    değişken a: Dizi<sabitsüre<dtam64>> = ed_skaler(ozet);
+    değişken karma: Dizi<sabitsüre<dtam8>> = dizi_olustur(32 + dizi_boyut(mesaj));
+    değişken i: tam32 = 32;
+    iken i < 64 { dizi_ekle(karma, ozet[i]); i = i + 1; }
     için b: mesaj { dizi_ekle(karma,b); }
-    değişken r: Dizi<sabitsüre<dtam8>> = ed_indir(ozetle(karma));
-    değişken imza: Dizi<sabitsüre<dtam8>> = ed_paket(ed_carp(ed_taban(),r));
-    değişken h: Dizi<sabitsüre<dtam8>> = ed_zorluk(ozetle,imza,acik,mesaj);
-    değişken x: Dizi<sabitsüre<tam64>> = e25_yeni(64);
-    değişken i: tam32=0;
-    iken i<32 { x[i]=e25_bayt(r[i]); i=i+1; }
-    i=0;
-    iken i<32 {
-        değişken j: tam32=0;
-        iken j<32 { x[i+j]=x[i+j]+e25_bayt(h[i])*e25_bayt(a[j]); j=j+1; }
-        i=i+1;
-    }
-    için b: ed_mod_l(x) { dizi_ekle(imza,b); }
+    değişken r: Dizi<sabitsüre<dtam64>> = ed_mod_l(ed_sozcukler(ozetle(karma), 0, 8), s);
+    // İki noktanın z'leri tek ters almayla kapanır.
+    değişken p: EdNokta = ed_tabanla(a, s); değişken q: EdNokta = ed_tabanla(r, s);
+    değişken ters: E25 = e25_us(e25_carp(p.z, q.z), 1);
+    değişken acik: Dizi<sabitsüre<dtam8>> = ed_paket(p, e25_carp(ters, q.z));
+    değişken imza: Dizi<sabitsüre<dtam8>> = ed_paket(q, e25_carp(ters, p.z));
+    değişken x: Dizi<sabitsüre<dtam64>> = ed_carp_topla(ed_zorluk(ozetle,imza,acik,mesaj,s), a, r, s);
+    i = 0;
+    iken i < 4 { e25_yaz(imza, x[i]); i = i + 1; }
     ver tamam(imza);
 }
 genel işlev ed25519_dogrula(ozetle: işlev(Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>,
         acik: Dizi<sabitsüre<dtam8>>,mesaj: Dizi<sabitsüre<dtam8>>,imza: Dizi<sabitsüre<dtam8>>) -> mantıksal {
     eğer dizi_boyut(acik)!=32 veya dizi_boyut(imza)!=64 { ver yanlış; }
-    değişken s: Dizi<sabitsüre<dtam8>> = ed_aralik(imza,32,64);
-    değişken l: Dizi<dtam8> = ed_l();
-    değişken borc: sabitsüre<tam64> = e25_deger(0);
+    değişken sb: EdSabit = ed_sabit();
+    değişken s: Dizi<sabitsüre<dtam64>> = ed_sozcukler(imza, 32, 4);
+    değişken borc: sabitsüre<dtam64> = sb.sifir.a;
     değişken i: tam32=0;
-    iken i<32 { borc=(e25_bayt(s[i])-e25_deger((l[i] olarak tam64)&255)+borc)>>8; i=i+1; }
-    değişken gecersiz: sabitsüre<mantıksal> = borc==e25_deger(0);
+    iken i<4 { borc = ed_borc(s[i], sb.l[i] ^ sb.sifir.a, s[i] - sb.l[i] - borc); i=i+1; }
+    değişken gecersiz: sabitsüre<mantıksal> = borc==sb.sifir.a;
     eğer ifşa(gecersiz) { ver yanlış; }
-    eşleş ed_eksi_ac(acik) { hiç=>{ ver yanlış; } değer(q)=>{
-        eğer ed_bos(q) { ver yanlış; }
-        değişken lbayt: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
-        için b: l { dizi_ekle(lbayt,sabitsüre_olustur(b)); }
-        eğer değil ed_bos(ed_carp(ed_kopya(q),lbayt)) { ver yanlış; }
+    eşleş ed_eksi_ac(acik, sb) { hiç=>{ ver yanlış; } değer(ilk)=>{
+        eğer ed_alan_esit(ilk.x, sb.sifir) ve ed_alan_esit(ilk.y, sb.bir) { ver yanlış; }
+        değişken k: Dizi<sabitsüre<dtam64>> = ed_zorluk(ozetle,imza,acik,mesaj,sb);
+        // 16^i·(−A) zinciri bir kez kurulur. k'nin ve L'nin ±8 aralığındaki basamakları aynı noktaları iki ayrı kova kümesine dağıtır.
+        // k mesaja bağlıdır: kovası maskeyle seçilir. L açıktır.
+        değişken l16: Dizi<tam32> = [-3, -1, 4, -3, 6, -1, -3, 6, -6, 2, 3, 6, 2, 1, -8, 6, 6, -3, -3, -6, -8, 0, 3, -6, -1, -2, -6, 0, -1, -2, 5, 1];
+        değişken kk: Dizi<sabitsüre<dtam64>> = ed_kovalar(sb);
+        değişken kl: Dizi<sabitsüre<dtam64>> = ed_kovalar(sb);
+        değişken q: EdNokta = ilk;
+        değişken elde: sabitsüre<dtam64> = sb.sifir.a;
+        i = 0;
+        iken i < 64 {
+            değişken h: EdHazir = ed_hazir(q, sb.d2);
+            değişken v: sabitsüre<dtam64> = ((k[i / 16] >> (4 * (i % 16))) & 15) + elde;
+            elde = (v + 8) >> 4;
+            v = v - (elde << 4);
+            değişken e: sabitsüre<dtam64> = 0 - (v >> 63);
+            ed_kova_ekle(kk, (v ^ e) - e, ed_eksi(h, e, sb.sifir), sb);
+            değişken g: tam32 = 0;
+            eğer i < 32 { g = l16[i]; }
+            eğer i == 63 { g = 1; }
+            eğer g != 0 {
+                değişken m: sabitsüre<dtam64> = sb.sifir.a;
+                eğer g < 0 { m = ~m; g = 0 - g; }
+                değişken r: EdNokta = ed_topla(ed_kova_oku(kl, g - 1), ed_eksi(h, m, sb.sifir));
+                değişken w: tam32 = 20 * (g - 1);
+                ed_koy(kl, w, r.x); ed_koy(kl, w + 5, r.y); ed_koy(kl, w + 10, r.z); ed_koy(kl, w + 15, r.t);
+            }
+            eğer i < 63 { q = ed_onalti(q); }
+            i = i + 1;
+        }
+        // Mertebesi L olmayan nokta reddedilir: L·A birim olmalı.
+        değişken o: EdNokta = ed_kova_topla(kl, sb.d2);
+        eğer (değil ed_alan_esit(o.x, sb.sifir)) veya (değil ed_alan_esit(o.y, o.z)) { ver yanlış; }
         // [S]B−[k]A eşitliği R'nin kanonik kodunu da denetler.
-        değişken p: EdNokta=ed_carp(q,ed_zorluk(ozetle,imza,acik,mesaj));
-        ed_topla(p,ed_carp(ed_taban(),s),ed_alanlar());
-        ver ed_bayt_esit(ed_paket(p),imza,32);
+        değişken p: EdNokta = ed_topla(ed_kova_topla(kk, sb.d2), ed_hazir(ed_tabanla(s, sb), sb.d2));
+        ver ed_bayt_esit(ed_paket(p, e25_us(p.z, 1)),imza,32);
     } }
+}
+işlev ed_koy(k: Dizi<sabitsüre<dtam64>>, y: tam32, v: E25) { k[y] = v.a; k[y + 1] = v.b; k[y + 2] = v.c; k[y + 3] = v.d; k[y + 4] = v.e; }
+
+// Taban noktasının açık tablosu: öbek j (0…7), giriş k (0…7) için 2^(32j)·(2^24 ± 2^16 ± 2^8 ± 1)·B; k'nin 0., 1., 2. biti sırasıyla
+// 1, 2^8, 2^16 teriminin artı olduğunu söyler. Giriş on iki sözcüktür: y+x, y−x, 2dxy.
+işlev ed_tablo() -> Dizi<dtam64> {
+    ver [
+        0x8585426a770fa40e, 0x0af90c6fea3cfcef, 0x893ee37d3d3c5588, 0x391d60d23af6c7b0,
+        0xbfb284ea51415002, 0x18c7df986173c4c9, 0x840854a53bf6e132, 0x1bfd7c01f5b0482a,
+        0x037b0aab0ac74358, 0xc895990f3e7633ce, 0xb6b07b0aa38b7ec4, 0x39b47b3d9e584446,
+        0x9bfd486df8c4846e, 0xd67e94727aa8f36e, 0xb05bba81969604fd, 0x4667757512ff3d57,
+        0xcebd43248dec7c1b, 0x537df19e0f85fac9, 0x56fc75598c44ea6a, 0x329af69cc7e41c97,
+        0x2338950f0e270726, 0xf57f232c2765a5d4, 0x30cf6ae6ef96b9e9, 0x24429f33c5a3c178,
+        0x6fdd8a872994ace6, 0x691e6e591a10e07a, 0x5ae605b4c84cddd3, 0x1ed5d13245886cbb,
+        0x006a0f789fb24783, 0x24ae49ae147539ef, 0x83e85bce24569546, 0x205c181d607ada72,
+        0x0e06853cfaa41f3a, 0x40c8791e20f00c72, 0x2374218947c2b97c, 0x5727fb00c6fe8dbd,
+        0x5acb3cc315461974, 0xb6fc342ff8897d7f, 0x6fbc2b32eed9811d, 0x464de34e8aa1205b,
+        0x289298ed1a134db0, 0xe534c0664f4da238, 0x9250d92e22dbbf43, 0x7a729900f31bd64f,
+        0x870d19e15dd9b0e6, 0x895539c029e9537f, 0xce341813bc492513, 0x049058988f314cc9,
+        0x3c85bc0ae23da37e, 0x3e75d13cdf83f491, 0xbb37f9e3361bff17, 0x61bedc221744cc36,
+        0xe4524133c16504eb, 0xfb8a7f48b7e11b05, 0xdf506af1b2daa336, 0x473c34a42bef6e06,
+        0x6a8ebf5c5f66b904, 0xebbdb06d67c58d45, 0xd2daf8824accfdb7, 0x2b2d7767f6812f40,
+        0x15c0428e1bd21ca8, 0x96a3d73cc2913684, 0xde75521694c8473f, 0x2daaa23c0374f7b4,
+        0xda6eaa3eeef93991, 0x6d4b7d31e05023a4, 0x0b3f6d71aec3493e, 0x4c0db05d7f9199fd,
+        0x30f53bfa767ed26a, 0x3f1364764be68d5e, 0x1571089bd52ac270, 0x2ecb65cf6066ef6d,
+        0x9da0c93dc002503f, 0x03b754aabf11cace, 0xf1412c66879b2914, 0x21d38b269a8a3e38,
+        0x6a6df11502b0c0f4, 0xd92263ed6a7655f0, 0xcc24ac46fe7e8ec4, 0x3ddccfce00c80792,
+        0x7481d83645055d25, 0x43daadeaa9e1355d, 0xffa7d2a4b4bad6eb, 0x11b3d0b6011c01a9,
+        0xdad67defe3e9e521, 0xb0c8879e1e89a499, 0xa8767193c0995716, 0x0b1b3769a46ce8cd,
+        0xb143b2faf839ff62, 0xbe5528cd0df74dad, 0x0a543803092dedbb, 0x05c47077d0d78a75,
+        0xea5627262037bdcd, 0xf9e4dbec51ee3e88, 0xe6d7ea92ce907f1e, 0x6c2983b283717ade,
+        0xeb9e2796b613dd4d, 0x8265cefe8400d1a0, 0xed633e47073117a9, 0x01f0b9a8df435f6b,
+        0xa16d349eacc32d17, 0x94376ab25f3d7cb6, 0xca0bd4fd4b5fd54e, 0x03dd3f6a4dcee946,
+        0x28ffd876d40809c7, 0xcd27ea3ef0470efb, 0x955b2e81a107c02c, 0x0abef0fb201bcc85,
+        0xcd218532624f1423, 0xd41582cd1b1f8472, 0x7d6f1812b9591094, 0x1669ac939a99a697,
+        0x05bd460813271908, 0xb5f6e565de7a3005, 0x920f913ef0ea6e39, 0x1773c65d349aae8b,
+        0x6f151e6a74769fd9, 0xc7dcd91ace7a1c08, 0x1270c272b8afaf01, 0x42a65f0498f16130,
+        0x22e7de028734b496, 0x5ba0c2962983e56e, 0x29f9a1b0bf08e271, 0x69d3e6f6f3f64261,
+        0x1514fec5a7a3a2f9, 0xd676322781f793ba, 0xaa6b0f565c5ec08f, 0x79a4040d31ae1c3e,
+        0x23761cc2a1c9bdf5, 0x8e960b029534b257, 0xde243344992c3776, 0x2d16c0dc90410fb4,
+        0xdac97bd4d162f7f4, 0x693b0efb1c45ae44, 0x031c6bfe07154462, 0x09133c193b7275d6,
+        0x5d692c6336680f34, 0xa66706ef090697c1, 0x68151e0a1d2983e2, 0x3b2ed2801a9a4e8e,
+        0x77081853dbb2ca98, 0xd751ac976b6785df, 0x96ff8ee216d81464, 0x159d621a061deab8,
+        0x1b1d6b0d7b5bc87c, 0x96c0e19780fd2ea9, 0x62b8c6aa55cf7005, 0x5c614a3a17549b51,
+        0x7406f0e5ad90d2bb, 0x2d9b74a069fd8838, 0xd907dbde0a408539, 0x437e30b45f7b705f,
+        0xc6983234fefd8636, 0xf2f57b1a0202c8df, 0x13e31588bc71baa1, 0x15b2d8f1806bb45b,
+        0x1addcde08efb089d, 0xb429067a57ee0ad3, 0xfa8ae1d1003926ad, 0x5db2f14a5dc00850,
+        0xd76a8f9e6ddb9db4, 0xdce94d2f3b7f62fb, 0x5f7e5d381b74d89f, 0x6b3eedc58d3ffb06,
+        0x037a8ca998eca675, 0xb8cb99bc176b6354, 0xfafb495126b03bc8, 0x43f2a4c4b180735d,
+        0x7a4ff355dbd972bd, 0xabe15e84d1e81fa8, 0x8f7093e98b20ee7e, 0x0bc9b4d89a79518d,
+        0x4b31f71cb9655988, 0x1981f41e3bc65e1f, 0xa9ae68333c5eadf7, 0x0bb75d193100b533,
+        0x4a8b487ab9c15eeb, 0xdc086aed46146659, 0x7e5818a9bde2e1a2, 0x23f0504fb16bf576,
+        0x4f9d368aaa0ff076, 0xe2990b3b47786de1, 0x6dce2bd5cd69a32a, 0x7cc43e89e27d184f,
+        0x5a2b414411bf91ff, 0x57642fbc5ab61c5f, 0xf785a0d4459bcc52, 0x6bea5ffebb40e751,
+        0x6837c0cc68ad555c, 0x90ba047635b4ef24, 0xe2b2ce4544cfaf87, 0x7e24bf4bb93cf2c2,
+        0x7311ab99ef1e5740, 0x54a1e0177b88c979, 0x0b0e9457036e4a00, 0x562144b609e85955,
+        0x61bfec20d4965b36, 0x4740232adca6d805, 0x6b99b485247e13d8, 0x5a229e24038033ea,
+        0xdb7ce96faa3d7285, 0xf04885403c8e5d4e, 0x3096da7543e2cdc3, 0x6afc520c042e96bf,
+        0x092b753914dc898c, 0x39d0e15aab7f68e1, 0x2d445a7e36b4471e, 0x3409220516d3e92a,
+        0x16931a3078e00f91, 0x029a51e23a922f48, 0xb79e1780490598dc, 0x72b7397e305ed188,
+        0xb07a4421529fc5c7, 0x564b99b3fea8a882, 0x59e0654cf2827008, 0x23a416de37e8c7b0,
+        0x3e9f69ae21dd7894, 0x792fd83230ae0c4a, 0x461027f9e84c7032, 0x0dddedc5d83e0ec8,
+        0x952c91972682e676, 0x163501660b12564d, 0x26f66ac2c8bd96a2, 0x157264bfa8aeeeb2,
+        0xe7df25e1550b2a30, 0xb246617e58ce05e2, 0xeb8d83a4ac400b33, 0x14a04d242d170e0c,
+        0xcb4bf2a796cd1622, 0xf64896c36a2a20ad, 0xefdb044c34546d60, 0x2d205b193e061a0c,
+        0x622679770f513f3d, 0x11971174d5f34905, 0x175661ca8b080237, 0x69328c22f3f7da9c,
+        0x1d49b3c82c374f1c, 0xebf423a902f2cdb0, 0xccd049a15b71dfaf, 0x1044bc338c7c0200,
+        0xfda0f3ed40012760, 0x3b96aecbabd3f522, 0xa45541dbec682461, 0x4e78951c3dec3333,
+        0x80358834d9b6d639, 0x2c59993d5f975f35, 0x61b9b2f8fb0351cc, 0x29c5f712120c54c4,
+        0x788004cd5f67d4b6, 0x4066f69f34b534ac, 0xa3c6198dbe5dfc82, 0x0a599b3ba2d4c309,
+        0x498fc4e90d139ef4, 0x01141c76d7fb7e21, 0x437d5cdedb1a3d5b, 0x5f9b42fee77b0ebf,
+        0x1d7969cf299fc3ac, 0x52c340735f71033c, 0x771603764cb7e46b, 0x4cff81a67eeea25d,
+        0x685a0a0837c3d8bf, 0xf35ae70b3237968e, 0x8b6c7b861c5d4bf0, 0x780bb3ec1c19830f,
+        0x4f4c8472ebc86bed, 0xdb6653cecacbeaf4, 0xa29c6e4f33653dd9, 0x384bd52f52ce0269,
+        0x4e824d76e702489a, 0x16787ecb58d4b2cf, 0x8839ceb3dc7b332a, 0x3be00f6c645190f3,
+        0x7ebd01b744b5806d, 0x9253e7b36a974489, 0xc6a5355c3973e7c8, 0x6f75de1b0e52677c,
+        0xed5c9c0e9e4fbf0f, 0x10867af3aeb15e47, 0xb2efd2aafae89705, 0x092cdbeb50e59f88,
+        0xd66a643947eaa6b6, 0x8186d014ebaa3549, 0x953c050a4fe60475, 0x7cd5f2ded1c67049,
+        0xf83f2536e201580a, 0x8980834a5db03c1f, 0x1c5fd1b57452d52b, 0x1c74d996d9e98d50,
+        0x35189e4679518eeb, 0x15f88bbb1ca5d9f3, 0x0863077bc62afe27, 0x49acfa6410839527,
+        0x7db5f6ddfb08e513, 0x4b6d4820a37abdd8, 0xb98f34cf5a2603f9, 0x750c64f3d249aa75,
+        0xbce0970bec8eab90, 0xcc8dfc6d8414e5e4, 0x2847ca5946bec510, 0x24dc49f279c3c39b,
+        0x99c156f57c7b27e3, 0xad6a986c02c5c0d7, 0x132d3026d356af66, 0x199b4178aac4bf4b,
+        0x872e07cb10958596, 0xde8980bc9a4a644b, 0x4e27cf5122425042, 0x52ea6abf4e4f3a2b,
+        0x3e1bf3327649a62c, 0xd6c59c05614e2160, 0xc089fde2ee047378, 0x717bd887f8e28f66,
+        0x1076713bb024d778, 0x9e2442eb551942fd, 0x2cca3b2d94c30929, 0x45dca8fcd6290e79,
+        0x5028029e069c172a, 0x2159d3f537442175, 0x7c07367e51df9d3a, 0x40a4a657c205da80,
+        0xf330ce5d86c81caa, 0xd738106e5ac41d67, 0x6097e0f5096952ac, 0x5c7549f847a5d592,
+        0xd7e3afe7dfbe9d3b, 0x31d5e738a584d77d, 0xa957a4aa322d2158, 0x0a514d1022e1da54,
+        0x176e63ba2a992abf, 0x8f76441f5964093b, 0xc0d292f01da74cc7, 0x0aec53551c993f61,
+        0x9f369d8b19de3510, 0xfafe5068cb20e561, 0x7507efef31a475b9, 0x3ec718e1828d1c09,
+        0xb6cf1fdab611d3cb, 0x809f4970314bf530, 0x232101c475d7aff9, 0x250397c79a9e6111,
+        0xa1f65df5e7fb4f90, 0xdc3205918a8090d6, 0x1e93c184bf55e356, 0x471b3864c4c9a6c3,
+        0x8183c5af12e52612, 0x94fb52c3c103afb1, 0xa44b10d26705e91e, 0x4c64dcfed79754c3,
+        0x75b642d051b36819, 0x3c1745d24e172480, 0x0c135db069556029, 0x080001269c9099f2,
+        0xdec3ef09b5c75c34, 0x3ec6885df4f3c3b0, 0x5dd4d8a76728c3db, 0x2b3ef954d3754110,
+        0xa232f7ce3653fcf9, 0x3398b504f9184fa6, 0xca06fe549c516763, 0x61936ece6a2d8448,
+        0xbc41fb19ccc16c07, 0x1e6cbf4b585144c7, 0xf69298c008dcbe4f, 0x502d68514ba64000,
+        0xcc17c574a082b5f8, 0xbb9dc29ca754d4f1, 0xf9a0f8d09a043699, 0x3d83faf9378988bd,
+        0x50056d1e4804cf8c, 0x07c30afc8457ed60, 0x8aeff2f11fe74e9b, 0x73ce84665505d8e3,
+        0x160dc45d3fffa6b4, 0xf1f41021d092ae2c, 0x128e09a576ab51a4, 0x7e53cb14e2f33479,
+        0xb376a3cc914b51dd, 0x2ecea5d3a3cdfbe9, 0x9199f90fbd9cfe86, 0x3b6bb30e4481df0e,
+        0x3e3fbf2efced65a5, 0x42a4c03f4c6e4329, 0x9e3d97eb5fc3a064, 0x088fc8b5cf705030,
+        0x0faef1cdd6c607e0, 0xe737cd66169c05cf, 0xd4f56b946e4c24bc, 0x6292672c17429caf,
+        0xd58632342ff2f809, 0x5ae476c29851c329, 0x79f14dcfe7ad7219, 0x175acb0995f48a0e,
+        0xb1b2fabbc4ca77a8, 0x4f86c0cc4a8f4512, 0x24b6ed15f08f8dd2, 0x11608672611a2ff9,
+        0x3850696e469990c8, 0x1cdae06eea9474e7, 0xd1b42faa9d902d5f, 0x0d2a4aac703c7f6c,
+        0x9881e9fe037bd415, 0x0e17eb5f8418d7cc, 0x87c5963ceaf0cdf8, 0x3edc85ab7c5be94c,
+        0xdd6eb301b1e35ac3, 0x9dbb4234951fba2f, 0x122b0a9bc05dab24, 0x3a469c62c44c7439,
+        0x9608cda89a7a6f5f, 0xaedadd70dc275fda, 0x680723e88389b393, 0x0298b4e52d289687,
+        0x8fbd509c7080859f, 0x5014cbc16f076ee7, 0x8637824ed04daac7, 0x36f0d527061917d0,
+        0xa97a6f719de258f1, 0x37c6dc9bf0938fb5, 0xff920cf25833fca1, 0x4f3e7a6c89526dfa,
+        0x3d9f6c28795fe863, 0xa9a7af7b07b37adb, 0xb643a249f239a0c8, 0x17a9582699f0f28a,
+        0x7ebaf1c130d91ba5, 0xab8cbecf080eca04, 0x7115c580a6a8ed35, 0x1a25e87eda87db8c,
+        0xc448a7f6368d4268, 0x55b436aee1ceb9ae, 0x359bdcba12a5a74e, 0x1f001afcc027f4d6,
+        0x1911ce385b5eaa8f, 0xbf3cfdea30113119, 0xa28bbee81c402e89, 0x17b0e4e8c146d214,
+        0x158f591f0fcb69b7, 0x6d8702c04e7e961c, 0xc6c6c5a605bac42e, 0x57574a2e0168c99c,
+        0x995cfde500f8d684, 0x49e516bbc93ecd09, 0x1eccd8ab6954752a, 0x675cc48b74f05c6c,
+        0x568c0dad7618bc69, 0xd56711a2ff24386d, 0x9f5c7630c7eb8da8, 0x1b9cf994ca3fd970,
+        0x23213f8918d99f62, 0x780f4abd6bcad7e0, 0xac4c52296150dbe6, 0x1c91a960f56197c7,
+        0x798e33be62d03c8c, 0x2bc70006c17519ab, 0x493b40567a806195, 0x1a3b82fedb28f54f,
+        0xbea62d9184b53c40, 0x2c7d1ef6e279324e, 0xdc03e7a3ea59d888, 0x50c36ac10f097a46,
+        0xb63002fcc2d29466, 0xe60e6d37d1161156, 0x6007924c5fc4a575, 0x4f04cd487153e643,
+        0x698c39b9d860a987, 0xb2718ffebfdcb14b, 0x0abe0b01d6c2d185, 0x54b68eb94543d3c8,
+        0x6aac0608a0ac13ac, 0xd077d0a17ca79a15, 0x8a92a8df72bfaec5, 0x12209cf3363098ae,
+        0xe001263b514103ef, 0x93af1b410ef6793c, 0x9d51d4be1a25d4c0, 0x64a83016e6435913,
+        0xac5240d2363125a7, 0x5a2a9686f50111f6, 0xf6071f439123120a, 0x32b4827253464cc7,
+        0x8399b986eec17733, 0x8ddd00f79dcde5ef, 0x3b7c15ff2f710f3e, 0x3eb04f00e638c885,
+        0x7de88d545311e539, 0x5c230084e4e0648c, 0xae7347844eae9f34, 0x201104f454f746ef,
+        0xff7382bfc4cca0d2, 0xb3476313bca00f11, 0xbff9d983407c83cf, 0x205732ebbe43c1c4,
+        0x4e324890b7c55f28, 0x2ff9347c301cdc84, 0xfac77aa7a9427735, 0x3a71c8ed02d63235,
+        0xc221115b1e703659, 0x2d12caba0afaf791, 0x6a4a6b6836417883, 0x34d1b5b4a5efda5d,
+        0xd57d21a5767f0039, 0x0104081ad707f56e, 0x269e8fab4621dce1, 0x342c0ad6cd8d132f,
+        0x302a1bd1e92ead96, 0x022d854642a98302, 0x2cc11d747b98ef54, 0x320a09df4a387afa,
+        0x017963c59db510b6, 0x430abf6b3d8416ae, 0x07021e452bca3604, 0x0fa559b6885f73cb,
+        0xe4ce8831ed988c3f, 0x1a81c8abf824186c, 0x40759a814e608cec, 0x446b2d6c5cb61d3e,
+        0xae183feaf6bb87ac, 0x687b7ac0d6c4b055, 0x0e64d5a84a776b5c, 0x722d5aa532190cbe,
+        0x4d5d44f906b6bdd0, 0x03b49b211dce0560, 0xadd86af007252a42, 0x761781b57e897690,
+        0x23aca2f662b26889, 0x87236b45d49fb73a, 0x9cb0095969ad2d19, 0x68e33f97365d1c2d,
+        0x4b28fc5a82927748, 0xd35e83814258cd4e, 0xc088f74691fdee48, 0x1d485db2278e722b,
+        0x783825efab5fbe78, 0xef4a71dc5325dc8c, 0x3821f78abbaa3e2a, 0x0455111c06767b7a,
+        0xd5c4520ae57c2260, 0x565e19619e9d3d5c, 0x7c807d5ef0b5a10f, 0x42c42de57dac980f,
+        0x4aae7444e6169fc3, 0xf6ebd6d1f2c5bfa9, 0x952230bc4d74b595, 0x5f0d74bf2f5187cb,
+        0x490d130e015496ef, 0xf9a0a1535e1f15a8, 0x3d2889605932fe91, 0x740fd8dcda502156,
+        0x38ea1d5e8955d85f, 0xba454e55f1186375, 0x6abca9da0d6d8852, 0x5bf7098919e83439,
+        0x93dab38f6488dee6, 0xd98028470b9f39c9, 0x31808b86d70f7acc, 0x2c2c1e77e2312b14,
+        0xdf2e42a0410330b5, 0xd09ef6cf10e41698, 0xcbbbe66e5c178f4f, 0x215f2fbca71fff93,
+        0x0a094b158eb5afc0, 0x46f549b90ba85c24, 0x96f039ebd6fa7f92, 0x7de6a5a2da7977dd,
+        0xc3b2ca7d483bb6e8, 0xb39f52a57d105903, 0x35337a67d2341cce, 0x7daadfe311a17788,
+        0xa7e6ffa40a3e20bf, 0x70524e7ebfaab19d, 0x5ac82e063b9e5be8, 0x5eaed71246de11a8,
+        0x59eea2457fbd124e, 0x931677181eb22eb0, 0xa8cbfe37fcd2ae45, 0x7b89d274e0c1851c,
+        0x50301e47e6ecb57c, 0xa0931c77eb7d7d3e, 0x09f5f82fa772279d, 0x6b7a02690f88be22,
+        0x5e92749fb2dd51c5, 0x940ac99aecbb641f, 0x46ca712e5b2a45e4, 0x41f46eaf17439fe3,
+        0x35bfd59f22946c26, 0x6ee1f70099588daf, 0x33f5b8ec16871805, 0x13f5c59ed284a8dd,
+        0xc446cf39c5341f8b, 0xac79ab4ba33410b5, 0x1b236933a89e85c0, 0x01666f2af1bd922f,
+        0x9fa09299e38881f5, 0x5ef76a87a04b642f, 0x6043f42cf9d9d202, 0x7680a41a288e8911,
+        0x52580cca7fcdca98, 0xdacd86b743cb9ea7, 0xcd2d4957547473e3, 0x5e940dc18c62d085,
+        0x6dbded195c7f8c6e, 0x9a1e1af30e0574a4, 0x71b6e9093a7e5a9b, 0x43ca6fc8f23ae238,
+        0xa0f69a1fe2586f89, 0x926e6d9b06001df1, 0xe14e7c2b781ec6fb, 0x6ccbd51e509bd556,
+        0xc99aec35fa669de5, 0x5f7e178eb3a5f1a8, 0xa650401ff1219848, 0x59dd15c5d4b5a7ac,
+        0x53fa9e98d54d0cf2, 0x6bb872dec5381904, 0xb5743b7a5337d1ea, 0x13cdffdd52a3ce48,
+        0x3a13d9711dd091c3, 0x857035c35c0a8dd2, 0x72b61ec5ec2b93f3, 0x3e46db2742aae511,
+        0x14d92a98221f8793, 0x4e530f6048bc71c3, 0x5e22777c61f66b78, 0x5ad3a93b63ff896f,
+        0xb99e356d82d8f09d, 0x73ebbfa9edc2c60b, 0x268b6c823ead498f, 0x2dd8a396ad1e5d28,
+        0xf0df11e32cd7161f, 0x6f5f5a171d2e5071, 0x155858e94ef7f036, 0x77f2218c5ba87d45,
+        0x8a1ac19e347e9a8f, 0xd37ce9188697af9c, 0x578fd3f49b670a95, 0x19a053e96a27b75e,
+        0xeaf9a69c9ee5f76e, 0xb5933f6d8a189c6c, 0x0170571f3ddb5f9e, 0x632e6423ecb21473,
+        0x7644ebbd3f6d941d, 0x13143bfe1da124f4, 0x915eb784fa13c010, 0x50299e233ca045c1,
+        0x06b18c322bb247b2, 0xd9dae976dcd7d574, 0x01e833aed5b853e6, 0x03644aed497fb686,
+        0x79eacbc5849de6d2, 0xe1bdea7b2ca7f73d, 0x0f3df64a2b6dae7b, 0x1c7ea577c4e4be40,
+        0x383c59df75f1eb7c, 0x232d453ecf26e557, 0x226a1c0bb8922fae, 0x7f6038be43609bba,
+        0xbc13ef64fd6c586b, 0x2bf80cd0cdbe003b, 0x51fb72e5bc9fbc47, 0x0552ba06e998949c,
+        0xa3b88b9bdfe1a830, 0xaaf608db47eb07e2, 0x5aa320120eed8779, 0x7bf7bf7094d379f0,
+        0x685d4ea056f75c29, 0xbb622a1ca4a208d7, 0x2ccd6a5d0cbd2783, 0x642fd524af61517c,
+        0xe8a287d0a0a6d922, 0x98dc6a339db51af7, 0x760a3a2e4fcf1a02, 0x31a9117945bba95f,
+        0x1386c0f6be139858, 0x61c3362106f0f783, 0x6807ddf735eb13cc, 0x713fc50f9304e69c,
+        0x5201b3facff24401, 0x6aa26764cb6de560, 0xb286dcab9c043cdf, 0x13101fc79e50a299,
+        0x676f5ef26c1f21c4, 0x9b65f3b0ae866139, 0x52bd7a6da864f797, 0x20e93e4d5ed04596,
+        0xeb089ae444c60a50, 0x5e29a119e79215a3, 0x8250cfa8ffa1da37, 0x2414829ae361e403,
+        0x3fc549a2f67bafa9, 0x9a72fd7c090fe5bd, 0xf43ee75452456d5a, 0x2c928508a15cba37,
+        0xda0014af68b3691e, 0x89a75ddc2a081a7b, 0xb80783836f2bd72e, 0x53d2f867a1ecd749,
+        0x5042b1a7fae6d592, 0xdcb64872c9902318, 0x8e3f4429f05e8d60, 0x750a82a7f3b1f502,
+        0x789e77b890eaaba4, 0xbb6b8b2592306808, 0x28888affaaf88fc0, 0x22f40ec206aa7361,
+        0xe5a9ed79dfe5c61f, 0xfafd95e3bd5ea04b, 0x5243be8c702195d0, 0x1df4e61aab6fefbc,
+        0x73a0cc63b13fb6c9, 0x49ac346c79022ea4, 0x4718b926297501d4, 0x2472adfa4553360c,
+        0xca6513449e03d17f, 0x8a41585fe6f734e7, 0x387e75403861146a, 0x1b998674dd74af78,
+        0xac6d7c3ba63e4d43, 0x2bc74b9084faa80f, 0xb19f4f32bf672d3e, 0x43d65f78a0686d17,
+        0x19eee453b1bb4844, 0xfd1654293b4741c7, 0x04c176a5171c3455, 0x76d92960f8885029,
+        0xe75bf85802fe4245, 0xbf1d9e877b81069a, 0x46038cbad03cc88c, 0x0195f710a0d151f3,
+        0xdaa73431462e68b1, 0x6c49a28b34856b6e, 0xa2b31135af5ac154, 0x149602f9569f2322,
+        0xa8470b55158495bd, 0x24394f208b89f4c7, 0x16cab49ff7fdc8c5, 0x2cc66e18834b04a8,
+        0xe8e50865215d2b66, 0xd097f1fd430f411f, 0x6de831982659cc52, 0x57717458f159cd0d,
+        0x1a5b977a780ff487, 0xd0de93b993b5f572, 0xd6f6c2a94ece33f7, 0x6dd0a94e3bb80b91,
+        0xf546dbdf263f184d, 0xe2810a168b6d3a33, 0xc939acc2f657b729, 0x681b6b33849ca482,
+        0xe40c044060e36a59, 0x05217c52f96f71ba, 0x4b437d4c7ef770c5, 0x61b7e01e558c3c76,
+        0xc28207b295cfbaf1, 0x6d6bf69964161314, 0x6c0802f2a878049b, 0x26f0a049dd8809e0,
+        0xaf9748dee6626210, 0x5f3eabec6eae8c7f, 0x66c34e8d8b79c9b6, 0x2301418f66788dc0,
+        0xc513319fb596a8a4, 0x318ac913690786e0, 0x9bb778fe9ff3c43b, 0x5bb900538cb43ba2,
+        0xd642f29d950f667f, 0xa6b27092d33f3c81, 0xdf6bdd9af65f8311, 0x650249fecf1d49f6];
 }

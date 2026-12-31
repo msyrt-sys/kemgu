@@ -47,7 +47,7 @@ for n in 1000 4000; do
     [ -n "$a" ] && [ "$a" = "$b" ] || kirmizi "n=$n son farklı (kapalı '$a', tahliye '$b')"
 done
 # yapı: 3 döngü bölgesi (calis, dongu_ref, calis_son) + kapanışlı döngü notlu
-nd=$(grep -c 'call i64 @kdl_tahliye_esik_ilk()' "$W/tah.ll"); nk=$(grep -c '; \[D-834\] tahliye: dongu kapali (f: desteksiz tip)' "$W/tah.ll")
+nd=$(grep -c 'call i64 @kdl_tahliye_esik_ilk()' "$W/tah.ll"); nk=$(grep -c '; \[D-834\] tahliye: dongu kapali (s: desteksiz tip)' "$W/tah.ll")
 nd=$((nd - 4))   # dongu_dizi (D-835) + calis_ham/ic_dongu/calis_ic (D-840); yapı denetimi ilk üçü sayar
 # [D-838] her döngü bölgesi elle-başlık kuralını etkinleştirir (runtime bayrağı)
 ne=$(grep -c 'call void @kdl_tahliye_etkinlestir()' "$W/tah.ll")
@@ -123,6 +123,17 @@ if "$KEMGU" --llvm test/tahliye/olcek.kem > "$W/o.ll" 2> "$W/o.err" && printf '%
     [ "$(cat "$W/o.say")" = "0 1 1" ] && echo "✓ tahsissiz döngüde bölge yok" || kirmizi "döngü bölgesi sayısı (bosluk adla canli): $(cat "$W/o.say") (beklenen 0 1 1)"
 else
     kirmizi "olcek.kem derlenemedi: $(head -3 "$W/o.err")"
+fi
+# [D-1622]-[D-1625] Birikme: her kip 5 milyon tur döner, 120 MB sanal belleğe sığar (önceki hâlleri 154-1069 MB tutuyordu).
+if "$KEMGU" --llvm test/tahliye/birikme.kem > "$W/b.ll" 2> "$W/b.err" && $CC -O1 -w -Iruntime "$W/b.ll" runtime/kdl_runtime.c -o "$W/b${EXE}" -lpthread -lm 2>> "$W/b.err"; then
+    bk=0
+    for k in $(sed -n 's/.*kip == "\([a-zA-Z_]*\)".*/\1/p' test/tahliye/birikme.kem); do
+        ( ulimit -v 120000 2>/dev/null; timeout 120 "$W/b${EXE}" $k > /dev/null 2>&1 ); rc=$?
+        [ "$rc" = 42 ] && bk=$((bk + 1)) || kirmizi "birikme ($k): çıkış $rc"
+    done
+    [ "$bk" = 15 ] && echo "✓ birikme: 15 kip 120 MB'a sığar" || kirmizi "birikme: $bk kip geçti (beklenen 15)"
+else
+    kirmizi "birikme.kem derlenemedi: $(head -3 "$W/b.err")"
 fi
 if [ "$hata" = 0 ]; then rm -rf "$W"; echo "✓ tahliye_dongu geçti"; exit 0; fi
 echo "🔴 tahliye_dongu BAŞARISIZ (çalışma dizini $W)"; exit 1

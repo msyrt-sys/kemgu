@@ -19,6 +19,9 @@
  * canlı kopya (eski tampon bölgede sızar; bölge kapanışında topluca serbest).
  */
 #include <stddef.h>
+#if __STDC_HOSTED__
+#include <string.h>
+#endif
 
 typedef struct {
     void *veri;
@@ -99,7 +102,7 @@ static void kdl_dizi_buyut(KdlBolge *rho, KdlDizi *d, int32_t yeni_kap, size_t e
 KdlDizi *kdl_dizi_olustur(KdlBolge *rho, int32_t eleman_byte) {
     KdlDizi *d = (KdlDizi *)kdl_bolge_ayir(rho ? rho : kdl_global_bolge_al(),
                                           sizeof(KdlDizi));
-    if (!d) return NULL;
+    if (!d) kdl_panik("bellek bitti");   /* [D-1580] derleyici sonucu `nonnull dereferenceable(32)` bildirir */
     d->veri = NULL;
     d->boyut = 0;
     d->kapasite = 0;
@@ -280,7 +283,14 @@ KdlDizi *kdl_metin_baytlari_r(KdlBolge *rho, const char *s) {
     KdlDizi *d = kdl_dizi_olustur(b, 1);
     if (!d || !s) return d;
     int32_t n = 0;
+#if __STDC_HOSTED__
+    {   /* [D-1616] strlen sozcuk/vektor adimlidir; bayt dongusu 8 KiB metinde kopyanin 15 kati suruyordu */
+        size_t u = strlen(s);
+        n = u < (size_t)(INT32_MAX - 1) ? (int32_t)u : INT32_MAX - 1;
+    }
+#else
     while (s[n] != '\0' && n < INT32_MAX - 1) n++;
+#endif
     if (n == 0) return d;
     kdl_dizi_kapasite_ayarla(b, d, n);
     if (d->kapasite < n) kdl_panik("bellek bitti");   /* [D-1071] eskiden sessizce boş dizi */

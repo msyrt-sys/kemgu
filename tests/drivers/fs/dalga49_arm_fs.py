@@ -45,10 +45,12 @@ FAT_YENI = EXT_YENI[:16384]
 
 def konuk(w, ad, kaynak):
     s = kaynak.read_text(encoding='utf-8')
-    bas = s.index('işlev av_fat_sektor_yaz(')
+    bas = s.index('işlev av_fat_durum(')
     son = s.index('işlev kv_ext2_zaman(', bas)
     yazma = s[bas:son]
     for once, tur, adres in (
+        ('eğer vblk_flush(base)!=0 { ver hata("FAT32 durum flush"); }', 'durum', '0'),
+        ('eğer vblk_zincir(base,lba,1,n*512)!=0 { ver hata("FAT32 toplu yazma"); }', 'fat', 'lba'),
         ('eğer vblk_yaz(base,lba)!=0 { ver hata("FAT32 yazma"); }', 'fat', 'lba'),
         ('eğer yazildi ve vblk_flush(base)!=0 { ver hata("FAT32 flush"); }', 'evre', 'asama olarak tam64'),
         ('eğer vblk_yaz((*a).disk.taban,(*a).bas+ofs/512+((i/512) olarak tam64))!=0 { ver hata("ext2 VirtIO yazma"); }',

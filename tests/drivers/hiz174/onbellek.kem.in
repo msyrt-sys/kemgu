@@ -1,0 +1,41 @@
+// Python: 2*256*256 karşılaştırma. Dolu tabloda hem isabet hem ıskalama.
+kullan drivers::ortak::bayt::{ bayt_sifir };
+küresel değişken arama: tam32=0;
+işlev main() -> tam32 {
+    eşleş onbellek_yeni(512,256) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken c: Onbellek=v;
+        değişken b: Dizi<dtam8> = bayt_sifir(512);
+        değişken i: tam32=0;
+        iken i<256 {
+            eşleş onbellek_koy(&değişken c,i olarak tam64,b,yanlış) { hata(e)=>{ver 2;} tamam(v)=>{} }
+            i=i+1;
+        }
+        güvensiz { arama=0; }
+        i=0;
+        iken i<256 {
+            eğer bul(&değişken c,255)<0 veya bul(&değişken c,777)!= -1 { ver 3; }
+            i=i+1;
+        }
+        güvensiz { yazdir_tam(arama); eğer arama<256 veya arama>512 { ver 4; } }
+        // Hepsi aynı kovada. Başa isabet, kirli kurban ve plan sırası.
+        i=0;
+        iken i<256 {
+            eşleş onbellek_koy(&değişken c,(512*(i+1)) olarak tam64,b,doğru) { hata(e)=>{ver 5;} tamam(v)=>{} }
+            i=i+1;
+        }
+        i=0;
+        iken i<128 {
+            eşleş onbellek_oku(&değişken c,(512*(i+1)) olarak tam64) { hata(e)=>{ver 6;} tamam(v)=>{} }
+            i=i+1;
+        }
+        eşleş onbellek_koy(&değişken c,9,b,yanlış) { tamam(v)=>{ver 7;} hata(e)=>{} }
+        değişken plan: Dizi<OnbellekKaydi> = onbellek_plan(c);
+        eğer dizi_boyut(plan)!=256 veya dizi_al(c.kayitlar,0).lba!=129*512 { ver 8; }
+        i=0;
+        iken i<256 {
+            eğer dizi_al(plan,i).lba!=(512*(1+(i+128)%256)) olarak tam64 { ver 9; }
+            i=i+1;
+        }
+    } }
+    ver 0;
+}

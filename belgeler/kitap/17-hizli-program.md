@@ -87,6 +87,54 @@ işlev main() -> tam32 {
 -1
 ```
 
+## Dört ölçümü birlikte karşılaştır
+
+Bir şerit, vektördeki tek bir değerdir. Dört değeri birden eşikle
+karşılaştırınca her şerit için doğru veya yanlış elde edersin.
+`vektor_bit_say` doğru olanları sayar. Son grupta dört öğeden
+az kalırsa kalanları tek tek işle. Sınırı aşan yükleme panik üretir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev say(d: Dizi<tam32>) -> tam32 {
+    değişken n = dizi_boyut(d);
+    değişken i = 0;
+    değişken adet = 0;
+    değişken eşik: vektör<tam32, 4> = vektor_doldur(10);
+    iken n - i >= 4 {
+        değişken grup: vektör<tam32, 4> = vektor_yukle(d, i);
+        adet = adet + vektor_bit_say(vektor_buyuk(grup, eşik));
+        i = i + 4;
+    }
+    iken i < n {
+        eğer d[i] > 10 { adet = adet + 1; }
+        i = i + 1;
+    }
+    ver adet;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [11, 10, 9, 12, 13];
+    değişken boş_dizi: Dizi<tam32> = [];
+    yazdir_tam(say(d));
+    yazdir_tam(say(boş_dizi));
+    ver 0;
+}
+```
+```cikti
+3
+0
+```
+
+İlk gruptan 11 ve 12, son adımdan 13 geçti. Eşiğe eşit olan 10 geçmedi.
+Sayaç gövdede başka bir çağrıyla da değişiyorsa adımın sabit olduğunu
+varsayma. Tamsayı toplamı taşınca sarar. Kesirli sayıları farklı sırada
+toplamak yuvarlamayı değiştirebilir. Bu yüzden sonuçları karşılaştırırken
+eşik çevresini, boş girdiyi ve eksik grubu da dene.
+
+Aynı girdiyi ve derleme seçeneklerini koru. Mümkünse yürütülen komutları
+say. Süre ölçüyorsan işlemciyi sabitle ve birkaç kez çalıştır.
+Yük altında yüzde üçün altındaki farkı kazanç sayma.
+
 ## Alıştırma 1
 
 Puanları 7, 2 ve 2 olan adaylardan ilk en küçük puana sahip olanın
@@ -110,4 +158,4 @@ ortanca değişir miydi?
 
 [Çözümü aç](cozumler.md#ders-17-3)
 
-[İlk bölüme dön](01-baslangic.md)
+[Sonraki bölüm · Bir rota bul](18-rota.md)

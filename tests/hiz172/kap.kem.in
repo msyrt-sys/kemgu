@@ -1,0 +1,19 @@
+işlev değiş<T>(a: Dizi<T>, j: tam32, v: T) -> T {
+    değişken eski: T = a[j];
+    dizi_yaz(a, j, v);
+    ver eski;
+}
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken a: Dizi<tam32> = dizi_olustur(127);
+    değişken k = 0;
+    iken k < 127 { dizi_ekle(a, t + k); k = k + 1; }
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < n {
+        değişken j = (i + t) % 127;
+        değişken x = değiş(a, j, i % 259);
+        s = s + (x olarak tam64);
+        i = i + 1;
+    }
+    ver s;
+}

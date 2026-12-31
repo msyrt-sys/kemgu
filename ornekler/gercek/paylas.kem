@@ -1,0 +1,107 @@
+// Ödeme emrindeki hatayı sonuç tipleriyle taşır, kalan kuruşları sırayla dağıtır.
+// Girdi → kuruş/kişi
+// Örnek → 17/4 → 5 4 4 4
+kullan girdi::*;
+
+yapı Emir {
+    tutar: tam32;
+    kişi: tam32;
+}
+
+işlev çöz(s: metin) -> sonuç<Emir, metin> {
+    değişken çift = böl(s, 47);
+    eğer dizi_boyut(çift) != 2 {
+        ver hata("biçim");
+    }
+    eşleş sayı(çift[0], 0, 1000000) {
+        hiç => {
+            ver hata("tutar");
+        }
+        değer(n) => {
+            eşleş sayı(çift[1], 1, 100) {
+                hiç => {
+                    ver hata("kişi");
+                }
+                değer(k) => {
+                    ver tamam(Emir { tutar: n, kişi: k });
+                }
+            }
+        }
+    }
+}
+
+işlev dağıt(e: Emir) -> sonuç<metin, metin> {
+    değişken pay = e.tutar / e.kişi;
+    değişken kalan = e.tutar % e.kişi;
+    değişken çıktı: Dizi<tam32> = dizi_olustur(e.kişi);
+    değişken toplam = 0;
+    değişken i = 0;
+    iken i < e.kişi {
+        değişken bu = pay;
+        eğer i < kalan {
+            bu = bu + 1;
+        }
+        dizi_ekle(çıktı, bu);
+        toplam = toplam + bu;
+        i = i + 1;
+    }
+    eğer toplam != e.tutar {
+        ver hata("toplam");
+    }
+    ver tamam(liste(çıktı));
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    eşleş çöz(s) {
+        hata(neden) => {
+            ver hata(neden);
+        }
+        tamam(emir) => {
+            ver dağıt(emir);
+        }
+    }
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Ödeme emrindeki hatayı sonuç tipleriyle taşır, kalan kuruşları sırayla dağıtır.");
+    yazdir_metin("Girdi → kuruş/kişi");
+    yazdir_metin("Örnek → paylas '17/4'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

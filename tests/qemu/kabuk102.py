@@ -28,7 +28,7 @@ AY = '2026-07\n Pzt Sal Çar Per Cum Cmt Paz\n'+'\n'.join(
 # Birinci işten önce boru kurma. ELF çocukları PID sırasını ilerletir.
 OTURUM = [
     ('kimlik', 'kok 0 0'), ('isler', ''), ('ps', ''),
-    ('baslat hesap uzun &', 'pid=1'),
+    ('baslat hesap uzun surekli &', 'pid=1'),
     ('oldur -DURDUR 1', '[1] durdu'),
     ('isler', '[1] hesap durdu pid=1'), ('ps', '1 durdu hesap N'),
     ('arka 1', ''), ('arka 1', 'HATA is durmuyor'),
@@ -36,10 +36,10 @@ OTURUM = [
     ('sonlandir %1', ''), ('isler', '[1] hesap sonlandi pid=1'),
     ('onplan %1', '[hesap pid=1 SONLANDIRILDI: sonlandir (kullanici)]'),
     ('echo $?', '143'), ('on 1', 'HATA is bulunamadi'), ('bekle 1', 'HATA pid bulunamadi'),
-    ('isler', ''), ('baslat hesap uzun &', 'pid=2'), ('oldur -SONLANDIR 2', ''),
+    ('isler', ''), ('baslat hesap uzun surekli &', 'pid=2'), ('oldur -SONLANDIR 2', ''),
     ('bekle %2', '[hesap pid=2 SONLANDIRILDI: sonlandir (kullanici)]'),
     ('sonuc', '143'), ('oldur -DURDUR 2', 'HATA pid bulunamadi'),
-    ('baslat hesap uzun &', 'pid=3'), ('oldur -DURDUR 3', '[3] durdu'),
+    ('baslat hesap uzun surekli &', 'pid=3'), ('oldur -DURDUR 3', '[3] durdu'),
     ('arka 3', ''), ('sonlandir %3', ''),
     ('onplan %3', '[hesap pid=3 SONLANDIRILDI: sonlandir (kullanici)]'),
     ('cd /ev', ''), ('pwd', '/ev'), ('mkdir /ev/yeni', ''),

@@ -31,13 +31,13 @@ genel işlev kur(n: tam32) -> Kap { ver Kap { alan: 1 }; }
             raise ValueError(f"Arayüz kararlılığı: {eski} → {yeni}, fark={fark}")
 
 
-def simgeler(dosyalar, ortak):
+def simgeler(dosyalar, ortak, ic=False):
     gorulen = {}
     say = Counter()
     for yol in dosyalar:
         kod = yol.read_text(encoding="utf-8")
         for govde in re.findall(r"^define .*?^\}", kod, re.S | re.M):
-            if govde.startswith(("define internal ", "define private ")):
+            if not ic and govde.startswith(("define internal ", "define private ")):
                 continue
             ad = govde.partition("@")[2].partition("(")[0]
             if ad in gorulen and (not govde.startswith("define linkonce_odr ")
@@ -94,12 +94,15 @@ def dort(d, p, ay, cc, rt, clang):
     # Her birim dosyasını ayrı üret. Modül nesnelerini iki ana birimle bağla.
     tek = d / "tek.ll"
     tek.write_bytes(kos(proje, cc, "--llvm", "ana.kem").stdout)
+    # Tek birimde dışarıdan çağrılmayan işlev `internal` yazılır. Ayrı birimde
+    # genel kalır: dışa açıkların hepsi bulunmalı, fazlası tek birimde de olmalı.
     beklenen = simgeler([tek], False)
+    hepsi = simgeler([tek], False, True)
 
     def denetle(dosyalar):
         adlar = simgeler(dosyalar, "ortak" in p.sekiller)
-        if adlar != beklenen:
-            raise ValueError(f"Tek ve ayrı birim tanımları farklı: {adlar ^ beklenen}")
+        if not beklenen <= adlar <= hepsi:
+            raise ValueError(f"Tek ve ayrı birim tanımları farklı: {(beklenen - adlar) | (adlar - hepsi)}")
 
     bagla("tek", [tek])
     moduller = [derle(ad, "--birim-modul", ad) for ad in p.kaynak if ad != "ana"]

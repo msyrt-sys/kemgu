@@ -1,0 +1,8 @@
+stdlib/paralel.kem	calistir_surucu_konak calistir_stdlib_check calistir_stdlib_ithal calistir_altin_cikti calistir_uretilenler
+stdlib/gruplu.kem	calistir_surucu_konak calistir_stdlib_check calistir_stdlib_ithal calistir_altin_cikti calistir_uretilenler
+test/stdlib/test_paralel.kem	calistir_surucu_konak calistir_stdlib_check calistir_stdlib_ithal calistir_altin_cikti
+test/stdlib/test_gruplu.kem	calistir_surucu_konak calistir_stdlib_check calistir_stdlib_ithal calistir_altin_cikti
+tests/paralel216/*	calistir_surucu_konak
++tests/drivers/mk/216-paralel.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex216*	calistir_belge_baglari calistir_surucu_konak
+otomasyon/chatgpt/codex216*	calistir_belge_baglari

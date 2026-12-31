@@ -266,3 +266,20 @@ C009 ek gözlem (F1): yerel `dosya_adi(i: tam32)->metin` yardımcı adı C LLVM 
 
 ## S002 — Ortak bayt sınır denetiminde tam32 taşması
 F5 kalıcı olumsuz test: üç baytlık tamponda `bayt_sinirda(b, 2147483647, 2147483647)` yanlışlıkla doğru dönüyordu; `imza_esit(b, 2147483647, "x")` exit=134 ve `PANIK: dizi sınır ihlali (i=2147483647, boyut=3)` üretti. Toplama yerine önce ofsetin tampon içinde olduğunu, sonra uzunluğun kalan alana sığdığını denetleyerek düzeltildi. `tests/drivers/sinir/ortak_bayt_test.kem` iki kalıcı regresyon içerir.
+
+## C180-001 — Çift başvuruda açık tip argümanlı yöntem çağrısının tanısı
+
+`belgeler/dil/KEMGU_Dil_Tanimi_1.0.md` içinde 731. satırdaki örneği
+`build/c180_001.kem` olarak kaydedince iki derleyici de üçüncü satırı reddediyor.
+
+```kemgu
+yapı S { n: tam32; }
+uygula S { işlev oku<T>(&kendin, x: T) -> tam32 { ver kendin.n; } }
+işlev al(rr: &&S) -> tam32 { ver rr.oku::<tam32>(1); }
+```
+
+- `build/kurucu --check build/c180_001.kem` → `hata[T044]` (3:50, çıkış 1). Belge bu kodu bekliyor.
+- `build/kemgu --check build/c180_001.kem` → `hata[T007]` (3:37, çıkış 1). `build/codegen` de aynı tanıyı verdi.
+
+Örnek kütüphane kullanmıyor. Derleyici ve dil tanımı dalga tabanı
+`93a415e7c` ile aynı. `calistir_belge154` bu örnekte duruyor.

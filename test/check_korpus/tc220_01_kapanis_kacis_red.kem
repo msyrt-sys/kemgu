@@ -1,0 +1,27 @@
+// [D-1440] Kapanış parametresindeki başvuru; yapıda, seçimlikte, dizide, takma adla ya da iç kapanışla dışarıdaki kaba konamaz (G006).
+yapı R { p: &tam32; }
+yapı Dis { r: R; k: tam32; }
+yapı G<T> { v: T; }
+çeşit C { A(&tam32), B(R), Z }
+yapı K { xs: Dizi<&tam32>; }
+işlev u(f: işlev(&tam32) -> tam32) { değişken n: tam32 = 9; f(&n); }
+işlev ur(f: işlev(R) -> tam32) { değişken n: tam32 = 9; f(R { p: &n }); }
+işlev ud(f: işlev(Dis) -> tam32) { değişken n: tam32 = 9; f(Dis { r: R { p: &n }, k: 1 }); }
+işlev us(f: işlev(Dizi<seçimlik<&tam32>>) -> tam32) { değişken n: tam32 = 9; f([değer(&n)]); }
+işlev ug(f: işlev(G<&tam32>) -> tam32) { değişken n: tam32 = 9; f(G { v: &n }); }
+işlev uc(f: işlev(C) -> tam32) { değişken n: tam32 = 9; f(C::A(&n)); }
+işlev uk(f: işlev(işlev() -> tam32) -> tam32) { değişken s = [7]; f(|| s[0]); }
+işlev ek(d: Dizi<&tam32>, x: &tam32) { dizi_ekle(d, x); }
+işlev a1(d: Dizi<R>) { ur(|w: R| { dizi_ekle(d, w); ver 0; }); }
+işlev a2(d: Dizi<&tam32>) { ud(|w: Dis| { dizi_ekle(d, w.r.p); ver 0; }); }
+işlev a3(d: Dizi<&tam32>) { us(|w: Dizi<seçimlik<&tam32>>| { için o: w { eşleş o { değer(p) => { dizi_ekle(d, p); } hiç => { } } } ver 0; }); }
+işlev a4(d: Dizi<&tam32>) { ug(|w: G<&tam32>| { dizi_ekle(d, w.v); ver 0; }); }
+işlev a5(d: Dizi<&tam32>) { uc(|w: C| { eşleş w { C::A(p) => { dizi_ekle(d, p); } _ => { } } ver 0; }); }
+işlev a6(d: Dizi<işlev() -> tam32>) { uk(|w: işlev() -> tam32| { dizi_ekle(d, w); ver 0; }); }
+işlev b1(d: Dizi<&tam32>) { u(|p: &tam32| { değişken e = d; değişken g = e; dizi_ekle(g, p); ver 0; }); }
+işlev b2(d: Dizi<&tam32>) { u(|p: &tam32| { değişken k = K { xs: d }; dizi_ekle(k.xs, p); ver 0; }); }
+işlev b3(d: Dizi<Dizi<&tam32>>) { u(|p: &tam32| { için e: d { dizi_ekle(e, p); } ver 0; }); }
+işlev b4(d: Dizi<&tam32>) { u(|p: &tam32| { değişken e = d; ek(e, p); ver 0; }); }
+işlev b5(d: Dizi<&tam32>) { u(|p: &tam32| { değişken g = || { değişken h = || { dizi_ekle(d, p); ver 0; }; ver h(); }; ver g(); }); }
+işlev b6(f: işlev() -> Dizi<&tam32>) { u(|p: &tam32| { değişken g = f; dizi_ekle(g(), p); ver 0; }); }
+işlev main() -> tam32 { ver 0; }

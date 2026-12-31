@@ -1,0 +1,42 @@
+// onbellek_plan eski baştan taramayla aynı kayıtları AYNI SIRADA vermeli: bu sıra diske yazma sırasıdır.
+işlev eski_plan(c: Onbellek) -> Dizi<tam64> {
+    değişken xs: Dizi<tam64> = []; değişken i: tam32=0;
+    değişken kalan: tam32=dizi_boyut(c.kayitlar);
+    iken kalan>0 { eğer c.kayitlar[i].kirli { dizi_ekle(xs,c.kayitlar[i].lba); dizi_ekle(xs,c.kayitlar[i].surum); } i=c.sonra[i]; kalan=kalan-1; }
+    ver xs;
+}
+işlev main() -> tam32 {
+    değişken r: tam64=220;
+    değişken tur: tam32=0;
+    iken tur<40 {
+        eşleş onbellek_yeni(512,1+tur%9) { hata(e)=>{ver 1;} tamam(v)=>{
+            değişken c: Onbellek=v;
+            değişken adim: tam32=0;
+            iken adim<300 {
+                r=r*48271%2147483647;
+                değişken lba: tam64=(r>>5)%14;
+                değişken b: Dizi<dtam8> = bayt_sifir(512);
+                b[3]=(adim&255) olarak dtam8;
+                eğer (r>>9)%3==0 { eşleş onbellek_oku(&değişken c,lba) { hata(e)=>{} tamam(x)=>{} } }
+                değilse { eşleş onbellek_koy(&değişken c,lba,b,(r>>11)%2==0) { hata(e)=>{} tamam(x)=>{} } }
+                değişken e: Dizi<tam64> = eski_plan(c);
+                değişken p: Dizi<OnbellekKaydi> = onbellek_plan(c);
+                eğer dizi_boyut(p)*2!=dizi_boyut(e) { ver 2; }
+                değişken i: tam32=0;
+                iken i<dizi_boyut(p) {
+                    eğer p[i].lba!=e[2*i] veya p[i].surum!=e[2*i+1] { ver 3; }
+                    eğer değil p[i].kirli veya dizi_boyut(p[i].veri)!=512 { ver 4; }
+                    i=i+1;
+                }
+                // Ara sıra en eskiyi ya da ortadakini onayla: temiz kayıt kirlilerin arasında kalır.
+                eğer dizi_boyut(p)>0 ve (r>>13)%3==0 {
+                    değişken k: tam32=((r>>15)%(dizi_boyut(p) olarak tam64)) olarak tam32;
+                    eşleş onbellek_onay(&değişken c,p[k].lba,p[k].surum) { hata(e)=>{ver 5;} tamam(x)=>{} }
+                }
+                adim=adim+1;
+            }
+        } }
+        tur=tur+1;
+    }
+    ver 0;
+}

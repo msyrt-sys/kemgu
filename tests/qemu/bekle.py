@@ -65,66 +65,145 @@ def konuk_izle(surec, komut, seri):
         except FileNotFoundError:
             return 0
 
-    surec.kemgu_iz = saat, boy
+    # Yeniden bağlanan soketlerde dosya yerine alınan bayt sayısı var.
+    surec.kemgu_iz = saat, seri if callable(seri) else boy
     return saat
 
 
-@contextmanager
-def dosya_bildirimi(yol):
-    """UART yazımında veya QMP soketi oluşturulunca uyan. Sonucu her zaman asıl kâhin belirler."""
-    if yol is None or sys.platform != 'linux':
-        yield None
-        return
+class EkranIzi:
+    """Yalnız hedefle eşleşen satır sayısının yeni rekoru ilerlemedir."""
+
+    def __init__(self, surec, hedef, adim):
+        self.iz = getattr(surec, 'kemgu_iz', None)
+        self.hedef, self.adim = hedef, adim
+        self.en_iyi = 0
+
+    def gozle(self, veri):
+        # Farklı aday satırlar ve farklı kareler birbirini tamamlayamaz.
+        n = self.adim
+        sayi = sum(veri[i:i+n] == self.hedef[i:i+n] for i in range(0, len(self.hedef), n))
+        self.en_iyi = max(self.en_iyi, sayi)
+
+    def __call__(self, _):
+        return self.en_iyi, self.iz[1](None) if self.iz else 0
+
+
+def _dosya_izle(yol):
     import ctypes
-    import select
     c = ctypes.CDLL(None)
     if not hasattr(c, 'inotify_init1') or not hasattr(c, 'inotify_add_watch'):
-        yield None
-        return
+        return None
     fd = c.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
     if fd < 0:
+        return None
+    # Dizin için IN_CREATE, seri dosya için IN_MODIFY ve IN_CLOSE_WRITE.
+    maske = 0x100 if Path(yol).is_dir() else 0x02 | 0x08
+    if c.inotify_add_watch(fd, os.fsencode(yol), maske) < 0:
+        os.close(fd)
+        return None
+    return fd
+
+
+@contextmanager
+def dosya_bildirimi(yol, surec=None, aralik=.01):
+    """UART, QMP soketi veya süreç çıkışında uyan. Sonucu kâhin belirler."""
+    if callable(yol):
+        # Aynı UART üzerinde ardışık satırlar açık izleyiciyi paylaşabilir.
+        yield yol
+        return
+    if sys.platform != 'linux':
         yield None
         return
+    import select
+    from math import ceil
+    # İlk okumadan önce izle. Dosya yoksa QMP durumunu eski aralıkla
+    # yokla, ama konuk çıkarsa bu aralığın dolmasını da bekleme.
+    fd = _dosya_izle(yol) if yol is not None else None
+    cikis = None
     try:
-        # İlk okumadan önce izle. Henüz oluşmayan dosyada eski yoklama
-        # aralığı korunur. Dizin için IN_CREATE, seri dosya için
-        # IN_MODIFY ve IN_CLOSE_WRITE.
-        maske = 0x100 if Path(yol).is_dir() else 0x02 | 0x08
-        if c.inotify_add_watch(fd, os.fsencode(yol), maske) < 0:
+        if hasattr(os, 'pidfd_open') and isinstance(surec, subprocess.Popen):
+            try:
+                cikis = os.pidfd_open(surec.pid)
+            except OSError:
+                pass
+        if fd is None and cikis is None:
             yield None
             return
         olaylar = select.poll()
-        olaylar.register(fd, select.POLLIN)
+        for izlenen in (fd, cikis):
+            if izlenen is not None:
+                olaylar.register(izlenen, select.POLLIN)
 
         def degisimi_bekle(kalan):
-            # UART susarken de süreç çıkışı ve ilerleme sınırını denetle.
-            if olaylar.poll(min(250, max(1, int(kalan*1000)))):
-                os.read(fd, 4096)
+            sinir = aralik if fd is None else .25
+            for kaynak, olay in olaylar.poll(ceil(min(sinir, kalan) * 1000)):
+                if kaynak == fd and olay & select.POLLIN:
+                    os.read(fd, 4096)
         yield degisimi_bekle
     finally:
-        os.close(fd)
+        if cikis is not None:
+            os.close(cikis)
+        if fd is not None:
+            os.close(fd)
+
+
+def konuk_tiki(oku):
+    """Bu sayacın birimi saniye değil. Doğrudan tik_bekle ile kullanılır."""
+    oku.kemgu_tik = True
+    return oku
+
+
+def _olay(oku):
+    if getattr(oku, 'kemgu_tik', False) is True:
+        raise ValueError('konuk tiki için tik_bekle kullanın')
 
 
 def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
-          ilerleme=None, saat=time.monotonic, bildirim=None):
-    iz = getattr(surec, 'kemgu_iz', None)
-    if iz and sure <= 60:
+          ilerleme=None, saat=time.monotonic, bildirim=None, tavan=None):
+    # Eski olay beklemeleri, varsa izlenen vCPU ve UART ilerlemesini kullanır.
+    _olay(oku)
+    _olay(saat)
+    if not callable(saat):
+        raise TypeError('saat saniye döndüren bir çağrı olmalı')
+    iz = getattr(surec, 'kemgu_iz', None) if sure <= 60 or tavan is not None else None
+    if iz:
         if saat is time.monotonic:
             saat = iz[0]
         if ilerleme is None:
             ilerleme = iz[1]
-    with dosya_bildirimi(bildirim) as degisim:
-        return _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim)
+    with dosya_bildirimi(bildirim, surec, aralik) as degisim:
+        return _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim, iz, tavan=tavan)
 
 
-def _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim):
+def konak_bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None, bildirim=None):
+    """Konak süresi. HLT ve UART trafiği bu son tarihi değiştiremez."""
+    _olay(oku)
+    with dosya_bildirimi(bildirim, surec, aralik) as degisim:
+        return _bekle(ad, oku, uygun, sure, aralik, surec, None, time.monotonic, degisim)
+
+
+def vcpu_bekle(ad, oku, uygun=bool, *, surec, sure=15, aralik=.01, bildirim=None):
+    """Yalnız çalışan konuğun işi. HLT'de geçen süre veya tik hedefi için kullanma."""
+    _olay(oku)
+    iz = getattr(surec, 'kemgu_iz', None)
+    if not iz or iz[0] is time.monotonic:
+        raise ValueError('vCPU saati ölçülemiyor')
+    with dosya_bildirimi(bildirim, surec, aralik) as degisim:
+        return _bekle(ad, oku, uygun, sure, aralik, surec, None, iz[0], degisim,
+                      iz if sure <= 60 else None)
+
+
+def _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim, iz=None, *, tik=False, tavan=None):
     # Sabit üst sınır, sahte ilerleme ve durmuş vCPU için de geçerli.
     etkin = ilerleme is not None or saat is not time.monotonic
-    iz = getattr(surec, 'kemgu_iz', None) if sure <= 60 else None
     bas = time.monotonic()
-    sinir = sure * (4 if etkin else 1)
+    # İzlenmeyen kısa tik beklemesinin eski konak tavanını da koru.
+    sinir = sure if tik and not iz and sure <= 60 else sure * (4 if etkin else 1)
     # Sahte seri hareketi ve hiç koşmayan vCPU için de sonlu bütçe.
     son = bas + (min(55, sinir) if iz else sinir)
+    if tavan is not None:
+        # PXE açılışında mevcut uzun tavanı koru. Durma penceresi yine 15 sn.
+        son = bas + tavan
     ilk = saat()
     durma = ilk + sure
     son_cpu, hareket = ilk, bas
@@ -144,7 +223,7 @@ def _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim):
                 hareket = duvar
             if iz:
                 # Durdurulmuş QEMU'da bile QMP birkaç zaman dilimi tüketir.
-                if simdi - son_cpu >= .1:
+                if not tik and simdi - son_cpu >= .1:
                     son_cpu, hareket = simdi, duvar
                 kalan = min(kalan, hareket + min(sure, 15) - duvar)
             kalan = min(kalan, durma - simdi)
@@ -170,7 +249,7 @@ def gozle(ad, sure, denetle, *, surec=None, aralik=.1):
     def ornek():
         denetle()
         return time.monotonic() - bas
-    return bekle(ad, ornek, lambda gecen: gecen >= sure, sure=sure+2, aralik=aralik, surec=surec)
+    return konak_bekle(ad, ornek, lambda gecen: gecen >= sure, sure=sure+2, aralik=aralik, surec=surec)
 
 
 def seri_oku(yol):
@@ -201,14 +280,31 @@ def qmp_baglan(yol, surec, *, sure=10, okuma_suresi=10):
             sock.close()
             raise
 
-    return bekle(f'QMP bağlantısı {yol}', dene, lambda s: isinstance(s, socket.socket),
-                 sure=sure, surec=surec, bildirim=Path(yol).parent)
+    return konak_bekle(f'QMP bağlantısı {yol}', dene, lambda s: isinstance(s, socket.socket),
+                        sure=sure, surec=surec, bildirim=Path(yol).parent)
 
 
-def tik_bekle(oku, adet=2, *, surec=None):
-    ilk = oku()
-    return bekle(f'konuk tik sayacı {ilk}+{adet}', oku, lambda n: n-ilk >= adet,
-                 sure=5, aralik=.002, surec=surec)
+def tik_bekle(oku, adet=2, *, ilk=None, surec=None, sure=5, aralik=.002, ad='konuk tik sayacı'):
+    """Yalnız konuk sayacı ilerlemedir. Konak saati durmayı ve tavanı sınırlar."""
+    if type(adet) is not int or adet <= 0:
+        raise ValueError('pozitif tam tik sayısı gerekli')
+    if ilk is None:
+        ilk = oku()
+    if type(ilk) is not int or ilk < 0:
+        raise ValueError('konuk sayacı işaretsiz tam sayı olmalı')
+    once = ilk
+
+    def say():
+        nonlocal once
+        n = oku()
+        if type(n) is not int or n < once:
+            raise AssertionError(f'{ad}: geçersiz tik {once} → {n}')
+        once = n
+        return n
+
+    iz = getattr(surec, 'kemgu_iz', None) if sure <= 60 else None
+    return _bekle(f'{ad} {ilk}+{adet}', say, lambda n: n-ilk >= adet, sure, aralik,
+                  surec, lambda n: n, time.monotonic, None, iz, tik=True)
 
 
 def tam_seri(ad, oku, beklenen, surec, sure, *, seri=None):

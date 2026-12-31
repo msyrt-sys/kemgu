@@ -1,0 +1,60 @@
+kullan drivers::ag::http::*;
+kullan drivers::zaman::rtc::{ RtcAn };
+// Her pencerede aynı işlem 32 kez. Değerler başarısızsa sayım kullanılmaz.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken h: HttpBaslik=http_yeni();
+    değişken i: tam32=0;
+    değişken s: metin="";
+    değişken bas: tam64=masa_profil_saat();
+    iken i<32 {
+        eğer değil http_ilk(&değişken h,"GET /belge/deneme.html HTTP/1.1",yanlış) { ver 1; }
+        i=i+1;
+    }
+    bildir("ilk ",bas);
+    eğer h.hedef!="/belge/deneme.html" { ver 2; }
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        h=http_yeni();
+        eğer değil http_alan(&değişken h,"Host: ornek.test:8080") veya
+            değil http_alan(&değişken h,"Content-Type: application/octet-stream") veya
+            değil http_alan(&değişken h,"Content-Length: 1048576") { ver 3; }
+        i=i+1;
+    }
+    bildir("alan ",bas);
+    eğer h.boy!=1048576 veya h.sunucu!="ornek.test:8080" veya h.icerik_turu!="application/octet-stream" { ver 4; }
+    i=0; bas=masa_profil_saat();
+    iken i<32 { s=http_indirme_istegi("/belge/deneme.html","ornek.test:8080",2048); i=i+1; }
+    bildir("yaz ",bas);
+    eğer metin_uzunluk(s)<100 { ver 5; }
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        eşleş http_goreli("/belge/deneme.html?ham") { hata(e)=>{ ver 6; } tamam(y)=>{ s=y; } }
+        i=i+1;
+    }
+    bildir("yol ",bas);
+    eğer s!="belge/deneme.html" { ver 7; }
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        s=http_tarih(RtcAn {yil:2026,ay:1,gun:1,saat:0,dakika:0,saniye:0}); i=i+1;
+    }
+    bildir("tarih ",bas);
+    eğer s!="Thu, 01 Jan 2026 00:00:00 GMT" { ver 8; }
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        eğer değil http_alan(&değişken h,"Connection: keep-alive") veya h.kapat { ver 9; }
+        i=i+1;
+    }
+    bildir("bag ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        eşleş http_url("http://ornek.test:8080/belge/deneme.html") { hata(e)=>{ver 10;} tamam(u)=>{s=u.yol;} }
+        i=i+1;
+    }
+    bildir("url ",bas);
+    eğer s!="/belge/deneme.html" { ver 11; }
+    i=0; bas=masa_profil_saat();
+    iken i<32 { s=http_mime("/diskler/usb0p2/bin/dosya.bin"); i=i+1; }
+    bildir("mime ",bas);
+    eğer s!="application/octet-stream" { ver 12; }
+    ver 0;
+}

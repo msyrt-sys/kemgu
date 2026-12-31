@@ -1,0 +1,82 @@
+// Beklenen alanlar python3 -c "print(int(''.join(f'{n:02}' for n in [23,57,23,57,1,0])))"
+// 65534'ten başlayan X, Y, sol, SYN. Son olay iki farklı anda gelebilir.
+sabit VM_QUEUE_NOTIFY: tam64=80;
+küresel değişken zil: tam32=0;
+küresel değişken iade: tam32=0;
+küresel değişken sun: tam32=0;
+küresel değişken olay_son: tam32=2;
+küresel değişken yeni_olay: mantıksal=yanlış;
+küresel değişken bozuk: tam32= -1;
+küresel değişken cikti: tam64=0;
+küresel değişken sira_hata: mantıksal=yanlış;
+çıplak işlev vblk_dsb() {}
+çıplak işlev vblk_o16(p: tam64) -> dtam16 {
+    güvensiz {
+        eğer p==AVT_USED+2 { ver olay_son olarak dtam16; }
+        eğer p==AVT_OLAY veya p==AVT_OLAY+8 { ver 3 olarak dtam16; }
+        eğer p==AVT_OLAY+10 veya p==AVT_OLAY+16 { ver 1 olarak dtam16; }
+        eğer p==AVT_OLAY+18 { ver 272 olarak dtam16; }
+        ver 0 olarak dtam16;
+    }
+}
+işlev vblk_o32(p: tam64) -> tam32 {
+    eğer p<AVT_USED { ver 1; }
+    eğer p<AVT_OLAY {
+        eğer (p-AVT_USED)%8==0 { ver 8; }
+        değişken id: tam32=(((p-AVT_USED-4)/8) olarak tam32)+2;
+        id=id%64;
+        güvensiz { eğer id==bozuk { ver 64; } }
+        ver id;
+    }
+    eğer p==AVT_OLAY+4 { ver 23; }
+    eğer p==AVT_OLAY+12 { ver 57; }
+    ver 1;
+}
+işlev vblk_y16(p: tam64,v: dtam16) {
+    güvensiz {
+        eğer p==AVT_AVAIL+2 { sun=(v olarak tam32)&65535; }
+        değilse {
+            eğer (v olarak tam32)!=iade { sira_hata=doğru; }
+            iade=iade+1;
+        }
+    }
+}
+işlev vblk_y32(p: tam64,v: tam32) {
+    güvensiz {
+        // Kesme onayı sırasında Y ve SYN geldiyse tekrar oku.
+        eğer p==100 ve yeni_olay { olay_son=2; }
+        eğer p==80 {
+            eğer sun!=iade { sira_hata=doğru; }
+            zil=zil+1;
+        }
+    }
+}
+işlev kg_yaz64(p: tam64,v: tam64) {
+    güvensiz { cikti=cikti*100+v; }
+}
+işlev main() -> tam32 {
+    değişken e: AvtEksen=AvtEksen {min:0,max:99};
+    değişken tur: tam32=0;
+    iken tur<4 {
+        değişken t: AvTablet=AvTablet {aygit:0,dma:0,kullanilan:65534,hazir:0,sinir_x:e,sinir_y:e,
+            son_x:0,son_y:0,x:0,y:0,sol:yanlış,once_sol:yanlış,tik:yanlış,tik_x:0,tik_y:0};
+        güvensiz {
+            zil=0; iade=0; sun=0; cikti=0;
+            eğer tur==1 { olay_son=0; }
+            eğer tur==2 { bozuk=2; }
+            eğer tur==3 { bozuk= -1; olay_son=65535; yeni_olay=doğru; }
+            değişken r: tam64=av_elf_fare(&değişken t,0,100,100);
+            eğer tur==1 {
+                eğer r!=1 veya cikti!=0 veya iade!=2 { ver 61; }
+                olay_son=2; r=av_elf_fare(&değişken t,0,100,100);
+            }
+            eğer sira_hata { ver 62; }
+            eğer tur==2 {
+                eğer r!= -5 veya iade!=2 veya sun!=2 veya cikti!=0 { ver 63; }
+            } değilse eğer r!=0 veya iade!=4 veya sun!=4 veya cikti!=235723570100 { ver 64; }
+            eğer (tur%2==1 ve zil!=2) veya (tur%2==0 ve zil!=1) { ver 65; }
+        }
+        tur=tur+1;
+    }
+    ver 0;
+}

@@ -1,0 +1,22 @@
+// [D-1415] Sınırı yazılı parametreyle sınırlı yapı: alan, iç içe, sınırın argümanı, `uygula`, özellik imzası.
+özellik P { işlev p(&kendin) -> tam32; }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı Kap<T: P> { ic: T; }
+yapı Kc<A, T: Cv<A>> { a: A; ic: T; }
+yapı Dis<U: P> { k: Kap<U>; l: Dizi<Kap<U>>; }
+yapı Dis5<U, V: Cv<U>> { k: Kc<U, V>; }
+yapı S { n: tam32; }
+uygula P için S { işlev p(&kendin) -> tam32 { ver kendin.n; } }
+uygula Cv<tam64> için S { işlev c(&kendin) -> tam64 { ver 8589934592 + (kendin.n olarak tam64); } }
+özellik Oy<U: P> { işlev o(&kendin, k: Kap<U>) -> tam32; }
+uygula<U: P> Kap<U> { işlev z(&kendin, k: Kap<U>) -> tam32 { ver k.ic.p() + kendin.ic.p(); } }
+uygula<U: P> Oy<U> için Dis<U> { işlev o(&kendin, k: Kap<U>) -> tam32 { ver k.z(kendin.k) + kendin.l[0].ic.p(); } }
+işlev topla<U: P>(d: Dis<U>) -> tam32 { ver d.k.ic.p() + d.l[0].ic.p(); }
+işlev main() -> tam32 {
+    değişken k: Kap<S> = Kap { ic: S { n: 3 } };
+    değişken d: Dis<S> = Dis { k: k, l: [Kap { ic: S { n: 4 } }] };
+    yazdir_tam(topla(d)); yazdir_tam(d.o(k));
+    değişken e: Dis5<tam64, S> = Dis5 { k: Kc { a: 1, ic: S { n: 9 } } };
+    eğer e.k.ic.c() == 8589934601 { yazdir_tam(9); }
+    ver 0;
+}

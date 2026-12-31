@@ -1,0 +1,11 @@
+özellik Oku {
+    işlev oku(&kendin) -> tam32;
+    işlev al(&kendin) -> tam32 { ver kendin.oku(); }
+}
+yapı S { n: tam32; }
+uygula Oku için S { işlev oku(&kendin) -> tam32 { ver kendin.n; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 42 };
+    yazdir_tam(s.al());
+    ver 0;
+}

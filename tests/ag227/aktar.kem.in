@@ -1,0 +1,51 @@
+kullan drivers::kripto::chacha20_poly1305::{ kripto_sifir };
+
+// Kurulu iki yön, 94 = SSH_MSG_CHANNEL_DATA. 1024 * 16384 = 16 MiB.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken s: SshOturum=ssh_oturum_bos();
+    s.tampon=kag_ayir(65536);
+    s.fd=kag_ad_ile_bagla("10.0.2.100",9213,1);
+    eğer s.fd<0 veya s.tampon==0 { ver 31; }
+    değişken k: Dizi<sabitsüre<dtam8>> =kripto_sifir(16);
+    değişken m: Dizi<sabitsüre<dtam8>> =kripto_sifir(32);
+    s.gelen=ssh_sifre_kur(2,k,k,m);
+    k[0]=sabitsüre_olustur(1 olarak dtam8);
+    m[0]=sabitsüre_olustur(1 olarak dtam8);
+    s.giden=ssh_sifre_kur(2,k,kripto_sifir(16),m);
+    s.dolgu_tohumu=kripto_sifir(32);
+    değişken i: tam32=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<ADET {
+        değişken nokta: SshBolgeNoktasi=ssh_bolge_isaretle();
+        eşleş ssh_oku_ham(&değişken s,sis_tik()+6000) {
+            hata(e)=>{ kag_satir(e); ver 32; }
+            tamam(b)=>{
+                eğer dizi_boyut(b)!=16393 veya b[0]!=94 veya ssh_dort_oku(b,1)!=0 veya ssh_dort_oku(b,5)!=16384 { ver 33; }
+                değişken j: tam32=0;
+                iken j<16384 {
+                    eğer b[j+9]!=((i+(i>>8)*7+j*37) olarak dtam8) { ver 34; }
+                    j=j+1;
+                }
+            }
+        }
+        ssh_bolge_don(nokta);
+        i=i+1;
+    }
+    bildir("al ",bas);
+    bas=masa_profil_saat();
+    i=0;
+    iken i<ADET {
+        değişken nokta: SshBolgeNoktasi=ssh_bolge_isaretle();
+        değişken b: Dizi<dtam8> =dizi_olustur(16393);
+        dizi_ekle(b,94 olarak dtam8);
+        ssh_dort(b,0); ssh_dort(b,16384);
+        değişken j: tam32=0;
+        iken j<16384 { dizi_ekle(b,(i+(i>>8)*7+j*37) olarak dtam8); j=j+1; }
+        eğer değil ssh_yaz_ham(&değişken s,b) { ver 35; }
+        ssh_bolge_don(nokta);
+        i=i+1;
+    }
+    eğer sis_al(s.fd,s.tampon,1)!=1 veya sis_bayt_al(s.tampon)!=255 { ver 36; }
+    bildir("yaz ",bas);
+    ver sis_kapat(s.fd);
+}

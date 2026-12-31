@@ -68,7 +68,9 @@ genel işlev sirali_konum<T>(xs: Dizi<T>, hedef: T) -> tam32 {
 genel işlev sirali_ekle<T>(xs: Dizi<T>, x: T) -> Dizi<T> {
     değişken konum: tam32 = sirali_konum(xs, x);
     değişken n: tam32 = sirali_boyut(xs);
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken boy = 0;
+    eğer n < 2147483647 { boy = n + 1; }
+    değişken sonuc: Dizi<T> = dizi_olustur(boy);
     değişken i: tam32 = 0;
     iken i < konum {
         dizi_ekle(sonuc, xs[i]);
@@ -87,9 +89,32 @@ genel işlev sirali_ekle<T>(xs: Dizi<T>, x: T) -> Dizi<T> {
 genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     değişken na: tam32 = sirali_boyut(a);
     değişken nb: tam32 = sirali_boyut(b);
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken boy = 0;
+    eğer na <= 2147483647 - nb { boy = na + nb; }
+    değişken sonuc: Dizi<T> = dizi_olustur(boy);
     değişken i: tam32 = 0;
     değişken j: tam32 = 0;
+    // Sabit tur sayısı sonuç dizisinin tek geçişte doldurulmasını sağlar.
+    // Eşitlikte sol, sırasız karşılaştırmada sağ seçilir.
+    eğer boy > 0 ve na > 0 ve nb > 0 {
+        değişken k = 0;
+        // C206-001 gereği yerel ad, ilk işlevinin adından farklı.
+        değişken başlangıç = a[0];
+        iken k < boy {
+            değişken x = başlangıç;
+            eğer j == nb { x = a[i]; i = i + 1; }
+            değilse eğer i == na { x = b[j]; j = j + 1; }
+            değilse {
+                değişken sol = a[i];
+                değişken sağ = b[j];
+                eğer sol <= sağ { x = sol; i = i + 1; }
+                değilse { x = sağ; j = j + 1; }
+            }
+            dizi_ekle(sonuc, x);
+            k = k + 1;
+        }
+        ver sonuc;
+    }
     iken i < na ve j < nb {
         eğer a[i] <= b[j] {
             dizi_ekle(sonuc, a[i]);
@@ -110,40 +135,143 @@ genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     ver sonuc;
 }
 
+// Her turda hedefin tamamı yazılır. Eşi olmayan son dilim de taşınır.
+işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
+    değişken baş = 0;
+    iken baş < n {
+        değişken orta = n;
+        eğer en < n - baş { orta = baş + en; }
+        değişken son = n;
+        eğer en < n - orta { son = orta + en; }
+        değişken sol = baş;
+        değişken sağ = orta;
+        // Küçük girdide tüketilmeyen başı yeniden yükleme.
+        eğer n < 1024 {
+            // Her iki başı tut. Karşılaştırmadan sonra yalnız tüketilen
+            // başı yenile. Eşit ve sırasız çiftte yine önce sol taraf alınır.
+            eğer sağ < son {
+                değişken a = kaynak[sol];
+                değişken b = kaynak[sağ];
+                iken sol < orta ve sağ < son {
+                    eğer b < a {
+                        hedef[baş] = b;
+                        sağ = sağ + 1;
+                        eğer sağ < son { b = kaynak[sağ]; }
+                    } değilse {
+                        hedef[baş] = a;
+                        sol = sol + 1;
+                        eğer sol < orta { a = kaynak[sol]; }
+                    }
+                    baş = baş + 1;
+                }
+            }
+        } değilse {
+            // İki adayı da oku. Sağ yalnız sıkı küçüklükte öne geçer.
+            iken sol < orta ve sağ < son {
+                değişken a = kaynak[sol];
+                değişken b = kaynak[sağ];
+                değişken seç = a;
+                eğer b < a { seç = b; sağ = sağ + 1; }
+                değilse { sol = sol + 1; }
+                hedef[baş] = seç;
+                baş = baş + 1;
+            }
+        }
+        iken sol < orta {
+            hedef[baş] = kaynak[sol];
+            sol = sol + 1;
+            baş = baş + 1;
+        }
+        iken sağ < son {
+            hedef[baş] = kaynak[sağ];
+            sağ = sağ + 1;
+            baş = baş + 1;
+        }
+    }
+}
+
 // Artan uzunluklu sıralı dilimleri birleştir. Geçici dizi bir kez kurulur.
 // Eşitlikte soldakini seçerek özgün sırayı ve dizinin kimliğini koru.
 genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken n = dizi_boyut(xs);
     eğer n < 2 { ver xs; }
-    değişken ara: Dizi<T> = dizi_olustur(n);
-    için x: xs { dizi_ekle(ara, x); }
-    değişken en = 1;
-    iken en < n {
-        değişken baş = 0;
-        iken baş < n - en {
-            değişken orta = baş + en;
-            değişken son = n;
-            eğer en < n - orta { son = orta + en; }
-            değişken sol = baş;
-            değişken sağ = orta;
-            değişken i = baş;
-            iken i < son {
-                eğer sağ == son veya (sol < orta ve değil (xs[sağ] < xs[sol])) {
-                    ara[i] = xs[sol];
+    // Artan sırayı doğrula. Sıkı azalan girdide eşit çift yoktur,
+    // dolayısıyla ters çevirmek kararlıdır. NaN her iki yolu da kapatır.
+    eğer n >= 16 {
+        değişken j = 1;
+        eğer xs[0] <= xs[1] {
+            iken j < n ve xs[j - 1] <= xs[j] { j = j + 1; }
+            eğer j == n { ver xs; }
+        } değilse {
+            iken j < n ve xs[j] < xs[j - 1] { j = j + 1; }
+            eğer j == n {
+                değişken sol = 0;
+                iken sol < n / 2 {
+                    değişken sağ = n - 1 - sol;
+                    değişken t = xs[sol];
+                    xs[sol] = xs[sağ];
+                    xs[sağ] = t;
                     sol = sol + 1;
-                } değilse {
-                    ara[i] = xs[sağ];
-                    sağ = sağ + 1;
                 }
-                i = i + 1;
-            }
-            iken baş < son {
-                xs[baş] = ara[baş];
-                baş = baş + 1;
+                ver xs;
             }
         }
-        eğer en >= n - en { ver xs; }
-        en = en * 2;
+    }
+    değişken ara: Dizi<T> = dizi_olustur(n);
+    // İki ikiliyi aynı karşılaştırma sırasıyla birleştir. Eşit ve
+    // sırasız çiftlerde sol önce gelir. Ara diziye yalnız sonucu yaz.
+    değişken k = 0;
+    iken k <= n - 4 {
+        değişken a = xs[k];
+        değişken b = xs[k+1];
+        değişken c = xs[k+2];
+        değişken d = xs[k+3];
+        eğer b < a { değişken t = a; a = b; b = t; }
+        eğer d < c { değişken t = c; c = d; d = t; }
+        değişken ilk = a;
+        değişken ikinci = b;
+        değişken üçüncü = c;
+        eğer c < a {
+            ilk = c;
+            ikinci = a;
+            üçüncü = b;
+            eğer d < a { ikinci = d; d = b; üçüncü = a; }
+            değilse eğer d < b { üçüncü = d; d = b; }
+        } değilse eğer c < b {
+            ikinci = c;
+            üçüncü = b;
+            eğer d < b { üçüncü = d; d = b; }
+        }
+        dizi_ekle(ara, ilk);
+        dizi_ekle(ara, ikinci);
+        dizi_ekle(ara, üçüncü);
+        dizi_ekle(ara, d);
+        k = k + 4;
+    }
+    eğer k < n - 1 {
+        değişken a = xs[k];
+        değişken b = xs[k+1];
+        eğer b < a { değişken t = b; b = a; a = t; }
+        eğer k < n - 2 {
+            değişken c = xs[k+2];
+            eğer c < a { değişken t = c; c = b; b = a; a = t; }
+            değilse eğer c < b { değişken t = c; c = b; b = t; }
+            dizi_ekle(ara, a);
+            dizi_ekle(ara, b);
+            dizi_ekle(ara, c);
+        } değilse { dizi_ekle(ara, a); dizi_ekle(ara, b); }
+    } değilse eğer k < n { dizi_ekle(ara, xs[k]); }
+    değişken gecicide = doğru;
+    değişken en = 4;
+    iken en < n {
+        eğer gecicide { sirali_gecis(ara, xs, n, en); }
+        değilse { sirali_gecis(xs, ara, n, en); }
+        gecicide = değil gecicide;
+        eğer en >= n - en { en = n; } değilse { en = en * 2; }
+    }
+    eğer gecicide {
+        değişken i = 0;
+        iken i < n { xs[i] = ara[i]; i = i + 1; }
     }
     ver xs;
 }
@@ -151,3 +279,40 @@ genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
 // AÇIK SORU: import/isim-alanı sistemi gelince sirali_dogrula ve
 // sirali_konum, karsilastir.kem sirali_mi ile arama.kem alt_sinir'a
 // devredilip buradan silinmeli (tek-kaynak).
+
+/// @başvuru
+/// @ad sirali_boyut xs öğelerini sayar. | Boşsa 0.
+/// @ad sirali_dogrula xs içinde ardışık öğelerin azalmadığını sınar. | NaN varsa yanlış.
+/// @ad sirali_konum Hedefin ilk ekleme indisini bulur. | xs sıralı olmalı.
+/// @ad sirali_ekle x’i ekleyip yeni bir sıralı dizi verir. | xs sıralı olmalı.
+/// @ad birlestir_sirali a ile b’yi kararlı biçimde tek dizide birleştirir. | İki girdi de sıralı olmalı.
+/// @ad hizli_sirala xs öğelerini yerinde kararlı biçimde sıralar. | Öğeler karşılaştırılabilmeli.
+/// @örnek Sıra bozmadan ekleme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [3, 1, 5];
+///     yazdir_tam(sirali_boyut(d));
+///     durum(sirali_dogrula(d));
+///     liste(hizli_sirala(d));
+///     yazdir_tam(sirali_konum(d, 2));
+///     liste(sirali_ekle(d, 2));
+///     değişken e: Dizi<tam32> = [2, 4];
+///     liste(birlestir_sirali(d, e));
+///     ver 0;
+/// }
+/// @çıktı
+/// 3
+/// hayır
+/// 1,3,5
+/// 1
+/// 1,2,3,5
+/// 1,2,3,4,5
+/// @son

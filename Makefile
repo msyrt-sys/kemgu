@@ -100,6 +100,8 @@ export EXE
 # rc=124 (sahte kirmizi). Degisken bosken sembollestirici aninda yanitliyor;
 # kod ayni. Bir test takiminin sonucu dis sunucuya bagli olamaz.
 export DEBUGINFOD_URLS :=
+# tr_TR yerelinde [a-z] araligi "i" harfini kapsamaz: sed/grep/kabuk desenleri adlari sessizce atliyordu.
+export LC_COLLATE := C
 
 # [D-476] ASan + YUKSEK ASLR ENTROPISI — modern Linux cekirdeklerinde CAKISIYOR.
 #
@@ -170,7 +172,7 @@ $(BUILD)/test_simd_llvm$(EXE): $(TESTDIR)/test_simd_llvm.c | $(BUILD)
 KDL_RUNTIME_ICE := $(wildcard runtime/kdl_*.inc runtime/kdl_*.h) runtime/kdl_bolge.c
 # Kullanıcı programları bununla bağlanır; -O0 iken dizi ve metin işleri 3 kat yavaştı (D-1045).
 $(BUILD)/kdl_runtime.o: runtime/kdl_runtime.c $(KDL_RUNTIME_ICE) | $(BUILD)
-	$(CC) $(CFLAGS) -O2 -c -o $@ $<
+	$(CC) $(CFLAGS) -O3 -c -o $@ $<
 
 # MMIO Foundation runtime (host/mock modu — global tampon, segfault-siz).
 # Bare-metal volatile varyant icin: calistir_mmio_bare_metal (-DKEMGU_BARE_METAL).
@@ -385,6 +387,7 @@ calistir_modul_cifti: $(BUILD)/codegen$(EXE)
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/dizi_sinir_harness.sh
+	@python3 -B tests/konuk_hiz/kapi.py $(BUILD)/kemgu$(EXE)
 
 # Lambda/closure codegen V2 (D-071): Sınıf B 4 örnek → doğru exit (closure çalışır).
 calistir_lambda_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
@@ -692,6 +695,7 @@ calistir_kripto_check: $(BUILD)/kemgu$(EXE) | $(BUILD)
 #   eklenmesi o adimin SON isidir (kapi o onarimin dogrulamasidir).
 calistir_kripto_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@bash test/kripto_kosum_harness.sh
+	@python3 -B tests/kripto_hiz/kapi.py
 	@python3 -B tests/drivers/d70/kapi.py --takim
 
 # ARM64 (aarch64) cross-compile dogrulama — DGX Spark / Android NDK altyapisi
@@ -4862,7 +4866,7 @@ kapi_sinifi_derleyici: \
 	calistir_alan_uyari calistir_anahtar_kelime_kapisi calistir_arayuz calistir_arm64_test \
 	calistir_artimli calistir_birim \
 	calistir_kullanici_metin \
-	calistir_bolge_tembel calistir_bolge_yonlendirme \
+	calistir_bolge_tembel calistir_bolge_yonlendirme calistir_bayt_gorunum \
 	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_inceleme calistir_abi_imza calistir_modul_cifti calistir_anotasyon calistir_esdeger calistir_check_kapisi \
 	calistir_codegen_bootstrap \
 	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk \
@@ -5298,7 +5302,7 @@ test_tumu: calistir_bm_x86_dosyalar
 
 .PHONY: calistir_bm_x86_duzenle
 test_tumu: calistir_bm_x86_duzenle
-calistir_bm_x86_duzenle: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_bm_x86_duzenle: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tools/codex/duzenle_tampon_test.kem
 	@SUREC_SENARYO=duzenle bash test/bm_x86_surec_harness.sh
 
@@ -5389,7 +5393,7 @@ calistir_kem_os_pc_matris_mbr:
 
 .PHONY: calistir_kem_os_ayristirici
 test_tumu: calistir_kem_os_ayristirici
-calistir_kem_os_ayristirici: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_kem_os_ayristirici: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/bulanik/,$(addsuffix _test.kem,acpi madt fadt elf bmp bolum bolum_uyum dalga16 ag17)) tests/drivers/fs/fat32_bozuk_test.kem
 	@SUREC_KAHIN=bozuk_elf_kahin bash test/bm_x86_surec_harness.sh
 
@@ -5405,7 +5409,7 @@ calistir_bm_x86_klavye16: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/b
 
 .PHONY: calistir_bm_x86_program15
 test_tumu: calistir_bm_x86_program15
-calistir_bm_x86_program15: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_bm_x86_program15: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/program_test.kem tests/drivers/ekran/bmp_test.kem
 	@SUREC_KAHIN=program15_kahin bash test/bm_x86_surec_harness.sh
 
@@ -5435,7 +5439,7 @@ calistir_bm_x86_belge15: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm
 
 .PHONY: calistir_bm_x86_pci16
 test_tumu: calistir_bm_x86_pci16
-calistir_bm_x86_pci16: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_bm_x86_pci16: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/acpi/mcfg_test.kem tests/drivers/pci/port16_test.kem
 	@SUREC_KAHIN=pci16_kahin bash test/bm_x86_surec_harness.sh
 
@@ -5446,13 +5450,13 @@ calistir_bm_x86_msi: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86
 
 .PHONY: calistir_bm_x86_disk_hata
 test_tumu: calistir_bm_x86_disk_hata
-calistir_bm_x86_disk_hata: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_bm_x86_disk_hata: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ahci/kurtarma_test.kem
 	@SUREC_KAHIN=disk_hata_kahin bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_bm_x86_usb_hub
 test_tumu: calistir_bm_x86_usb_hub
-calistir_bm_x86_usb_hub: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_bm_x86_usb_hub: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/hub_test.kem
 	@SUREC_KAHIN=usb_hub_kahin bash test/bm_x86_surec_harness.sh
 
@@ -5460,13 +5464,13 @@ calistir_bm_x86_usb_hub: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm
 # H7j depolama matrisinde bellek aygıtının MBR/GPT satırları.
 calistir_bm_x86_disk: calistir_bm_x86_ramdisk
 test_tumu: calistir_bm_x86_ramdisk
-calistir_bm_x86_ramdisk: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_bm_x86_ramdisk: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/blok/ram_test.kem
 	@SUREC_KAHIN=ramdisk_kahin bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_bm_x86_kapat
 test_tumu: calistir_bm_x86_kapat
-calistir_bm_x86_kapat: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_bm_x86_kapat: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/acpi/s5_test.kem
 	@SUREC_KAHIN=kapat_kahin bash test/bm_x86_surec_harness.sh
 
@@ -5534,6 +5538,8 @@ calistir_bm_x86_tcp_kayip: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/
 
 .PHONY: calistir_bm_x86_tcp_secenek
 test_tumu: calistir_bm_x86_tcp_secenek
+# KVM alış bildirimlerini birleştirir ve sayaç sıfır kalır.
+calistir_bm_x86_tcp_secenek: private export KEMGU_HIZLANDIRICI := tcg
 calistir_bm_x86_tcp_secenek: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/bm_x86_nic_harness.sh secenek
 
@@ -5593,7 +5599,7 @@ calistir_bm_x86_paket: $(PAKET_DEPOSU_ON) $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$
 
 .PHONY: calistir_bm_x86_usb_ag
 test_tumu: calistir_bm_x86_usb_ag
-calistir_bm_x86_usb_ag: $(PAKET_DEPOSU_ON) $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_bm_x86_usb_ag: $(PAKET_DEPOSU_ON) $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/cdc_ecm_test.kem
 	@bash test/bm_x86_nic_harness.sh usb_ag
 
@@ -5806,6 +5812,12 @@ test_tumu: calistir_tahliye_dongu
 calistir_tahliye_dongu: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@CC_ASAN="$(CC_ASAN)" ASAN_FLAGS="$(ASAN_FLAGS)" ASAN_RUN="$(ASAN_RUN)" bash test/tahliye_dongu_harness.sh
 
+# [D-1650] Bayt görünümü: IR sayımı, rastgele programlarda görünüm açık/kapalı eşit çıktı, ASan + her turda tahliye.
+.PHONY: calistir_bayt_gorunum
+test_tumu: calistir_bayt_gorunum
+calistir_bayt_gorunum: $(BUILD)/codegen$(EXE)
+	@CC_ASAN="$(CC_ASAN)" ASAN_RUN="$(ASAN_RUN)" python3 -B -X utf8 test/bayt_gorunum.py --derleyici "$<"
+
 .PHONY: calistir_x86_usb_cok_uc
 test_tumu: calistir_x86_usb_cok_uc
 calistir_x86_usb_cok_uc: $(X86_KAHIN_ON)
@@ -5824,7 +5836,7 @@ calistir_x86_usb_cikar_tak: $(X86_KAHIN_ON)
 
 .PHONY: calistir_x86_dsdt
 test_tumu: calistir_x86_dsdt
-calistir_x86_dsdt: $(X86_KAHIN_ON)
+calistir_x86_dsdt: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/acpi/dsdt_alan_test.kem
 	@SUREC_KAHIN=dsdt_kahin bash test/bm_x86_surec_harness.sh
 

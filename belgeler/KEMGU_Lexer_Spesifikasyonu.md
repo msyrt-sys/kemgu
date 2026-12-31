@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/anahtar.md).
+
 # KEMGU Lexer Spesifikasyonu
 
 **Sürüm:** 0.1  

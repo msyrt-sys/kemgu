@@ -302,3 +302,98 @@ genel işlev k_esit_mi<T, E>(a: KSonuc<T, E>, b: KSonuc<T, E>) -> mantıksal {
     }
     ver yanlış;
 }
+
+/// @başvuru
+/// @ad tamam_yap d değerinden başarı sonucu kurar. | Hata tipi bağlamdan gelmeli.
+/// @ad hata_yap h değerinden hata sonucu kurar. | Başarı tipi bağlamdan gelmeli.
+/// @ad basarili_mi r’nin tamam kolunda olduğunu sınar. | Hatada yanlış.
+/// @ad basarisiz_mi r’nin hata kolunda olduğunu sınar. | Başarıda yanlış.
+/// @ad ya_da Başarı değerini veya hatada varsayilan değerini verir. | Hata bilgisi atılır.
+/// @ad harita r’nin başarı değerini f ile dönüştürür. | Hata değişmeden geçer.
+/// @ad harita_hata r’nin hata değerini f ile dönüştürür. | Başarı değişmeden geçer.
+/// @ad bagla r başarılıysa f’nin sonucunu verir. | Hatada f çağrılmaz.
+/// @ad sonuc_to_opsiyonel r’nin başarı değerini seçimliğe çevirir. | Hatada hiç.
+/// @ad sonuc_hata_opsiyonel r’nin hatasını seçimliğe çevirir. | Başarıda hiç.
+/// @ad opsiyonel_to_sonuc opt içeriğinden başarı sonucu üretir. | Boşsa hata_degeri ile hata.
+/// @ad KSonuc Başarıyı veya hatayı iki seçimlik alanda taşıyan uyumluluk yapısıdır. | Alanlar kapalı, k_tamam veya k_hata kullan.
+/// @ad k_tamam d değerinden başarılı KSonuc kurar. | Hata tipi bağlamdan gelmeli.
+/// @ad k_hata h değerinden hatalı KSonuc kurar. | Başarı tipi bağlamdan gelmeli.
+/// @ad k_basarili_mi r içinde başarı değeri olduğunu sınar. | Hatada yanlış.
+/// @ad k_basarisiz_mi r içinde hata olduğunu sınar. | Başarıda yanlış.
+/// @ad k_ya_da r içindeki başarı değerini açar. | Hatada varsayilan.
+/// @ad k_hata_ya_da r içindeki hatayı açar. | Başarıda varsayilan.
+/// @ad k_secimlik r’nin başarı alanını okur. | Hatada hiç.
+/// @ad k_hata_secimlik r’nin hata alanını okur. | Başarıda hiç.
+/// @ad k_harita_tam Başarı sayısını f ile dönüştürür. | Hata değişmeden geçer.
+/// @ad k_harita_hata_tam Hata metnini g ile dönüştürür. | Başarı değişmeden geçer.
+/// @ad k_bagla_tam Başarı sayısını f’ye verip sonucunu döndürür. | Hatada f çağrılmaz.
+/// @ad k_alternatif a başarılıysa a’yı, aksi halde b’yi verir. | İkisi de hatalıysa b’nin hatası.
+/// @ad k_dene_tam Başarı sayısını devam işlevine geçirir. | Hatada devam çağrılmaz.
+/// @ad k_esit_mi İki sonucun etiketini ve içeriğini karşılaştırır. | İki tip için de eşitlik tanımlı olmalı.
+/// @örnek Başarı ve hatayı ayrı dönüştürme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev artir(n: tam32) -> tam32 { ver n + 1; }
+/// işlev iki(n: tam32) -> sonuç<tam32, tam32> { ver tamam(n * 2); }
+/// işlev main() -> tam32 {
+///     değişken a: sonuç<tam32, tam32> = tamam_yap(3);
+///     değişken b: sonuç<tam32, tam32> = hata_yap(7);
+///     durum(basarili_mi(a));
+///     durum(basarisiz_mi(b));
+///     yazdir_tam(ya_da(b, 42));
+///     secim(sonuc_to_opsiyonel(harita(a, artir)));
+///     secim(sonuc_hata_opsiyonel(harita_hata(b, artir)));
+///     yazdir_tam(ya_da(bagla(a, iki), 0));
+///     değişken s: seçimlik<tam32> = hiç;
+///     secim(sonuc_hata_opsiyonel(opsiyonel_to_sonuc(s, 9)));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// 42
+/// 4
+/// 8
+/// 6
+/// 9
+/// @son
+/// @örnek Yapı tabanlı sonuçla çalışma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev metin_sec(x: seçimlik<metin>) {
+///     eşleş x { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev artir(n: tam32) -> tam32 { ver n + 1; }
+/// işlev iki(n: tam32) -> KSonuc<tam32, metin> { ver k_tamam(n * 2); }
+/// işlev ekle(s: metin) -> metin { ver metin_birlestir(s, "!"); }
+/// işlev main() -> tam32 {
+///     değişken a: KSonuc<tam32, metin> = k_tamam(3);
+///     değişken b: KSonuc<tam32, metin> = k_hata("eksik");
+///     durum(k_basarili_mi(a));
+///     durum(k_basarisiz_mi(b));
+///     yazdir_tam(k_ya_da(b, 5));
+///     yazdir_metin(k_hata_ya_da(a, "yok"));
+///     secim(k_secimlik(k_harita_tam(a, artir)));
+///     metin_sec(k_hata_secimlik(k_harita_hata_tam(b, ekle)));
+///     secim(k_secimlik(k_bagla_tam(a, iki)));
+///     secim(k_secimlik(k_alternatif(b, a)));
+///     secim(k_secimlik(k_dene_tam(a, iki)));
+///     durum(k_esit_mi(a, b));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// 5
+/// yok
+/// 4
+/// eksik!
+/// 6
+/// 3
+/// 6
+/// hayır
+/// @son

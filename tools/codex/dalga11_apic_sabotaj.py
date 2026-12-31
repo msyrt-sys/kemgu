@@ -8,7 +8,7 @@ w=Path('build/dalga11_apic_sabotaj');w.mkdir(exist_ok=True)
 try:
  p.write_bytes(original.replace(a,b))
  r=subprocess.run(['bash','otomasyon/chatgpt/dogrula.sh','tests/drivers/acpi/yonlendirme_test.kem'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
- (w/'saf.log').write_bytes(r.stdout);assert r.returncode!=0 and b'APIC YOL OK' not in r.stdout
+ (w/'saf.log').write_bytes(r.stdout);assert r.returncode==1 and 'HATA[çalıştır] tests/drivers/acpi/yonlendirme_test.kem exit=2'.encode() in r.stdout.splitlines()
  for i in range(10):
   # Her açılıştan önce taze ikili; derleme başarısızlığı sabotaj sayılmaz.
   subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],env=os.environ|{'UEFI_YALNIZ_DERLE':'1'},check=True,stdout=subprocess.DEVNULL)

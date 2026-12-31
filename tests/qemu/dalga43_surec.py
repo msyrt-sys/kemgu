@@ -19,7 +19,7 @@ from surec_kahin import SurecConsole
 
 
 CEKIRDEK = Path('test/ornekler/kem_os_x86_kabuk.kem')
-ANA = (64, 64)
+ANA = gorunum139.hucre()
 KOMUT = 'baslat masaustu oturum'
 
 
@@ -57,18 +57,24 @@ def cekirdek_derle(w, derleyici, kaynak):
 def baski_kos(c, ornek):
     konum = len(c.output())
     c.input(KOMUT)
-    uygulama_hucre(c, 72, 92, '> ')
+    uygulama_hucre(c, *gorunum139.hucre(), '> ')
 
     c.input('calistir yok.elf')
-    _, satir = satiri_bul(c, 'Program bulunamadı', pencere=ANA)
-    satiri_bul(c, '> ', sonra=satir, pencere=ANA)
+    _, satir = satiri_bul(c, 'Program bulunamadı', baslangic=ANA)
+    satiri_bul(c, '> ', sonra=satir, baslangic=ANA)
     uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
     assert c.sayi('d43_baski_hedef') == 0
+    uygulama_hucre(c, *gorunum139.kutu(1280, 800, 1), 'Program bulunamadı.',
+                   on=gorunum139.HATA_ON, arka=gorunum139.HATA)
+    c.vurus('esc')
 
     once = c.bos_cerceve()
     pid = c.sayi('kxs_pid_son')
     c.input('calistir /diskler/usb0p2/bin/bellek.elf')
     bildirim_goster(c, 'Bellek yetersiz', ornek)
+    uygulama_hucre(c, *gorunum139.kutu(1280, 800, 1), 'Bellek yetersiz.',
+                   on=gorunum139.HATA_ON, arka=gorunum139.HATA)
+    c.vurus('esc')
     hedef = c.sayi('d43_baski_hedef')
     bos = c.sayi('d43_baski_bos')
     alinan = c.sayi('d43_baski_alinan')
@@ -77,8 +83,8 @@ def baski_kos(c, ornek):
     assert c.bos_cerceve() == once, ('Baskı çerçeveleri bırakılmadı', once, c.bos_cerceve())
 
     c.input('calistir /diskler/usb0p2/bin/bellek.elf')
-    _, satir = satiri_bul(c, 'Bellek geri geldi', pencere=ANA)
-    satiri_bul(c, '> ', sonra=satir, pencere=ANA)
+    _, satir = satiri_bul(c, 'Bellek geri geldi', baslangic=ANA)
+    satiri_bul(c, '> ', sonra=satir, baslangic=ANA)
     bekle('Baskı kalktıktan sonra süreç çerçeveleri bırakıldı',
           c.bos_cerceve, lambda adet: adet == once, surec=c.p)
     assert c.sayi('kxs_pid_son') == pid + 1
@@ -90,7 +96,7 @@ def baski_kos(c, ornek):
 def cokme_kos(c, elf, ornek, tekrar):
     konum = len(c.output())
     c.input(KOMUT)
-    uygulama_hucre(c, 72, 92, '> ')
+    uygulama_hucre(c, *gorunum139.hucre(), '> ')
     adresler = semboller(elf)
     assert len(adresler) == 5, adresler
     bos = c.bos_cerceve()
@@ -103,11 +109,13 @@ def cokme_kos(c, elf, ornek, tekrar):
     def tur():
         pid = c.sayi('kxs_pid_son')
         tikla(40, 787)
-        tikla(40, 648)
-        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=gorunum139.PNC_ODAK)
+        x, y = gorunum139.menu_satiri(0, 8)
+        tikla(x+12, y+8)
+        uygulama_hucre(c, *gorunum139.baslik(2), 'Terminal 2', arka=gorunum139.ODAK)
         c.input('calistir /diskler/usb0p2/bin/ariza.elf')
-        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
-        _, yol = uygulama_hucre(c, 344, 128, ' ', arka=gorunum139.duvar_rengi(128))
+        uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
+        _, x, y, en, _ = gorunum139.pencere(1280, 800, 2)
+        _, yol = uygulama_hucre(c, x+en-12, y+32, ' ', arka=gorunum139.duvar_rengi(y+32))
         assert c.sayi('kxs_pid_son') == pid + 1
         assert len(list(surec_sayfalari(c))) == 1
         assert c.bos_cerceve() == bos, ('Çöken uygulama çerçeveleri', bos, c.bos_cerceve())
@@ -127,8 +135,8 @@ def cokme_kos(c, elf, ornek, tekrar):
             print(f'DALGA43 ÇÖKME {i}: {son}', flush=True)
             assert son[3:] == ilk[3:], ('Canlı yığın veya bölge kullanımı artıyor', i, ilk, son)
     c.input('echo saglam')
-    _, y = satiri_bul(c, 'saglam', pencere=ANA)
-    satiri_bul(c, '> ', sonra=y, pencere=ANA)
+    _, y = satiri_bul(c, 'saglam', baslangic=ANA)
+    satiri_bul(c, '> ', sonra=y, baslangic=ANA)
     assert b'PANIK' not in c.output()[konum:], c.output()[konum:]
     uygulamayi_kapat(c, konum, KOMUT)
     print(f'DALGA43 ÇÖKME OK {tekrar} yeniden açılış, {ilk} -> {son}', flush=True)

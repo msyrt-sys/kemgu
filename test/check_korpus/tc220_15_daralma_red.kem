@@ -1,0 +1,10 @@
+// [D-1448] `&T`, `&değişken T` yerine geçmez; öğe tipi başka olan başvuru ve dizi daralmaz.
+çeşit Q { A(&değişken tam32), B }
+işlev a(x: tam32) { değişken d: Dizi<&değişken tam32> = [&x]; }
+işlev b(x: tam32) { değişken d: Dizi<&değişken tam32> = []; dizi_ekle(d, &x); }
+işlev c(x: tam32) { değişken q = Q::A(&x); }
+işlev d() { değişken f: işlev(&tam32) -> &değişken tam32 = |r: &tam32| r; }
+işlev e(y: tam64) { değişken d: Dizi<&tam32> = [&değişken y]; }
+işlev f(y: tam64) { değişken d: Dizi<&tam32> = []; dizi_ekle(d, &değişken y); }
+işlev g(x: tam32) { değişken m: Dizi<&değişken tam32> = [&değişken x]; değişken d: Dizi<Dizi<&tam32>> = [m]; }
+işlev main() -> tam32 { ver 0; }

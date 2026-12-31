@@ -1,0 +1,9 @@
+// [D-1481] Somut çift başvuruda yöntem çağrısı yoktur (T007, DT-TIP-006); `&kendin` yerel adla da çift başvurudur. Sınırsız `T` de yöntem vermez.
+yapı S { a: tam32; }
+özellik O {
+    işlev al(&kendin) -> tam32;
+    işlev v1(&kendin) -> tam32 { değişken r = &kendin; ver r.al(); }
+}
+uygula O için S { işlev al(&kendin) -> tam32 { ver kendin.a; } }
+işlev yard<T>(x: &T) -> tam32 { ver x.al(); }
+işlev f(r: &S) -> tam32 { değişken p = &r; ver p.al(); }

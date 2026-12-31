@@ -1,0 +1,22 @@
+// [D-1416] Sınırda yazılan özelliğin argümanı o özelliğin kendi sınırını sağlamalı (T030): işlev, yöntem, yapı, `uygula`, özellik.
+özellik Cv { işlev c(&kendin) -> tam32; }
+özellik Ust<X: Cv> { işlev u(&kendin, x: X) -> tam32; }
+özellik Iki<A, B: Es<A>> { işlev i(&kendin, a: A, b: B) -> tam32; }
+özellik Es<T> { işlev e(&kendin) -> T; }
+yapı S { n: tam32; }
+uygula Cv için S { işlev c(&kendin) -> tam32 { ver kendin.n; } }
+uygula Es<metin> için S { işlev e(&kendin) -> metin { ver "a"; } }
+işlev f1<T: Ust<tam32>>(x: T) -> tam32 { ver 0; }
+işlev f2<T: Ust<S>>(x: T) -> tam32 { ver 0; }
+işlev f3<U, T: Ust<U>>(x: T, u: U) -> tam32 { ver 0; }
+işlev f4<U: Cv, T: Ust<U>>(x: T, u: U) -> tam32 { ver 0; }
+işlev f5<T: Iki<tam32, S>>(x: T) -> tam32 { ver 0; }
+işlev f6<T: Iki<metin, S>>(x: T) -> tam32 { ver 0; }
+yapı Y1<T: Ust<tam32>> { t: T; }
+yapı Y2<T: Ust<S>> { t: T; }
+yapı M { n: tam32; }
+uygula M { işlev m<T: Cv + Ust<metin>>(&kendin, x: T) {} }
+uygula<U> Ust<U> için Y3<U> { işlev u(&kendin, x: U) -> tam32 { ver 0; } }
+yapı Y3<U> { t: U; }
+uygula<U: Ust<tam32>> Cv için Y3<U> { işlev c(&kendin) -> tam32 { ver 0; } }
+özellik Oz<U: Ust<tam32>> { işlev m<V: Ust<metin>>(&kendin, v: V); }

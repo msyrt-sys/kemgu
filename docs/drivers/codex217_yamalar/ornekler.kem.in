@@ -1,0 +1,75 @@
+// C217-001
+işlev zincir(z: Dizi<tam32>, n: tam32) {
+    değişken j = 1;
+    iken j <= n { z[j] = z[j-1]+z[j]; j = j+1; }
+}
+
+// C217-002
+işlev dolaylı(sütun: Dizi<tam32>, v: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken t = 0;
+    değişken i = 0;
+    iken i < n { t = t+v[sütun[i]]; i = i+1; }
+    ver t;
+}
+
+// C217-003
+işlev çift(z: Dizi<kesirli64>, n: tam32, adım: tam32) -> kesirli64 {
+    değişken j = 0;
+    değişken t = 0.0;
+    iken j < n { t = t+z[j*adım]+z[j*adım+1]; j = j+1; }
+    ver t;
+}
+
+// C217-004
+işlev kalan(x: tam32, y: tam32) -> tam32 { ver (x+y)%65521; }
+
+// C217-005
+işlev birleştir(x: Dizi<tam32>, y: Dizi<tam32>, i: tam32, j: tam32) -> tam32 {
+    eğer x[i] < y[j] { ver x[i]; }
+    ver y[j];
+}
+
+// C217-006
+işlev ilerlet(a: Dizi<tam32>, p: tam32) {
+    değişken j = 2*p+1;
+    eğer j+1 < dizi_boyut(a) ve a[j+1] < a[j] { j = j+1; }
+    a[p] = a[j];
+}
+
+// C217-007
+işlev yaz_iki(z: Dizi<tam32>, k: tam32, c: tam32) {
+    z[k] = c;
+    z[k+1] = 10;
+}
+
+// C217-008
+işlev dal(a: Dizi<tam32>, p: tam32) -> tam32 {
+    eğer p == 0 { ver 0; }
+    değişken t = dal(a, a[p]);
+    a[p] = a[p]+t;
+    ver a[p];
+}
+
+// C217-009
+işlev kırp(x: tam32) -> tam32 {
+    değişken v = x/4;
+    eğer v > 32767 { v = 32767; }
+    eğer v < -32768 { v = -32768; }
+    ver v;
+}
+
+// C217-010
+işlev geriye(z: Dizi<tam32>, x: Dizi<tam32>, n: tam32, i: tam32) {
+    değişken j = n;
+    iken j >= x[i] { z[j] = z[j]+z[j-x[i]]; j = j-1; }
+}
+
+// C217-011
+işlev durak(n: tam32, anahtar: tam32) -> tam32 {
+    değişken p = 0;
+    iken 3*p < n {
+        eğer p == anahtar { p = n; }
+        değilse { p = p+1; }
+    }
+    ver p;
+}

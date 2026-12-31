@@ -41,7 +41,7 @@ _calistir_tcp_sack: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_
 	@$(call d84_dogrula,tests/drivers/ag/tcp_sack_test.kem)
 	@bash tests/drivers/ag/tcp_sack_harness.sh
 
-calistir_tcp_coklu calistir_dhcp_kira calistir_http_kalici calistir_usb_yuk calistir_disk_dolu calistir_ps_qmp calistir_seri_qmp calistir_fsck_qmp calistir_rota_qmp:
+calistir_tcp_coklu calistir_dhcp_kira calistir_http_kalici calistir_usb_yuk calistir_disk_dolu calistir_ps_qmp calistir_fsck_qmp calistir_rota_qmp:
 	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
 		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@; \
 	else \

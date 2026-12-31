@@ -1,6 +1,5 @@
 """Dosyalar WAV seçimini, ses göstergesini ve kalıcı ayarı ölç."""
 
-import gorunum139
 import argparse
 from io import BytesIO
 import math
@@ -9,7 +8,9 @@ import wave
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qemu"))
+TEST = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(TEST / p) for p in ("qemu", "drivers/disk", "drivers/ag")]
+import gorunum139
 from dalga43_masaustu import ACILIS, KOMUT, acilis_konsolu, ayar_dosyasi, baslat
 from dalga43_masaustu import boot, imaj, kapat, piksel_kontrol, tikla, veri_yukle
 from dalga33_pencere_kahin import fare_olayi, git
@@ -32,11 +33,11 @@ def dugme(c, ad):
 def gosterge(c, duzey, sessiz=False, bildirim=True):
     beklenen = []
     for i in range(5):
-        renk = 0x61748C
+        renk = gorunum139.GOSTERGE
         if duzey is None:
             renk = ARKA
         elif sessiz:
-            renk = 0xC58483
+            renk = gorunum139.SES_KAPALI
         elif duzey > i * 20:
             renk = gorunum139.BASARI
         beklenen.append((1190 + i * 2, 791, renk))
@@ -76,15 +77,15 @@ def deney(w, elf, ornek):
         tus_vur(c, "f1", "alt")
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
-        y, _ = uygulama_hucre(c, 168, 116, "dalga.wav", satirlar=7)
-        tikla(c, 171, y + 7)
+        uygulama_hucre(c, *gorunum139.baslik(2), "Dosyalar", arka=gorunum139.ODAK)
+        y, _ = uygulama_hucre(c, *gorunum139.dosya(), "dalga.wav", satirlar=7)
+        tikla(c, gorunum139.dosya()[0]+3, y + 7)
         tus_vur(c, "ret")
         bekle("WAV oynatma bitti", lambda: c.output()[konum:],
               lambda s: b"CAL PCM cerceve 24000\n" in s, surec=p)
         tus_vur(c, "print")
         bildirim_goster(c, "Ekran görüntüsü kaydedildi")
-        _, yol = uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
+        _, yol = uygulama_hucre(c, *gorunum139.baslik(2), "Dosyalar", arka=gorunum139.ODAK)
         ornek.write_bytes(yol.read_bytes())
         # Masaüstü programının seri günlüğüne eklenen çalma kaydı kabul edilir.
         tus_vur(c, "esc")

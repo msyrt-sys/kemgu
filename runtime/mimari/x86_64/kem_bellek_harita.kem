@@ -21,8 +21,37 @@ küresel değişken uefi_surec_ayirici: tam64 = 0;
  değişken ptr: *CerceveAyirici = uefi_surec_ayirici olarak *CerceveAyirici;
  ver *ptr;
 }
+// Arka arkaya çocuklar için tek temiz blok. Bit eşleminde tahsisli
+// kalır. Başka bir tahsis veya üst sürecin çıkışı önce bu bloğu bırakır.
+// Bütün geçişler aynı çerçeve kilidinin altında.
+küresel değişken uefi_hazir_taban: tam64=0;
+küresel değişken uefi_hazir_adet: tam32=0;
+çıplak işlev uefi_hazir_bosalt(d: &değişken CerceveAyirici) {
+    eğer uefi_hazir_taban!=0 {
+        uefi_sayfa_sifirla(uefi_hazir_taban+5*4096,5);
+        eşleş serbest_ardisik(d,uefi_hazir_taban,uefi_hazir_adet) {
+            hata(e)=>{ kem_qemu_cik(1); }
+            tamam(v)=>{ uefi_hazir_taban=0; }
+        }
+    }
+}
+çıplak işlev uefi_hazir_al(adet: tam32) -> tam64 {
+    değişken f: tam64=smp_bellek_kilit_al(0);
+    değişken t: tam64=0;
+    eğer adet==uefi_hazir_adet { t=uefi_hazir_taban; uefi_hazir_taban=0; }
+    smp_bellek_kilit_birak(0,f);
+    ver t;
+}
+çıplak işlev uefi_hazir_birak(t: tam64,adet: tam32) {
+    değişken f: tam64=smp_bellek_kilit_al(0);
+    değişken d: CerceveAyirici=uefi_ayirici_al();
+    uefi_hazir_bosalt(&değişken d);
+    uefi_hazir_taban=t; uefi_hazir_adet=adet;
+    smp_bellek_kilit_birak(0,f);
+}
 çıplak işlev uefi_cerceve_ayir(d:&değişken CerceveAyirici,adet:tam32) -> seçimlik<tam64> {
  değişken f:tam64=smp_bellek_kilit_al(0);
+ uefi_hazir_bosalt(d);
  değişken adres:seçimlik<tam64> = ayir_ardisik(d,adet);
  smp_bellek_kilit_birak(0,f); ver adres;
 }
@@ -37,6 +66,11 @@ küresel değişken uefi_surec_ayirici: tam64 = 0;
 }
 çıplak işlev uefi_surec_sifir_ayir(adet: tam32) -> tam64 {
  değişken taban: tam64=uefi_surec_ayir(adet); eğer taban==0 { ver 0; }
+ uefi_sayfa_sifirla(taban,adet);
+ ver taban;
+}
+çıplak işlev uefi_sayfa_sifirla(taban: tam64,adet: tam32) {
+ eğer adet<=0 { ver; }
  // Yeni ayrılan 4 KiB çerçevelerin tüm baytlarını yayımlamadan önce temizle.
  değişken sozcuk: tam64=(adet olarak tam64)*512;
  güvensiz { satıriçi_asm {
@@ -48,7 +82,6 @@ rep stosq"#
     girdi("r",taban) girdi("r",sozcuk)
     bozulan("~{rdi}") bozulan("~{rcx}") bozulan("~{rax}") bozulan("~{cc}") bozulan("~{dirflag}") bozulan("~{memory}")
  } }
- ver taban;
 }
 çıplak işlev uefi_surec_iade_sonuc(t:tam64,adet:tam32) -> sonuç<mantıksal,metin> {
  değişken d:CerceveAyirici=uefi_ayirici_al();

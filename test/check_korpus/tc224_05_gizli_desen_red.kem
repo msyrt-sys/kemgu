@@ -1,0 +1,11 @@
+// [D-1528] Gizli değeri başvuru altında literalle sınamak CT001; D-1522 gizli `ve`nin sağında panikleyebilen sabit de.
+çeşit C<T> { V(T), Y }
+sabit PATLA: tam32 = 1 / 0;
+sabit DOLAY: tam32 = PATLA;
+işlev f0(r: &sabitsüre<tam32>) -> tam32 { eşleş r { 1 => {} _ => {} } ver 0; }
+işlev f1(o: seçimlik<&sabitsüre<tam32>>) -> tam32 { eşleş o { değer(1) => {} _ => {} } ver 0; }
+işlev f2(o: seçimlik<seçimlik<&sabitsüre<tam32>>>) -> tam32 { eşleş o { değer(değer(1)) => {} _ => {} } ver 0; }
+işlev f3(o: seçimlik<&seçimlik<sabitsüre<tam32>>>) -> tam32 { eşleş o { değer(değer(1)) => {} _ => {} } ver 0; }
+işlev f4(o: sonuç<tam32, &sabitsüre<tam32>>) -> tam32 { eşleş o { hata(1) => {} _ => {} } ver 0; }
+işlev f5(c: C<&sabitsüre<tam32>>) -> tam32 { eşleş c { C::V(1) => {} _ => {} } ver 0; }
+işlev f6(t: sabitsüre<mantıksal>, s: sabitsüre<tam32>) -> tam32 { değişken m = t ve (s == DOLAY); ver 0; }

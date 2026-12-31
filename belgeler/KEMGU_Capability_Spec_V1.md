@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/KEMGU_Dil_Tanimi_1.0.md#dt-bel-003).
+
 # KEMGU Capability (Object-Capability) Spec V1
 
 **Durum:** TASLAK (Direktif Hedef 1 — Kırılamaz Güvenlik altında).
@@ -633,7 +635,7 @@ ayrı bir teoreme bırakılır:
 - **Teorem 7 (Authority Soundness)** — taslak, gelecek belge:
   `İyiTipli(Π) ⟹ Π'de confused-deputy attack izi olmaz`
 
-Plan referansı: [`KEMGU_DRF_Genisletme_Plan.md`](KEMGU_DRF_Genisletme_Plan.md)
+Plan referansı: [`KEMGU_DRF_Genisletme_Plan.md`](arsiv/KEMGU_DRF_Genisletme_Plan.md)
 Karar G "ayrı teoremler, ortak DRF-L6 paylaşır".
 
 Detay: [`KEMGU_DRF_Lemmalar.md`](KEMGU_DRF_Lemmalar.md).

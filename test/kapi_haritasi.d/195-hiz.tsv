@@ -1,0 +1,4 @@
+tests/hiz195/*	calistir_surucu_konak calistir_stdlib_check
++tests/drivers/mk/195-hiz.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex195*	calistir_belge_baglari
+otomasyon/chatgpt/codex195*	calistir_belge_baglari

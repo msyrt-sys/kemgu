@@ -8,6 +8,7 @@ import sys
 from bekle import bekle
 from dalga12_kahin import boot
 from surec_imaj import imajlar
+from yuk170 import uyuyan
 from surec_kahin import ADRES, YIGIN, SurecConsole
 
 
@@ -27,7 +28,7 @@ def yigin_sayfalari(c, tablo, pid):
 
 
 def kos(w):
-    usb, nvme, sata = imajlar(w, {ad: (w / ad).read_bytes() for ad in ('hesap.elf','surecden.elf')})
+    usb, nvme, sata = imajlar(w, {'hesap.elf': (w/'hesap.elf').read_bytes(), 'surecden.elf': uyuyan(w)})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = SurecConsole(w, q, p, seri)
         tablo = c.symbols['kdl_dilim_tablo']
@@ -58,7 +59,7 @@ def kos(w):
 
         c.run('top', bos_top)
         bos = c.bos_cerceve()
-        c.run('baslat hesap uzun &', b'pid=1\n')
+        c.run('baslat hesap uzun surekli &', b'pid=1\n')
         hesap_bos = c.bos_cerceve()
         c.run('baslat surecden uzun-uyku &', b'pid=2\n')
         uyuyan_bos = c.bos_cerceve()
@@ -81,13 +82,13 @@ def kos(w):
             print(f'TOP/QMP pencere={pencere} hesap={satirlar[1]} uyuyan={satirlar[2]}')
 
         c.run('top', top_sonuc)
-        uyuyan = yigin_sayfalari(c, tablo, 2)
+        uyuyan_yigin = yigin_sayfalari(c, tablo, 2)
         # Ön planda: arka plan bitiş bildirimi 'bekle'den önce gelebilir (zamanlamaya bağlı).
         c.run('baslat surecden yigin-sinir', b'[surecden.elf pid=3 cikis=0]\n')
         c.run('baslat surecden yigin-asim',
               f'[surecden.elf pid=4 SONLANDIRILDI: #PF adr={YIGIN-8:#x} (kullanici)]\n'.encode())
         c.run('echo yigin sonrasi', b'yigin sonrasi\n')
-        assert kayit(2)[0] == 5 and yigin_sayfalari(c, tablo, 2) == uyuyan
+        assert kayit(2)[0] == 5 and yigin_sayfalari(c, tablo, 2) == uyuyan_yigin
         assert c.bos_cerceve() == uyuyan_bos
         print(f'YIGIN PTE=0 ilk=U/W/P #PF={YIGIN-8:#x} PID 2 uyuyor')
         c.run('sonlandir 2')

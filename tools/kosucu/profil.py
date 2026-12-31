@@ -25,7 +25,7 @@ def sinif(ad):
     return "sleep" if ad == "sleep" else "diger"
 
 
-def ornekle(kok):
+def ornekle(kok, *, yapraklar=None):
     bekleyen = [str(kok)]
     gorulen = set()
     while bekleyen:
@@ -41,6 +41,9 @@ def ornekle(kok):
             s = alan.split()
             if s[0] != "Z":
                 yield (pid, s[19]), ad, int(s[11]) + int(s[12])
+            # Çağıran, gördüğü sürecin yardımcılarını ayrı iş saymayabilir.
+            if yapraklar is not None and (pid, s[19]) in yapraklar:
+                continue
             for gorev in (dizin / "task").iterdir():
                 try:
                     bekleyen.extend((gorev / "children").read_text(encoding="ascii").split())
@@ -86,7 +89,9 @@ def izle(komut, aralik=0.05):
     son = resource.getrusage(resource.RUSAGE_CHILDREN)
     yazim = (son.ru_oublock - ilk.ru_oublock) * 512
     rc = surec.returncode
-    return dict(rc=rc, sure=time.monotonic() - bas, duvar=duvar, cpu=cpu,
+    # Kısa süreçleri de say. Örnekleme yalnız sınıflara dağıtmak içindir.
+    cpu_sn = (son.ru_utime - ilk.ru_utime) + (son.ru_stime - ilk.ru_stime)
+    return dict(rc=rc, cpu_sn=cpu_sn, sure=time.monotonic() - bas, duvar=duvar, cpu=cpu,
                 adet=adet, yazilan=yazim, aralik=aralik)
 
 
@@ -118,6 +123,9 @@ def birlestir(dizin):
         for ad in ("duvar", "cpu"):
             hedef[ad].update(kayit[ad])
         hedef["yazilan"] += kayit["yazilan"]
+        if "cpu_sn" in kayit:
+            hedef["cpu_sn"] = hedef.get("cpu_sn", 0) + kayit["cpu_sn"]
+            hedef["olcum_sn"] = hedef.get("olcum_sn", 0) + kayit["sure"]
         hedef["tarif"] += 1
     return toplam
 

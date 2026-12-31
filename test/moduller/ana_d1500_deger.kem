@@ -1,0 +1,16 @@
+// [D-1500] Generic işlev, döndürülen kapanış, varsayılan yöntem ve generic `uygula` da kendi modülünün adlarını kullanır.
+kullan d1500_a;
+kullan d1500_a::{gen, O};
+sabit f: işlev() -> tam32 = || 100;
+küresel değişken K: tam32 = 100;
+yapı R { q: tam32; }
+yapı S<T> { q: T; }
+uygula O için R {}
+uygula<T> d1500_a::O için S<T> {}
+işlev main() -> tam32 {
+    değişken k = d1500_a::kap();
+    değişken p = d1500_a::P { z: 3 };
+    değişken r = R { q: 1 };
+    değişken s: S<tam64> = S { q: 1 };
+    ver gen("a") + k() + p.v() + r.v() + p.top() + d1500_a::gen::<tam64>(1) + s.v() + r.w("a") + p.w(1) + s.w(2) + 4;
+}

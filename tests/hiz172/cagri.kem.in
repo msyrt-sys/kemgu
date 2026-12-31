@@ -1,0 +1,7 @@
+işlev fib(n: tam32) -> tam64 {
+    eğer n < 2 { ver n olarak tam64; }
+    ver fib(n - 1) + fib(n - 2);
+}
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    ver fib(n + t % 2);
+}

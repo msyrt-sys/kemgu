@@ -1,6 +1,6 @@
 # KEMGU-OS karışık yük deneyi
 
-Kısa QEMU kapısı iki derleyiciyle aynı betiği çalıştırır.
+Kısa QEMU kapısı karışık yük betiğini çalıştırır.
 
 ```bash
 make -f tests/drivers/Makefile.drivers calistir_dalga26_karisik

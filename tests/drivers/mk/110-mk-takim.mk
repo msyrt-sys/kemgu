@@ -7,7 +7,7 @@ MKT_KONAK := calistir_mmio_mock_test calistir_blk_oku_test calistir_duzenle_pano
 	calistir_dalga28_qmp_akisi calistir_dalga36_vt
 MKT_SSH := calistir_dalga36_kripto calistir_dalga36_sha512 calistir_dalga36_rastgele calistir_dalga37_p256_vektor \
 	calistir_dalga37_konak calistir_dalga37_terminal
-MKT_KABUK := calistir_ext2_vfs calistir_dalga28_betik calistir_dalga29_ses
+MKT_KABUK := calistir_ext2_vfs calistir_dalga28_betik calistir_dalga29_ses calistir_tampon144
 MKT_ARM := calistir_dalga35_arm_parite calistir_dalga37_ssh_arm
 
 ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
@@ -44,3 +44,30 @@ calistir_arm_surucu_ssh:
 	  $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1 $(MKT_ARM)
 endif
 endif
+
+include tests/drivers/mk/147-onbellek.mk
+include tests/drivers/mk/152-surec.mk
+include tests/drivers/mk/159-ilkgun.mk
+include tests/drivers/mk/161-kanit.mk
+include tests/drivers/mk/162-gercek.mk
+include tests/drivers/mk/160-duzenleyici.mk
+include tests/drivers/mk/158-sabotaj.mk
+include tests/drivers/mk/163-matris.mk
+include tests/drivers/mk/164-yerlesim.mk
+include tests/drivers/mk/166-yol.mk
+include tests/drivers/mk/167-senaryo.mk
+include tests/drivers/mk/168-lsp.mk
+include tests/drivers/mk/169-kural.mk
+include tests/drivers/mk/175-kopya.mk
+include tests/drivers/mk/170-hiz.mk
+include tests/drivers/mk/174-hiz.mk
+include tests/drivers/mk/173-hizos.mk
+include tests/drivers/mk/177-hiz.mk
+include tests/drivers/mk/179-hiz.mk
+
+include tests/drivers/mk/182-takim.mk
+include tests/drivers/mk/184-akis.mk
+include tests/drivers/mk/189-genis.mk
+include tests/drivers/mk/208-takim.mk
+include tests/drivers/mk/233-takim.mk
+include tests/drivers/mk/243-takim.mk

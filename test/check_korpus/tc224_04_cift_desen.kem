@@ -1,0 +1,74 @@
+// [D-1527] `&&T`de ad ve `_` geçer; `*rr` ve `&T` bir kat açılır.
+yapı N { x: tam32; }
+çeşit D { V(tam32), Y }
+çeşit C<T> { V(T), Y }
+işlev f0(rr: &&tam32, o: seçimlik<&tam32>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { 42 => { ver 1; } _ => {} }
+    eşleş rr { q => { eşleş *q { 42 => { ver 1; } _ => {} } } }
+    eşleş o { değer(42) => {} _ => {} }
+    ver 0;
+}
+işlev f1(rr: &&tam8, o: seçimlik<&tam8>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { 4 => {} _ => {} }
+    eşleş rr { q => { eşleş *q { 4 => {} _ => {} } } }
+    eşleş o { değer(4) => {} _ => {} }
+    ver 0;
+}
+işlev f2(rr: &&metin, o: seçimlik<&metin>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { "a" => {} _ => {} }
+    eşleş rr { q => { eşleş *q { "a" => {} _ => {} } } }
+    eşleş o { değer("a") => {} _ => {} }
+    ver 0;
+}
+işlev f3(rr: &&mantıksal, o: seçimlik<&mantıksal>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { doğru => {} yanlış => {} }
+    eşleş rr { q => { eşleş *q { doğru => {} yanlış => {} } } }
+    eşleş o { değer(doğru) => {} _ => {} }
+    ver 0;
+}
+işlev f4(rr: &&N, o: seçimlik<&N>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { N { x } => { ver x; } }
+    eşleş rr { q => { eşleş *q { N { x } => { ver x; } } } }
+    eşleş o { değer(N { x }) => {} _ => {} }
+    ver 0;
+}
+işlev f5(rr: &&D, o: seçimlik<&D>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { D::V(n) => { ver n; } _ => {} }
+    eşleş rr { q => { eşleş *q { D::V(n) => { ver n; } _ => {} } } }
+    eşleş o { değer(D::V(n)) => {} _ => {} }
+    ver 0;
+}
+işlev f6(rr: &&C<tam64>, o: seçimlik<&C<tam64>>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { C::V(_) => {} C::Y => {} }
+    eşleş rr { q => { eşleş *q { C::V(_) => {} C::Y => {} } } }
+    eşleş o { değer(C::V(_)) => {} _ => {} }
+    ver 0;
+}
+işlev f7(rr: &&seçimlik<tam32>, o: seçimlik<&seçimlik<tam32>>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { değer(x) => { ver x; } hiç => {} }
+    eşleş rr { q => { eşleş *q { değer(x) => { ver x; } hiç => {} } } }
+    eşleş o { değer(değer(x)) => {} _ => {} }
+    ver 0;
+}
+işlev f8(rr: &&sonuç<tam32, metin>, o: seçimlik<&sonuç<tam32, metin>>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { tamam(x) => { ver x; } hata(_) => {} }
+    eşleş rr { q => { eşleş *q { tamam(x) => { ver x; } hata(_) => {} } } }
+    eşleş o { değer(tamam(x)) => {} _ => {} }
+    ver 0;
+}
+işlev f9(rr: &&boş, o: seçimlik<&boş>) -> tam32 {
+    eşleş rr { _ => {} }
+    eşleş *rr { boş => {} }
+    eşleş rr { q => { eşleş *q { boş => {} } } }
+    eşleş o { değer(boş) => {} _ => {} }
+    ver 0;
+}

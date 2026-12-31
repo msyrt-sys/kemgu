@@ -30,7 +30,7 @@ derle() {
     if grep -q '^CEKIRDEK_ONBELLEK isabet ' "$w/log"; then sonuc=isabet
     elif grep -q '^CEKIRDEK_ONBELLEK derlendi ' "$w/log"; then sonuc=derlendi; fi
     echo "$ad/$tur beklenen=$beklenen gelen=$sonuc"
-    [[ $sonuc == "$beklenen" ]]
+    [[ $sonuc == "$beklenen" || $beklenen == yaris && $sonuc != kapali ]]
 }
 esit() {
     local urun
@@ -51,7 +51,21 @@ for ad in uefi panik ekran; do
     else
         { cat "$kaynak"; echo '// Önbellek kaynak deneyi'; } > "$degisen"
     fi
-    derle "$ad" ilk derlendi "$kaynak" "$D" "$nesne"
+    if [[ $ad == uefi ]] && command -v flock >/dev/null; then
+        # İki soğuk istekte bir üretici ve bir okuyucu olmalı.
+        derle "$ad" ilk yaris "$kaynak" "$D" "$nesne" &
+        pid=$!
+        rc=0
+        derle "$ad" ikinci yaris "$kaynak" "$D" "$nesne" || rc=$?
+        wait "$pid"
+        (( rc == 0 ))
+        gunlukler=("$T/$ad/ilk/log" "$T/$ad/ikinci/log")
+        [[ $(grep -h '^CEKIRDEK_ONBELLEK derlendi ' "${gunlukler[@]}" | wc -l) == 1 ]]
+        [[ $(grep -h '^CEKIRDEK_ONBELLEK isabet ' "${gunlukler[@]}" | wc -l) == 1 ]]
+        esit "$T/$ad/ilk" "$T/$ad/ikinci"
+    else
+        derle "$ad" ilk derlendi "$kaynak" "$D" "$nesne"
+    fi
     derle "$ad" tekrar isabet "$kaynak" "$D" "$nesne"
     derle "$ad" kapali kapali "$kaynak" "$D" "$nesne"
     esit "$T/$ad/tekrar" "$T/$ad/kapali"

@@ -1,0 +1,3 @@
+// [D-1480] Ara modül isteği taşır.
+kullan d1480_m;
+genel işlev dis<W>(mk: işlev(işlev(W) -> tam32) -> tam32, d: Dizi<W>) -> tam32 { ver d1480_m::koy(mk, d); }

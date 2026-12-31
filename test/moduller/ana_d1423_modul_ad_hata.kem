@@ -1,0 +1,4 @@
+// [D-1423] Bir modülün yazdığı yöntem, ötekinin devraldığı varsayılanla aynı adda: T024.
+kullan d1423_c;
+kullan d1423_b;
+işlev main() -> tam32 { ver d1423_c::bir_c() + d1423_b::bir_b(); }

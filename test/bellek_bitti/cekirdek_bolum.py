@@ -16,7 +16,7 @@ HEAP, GENIS = "runtime/kem_heap.kem", "runtime/kem_dizi_genis.kem"
 BOLUM = {   # ad: (yer tutucular, [(dosya, ilk işlev, son işlev)])
     "kanal": (("kem_uart_bayt", "malloc", "free"), [(HEAP, "kem_kanal_ileri", "kdl_kanal_serbest")]),
     "metin": (("kem_uart_bayt", "memcpy", "kdl_bolge_ayir", "kdl_global_bolge_al"),
-              [(HEAP, "kem_panik", "kem_panik"), (GENIS, "kem_strlen", "kdl_metin_birlestir_r")]),
+              [(HEAP, "kem_panik", "kem_panik"), (HEAP, "kem_nul_ara", "kem_nul_ara"), (GENIS, "kem_strlen", "kdl_metin_birlestir_r")]),
 }
 
 

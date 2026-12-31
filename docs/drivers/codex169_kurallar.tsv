@@ -1,0 +1,104 @@
+kayıt	değişim	önce	şimdi	kod	örnek	ders	eski yazım	öneri	çıktı
+D-1400	ret	kabul	CP005	CP005	tests/kural169/ornek/yetki.kem	05	K::Var => {}	K::Var(y) => { geri_al(y); }	bitti
+D-1400	ret	kabul	L001	L001	tests/kural169/ornek/varyant.kem	05	Bilet::Var => { ver 1; }	Bilet::Var(b) => { yazdir_tam(kullan(b)); }	42
+D-1401	ret	kabul	T024	T024	tests/kural169/ornek/alan.kem	03	N { x, x }	N { x, y }	42
+D-1402	ret	kabul	L007,L001	L007	tests/kural169/ornek/tuketim.kem	05	yazdir_tam(kullan(b));	yazdir_tam(b.no); imha(b);	42
+D-1403	ret	kabul	G004	G004	tests/kural169/ornek/islev.kem	02	f = art; ver f(41);	değişken g = art; ver g(41);	42
+D-1404	ret	kabul	M003	M003	tests/kural169/ornek/parantez.kem	03	tamam =>	tamam(_) =>	42
+D-1405	ret	kabul	T001	T001	tests/kural169/ornek/hic.kem	03	hiç =>	0 =>	42
+D-1406	ret	kabul	P220	P220	tests/kural169/ornek/islem.kem	03	40 + 2 =>	42 =>	42
+D-1407	üretim	IR=1	42:	-	tests/kural169/olcum/1407.kem	03	-	-	-
+D-1408	üretim	IR=1	42:	-	tests/kural169/olcum/1408.kem	03	-	-	-
+D-1409	ret	kabul	T043	T043	tests/kural169/ornek/kesir.kem	03	1e39 =>	1e38 =>	42
+D-1410	ret	kabul	T014	T014	tests/kural169/ornek/yuk.kem	03	eşleş tamam(42)	eşleş r	42
+D-1411	kabul	M001	OK	-	test/check_korpus/tc218_10_yuk_tipi.kem	03	-	-	-
+D-1412	ret	kabul	G006	G006	tests/kural169/ornek/kurucu.kem	11	ver kendin[0].kur(n);	ver y;	42
+D-1412	ret	kabul	T020	T020	tests/kural169/ornek/hedef.kem	11	-> Dizi<metin>	-> Dizi<T>	1
+D-1413	ret	kabul	T007	T007	tests/kural169/ornek/varsayilan.kem	11	kendin.yok()	kendin.oku()	42
+D-1414	ret	kabul	T030	T030	tests/kural169/ornek/donus.kem	11	d: Dizi<tam32>	d: Dizi<tam64>	42
+D-1414	ret	kabul	T014	T014	tests/kural169/ornek/belirle.kem	11	kur()	kur::<tam32>()	0
+D-1415	ret	kabul	T030	T030	tests/kural169/ornek/bildirim.kem	11	Dış<U>	Dış<U: P>	42
+D-1416	ret	kabul	T030	T030	tests/kural169/ornek/ust.kem	11	T: Üst<tam32>	T: Üst<tam64>	42
+D-1417	ret	kabul	T030	T030	tests/kural169/ornek/kurulum.kem	11	n: tam32	n: tam64	42
+D-1418	ret	kabul	T030	T030	tests/kural169/ornek/yazan.kem	11	yap(&s)	yap(&değişken s)	42
+D-1419	ret	kabul	T001	T001	tests/kural169/ornek/adres.kem	02	yazdir_tam(k.f)	yazdir_tam(k.f())	42
+D-1420	ret	kabul	T006	T006	tests/kural169/ornek/cagri.kem	02	yazdir_tam(oku()())	yazdir_tam(oku())	42
+D-1420	ret	kabul	T001	T001	tests/kural169/ornek/tekcagri.kem	02	f("42")	f(42)	42
+D-1421	ret	kabul	G003	G003	tests/kural169/ornek/yigin.kem	04	d = [42]	d: Dizi<tam32> = [42]	42
+D-1422	ret	kabul	T049	T049	tests/kural169/ornek/ek.kem	11	seç<U: P>	seç<U>	42
+D-1422	ret	kabul	T049	T049	tests/kural169/ornek/imza.kem	11	x: tam32	x: tam64	42
+D-1423	ret	kabul	T024	T024	tests/kural169/ornek/adas.kem	11	işlev al(&kendin) -> tam32 { ver 2; }	işlev ek(&kendin) -> tam32 { ver 2; }	42
+D-1424	ret	kabul	T002	T002	tests/kural169/ornek/alici.kem	11	işlev oku(kendin)	işlev oku(n: tam32)	42
+D-1425	kabul	T044	0:5|6|7|8|5|9|3|4|4	-	test/cg_korpus/cg_yontem_tip_argumani.kem	11	-	-	-
+D-1426	çökme	check=-6	T044	T044	test/check_korpus/tc219_17_yontem_fazla_tip_red.kem	11	-	-	-
+D-1427	aynı	42:	42:	-	test/moduller/ana_d1414_sinir.kem	11	-	-	-
+D-1440	ret	kabul	G006	G006	tests/kural169/ornek/kapanis.kem	04	dizi_ekle(d, w);	dizi_ekle(v, *w.p);	42
+D-1441	kabul	G006	OK	-	test/check_korpus/tc220_02_kapanis_kacis.kem	04	-	-	-
+D-1442	ret	kabul	G006	G006	tests/kural169/ornek/yuva.kem	04	-> &&S { ver &kendin; }	-> &S { ver kendin; }	42
+D-1443	ret	kabul	T022	T022	tests/kural169/ornek/yol.kem	04	yaz(r: &S)	yaz(r: &değişken S)	42
+D-1444	ret	kabul	T022	T022	tests/kural169/ornek/ekle.kem	04	dizi_ekle(&d, 42)	dizi_ekle(d, 42)	42
+D-1445	ret	kabul	T007	T007	tests/kural169/ornek/cift.kem	04	rr.oku()	(*rr).oku()	42
+D-1446	kabul	T001	OK	-	test/check_korpus/tc220_12_desen_basvuru.kem	04	-	-	-
+D-1446	ret	kabul	T022	T022	tests/kural169/ornek/desen.kem	04	eşleş &s	eşleş &değişken s	42
+D-1447	kabul	E010,T022	OK	-	test/check_korpus/tc220_14_sabit_adas.kem	06	-	-	-
+D-1448	kabul	T013,T001,M004	OK	-	test/check_korpus/tc220_16_daralma.kem	04	-	-	-
+D-1460	kabul	T043,T001	OK	-	test/check_korpus/tc221_08_literal_sirasi.kem	01	-	-	-
+D-1461	sonuç	0:100	0:-28	-	tests/kural169/olcum/1461.kem	01	-	-	-
+D-1462	panik	42:	-6:PANIK: dizi sınır ihlali (i=-1, boyut=2)	-	test/cg_korpus/cg_sayi_indis_oku_panik.kem	04	-	-	-
+D-1463	sonuç	-6:PANIK: bellek bitti	0:	-	test/cg_korpus/cg_sayi_dar_indis.kem	04	-	-	-
+D-1464	sonuç	-6:PANIK: kaydirma miktari gecersiz	0:1099511627776|1099511627776|2147483648|-2147483649|3298534883328|2147483647	-	test/cg_korpus/cg_sayi_yerlesik.kem	01	-	-	-
+D-1465	IR	i32 42	i8 42	-	tests/kural169/olcum/1465.kem	01	-	-	-
+D-1466	kabul	V002	OK	-	test/check_korpus/tc221_06_serit_yazimi.kem	12	-	-	-
+D-1467	ret	kabul	E002	E002	tests/kural169/ornek/metin.kem	08	"42" olarak sabitsüre<tam32>	42 olarak sabitsüre<tam32>	42
+D-1467	ret	kabul	E004	E004	tests/kural169/ornek/daralt.kem	08	x olarak sabitsüre<dtam8>	x olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>	42
+D-1468	ret	kabul	CP004	CP004	tests/kural169/ornek/izin.kem	08	yetki_olustur(3, -1)	yetki_olustur(3, 3)	bırakıldı
+D-1469	panik	0:	-6:PANIK: sifira bolme	-	test/cg_korpus/cg_sayi_ozgen_bolen_panik.kem	01	-	-	-
+D-1470	arayüz	-1	18446744073709551615	-	tests/kural169/olcum/1470.kem	06	-	-	-
+D-1480	kabul	G006	42:	-	test/cg_korpus/cg_tc222_opak_kacis.kem	11	-	-	-
+D-1480	ret	kabul	G006	G006	tests/kural169/ornek/parametre.kem	11	koy(kısa, adresler)	koy(sayı, sayılar)	42
+D-1481	sonuç	değişken (88:)	42:	-	tests/kural169/olcum/1481.kem	11	-	-	-
+D-1482	sonuç	değişken (32:)	42:	-	tests/kural169/olcum/1482.kem	11	-	-	-
+D-1483	sonuç	1:	42:	-	tests/kural169/olcum/1483.kem	04	-	-	-
+D-1484	kabul	G006	42:	-	tests/kural169/olcum/1484.kem	04	-	-	-
+D-1485	ret	kabul	G006	G006	tests/kural169/ornek/sinir.kem	11	yerel(&depo)	yerel(&ölçü)	42
+D-1485	ret	kabul	G006	G006	tests/kural169/ornek/temkin.kem	11	d: Dizi<&tam32>	d: Dizi<tam32>	42
+D-1500	sonuç	203:	42:	-	test/moduller/ana_d1500_deger.kem	06	-	-	-
+D-1501	kabul	T001,T003,T044	42:	-	test/moduller/ana_d1501_imza.kem	06	-	-	-
+D-1501	ret	kabul	T001	T001	tests/kural169/ornek/secim.kem	06	g: işlev(metin) -> metin = f	g: işlev(tam32) -> tam32 = f	42
+D-1502	ret	kabul	T045	T045	tests/kural169/ornek/ozel.kem	06	k.f()	k.oku()	42
+D-1503	ret	kabul	T041	T041	tests/kural169/ornek/tip.kem	06	k: Giz = m::kur()	k = m::kur()	42
+D-1504	kabul	T001	42:	-	test/cg_korpus/cg_tc223_yerlesik.kem	06	-	-	-
+D-1504	ret	kabul	T006	T006	tests/kural169/ornek/golge.kem	06	sabit metin_uzunluk	sabit uzunluk	3
+D-1505	ret	kabul	T002	T002	tests/kural169/ornek/ic.kem	06	yazdir_tam(K)	yazdir_tam(m::K)	42
+D-1505	ret	kabul	T016	T016	tests/kural169/ornek/icad.kem	06	yazdir_tam(n::f())	yazdir_tam(m::n::f())	42
+D-1505	ret	kabul	T024	T024	tests/kural169/ornek/ciftad.kem	06	işlev f() -> tam32 { ver 2; }	işlev g() -> tam32 { ver 2; }	42
+D-1506	kabul	T002	42:	-	test/moduller/ana_d1506_disa.kem	06	-	-	-
+D-1506	ret	kabul	T002	T002	tests/kural169/ornek/disa.kem	06	kullan m;	kullan m::{kare};	36
+D-1506	ret	kabul	T024	T024	tests/kural169/ornek/secili.kem	06	kullan m::{f};	kullan m;	42
+D-1507	ret	kabul	T002,T002	T002	tests/kural169/ornek/cevrim.kem	06	genel kullan a::{f};	genel işlev f() -> tam32 { ver 42; }	42
+D-1507	ret	kabul	T016	T016	tests/kural169/ornek/modul.kem	06	uygula yok::P	uygula m::P	42
+D-1507	üretim	clang=1	42:	-	test/moduller/ana_d1507_yildiz.kem	06	-	-	-
+D-1508	kabul	T011,T002,T016	42:	-	test/moduller/ana_d1508_cakisan.kem	06	-	-	-
+D-1509	kabul	T017,T002,T009,T012	42:	-	test/moduller/ana_d1509_adas_modul.kem	06	-	-	-
+D-1509	ret	kabul	T046	T046	tests/kural169/ornek/cakisma.kem	06	modül a { sabit K: tam32 = 40; }	modül b { sabit K: tam32 = 40; }	42
+D-1520	sonuç	1:	42:	-	test/cg_korpus/cg_cift_basvuru_yaz.kem	04	-	-	-
+D-1521	sonuç	1:	42:	-	test/cg_korpus/cg_metin_basvuru_esit.kem	09	-	-	-
+D-1522	kabul	CT001	42:	-	test/moduller/ana_d1522_sabit.kem	08	-	-	-
+D-1522	ret	kabul	CT001	CT001	tests/kural169/ornek/sabit.kem	08	sabit K: tam32 = 1 / 0	sabit K: tam32 = 1	42
+D-1522	sonuç	-6:PANIK: sifira bolme	42:	-	test/cg_korpus/cg_sabit_kisa_devre.kem	08	-	-	-
+D-1523	sonuç	1:	42:	-	test/cg_korpus/cg_kuresel_yontem.kem	04	-	-	-
+D-1524	üretim	clang=1	42:	-	test/cg_korpus/cg_basvuru_literal.kem	04	-	-	-
+D-1525	üretim	clang=1	42:	-	test/cg_korpus/cg_isaretci_alan_yol.kem	04	-	-	-
+D-1526	ret	kabul	G001	G001	tests/kural169/ornek/ham.kem	04	p: *tam32	p: &tam32	42
+D-1527	ret	kabul	T001	T001	tests/kural169/ornek/kat.kem	03	eşleş rr	eşleş *rr	42
+D-1528	ret	kabul	CT001	CT001	tests/kural169/ornek/gizli.kem	08	değer(42) => { yazdir_tam(42); }	değer(p) => { yazdir_tam(ifşa(*p)); }	42
+D-1529	üretim	IR=1	42:	-	test/cg_korpus/cg_tekkez_yuk_generic.kem	05	-	-	-
+D-1530	kabul	M001	42:	-	test/cg_korpus/cg_bos_yuk_generic.kem	03	-	-	-
+D-1531	ret	kabul	T050	T050	tests/kural169/ornek/agac.kem	03	K<A<seçimlik<T>>>	K<A<T>>	0
+D-1531	üretim	IR=-11	42:	-	test/cg_korpus/cg_ozyineli_generic.kem	03	-	-	-
+D-1532	ret	kabul	T014	T014	tests/kural169/ornek/ic_yuk.kem	03	eşleş &tamam(42)	eşleş &r	42
+D-1533	kabul	T047,L005	42:	-	test/cg_korpus/cg_esles_kolsuz.kem	03	-	-	-
+D-1534	kabul	T001,T013,M004	42:	-	test/cg_korpus/cg_basvuru_sayi.kem	04	-	-	-
+D-1534	tanı	T001	T043,T001	T043,T001	test/check_korpus/tc224_16_basvuru_sayi_red.kem	04	-	-	-
+D-1535	kabul	T022	42:	-	test/cg_korpus/cg_deref_alici.kem	04	-	-	-
+D-1540	ret	kabul	T014	T014	tests/kural169/ornek/belirsiz.kem	03	p = &hiç	p: &seçimlik<tam32> = &hiç	yok

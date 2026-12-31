@@ -1,0 +1,178 @@
+// Masaüstünün gerçek belge ve pencere işlevleri denetle.py tarafından
+// eklenir. Yalnız çevre birimleri ve pencerenin kullanılmayan alanları yok.
+yapı Tarama { boy: tam32; }
+yapı MasaTerminal { tur: tam32; iskelet: mantıksal; belge: MasaBelge; duzen: SatirDuzenleyici; }
+işlev belge_satirlar(t: &değişken MasaTerminal,is: tam64) {}
+işlev masa_son_dosya_ekle(yol: metin) {}
+işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal) -> tam64 {
+    // Yarım okuma olsa bile önceki belge korunmalı.
+    b.t.veri=du_metin_baytlari("çay");
+    b.t.boy=dizi_boyut(b.t.veri);
+    b.onizleme=yanlış;
+    eğer is>sinir { ver -27; }
+    ver is;
+}
+işlev sis_ac(yol: metin,kip: tam64) -> tam64 {
+    eğer kip==35 ve kag_esit(yol,"/ev/a.txt") { ver -17; }
+    eğer kip==1 veya kip==35 { ver 4; }
+    ver -22;
+}
+işlev sis_kapat(fd: tam64) -> tam64 { ver 0; }
+işlev sis_esitle() -> tam64 { ver 0; }
+işlev sis_sil(yol: metin) -> tam64 { ver 0; }
+işlev sis_dosya_akis(fd: tam64,islem: tam64,boy: tam64) -> tam64 { ver 0; }
+işlev sis_bayt_koy(p: tam64,kod: tam32) {}
+işlev kag_hepsini_yaz(fd: tam64,is: tam64,n: tam64) -> tam64 {
+    eğer is<0 { ver is; }
+    ver n;
+}
+
+işlev pencere() -> MasaTerminal {
+    ver MasaTerminal {tur:MENU_DUZENLE,iskelet:doğru,belge:belge_bos(),duzen:satir_yeni()};
+}
+işlev ayni(a: &MasaBelge,b: &MasaBelge) -> mantıksal {
+    eğer a.t.boy!=b.t.boy veya a.t.yer!=b.t.yer veya a.t.kirli!=b.t.kirli veya
+        a.t.ust!=b.t.ust veya a.t.sol!=b.t.sol veya a.sec!=b.sec veya a.girdi!=b.girdi veya
+        a.numara!=b.numara veya a.katla!=b.katla veya a.onizleme!=b.onizleme veya
+        a.kapat_onay!=b.kapat_onay veya a.kayit_hata!=b.kayit_hata veya
+        a.gecmis.surum!=b.gecmis.surum veya a.gecmis.kayitli!=b.gecmis.kayitli veya
+        a.tani_adet!=b.tani_adet veya dizi_boyut(a.cikti)!=dizi_boyut(b.cikti) veya
+        değil kag_esit(a.yol,b.yol) veya değil kag_esit(a.ileti,b.ileti) veya
+        değil kag_esit(a.aranan,b.aranan) veya değil kag_esit(a.yerine,b.yerine) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<a.t.boy {
+        eğer dizi_al(a.t.veri,i)!=dizi_al(b.t.veri,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev arac(b: &değişken MasaBelge,no: tam32,is: tam64) {
+    değişken a: MasaEylem=dizi_al(masa_arac(MENU_DUZENLE),no);
+    eğer a.mod==2 { belge_kisayol(b,a.kod,is); }
+}
+işlev sorun(s: metin) -> tam32 { yazdir_metin(s); ver 1; }
+işlev ana_masa() -> PencereMasa {
+    değişken m: PencereMasa=pnc_masa(1280,776);
+    m.duvar=doğru;
+    pnc_ac(&değişken m,1,96,64,800,536);
+    ver m;
+}
+işlev main() -> tam32 {
+    değişken a: MasaTerminal=pencere();
+    değişken b: MasaTerminal=pencere();
+    belge_duzenle_ac(&değişken a,"/ev/a.txt",0,yanlış);
+    belge_duzenle_ac(&değişken b,"",0,yanlış);
+    belge_birak_icerik(&değişken b,"/ev/a.txt",0);
+    eğer değil ayni(&a.belge,&b.belge) veya değil a.belge.numara veya
+        a.belge.t.boy!=metin_uzunluk("çay") veya değil kag_esit(a.belge.yol,"/ev/a.txt") {
+        ver sorun("Açma ve bırakma alanları ayrıştı");
+    }
+    değişken s: MasaBelge=belge_sablon(&değişken a.belge);
+    eğer değil s.numara veya değil s.katla veya değil s.t.kirli veya s.t.yer!=0 veya metin_uzunluk(s.yol)!=0 {
+        ver sorun("Şablon pencere tercihini unuttu");
+    }
+    belge_kisayol(&değişken s,38,0);
+    belge_kisayol(&değişken s,23,0);
+    belge_kaydet_goster(&değişken s,0,"/ev/yeni.kem");
+    eğer s.t.kirli veya değil kag_esit(s.yol,"/ev/yeni.kem") { ver sorun("İlk kayıt"); }
+    s=belge_sablon(&değişken s);
+    eğer s.numara veya s.katla { ver sorun("Şablon kapalı tercihi sıfırladı"); }
+    değişken taslak: MasaTerminal=pencere();
+    taslak.belge.girdi=BELGE_BUL; taslak.belge.katla=yanlış;
+    satir_yapistir(&değişken taslak.duzen,"eski");
+    belge_birak_icerik(&değişken taslak,"a.txt",-2);
+    eğer değil kag_esit(satir_metni(taslak.duzen),"eski") { ver sorun("Başarısız bırakma istemi sildi"); }
+    belge_birak_icerik(&değişken taslak,"a.txt",0);
+    eğer taslak.belge.girdi!=0 veya taslak.belge.katla veya metin_uzunluk(satir_metni(taslak.duzen))!=0 {
+        ver sorun("Bırakma arama durumunu karıştırdı");
+    }
+    belge_kisayol(&değişken a.belge,33,0);
+    arac(&değişken b.belge,1,0);
+    eğer a.belge.girdi!=BELGE_BUL veya değil ayni(&a.belge,&b.belge) { ver sorun("Bul düğmesi"); }
+    belge_girdi_uygula(&değişken a.belge,"ay","/ev",0);
+    belge_girdi_uygula(&değişken b.belge,"ay","/ev",0);
+    eğer a.belge.sec!=metin_uzunluk("ç") veya değil ayni(&a.belge,&b.belge) { ver sorun("Arama seçimi"); }
+    belge_yapistir(&değişken a.belge,"im");
+    belge_yapistir(&değişken b.belge,"im");
+    belge_kisayol(&değişken a.belge,44,0);
+    arac(&değişken b.belge,2,0);
+    eğer a.belge.t.kirli veya değil ayni(&a.belge,&b.belge) { ver sorun("Geri alma"); }
+    belge_yapistir(&değişken a.belge,"x");
+    belge_yapistir(&değişken b.belge,"x");
+    belge_kisayol(&değişken a.belge,31,-28);
+    arac(&değişken b.belge,0,-28);
+    eğer değil ayni(&a.belge,&b.belge) veya değil a.belge.t.kirli veya değil a.belge.kayit_hata veya
+        değil kag_esit(a.belge.ileti,"Yer açıp Ctrl+S ile kaydedin") { ver sorun("Disk dolu iletisi"); }
+    belge_kaydet_goster(&değişken a.belge,-28,"/ev/yeni.txt");
+    eğer değil kag_esit(a.belge.yol,"/ev/a.txt") veya değil a.belge.t.kirli veya
+        değil kag_esit(a.belge.ileti,"Yer açıp Ctrl+Shift+S kullanın") { ver sorun("Farklı kayıt eski yolu kaybetti"); }
+    belge_kaydet_goster(&değişken a.belge,0,"/ev/a.txt");
+    eğer değil a.belge.t.kirli veya değil kag_esit(a.belge.ileti,"Ad kullanımda. Ctrl+Shift+S") {
+        ver sorun("Var olan dosyaya farklı kayıt");
+    }
+    değişken once: MasaBelge=a.belge;
+    a.belge=belge_sablon(&değişken a.belge);
+    belge_birak_icerik(&değişken b,"yeni.txt",0);
+    once.ileti="Önce belgeyi kaydedin";
+    eğer değil ayni(&once,&a.belge) veya değil ayni(&a.belge,&b.belge) { ver sorun("Kirli belge değişti"); }
+    değişken m: PencereMasa=ana_masa();
+    değişken ts: Dizi<MasaTerminal> = [a];
+    pnc_kimlik_kucult(&değişken m,1);
+    pnc_masa_sec(&değişken m,1);
+    eğer masa_kirli_bul(&m,ts)!=1 { ver sorun("Onaysız kapanış"); }
+    masa_belge_onay(ts,1,doğru,0);
+    eğer değil dizi_al(ts,0).belge.kapat_onay { ver sorun("Kapatma onayı eksik"); }
+    masa_belge_onay(ts,1,yanlış,0);
+    eğer değil ayni(&dizi_al(ts,0).belge,&once) { ver sorun("İptal belgeyi değiştirdi"); }
+    belge_kisayol(&değişken a.belge,31,0);
+    arac(&değişken b.belge,0,0);
+    eğer değil ayni(&a.belge,&b.belge) veya a.belge.t.kirli veya a.belge.kayit_hata veya
+        a.belge.gecmis.surum!=a.belge.gecmis.kayitli veya değil kag_esit(a.belge.ileti,"Kaydedildi") {
+        ver sorun("Kayıt alanları");
+    }
+    dizi_yaz(ts,0,a);
+    eğer masa_kirli_bul(&m,ts)>0 { ver sorun("Temiz belge onay istedi"); }
+    // python3 -c 'print(4*1024*1024+1)'
+    için kod: [-2,4194305] {
+        değişken yeni: MasaTerminal=pencere();
+        değişken hata_iletisi: metin="Belge açılamadı";
+        eğer kod>BELGE_SINIRI { hata_iletisi="Belge çok büyük"; }
+        belge_duzenle_ac(&değişken yeni,"yok.txt",kod olarak tam64,yanlış);
+        once=b.belge; once.ileti=hata_iletisi;
+        belge_birak_icerik(&değişken b,"yok.txt",kod olarak tam64);
+        eğer değil ayni(&b.belge,&once) veya değil kag_esit(yeni.belge.ileti,hata_iletisi) veya
+            yeni.belge.t.boy!=0 veya metin_uzunluk(yeni.belge.yol)!=0 { ver sorun("Açma hatası veya veri kaybı"); }
+    }
+    değişken adsiz: MasaBelge=belge_yeni(doğru,doğru);
+    belge_yapistir(&değişken adsiz,"not");
+    arac(&değişken adsiz,0,0);
+    eğer adsiz.girdi!=BELGE_KAYDET { ver sorun("Adsız belge hedef istemedi"); }
+    belge_girdi_uygula(&değişken adsiz,"not.txt","/ev",-28);
+    eğer değil adsiz.t.kirli veya metin_uzunluk(adsiz.yol)!=0 veya
+        değil kag_esit(adsiz.ileti,"Yer açıp Ctrl+S ile kaydedin") { ver sorun("İlk kayıt reddi"); }
+    belge_kisayol(&değişken adsiz,31,0);
+    belge_girdi_uygula(&değişken adsiz,"not.txt","/ev",0);
+    eğer adsiz.t.kirli veya değil kag_esit(adsiz.yol,"/ev/not.txt") { ver sorun("Yeniden deneme"); }
+    // gorunum139.pencere(1280,800), 8 piksellik yatay adım ve görev çubuğu hariç yarımlar.
+    değişken k: PencereMasa=ana_masa();
+    değişken f: PencereMasa=ana_masa();
+    pnc_adim(&değişken k,333,yanlış);
+    pnc_fare_zaman(&değişken f,160,76,doğru,1);
+    pnc_fare_zaman(&değişken f,168,76,yanlış,2);
+    eğer dizi_al(k.pencereler,0).x!=104 veya dizi_al(f.pencereler,0).x!=104 { ver sorun("Taşıma"); }
+    pnc_dose_yon(&değişken k,1,-1,0);
+    pnc_fare_zaman(&değişken f,168,76,doğru,100);
+    pnc_fare_zaman(&değişken f,0,300,yanlış,101);
+    değişken sol: Pencere=dizi_al(k.pencereler,0);
+    değişken kenar: Pencere=dizi_al(f.pencereler,0);
+    eğer sol.gen!=640 veya sol.x!=kenar.x veya sol.y!=kenar.y veya sol.gen!=kenar.gen veya
+        sol.yuk!=kenar.yuk { ver sorun("Döşeme"); }
+    // İkinci eksen eklenince önceki yatay yön korunmalıdır.
+    pnc_dose_yon(&değişken k,1,0,-1);
+    pnc_dose_yon(&değişken f,1,0,-1);
+    sol=dizi_al(k.pencereler,0); kenar=dizi_al(f.pencereler,0);
+    eğer sol.gen!=640 veya sol.yuk!=388 veya sol.x!=kenar.x veya sol.y!=kenar.y veya
+        sol.gen!=kenar.gen veya sol.yuk!=kenar.yuk { ver sorun("Çeyrek döşeme"); }
+    yazdir_metin("YOL166 DURUM OK");
+    ver 0;
+}

@@ -1,0 +1,3 @@
+// OK 1476143354
+// Tek tüketim koşulunu bu denetimden ayırır.
+işlev f(x: tekkez<tam32>) { değişken c = || kullan(x); c(); }

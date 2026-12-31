@@ -1,0 +1,11 @@
+// [D-1424] `kendin` yalnız yöntemin ilk parametresidir: serbest, modül içi ve `dışa` işlevde ya da ikinci sırada T002.
+yapı S { n: tam32; }
+işlev f(kendin) -> tam32 { ver kendin.n; }
+işlev g(&kendin) -> tam32 { ver 0; }
+işlev h(&değişken kendin) -> tam32 { ver 0; }
+işlev i(x: tam32, kendin) -> tam32 { ver 0; }
+modül m { işlev f(kendin) -> tam32 { ver 0; } }
+dışa işlev dd(kendin) -> tam32 { ver 0; }
+uygula S { işlev a(x: tam32, kendin) -> tam32 { ver x; } işlev b(kendin, kendin) -> tam32 { ver 0; } işlev c() -> tam32 { ver 7; } }
+özellik P { işlev a2(x: tam32, kendin) -> tam32; }
+işlev main() -> tam32 { ver f(5); }

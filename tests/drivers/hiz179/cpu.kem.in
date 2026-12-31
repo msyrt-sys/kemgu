@@ -1,0 +1,21 @@
+// 64 baytlık eski ve 80 baytlık güncel kayıt. Sonda bekçi var.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken n: tam64=sis_islemci_sayisi();
+    değişken p: tam64=kag_ayir(96);
+    eğer p==0 { ver 1; }
+    kag_satir(tam_metin(n));
+    değişken i: tam64=0;
+    iken i<n {
+        kag_koy(p,8,179); kag_koy(p,10,179);
+        değişken r: tam64=sis_islemci_kayit(i,p,64);
+        kag_satir(tam_metin(r));
+        eğer r!=0 veya sis_alan(p,0)!=i veya sis_alan(p,8)!=179 { ver 2; }
+        r=sis_islemci_kayit(i,p,80);
+        kag_satir(tam_metin(r));
+        eğer r!=0 veya sis_alan(p,0)!=i veya sis_alan(p,8)<=0 veya sis_alan(p,10)!=179 { ver 3; }
+        i=i+1;
+    }
+    eğer sis_islemci_kayit(-1,p,80)!= -22 veya sis_islemci_kayit(n,p,80)!= -22 veya
+        sis_islemci_kayit(0,p,63)!= -22 veya sis_islemci_kayit(0,0,80)!= -14 { ver 4; }
+    ver 0;
+}

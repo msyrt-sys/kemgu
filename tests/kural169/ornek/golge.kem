@@ -1,0 +1,5 @@
+sabit uzunluk: tam32 = 42;
+işlev main() -> tam32 {
+    yazdir_tam(metin_uzunluk("abc") olarak tam32);
+    ver 0;
+}

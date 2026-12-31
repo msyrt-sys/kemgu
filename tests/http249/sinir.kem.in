@@ -1,0 +1,61 @@
+// Python: "ü".encode().decode("latin1") ve "\r\n".join(satirlar+["",""]).
+işlev main() -> tam32 {
+    değişken h: HttpBaslik=http_yeni();
+    eğer http_ilk(&değişken h,"GET /a b HTTP/1.1",yanlış) { ver 11; }
+    eğer değil http_ilk(&değişken h,"PUT / HTTP/1.1",yanlış) veya h.hedef!="/" veya değil h.put { ver 12; }
+    değişken t: metin=kod_metin(9);
+    eğer değil http_alan(&değişken h,metin_birlestir("HoST:  a b ",t)) veya h.sunucu!="a b" { ver 13; }
+    eğer http_alan(&değişken h,"Host: tekrar") { ver 14; }
+    eğer değil http_alan(&değişken h,"Location: ü") veya h.konum!="Ã¼" { ver 15; }
+    eğer http_alan(&değişken h,metin_birlestir("X: a",kod_metin(127))) { ver 16; }
+    eğer değil http_alan(&değişken h,"Content-Length: 17") veya h.boy!=17 { ver 17; }
+    değişken s: metin="";
+    değişken son: metin=metin_birlestir(kod_metin(13),kod_metin(10));
+    için satir: ["GET /abc HTTP/1.1","Host: ornek","Connection: keep-alive","Accept-Encoding: identity","Range: bytes=23-",""] {
+        s=metin_birlestir(metin_birlestir(s,satir),son);
+    }
+    eğer http_indirme_istegi("/abc","ornek",23)!=s { ver 18; }
+    eşleş http_goreli("/aa/b/?q") { hata(e)=>{ver 19;} tamam(y)=>{eğer y!="aa/b" {ver 19;}} }
+    eşleş http_goreli("/a//b") { hata(e)=>{} tamam(y)=>{ver 20;} }
+    eşleş http_goreli("/a./b") { hata(e)=>{} tamam(y)=>{ver 21;} }
+    eşleş http_goreli("/a:b") { hata(e)=>{} tamam(y)=>{ver 22;} }
+    eşleş http_goreli("/a/%2F") { hata(e)=>{} tamam(y)=>{ver 23;} }
+    değişken ad: metin="/"; değişken k: tam32=0;
+    iken k<255 { ad=metin_birlestir(ad,"x"); k=k+1; }
+    eşleş http_goreli(ad) { hata(e)=>{ver 24;} tamam(y)=>{} }
+    eşleş http_goreli(metin_birlestir(ad,"x")) { hata(e)=>{} tamam(y)=>{ver 25;} }
+    h=http_yeni();
+    eğer değil http_alan(&değişken h,"Connection: keep-alive, x-close") veya h.kapat { ver 26; }
+    eğer değil http_alan(&değişken h,"connection: upgrade, ClOsE ") veya değil h.kapat { ver 27; }
+    eğer http_alan(&değişken h,"Connection: close, ") { ver 28; }
+    eğer http_alan(&değişken h,"Connection: keep alive") { ver 29; }
+    h=http_yeni();
+    eğer http_alan(&değişken h,metin_birlestir("Connection: close,",kod_metin(1))) veya h.kapat veya h.bayt!=0 { ver 30; }
+    // datetime.datetime(2024,2,29,7,8,9).strftime("%a, %d %b %Y %H:%M:%S GMT")
+    eğer http_tarih(RtcAn {yil:2024,ay:2,gun:29,saat:7,dakika:8,saniye:9})!="Thu, 29 Feb 2024 07:08:09 GMT" { ver 31; }
+    eşleş http_url("http://Ad-1:81?x#son") {
+        hata(e)=>{ver 32;}
+        tamam(u)=>{eğer u.yetkili!="Ad-1:81" veya u.ad!="Ad-1" veya u.yol!="/?x" veya u.port!=81 { ver 32; }}
+    }
+    eşleş http_url("http://Ad-1/a b") { hata(e)=>{} tamam(u)=>{ver 33;} }
+    değişken izin: metin="!#$%&'*+-.^_`|~";
+    k=0;
+    iken k<256 {
+        değişken iyi: mantıksal=(k>=48 ve k<=57) veya (k>=65 ve k<=90) veya (k>=97 ve k<=122);
+        değişken j: tam32=0;
+        iken j<metin_uzunluk(izin) { eğer http_bayt(izin,j)==k { iyi=doğru; } j=j+1; }
+        eğer http_sozcuk(k)!=iyi { ver 34; }
+        k=k+1;
+    }
+    eşleş http_url("http://a:00065535/") {
+        hata(e)=>{ver 35;}
+        tamam(u)=>{eğer u.port!=65535 { ver 35; }}
+    }
+    eşleş http_url("http://a:65536/") { hata(e)=>{} tamam(u)=>{ver 36;} }
+    eşleş http_url("http://a:/") { hata(e)=>{} tamam(u)=>{ver 37;} }
+    eğer http_mime("/a.JpEg")!="image/jpeg" veya http_mime(".jS")!="text/javascript" { ver 38; }
+    eğer http_mime("xhtml")!="application/octet-stream" veya http_mime(".JPEGx")!="application/octet-stream" { ver 39; }
+    h=http_yeni();
+    eğer değil http_alan(&değişken h,"HOST: a") veya h.sunucu!="a" { ver 40; }
+    ver 0;
+}

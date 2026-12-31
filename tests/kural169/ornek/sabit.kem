@@ -1,0 +1,7 @@
+sabit K: tam32 = 1;
+işlev main() -> tam32 {
+    değişken t = sabitsüre_olustur(doğru);
+    değişken n = sabitsüre_olustur(1);
+    eğer ifşa(t ve (n == K)) { yazdir_tam(42); }
+    ver 0;
+}

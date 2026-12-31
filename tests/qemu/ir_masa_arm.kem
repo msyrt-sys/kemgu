@@ -1,0 +1,6 @@
+// Kurulu ARM masaüstü, dosya ve çıkış için x86 ile aynı kullanıcı ABI'sini kullanır.
+// Model B deneyinin ayrı SVC sayfası bu süreçte yoktur.
+// Başlangıç kodu X0 içinde yalnız çıkış değerini geçirir, gizli bölge yoktur.
+çıplak işlev ir_cikis(kod: tam64) { sis_cik(kod&255); }
+çıplak işlev ir_sifir() { kdl_panik("PANIK: sifira bolme"); }
+çıplak işlev ir_kaydir() { kdl_panik("PANIK: kaydirma miktari gecersiz"); }

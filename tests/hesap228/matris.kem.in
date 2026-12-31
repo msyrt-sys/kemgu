@@ -1,0 +1,64 @@
+// C kıyasıyla aynı girdiler. Tamsayı ailesinin iki yolunu da çalıştır.
+kullan stdlib::matris::{ mat_carp };
+kullan stdlib::paralel::{ mat_carp_paralel };
+kullan stdlib::seyrek::{ mat_blok_carp, mat_lu, mat_cholesky, mat_coz };
+
+işlev main() -> tam32 {
+    değişken kip = metin_tam(arg_al(1)) olarak tam32;
+    değişken n = metin_tam(arg_al(2)) olarak tam32;
+    değişken pay = metin_tam(arg_al(3)) == 2;
+    değişken adet = 2;
+    eğer kip == 0 veya kip == 4 { adet = 1; }
+    değişken a: Dizi<kesirli64> = dizi_olustur(adet*n*n);
+    değişken b: Dizi<kesirli64> = dizi_olustur(n*n);
+    değişken y: Dizi<kesirli64> = dizi_olustur(adet*n);
+    değişken u: Dizi<tam32> = dizi_olustur(n*n);
+    değişken v: Dizi<tam32> = dizi_olustur(n*n);
+    değişken t = 0;
+    iken t < adet {
+        değişken i = 0;
+        iken i < n {
+            dizi_ekle(y,((i+3*t)%17-8) olarak kesirli64);
+            değişken j = 0;
+            iken j < n {
+                değişken x = (i*j+i+j+t)%11-5;
+                eğer i == j { x = 8*n+t; }
+                dizi_ekle(a,x olarak kesirli64);
+                eğer t == 0 {
+                    değişken z = (i*7+j*3)%13-6;
+                    dizi_ekle(b,z olarak kesirli64);
+                    dizi_ekle(u,x);
+                    dizi_ekle(v,z);
+                }
+                j = j+1;
+            }
+            i = i+1;
+        }
+        t = t+1;
+    }
+    eğer kip == 4 {
+        değişken c: Dizi<tam32> = [];
+        bas185();
+        eğer pay { c = mat_carp_paralel(u,v,n,n,n); }
+        değilse { c = mat_carp(u,v,n,n,n); }
+        bit185();
+        yazdir_tam(dizi_boyut(c));
+        için x: c { yazdir_tam(x); }
+        ver 0;
+    }
+    değişken d: sonuç<Dizi<kesirli64>, tam32> = hata(1);
+    bas185();
+    eğer kip == 0 { d = mat_blok_carp(a,b,n,n,n,65536,pay); }
+    eğer kip == 1 { d = mat_lu(a,n,pay); }
+    eğer kip == 2 { d = mat_cholesky(a,n,pay); }
+    eğer kip == 3 { d = mat_coz(a,y,n,pay); }
+    bit185();
+    eşleş d {
+        tamam(c) => {
+            yazdir_tam(dizi_boyut(c));
+            için x: c { yazdir_metin(kesirli_metin(x)); }
+        }
+        hata(h) => { ver h; }
+    }
+    ver 0;
+}

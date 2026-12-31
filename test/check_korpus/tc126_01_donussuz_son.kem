@@ -11,7 +11,7 @@ işlev tek_kol(x: tam32) -> metin { eğer x > 0 { ver "a"; } }
 işlev ara_kol(x: tam32) -> tam32 { eğer x > 0 { ver 1; } değilse eğer x < 0 { } değilse { ver 2; } }
 işlev kosullu(x: tam32) -> tam32 { iken x > 0 { ver 1; } }
 işlev sayili(xs: Dizi<tam32>) -> tam32 { için x: xs { ver x; } }
-işlev eksik_kol(x: tam32) -> tam32 { eşleş x { 1 => { ver 1; } 2 => { ver 2; } } }
+işlev eksik_kol(x: karakter) -> tam32 { eşleş x { 'a' => { ver 1; } 'b' => { ver 2; } } }
 işlev bir_kol(r: Renk) -> tam32 { eşleş r { Renk::Al => { ver 1; } Renk::Ak => { } } }
 işlev tek_mantiksal(x: mantıksal) -> tam32 { güvensiz { eşleş x { doğru => { ver 1; } } } }
 işlev uyg(f: işlev(tam32) -> metin) -> tam32 { ver metin_uzunluk(f(0)); }

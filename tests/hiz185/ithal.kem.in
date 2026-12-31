@@ -1,0 +1,29 @@
+// Dışarıdan yalnız genel adları görerek tüm görev başlatma hata kollarını sına.
+kullan paralel::{ mat_carp_paralel, sirala_paralel, paralel_esle, paralel_indirge };
+kullan gruplu::{ grup_olustur, grup_koy, grup_var, grup_sil };
+kullan stdlib::matris::{ mat_olustur };
+
+işlev main() -> tam32 {
+    değişken t = grup_olustur(19);
+    değişken a: Dizi<tam32> = dizi_olustur(131072);
+    değişken i = 0;
+    iken i < 131072 { dizi_ekle(a, 131072-i); i = i + 1; }
+    sirala_paralel(a);
+    i = 0;
+    iken i < 131072 {
+        eğer a[i] != i+1 { ver 1; }
+        i = i + 1;
+    }
+    yazdir_tam(grup_koy(t, a[0], 13));
+    eğer değil grup_var(t, 1) veya değil grup_sil(t, 1) { ver 2; }
+    değişken m = mat_olustur(256, 256, 2);
+    değişken n = mat_olustur(256, 128, -1);
+    değişken c = mat_carp_paralel(m, n, 256, 256, 128);
+    için x: c { eğer x != -512 { ver 3; } }
+    yazdir_tam(dizi_boyut(c));
+    değişken d = mat_olustur(1, 4096, 1);
+    değişken e = paralel_esle(d, 0, 512);
+    yazdir_tam64(paralel_indirge(d, 0, 512));
+    yazdir_tam64(paralel_indirge(e, 0, 0));
+    ver 0;
+}

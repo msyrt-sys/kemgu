@@ -1,0 +1,26 @@
+// [D-1441], [D-1446], [D-1447], [D-1448] Kabul edilen şekillerin değeri: yerel yapı kopyası, desen başvurusu, adaş sabit, daralan başvuru.
+yapı W { p: &tam32; d: Dizi<tam32>; }
+yapı S { a: tam32; }
+modül m { sabit N: tam32 = 10; dışa işlev al() -> tam32 { güvensiz { ver N; } } }
+modül k { küresel değişken M: tam32 = 1; dışa işlev koy() -> tam32 { güvensiz { M = 5; ver M; } } }
+küresel değişken N: tam32 = 1;
+sabit M: tam32 = 7;
+uygula S { işlev yaz(&değişken kendin, x: tam32) { kendin.a = x; } }
+işlev kopya(w: W) -> tam32 { değişken n: tam32 = 4; w.p = &n; ver *w.p; }
+işlev desen(r: &değişken S) { eşleş r { x => { x.yaz(x.a + 1); } } }
+işlev oku(r: &S) -> tam32 { eşleş r { x => { ver x.a; } } }
+işlev main() -> tam32 {
+    değişken x: tam32 = 3;
+    değişken w = W { p: &x, d: [] };
+    eğer (kopya(w) != 4) veya (*w.p != 3) { ver 1; }
+    değişken s = S { a: 1 };
+    desen(&değişken s);
+    eğer oku(&s) != 2 { ver 2; }
+    güvensiz { N = 2; eğer N != 2 { ver 3; } }
+    eğer m::al() != 10 { ver 4; }
+    eğer (k::koy() != 5) veya (M != 7) { ver 5; }
+    değişken d: Dizi<&tam32> = [&değişken x];
+    dizi_ekle(d, &değişken x);
+    değişken f: işlev(&değişken tam32) -> &tam32 = |r: &değişken tam32| r;
+    ver *d[0] + *d[1] + *f(&değişken x);
+}

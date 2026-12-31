@@ -1,0 +1,8 @@
+// dosya: ana.kem
+kullan m::{kare};
+işlev main() -> tam32 {
+    yazdir_tam(kare(6));
+    ver 0;
+}
+// dosya: m.kem
+dışa işlev kare(x: tam32) -> tam32 { ver x * x; }

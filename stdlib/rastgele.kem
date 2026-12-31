@@ -67,7 +67,9 @@ genel işlev rastgele_aralikta(durum: tam32, alt: tam32, ust: tam32) -> tam32 {
 // n adet ham değer — tohum önce rastgele_tohumla ile indirgenir,
 // ardından durum zinciri: [s1, s2, ..., sn].
 genel işlev rastgele_dizi(n: tam32, tohum: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken boy = 0;
+    eğer n > 0 { boy = n; }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(boy);
     değişken durum: tam32 = rastgele_tohumla(tohum);
     değişken i: tam32 = 0;
     iken i < n {
@@ -80,11 +82,7 @@ genel işlev rastgele_dizi(n: tam32, tohum: tam32) -> Dizi<tam32> {
 
 // (İç yardımcı) Eleman sayısı — modül bağımsız derlensin diye yerel.
 işlev rastgele_boyut<T>(xs: Dizi<T>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // Karıştır — Fisher-Yates, YERİNDE; aynı tohum -> aynı permütasyon.
@@ -108,3 +106,36 @@ genel işlev rastgele_karistir<T>(xs: Dizi<T>, tohum: tam32) -> Dizi<T> {
 // ve daha uzun periyotlu üreteç (xoshiro'nun tam32 uyarlaması) V2;
 // kripto şeridiyle birleşme (secure_rastgele_doldur arkasına düşme)
 // runtime OS RNG bağlandığında ayrıca değerlendirilmeli.
+
+/// @başvuru
+/// @ad rastgele_tohumla Tohumu 1…2147483646 aralığında başlangıç durumuna çevirir. | Her tam32 kabul edilir.
+/// @ad rastgele_sonraki Durumdan bir sonraki MINSTD değerini üretir. | Aralık dışındaki durum yerine 1 kullanılır.
+/// @ad rastgele_aralikta Durumu alt dahil, ust hariç aralığa indirger. | Geçerli durum gerekir, ust ≤ alt ise alt.
+/// @ad rastgele_dizi Tohumdan başlayıp n ardışık durum üretir. | n pozitif değilse boş dizi.
+/// @ad rastgele_karistir Verilen tohumla xs öğelerini yerinde karıştırır. | Boş ve tek öğeli diziler değişmez.
+/// @örnek Aynı tohumu yeniden kullanma
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken s = rastgele_tohumla(0);
+///     yazdir_tam(s);
+///     yazdir_tam(rastgele_sonraki(s));
+///     yazdir_tam(rastgele_aralikta(17, 10, 15));
+///     liste(rastgele_dizi(2, 0));
+///     değişken d: Dizi<tam32> = [1, 2, 3];
+///     liste(rastgele_karistir(d, 0));
+///     ver 0;
+/// }
+/// @çıktı
+/// 1
+/// 16807
+/// 12
+/// 16807,282475249
+/// 1,3,2
+/// @son

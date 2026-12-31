@@ -1,0 +1,100 @@
+// Genel halka tamponunda son üç ölçümü ve sıra numaralarını birlikte döndürür.
+// Girdi → virgülle ayrılan etiketler
+// Örnek → a,b,c,d,e → 3:c 4:d 5:e
+kullan girdi::*;
+
+işlev yaz<Tip>(d: Dizi<Tip>, sıra: tam32, x: Tip) {
+    eğer sıra < 3 {
+        dizi_ekle(d, x);
+    } değilse {
+        dizi_yaz(d, sıra % 3, x);
+    }
+}
+
+işlev al<Tip>(d: Dizi<Tip>, sıra: tam32) -> Tip {
+    değişken indis = sıra % 3;
+    ver dizi_al(d, indis);
+}
+
+işlev göster(adlar: Dizi<metin>, numaralar: Dizi<tam32>, adet: tam32) -> metin {
+    değişken i = 0;
+    eğer adet > 3 {
+        i = adet - 3;
+    }
+    değişken çıktı = "";
+    iken i < adet {
+        değişken no = al(numaralar, i);
+        değişken ad = al(adlar, i);
+        değişken baş = ekle(yazı(no), ":");
+        çıktı = kat(çıktı, ekle(baş, ad));
+        i = i + 1;
+    }
+    ver çıktı;
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    değişken adlar: Dizi<metin> = dizi_olustur(3);
+    değişken numaralar: Dizi<tam32> = dizi_olustur(3);
+    değişken sıra = 0;
+    değişken parçalar = böl(s, 44);
+    için ham: parçalar {
+        değişken ad = metin_kirp(ham);
+        eğer ad == "" {
+            ver hata("etiket");
+        }
+        eğer metin_icerir(ad, " ") {
+            ver hata("boşluk");
+        }
+        eğer metin_icerir(ad, ":") {
+            ver hata("ayraç");
+        }
+        yaz(adlar, sıra, ad);
+        yaz(numaralar, sıra, sıra + 1);
+        sıra = sıra + 1;
+    }
+    ver tamam(göster(adlar, numaralar, sıra));
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Genel halka tamponunda son üç ölçümü ve sıra numaralarını birlikte döndürür.");
+    yazdir_metin("Girdi → virgülle ayrılan etiketler");
+    yazdir_metin("Örnek → halka 'a,b,c,d,e'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

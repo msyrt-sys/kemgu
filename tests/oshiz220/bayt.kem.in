@@ -1,0 +1,71 @@
+// Toplu bayt yolları bayt bayt tanımla karşılaştırılır. Çıkış kodu düşen adım.
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, yaz_le16, yaz_le32, bayt_sifir, bayt_ekle, bayt_ustune, bayt_esit };
+işlev dolu(n: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,((i*37+i/7+129)&255) olarak dtam8); i=i+1; }
+    ver b;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<dtam8> = dolu(200);
+    değişken i: tam32=0;
+    iken i<197 {
+        değişken k: tam32=oku_u8(a,i)+oku_u8(a,i+1)*256;
+        eğer oku_le16(a,i)!=k { ver 1; }
+        değişken d: tam64=(k olarak tam64)+(oku_u8(a,i+2) olarak tam64)*65536+(oku_u8(a,i+3) olarak tam64)*16777216;
+        eğer oku_le32(a,i)!=d { ver 2; }
+        değişken y: Dizi<dtam8> = dolu(200);
+        yaz_le32(y,i,-1985229329);  // 0x89abcdef
+        değişken z: Dizi<dtam8> = dolu(200);
+        yaz_le16(z,i,0x7cdef);
+        değişken j: tam32=0;
+        iken j<200 {
+            değişken b4: tam32=oku_u8(a,j); değişken b2: tam32=b4;
+            eğer j==i { b4=0xef; b2=0xef; } eğer j==i+1 { b4=0xcd; b2=0xcd; }
+            eğer j==i+2 { b4=0xab; } eğer j==i+3 { b4=0x89; }
+            eğer oku_u8(y,j)!=b4 { ver 3; }
+            eğer oku_u8(z,j)!=b2 { ver 4; }
+            j=j+1;
+        }
+        i=i+1;
+    }
+    // Dört sözcüklük turun her iki yanındaki boylar.
+    değişken n: tam32=0;
+    iken n<140 {
+        değişken s: Dizi<dtam8> = bayt_sifir(n);
+        eğer dizi_boyut(s)!=n { ver 5; }
+        değişken h: Dizi<dtam8> = dizi_olustur(200);
+        bayt_ekle(h,a,8,n);
+        değişken u: Dizi<dtam8> = bayt_sifir(200);
+        bayt_ustune(u,16,a,8,n);
+        değişken e: Dizi<dtam8> = dolu(n);
+        eğer değil bayt_esit(e,dolu(n)) { ver 6; }
+        değişken j: tam32=0;
+        iken j<200 {
+            değişken k: tam32=0;
+            eğer j>=16 ve j<16+n { k=oku_u8(a,j-8); }
+            eğer oku_u8(u,j)!=k { ver 7; }
+            eğer j<n {
+                eğer oku_u8(s,j)!=0 { ver 8; }
+                eğer oku_u8(h,j)!=oku_u8(a,j+8) { ver 9; }
+                değişken eski: dtam8=e[j];
+                e[j]=eski^(1 olarak dtam8);
+                eğer bayt_esit(e,dolu(n)) { ver 10; }
+                e[j]=eski;
+            }
+            j=j+1;
+        }
+        eğer bayt_esit(e,dolu(n+1)) veya bayt_esit(dolu(n+1),e) { ver 11; }
+        n=n+1;
+    }
+    // Taşan erişim her uçta panik.
+    eğer arg_sayi()==2 {
+        değişken s: tam32=(metin_bayt(arg_al(1),0) olarak tam32)-48;
+        eğer s==1 { yazdir_tam(oku_le32(a,197) olarak tam32); }
+        eğer s==2 { yazdir_tam(oku_le16(a,-1)); }
+        eğer s==3 { yaz_le32(a,198,0); }
+        eğer s==4 { yaz_le16(a,199,0); }
+        ver 12;
+    }
+    ver 0;
+}

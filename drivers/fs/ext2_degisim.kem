@@ -1,6 +1,6 @@
 // ext2 meta veri değişiklikleri yayınlanana kadar bellekte tutulur.
 kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_inode_ofset, ext2_super };
-kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32 };
+kullan drivers::ortak::bayt::{ bayt_ekle, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32 };
 
 yapı Ext2Yama {
     blok: tam64;
@@ -13,7 +13,8 @@ genel sabit EXT2_YAMA_VERI: tam32 = 0;
 sabit EXT2_YAMA_BIT: tam32 = 1;
 sabit EXT2_YAMA_INODE: tam32 = 2;
 genel sabit EXT2_YAMA_DIZIN: tam32 = 3;
-sabit EXT2_YAMA_SAYAC: tam32 = 4;
+genel sabit EXT2_YAMA_KAYNAK: tam32 = 4;
+sabit EXT2_YAMA_SAYAC: tam32 = 5;
 
 genel yapı Ext2Degisim {
     genel alan: tam64;
@@ -29,14 +30,26 @@ genel işlev ext2_degisim(alan: tam64,s: Ext2Super) -> Ext2Degisim {
 
 genel işlev ext2_kopya(b: Dizi<dtam8>,ilk: tam32,n: tam32) -> Dizi<dtam8> {
     değişken c: Dizi<dtam8> = dizi_olustur(n);
-    değişken i: tam32 = 0;
-    iken i<n { dizi_ekle(c,dizi_al(b,ilk+i)); i=i+1; }
+    bayt_ekle(c,b,ilk,n);
     ver c;
 }
 
 genel işlev ext2_kopyala(hedef: Dizi<dtam8>,ilk: tam32,b: Dizi<dtam8>) {
     değişken i: tam32 = 0;
     iken i<dizi_boyut(b) { dizi_yaz(hedef,ilk+i,dizi_al(b,i)); i=i+1; }
+}
+
+// Taşıma sırasında daha önce silinen kaydı gör, salt taranan blokları yayımlama.
+genel işlev ext2_gorunum(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,blok: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    eğer blok<1 veya blok>=t.s.blok_sayisi { ver hata("ext2 blok aralik disi"); }
+    için y: t.yamalar {
+        eğer y.blok==blok { ver tamam(y.yeni); }
+    }
+    değişken boy: tam32 = t.s.blok_boyu;
+    eşleş oku(t.alan,blok*(boy olarak tam64),boy) { hata(e)=>{ ver hata(e); } tamam(b)=>{
+        eğer dizi_boyut(b)!=boy { ver hata("ext2 kisa okuma"); }
+        ver tamam(b);
+    } }
 }
 
 genel işlev ext2_yama(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,blok: tam64) -> sonuç<Dizi<dtam8>,metin> {
@@ -121,10 +134,11 @@ genel işlev ext2_dosya_yayinla(t: &değişken Ext2Degisim,yaz: işlev(tam64,tam
                 eğer asama==EXT2_YAMA_BIT {
                     // Yeni blokları ayır ve inode değişene dek eski blokları da ayırılmış tut.
                     değişken n: tam32 = dizi_boyut(y.yeni);
-                    değişken gecis: Dizi<dtam8> = dizi_olustur(n);
+                    değişken gecis: Dizi<dtam8> = ext2_kopya(y.yeni,0,n);
                     değişken i: tam32 = 0;
                     iken i<n {
-                        dizi_ekle(gecis,(dizi_al(y.eski,i)|dizi_al(y.yeni,i)) olarak dtam8);
+                        değişken eski: dtam8 = y.eski[i];
+                        eğer eski!=0 { gecis[i]=(eski|gecis[i]) olarak dtam8; }
                         i=i+1;
                     }
                     dizi_ekle(plan.yamalar,Ext2Yama {blok:y.blok,eski:y.eski,yeni:gecis,asama:asama});
@@ -230,8 +244,10 @@ genel işlev ext2_ayir(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32)
                     eğer g==imlec/grup_boyu { i=(imlec%grup_boyu) olarak tam32; }
                     değişken n: tam32 = ext2_grup_boy(t.s,inode,g) olarak tam32;
                     iken i<n {
+                        // İmleç baytın ortasında olsa da dolu baytta aday yoktur.
+                        iken i<n ve b[i/8]==255 { i=(i/8+1)*8; }
                         değişken no: tam64 = ilk+g*grup_boyu+(i olarak tam64);
-                        eğer no>=en_kucuk ve ext2_bit(b,i,doğru) {
+                        eğer i<n ve no>=en_kucuk ve ext2_bit(b,i,doğru) {
                             eşleş ext2_say(t,oku,inode,g,tablo,ofs,-1) { hata(e) => { ver hata(e); } tamam(v) => {
                                 eğer inode { t.inode_imlec=no-ilk+1; }
                                 değilse { t.blok_imlec=no-ilk+1; }

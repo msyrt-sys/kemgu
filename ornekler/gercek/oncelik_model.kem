@@ -1,0 +1,52 @@
+kullan girdi::*;
+
+işlev yerleştir(y: Dizi<tam32>, i: tam32, x: tam32) {
+    iken i > 0 ve y[(i - 1) / 2] > x {
+        değişken üst = (i - 1) / 2;
+        dizi_yaz(y, i, y[üst]);
+        i = üst;
+    }
+    dizi_yaz(y, i, x);
+}
+
+işlev indir(y: Dizi<tam32>, n: tam32) {
+    // Eski son öğeyi kökten başlayarak uygun yere indir.
+    değişken son = y[n];
+    değişken i = 0;
+    iken 2 * i + 1 < n {
+        değişken küçük = 2 * i + 1;
+        eğer küçük + 1 < n ve y[küçük + 1] < y[küçük] {
+            küçük = küçük + 1;
+        }
+        eğer son <= y[küçük] {
+            dizi_yaz(y, i, son);
+            ver;
+        }
+        dizi_yaz(y, i, y[küçük]);
+        i = küçük;
+    }
+    dizi_yaz(y, i, son);
+}
+
+genel işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken yığın: Dizi<tam32> = dizi_olustur(dizi_boyut(d));
+    değişken n = 0;
+    değişken çıktı = "";
+    için x: d {
+        eğer x == 0 {
+            eğer n == 0 {
+                ver hata("boş");
+            }
+            çıktı = kat(çıktı, yazı(yığın[0]));
+            n = n - 1;
+            indir(yığın, n);
+        } değilse {
+            eğer n == dizi_boyut(yığın) {
+                dizi_ekle(yığın, x);
+            }
+            yerleştir(yığın, n, x);
+            n = n + 1;
+        }
+    }
+    ver tamam(çıktı);
+}

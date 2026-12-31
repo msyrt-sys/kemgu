@@ -1,0 +1,6 @@
+// [D-1423] d1423_a ile aynı uygulama: tek başına geçerli, ikisi birlikte T024.
+kullan d1414_m;
+kullan d1414_m::{Vr, M, Im};
+uygula Im için M {}
+uygula Vr için M {}
+genel işlev bir_b() -> tam32 { ver 1; }

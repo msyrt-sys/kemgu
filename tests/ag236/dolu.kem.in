@@ -1,0 +1,42 @@
+kullan drivers::ag::tcp::{ TcpBag, TCP_BAGLI, TCP_KAPAT_BEKLE, tcp_yeni, tcp_oku, tcp_yaz };
+kullan drivers::ag::bayt::{ ag_y8, ag_b8 };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+yapı KsvBaglam { k: tam64; }
+yapı SkKayit {
+    tur: tam32; tcp: tam64; durum: tam32; hata_kodu: tam64; oku_ms: tam64; blok_yok: mantıksal;
+    uzak: tam64; uzak_port: tam32; dolu: tam32; ilk: tam32;
+}
+sabit ag_parca_alan: tam64=0;
+küresel değişken kopya: tam32=0;
+küresel değişken uyan: tam64=0;
+işlev sk_fd_adresi(b: &değişken KsvBaglam,fd: tam64) -> tam64 { ver b.k; }
+işlev sk_beklet(b: &değişken KsvBaglam,r: tam64,ms: tam64,num: tam64) -> tam64 { ver r; }
+işlev kxs_aralik(a: tam64,n: tam64,yaz: mantıksal) -> mantıksal { ver a==32; }
+işlev ag_dizi8(k: tam64) -> Dizi<dtam8> { güvensiz { kopya=kopya+1; } ver bayt_sifir(16); }
+işlev ag_tcp_uyandir(a: tam64) { güvensiz { uyan=a; } }
+işlev kis_buf_oku8(k: tam64,i: tam32) -> tam32 { ver 80+i; }
+işlev kis_buf_yaz8(k: tam64,i: tam32,v: tam32) {}
+işlev kxm_o64(k: tam64) -> tam64 { ver 0; }
+işlev kxm_y64(k: tam64,v: tam64) {}
+işlev sk_udp_cik(k: tam64,b: Dizi<dtam8>,n: tam32,ip: tam64,port: tam32) -> tam64 { ver -1; }
+
+işlev main() -> tam32 {
+    değişken b: TcpBag=tcp_yeni(1,2,3,4,5,bayt_sifir(8),bayt_sifir(8));
+    b.durum=TCP_BAGLI; b.tx_boy=8;
+    güvensiz {
+        değişken s: SkKayit=SkKayit {tur:1,tcp:((&değişken b) olarak *TcpBag) olarak tam64,durum:2,
+            hata_kodu:0,oku_ms:1,blok_yok:doğru,uzak:2,uzak_port:4,dolu:0,ilk:0};
+        değişken c: KsvBaglam=KsvBaglam {k:((&değişken s) olarak *SkKayit) olarak tam64};
+        eğer sk_veri(&değişken c,3,33,4,0,doğru,44)!= -14 { ver 81; }
+        eğer sk_veri(&değişken c,3,32,4,0,doğru,44)!= -11 veya kopya!=0 { ver 82; }
+        eğer sk_veri(&değişken c,3,32,4,0,yanlış,43)!= -11 veya kopya!=0 { ver 83; }
+        b.kapat=doğru;
+        eğer sk_veri(&değişken c,3,32,4,0,doğru,44)!= -32 veya uyan!=0 { ver 84; }
+        b.kapat=yanlış; b.tx_boy=7;
+        eğer sk_veri(&değişken c,3,32,4,0,doğru,44)!=1 veya uyan!=s.tcp veya b.tx_boy!=8 veya ag_b8(b.tx,7)!=80 { ver 85; }
+        b.durum=TCP_KAPAT_BEKLE;
+        eğer sk_veri(&değişken c,3,32,4,0,yanlış,43)!=0 { ver 86; }
+    }
+    ver 0;
+}

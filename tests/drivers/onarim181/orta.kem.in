@@ -1,0 +1,23 @@
+// İkinci CPU_ON başarısız. Birinci AP BSP'nin dönüşünden de geç gelebilir.
+küresel değişken kas_kayitlar: tam64=512;
+küresel değişken acik: tam64=0;
+çıplak işlev kas_acilis_olay_bekle() {}
+çıplak işlev kz_cntv_tval(v: tam64) {}
+çıplak işlev kz_cntv_ctl(v: tam64) {}
+çıplak işlev kz_irq_ac() { acik=acik+1; }
+çıplak işlev kas_yayin(p: tam64,v: tam64) { eğer p!=576 { kas_adet=v; } }
+işlev main() -> tam32 {
+    güvensiz {
+        hata181=doğru;
+        eğer kas_baslat()!= -1 veya sayi!=1 { ver 44; }
+        ap181(512);
+        eğer acik!=0 veya kas_adet!=1 { ver 45; }
+        hata181=yanlış; saat=0;
+        eğer kas_baslat()!=3 { ver 46; }
+        ap181(512);
+        eğer acik!=1 veya kas_adet!=3 { ver 47; }
+    }
+    ver 0;
+}
+çıplak işlev ap181(p: tam64) {
+    değişken aralik: tam64=10;

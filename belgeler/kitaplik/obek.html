@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::obek · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::obek</h1>
+<p><a href="../../stdlib/obek.kem">Kaynak</a> · 7 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#obek_boyut">obek_boyut</a></li>
+<li><a href="#obek_bos_mu">obek_bos_mu</a></li>
+<li><a href="#obek_gecerli_mi">obek_gecerli_mi</a></li>
+<li><a href="#obek_tepe">obek_tepe</a></li>
+<li><a href="#obek_ekle">obek_ekle</a></li>
+<li><a href="#obek_kur">obek_kur</a></li>
+<li><a href="#obek_cek">obek_cek</a></li>
+</ul>
+<article id="obek_boyut"><h3><a href="#obek_boyut">obek_boyut</a></h3>
+<p>Öbekteki öğeleri sayar.</p><pre>genel işlev obek_boyut&lt;T&gt;(o: Dizi&lt;T&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · En küçük öğeyi çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="obek_bos_mu"><h3><a href="#obek_bos_mu">obek_bos_mu</a></h3>
+<p>Öbeğin boş olduğunu sınar.</p><pre>genel işlev obek_bos_mu&lt;T&gt;(o: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa doğru.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · En küçük öğeyi çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="obek_gecerli_mi"><h3><a href="#obek_gecerli_mi">obek_gecerli_mi</a></h3>
+<p>Hiçbir çocuğun ebeveyninden küçük olmadığını sınar.</p><pre>genel işlev obek_gecerli_mi&lt;T&gt;(o: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Karşılaştırılabilir öğeler.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · En küçük öğeyi çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="obek_tepe"><h3><a href="#obek_tepe">obek_tepe</a></h3>
+<p>En küçük öğeyi kökten okur.</p><pre>genel işlev obek_tepe&lt;T&gt;(o: Dizi&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · En küçük öğeyi çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="obek_ekle"><h3><a href="#obek_ekle">obek_ekle</a></h3>
+<p>x’i ekler ve yukarı taşıyarak öbeği yerinde düzenler.</p><pre>genel işlev obek_ekle&lt;T&gt;(o: Dizi&lt;T&gt;, x: T) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Karşılaştırılabilir öğeler.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · En küçük öğeyi çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="obek_kur"><h3><a href="#obek_kur">obek_kur</a></h3>
+<p>xs dizisini yerinde en küçük öğe kökte olacak biçimde düzenler.</p><pre>genel işlev obek_kur&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Karşılaştırılabilir öğeler.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · En küçük öğeyi çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="obek_cek"><h3><a href="#obek_cek">obek_cek</a></h3>
+<p>Kökü çıkardıktan sonra kalanları yeni öbekte düzenler.</p><pre>genel işlev obek_cek&lt;T&gt;(o: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa boş öbek.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · En küçük öğeyi çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · En küçük öğeyi çıkarma</h2>
+<div class="baglar"><a href="#obek_boyut">obek_boyut</a> <a href="#obek_bos_mu">obek_bos_mu</a> <a href="#obek_gecerli_mi">obek_gecerli_mi</a> <a href="#obek_tepe">obek_tepe</a> <a href="#obek_ekle">obek_ekle</a> <a href="#obek_kur">obek_kur</a> <a href="#obek_cek">obek_cek</a></div>
+<pre class="program"><code>kullan stdlib::obek::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [4, 2, 6];
+    değişken o = obek_kur(d);
+    durum(obek_gecerli_mi(o));
+    durum(obek_bos_mu(o));
+    o = obek_ekle(o, 1);
+    yazdir_tam(obek_boyut(o));
+    secim(obek_tepe(o));
+    secim(obek_tepe(obek_cek(o)));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+hayır
+4
+1
+2
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

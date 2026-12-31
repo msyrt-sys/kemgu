@@ -1,0 +1,5 @@
+tests/kural169/*	calistir_kural169 calistir_surucu_konak
++tests/drivers/mk/169-kural.mk	calistir_kural169
++belgeler/Surum_Notlari_1.0.md	calistir_kural169
+docs/drivers/codex169*	calistir_kural169
+otomasyon/chatgpt/codex169*	calistir_kural169

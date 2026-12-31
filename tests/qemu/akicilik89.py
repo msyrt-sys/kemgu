@@ -1,4 +1,5 @@
 """Aynı FAT ve masaüstü sürecinde dört yolun konuk TSC dağılımı."""
+import gorunum139
 from math import ceil
 from pathlib import Path
 from statistics import median
@@ -64,7 +65,7 @@ def kos(w, n):
 
         def sec(ad, dizin=False):
             renk = {'on': DIZIN} if dizin else {}
-            y, _ = uygulama_hucre(c, 280, 176, ad, satirlar=7, **renk)
+            y, _ = uygulama_hucre(c, *gorunum139.dosya(), ad, satirlar=7, **renk)
             git(c, 296, y+6)
             dugme_bekle(c, True)
             dugme_bekle(c, False)
@@ -74,7 +75,7 @@ def kos(w, n):
         for i in range(n):
             sec('METIN/', True)
             sure.append(tus('ret'))
-            uygulama_hucre(c, 280, 176, 'buyuk.txt', satirlar=7)
+            uygulama_hucre(c, *gorunum139.dosya(), 'buyuk.txt', satirlar=7)
             if i+1 < n:
                 tus('backspace')
         rapor('klasör', sure)
@@ -86,8 +87,8 @@ def kos(w, n):
             print('Açılış', i, sure[-1], flush=True)
             # İlk sunumun boş çerçeve veya daha önceki belge olmadığını kanıtla.
             if i == 0:
-                uygulama_hucre(c, 136, 640, 'Yükleniyor...', arka=ALT)
-            uygulama_hucre(c, 200, 192, 'atir 00001', satirlar=28)
+                uygulama_hucre(c, *gorunum139.durum(3), 'Yükleniyor...', arka=ALT)
+            uygulama_hucre(c, *gorunum139.belge(3, 1), 'atir 00001', satirlar=28)
             if i+1 < n:
                 c.vurus('f4', 'alt')
                 uygulama_hucre(c, *baslik(2), 'Dosyalar', arka=ODAK)
@@ -96,7 +97,7 @@ def kos(w, n):
         sure = []
         for i in range(n):
             sure.append(tus('pgdn' if i % 2 == 0 else 'pgup'))
-            uygulama_hucre(c, 200, 192, 'atir 00030' if i % 2 == 0 else 'atir 00001', satirlar=28)
+            uygulama_hucre(c, *gorunum139.belge(3, 1), 'atir 00030' if i % 2 == 0 else 'atir 00001', satirlar=28)
         rapor('kaydır', sure)
         cizim, sunum = zip(*asamalar[-n:])
         rapor('kaydır-çizim', cizim)
@@ -105,12 +106,12 @@ def kos(w, n):
         c.vurus('f', 'ctrl')
         yaz(c, '65536')
         c.vurus('ret')
-        uygulama_hucre(c, 240, 192, '65536', satirlar=28, arka=ODAK, sure=60)
-        uygulama_hucre(c, 136, 640, 'Bulundu', arka=ALT)
+        uygulama_hucre(c, *gorunum139.belge(3, 6), '65536', satirlar=28, arka=ODAK, sure=60)
+        uygulama_hucre(c, *gorunum139.durum(3), 'Bulundu', arka=ALT)
         satira_git(c, 1)
-        uygulama_hucre(c, 200, 192, 'atir 00001', satirlar=28)
+        uygulama_hucre(c, *gorunum139.belge(3, 1), 'atir 00001', satirlar=28)
         satira_git(c, 65536)
-        uygulama_hucre(c, 200, 192, 'atir 65536', satirlar=28)
+        uygulama_hucre(c, *gorunum139.belge(3, 1), 'atir 65536', satirlar=28)
         c.vurus('esc', 'ctrl', 'shift')
         kapat(c, konum, esc=False)
         c.shutdown()

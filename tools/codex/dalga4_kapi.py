@@ -36,12 +36,13 @@ def main():
     path = Path(module)
     original = path.read_bytes()
     text = original.decode("utf-8")
-    assert text.count(before) == 1, "Sabotaj hedefi tek olmalı"
+    assert text.count(before) == 1 and before != after, "Tek, etkili bozma gerekli"
+    assert len(sys.argv) == 7 and 1 <= int(sys.argv[6]) < 124, "Son argüman beklenen sınama çıkış kodu"
     try:
         path.write_text(text.replace(before, after), encoding="utf-8")
         log = dest / (name + "-sabotaj.log")
-        assert run(gate, log, env) != 0, "Sabotaj yakalanmadı"
-        assert "HATA[C çalıştır]" in log.read_text() or "HATA[self çalıştır]" in log.read_text(), "Sabotaj derlenmelidir"
+        assert run(gate, log, env) == 1, "Sabotaj yakalanmadı"
+        assert f"HATA[çalıştır] {test} exit={int(sys.argv[6])}" in log.read_text(encoding="utf-8").splitlines(), "Beklenen sınama hatası yok"
     finally:
         path.write_bytes(original)
     assert run(gate, dest / (name + "-geri.log"), env) == 0

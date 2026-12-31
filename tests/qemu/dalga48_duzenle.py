@@ -19,6 +19,14 @@ from duzenle_kahin import yaz
 from surec_kahin import kullanici_bellek
 
 
+# Dizinleme ekran okumasından hızlı bitebilir. Ölçüm kaydedildikten sonra ilk
+# önizleme karesi iki saniye ekranda tutulur; sunulmadıysa ekranda yine görünmez.
+ILK_SUNUM = '''                için oturum89: oturumlar {
+                    güvensiz { eğer oturum89.belge.onizleme ve dalga89_tutulan==0 { dalga89_tutulan=1; sis_uyu(2000); } }
+                }
+'''
+
+
 def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
     s = kaynak.read_text(encoding='utf-8')
     bas = '                değişken sayfa: mantıksal=t.tur==MENU_DUZENLE'
@@ -41,13 +49,14 @@ def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
          '                    term_sayi_koy((&dalga93_cizim) olarak *tam64 olarak tam64,0,masa_profil_cizim);\n'
          '                    term_sayi_koy((&dalga93_sunum) olarak *tam64 olarak tam64,0,masa_profil_sunum);\n'
          '                    dalga48_kare_adet=dalga48_kare_adet+1;\n'
-         '                }\n' + s[j:])
+         '                }\n' + (ILK_SUNUM if tum_tuslar else '') + s[j:])
     p = w / 'masaustu.kem'
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(s + '\nküresel değişken dalga48_kare_sure: tam64=0;\n'
                  'küresel değişken dalga93_cizim: tam64=0;\n'
                  'küresel değişken dalga93_sunum: tam64=0;\n'
-                 'küresel değişken dalga48_kare_adet: tam64=0;\n', encoding='utf-8')
+                 'küresel değişken dalga48_kare_adet: tam64=0;\n'
+                 + ('küresel değişken dalga89_tutulan: tam64=0;\n' if tum_tuslar else ''), encoding='utf-8')
     return p
 
 
@@ -84,9 +93,9 @@ def satir(i):
 def metin_dizini_ac(c):
     c.vurus('f1', 'alt')
     c.vurus('ret')
-    uygulama_hucre(c, 88, 76, 'Dosyalar', arka=gorunum139.PNC_ODAK)
-    y, _ = uygulama_hucre(c, 168, 116, 'METIN/', on=gorunum139.DIZIN, satirlar=7)
-    git(c, 184, y + 6)
+    uygulama_hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=gorunum139.ODAK)
+    y, _ = uygulama_hucre(c, *gorunum139.dosya(), 'METIN/', on=gorunum139.DIZIN, satirlar=7)
+    git(c, gorunum139.dosya()[0]+16, y + 6)
     for _ in range(2):
         dugme_bekle(c, True)
         dugme_bekle(c, False)
@@ -110,11 +119,11 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
                         '': {'masaustu.elf': elf.read_bytes()}, 'metin': dosyalar})
 
     def metin(c, no):
-        return uygulama_hucre(c, 112, 108, f'atir {no:05}', satirlar=8)
+        return uygulama_hucre(c, *gorunum139.belge(3, 1), f'atir {no:05}', satirlar=(gorunum139.durum(3)[1]-gorunum139.belge(3)[1])//16)
 
     def ac(c, ad, adet=None):
-        y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=7)
-        git(c, 184, y + 6)
+        y, _ = uygulama_hucre(c, *gorunum139.dosya(), ad, satirlar=7)
+        git(c, gorunum139.dosya()[0]+16, y + 6)
         dugme_bekle(c, True)
         dugme_bekle(c, False)
         bas = perf_counter()
@@ -123,7 +132,12 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
         git(c, 1180, 640)
         if adet is None:
             ileti = 'Belge açılamadı' if temel else 'Belge çok büyük'
-            uygulama_hucre(c, 104, 108, ileti, satirlar=8, arka=gorunum139.ALT)
+            if temel:
+                uygulama_hucre(c, *gorunum139.durum(3), ileti, arka=gorunum139.ALT)
+            else:
+                uygulama_hucre(c, *gorunum139.kutu(1280, 800, 3), ileti,
+                               on=gorunum139.HATA_ON, arka=gorunum139.HATA)
+                c.vurus('esc')
         else:
             metin(c, 1)
             acilis = 1000 * (perf_counter() - bas)
@@ -146,10 +160,10 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
                 c.vurus('x')
                 bas = perf_counter()
                 c.vurus('s', 'ctrl')
-                uygulama_hucre(c, 104, 108, 'Kaydedildi', satirlar=8, arka=gorunum139.ALT)
+                uygulama_hucre(c, *gorunum139.durum(3), 'Kaydedildi', arka=gorunum139.ALT)
                 print(f'DALGA48 DÜZENLE {ad} kaydet {1000 * (perf_counter() - bas):.1f} ms', flush=True)
         c.vurus('f4', 'alt')
-        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=gorunum139.ODAK)
 
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -185,8 +199,8 @@ def renk_kos(w, nvme, sata, veri, elf, ornek):
                         'metin': {'ornek.kem': metin, 'ornek.txt': metin}})
 
     def ac(c, ad):
-        y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=7)
-        git(c, 184, y + 6)
+        y, _ = uygulama_hucre(c, *gorunum139.dosya(), ad, satirlar=7)
+        git(c, gorunum139.dosya()[0]+16, y + 6)
         for _ in range(2):
             dugme_bekle(c, True)
             dugme_bekle(c, False)
@@ -198,23 +212,23 @@ def renk_kos(w, nvme, sata, veri, elf, ornek):
         metin_dizini_ac(c)
         ac(c, 'ornek.kem')
         satira_git(c, 2)
-        _, ekran = uygulama_hucre(c, 104, 108, 'işlev', on=65495)
+        _, ekran = uygulama_hucre(c, *gorunum139.belge(), 'işlev', on=65495)
         ornek.write_bytes(ekran.read_bytes())
-        uygulama_hucre(c, 104 + 8*len('    değişken n: tam32='), 124, '7', on=16760156)
+        uygulama_hucre(c, *gorunum139.belge(3, len('    değişken n: tam32='), 1), '7', on=16760156)
         satira_git(c, 7)
-        uygulama_hucre(c, 112, 108, 'ğer yorum', on=8563860, satirlar=7)
+        uygulama_hucre(c, *gorunum139.belge(3, 1), 'ğer yorum', on=8563860, satirlar=7)
         satira_git(c, 5)
         c.vurus('delete')
         satira_git(c, 7)
-        uygulama_hucre(c, 112, 108, 'ğer', on=65495, satirlar=7)
+        uygulama_hucre(c, *gorunum139.belge(3, 1), 'ğer', on=65495, satirlar=7)
         c.vurus('z', 'ctrl')
         satira_git(c, 7)
-        uygulama_hucre(c, 112, 108, 'ğer yorum', on=8563860, satirlar=7)
+        uygulama_hucre(c, *gorunum139.belge(3, 1), 'ğer yorum', on=8563860, satirlar=7)
         c.vurus('f4', 'alt')
-        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=gorunum139.ODAK)
         ac(c, 'ornek.txt')
         satira_git(c, 2)
-        uygulama_hucre(c, 104, 108, 'işlev')
+        uygulama_hucre(c, *gorunum139.belge(), 'işlev')
         c.vurus('esc', 'ctrl', 'shift')
         kapat(c, konum, esc=False)
         c.shutdown()

@@ -17,7 +17,11 @@ tur() (
     UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" \
         UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh > "$w/derleme.log" 2>&1
     printf 'Dayanıklılık kaydı %s\n' "$w/sonuc.log"
-    python3 -B tests/qemu/dalga47_dayanik.py "$w" "$derleyici" "$@" > "$w/sonuc.log" 2>&1
+    python3 -B tests/qemu/dalga47_dayanik.py "$w" "$derleyici" "$@" > "$w/sonuc.log" 2>&1 || {
+        rc=$?
+        tail -n 25 "$w/sonuc.log" >&2
+        exit "$rc"
+    }
 )
 
 tur build/codegen "$@"

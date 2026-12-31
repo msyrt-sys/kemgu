@@ -1,0 +1,356 @@
+'use strict';
+
+const path = require('path');
+const {homedir} = require('os');
+
+// Başlık ve gövde ayrı okumalara, hatta bir harf birkaç parçaya bölünebilir.
+function okuyucu(al) {
+    let kalan = Buffer.alloc(0);
+    return parca => {
+        kalan = Buffer.concat([kalan, parca]);
+        for (;;) {
+            const son = kalan.indexOf('\r\n\r\n');
+            if (son > 8192 || (son === -1 && kalan.length > 8192)) throw Error('LSP başlığı çok uzun');
+            if (son === -1) return;
+            const es = /^Content-Length: *(\d+)\r?$/im.exec(kalan.toString('ascii', 0, son));
+            if (!es || Number(es[1]) > 16777216) throw Error('Geçersiz LSP boyu');
+            const bitis = son + 4 + Number(es[1]);
+            if (kalan.length < bitis) return;
+            const ileti = JSON.parse(kalan.toString('utf8', son + 4, bitis));
+            kalan = kalan.subarray(bitis);
+            al(ileti);
+        }
+    };
+}
+
+function konum(p) {
+    return {line: p.line, character: p.character};
+}
+
+// Sözcük tamamlamasını ve düzenlenebilir alanlarını aynı öğede sun.
+const parcalar = new Map(Object.entries({
+    'boş': '', 'bölge': '', 'delege': '($1, $2)', 'değer': '($1)',
+    'değil': ' $1', 'değilse': ' {\n\t$0\n}', 'değişken': ' $1: $2 = $3;',
+    'doğru': '', 'dışa': ' işlev $1() -> $2 {\n\t$0\n}', 'eğer': ' $1 {\n\t$0\n}',
+    'eşleş': ' $1 {\n\t$2 => { $0 }\n}', 'genel': ' işlev $1() -> $2 {\n\t$0\n}',
+    'geri_al': '($1);', 'gerçekzamanlı': ' işlev $1() -> $2 {\n\t$0\n}',
+    'görev': '<$1>', 'güvensiz': ' {\n\t$0\n}', 'hata': '($1)', 'hiç': '',
+    'iken': ' $1 {\n\t$0\n}', 'imha': '($1);', 'için': ' $1: $2 {\n\t$0\n}',
+    'işlev': ' $1($2) -> $3 {\n\t$0\n}', 'kanal': '<$1>', 'kendin': '',
+    'kullan': ' $1;', 'küresel': ' değişken $1: $2 = $3;', 'modül': ' $1 {\n\t$0\n}',
+    'olarak': ' $1', 'sabit': ' $1: $2 = $3;', 'sabitsüre': '<$1>',
+    'satıriçi_asm': ' { mimari: $1 şablon: "$2" }', 'seçimlik': '<$1>',
+    'sonuç': '<$1, $2>', 'tamam': '($1)', 'tekkez': '<$1>', 'uygula': ' $1 için $2 {\n\t$0\n}',
+    've': ' $1', 'vektör': '<$1, $2>', 'ver': ' $1;', 'veya': ' $1', 'yanlış': '',
+    'yapı': ' $1 {\n\t$2: $3;\n}', 'yetki': '<$1>', 'çeşit': ' $1 {\n\t$0\n}',
+    'çıplak': ' işlev $1() -> $2 {\n\t$0\n}', 'özellik': ' $1 {\n\t$0\n}'
+}));
+
+function tamamlamalar(v, liste) {
+    const sonuc = [];
+    for (const [ad, ek] of parcalar) {
+        const oge = new v.CompletionItem(ad, v.CompletionItemKind.Snippet);
+        oge.insertText = new v.SnippetString(ad + (ek || '$0'));
+        sonuc.push(oge);
+    }
+    for (const {label, kind, detail} of liste.items) {
+        if (parcalar.has(label)) continue;
+        const oge = new v.CompletionItem(label, kind - 1);
+        oge.detail = detail;
+        sonuc.push(oge);
+    }
+    return sonuc;
+}
+
+function etkinlestir(v, baglam, spawn) {
+    const alan = v.workspace;
+    if (!alan.isTrusted) return;
+    const yol = alan.getConfiguration('kemgu').get('serverPath') ||
+        path.join(homedir(), '.local', 'kemgu', 'kemgu');
+    const hata = ileti => v.window.showErrorMessage(ileti.replace(/[\r\n]+/g, ' '));
+    if (!path.isAbsolute(yol)) {
+        hata('KEMGU için kemgu.serverPath ayarına mutlak bir dosya yolu yazın.');
+        return;
+    }
+
+    const tanilar = v.languages.createDiagnosticCollection('kemgu');
+    const ekle = (...kayitlar) => baglam.subscriptions.push(...kayitlar);
+    const dil = {language: 'kemgu', scheme: 'file'};
+    const uygun = d => d?.languageId === dil.language && d.uri.scheme === dil.scheme;
+    const aralik = ({start: a, end: b}) => new v.Range(a.line, a.character, b.line, b.character);
+    const silinen = new WeakSet();
+    let oturum, kapali = false, tekrar = 0;
+
+    function baslat() {
+        const p = spawn(yol, ['--lsp'], {stdio: ['pipe', 'pipe', 'ignore']});
+        const bekleyen = new Map();
+        const acik = new Map();
+        const kuyruk = new Set();
+        let no = 0, bitti = false, yetenek;
+        let tamam;
+        const son = new Promise(coz => { tamam = coz; });
+
+        function gonder(method, params, id) {
+            if (bitti) return;
+            const govde = JSON.stringify({jsonrpc: '2.0', method, params, id});
+            p.stdin.write('Content-Length: ' + Buffer.byteLength(govde) + '\r\n\r\n' + govde);
+        }
+
+        function iste(method, params, sure = 5000) {
+            if (bitti) return Promise.reject(Error('KEMGU durdu'));
+            return new Promise((coz, reddet) => {
+                const id = ++no;
+                const saat = setTimeout(() => {
+                    bekleyen.delete(id);
+                    reddet(Error('KEMGU zaman aşımı: ' + method));
+                }, sure);
+                bekleyen.set(id, {coz, reddet, saat});
+                gonder(method, params, id);
+            });
+        }
+
+        function bitir(neden) {
+            if (bitti) return;
+            bitti = true;
+            yetenek = undefined;
+            if (!kapali) tanilar.clear();
+            for (const is of bekleyen.values()) {
+                clearTimeout(is.saat);
+                is.reddet(Error('KEMGU durdu'));
+            }
+            bekleyen.clear();
+            if (p.exitCode === null && !p.signalCode && p.pid) p.kill('SIGKILL');
+            tamam();
+            if (kapali) return;
+            if (['ENOENT', 'EACCES'].includes(neden.code)) {
+                hata('KEMGU başlatılamadı. kemgu.serverPath ayarını ve çalıştırma iznini denetleyin: ' + yol);
+            } else if (tekrar++ < 2) {
+                baslat();
+            } else {
+                hata('KEMGU dil sunucusu iki yeniden başlatmadan sonra durdu. ' + neden.message);
+            }
+        }
+
+        // Sunucu önceki tuşu incelerken aynı belgenin artımlı düzenlemelerini
+        // sırayla biriktir. Başka bir belge, kayıt veya sorgu araya giremez.
+        let toplu;
+        function bosalt() {
+            if (!toplu) return;
+            const {d, fark, surum} = toplu;
+            toplu = undefined;
+            bildir(d, 'didChange', fark, surum);
+        }
+
+        // Açık belge kimliğini sakla. Sürümsüz yanıtlar aynı URI kapatılıp
+        // yeniden açılsa da gönderildikleri sıradaki belgeye aittir.
+        function bildir(d, tur, degisimler, gecikenSurum) {
+            if (!uygun(d) || !yetenek || kapali || silinen.has(d)) return;
+            const uri = d.uri.toString();
+            if (tur !== 'didOpen' && acik.get(uri)?.d !== d) return;
+            const onceki = acik.get(uri);
+            if (gecikenSurum == null && tur === 'didChange' && degisimler[0].range &&
+                onceki.tur === tur && kuyruk.has(onceki) && (!toplu || toplu.d === d)) {
+                toplu ??= {d, fark: []};
+                toplu.surum = d.version;
+                const son = toplu.fark.at(-1);
+                const {start, end} = degisimler[0].range;
+                // Aynı satırdaki bitişik eklemelerde UTF-16 uzunluğu LSP sütunudur.
+                if (son && !/[\r\n]/.test(son.text) && start.line === end.line &&
+                    start.character === end.character && son.range.start.line === start.line &&
+                    son.range.start.character + son.text.length === start.character) {
+                    son.text += degisimler[0].text;
+                } else toplu.fark.push(...degisimler);
+                if (toplu.fark.length >= 32) bosalt();
+                return;
+            }
+            bosalt();
+            const kayit = yetenek.textDocumentSync?.save;
+            if (tur === 'didSave' && !kayit) return;
+
+            const bildirim = {uri, d, tur, surum: gecikenSurum ?? d.version};
+            if (tur === 'didClose') acik.delete(uri);
+            else acik.set(uri, bildirim);
+            kuyruk.add(bildirim);
+
+            const textDocument = {uri};
+            if (tur === 'didSave') {
+                gonder('textDocument/didSave', {textDocument, text: kayit.includeText ? d.getText() : undefined});
+                return;
+            }
+            if (tur !== 'didClose') textDocument.version = bildirim.surum;
+            if (tur === 'didOpen') Object.assign(textDocument, {languageId: 'kemgu', text: d.getText()});
+            tanilar.delete(d.uri);
+            gonder('textDocument/' + tur, {textDocument, contentChanges: degisimler});
+        }
+
+        const oku = okuyucu(m => {
+            if (bitti) return;
+            if (m.method === 'textDocument/publishDiagnostics') {
+                const {uri, diagnostics, version} = m.params;
+                const belge = acik.get(uri);
+                // KEMGU önce tüketicileri, ardından değişen belgenin kendisini
+                // yayımlar. Araya giren tüketici yayını, o belge için daha sonra
+                // gönderdiğimiz düzenlemenin yanıtı sayılmamalı.
+                if (version != null && version === belge?.surum) {
+                    // Sürümlü sunucu ara sürümleri atlayabilir.
+                    for (const is of kuyruk) if (is.uri === uri) kuyruk.delete(is);
+                } else {
+                    const ilk = kuyruk.values().next().value;
+                    if (ilk?.uri === uri) kuyruk.delete(ilk);
+                }
+                if (toplu && toplu.d === belge?.d && !kuyruk.has(belge)) {
+                    bosalt();
+                    return;
+                }
+                if (!belge || kapali || kuyruk.has(belge)) return;
+                const {d, surum} = belge;
+                if (d.isClosed || d.version !== surum || (version != null && version !== surum)) return;
+                tanilar.set(d.uri, diagnostics.map(t => {
+                    const tani = new v.Diagnostic(aralik(t.range), t.message, (t.severity || 1) - 1);
+                    tani.code = t.code;
+                    tani.source = t.source || 'kemgu';
+                    return tani;
+                }));
+                return;
+            }
+            const is = bekleyen.get(m.id);
+            if (!is) return;
+            clearTimeout(is.saat);
+            bekleyen.delete(m.id);
+            if (m.error) is.reddet(Error(m.error.message));
+            else is.coz(m.result);
+        });
+
+        p.on('error', bitir);
+        p.stdin.on('error', bitir);
+        p.stdout.on('error', bitir);
+        p.stdout.on('data', b => {
+            try { oku(b); } catch (e) { bitir(e); }
+        });
+        p.on('close', kod => bitir(Error('Çıkış kodu ' + kod)));
+
+        async function durdur() {
+            if (!bitti) {
+                try {
+                    await iste('shutdown', null, 750);
+                    gonder('exit');
+                    p.stdin.end();
+                } catch (e) { bitir(e); }
+                const saat = setTimeout(() => bitir(Error('Kapanış zaman aşımı')), 750);
+                await son;
+                clearTimeout(saat);
+            }
+        }
+
+        async function sor(d, position, tur, ek, iptal) {
+            if (!yetenek?.[tur + 'Provider'] || iptal?.isCancellationRequested) return;
+            const surum = d.version;
+            bosalt();
+            const uri = d.uri.toString();
+            const kayit = acik.get(uri);
+            if (kayit?.d !== d) return;
+            const gonderSor = () => iste('textDocument/' + tur, {
+                textDocument: {uri}, position: konum(position), ...ek
+            });
+            // Son tamamlama aynı belge sürümünde ve konumda paylaşılır.
+            let sonuc;
+            if (tur === 'completion') {
+                const yer = position.line + ',' + position.character;
+                if (kayit.yer !== yer) {
+                    kayit.yer = yer;
+                    kayit.cevap = gonderSor().catch(e => {
+                        if (kayit.yer === yer) kayit.yer = undefined;
+                        throw e;
+                    });
+                }
+                sonuc = await kayit.cevap;
+                if (sonuc?.isIncomplete) kayit.yer = undefined;
+            } else sonuc = await gonderSor();
+            if (!bitti && !kapali && !d.isClosed && d.version === surum &&
+                !iptal?.isCancellationRequested) return sonuc;
+        }
+
+        oturum = {bildir, sor, durdur};
+        iste('initialize', {processId: process.pid, rootUri: null,
+            capabilities: {textDocument: {synchronization: {didSave: true}}}})
+            .then(sonuc => {
+                if (kapali || bitti) return;
+                yetenek = sonuc.capabilities;
+                gonder('initialized', {});
+                const etkin = v.window.activeTextEditor?.document;
+                if (alan.textDocuments.includes(etkin)) bildir(etkin, 'didOpen');
+                for (const d of alan.textDocuments) if (d !== etkin) bildir(d, 'didOpen');
+            }).catch(bitir);
+    }
+
+    async function komut(kip) {
+        const d = v.window.activeTextEditor?.document;
+        if (!uygun(d)) return hata('Önce bir .kem dosyası açın.');
+        if (d.isDirty && !await d.save()) return;
+        const is = new v.ProcessExecution(yol, [kip, d.uri.fsPath]);
+        const gorev = new v.Task({type: 'kemgu', kip}, v.TaskScope.Workspace, kip, 'KEMGU', is);
+        return v.tasks.executeTask(gorev);
+    }
+
+    ekle(tanilar,
+        alan.onDidOpenTextDocument(d => oturum.bildir(d, 'didOpen')),
+        alan.onDidCloseTextDocument(d => oturum.bildir(d, 'didClose')),
+        alan.onDidChangeTextDocument(({document: d, contentChanges: fark}) => {
+            if (!uygun(d) || !fark.length) return;
+            // Tek düzenlemenin aralığı eski belgeye göre UTF-16'dır. Çoklu
+            // imleçte çakışan eski aralıklar yerine son metni bir kez gönder.
+            const {range, text} = fark[0];
+            const degisim = fark.length === 1 && range
+                ? {range: {start: konum(range.start), end: konum(range.end)}, text}
+                : {text: d.getText()};
+            oturum.bildir(d, 'didChange', [degisim]);
+        }),
+        alan.onDidSaveTextDocument(d => {
+            if (silinen.delete(d)) oturum.bildir(d, 'didOpen');
+            oturum.bildir(d, 'didSave');
+        }),
+        v.languages.registerDefinitionProvider(dil, {
+            async provideDefinition(d, p, iptal) {
+                const yer = await oturum.sor(d, p, 'definition', {}, iptal);
+                if (yer) return new v.Location(v.Uri.parse(yer.uri), aralik(yer.range));
+            }
+        }),
+        v.languages.registerRenameProvider(dil, {
+            async provideRenameEdits(d, p, newName, iptal) {
+                const sonuc = await oturum.sor(d, p, 'rename', {newName}, iptal);
+                if (!sonuc) return;
+                const yama = new v.WorkspaceEdit();
+                for (const [uri, liste] of Object.entries(sonuc.changes))
+                    for (const e of liste) yama.replace(v.Uri.parse(uri), aralik(e.range), e.newText);
+                return yama;
+            }
+        }),
+        v.commands.registerCommand('kemgu.denetle', () => komut('--check')),
+        v.commands.registerCommand('kemgu.calistir', () => komut('calistir')));
+    if (alan.onDidDeleteFiles) ekle(alan.onDidDeleteFiles(({files}) => {
+        const yollar = new Set(files.map(u => u.toString()));
+        for (const d of alan.textDocuments) {
+            if (uygun(d) && yollar.has(d.uri.toString())) {
+                oturum.bildir(d, 'didClose');
+                silinen.add(d);
+            }
+        }
+    }));
+    if (v.languages.registerCompletionItemProvider) ekle(v.languages.registerCompletionItemProvider(dil, {
+        async provideCompletionItems(d, p, iptal) {
+            const liste = await oturum.sor(d, p, 'completion', {}, iptal);
+            if (!liste) return;
+            return tamamlamalar(v, liste);
+        }
+    }, '.'));
+    baslat();
+    let kapanis;
+    function durdur() {
+        kapali = true;
+        return kapanis ??= oturum.durdur();
+    }
+    ekle({dispose: durdur});
+    return durdur;
+}
+
+module.exports = {etkinlestir, okuyucu, tamamlamalar};

@@ -1,0 +1,29 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -19655,4 +19655,5 @@
+     yaz_str("(");
+     eğer rho_var == 1 { yaz_str("ptr %rho"); }   // V2-F4.2a: ρ ilk param (çıplak/main hariç)
++    değişken kapanis_var = yanlış;
+     değişken pn: tam32 = 0;
+     değişken i: tam32 = 0;
+@@ -19660,4 +19661,8 @@
+         değişken c: tam32 = dizi_al(p.cocuk, cb + i);
+         eğer (dizi_al(p.a_tk, c) == TK_PARAMETRE) {
++            eğer dizi_al(p.a_cs, c) > 0 {
++                değişken tur = dizi_al(p.cocuk, dizi_al(p.a_cb, c));
++                eğer dizi_al(p.a_tk, tur) == TK_TIP_ISLEV { kapanis_var = doğru; }
++            }
+             eğer pn > 0 veya rho_var == 1 { yaz_str(", "); }   // ρ'dan sonra virgül
+             yaz_str(param_tip(p, c)); yaz_str(" %a"); yaz_str(tam64_str(pn olarak tam64));
+@@ -19667,5 +19672,10 @@
+     }
+     eğer p.bt_kp >= 0 { yaz_str(", ptr %bt"); }
+-    yaz_str(")"); yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10);   // [D-704]
++    yaz_str(")");
++    // Yalnız kısa, çağrı alan ve özel niteliği olmayan konak gövdeleri.
++    eğer kapanis_var ve gk_acik(p) ve (p.bt_kp < 0) ve (metin_uzunluk(fn_oznitelik_eki(p)) == 0) ve (gk_dug(p, idx, -1) <= 64) {
++        yaz_str(" alwaysinline");
++    }
++    yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10);   // [D-704]
+     yaz_str("entry:"); yb(10);
+     p.bb_term = 0;   // entry taze blok

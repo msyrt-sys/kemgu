@@ -1,0 +1,12 @@
+// [D-1445] Çift başvuru üzerinden yöntem çağrılmaz (T007); `&değişken &S` alıcıda salt okunur değere yazılıyordu.
+yapı S { a: tam32; }
+uygula S {
+    işlev yaz(&değişken kendin, x: tam32) { kendin.a = x; }
+    işlev oku(&kendin) -> tam32 { ver kendin.a; }
+    işlev kop(kendin) -> tam32 { ver kendin.a; }
+}
+işlev a(r: &değişken &S) { r.yaz(1); }
+işlev b(r: &&S) -> tam32 { ver r.oku(); }
+işlev c(r: &&S) -> tam32 { ver r.kop(); }
+işlev d(d: Dizi<&&S>) -> tam32 { ver d[0].oku(); }
+işlev main() -> tam32 { ver 0; }

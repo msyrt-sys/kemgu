@@ -1,4 +1,4 @@
-// OK 457524690
+// OK 884866010
 yapı S { n: tam32; }
 uygula S { işlev m<T>(kendin, a: T, b: T) {} }
 işlev f(s: S, z: metin, x: sabitsüre<tam32>) { s.m(z, z); }

@@ -30,6 +30,9 @@ jobs:
         shell: msys2 {0}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Hız ve lig kapıları eski işlemelerdeki kaynağı okur.
+          fetch-depth: 0
 
       - name: MSYS2 kur (UCRT64 + Clang64)
         uses: msys2/setup-msys2@v2
@@ -49,6 +52,9 @@ jobs:
           gcc --version | head -1
           clang --version | head -1
           mingw32-make --version | head -1
+
+      - name: Python modulleri
+        run: python3 -m pip install --disable-pip-version-check pillow paramiko cryptography
 
       - name: Derle (mingw32-make)
         id: w_derle
@@ -103,9 +109,13 @@ jobs:
 
   build-linux:
     name: Linux (Ubuntu / clang + libasan)
-    runs-on: ubuntu-latest
+    # Komut tavanları clang 18 ile ölçüldü. Sürüm kendiliğinden değişmesin.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Hız ve lig kapıları eski işlemelerdeki kaynağı okur.
+          fetch-depth: 0
 
       - name: "apt: clang + gcc + make"
         run: |
@@ -115,6 +125,8 @@ jobs:
           # [D-556] `lld` ZORUNLU: bare-metal hedefleri `ld.lld` cagiriyor
           # (olculdu: calistir_uart_merhaba_bare_metal -> Error 127).
           sudo apt-get install -y clang gcc make file llvm lld ovmf
+          # Yalnız sınama modülleri. Kurulum belgesindeki derleme araçlarına dâhil değil.
+          sudo apt-get install --yes python3-pil python3-paramiko python3-cryptography
           ld.lld --version | head -1
           opt --version | head -2
           gcc --version | head -1

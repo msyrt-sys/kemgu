@@ -1,0 +1,26 @@
+// [D-1524] `&bir()`, `&hiç`, `&Sec::Bos`, `&[]` gösterilen tipin genişliğinde kurulur.
+yapı Buyuk { a: tam64; b: tam64; c: tam64; }
+çeşit Sec<T> { Var(T), Bos }
+yapı Tut { r: &tam64; o: &seçimlik<tam64>; s: &Sec<Buyuk>; d: &Dizi<Buyuk>; }
+işlev i64(r: &tam64) -> tam64 { ver *r; }
+işlev i8(r: &tam8) -> tam8 { ver *r; }
+işlev f32(r: &kesirli32) -> kesirli32 { ver *r; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev sec(r: &Sec<Buyuk>) -> tam32 { eşleş r { Sec::Var(_) => { ver 1; } Sec::Bos => { ver 0; } } }
+işlev opt(r: &seçimlik<tam64>) -> tam32 { eşleş r { değer(_) => { ver 1; } hiç => { ver 0; } } }
+işlev boy(r: &Dizi<Buyuk>) -> tam32 { değişken d = *r; dizi_ekle(d, Buyuk { a: 1, b: 2, c: 3 }); eğer d[0].c != 3 { ver 99; } ver dizi_boyut(d); }
+işlev main() -> tam32 {
+    eğer i64(&bir()) != 1 { ver 1; } eğer i64(&sıfır()) != 0 { ver 2; } eğer i8(&bir()) != 1 { ver 3; }
+    eğer f32(&bir()) != 1.0 { ver 4; }
+    eğer sec(&Sec::Bos) != 0 { ver 10; } eğer opt(&hiç) != 0 { ver 11; } eğer opt(&değer(3)) != 1 { ver 12; }
+    eğer boy(&[]) != 1 { ver 13; }
+    değişken t = Tut { r: &bir(), o: &hiç, s: &Sec::Bos, d: &[] };
+    eğer *t.r != 1 { ver 14; } eğer opt(t.o) != 0 { ver 15; } eğer sec(t.s) != 0 { ver 16; } eğer boy(t.d) != 1 { ver 17; }
+    değişken ds: Dizi<&tam64> = [&bir(), &bir()]; eğer *ds[0] + *ds[1] != 2 { ver 18; }
+    değişken os: Dizi<&seçimlik<tam64>> = [&hiç, &değer(8589934592)]; eğer opt(os[0]) + opt(os[1]) != 1 { ver 19; }
+    değişken so: seçimlik<&tam64> = değer(&bir()); eşleş so { değer(q) => { eğer *q != 1 { ver 20; } } hiç => { ver 21; } }
+    değişken g = |r: &tam64| *r; eğer g(&bir()) != 1 { ver 22; }
+    değişken gs = |r: &Sec<Buyuk>| sec(r); eğer gs(&Sec::Bos) != 0 { ver 23; }
+    değişken rr: &&tam64 = &&bir(); eğer **rr != 1 { ver 24; }
+    ver 42;
+}

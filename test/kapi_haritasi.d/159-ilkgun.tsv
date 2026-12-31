@@ -1,0 +1,5 @@
+tests/ilkgun159/*	calistir_ilkgun159
+tests/lsp159/*	calistir_ilkgun159 calistir_lsp_kahin
+tests/lsp153/*	calistir_ilkgun159 calistir_lsp_kahin calistir_duzenleyici160
++tests/drivers/mk/159-ilkgun.mk	calistir_ilkgun159 calistir_kapi_kayit
+docs/drivers/codex159_olcum.tsv	calistir_ilkgun159

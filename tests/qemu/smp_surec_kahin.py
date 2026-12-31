@@ -12,6 +12,7 @@ from dalga12_kahin import boot
 from smp_kahin import bellek, cpu_listesi, sayac, tablo_taban, yazmac
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
+from yuk170 import olcum_elfi
 
 
 def eszamanli(q, w, cpu_adresleri, tablo):
@@ -101,10 +102,29 @@ def vcpu_isi(p, tid):
     return sonuc
 
 
-def tur(w, n):
-    usb, nvme, sata = imajlar(
-        w, {"smpden.elf": (w / "kullanici/smpden.elf").read_bytes()}
-    )
+def olcum_programi(w):
+    # Çocuklar boru okunabilir olana kadar hesap yapar. Ebeveyn, kâhin
+    # dört CPL3 kaydı ve adalet örneğini alınca aynı boruyu açar.
+    # Sık sistem çağrısı zamanlayıcıya dönüş sayısını çarpıtır.
+    # python3 -c 'print(60000000*60000001//2)'
+    cocuk = """    kag_bekleme(p+160,0,1);
+    iken sis_bekle_coklu(p+160,1,0)==0 {
+        eğer od_topla(60000000)!=1800000030000000 { ver 14; }
+    }
+"""
+    ebeveyn = """    değişken olculdu: mantıksal=yanlış;
+    iken değil olculdu {
+        eğer sis_tus_bekle(p+160)!=0 { ver 15; }
+        eğer sis_alan(p+160,0)==30 ve sis_alan(p+160,2)!=0 { olculdu=doğru; }
+    }
+"""
+    ilk = "    eğer i<0 veya i>3"
+    son = "    eğer sis_yaz(sis_alan(p,1),p+128,4)"
+    return olcum_elfi(w, 'smpden', [(ilk, cocuk+ilk), (son, ebeveyn+son)])
+
+
+def tur(w, n, program):
+    usb, nvme, sata = imajlar(w, {"smpden.elf": program})
     with boot(w, usb[0], nvme, sata, smp=n) as (q, p, seri):
         c = SurecConsole(w, q, p, seri)
         apic, tid = cpu_listesi(q, n)
@@ -187,8 +207,6 @@ def tur(w, n):
             sure=30,
             surec=p,
         )
-        bas = monotonic()
-        ilk_is = vcpu_isi(p, tid)
         ornek = []
         if n > 1:
 
@@ -209,6 +227,10 @@ def tur(w, n):
                 surec=p,
             )
         dilim_adaleti(q, w, c, kuyruk, n)
+        # Yalnız sabit miktardaki asıl işi karşılaştır.
+        bas = monotonic()
+        ilk_is = vcpu_isi(p, tid)
+        c.vurus("a")
         son = bekle(
             "çocuk sonuçları ve bekle sonrası kabuk",
             kuyruk,
@@ -244,8 +266,9 @@ def tur(w, n):
 
 if __name__ == "__main__":
     w = Path(sys.argv[1]).resolve()
-    bir = tur(w, 1)
-    dort = tur(w, 4)
+    program = olcum_programi(w)
+    bir = tur(w, 1, program)
+    dort = tur(w, 4, program)
     # Duvar saati konak yükünü de ölçer (dolu konakta dört vCPU sıra bekler). En yüklü vCPU'nun işi yalnız dağılıma bağlıdır;
     # aynı anda koştuklarını CPL3 örneği ayrıca doğruladı.
     print(f"Dört süreçte en yüklü vCPU'nun işi {bir / dort:.3f}× azaldı", flush=True)

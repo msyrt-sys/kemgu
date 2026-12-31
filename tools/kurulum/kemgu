@@ -1,0 +1,42 @@
+#!/usr/bin/env -S python3 -I -S -B -X utf8
+"""Kurulu komutlar ve aynı derleyicinin belirteçleriyle biçimleme."""
+from pathlib import Path
+import subprocess
+import sys
+
+KOK = Path(__file__).resolve().parent
+sys.path.insert(0, str(KOK))
+import komut
+
+
+def ana(args):
+    if not args or args in (["-h"], ["--help"]):
+        print("""KEMGU · Linux ilk saat
+  kemgu surum
+  kemgu bicim DOSYA [--denetle | --yaz]
+  kemgu denetle DOSYA
+  kemgu [--gelistir] calistir DOSYA
+  kemgu [--gelistir] derle DOSYA -o PROGRAM
+  kemgu --lsp""")
+        return 0
+    if args == ["--lsp"]:
+        import sunucu
+        return sunucu.baslat(KOK / "bin/kemgu", KOK)
+    if args[:1] == ["bicim"]:
+        import bicim
+        bicim.KEMGU = KOK / "bin/kemgu"
+        del sys.argv[1]
+        return bicim.ana()
+    komutlar = args[1:] if args[:1] == ["--gelistir"] else args
+    if komutlar and komutlar[0] in ("derle", "calistir"):
+        from clang_denetle import denetle
+        denetle()
+    return komut.ana(args)
+
+
+try:
+    sys.exit(ana(sys.argv[1:]))
+except subprocess.CalledProcessError as hata:
+    sys.exit(hata.returncode)
+except (ValueError, OSError) as hata:
+    sys.exit(str(hata))

@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/KEMGU_Dil_Tanimi_1.0.md#dt-bel-002).
+
 # KEMGU Linear Types Spec V1
 
 **Durum:** ONAYLI (Direktif Ek v1.1 Bölüm B'de listelenir).
@@ -332,4 +334,4 @@ Teoremi** (Teorem 4', `KEMGU_DRF_Teoremi.md`) ispatının temel taşıyıcısıd
   transferinde atomik move ile birleşimi.
 
 Detay: [`KEMGU_DRF_Lemmalar.md`](KEMGU_DRF_Lemmalar.md), Plan referansı
-[`KEMGU_DRF_Genisletme_Plan.md`](KEMGU_DRF_Genisletme_Plan.md) Karar C.
+[`KEMGU_DRF_Genisletme_Plan.md`](arsiv/KEMGU_DRF_Genisletme_Plan.md) Karar C.

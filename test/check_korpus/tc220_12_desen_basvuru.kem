@@ -1,0 +1,9 @@
+// [D-1446] Desen adı başvuru olarak okunur ve geçirilir; `&değişken` ve değer sınanırsa yazılır.
+yapı S { a: tam32; b: Dizi<tam32>; }
+uygula S { işlev yaz(&değişken kendin, x: tam32) { kendin.a = x; } işlev oku(&kendin) -> tam32 { ver kendin.a; } }
+işlev g(r: &S) -> tam32 { ver r.a; }
+işlev a(r: &S) -> tam32 { eşleş r { x => { ver x.a + x.oku() + g(x) + x.b[0]; } } }
+işlev b(r: &değişken S) { eşleş r { x => { x.a = 40; x.yaz(x.a + 1); dizi_ekle(x.b, 1); } } }
+işlev c(r: S) -> tam32 { eşleş r { x => { x.a = 41; ver x.a; } } }
+işlev d(r: &Dizi<S>) -> tam32 { değişken t = 0; eşleş r { x => { için e: x { t = t + e.a; } } } ver t; }
+işlev main() -> tam32 { ver 0; }

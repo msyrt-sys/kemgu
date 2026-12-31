@@ -71,8 +71,8 @@ yazar.
 
 ## QEMU eşleri ve geri getirilecek kayıtlar
 
-`calistir_dalga36_donanim_paket` bu sayfadaki üç komutu C ve öz
-derleyiciyle çalıştırır. Spark arayüzünün yerini `127.0.0.1`, seri
+`calistir_dalga36_donanim_paket` bu sayfadaki üç komutu
+QEMU ortamında çalıştırır. Spark arayüzünün yerini `127.0.0.1`, seri
 adaptörün yerini QEMU PTY alır. Kapı HTTP Boot ve TFTP dosya SHA-256'sını,
 PCI ve ACPI raporunu, DHCP durumunu, konuk kaynaklı QMP RESET olayını
 ve ikinci açılışı karşılaştırır. `calistir_dalga36_ag_acilis` PXE'yi de,

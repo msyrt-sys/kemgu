@@ -1,0 +1,11 @@
+tools/kosucu/harita208.py	calistir_kapi_butcesi
+otomasyon/chatgpt/codex208_ilerleme.md	calistir_kapi_butcesi
++tests/drivers/mk/208-takim.mk	calistir_takim208 calistir_kapi_butcesi
+tests/drivers/takim208/*	calistir_takim208
+tests/qemu/urun208.py	calistir_takim208 calistir_kem_os_arm_ag calistir_bm_x86_boru
+tools/kosucu/benzet208.py	calistir_takim208
+tests/qemu/parca208.py	calistir_takim208 calistir_bm_x86_boru calistir_bm_x86_ekran_fare_bolum_ps2 calistir_kem_os_arm_ag calistir_kurulum calistir_arm_masa103 calistir_x86_surucu_seri
+tools/kosucu/kanit208.py	calistir_takim208
+tools/kosucu/sureler.py	calistir_takim208 calistir_kapi_butcesi
+docs/drivers/codex208*	calistir_takim208 calistir_belge_baglari
+test/olcum/takim208.tsv	calistir_takim208 calistir_kapi_butcesi

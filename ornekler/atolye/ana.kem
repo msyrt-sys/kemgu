@@ -1,0 +1,74 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan ornekler::atolye::ara::{ara};
+kullan ornekler::atolye::bicim::{bicim};
+kullan ornekler::atolye::tablo::{tablo};
+kullan ornekler::atolye::http::{sun, yanit, istek};
+kullan ornekler::atolye::depo::{gunluk};
+kullan ornekler::atolye::dizi::{sik, coz};
+kullan ornekler::atolye::ifade::{ifade};
+kullan ornekler::atolye::birim::{donustur};
+kullan ornekler::atolye::isin::{isin};
+kullan ornekler::atolye::hamle::{hamle};
+
+işlev calistir(ad: metin, s: metin) -> sonuç<metin, metin> {
+    eğer ad == "ara" { ver ara(s); }
+    eğer ad == "json" { ver bicim(s); }
+    eğer ad == "csv" { ver tablo(s); }
+    eğer ad == "sun" { ver sun(s); }
+    eğer ad == "yanit" { ver yanit(s); }
+    eğer ad == "istek" { ver istek(s); }
+    eğer ad == "depo" { ver gunluk("", s); }
+    eğer ad == "sik" { ver sik(s); }
+    eğer ad == "coz" { ver coz(s); }
+    eğer ad == "ifade" { ver ifade(s); }
+    eğer ad == "birim" { ver donustur(s); }
+    eğer ad == "isin" { ver isin(s); }
+    eğer ad == "hamle" { ver hamle(s); }
+    ver hata("bilinmeyen araç");
+}
+
+// Sıkıştırma ile HTTP'de bir fazla LF bile veriyi değiştirir.
+işlev yaz(ad: metin, s: metin) -> tam32 {
+    değişken r = calistir(ad, s);
+    eğer ad == "sik" veya ad == "coz" veya ad == "sun" veya ad == "yanit" veya ad == "istek" {
+        eşleş r {
+            hata(m) => { ver bildir(hata(m)); }
+            tamam(t) => {
+                değişken h = dosya_ac("-", "yazma");
+                eğer değil dosya_gecerli(h) { ver 3; }
+                değişken n = dosya_yaz(h, t);
+                değişken durum = dosya_yaz(h, "");
+                dosya_kapat(h);
+                eğer n != metin_uzunluk(t) veya durum < 0 { ver 3; }
+                ver 0;
+            }
+        }
+    }
+    ver bildir(r);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 4 ve arg_al(1) == "gunluk" ve arg_al(2) != "" {
+        ver bildir(gunluk(arg_al(2), arg_al(3)));
+    }
+    // Aynı süreçte birden çok belge. Uzunluk öneki, verinin içine
+    // satır sonu konmasına izin verir. Dosya ve akış 1 MiB ile sınırlı.
+    eğer arg_sayi() == 3 ve arg_al(2) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => { ver akis_sonu(m); }
+                tamam(s) => {
+                    eğer değil cevapla(calistir(arg_al(1), s)) { ver 3; }
+                }
+            }
+        }
+    }
+    eğer arg_sayi() == 3 { ver yaz(arg_al(1), arg_al(2)); }
+    eğer arg_sayi() == 4 ve arg_al(2) == "--dosya" {
+        eşleş dosyadan(arg_al(3)) {
+            tamam(s) => { ver yaz(arg_al(1), s); }
+            hata(m) => { ver bildir(hata(m)); }
+        }
+    }
+    ver bildir(hata("araç metin | araç --dosya YOL"));
+}

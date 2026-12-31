@@ -1,0 +1,44 @@
+işlev yay(a: Dizi<kesirli64>, b: &değişken Dizi<kesirli64>, n: tam32) {
+    değişken y: tam32 = 1;
+    iken y < n-1 {
+        değişken i: tam32 = y*n + 1;
+        iken i < (y+1)*n - 1 {
+            b[i] = (a[i-1] + a[i+1] + a[i-n] + a[i+n]) * 0.25;
+            i = i + 1;
+        }
+        y = y + 1;
+    }
+}
+
+işlev hesapla(n: tam32) -> tam64 {
+    değişken m: tam32 = n*n;
+    değişken a: Dizi<kesirli64> = dizi_olustur(m);
+    değişken b: Dizi<kesirli64> = dizi_olustur(m);
+    değişken i: tam32 = 0;
+    iken i < m {
+        dizi_ekle(a, ((i % 71) olarak kesirli64));
+        dizi_ekle(b, ((i % 71) olarak kesirli64));
+        i = i + 1;
+    }
+    değişken tur: tam32 = 0;
+    iken tur < 40 {
+        yay(a, &değişken b, n);
+        yay(b, &değişken a, n);
+        tur = tur + 1;
+    }
+    değişken toplam: kesirli64 = 0.0;
+    i = 0;
+    iken i < m {
+        toplam = toplam + a[i] * ((1 + i % 17) olarak kesirli64);
+        i = i + 1;
+    }
+    ver ((toplam * 10000.0) olarak tam64);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 1024 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

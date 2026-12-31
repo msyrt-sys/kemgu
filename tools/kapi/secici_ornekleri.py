@@ -11,6 +11,7 @@ from kapi_haritasi import (
     DIZIN_HARITA,
     KOK,
     SURUCU_TABLOSU,
+    depo_denetle,
     harita_oku,
 )
 from kapi_secici import TAM, calistir, degisenler, genis_graf, genis_sec, git, kurallari_oku, sec
@@ -76,8 +77,7 @@ def main():
     takim = onkosul_agaci(tarifler, "test_tumu")
     ek = set(tarifler["kapi_secili_ek"].onkosullar)
     dogrula(not ek & takim, "Seçiciye ayrılan kapı kök takıma bağlanmış")
-    gecersiz = set().union(*kurallar.values()) - takim - ek
-    dogrula(not gecersiz, f"Tam takım dışında hedef: {sorted(gecersiz)}")
+    depo_denetle(kurallar, tarifler)
 
     def dene(dosyalar, beklenen, *, tam_esit=True):
         sonuc, nedenler = sec(kurallar, dosyalar)
@@ -87,8 +87,10 @@ def main():
         )
 
     dene([], set())
-    dene(["tools/yuk/kabul_turu.py"], {"calistir_kabul_10dk"})
-    dene(["tools/yuk/kabul_egilim.py"], {"calistir_kabul_10dk", "calistir_kabul_egilim"})
+    # tools/yuk/* iki özel kabul kuralıyla da kesişir.
+    dene(["tools/yuk/kabul_turu.py"], {"calistir_kabul_10dk", "calistir_yuk_arac"})
+    dene(["tools/yuk/kabul_egilim.py"],
+         {"calistir_kabul_10dk", "calistir_kabul_egilim", "calistir_yuk_arac"})
     dene(["LOOP.md", "belgeler/KEMGU_OS_Program_Yazma.md"], set(BELGE_KAPILARI))
     dene(
         ["belgeler/KEMGU_OS_Syscall_ABI.md"],

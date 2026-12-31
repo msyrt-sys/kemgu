@@ -98,8 +98,8 @@ boşluklar ve satır sonları korunur.
 
 Önce `make -j8 build/kemgu build/codegen build/kdl_runtime.o build/kdl_runtime_mmio.o`,
 ardından `make -f tests/drivers/Makefile.drivers test-dalga60` çalıştırın.
-`dalga60-kutu`, `dalga60-yerlesim` ve `dalga60-ag` iki derleyicinin
-çıktılarını karşılaştırır. Kutu ve geometri TSV dosyalarını aynı dizindeki
+`dalga60-kutu`, `dalga60-yerlesim` ve `dalga60-ag` konak
+testlerini çalıştırır. Kutu ve geometri TSV dosyalarını aynı dizindeki
 Python üreteçleri standart çıktıya yazar. `dalga60-ekran` iki farklı
 belgenin piksellerini ve Python beklentisini gerçek QMP screendump ile
 karşılaştırır. PNG belgeleri bu karşılaştırmada okunmaz. `dalga60-getir`

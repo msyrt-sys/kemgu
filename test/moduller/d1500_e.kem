@@ -1,0 +1,2 @@
+sabit k: işlev() -> tam32 = || 7;
+genel işlev f() -> tam32 { ver k(); }

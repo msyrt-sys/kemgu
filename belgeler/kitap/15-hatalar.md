@@ -2,6 +2,13 @@
 
 Bu bölümdeki on beş kod, derleyicinin tip denetimi testlerinde en sık görülen yirmi kod arasından seçildi. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
 
+Başka bir dilden geçiyorsan önce işleçlere bak. `!a` yerine `değil a`,
+`a && b` yerine `a ve b`, `a || b` yerine `a veya b` yaz. Bir sayacı
+artırmak için `i++;` veya `i += 1;` yerine `i = i + 1;` kullan.
+`return x;` karşılığı `ver x;` olur. Satır sonu noktalı virgülün yerini tutmaz.
+
+Tüm kodların örnekleri için [hata sözlüğüne](../Hata_Sozlugu.md) bak.
+
 ## T001 · Atamada tip
 
 <!-- ret T001 -->

@@ -53,7 +53,7 @@ işlev sha512_sikistir(h: Dizi<sabitsüre<dtam64>>,w: Dizi<sabitsüre<dtam64>>,k
     iken i<80 {
         değişken s1: sabitsüre<dtam64> =sha512_dondur(e,14)^sha512_dondur(e,18)^sha512_dondur(e,41);
         değişken sec: sabitsüre<dtam64> =g^(e&(f^g));
-        değişken t1: sabitsüre<dtam64> =z+s1+sec+sabitsüre_olustur(k[i])+w[i];
+        değişken t1: sabitsüre<dtam64> =z+s1+sec+k[i]+w[i];
         değişken s0: sabitsüre<dtam64> =sha512_dondur(a,28)^sha512_dondur(a,34)^sha512_dondur(a,39);
         değişken cog: sabitsüre<dtam64> =(a&b)|(c&(a|b));
         z=g; g=f; f=e; e=d+t1; d=c; c=b; b=a; a=t1+s0+cog; i=i+1;
@@ -72,6 +72,19 @@ genel işlev sha512_ozet(veri: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8
     değişken i: tam32=0;
     iken i<80 { dizi_ekle(w,sabitsüre_olustur(0 olarak dtam64)); i=i+1; }
     değişken p: tam64=0;
+    iken n-p>=128 {
+        değişken bas: tam32=p olarak tam32;
+        i=0;
+        iken i<16 {
+            w[i]=((veri[bas+8*i] olarak sabitsüre<dtam64>)<<56)|((veri[bas+8*i+1] olarak sabitsüre<dtam64>)<<48)
+                |((veri[bas+8*i+2] olarak sabitsüre<dtam64>)<<40)|((veri[bas+8*i+3] olarak sabitsüre<dtam64>)<<32)
+                |((veri[bas+8*i+4] olarak sabitsüre<dtam64>)<<24)|((veri[bas+8*i+5] olarak sabitsüre<dtam64>)<<16)
+                |((veri[bas+8*i+6] olarak sabitsüre<dtam64>)<<8)|(veri[bas+8*i+7] olarak sabitsüre<dtam64>);
+            i=i+1;
+        }
+        sha512_sikistir(h,w,k);
+        p=p+128;
+    }
     iken p<toplam {
         i=0;
         iken i<16 {
@@ -92,7 +105,7 @@ genel işlev sha512_ozet(veri: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8
     değişken ozet: Dizi<sabitsüre<dtam8>> =dizi_olustur(64);
     için v: h {
         değişken s: tam32=56;
-        iken s>=0 { dizi_ekle(ozet,(v>>s) olarak sabitsüre<dtam8>); s=s-8; }
+        iken s>=0 { dizi_ekle(ozet,(v>>s) olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>); s=s-8; }
     }
     ver ozet;
 }

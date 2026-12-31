@@ -1,0 +1,111 @@
+// [D-1590] Tahliye kökleri: döngüde değişmeyen işlev değeri ve onu taşıyan yapı; büyüyen dizinin tamponu dizinin bölgesindedir.
+yapı Kap { f: işlev(tam32) -> tam32; ad: metin; }
+yapı Kutu<T> { v: T; n: tam32; }
+işlev bir_ekle(x: tam32) -> tam32 { ver metin_uzunluk(metin_birlestir("aa", tam_metin((x % 10) olarak tam64))); }
+işlev iki_ekle(x: tam32) -> tam32 { ver metin_uzunluk(metin_birlestir("aaaa", tam_metin((x % 10) olarak tam64))); }
+işlev sabitli(adet: tam32) -> tam32 {
+    değişken k: Kap = Kap { f: bir_ekle, ad: metin_birlestir("degismez_", tam_metin(77)) };
+    değişken u: Kutu<metin> = Kutu { v: metin_birlestir("kutu_", tam_metin(88)), n: 3 };
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru {
+        eğer i >= adet {
+            eğer metin_esit(k.ad, "degismez_77") == yanlış { ver 0 - 1; }
+            eğer metin_esit(u.v, "kutu_88") == yanlış { ver 0 - 2; }
+            ver t;
+        }
+        t = (t + k.f(i) + u.n + metin_uzunluk(metin_birlestir(u.v, k.ad))) % 1000;
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev degisen(adet: tam32) -> tam32 {
+    değişken k: Kap = Kap { f: bir_ekle, ad: "x" };
+    değişken g: işlev(tam32) -> tam32 = bir_ekle;
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru {
+        eğer i >= adet { eğer metin_uzunluk(k.ad) != 6 { ver 0 - 1; } ver t; }
+        k.ad = metin_birlestir("tur__", tam_metin((i % 10) olarak tam64));
+        k.f = iki_ekle;
+        değişken y: tam32 = i % 7;
+        t = t + y;
+        t = (t + k.f(i) + g(1)) % 1000;
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev buyu(n: tam32) -> tam32 {
+    değişken d: Dizi<tam32> = [];
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken i < n { dizi_ekle(d, i); i = i + 1; }
+    için x: d { t = (t + x) % 1000; }
+    eğer dizi_boyut(d) != n { ver 0 - 1; }
+    ver t;
+}
+işlev aynen(d: Dizi<tam32>) -> Dizi<tam32> { ver d; }
+işlev takma(n: tam32) -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken i: tam32 = 0;
+    iken i < n { değişken e: Dizi<tam32> = aynen(d); dizi_ekle(e, i); dizi_ekle(e, i); i = i + 1; }
+    değişken t: tam32 = 0; i = 0;
+    iken i < dizi_boyut(d) { t = t + d[i]; i = i + 1; }
+    ver t - n * (n - 1) + dizi_boyut(d) - 2 * n - 5;
+}
+işlev golge(n: tam32) -> tam32 {
+    değişken i: tam32 = 0; değişken dis: Dizi<tam32> = [];
+    değişken yan: Dizi<Dizi<tam32>> = [];
+    iken i < n {
+        eğer i % 2 == 0 { değişken d: Dizi<tam32> = [i]; dizi_ekle(d, 1); dizi_ekle(d, 2); dizi_ekle(d, 3); dizi_ekle(d, 4); dizi_ekle(dis, d[4]); }
+        değilse { değişken d: Dizi<tam32> = [i]; dizi_ekle(d, 5); dizi_ekle(d, 6); dizi_ekle(d, 7); dizi_ekle(d, 8); dizi_ekle(yan, d); }
+        i = i + 1;
+    }
+    değişken t: tam32 = 0;
+    için a: yan { t = t + a[4]; }
+    ver t + dizi_boyut(dis);
+}
+işlev yurut(saf: işlev(tam32) -> tam32, adet: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam32 = 0;
+    iken doğru {
+        eğer i >= adet { ver top; }
+        değişken s: metin = metin_birlestir("tur_", tam_metin((i % 10) olarak tam64));
+        top = (top + saf(i) + metin_uzunluk(s)) % 1000;
+        i = i + 1;
+    }
+    ver top;
+}
+işlev ekle1(d: Dizi<metin>, x: tam32) -> tam32 {
+    dizi_ekle(d, metin_birlestir("eleman_", tam_metin(x olarak tam64)));
+    ver dizi_boyut(d);
+}
+işlev yurut_sec(o: seçimlik<işlev(tam32) -> tam32>, adet: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam32 = 0;
+    iken doğru {
+        eğer i >= adet { ver top; }
+        eşleş o { değer(saf) => { top = (top + saf(i)) % 1000; } hiç => { top = (top + metin_uzunluk(tam_metin(i olarak tam64))) % 1000; } }
+        i = i + 1;
+    }
+    ver top;
+}
+işlev yakalayan() -> mantıksal {   // ortamlı kapanış: yakaladığı dizi döngüde büyür, döngü bölgesine geçilmemeli
+    değişken d: Dizi<metin> = [];
+    değişken r: tam32 = yurut(|x: tam32| ekle1(d, x), 10000);
+    değişken ek: tam32 = 10000;
+    r = r + yurut_sec(değer(|x: tam32| ekle1(d, x + ek)), 10000) + yurut_sec(hiç, 20000);
+    değişken i: tam32 = 0;
+    iken i < 20000 {
+        eğer metin_esit(d[i], metin_birlestir("eleman_", tam_metin(i olarak tam64))) == yanlış { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+işlev main() -> tam32 {
+    değişken a: tam32 = sabitli(30000);
+    eğer a < 0 { ver 1; }
+    eğer degisen(30000) < 0 { ver 2; }
+    eğer buyu(5000) < 0 { ver 3; }
+    eğer takma(100) != 0 { ver 4; }
+    eğer golge(100) != 450 { ver 5; }
+    eğer yakalayan() == yanlış { ver 6; }
+    ver 42;
+}

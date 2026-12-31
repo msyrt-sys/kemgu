@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from bekle import qmp_baglan
+from bekle import dosya_bildirimi, qmp_baglan
 from calisma_dizini import calisma_dizini
 from dalga12_kahin import Qmp
 from smp_kahin import sayac, semboller
@@ -49,7 +49,8 @@ def dene(elf, sim, hiz, dizin, sure, ilk_ornek, ilerlemeyi_izle=False):
                  '-qmp', f'unix:{soket},server=on,wait=off', '-kernel', str(elf)], hiz=hiz)
     once = time.monotonic()
     iz = []
-    with qemu_ac(cmd) as p, qmp_baglan(soket, p) as c, c.makefile('rwb', buffering=0) as f:
+    with qemu_ac(cmd) as p, qmp_baglan(soket, p) as c, c.makefile('rwb', buffering=0) as f, \
+            dosya_bildirimi(seri, p) as degisim:
         q = Qmp(f, f)
         sonraki = ilk_ornek
         bitis = sure
@@ -74,7 +75,12 @@ def dene(elf, sim, hiz, dizin, sure, ilk_ornek, ilerlemeyi_izle=False):
                 bitis += sure
             if p.poll() is not None:
                 raise RuntimeError(f'QEMU erken kapandı: {p.returncode}')
-            time.sleep(.012)
+            # UART, süreç çıkışı veya sıradaki QMP örnek anı.
+            kalan = max(0, once + min(bitis, sonraki) - time.monotonic())
+            if degisim:
+                degisim(kalan)
+            else:
+                time.sleep(min(.012, kalan))
     beklenen = {b'SMP MCS OK', b'sayac=10000', b'cekirdek0 isledi=5000', b'cekirdek1 isledi=5000'}
     return dict(ok=beklenen.issubset(satirlar) and iz[-1]['isler'] == [5000, 5000]
                 and iz[-1]['toplam'] == 10000, iz=iz,

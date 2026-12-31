@@ -1,0 +1,7 @@
+özellik P {}
+uygula P için tam32 {}
+işlev kur<T: P>() -> Dizi<T> { ver []; }
+işlev main() -> tam32 {
+    yazdir_tam(dizi_boyut(kur::<tam32>()));
+    ver 0;
+}

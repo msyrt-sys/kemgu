@@ -24,6 +24,8 @@ def imzalar(ir):
     tipler = dict(re.findall(r"^(%[\w.]+) = type (\{[^{}%]*\})", ir, re.M))
     sonuc = []
     for tur, ad in re.findall(r"^define (.+?) @([^ (]+)\(", ir, re.M):
+        if not ad.strip('"').startswith("kdl."):
+            tur = tur.removeprefix("internal ")   # [D-1603] bağlantı türü imza değildir
         sonuc.append(ad + ":" + re.sub(r"\s+", "", tipler.get(tur, tur)))
     if not sonuc or len(sonuc) != len(re.findall("^define ", ir, re.M)):
         raise ValueError("IR tanımı eksik")

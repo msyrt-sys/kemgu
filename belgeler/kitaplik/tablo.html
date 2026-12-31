@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::tablo · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::tablo</h1>
+<p><a href="../../stdlib/tablo.kem">Kaynak</a> · 8 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#tablo_olustur">tablo_olustur</a></li>
+<li><a href="#tablo_kapasite">tablo_kapasite</a></li>
+<li><a href="#tablo_boyut">tablo_boyut</a></li>
+<li><a href="#tablo_bos_mu">tablo_bos_mu</a></li>
+<li><a href="#tablo_bul">tablo_bul</a></li>
+<li><a href="#tablo_var_mi">tablo_var_mi</a></li>
+<li><a href="#tablo_koy">tablo_koy</a></li>
+<li><a href="#tablo_sil">tablo_sil</a></li>
+</ul>
+<article id="tablo_olustur"><h3><a href="#tablo_olustur">tablo_olustur</a></h3>
+<p>Verilen kapasitede boş bir tam sayı tablosu oluşturur.</p><pre>genel işlev tablo_olustur(kapasite: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kapasite &gt; 715827882 panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtarı güncelleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tablo_kapasite"><h3><a href="#tablo_kapasite">tablo_kapasite</a></h3>
+<p>t tablosunun yuva sayısını verir.</p><pre>genel işlev tablo_kapasite(t: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kurucu düzeninde tablo gerekir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtarı güncelleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tablo_boyut"><h3><a href="#tablo_boyut">tablo_boyut</a></h3>
+<p>t tablosunun dolu yuvalarını sayar.</p><pre>genel işlev tablo_boyut(t: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kurucu düzeninde tablo gerekir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtarı güncelleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tablo_bos_mu"><h3><a href="#tablo_bos_mu">tablo_bos_mu</a></h3>
+<p>t içinde hiç kayıt olmadığını sınar.</p><pre>genel işlev tablo_bos_mu(t: Dizi&lt;tam32&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kurucu düzeninde tablo gerekir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtarı güncelleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tablo_bul"><h3><a href="#tablo_bul">tablo_bul</a></h3>
+<p>Anahtara karşılık gelen değeri okur.</p><pre>genel işlev tablo_bul(t: Dizi&lt;tam32&gt;, anahtar: tam32) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtarı güncelleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tablo_var_mi"><h3><a href="#tablo_var_mi">tablo_var_mi</a></h3>
+<p>Anahtarın t içinde olup olmadığını sınar.</p><pre>genel işlev tablo_var_mi(t: Dizi&lt;tam32&gt;, anahtar: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kurucu düzeninde tablo gerekir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtarı güncelleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tablo_koy"><h3><a href="#tablo_koy">tablo_koy</a></h3>
+<p>Anahtara deger_yeni değerini yazar, eklerse 1, güncellerse 0 verir.</p><pre>genel işlev tablo_koy(t: Dizi&lt;tam32&gt;, anahtar: tam32, deger_yeni: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Doluysa −1.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtarı güncelleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tablo_sil"><h3><a href="#tablo_sil">tablo_sil</a></h3>
+<p>Anahtarın yuvasını silinmiş olarak işaretler.</p><pre>genel işlev tablo_sil(t: Dizi&lt;tam32&gt;, anahtar: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bulunamazsa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Anahtarı güncelleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Anahtarı güncelleme</h2>
+<div class="baglar"><a href="#tablo_olustur">tablo_olustur</a> <a href="#tablo_kapasite">tablo_kapasite</a> <a href="#tablo_boyut">tablo_boyut</a> <a href="#tablo_bos_mu">tablo_bos_mu</a> <a href="#tablo_bul">tablo_bul</a> <a href="#tablo_var_mi">tablo_var_mi</a> <a href="#tablo_koy">tablo_koy</a> <a href="#tablo_sil">tablo_sil</a></div>
+<pre class="program"><code>kullan stdlib::tablo::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev main() -&gt; tam32 {
+    değişken t = tablo_olustur(4);
+    yazdir_tam(tablo_kapasite(t));
+    durum(tablo_bos_mu(t));
+    yazdir_tam(tablo_koy(t, 3, 8));
+    yazdir_tam(tablo_koy(t, 3, 9));
+    yazdir_tam(tablo_boyut(t));
+    secim(tablo_bul(t, 3));
+    durum(tablo_var_mi(t, 3));
+    durum(tablo_sil(t, 3));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>4
+evet
+1
+0
+1
+9
+evet
+evet
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

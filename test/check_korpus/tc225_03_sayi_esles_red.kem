@@ -1,0 +1,12 @@
+// [D-1543] Tamsayı `eşleş`inde her değeri alan kol (`_` ya da ad) zorunludur (M001): tutmayan sayı sessizce atlanıyordu.
+işlev a(x: tam32) -> tam32 { eşleş x { 1 => { ver 1; } 2 => { ver 2; } } ver 0; }
+işlev b(x: dtam8) { eşleş x { 0 => { } 255 => { } } }
+işlev c(r: &tam64) { eşleş r { 1 => { } } }
+işlev d(x: tam32) { eşleş x + 1 { 1 => { } } }
+işlev e(x: tam32) { eşleş x { } }
+işlev f(x: tam32) { eşleş x { 1 => { eşleş x { 2 => { } } } _ => { } } }
+işlev g() { eşleş 2 { 1 => { } } }
+işlev h(x: tam32) -> tam32 { eşleş x { 1 => { ver 1; } 2 => { ver 2; } } }
+işlev i(o: seçimlik<tam32>) { eşleş o { değer(1) => { } hiç => { } } }
+işlev j(xs: Dizi<dtam16>) { için x: xs { eşleş x { 1 => { } } } }
+işlev main() -> tam32 { ver 0; }

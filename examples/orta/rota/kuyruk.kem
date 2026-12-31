@@ -1,0 +1,69 @@
+kullan examples::orta::ortak::*;
+
+// İkili min yığını. Aynı uzaklıkta önce satır, sonra sütun.
+// yer[i] düğümün yığındaki yeridir. -1 beklemiyor, -2 kesinleşti.
+genel yapı Kuyruk {
+    genel düğüm: Dizi<tam32>;
+    genel yer: Dizi<tam32>;
+    genel boy: Dizi<tam32>;
+    genel bedel: Dizi<tam32>;
+}
+
+işlev önce(q: Kuyruk, a: tam32, b: tam32) -> mantıksal {
+    değişken x = q.düğüm[a];
+    değişken y = q.düğüm[b];
+    eğer q.bedel[x] == q.bedel[y] {
+        ver x < y;
+    }
+    ver q.bedel[x] < q.bedel[y];
+}
+
+işlev değiş(q: Kuyruk, a: tam32, b: tam32) {
+    değişken x = q.düğüm[a];
+    değişken y = q.düğüm[b];
+    dizi_yaz(q.düğüm, a, y);
+    dizi_yaz(q.düğüm, b, x);
+    dizi_yaz(q.yer, x, b);
+    dizi_yaz(q.yer, y, a);
+}
+
+// Yeni ve ucuzlayan kayıtlar yalnız yukarı çıkabilir.
+genel işlev güncelle(q: Kuyruk, i: tam32, maliyet: tam32) {
+    değişken k = q.yer[i];
+    eğer k == -1 {
+        k = q.boy[0];
+        dizi_yaz(q.boy, 0, k + 1);
+        dizi_yaz(q.düğüm, k, i);
+        dizi_yaz(q.yer, i, k);
+    }
+    dizi_yaz(q.bedel, i, maliyet);
+    iken k > 0 {
+        değişken üst = (k - 1) / 2;
+        eğer önce(q, üst, k) {
+            ver;
+        }
+        değiş(q, k, üst);
+        k = üst;
+    }
+}
+
+genel işlev çıkar(q: Kuyruk) -> tam32 {
+    değişken i = q.düğüm[0];
+    değişken n = q.boy[0] - 1;
+    değiş(q, 0, n);
+    dizi_yaz(q.boy, 0, n);
+    dizi_yaz(q.yer, i, -2);
+    değişken k = 0;
+    iken k * 2 + 1 < n {
+        değişken alt = k * 2 + 1;
+        eğer alt + 1 < n ve önce(q, alt + 1, alt) {
+            alt = alt + 1;
+        }
+        eğer önce(q, k, alt) {
+            ver i;
+        }
+        değiş(q, k, alt);
+        k = alt;
+    }
+    ver i;
+}

@@ -1,5 +1,8 @@
 # stdlib/dosya — Dosya G/Ç (I/O)
 
+İmzalar modül kaynağından gelir. Kısa örnekleri modül içinde bir işlevin
+gövdesine yazabilirsin. Her kod bloğunu ayrı dene.
+
 Bu modül, KEMGU runtime'ının düşük seviye dosya primitifleri (`runtime/kdl_runtime.c` — Madde G) üzerine kurulu bir stdlib sarmalayıcısıdır. Runtime'ın `dosya_ac`, `dosya_oku`, `dosya_yaz`, `dosya_kapat`, `dosya_var_mi`, `dosya_sil`, `dosya_yeniden_adlandir`, `dosya_boyut` gibi C-stili (`void*` / `int` dönen) fonksiyonlarını sarar ve bunları KEMGU'nun `sonuç<T, hata>` dönüş stiline çevirir; böylece her hata açıkça yüzeye çıkar, runtime patlatma (exception) olmaz.
 
 Tasarım felsefesi: Java `FileInputStream` + checked exception tuzağına düşmemek — her hata bir `sonuç<T, metin>` ile temsil edilir (hata gövdesi açıklayıcı bir `metin`).
@@ -23,14 +26,14 @@ Tasarım felsefesi: Java `FileInputStream` + checked exception tuzağına düşm
 
 ### gecersiz_handle (yardımcı)
 
-```kemgu
-işlev gecersiz_handle() -> DosyaTutamacı
+```imza
+genel işlev gecersiz_handle() -> DosyaTutamacı
 ```
 
 Geçersiz tutamacı döndürür; `dosya_ac` açılamayan dosyada aynı değeri verir.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 değişken h = gecersiz_handle();
 dosya_bayt_oku(h);            // -2
 ```
@@ -41,14 +44,14 @@ dosya_bayt_oku(h);            // -2
 
 ### handle_gecerli_mi (yardımcı)
 
-```kemgu
-işlev handle_gecerli_mi(h: DosyaTutamacı) -> mantıksal
+```imza
+genel işlev handle_gecerli_mi(h: DosyaTutamacı) -> mantıksal
 ```
 
 Tutamacın açık bir dosyayı gösterip göstermediğini döndürür.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 değişken h = dosya_ac("not.txt", "okuma");
 handle_gecerli_mi(h);         // dosya açıldıysa doğru
 dosya_kapat(h);
@@ -63,45 +66,54 @@ handle_gecerli_mi(h);         // yanlış
 
 ### mod_okuma (yardımcı)
 
-```kemgu
-işlev mod_okuma() -> metin
+```imza
+genel işlev mod_okuma() -> metin
 ```
 
 Okuma modu string sabitini (`"okuma"`) döndürür.
 
 **Örnek:**
-```kemgu
-ac("veri.txt", mod_okuma());
+```kemgu-govde
+eşleş ac("veri.txt", mod_okuma()) {
+    tamam(d) => { kapat(d); }
+    hata(e) => { yazdir_metin(e); }
+}
 ```
 
 ---
 
 ### mod_yazma (yardımcı)
 
-```kemgu
-işlev mod_yazma() -> metin
+```imza
+genel işlev mod_yazma() -> metin
 ```
 
 Yazma modu string sabitini (`"yazma"`) döndürür. Yazma modu dosyayı üzerine yazar (truncate).
 
 **Örnek:**
-```kemgu
-ac("cikti.txt", mod_yazma());
+```kemgu-govde
+eşleş ac("cikti.txt", mod_yazma()) {
+    tamam(d) => { kapat(d); }
+    hata(e) => { yazdir_metin(e); }
+}
 ```
 
 ---
 
 ### mod_ekleme (yardımcı)
 
-```kemgu
-işlev mod_ekleme() -> metin
+```imza
+genel işlev mod_ekleme() -> metin
 ```
 
 Ekleme (append) modu string sabitini (`"ekleme"`) döndürür.
 
 **Örnek:**
-```kemgu
-ac("log.txt", mod_ekleme());
+```kemgu-govde
+eşleş ac("log.txt", mod_ekleme()) {
+    tamam(d) => { kapat(d); }
+    hata(e) => { yazdir_metin(e); }
+}
 ```
 
 ---
@@ -110,16 +122,16 @@ ac("log.txt", mod_ekleme());
 
 ### ac
 
-```kemgu
-işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin>
+```imza
+genel işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin>
 ```
 
 Verilen yol ve mod ile bir dosya açar; başarılıysa `tamam(dosya)`, aksi halde `hata(...)` döner. İçeride runtime `dosya_ac(yol, mod)` çağrılır ve dönen handle geçerlilik açısından kontrol edilir.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 eşleş ac("veri.txt", "okuma") {
-    tamam(d) => { /* d ile oku, sonra kapat(d) */ }
+    tamam(d) => { kapat(d); }
     hata(e)  => { /* e: hata mesajı */ }
 }
 ```
@@ -134,15 +146,15 @@ eşleş ac("veri.txt", "okuma") {
 
 ### kapat
 
-```kemgu
-işlev kapat(d: Dosya) -> sonuç<tam32, metin>
+```imza
+genel işlev kapat(d: Dosya) -> sonuç<tam32, metin>
 ```
 
 Dosyayı kapatır ve tüketir. Başarılıysa `tamam(0)` döner.
 
 **Örnek:**
 ```kemgu
-kapat(d);   // tamam(0)
+işlev bitir(d: Dosya) -> sonuç<tam32, metin> { ver kapat(d); }
 ```
 
 **Kenar durum:** Tamponda kalan yazma diske verilemediyse (dolu disk) `hata("yazma ya da okuma hatasi")`.
@@ -151,12 +163,12 @@ kapat(d);   // tamam(0)
 
 ## Açık dosyada okuma ve yazma
 
-```kemgu
+```imza
 genel yapı tekkez SatirSonuc { genel d: Dosya; genel satir: seçimlik<metin>; }
-işlev yaz(d: Dosya, s: metin) -> sonuç<Dosya, metin>
-işlev satir_yaz(d: Dosya, s: metin) -> sonuç<Dosya, metin>
-işlev bosalt(d: Dosya) -> sonuç<Dosya, metin>
-işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin>
+genel işlev yaz(d: Dosya, s: metin) -> sonuç<Dosya, metin>
+genel işlev satir_yaz(d: Dosya, s: metin) -> sonuç<Dosya, metin>
+genel işlev bosalt(d: Dosya) -> sonuç<Dosya, metin>
+genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin>
 ```
 
 Lineer değerin başvurusu alınamadığı için (L004) her işlem dosyayı sahiplenir ve `tamam` ile geri verir. `hata` kolunda dosya
@@ -197,14 +209,14 @@ işlev satir_say(yol: metin) -> sonuç<tam32, metin> {
 
 ### oku_metin
 
-```kemgu
-işlev oku_metin(yol: metin) -> sonuç<metin, metin>
+```imza
+genel işlev oku_metin(yol: metin) -> sonuç<metin, metin>
 ```
 
-Dosyanın tüm içeriğini tek bir `metin` olarak okur. Başarılıysa `tamam(icerik)` döner. İçeride runtime `dosya_oku(yol)` kullanılır.
+Dosyanın tüm içeriğini tek bir `metin` olarak okur. Başarılıysa `tamam(icerik)` döner.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 eşleş oku_metin("ayar.txt") {
     tamam(icerik) => { /* icerik: tüm dosya metni */ }
     hata(e)       => { /* hata */ }
@@ -219,8 +231,8 @@ eşleş oku_metin("ayar.txt") {
 
 ### oku_satirlar
 
-```kemgu
-işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin>
+```imza
+genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin>
 ```
 
 Her satırın sonundaki LF veya CRLF ayracını çıkarır. Aradaki boş
@@ -231,7 +243,7 @@ satırları korur. Sondaki LF yeni bir boş satır oluşturmaz.
 `liste.txt` içinde sırasıyla elma, boş satır ve armut varsa sonuç
 `["elma", "", "armut"]` olur. Son satırın ayraçla bitmesi gerekmez.
 
-```kemgu
+```kemgu-govde
 eşleş oku_satirlar("liste.txt") {
     tamam(satirlar) => { yazdir_tam(dizi_boyut(satirlar)); }
     hata(e) => { yazdir_metin(e); }
@@ -247,14 +259,14 @@ bulunamayan dosya için `hata("dosya yok")` döner.
 
 ### yaz_metin
 
-```kemgu
-işlev yaz_metin(yol: metin, icerik: metin) -> sonuç<tam32, metin>
+```imza
+genel işlev yaz_metin(yol: metin, icerik: metin) -> sonuç<tam32, metin>
 ```
 
 Dosyayı **üzerine yazar** (truncate + write): yolu `"yazma"` modunda açar, içeriği yazar, dosyayı kapatır. Başarılıysa `tamam(n)` döner; burada `n`, runtime `dosya_yaz`'ın bildirdiği yazılan miktardır.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 yaz_metin("cikti.txt", "Merhaba");   // tamam(yazılan_byte_sayısı)
 ```
 
@@ -266,14 +278,14 @@ yaz_metin("cikti.txt", "Merhaba");   // tamam(yazılan_byte_sayısı)
 
 ### ekle
 
-```kemgu
-işlev ekle(yol: metin, icerik: metin) -> sonuç<tam32, metin>
+```imza
+genel işlev ekle(yol: metin, icerik: metin) -> sonuç<tam32, metin>
 ```
 
 Dosyaya içerik **ekler** (append): yolu `"ekleme"` modunda açar, içeriği yazar, kapatır. Başarılıysa `tamam(n)` döner (`n` = yazılan miktar).
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 ekle("log.txt", "yeni kayıt");   // tamam(n)
 ```
 
@@ -285,14 +297,14 @@ ekle("log.txt", "yeni kayıt");   // tamam(n)
 
 ### ekle_satir
 
-```kemgu
-işlev ekle_satir(yol: metin, satir: metin) -> sonuç<tam32, metin>
+```imza
+genel işlev ekle_satir(yol: metin, satir: metin) -> sonuç<tam32, metin>
 ```
 
 Dosyaya bir satır ekler: satırı `"ekleme"` modunda yazar, ardından bir satır sonu (`"\n"`) yazar. Başarılıysa `tamam(n + 1)` döner — `n`, satırın yazılan miktarı, `+1` ise eklenen newline içindir.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 ekle_satir("log.txt", "olay olustu");   // tamam(n + 1)
 ```
 
@@ -306,15 +318,15 @@ ekle_satir("log.txt", "olay olustu");   // tamam(n + 1)
 
 ### var_mi
 
-```kemgu
-işlev var_mi(yol: metin) -> mantıksal
+```imza
+genel işlev var_mi(yol: metin) -> mantıksal
 ```
 
 Verilen yolda dosya olup olmadığını döndürür. Okuma izni olmayan dosyada da `doğru`dur (D-1117). Yerleşik `dosya_var_mi` farklıdır:
 "var ve okunabilir" demektir, izni kapalı dosyada `yanlış` döner. Üst dizin listelenemiyorsa varlık bilinemez, `yanlış` döner.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 eğer var_mi("ayar.txt") { /* var */ }
 ```
 
@@ -324,14 +336,14 @@ eğer var_mi("ayar.txt") { /* var */ }
 
 ### sil
 
-```kemgu
-işlev sil(yol: metin) -> sonuç<tam32, metin>
+```imza
+genel işlev sil(yol: metin) -> sonuç<tam32, metin>
 ```
 
 Dosyayı siler (runtime `dosya_sil`). Başarılıysa `tamam(0)` döner.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 sil("gecici.txt");   // tamam(0) ya da hata("silinemedi")
 ```
 
@@ -343,14 +355,14 @@ sil("gecici.txt");   // tamam(0) ya da hata("silinemedi")
 
 ### boyut
 
-```kemgu
-işlev boyut(yol: metin) -> sonuç<tam64, metin>
+```imza
+genel işlev boyut(yol: metin) -> sonuç<tam64, metin>
 ```
 
 Dosyanın byte cinsinden boyutunu döndürür (runtime `dosya_boyut`). Başarılıysa `tamam(s)` döner.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 eşleş boyut("veri.bin") {
     tamam(s) => { /* s: byte sayısı (tam64) */ }
     hata(e)  => { /* hata */ }
@@ -366,14 +378,14 @@ eşleş boyut("veri.bin") {
 
 ### yeniden_adlandir
 
-```kemgu
-işlev yeniden_adlandir(eski: metin, yeni: metin) -> sonuç<tam32, metin>
+```imza
+genel işlev yeniden_adlandir(eski: metin, yeni: metin) -> sonuç<tam32, metin>
 ```
 
 Dosyayı yeniden adlandırır / taşır (runtime `dosya_yeniden_adlandir`). Başarılıysa `tamam(0)` döner. Hedef dosya varsa yerine geçer (Linux, macOS ve Windows'ta aynı); açık bir dosyanın üstüne taşımak Windows'ta hata verir.
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 yeniden_adlandir("eski.txt", "yeni.txt");   // tamam(0)
 ```
 
@@ -386,14 +398,14 @@ yeniden_adlandir("eski.txt", "yeni.txt");   // tamam(0)
 
 ### kopyala
 
-```kemgu
-işlev kopyala(kaynak: metin, hedef: metin) -> sonuç<tam32, metin>
+```imza
+genel işlev kopyala(kaynak: metin, hedef: metin) -> sonuç<tam32, metin>
 ```
 
 Bir dosyayı kopyalar: kaynağı `dosya_oku` ile okur, hedefi `"yazma"` modunda açıp içeriği yazar ve kapatır. Başarılıysa `tamam(n)` döner (`n` = yazılan miktar). Kopyalama tamamen bellek üzerinden yapılır (içerik tek seferde okunup yazılır).
 
 **Örnek:**
-```kemgu
+```kemgu-govde
 kopyala("kaynak.txt", "yedek.txt");   // tamam(n)
 ```
 

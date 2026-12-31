@@ -1,0 +1,83 @@
+// [D-1481] `T: O`, `T = &S` iken `x: &T` iki kat başvurudur; yöntem çağrısı alıcıyı `S`ye kadar izler. Varsayılan gövdedeki `yard(&kendin)` aynı şekildir.
+// [D-1482] Kapanış gövdesi `kendin`in başvuru olup olmadığını onu saran yöntemden öğrenir.
+yapı S { a: tam32; b: tam32; }
+çeşit C { A(tam32), Z }
+özellik O {
+    işlev al(&kendin) -> tam32;
+    işlev deg(kendin) -> tam32;
+    işlev v1(&kendin) -> tam32 { ver yard(&kendin); }
+    işlev v2(&kendin) -> tam32 { değişken r = &kendin; ver yard(r); }
+    işlev v3(&kendin) -> tam32 { değişken f = || yard(&kendin); ver f(); }
+    işlev v4(&kendin) -> tam32 { değişken t = Tut { r: &kendin }; ver t.git(); }
+    işlev v5(&kendin) -> tam32 { ver dizide([&kendin]); }
+    işlev v6(&kendin) -> tam32 { ver kendin.oteki(&kendin); }
+    işlev v7(&kendin) -> tam32 { ver yard(&kendin) + yard(kendin) - kendin.al(); }
+    işlev v8(kendin) -> tam32 { ver yard(&kendin); }
+    işlev v9(&kendin) -> tam32 { değişken f = || kendin.al(); ver f(); }
+    işlev oteki<U: O>(&kendin, u: &U) -> tam32 { ver u.al(); }
+}
+özellik Y {   // `&değişken kendin`: yazma asıl değere ulaşır
+    işlev artir(&değişken kendin) -> tam32;
+    işlev iki(&değişken kendin) -> tam32 { ver yart(&değişken kendin) + yart(kendin); }
+}
+uygula Y için S { işlev artir(&değişken kendin) -> tam32 { kendin.b = kendin.b + 1; ver kendin.b; } }
+işlev yart<T: Y>(x: &değişken T) -> tam32 { ver x.artir(); }
+yapı Tut<T: O> { r: &T; }
+uygula<T: O> Tut<T> { işlev git(&kendin) -> tam32 { ver kendin.r.al(); } }
+işlev yard<T: O>(x: &T) -> tam32 { ver x.al(); }
+işlev yard_deg<T: O>(x: &T) -> tam32 { ver x.deg(); }
+işlev yard_bag<T: O>(x: &T) -> tam32 { değişken y = x; değişken z: T = *x; ver y.al() + z.al() - (*x).al(); }
+işlev yard_kap<T: O>(x: &T) -> tam32 { değişken f = || x.al(); ver f(); }
+işlev yard_kat<T: O>(x: &T) -> tam32 { ver yard(&x); }
+işlev yard_yaz<T: O>(x: &değişken T) -> tam32 { ver x.al(); }
+işlev dizide<T: O>(d: Dizi<&T>) -> tam32 { ver d[0].al(); }
+işlev secimde<T: O>(o: seçimlik<&T>) -> tam32 { eşleş o { değer(x) => { ver x.al(); } hiç => { ver 0; } } }
+uygula O için S { işlev al(&kendin) -> tam32 { ver kendin.a; } işlev deg(kendin) -> tam32 { değişken f = || kendin.al(); ver f(); } }
+uygula O için tam32 { işlev al(&kendin) -> tam32 { ver *kendin; } işlev deg(kendin) -> tam32 { değişken f = || kendin.al(); ver f(); } }
+uygula O için metin { işlev al(&kendin) -> tam32 { ver metin_uzunluk(*kendin) olarak tam32; } işlev deg(kendin) -> tam32 { değişken f = || kendin.al(); ver f(); } }
+uygula O için Dizi<tam32> { işlev al(&kendin) -> tam32 { ver kendin[0]; } işlev deg(kendin) -> tam32 { değişken f = || kendin.al(); ver f(); } }
+uygula O için C { işlev al(&kendin) -> tam32 { eşleş kendin { C::A(x) => { ver x; } C::Z => { ver 0; } } } işlev deg(kendin) -> tam32 { değişken f = || kendin.al(); ver f(); } }
+işlev dene<T: O>(s: &değişken T, k: tam32) -> tam32 {   // 0: hepsi doğru, yoksa ilk yanlışın sırası
+    eğer s.v1() != k { ver 1; }
+    eğer s.v2() != k { ver 2; }
+    eğer s.v3() != k { ver 3; }
+    eğer s.v4() != k { ver 4; }
+    eğer s.v5() != k { ver 5; }
+    eğer s.v6() != k { ver 6; }
+    eğer s.v7() != k { ver 7; }
+    eğer s.v8() != k { ver 8; }
+    eğer s.v9() != k { ver 9; }
+    ver 0;
+}
+işlev dene_ref<T: O>(r: T, k: tam32) -> tam32 {   // `T = &S`
+    değişken y = r;
+    eğer yard(&r) != k { ver 11; }
+    eğer yard_deg(&r) != k { ver 12; }
+    eğer yard_bag(&r) != k { ver 13; }
+    eğer yard_kap(&r) != k { ver 14; }
+    eğer yard_kat(&r) != k { ver 15; }
+    eğer yard_yaz(&değişken y) != k { ver 16; }
+    eğer dizide([&r]) != k { ver 17; }
+    eğer secimde(değer(&r)) != k { ver 18; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken s0: S = S { a: 1, b: 7 };
+    değişken a0: tam32 = dene(&değişken s0, 1) + dene_ref(&s0, 1);
+    eğer a0 != 0 { ver 0 + a0; }
+    değişken s1: tam32 = 2;
+    değişken a1: tam32 = dene(&değişken s1, 2) + dene_ref(&s1, 2);
+    eğer a1 != 0 { ver 20 + a1; }
+    değişken s2: metin = "abc";
+    değişken a2: tam32 = dene(&değişken s2, 3) + dene_ref(&s2, 3);
+    eğer a2 != 0 { ver 40 + a2; }
+    değişken s3: Dizi<tam32> = [4, 9];
+    değişken a3: tam32 = dene(&değişken s3, 4) + dene_ref(&s3, 4);
+    eğer a3 != 0 { ver 60 + a3; }
+    değişken s4: C = C::A(5);
+    değişken a4: tam32 = dene(&değişken s4, 5) + dene_ref(&s4, 5);
+    eğer a4 != 0 { ver 80 + a4; }
+    değişken r = &değişken s0;
+    eğer (yart(&değişken r) != 8) veya (s0.iki() != 19) veya (s0.b != 10) { ver 120; }
+    ver 142;
+}

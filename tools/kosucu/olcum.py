@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from bellek import tablo_oku
-from kabul import kapasite, havuz_ortami
+from kabul import agirlikli_kapasite, agirliklar, istek, kapasite, havuz_ortami
 from kaynak import QEMU_YOK, konak, saglik, sagligi_yaz, yerel_is_sayisi
 
 
@@ -111,13 +111,20 @@ def main():
     ortam = os.environ.copy()
     istenen = make_is_sayisi(ortam.get("MAKEFLAGS", ""))
     is_sayisi = yerel_is_sayisi(istenen, Path.cwd())
+    agirlikli = "test_tumu" in a.komut and sys.platform.startswith("linux")
     bilgi = None
     try:
         if Path("/proc/meminfo").is_file():
             bilgi = saglik(a.cikti)
             sagligi_yaz(a.cikti / "saglik.json", "yerel", bilgi)
-            gereken = max(tablo_oku().values())
-            tavan = kapasite(bilgi["kullanilabilir_mib"], is_sayisi)
+            bellek = tablo_oku()
+            if agirlikli:
+                plan = agirliklar()
+                gereken = max(istek(k, plan, bellek)[1] for k in plan.keys() | bellek.keys())
+                tavan = agirlikli_kapasite(bilgi["kullanilabilir_mib"])
+            else:
+                gereken = max(bellek.values())
+                tavan = kapasite(bilgi["kullanilabilir_mib"], is_sayisi)
             # QEMU yoksa konuk açılmaz; konuk havuzu denetimi anlamsızdır.
             qemu_var = bilgi["araclar"].get("qemu-system-x86_64") != QEMU_YOK
             if qemu_var and tavan < gereken:
@@ -136,7 +143,7 @@ def main():
                 ortam[ad] = re.sub(r"(?:^|\s)--jobserver-(?:auth|fds)=\S+", "", secenekler) + ayirac + degiskenler
     bas = monotonic()
     with TemporaryDirectory(prefix="bellek-", dir=a.cikti) as td, cpu_ornekleme(a.cikti / "cpu.procstat"):
-        env = {**ortam, **havuz_ortami(Path(td) / "havuz", kaynaklar)}
+        env = {**ortam, **havuz_ortami(Path(td) / "havuz", kaynaklar, agirlikli=agirlikli)}
         acilis = Path(td) / "acilis"
         acilis.mkdir()
         env["KEMGU_ACILIS_RAPORU"] = str(acilis.resolve())

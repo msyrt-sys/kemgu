@@ -1,25 +1,22 @@
 // Girdi sektörleri salt okunur. Plan tamamen doğrulanmadan hiçbir yazma yayımlanmaz.
 // Oluşturma: veri -> FAT -> dizin -> FSInfo. Silme: dizin -> FAT -> FSInfo.
-kullan drivers::fs::fat32_sektor::{ FatSektor, FatTarama, fat_tarama_yeni, fat_sektor_al, fat_sektor_dizin_coz };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatTarama, fat_tarama_yeni, fat_sektor_al, fat_sektor_iste, fat_dizin_parcalari };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
 kullan drivers::fs::fat32_kayit::{ kayit_verisi, uzun_ad_gecerli, FatZaman, fat_zaman_koy, fat_zaman_varsayilan };
 kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret, lfn_gerekli_mi };
-kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_ad_sec, imaj_kisa_alanlari };
+kullan drivers::fs::fat32_imaj::{ FatKayit };
+kullan drivers::fs::fat32_ara::{ dizin_ara, dizin_kaydi, dizin_kisa_ad };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::ortak::utf8::{ utf8_coz, utf16le_kodla };
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_ascii, yaz_le16, yaz_le32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_ascii, yaz_le16, yaz_le32 };
 
 genel yapı FatDegisiklik { genel lba: tam64; genel asama: tam32; genel veri: Dizi<dtam8>; genel yeni_veri: mantıksal; }
-yapı DizinParcasi { ilk_kume: tam64; veri: Dizi<dtam8>; sektorler: Dizi<tam64>; son_kume: tam64; }
+yapı DizinParcasi { ilk_kume: tam64; bloklar: Dizi<Dizi<dtam8>>; sektorler: Dizi<tam64>; son_kume: tam64; }
 yapı Tahsis { kumeler: Dizi<tam64>; ipucu: tam64; }
-// FAT planında özgün sektör korunur. Bayt döngüsünün geçici bölgeye ihtiyacı yoktur.
-çıplak işlev fsy_sektor_ekle(hedef: Dizi<dtam8>, kaynak: Dizi<dtam8>) {
-    değişken i: tam32=0;
-    iken i<512 { dizi_ekle(hedef,dizi_al(kaynak,i)); i=i+1; }
-}
+// FAT planında özgün sektör korunur.
 işlev fsy_kopya(b: Dizi<dtam8>) -> Dizi<dtam8> {
     değişken out: Dizi<dtam8> = dizi_olustur(512);
-    fsy_sektor_ekle(out,b);
+    bayt_ekle(out,b,0,512);
     ver out;
 }
 // Daha eski aşamanın görüntüsü değiştirilmez; her aşamanın ayrı diske yazılacak baytları var.
@@ -33,6 +30,8 @@ işlev fsy_duzenle(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,lba: tam64,as
             dizi_ekle(p,FatDegisiklik { lba:lba,asama:asama,veri:b,yeni_veri:yanlış });
             ver tamam(b);
         }
+        // Yeni veri planın başındadır ve ayrılmış alana ya da FAT'a düşmez.
+        eğer k.yeni_veri ve lba<s.bpb.ilk_veri_sektoru { i=0; }
         i=i-1;
     }
     eşleş fat_sektor_al(s,lba) { hata(e) => { ver hata(e); } tamam(eski) => {
@@ -47,68 +46,129 @@ işlev fsy_fat_oku(s: &değişken FatSektor,k: tam64) -> sonuç<tam64,metin> {
         hata(e) => { ver hata(e); } tamam(b) => { ver tamam(oku_le32(b,((k%128)*4) olarak tam32)&268435455); }
     }
 }
-işlev fsy_fat_yaz(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,k: tam64,v: tam64) -> sonuç<mantıksal,metin> {
-    ver fsy_fat_asama(s,p,k,v,1);
-}
-işlev fsy_fat_asama(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,k: tam64,v: tam64,asama: tam32) -> sonuç<mantıksal,metin> {
-    değişken i: tam32 = 0;
-    iken i < s.bpb.fat_sayisi {
-        değişken l: tam64 = (s.bpb.ayrilmis olarak tam64)+(i olarak tam64)*s.bpb.fat_sektor+k/128;
-        eşleş fsy_duzenle(s,p,l,asama) { hata(e) => { ver hata(e); } tamam(b) => {
-            değişken o: tam32 = ((k%128)*4) olarak tam32;
-            yaz_le32(b,o,(oku_le32(b,o)&4026531840)|v);
-        } }
-        i=i+1;
+// Her iki aynanın üst dört biti kendi sektöründen gelir. Aynı sektörde
+// kaldıkça planı ve kaynak sektörleri tekrar arama. Sektöre geri dönüşte
+// fsy_duzenle son görüntüyü seçer. Kesim, dizin uzantısı ile veriyi ayırır.
+işlev fsy_baglar(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,xs: Dizi<tam64>,kesim: tam32,serbest: mantıksal,asama: tam32) -> sonuç<mantıksal,metin> {
+    değişken j: tam32=0;
+    değişken n: tam32=dizi_boyut(xs);
+    iken j<n {
+        değişken bas: tam32=j;
+        değişken sektor: tam64=xs[bas]/128;
+        değişken i: tam32=0;
+        iken i < s.bpb.fat_sayisi {
+            değişken l: tam64=(s.bpb.ayrilmis olarak tam64)+(i olarak tam64)*s.bpb.fat_sektor+sektor;
+            eşleş fsy_duzenle(s,p,l,asama) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                j=bas;
+                iken j<n ve xs[j]/128==sektor {
+                    değişken o: tam32=((xs[j]%128)*4) olarak tam32;
+                    j=j+1;
+                    değişken v: tam64=0;
+                    eğer değil serbest {
+                        v=268435455;
+                        eğer j<n ve j!=kesim { v=xs[j]; }
+                    }
+                    yaz_le32(b,o,(((oku_u8(b,o+3)&240) olarak tam64)<<24)|v);
+                }
+            } }
+            i=i+1;
+        }
     }
     ver tamam(doğru);
 }
 işlev fsy_zincir(s: &değişken FatSektor,ilk: tam64,sinir: tam32) -> sonuç<Dizi<tam64>,metin> {
     değişken sonuc: Dizi<tam64> = [];
     değişken k: tam64 = ilk;
+    değişken en_buyuk: tam64 = -1;
+    // Ortaya yazmada da eski zincirin tümü son aşamada serbest kalır.
+    // Bir sonraki sektör geldiyse doğrulanmış öneki yeniden yürüme.
+    değişken tut: mantıksal=sinir==2048 ve s.bag_surumu>=0;
+    eğer tut ve s.yaz_surumu==s.bag_surumu ve dizi_boyut(s.yaz_zinciri)>0 ve s.yaz_zinciri[0]==ilk {
+        sonuc=s.yaz_zinciri;
+        k=s.yaz_sonraki;
+        en_buyuk=s.yaz_en_buyuk;
+        eğer k>=268435448 { ver tamam(sonuc); }
+        // Hata veya döngü olursa kısmen uzatılmış diziye geri dönülmez.
+        s.yaz_surumu= -1;
+    }
+    // Aynı FAT sektöründeki komşu bağlantı için sektörü yeniden arama.
+    değişken fat: Dizi<dtam8> = [];
+    değişken fat_no: tam64 = -1;
     iken dizi_boyut(sonuc) < sinir {
-        için eski: sonuc { eğer eski == k { ver hata("FAT dongu"); } }
-        eşleş fsy_fat_oku(s,k) { hata(e) => { ver hata(e); } tamam(n) => {
-            dizi_ekle(sonuc,k);
-            eğer n >= 268435448 { ver tamam(sonuc); }
-            eğer n < 2 veya n >= 268435440 { ver hata("FAT bozuk zincir"); }
-            k=n;
-        } }
+        değişken onceki_en_buyuk: tam64=en_buyuk;
+        // Yeni en büyük küme daha önce görülmüş olamaz.
+        eğer k > en_buyuk { en_buyuk=k; }
+        değilse { için eski: sonuc { eğer eski == k { ver hata("FAT dongu"); } } }
+        eğer k < 2 veya k-2 >= s.bpb.kume_sayisi veya k/128 >= s.bpb.fat_sektor { ver hata("FAT kume siniri"); }
+        eğer k/128 != fat_no {
+            eşleş fat_sektor_al(s,(s.bpb.ayrilmis olarak tam64)+k/128) {
+                hata(e) => {
+                    eğer tut ve s.gerekli>=0 {
+                        s.yaz_zinciri=sonuc; s.yaz_sonraki=k; s.yaz_en_buyuk=onceki_en_buyuk; s.yaz_surumu=s.bag_surumu;
+                    }
+                    ver hata(e);
+                }
+                tamam(b) => { fat=b; }
+            }
+            fat_no=k/128;
+        }
+        değişken n: tam64 = oku_le32(fat,((k%128)*4) olarak tam32)&268435455;
+        dizi_ekle(sonuc,k);
+        eğer n >= 268435448 {
+            eğer tut {
+                s.yaz_zinciri=sonuc; s.yaz_sonraki=n; s.yaz_en_buyuk=en_buyuk; s.yaz_surumu=s.bag_surumu;
+            }
+            ver tamam(sonuc);
+        }
+        eğer n < 2 veya n >= 268435440 { ver hata("FAT bozuk zincir"); }
+        k=n;
     }
     ver hata("FAT zincir siniri");
 }
 işlev fsy_dizin(s: &değişken FatSektor,k: tam64) -> sonuç<DizinParcasi,metin> {
     eşleş fsy_zincir(s,k,128) { hata(e) => { ver hata(e); } tamam(xs) => {
-        değişken v: Dizi<dtam8> = []; değişken ls: Dizi<tam64> = [];
+        // Eksik sektör için plan yeniden başlar. Bütün eksikleri birlikte iste.
+        değişken bloklar: Dizi<Dizi<dtam8>> = [];
+        değişken ls: Dizi<tam64> = [];
+        değişken hepsi: Dizi<tam64> = [];
+        için c: xs {
+            değişken j: tam32 = 0;
+            iken j<s.bpb.kume_sektor ve dizi_boyut(hepsi)<128 { dizi_ekle(hepsi,kume_sektoru(s.bpb,c)+(j olarak tam64)); j=j+1; }
+        }
+        eşleş fat_sektor_iste(s,hepsi) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         için c: xs {
             değişken l: tam64 = kume_sektoru(s.bpb,c);
             değişken j: tam32 = 0;
             iken j < s.bpb.kume_sektor {
                 eğer dizi_boyut(ls) >= 128 { ver hata("dizin sektor siniri"); }
                 eşleş fat_sektor_al(s,l) { hata(e) => { ver hata(e); } tamam(b) => {
-                    fsy_sektor_ekle(v,b);
+                    dizi_ekle(bloklar,b);
                 } }
                 dizi_ekle(ls,l); j=j+1; l=l+1;
             }
         }
-        ver tamam(DizinParcasi { ilk_kume:k,veri:v,sektorler:ls,son_kume:dizi_al(xs,dizi_boyut(xs)-1) });
+        ver tamam(DizinParcasi { ilk_kume:k,bloklar:bloklar,sektorler:ls,son_kume:dizi_al(xs,dizi_boyut(xs)-1) });
     } }
 }
 işlev fsy_kayitlar(s: &değişken FatSektor, d: DizinParcasi) -> sonuç<Dizi<FatKayit>,metin> {
-    eşleş fat_sektor_dizin_coz(s,d.ilk_kume,d.veri) {
+    eşleş fat_dizin_parcalari(s,d.ilk_kume,d.bloklar,dizi_boyut(d.bloklar)*512) {
         hata(e)=>{ver hata(e);} tamam(k)=>{ver tamam(k.kayitlar);}
     }
+}
+// Yalnız aranan adın kaydı. Bütün dizini ad dizgilerine çevirme.
+işlev fsy_bul(d: DizinParcasi,ad: metin) -> sonuç<FatKayit,metin> {
+    eşleş dizin_ara(d.bloklar,ad) { hata(e)=>{ver hata(e);} tamam(y)=>{
+        eğer y.son<0 { ver hata("bulunamadi"); }
+        eşleş dizin_kaydi(d.bloklar,y) { hata(e)=>{ver hata(e);} tamam(k)=>{ver tamam(k.kayit);} }
+    } }
 }
 işlev fsy_ebeveyn(s: &değişken FatSektor,parcalar: Dizi<metin>) -> sonuç<tam64,metin> {
     değişken c: tam64 = s.bpb.kok_kume;
     değişken i: tam32 = 0;
     iken i+1 < dizi_boyut(parcalar) {
         değişken sonraki: tam64 = 0;
-        değişken ad: metin = dizi_al(parcalar,i);
         eşleş fsy_dizin(s,c) { hata(e) => { ver hata(e); } tamam(d) => {
-            eşleş fsy_kayitlar(s,d) { hata(e) => { ver hata(e); } tamam(xs) => {
-                değişken j: tam32=imaj_ad_sec(xs,ad);
-                eğer j<0 { ver hata("bulunamadi"); }
-                değişken k: FatKayit=dizi_al(xs,j);
+            eşleş fsy_bul(d,dizi_al(parcalar,i)) { hata(e) => { ver hata(e); } tamam(k) => {
                 eğer (k.ozellik&16)==0 { ver hata("dizin degil"); }
                 sonraki=k.ilk;
             } }
@@ -186,8 +246,8 @@ yapı BosYer { bas: tam32; sonunda: mantıksal; ek: tam32; }
 işlev fsy_bos_yer(d: DizinParcasi,n: tam32,kb: tam32) -> BosYer {
     değişken ardisik: tam32 = 0; değişken bas: tam32 = 0;
     değişken son: mantıksal = yanlış; değişken i: tam32 = 0;
-    iken i < dizi_boyut(d.veri)/32 {
-        değişken v: tam32 = oku_u8(d.veri,i*32);
+    iken i < dizi_boyut(d.bloklar)*16 {
+        değişken v: tam32 = oku_u8(d.bloklar[i/16],(i%16)*32);
         eğer v == 0 { son=doğru; }
         eğer son veya v == 229 {
             eğer ardisik == 0 { bas=i; }
@@ -199,13 +259,29 @@ işlev fsy_bos_yer(d: DizinParcasi,n: tam32,kb: tam32) -> BosYer {
     eğer ardisik == 0 { bas=i; }
     ver BosYer { bas:bas,sonunda:son,ek:(n-ardisik+kb/32-1)/(kb/32) };
 }
+// Büyük kopyadan önce yeni ve eski zincirin ikinci FAT sektörlerini iste.
+// İlk kopya tahsis veya zincir doğrulamasında zaten okundu.
+işlev fsy_aynalari_iste(s: &değişken FatSektor,xs: Dizi<tam64>) -> sonuç<mantıksal,metin> {
+    değişken son: tam64= -1;
+    için c: xs {
+        eğer c/128!=son {
+            son=c/128;
+            eşleş fat_sektor_al(s,(s.bpb.ayrilmis olarak tam64)+s.bpb.fat_sektor+son) {
+                hata(e)=>{ver hata(e);} tamam(b)=>{}
+            }
+        }
+    }
+    ver tamam(doğru);
+}
+
 işlev fsy_veri_kur(b: Fat32Bpb,p: Dizi<FatDegisiklik>,d: DizinParcasi,ts: Tahsis,ek: tam32,veri: Dizi<dtam8>,klasor: mantıksal,ust: tam64) {
     değişken konum: tam32 = 0; değişken i: tam32 = 0;
     için k: ts.kumeler {
         değişken l: tam64 = kume_sektoru(b,k);
         değişken j: tam32 = 0;
         iken j < b.kume_sektor {
-            değişken blok: Dizi<dtam8> = bayt_sifir(512);
+            değişken blok: Dizi<dtam8> = dizi_olustur(512);
+            eğer i<ek veya klasor { blok=bayt_sifir(512); }
             eğer i < ek { dizi_ekle(d.sektorler,l); }
             değilse eğer klasor {
                 eğer j == 0 {
@@ -217,11 +293,11 @@ işlev fsy_veri_kur(b: Fat32Bpb,p: Dizi<FatDegisiklik>,d: DizinParcasi,ts: Tahsi
                     yaz_le16(blok,52,ata>>16); yaz_le16(blok,58,ata&65535);
                 }
             } değilse {
-                değişken pos: tam32 = 0;
-                iken pos < 512 ve konum < dizi_boyut(veri) {
-                    yaz_u8(blok,pos,oku_u8(veri,konum) olarak tam64);
-                    pos=pos+1; konum=konum+1;
-                }
+                değişken pos: tam32 = 512;
+                eğer dizi_boyut(veri)-konum<512 { pos=dizi_boyut(veri)-konum; }
+                bayt_ekle(blok,veri,konum,pos);
+                konum=konum+pos;
+                iken pos<512 { dizi_ekle(blok,0 olarak dtam8); pos=pos+1; }
             }
             dizi_ekle(p,FatDegisiklik { lba:l,asama:0,veri:blok,yeni_veri:doğru });
             l=l+1; j=j+1;
@@ -242,6 +318,15 @@ işlev fsy_dizin_yaz(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,ls: Dizi<ta
     }
     değişken son: tam32 = yer.bas+i/32;
     eğer yer.sonunda ve son/16 < dizi_boyut(ls) {
+        // Yeni dizin sektörü aşama 0'da sıfırlandı. Eski sektörde ise
+        // sonraki yuvanın gerçek ilk baytını denetle.
+        eğer son%16==0 {
+            değişken l: tam64=dizi_al(ls,son/16);
+            için a: p { eğer a.lba==l ve a.yeni_veri { ver tamam(doğru); } }
+            eşleş fat_sektor_al(s,l) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                eğer oku_u8(b,0)==0 { ver tamam(doğru); }
+            } }
+        }
         eşleş fsy_duzenle(s,p,dizi_al(ls,son/16),2) { hata(e) => { ver hata(e); } tamam(b) => { yaz_u8(b,(son%16)*32,0); } }
     }
     ver tamam(doğru);
@@ -251,13 +336,9 @@ işlev fsy_olustur(s: &değişken FatSektor,ust: tam64,ad: metin,veri: Dizi<dtam
     değişken birim: Dizi<dtam8> = utf16le_kodla(utf8_coz(ad));
     eğer dizi_boyut(birim) > 510 { ver hata("uzun ad"); }
     eşleş fsy_dizin(s,ust) { hata(e) => { ver hata(e); } tamam(d) => {
-        değişken eski: Dizi<metin> = [];
-        eşleş fsy_kayitlar(s,d) { hata(e) => { ver hata(e); } tamam(xs) => {
-            eğer imaj_ad_sec(xs,ad)>=0 { ver hata("var"); }
-            eşleş imaj_kisa_alanlari(xs,ad) { hata(e) => { ver hata(e); } tamam(v) => { eski=v; } }
-        } }
+        eşleş dizin_ara(d.bloklar,ad) { hata(e) => { ver hata(e); } tamam(y) => { eğer y.son>=0 { ver hata("var"); } } }
         değişken kisa: metin = ""; değişken tek: Dizi<metin> = []; değişken dogrudan: metin = "";
-        eşleş kisa_ad_uret(ad,eski) { hata(e) => { ver hata(e); } tamam(v) => { kisa=v; } }
+        eşleş dizin_kisa_ad(d.bloklar,ad) { hata(e) => { ver hata(e); } tamam(v) => { kisa=v; } }
         eşleş kisa_ad_uret(ad,tek) { hata(e) => { ver hata(e); } tamam(v) => { dogrudan=v; } }
         değişken lfn: tam32 = 0;
         eğer lfn_gerekli_mi(ad) veya değil metin_esit(kisa,dogrudan) { lfn=(dizi_boyut(birim)/2+12)/13; }
@@ -268,16 +349,15 @@ işlev fsy_olustur(s: &değişken FatSektor,ust: tam64,ad: metin,veri: Dizi<dtam
         eşleş fsy_tahsis(s,ipucu,yer.ek+n) { hata(e) => { ver hata(e); } tamam(t) => {
             değişken p: Dizi<FatDegisiklik> = [];
             fsy_veri_kur(s.bpb,p,d,t,yer.ek,veri,klasor,ust);
-            değişken i: tam32 = 0;
-            iken i < dizi_boyut(t.kumeler) {
-                değişken kume: tam64 = dizi_al(t.kumeler,i);
-                değişken sonraki: tam64 = 268435455;
-                eğer i+1 < yer.ek veya (i >= yer.ek ve i+1 < dizi_boyut(t.kumeler)) { sonraki=dizi_al(t.kumeler,i+1); }
-                eşleş fsy_fat_yaz(s,p,kume,sonraki) { hata(e) => { ver hata(e); } tamam(v) => { } }
-                i=i+1;
-            }
+            eşleş fsy_baglar(s,p,t.kumeler,yer.ek,yanlış,1) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             eğer yer.ek > 0 {
-                eşleş fsy_fat_yaz(s,p,d.son_kume,dizi_al(t.kumeler,0)) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                değişken o: tam32=((d.son_kume%128)*4) olarak tam32;
+                değişken l: tam64=(s.bpb.ayrilmis olarak tam64)+d.son_kume/128;
+                için a: [l,l+s.bpb.fat_sektor] {
+                    eşleş fsy_duzenle(s,p,a,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                        yaz_le32(b,o,(oku_le32(b,o)&4026531840)|t.kumeler[0]);
+                    } }
+                }
             }
             değişken ilk: tam64 = 0;
             eğer n > 0 { ilk=dizi_al(t.kumeler,yer.ek); }
@@ -311,32 +391,30 @@ işlev fsy_kayit_sil(s: &değişken FatSektor,d: DizinParcasi,k: FatKayit,klasor
         i=i+1;
     }
     değişken sonraki: tam64 = ipucu;
-    için c: serbest {
-        eğer sonraki < 2 veya c < sonraki { sonraki=c; }
-        eşleş fsy_fat_yaz(s,p,c,0) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    // Silme sonrası daha küçük ama dolu bir ipucunu yeniden yayımlama.
+    eğer dizi_boyut(serbest)>0 ve ipucu>=2 ve ipucu<s.bpb.kume_sayisi+2 ve ipucu<dizi_al(serbest,0) {
+        eşleş fsy_fat_oku(s,ipucu) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            eğer v!=0 { sonraki=dizi_al(serbest,0); }
+        } }
     }
+    için c: serbest {
+        eğer sonraki < 2 veya sonraki>=s.bpb.kume_sayisi+2 veya c < sonraki { sonraki=c; }
+    }
+    eşleş fsy_baglar(s,p,serbest,0,doğru,1) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eşleş fsy_fsinfo_yaz(s,p,yedek,dizi_boyut(serbest),sonraki) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ver tamam(p);
 }
 işlev fsy_sil(s: &değişken FatSektor,ust: tam64,ad: metin,klasor: mantıksal,yedek: tam32,ipucu: tam64) -> sonuç<Dizi<FatDegisiklik>,metin> {
     eşleş fsy_dizin(s,ust) { hata(e) => { ver hata(e); } tamam(d) => {
-        eşleş fsy_kayitlar(s,d) { hata(e) => { ver hata(e); } tamam(xs) => {
-            değişken i: tam32=imaj_ad_sec(xs,ad);
-            eğer i>=0 { ver fsy_kayit_sil(s,d,dizi_al(xs,i),klasor,yedek,ipucu); }
-        } }
+        eşleş fsy_bul(d,ad) { hata(e) => { ver hata(e); } tamam(k) => { ver fsy_kayit_sil(s,d,k,klasor,yedek,ipucu); } }
     } }
-    ver hata("bulunamadi");
 }
 // Yeni zincir dizin kaydına bağlanana kadar eski dosya erişilebilir kalır.
 // Eski zincir ve FSInfo, yayınlanan dizin kaydının ardından yazılır.
 işlev fsy_degistir(s: &değişken FatSektor,ust: tam64,ad: metin,veri: Dizi<dtam8>,yedek: tam32,ipucu: tam64,z: FatZaman) -> sonuç<Dizi<FatDegisiklik>,metin> {
     eşleş fsy_dizin(s,ust) { hata(e) => { ver hata(e); } tamam(d) => {
-    eşleş fsy_kayitlar(s,d) { hata(e) => { ver hata(e); } tamam(xs) => {
-        değişken i: tam32=imaj_ad_sec(xs,ad);
-        eğer i>=0 { ver fsy_kayit_degistir(s,d,dizi_al(xs,i),veri,yedek,ipucu,z); }
+        eşleş fsy_bul(d,ad) { hata(e) => { ver hata(e); } tamam(k) => { ver fsy_kayit_degistir(s,d,k,veri,yedek,ipucu,z); } }
     } }
-    } }
-    ver hata("bulunamadi");
 }
 işlev fsy_kayit_degistir(s: &değişken FatSektor,d: DizinParcasi,k: FatKayit,veri: Dizi<dtam8>,yedek: tam32,ipucu: tam64,z: FatZaman) -> sonuç<Dizi<FatDegisiklik>,metin> {
     eğer (k.ozellik&16) != 0 { ver hata("dosya degil"); }
@@ -347,15 +425,18 @@ işlev fsy_kayit_degistir(s: &değişken FatSektor,d: DizinParcasi,k: FatKayit,v
     değişken kb: tam32 = s.bpb.kume_sektor*512;
     değişken n: tam32 = (dizi_boyut(veri)+kb-1)/kb;
     eşleş fsy_tahsis(s,ipucu,n) { hata(e) => { ver hata(e); } tamam(t) => {
-        değişken p: Dizi<FatDegisiklik> = [];
-        fsy_veri_kur(s.bpb,p,d,t,0,veri,yanlış,0);
-        değişken i: tam32 = 0;
-        iken i < n {
-            değişken son: tam64 = 268435455;
-            eğer i+1 < n { son=dizi_al(t.kumeler,i+1); }
-            eşleş fsy_fat_yaz(s,p,dizi_al(t.kumeler,i),son) { hata(e) => { ver hata(e); } tamam(v) => { } }
-            i=i+1;
+        eğer dizi_boyut(veri)>=4096 {
+            eşleş fsy_aynalari_iste(s,t.kumeler) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş fsy_aynalari_iste(s,eski) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eğer yedek>0 ve yedek+s.bpb.fsinfo<s.bpb.ayrilmis {
+                eşleş fat_sektor_al(s,(yedek+s.bpb.fsinfo) olarak tam64) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            }
         }
+        // Veri sektörleri, dizin, iki FSInfo ve iki zincirin ayna çiftleri.
+        // Parçalı zincirde gerekirse olağan dizi büyütmesi devam eder.
+        değişken p: Dizi<FatDegisiklik> = dizi_olustur(n*s.bpb.kume_sektor+11);
+        fsy_veri_kur(s.bpb,p,d,t,0,veri,yanlış,0);
+        eşleş fsy_baglar(s,p,t.kumeler,0,yanlış,1) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         değişken ilk: tam64 = 0;
         eğer n > 0 { ilk=dizi_al(t.kumeler,0); }
         eşleş fsy_duzenle(s,p,dizi_al(d.sektorler,k.son/16),2) { hata(e) => { ver hata(e); } tamam(b) => {
@@ -367,8 +448,8 @@ işlev fsy_kayit_degistir(s: &değişken FatSektor,d: DizinParcasi,k: FatKayit,v
         değişken ip: tam64 = t.ipucu;
         için c: eski {
             eğer ip < 2 veya c < ip { ip=c; }
-            eşleş fsy_fat_asama(s,p,c,0,3) { hata(e) => { ver hata(e); } tamam(v) => { } }
         }
+        eşleş fsy_baglar(s,p,eski,0,doğru,3) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         eşleş fsy_fsinfo_yaz(s,p,yedek,dizi_boyut(eski)-n,ip) { hata(e) => { ver hata(e); } tamam(v) => { } }
         ver tamam(p);
     } }
@@ -391,6 +472,7 @@ işlev fsy_plan(s: &değişken FatSektor,yol: metin,islem: FatYazIslem,z: FatZam
     s.gerekli=-1;
     eğer s.bpb.sektor_bayt != 512 veya s.bpb.fat_sayisi != 2 veya s.bpb.fsinfo < 1 veya s.bpb.fsinfo >= s.bpb.ayrilmis veya s.bpb.kume_sayisi > 268435444 veya s.bpb.fat_sektor*128 < s.bpb.kume_sayisi+2 { ver hata("FAT32 yazma geometrisi"); }
     değişken yedek: tam32 = 0;
+    eşleş fat_sektor_iste(s,[0,s.bpb.fsinfo olarak tam64]) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eşleş fat_sektor_al(s,0) { hata(e) => { ver hata(e); } tamam(b) => {
         eğer (oku_le16(b,40)&128) != 0 { ver hata("FAT yansilama kapali"); }
         yedek=oku_le16(b,50);
@@ -400,6 +482,15 @@ işlev fsy_plan(s: &değişken FatSektor,yol: metin,islem: FatYazIslem,z: FatZam
         eğer değil fsy_fsinfo_gecerli(b) { ver hata("FSInfo imza"); }
         ipucu=oku_le32(b,492);
     } }
+    // FSInfo yedeği ile ipucunun iki FAT sektörü her planın sonunda gerekir.
+    // Şimdi istenirse uzun dizin taraması eksik sektör için yinelenmez.
+    değişken onden: Dizi<tam64> = [];
+    eğer yedek>0 ve yedek+s.bpb.fsinfo<s.bpb.ayrilmis { dizi_ekle(onden,(yedek+s.bpb.fsinfo) olarak tam64); }
+    eğer ipucu>=2 ve ipucu<s.bpb.kume_sayisi+2 {
+        dizi_ekle(onden,(s.bpb.ayrilmis olarak tam64)+ipucu/128);
+        dizi_ekle(onden,(s.bpb.ayrilmis olarak tam64)+s.bpb.fat_sektor+ipucu/128);
+    }
+    eşleş fat_sektor_iste(s,onden) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
         eğer dizi_boyut(xs) == 0 { ver hata("kok degistirilemez"); }
         değişken ad: metin = dizi_al(xs,dizi_boyut(xs)-1);
@@ -423,13 +514,60 @@ genel işlev fat_dosya_yeri(s: &değişken FatSektor,yol: metin) -> sonuç<FatDo
         değişken ad: metin=dizi_al(xs,dizi_boyut(xs)-1);
         eşleş fsy_ebeveyn(s,xs) { hata(e)=>{ver hata(e);} tamam(ust)=>{
         eşleş fsy_dizin(s,ust) { hata(e)=>{ver hata(e);} tamam(d)=>{
-        eşleş fsy_kayitlar(s,d) { hata(e)=>{ver hata(e);} tamam(ks)=>{
-            değişken i: tam32=imaj_ad_sec(ks,ad);
-            eğer i<0 { ver hata("bulunamadi"); }
-            değişken k: FatKayit=dizi_al(ks,i);
+        eşleş fsy_bul(d,ad) { hata(e)=>{ver hata(e);} tamam(k)=>{
             eğer (k.ozellik&16)!=0 { ver hata("dosya degil"); }
             ver tamam(FatDosyaYeri {lba:dizi_al(d.sektorler,k.son/16),ofset:(k.son%16)*32,ilk:k.ilk,boy:k.boyut});
         } } } } } }
     } }
     ver hata("bulunamadi");
+}
+
+// Sadece tam ve bitişik ayna çiftlerini aynı aşama içinde grupla.
+// Her ana sektör yine kendi yedeğinden önce gider. FSInfo ve dizine dokunma.
+genel işlev fat_aynalari_grupla(b: Fat32Bpb,p: Dizi<FatDegisiklik>) {
+    değişken ilk: tam64=b.ayrilmis olarak tam64;
+    değişken i: tam32=0;
+    iken i+3<dizi_boyut(p) {
+        değişken a: FatDegisiklik=dizi_al(p,i);
+        eğer (a.asama==1 veya a.asama==3) ve a.lba>=ilk ve a.lba<ilk+b.fat_sektor {
+            değişken j: tam32=i;
+            değişken l: tam64=a.lba;
+            değişken devam: mantıksal=doğru;
+            iken devam ve j+1<dizi_boyut(p) ve l<ilk+b.fat_sektor {
+                değişken x: FatDegisiklik=dizi_al(p,j);
+                değişken y: FatDegisiklik=dizi_al(p,j+1);
+                devam=x.lba==l ve y.lba==l+b.fat_sektor ve x.asama==a.asama ve y.asama==a.asama ve değil x.yeni_veri ve değil y.yeni_veri;
+                eğer devam { j=j+2; l=l+1; }
+            }
+            eğer j>i+2 {
+                değişken yedekler: Dizi<FatDegisiklik> = [];
+                değişken bas: tam32=i;
+                iken bas<j {
+                    dizi_ekle(yedekler,dizi_al(p,bas+1));
+                    dizi_yaz(p,i,dizi_al(p,bas));
+                    bas=bas+2; i=i+1;
+                }
+                için y: yedekler { dizi_yaz(p,i,y); i=i+1; }
+            } değilse { i=i+1; }
+        } değilse { i=i+1; }
+    }
+}
+
+// Yalnız yeni veri ve tek FAT kopyası. Dizin, FSInfo ve aşama sınırında dur.
+genel işlev fat_yaz_grubu(b: Fat32Bpb,p: Dizi<FatDegisiklik>,i: tam32,azami: tam32) -> tam32 {
+    değişken a: FatDegisiklik=dizi_al(p,i);
+    değişken son: tam64=b.toplam_sektor;
+    eğer değil a.yeni_veri {
+        değişken ilk: tam64=b.ayrilmis olarak tam64;
+        eğer (a.asama!=1 ve a.asama!=3) veya a.lba<ilk veya a.lba>=ilk+2*b.fat_sektor { ver 1; }
+        son=ilk+b.fat_sektor;
+        eğer a.lba>=son { son=son+b.fat_sektor; }
+    }
+    değişken n: tam32=1;
+    iken n<azami ve i+n<dizi_boyut(p) ve a.lba+(n olarak tam64)<son {
+        değişken t: FatDegisiklik=dizi_al(p,i+n);
+        eğer t.lba!=a.lba+(n olarak tam64) veya t.asama!=a.asama veya t.yeni_veri!=a.yeni_veri { ver n; }
+        n=n+1;
+    }
+    ver n;
 }

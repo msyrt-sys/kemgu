@@ -1,0 +1,23 @@
+özellik Al { işlev al(&kendin, x: &tam32) -> tam32; }
+yapı Depo { d: Dizi<&tam32>; }
+yapı Ölçü { ek: tam32; }
+uygula Al için Depo {
+    işlev al(&kendin, x: &tam32) -> tam32 {
+        değişken d = kendin.d;
+        dizi_ekle(d, x);
+        ver 0;
+    }
+}
+uygula Al için Ölçü {
+    işlev al(&kendin, x: &tam32) -> tam32 { ver kendin.ek + *x; }
+}
+işlev yerel<Q: Al>(q: &Q) -> tam32 {
+    değişken n = 41;
+    ver q.al(&n);
+}
+işlev main() -> tam32 {
+    değişken depo = Depo { d: [] };
+    değişken ölçü = Ölçü { ek: 1 };
+    yazdir_tam(yerel(&ölçü));
+    ver 0;
+}

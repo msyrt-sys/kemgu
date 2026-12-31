@@ -1,0 +1,101 @@
+// Satırları numaralayıp dosyaya yazar, kapattıktan sonra boyutu ve içeriği yeniden okur.
+// Girdi → virgülle ayrılmış boş olmayan satırlar
+// Örnek → çay,su → 12 1:çay/2:su/
+kullan girdi::*;
+
+işlev satırlar(d: Dizi<metin>) -> sonuç<metin, metin> {
+    değişken metinler = "";
+    değişken sıra = 0;
+    için satır: d {
+        eğer satır == "" {
+            ver hata("satır");
+        }
+        sıra = sıra + 1;
+        değişken başlık = ekle(yazı(sıra), ":");
+        değişken kayıt = ekle(başlık, satır);
+        metinler = ekle(metinler, ekle(kayıt, kod_metin(10)));
+    }
+    ver tamam(metinler);
+}
+
+işlev sakla(yol: metin, içerik: metin) -> sonuç<metin, metin> {
+    // Mevcut kullanıcı verisinin üstüne yazma.
+    eğer dosya_var_mi(yol) {
+        ver hata("dosya var");
+    }
+    değişken f = dosya_ac(yol, "yazma");
+    eğer değil dosya_gecerli(f) {
+        ver hata("açma");
+    }
+    değişken n = dosya_yaz(f, içerik);
+    değişken durum = dosya_yaz(f, "");
+    dosya_kapat(f);
+    eğer n != metin_uzunluk(içerik) veya durum < 0 {
+        ver hata("yazma");
+    }
+    değişken boy = dosya_boyut(yol);
+    değişken okunan = dosya_oku(yol);
+    eğer değil metin_gecerli(okunan) veya boy != (n olarak tam64) {
+        ver hata("okuma");
+    }
+    eğer okunan != içerik {
+        ver hata("içerik");
+    }
+    değişken düz = metin_yer_degistir(okunan, kod_metin(10), "/");
+    ver tamam(kat(tam_metin(boy), düz));
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    eşleş satırlar(böl(s, 44)) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(içerik) => {
+            ver sakla("satirlar.txt", içerik);
+        }
+    }
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Satırları numaralayıp dosyaya yazar, kapattıktan sonra boyutu ve içeriği yeniden okur.");
+    yazdir_metin("Girdi → virgülle ayrılmış boş olmayan satırlar");
+    yazdir_metin("Örnek → dosya 'çay,su'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

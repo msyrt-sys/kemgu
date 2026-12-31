@@ -1,0 +1,62 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+// Eski RFC 1071 yolu. Yalnız ağ sıralı çiftler, tek kalan üst bayt.
+işlev eski230(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) -> tam32 {
+    değişken t: tam64=ilk;
+    iken n>=2 {
+        t=t+((b[i] olarak tam64)<<8)+(b[i+1] olarak tam64);
+        i=i+2; n=n-2;
+    }
+    eğer n==1 { t=t+((b[i] olarak tam64)<<8); }
+    iken t>65535 { t=(t&65535)+(t>>16); }
+    ver (65535^t) olarak tam32;
+}
+işlev adim230(x: tam64) -> tam64 { ver (1664525*x+1013904223)&4294967295; }
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> =bayt_sifir(4096);
+    değişken c: Dizi<dtam8> =bayt_sifir(2048);
+    eğer ag_saglama(b,-1,0,0)!= -1 veya ag_saglama(b,0,-1,0)!= -1 veya ag_saglama(b,4095,2,0)!= -1
+        veya ag_saglama(b,0,0,4294967296)!= -1 veya ag_saglama(b,0,0,-1)!= -1 { ver 30; }
+    eğer ag_saglama_iki(b,4096,1,c,0,0,0)!= -1 veya ag_saglama_iki(b,0,0,c,0,2049,0)!= -1 { ver 31; }
+    // Python: ~0 & 65535, ~(65535+65535) katlanınca 0.
+    eğer ag_saglama(b,4096,0,0)!=65535 veya ag_saglama(b,0,16,4294967295)!=0 { ver 32; }
+    // İleri örtüşme eski döngü gibi aynı baytı yeniden okur.
+    // Ters yöndeki kopyada ise tüm kaynak baytları ayrı kalır.
+    değişken j: tam32=0;
+    iken j<96 { c[j]=j olarak dtam8; j=j+1; }
+    ag_kopyala(c,0,c,1,80);
+    j=0;
+    iken j<80 { eğer (c[j] olarak tam32)!=j+1 { ver 35; } j=j+1; }
+    ag_kopyala(c,1,c,0,79);
+    j=0;
+    iken j<80 { eğer (c[j] olarak tam32)!=1 { ver 36; } j=j+1; }
+    eğer (c[80] olarak tam32)!=80 { ver 37; }
+    // Python: int.from_bytes(bytes.fromhex('fedcba98'), 'big') = 4275878552.
+    c[1]=254 olarak dtam8; c[2]=220 olarak dtam8; c[3]=186 olarak dtam8; c[4]=152 olarak dtam8;
+    eğer ag_be32(c,1)!=4275878552 { ver 38; }
+    değişken x: tam64=230;
+    değişken i: tam32=0;
+    iken i<4096 {
+        x=adim230(x); b[i]=((x>>24) olarak tam32) olarak dtam8; i=i+1;
+    }
+    i=0;
+    iken i<ADET {
+        x=adim230(x);
+        değişken k: tam32=(x>>21) olarak tam32;
+        x=adim230(x);
+        değişken n: tam32=(x%1519) olarak tam32;
+        x=adim230(x);
+        değişken sol: tam32=(x%((n+1) olarak tam64)) olarak tam32;
+        x=adim230(x);
+        değişken h: tam32=(x>>28) olarak tam32;
+        b[k]=((x>>16) olarak tam32) olarak dtam8;
+        değişken bek: tam32=eski230(b,k,n,x);
+        eğer ag_saglama(b,k,n,x)!=bek { ver 33; }
+        ag_kopyala(c,h,b,k+sol,n-sol);
+        eğer ag_saglama_iki(b,k,sol,c,h,n-sol,x)!=bek { ver 34; }
+        j=0;
+        iken j<n-sol { eğer c[h+j]!=b[k+sol+j] { ver 39; } j=j+1; }
+        i=i+1;
+    }
+    ver 0;
+}

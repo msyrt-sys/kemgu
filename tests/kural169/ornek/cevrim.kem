@@ -1,0 +1,10 @@
+// dosya: ana.kem
+kullan a::{f};
+işlev main() -> tam32 {
+    yazdir_tam(f());
+    ver 0;
+}
+// dosya: a.kem
+genel kullan b::{f};
+// dosya: b.kem
+genel işlev f() -> tam32 { ver 42; }

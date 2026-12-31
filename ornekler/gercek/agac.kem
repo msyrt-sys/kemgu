@@ -1,0 +1,117 @@
+// Özyineli çeşit ile önek ağacının değerini ve yüksekliğini hesaplar.
+// Girdi → tek basamaklı sayılar ve ikili +, * işleçleri
+// Örnek → +2*34 → 14 3
+kullan girdi::*;
+
+çeşit Ağaç { Sayı(tam32), Topla(Dizi<Ağaç>), Çarp(Dizi<Ağaç>) }
+
+işlev çöz(s: metin, konum: Dizi<tam32>, düzey: tam32) -> sonuç<Ağaç, metin> {
+    eğer düzey > 5 {
+        ver hata("derin");
+    }
+    değişken i = konum[0];
+    eğer i >= metin_uzunluk(s) {
+        ver hata("eksik");
+    }
+    değişken b = metin_bayt(s, i) olarak tam32;
+    dizi_yaz(konum, 0, i + 1);
+    eğer düzey > konum[1] {
+        dizi_yaz(konum, 1, düzey);
+    }
+    eğer b >= 48 ve b <= 57 {
+        ver tamam(Ağaç::Sayı(b - 48));
+    }
+    eğer b != 43 ve b != 42 {
+        ver hata("işleç");
+    }
+    değişken alt: Dizi<Ağaç> = dizi_olustur(2);
+    iken dizi_boyut(alt) < 2 {
+        eşleş çöz(s, konum, düzey + 1) {
+            hata(m) => {
+                ver hata(m);
+            }
+            tamam(dal) => {
+                dizi_ekle(alt, dal);
+            }
+        }
+    }
+    eğer b == 43 {
+        ver tamam(Ağaç::Topla(alt));
+    }
+    ver tamam(Ağaç::Çarp(alt));
+}
+
+işlev değerlendir(a: Ağaç) -> tam64 {
+    eşleş a {
+        Ağaç::Sayı(n) => {
+            ver n olarak tam64;
+        }
+        Ağaç::Topla(d) => {
+            ver değerlendir(d[0]) + değerlendir(d[1]);
+        }
+        Ağaç::Çarp(d) => {
+            ver değerlendir(d[0]) * değerlendir(d[1]);
+        }
+    }
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    // Beş düzeyde en çok on altı yaprak bulunur.
+    değişken konum: Dizi<tam32> = [0,0];
+    eşleş çöz(s, konum, 1) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(kök) => {
+            eğer konum[0] != metin_uzunluk(s) {
+                ver hata("artık");
+            }
+            değişken x = değerlendir(kök);
+            ver tamam(kat(tam_metin(x), yazı(konum[1])));
+        }
+    }
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Özyineli çeşit ile önek ağacının değerini ve yüksekliğini hesaplar.");
+    yazdir_metin("Girdi → tek basamaklı sayılar ve ikili +, * işleçleri");
+    yazdir_metin("Örnek → agac '+2*34'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

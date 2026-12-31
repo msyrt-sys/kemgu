@@ -1,0 +1,22 @@
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_masa, pnc_ac, pnc_satir_bilesik };
+
+küresel değişken ust218: tam32=0;
+küresel değişken alt218: tam32=0;
+işlev boya(t: tam64,x: tam32,sag: tam32,renk: tam32) -> tam32 { ver 0; }
+işlev simge(b: tam64,t: tam64,y: tam32,x: tam32,sag: tam32) -> tam32 { ver 0; }
+işlev icerik(b: tam64,t: tam64,p: Pencere,y: tam32,x: tam32,sag: tam32) -> tam32 {
+    güvensiz {
+        eğer p.kimlik==1 { alt218=alt218+sag-x; }
+        değilse { ust218=ust218+sag-x; }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken m: PencereMasa=pnc_masa(800,600);
+    eğer değil pnc_ac(&değişken m,1,100,100,300,200) { ver 1; }
+    eğer değil pnc_ac(&değişken m,2,100,100,300,200) { ver 2; }
+    // Python: 400-100=300. İki pencerenin tamamı aynı yerde.
+    pnc_satir_bilesik(&m,120,0,800,0,0,boya,icerik,simge);
+    güvensiz { eğer ust218!=300 veya alt218!=0 { ver 3; } }
+    ver 0;
+}

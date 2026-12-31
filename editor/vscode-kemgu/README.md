@@ -1,31 +1,20 @@
-# KEMGU Language Support (VS Code)
+# KEMGU
 
-KEMGU dili için sözdizimi vurgulama eklentisi.
+Bir `.kem` dosyası açın. Eklenti Türkçe anahtar sözcükleri renklendirir,
+ayraçları kapatır ve girintiyi ayarlar. Güvenilen çalışma alanında
+dil sunucusu tanıları Sorunlar paneline gönderir. Aynı belgedeki üst düzey
+bir ad için F12 ile tanıma gidin veya F2 ile adı değiştirin.
 
-## Kurulum (geliştirme modu)
+Linux sürüm paketini varsayılan konuma kurduysanız eklenti
+`~/.local/kemgu/kemgu` programını kullanır. Başka bir konum için kullanıcı
+ayarlarında `kemgu.serverPath` değerine kurulu başlatıcının mutlak yolunu
+yazın ve pencereyi yeniden yükleyin.
 
-```bash
-# Bu klasörü VS Code uzantı dizinine kopyala/linkle:
-# Windows:  %USERPROFILE%\.vscode\extensions\kemgu-language\
-# Linux:    ~/.vscode/extensions/kemgu-language/
-# macOS:    ~/.vscode/extensions/kemgu-language/
+Komut paletinde **KEMGU: Bu dosyayı denetle** ve **KEMGU: Bu dosyayı
+çalıştır** bulunur. İkisi de dosyayı kaydeder. Çalıştırma için sürüm
+paketindeki başlatıcı, clang ve lld gerekir. Yalnızca güvendiğiniz
+programları çalıştırın.
 
-# Veya sembolik link:
-ln -s "$(pwd)/editor/vscode-kemgu" ~/.vscode/extensions/kemgu-language
-```
-
-VS Code'u yeniden başlatın. `.kem` dosyaları otomatik tanınır.
-
-## Özellikler
-
-- Sözdizimi vurgulama: anahtar kelimeler, tipler, literaller, yorumlar
-- Türkçe karakter desteği (ı, ğ, ü, ş, ö, ç)
-- Otomatik kapatma: `{}`, `[]`, `()`, `""`, `''`
-- Yorum şortcut'ları (`//` ve `/* */`)
-- Otomatik girinti
-
-## Gelecek
-
-- LSP server (göstergeleri, tamamlama, "definition'a git")
-- Linter entegrasyonu (`--check` çıktısını VS Code'da göster)
-- Debug adapter (LLVM IR debug bilgisiyle)
+Ctrl+Boşluk ile aynı belgedeki adları ve anahtar sözcükleri tamamlayın.
+Örneğin işlev parçasında Tab ile adı, parametreleri ve dönüş tipini girip
+gövdeye geçebilirsiniz. Etkin belge açılışta önceliklidir.

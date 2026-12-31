@@ -140,6 +140,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc>1 { ad=sis_argv(argv,1); }
     eğer argc>2 { n=kag_sayi(sis_argv(argv,2),1000000); }
     eğer kag_esit(ad,"cik") { ver n; }
+    // Yuva sınamasında boru kurulana kadar süreç tablosunda kal.
+    eğer kag_esit(ad,"yer-tut") { iken doğru { eğer sis_uyu(1000)!=0 { ver 32; } } }
     eğer kag_esit(ad,"uyu") { sis_uyu(n); ver 31; }
     eğer kag_esit(ad,"hedef") { ver om_hedef(yol,n); }
     eğer kag_esit(ad,"torun") { eğer om_ac(yol,"uyu",200,1)<1 { ver 9; } ver 5; }

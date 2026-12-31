@@ -86,7 +86,7 @@ sayılır. Çağıran kısmi belgeyi gösterip göstermemeye karar verir.
 
 Depo kökünde önce `make -j8 build/kemgu build/codegen build/kdl_runtime.o build/kdl_runtime_mmio.o`
 çalıştırın. `make -f tests/drivers/Makefile.drivers test-dalga59`
-yerel AMT taklidini, çift derleyici kapılarını ve sıfır tavanı çalıştırır.
+yerel AMT taklidini, derleme kapılarını ve sıfır tavanı çalıştırır.
 Yalnız okuyucu için `dalga59-html dalga59-css dalga59-envanter` seçilebilir.
 Kök takım aynı KEMGU testlerini ChatGPT köprüsü aracılığıyla alır.
 

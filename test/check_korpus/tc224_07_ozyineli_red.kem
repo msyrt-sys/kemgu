@@ -1,0 +1,4 @@
+// [D-1531] Argümanı her katta büyüyen generic yapı sonlu değildir (T050), dosyada çeşit olmasa da.
+yapı K2<T> { ic: Dizi<T>; }
+yapı B<T> { x: K2<B<seçimlik<T>>>; }
+işlev f(b: B<tam32>) { }

@@ -1,0 +1,176 @@
+program	tür	girdi	kod	çıktı
+defter	olağan	20,-8,-15,6	0	3 -3 2
+defter	sınır	0	0	0 0 0
+defter	bozuk	-1,7	1	hata: açılış
+defter	olağan	5,-5,1	0	1 0 0
+takvim	olağan	2024,2,29	0	60 2024 3 1
+takvim	sınır	1999,12,31	0	365 2000 1 1
+takvim	bozuk	1900,2,29	1	hata: gün
+takvim	olağan	2000,2,28	0	59 2000 2 29
+matris	olağan	2,1,2,3,4,4,3,2,1	0	8 5 20 13
+matris	sınır	1,-7,2	0	-14
+matris	bozuk	2,1,2	1	hata: boyut
+matris	olağan	2,1,0,0,1,8,7,6,5	0	8 7 6 5
+cizge	olağan	5,0,2,2,3,0,1,1,3,3,0	0	0 1 1 2 -1
+cizge	sınır	1	0	0
+cizge	bozuk	2,0,2	1	hata: düğüm
+cizge	bozuk	3,0	1	hata: kenar
+oncelik	olağan	7,2,5,0,1,0,0	0	2 1 5
+oncelik	sınır	9,0	0	9
+oncelik	bozuk	1,0,0	1	hata: boş
+oncelik	olağan	5,4,3,2,1,0,0,0,0,0	0	1 2 3 4 5
+ifade	olağan	2+3*4+5	0	19
+ifade	sınır	0	0	0
+ifade	bozuk	8++5	1	hata: terim
+ifade	olağan	2*3*4+10	0	34
+ifade	bozuk	2*3*4*5*6	1	hata: çarpan
+sanal	olağan	7,2,-2,-4,-3	0	25
+sanal	sınır	0	0	0
+sanal	bozuk	1,-2	1	hata: yığın
+sanal	olağan	2,3,-1	0	5
+sanal	bozuk	9,9	1	hata: artık
+sirala	olağan	4,-1,4,0,2	0	-1 0 2 4 4
+sirala	sınır	-50	0	-50
+sirala	bozuk	3,51	1	hata: sayı 2
+sirala	olağan	50,-50,50	0	-50 50 50
+kesir	olağan	1,6,1,3	0	1/2
+kesir	sınır	0,5,0,-3	0	0/1
+kesir	bozuk	1,0,2,3	1	hata: payda
+kesir	olağan	1,-2,-1,4	0	-3/4
+benzetim	olağan	2,5,4,2,10,3	0	13 3 3
+benzetim	sınır	0,1	0	1 0 0
+benzetim	bozuk	3,1,2,2	1	hata: sıra
+benzetim	bozuk	0,0	1	hata: süre
+kutu	olağan	12,5,37	0	2 5000000000 3 37000000000
+kutu	sınır	7	0	1 7000000000 1 7000000000
+kutu	bozuk	8,z	1	hata: sayı 2
+kutu	olağan	0,-8	0	1 0 2 -8000000000
+tarife	olağan	10,30,20	0	48 56 48
+tarife	sınır	0,0,0	0	20 10 10
+tarife	bozuk	5,5,101	1	hata: indirim
+tarife	olağan	100,1,100	0	0 0 0
+boru	olağan	2,1,3,8,0,1,3,9	0	3 7 8
+boru	sınır	1,0,0,0,0	0	0
+boru	bozuk	1,2,7,4,8	1	hata: aralık
+boru	bozuk	1,0,3,5,1	1	hata: örnek
+isbol	olağan	2,6	0	90
+isbol	sınır	0,0	0	0
+isbol	bozuk	5,4	1	hata: aralık
+isbol	olağan	1,100	0	338350
+rezervasyon	olağan	8,3,-4,2	0	3 5 4
+rezervasyon	sınır	1,1	0	0 1 0
+rezervasyon	bozuk	2,1,2	1	hata: kapasite
+rezervasyon	olağan	5,-5	0	5 0 5
+sayac	olağan	İncir IĞDIR incir	0	incir:2 ığdır:1
+sayac	sınır	I	0	ı:1
+sayac	bozuk	elma 3	1	hata: rakam
+sayac	olağan	  armut  armut  	0	armut:2
+sarma	olağan	7 bir iki üç dört	0	bir iki/üç dört
+sarma	sınır	1 ç a	0	ç/a
+sarma	bozuk	3 uzun	1	hata: sözcük
+sarma	olağan	4 a  b cc	0	a b/cc
+buyuk	olağan	99999999999999999999,2	0	100000000000000000001
+buyuk	sınır	0,0	0	0
+buyuk	bozuk	12,3a	1	hata: rakam
+buyuk	olağan	0004,005	0	9
+sikistir	olağan	aaabbcaaaa	0	3a2b1c4a
+sikistir	sınır	x	0	1x
+sikistir	bozuk	ab3	1	hata: harf
+sikistir	olağan	aaaaaaaaaaaa	0	12a
+donustur	olağan	Ali,27	0	{"ad":"Ali","puan":27}
+donustur	sınır	Ç,0	0	{"ad":"Ç","puan":0}
+donustur	bozuk	Ayşe,3.5	1	hata: puan
+donustur	olağan	a"b,-2	0	{"ad":"a\"b","puan":-2}
+dosya	olağan	çay,su	0	12 1:çay/2:su/
+dosya	sınır	a	0	4 1:a/
+dosya	bozuk	a,,b	1	hata: satır
+dosya	olağan	AB,CD	0	10 1:AB/2:CD/
+depo	olağan	a:3,b:4,?a,a:7,?a,-b,?b	0	3 7 yok
+depo	sınır	?x	0	yok
+depo	bozuk	a:1,-b	1	hata: kayıt
+depo	olağan	x:2,-x,x:5,?x	0	5
+oyun	olağan	1,2,5,3,9	0	birinci
+oyun	sınır	5	0	sürüyor
+oyun	bozuk	1,1	1	hata: dolu
+oyun	olağan	1,2,3,5,4,8	0	ikinci
+oyun	bozuk	1,2,4,5,7,8	1	hata: bitti
+oyun	olağan	1,2,3,5,4,6,8,7,9	0	berabere
+parantez	olağan	([]) ()	0	2 3
+parantez	sınır	[]	0	1 1
+parantez	bozuk	([)]	1	hata: uyumsuz
+parantez	bozuk	((	1	hata: açık
+parantez	bozuk	)	1	hata: fazla
+paylas	olağan	17/4	0	5 4 4 4
+paylas	sınır	0/1	0	0
+paylas	bozuk	6/0	1	hata: kişi
+paylas	bozuk	a/1	1	hata: tutar
+paylas	olağan	3/5	0	1 1 1 0 0
+paylas	bozuk	9	1	hata: biçim
+turnike	olağan	2,0,0,0,3,-1,0	0	2 2 0
+turnike	sınır	0	0	0 1 0
+turnike	bozuk	5,6	1	hata: limit
+turnike	olağan	3,0	0	1 0 2
+fark	olağan	kitten,sitting	0	3
+fark	sınır	,abc	0	3
+fark	bozuk	çay,cay	1	hata: ascii
+fark	olağan	abc,abc	0	0
+fark	olağan	ab,ba	0	2
+esleme	olağan	7,007,2,7	0	1 3
+esleme	sınır	1,2	0	-1 -1
+esleme	bozuk	4,x	1	hata: sayı
+esleme	olağan	-3,-3,2	0	1 1
+poligon	olağan	0,0,4,0,4,3,0,3	0	24 sol
+poligon	sınır	0,0,0,1,1,0	0	1 sağ
+poligon	bozuk	1,2,3,4,5,6	1	hata: alan
+poligon	olağan	0,0,100000,0,0,100000	0	10000000000 sol
+aralik	olağan	1,4,2,6,8,10	0	2 7
+aralik	sınır	0,1	0	1 1
+aralik	bozuk	2,3,1,5	1	hata: sıra
+aralik	olağan	1,7,2,4,7,9	0	1 8
+aralik	bozuk	2,2	1	hata: süre
+bozukluk	olağan	6,1,3,4	0	2 3 3
+bozukluk	sınır	0,2	0	0
+bozukluk	bozuk	7,4,6	1	hata: ödenemez
+bozukluk	bozuk	9,5,0	1	hata: birim
+bozukluk	olağan	10,1,5,8	0	2 5 5
+ses	olağan	1,2,0,8,0	0	2 4 2
+ses	sınır	1,0,-5	0	-5
+ses	bozuk	0,0,2	1	hata: ağırlık
+ses	olağan	1,1,1,-4,0	0	0 -1 -1
+oda	olağan	8,5,1,-5,3	0	1 3
+oda	sınır	30,30	0	30
+oda	bozuk	4,2,2	1	hata: dolu
+oda	bozuk	4,-1	1	hata: boş
+oda	bozuk	4,5	1	hata: koltuk
+denge	olağan	2,3,6,1	0	2 5 7
+denge	sınır	1,1	0	1 1 1
+denge	bozuk	3,0,4	1	hata: ağırlık
+denge	olağan	1,1,1	0	1 1 2
+yagmur	olağan	3,0,2,0,4	0	7 3
+yagmur	sınır	0	0	0 0
+yagmur	bozuk	1,-2,1	1	hata: sayı 2
+yagmur	olağan	2,1,0,1,2	0	4 2
+rota	olağan	1000,5	0	20 5 7
+rota	sınır	0,0	0	0 0 0
+rota	bozuk	90,-1	1	hata: sayı 2
+rota	olağan	201,1	0	5 2 2
+agac	olağan	+2*34	0	14 3
+agac	sınır	7	0	7 1
+agac	bozuk	+1	1	hata: eksik
+agac	bozuk	12	1	hata: artık
+agac	olağan	*+12+34	0	21 3
+halka	olağan	a,b,c,d,e	0	3:c 4:d 5:e
+halka	sınır	z	0	1:z
+halka	bozuk	a,,c	1	hata: etiket
+halka	olağan	ç,ö	0	1:ç 2:ö
+asansor	olağan	3,-1,-2,1,-1	0	1 5 açık
+asansor	sınır	0	0	0 0 kapalı
+asansor	bozuk	-1,3	1	hata: kapı
+asansor	bozuk	-2	1	hata: zaten kapalı
+asansor	olağan	3,20,2	0	2 38 kapalı
+labirent	olağan	.../.#./...	0	2
+labirent	sınır	.	0	1
+labirent	bozuk	../.	1	hata: genişlik
+labirent	olağan	#.	0	0
+labirent	olağan	.../...	0	3
+labirent	bozuk	..x	1	hata: hücre

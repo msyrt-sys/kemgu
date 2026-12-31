@@ -1,0 +1,79 @@
+// Bütün DMA yazılarını aygıta iletmeden hemen önce, okumaları teslimde kaydet.
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32, yaz_u8 };
+kullan drivers::MODUL::{ DURUM, SURUCU_yeni, SURUCU_oku, SURUCU_yaz, SURUCU_flush, SURUCU_adim };
+kullan tests::drivers::MODEL::{ SAHTE, YANIT_yeni, YANIT_yanit };
+kullan tests::drivers::MODEL_sur::{ AD_test_sur };
+
+işlev kaydet(f: DosyaTutamacı,adres: tam64,b: Dizi<dtam8>) -> mantıksal {
+    değişken h: Dizi<dtam8> = bayt_sifir(8);
+    değişken n: tam32=dizi_boyut(b);
+    yaz_le32(h,0,adres); yaz_le32(h,4,n olarak tam64);
+    ver dosya_parca_yaz(f,h,0,8)==8 ve (n==0 veya dosya_parca_yaz(f,b,0,n)==n);
+}
+işlev sur(s: &değişken DURUM,a: &değişken SAHTE,f: DosyaTutamacı) -> tam32 {
+    değişken y: GcYanit=gc_bos();
+    değişken i: tam32=0;
+    iken i<1000 {
+        değişken r: GcIstek=SURUCU_adim(s,y);
+        eşleş r {
+            GcIstek::Bitti=>{ver 0;}
+            GcIstek::Hata(e)=>{yazdir_metin(e); ver 2;}
+            GcIstek::BellekYaz(p,b)=>{eğer değil kaydet(f,p,b) {ver 3;}}
+            _=>{}
+        }
+        y=YANIT_yanit(a,r); i=i+1;
+    }
+    ver 4;
+}
+işlev istek(s: &değişken DURUM,a: &değişken SAHTE,f: DosyaTutamacı,t: tam64,i: tam32) -> tam32 {
+    değişken n: tam32=1+(((t>>8)%4) olarak tam32);
+    eğer i%251==0 { n=129; }
+    değişken lba: tam64=(t>>12)%384;
+    değişken tip: tam64=t%11;
+    eğer tip==0 {
+        eşleş SURUCU_flush(s) { hata(e)=>{ver 5;} tamam(v)=>{} }
+    } değilse eğer tip<=5 {
+        eşleş SURUCU_oku(s,lba,n) { hata(e)=>{ver 6;} tamam(v)=>{} }
+    } değilse {
+        değişken b: Dizi<dtam8> = bayt_sifir(n*512);
+        değişken j: tam32=0;
+        iken j<n*512 {
+            yaz_u8(b,j,t+((j*31+j/512) olarak tam64)); j=j+1;
+        }
+        eşleş SURUCU_yaz(s,lba,b) { hata(e)=>{ver 7;} tamam(v)=>{} }
+    }
+    değişken kod: tam32=sur(s,a,f); eğer kod!=0 {ver kod;}
+    // Sıfır adresi istek sonu. Yazma ve boşaltma veri döndürmez.
+    // USB flush önceki okumanın sonucunu saklayabilir. O sonuca yeni veri gözüyle bakma.
+    eğer tip>0 ve tip<=5 {
+        eğer değil kaydet(f,0,s.sonuc) { ver 8; }
+    } değilse {
+        eğer değil kaydet(f,0,bayt_sifir(0)) { ver 8; }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    eğer arg_sayi()!=4 { ver 9; }
+    değişken a: SAHTE=YANIT_yeni();
+    a.disk=bayt_sifir(513*512);
+    eşleş SURUCU_yeni(AYAR) { hata(e)=>{ver 10;} tamam(d)=>{
+        değişken s: DURUM=d;
+        eşleş AD_test_sur(&değişken s,&değişken a) { hata(e)=>{ver 11;} tamam(v)=>{} }
+        değişken f=dosya_ac(arg_al(2),"yazma");
+        değişken t: tam64=238+(metin_bayt(arg_al(1),0) olarak tam64);
+        değişken i: tam32=0;
+        iken i<ADET {
+            t=(t*1664525+1013904223)&4294967295;
+            değişken r: tam32=istek(&değişken s,&değişken a,f,t,i);
+            eğer r!=0 { yazdir_tam(i); ver r; }
+            i=i+1;
+        }
+        dosya_kapat(f);
+        değişken g=dosya_ac(arg_al(3),"yazma");
+        eğer dosya_parca_yaz(g,a.disk,0,513*512)!=513*512 { ver 12; }
+        dosya_kapat(g);
+        yazdir_tam(a.flush_sayisi);
+        ver 0;
+    } }
+}

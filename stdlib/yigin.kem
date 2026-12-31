@@ -76,8 +76,10 @@ genel işlev yigin_it<T>(y: Dizi<T>, x: T) -> Dizi<T> {
 // Çek (pop) — tepedeki eleman ATILMIŞ yeni yığını döner. Çekilen
 // değer gerekiyorsa önce yigin_tepe ile oku. Boş yığında boş döner.
 genel işlev yigin_cek<T>(y: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
     değişken n: tam32 = yigin_boyut(y);
+    değişken kalan = 0;
+    eğer n > 1 { kalan = n - 1; }
+    değişken sonuc: Dizi<T> = dizi_olustur(kalan);
     değişken i: tam32 = 0;
     iken i < n - 1 {
         dizi_ekle(sonuc, y[i]);
@@ -95,3 +97,44 @@ genel işlev yigin_temizle<T>(y: Dizi<T>) -> Dizi<T> {
 
 // AÇIK SORU: dönüş-tipinden generic çıkarsama eklenirse parametresiz
 // `yigin_olustur<T>()` yazılabilir; o zaman somut kurucular kaldırılabilir.
+
+/// @başvuru
+/// @ad yigin_olustur_tam Tam sayılar için boş bir yığın oluşturur. | Yok.
+/// @ad yigin_olustur_metin Metinler için boş bir yığın oluşturur. | Yok.
+/// @ad yigin_boyut Öğe sayısını verir. | Yok.
+/// @ad yigin_bos_mu Öğe sayısının sıfır olduğunu sınar. | Yok.
+/// @ad yigin_tepe y yığınına son giren öğeyi okur. | Yoksa hiç.
+/// @ad yigin_it x’i y yığınının sonuna yerinde ekler. | Yok.
+/// @ad yigin_cek Son öğeyi atıp kalanları yeni yığına kopyalar. | Boşsa boş yığın.
+/// @ad yigin_temizle y ile aynı öğe tipinde yeni bir boş yığın verir. | Eski yığın değişmez.
+/// @örnek Son kaydı geri alma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken y = yigin_olustur_tam();
+///     durum(yigin_bos_mu(yigin_olustur_metin()));
+///     y = yigin_it(y, 4);
+///     y = yigin_it(y, 6);
+///     yazdir_tam(yigin_boyut(y));
+///     secim(yigin_tepe(y));
+///     liste(yigin_cek(y));
+///     durum(yigin_bos_mu(yigin_temizle(y)));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// 2
+/// 6
+/// 4
+/// evet
+/// @son

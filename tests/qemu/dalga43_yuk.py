@@ -25,7 +25,8 @@ from surec_elf import derle
 from surec_imaj import imajlar
 
 
-ANA = (64, 64)
+ANA = gorunum139.hucre()
+SATIR = (gorunum139.durum(1)[1]-ANA[1])//16
 KOMUT = 'baslat masaustu oturum'
 # Ham ELF verisi yüklemeden sonra yaşamaz. Plan ve süreç adları için pay kalır.
 YUKLEME_HEAP_PAYI = 512 * 1024
@@ -40,58 +41,58 @@ def tikla(c, x, y):
 def menuden(c, indis, ad):
     # 776 piksel çalışma alanında sekiz satırlık varsayılan menü.
     tikla(c, 40, 787)
-    tikla(c, 40, 648 + 16 * indis)
-    uygulama_hucre(c, 88, 76, ad, arka=gorunum139.PNC_ODAK)
+    tikla(c, 40, 776 - 8 - 6 - 26*(8-indis) + 13)
+    uygulama_hucre(c, *gorunum139.baslik(2), ad, arka=gorunum139.ODAK)
 
 
 def kapat(c, *, kirli=False):
-    tikla(c, 344, 82)
+    tikla(c, *gorunum139.kapat(2))
     if kirli:
         # Geri silmek değişiklik geçmişini sıfırlamaz.
-        uygulama_hucre(c, 88, 100, 'Kaydetmeden kapat? E/H', satirlar=8, arka=gorunum139.ALT)
+        uygulama_hucre(c, *gorunum139.kutu(1280, 800), 'Kaydetmeden kapat? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
         tus_vur(c, 'e')
-    uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
 
 
 def komut_yuku(c, sayac):
     metin = f'terminal {sayac}'
     c.input(f'echo {metin}')
-    _, y = satiri_bul(c, metin, pencere=ANA)
-    satiri_bul(c, '> ', sonra=y, pencere=ANA)
+    _, y = satiri_bul(c, metin, baslangic=ANA, satirlar=SATIR)
+    satiri_bul(c, '> ', sonra=y, baslangic=ANA, satirlar=SATIR)
 
 
 def pencere_yuku(c, _sayac):
     menuden(c, 0, 'Terminal 2')
     tus_vur(c, 'tab', 'alt')
-    uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
     tus_vur(c, 'tab', 'alt')
-    uygulama_hucre(c, 88, 76, 'Terminal 2', arka=gorunum139.PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.baslik(2), 'Terminal 2', arka=gorunum139.ODAK)
     kapat(c)
 
 
 def kopyalama_yuku(c, _sayac):
     menuden(c, 1, 'Dosyalar')
-    y, _ = uygulama_hucre(c, 168, 116, 'alpha.txt', satirlar=5)
-    tikla(c, 180, y + 8)
+    y, _ = uygulama_hucre(c, *gorunum139.dosya(), 'alpha.txt', satirlar=5)
+    tikla(c, gorunum139.dosya()[0]+12, y + 8)
     tus_vur(c, 'f5')
-    uygulama_hucre(c, 88, 212, 'Kopyala hedefi: ', arka=gorunum139.ALT)
+    uygulama_hucre(c, *gorunum139.istem(), 'Kopyala hedefi: ', arka=gorunum139.ALT)
     c.input('kopya.txt')
-    y, _ = uygulama_hucre(c, 168, 132, 'kopya.txt', satirlar=4)
-    tikla(c, 180, y + 8)
+    y, _ = uygulama_hucre(c, *gorunum139.dosya(satir=2), 'kopya.txt', satirlar=4)
+    tikla(c, gorunum139.dosya()[0]+12, y + 8)
     tus_vur(c, 'delete')
-    uygulama_hucre(c, 88, 212, 'Silinsin mi? E/H', arka=gorunum139.ALT)
+    uygulama_hucre(c, *gorunum139.kutu(1280, 800), 'Silinsin mi? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     tus_vur(c, 'e')
     git(c, 600, 400)
-    uygulama_hucre(c, 168, y, '         ')
+    uygulama_hucre(c, gorunum139.dosya()[0], y, '         ')
     kapat(c)
 
 
 def duzenleyici_yuku(c, _sayac):
     menuden(c, 2, 'Düzenle')
     tus_vur(c, 'a')
-    uygulama_hucre(c, 88, 100, 'a')
+    uygulama_hucre(c, *gorunum139.belge(2), 'a')
     tus_vur(c, 'backspace')
-    uygulama_hucre(c, 88, 100, ' ', arka=gorunum139.PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.belge(2), ' ', arka=gorunum139.ODAK)
     kapat(c, kirli=True)
 
 
@@ -102,14 +103,14 @@ def ssh_yuku(c, sayac, kullanici, port):
     pty = c.w / 'pty'
     bekle('Yerel SSH oturumu', lambda: pty.exists() and pty.stat().st_size,
           sure=35, surec=c.p)
-    satiri_bul(c, 'Ağaç İş', renk=bytes.fromhex('aa0000'), pencere=ANA)
+    satiri_bul(c, 'Ağaç İş', renk=bytes.fromhex('aa0000'), baslangic=ANA, satirlar=SATIR)
     metin = f'yerel {sayac}'
     c.input(metin)
     tuslar = c.w / 'tuslar'
     bekle('Yerel SSH girdi kaydı', lambda: tuslar.is_file() and tuslar.read_bytes(),
           lambda veri: veri == metin.encode() + b'\r', sure=10, surec=c.p)
     c.vurus('q')
-    satiri_bul(c, '> ', pencere=ANA)
+    satiri_bul(c, '> ', baslangic=ANA, satirlar=SATIR)
 
 
 def indirme_yuku(c, _sayac, web):
@@ -117,8 +118,8 @@ def indirme_yuku(c, _sayac, web):
     c.input('indir https://dalga39.test/duz /ram/download.txt')
     bekle('Yerel HTTPS isteği', lambda: [s[0] for s in web.satirlar[adet:]],
           lambda yollar: yollar == ['/duz'], sure=30, surec=c.p)
-    _, y = satiri_bul(c, f'indir tamam {len(DUZ)}', pencere=ANA)
-    satiri_bul(c, '> ', sonra=y, pencere=ANA)
+    _, y = satiri_bul(c, f'indir tamam {len(DUZ)}', baslangic=ANA, satirlar=SATIR)
+    satiri_bul(c, '> ', sonra=y, baslangic=ANA, satirlar=SATIR)
 
 
 def kabuk_bolge_olc(c):
@@ -160,7 +161,7 @@ def yuk(c, elf, oturum, web, sure, aralik, durak, tohum, olcum, ekran, masa_sini
     c.expected = c.output()
     konum = len(c.expected)
     c.input(KOMUT)
-    _, ilk = uygulama_hucre(c, 72, 92, '> ')
+    _, ilk = uygulama_hucre(c, *gorunum139.hucre(), '> ')
     ekran.write_bytes(ilk.read_bytes())
     adresler = semboller(elf)
     assert len(adresler) == 5, adresler

@@ -1,0 +1,32 @@
+// Python: ord("A"), ord("B"), len(b"k\nb\nyaz\n"), 2**12
+işlev yuk197(ad: metin,kok: metin,p: tam64) -> tam64 {
+    değişken yaz: metin=metin_birlestir(kok,"/veri/yaz");
+    değişken adas: metin=metin_birlestir(kok,"/veri/YAZ");
+    değişken k: metin=metin_birlestir(kok,"/veri/k");
+    değişken ust: metin=metin_birlestir(kok,"/veri");
+    eğer kag_esit(ad,"hazir") {
+        eğer değil tek193(p,yaz,65) veya değil tek193(p,adas,65) { ver 41; }
+        değişken f: tam64=sis_ac(ust,16);
+        eğer f<3 veya sis_dizin_oku(f,p,4096)!=8 veya sis_kapat(f)!=0 { ver 42; }
+        ver dene_oku(p,k,4096);
+    }
+    eğer kag_esit(ad,"degistir") {
+        değişken f: tam64=sis_ac(yaz,1);
+        sis_bayt_koy(p,66);
+        eğer f<3 veya sis_yaz(f,p,1)!=1 veya sis_kapat(f)!=0 { ver 43; }
+        ver dene_oku(p,k,4096);
+    }
+    eğer kag_esit(ad,"dogrula") {
+        eğer değil tek193(p,adas,66) veya değil tek193(p,yaz,66) { ver 44; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"dolu") {
+        eğer dene_oku(p,k,4096)!=0 veya değil tek193(p,yaz,65) { ver 45; }
+        değişken f: tam64=sis_ac(yaz,1);
+        sis_bayt_koy(p,66);
+        eğer f<3 veya sis_yaz(f,p,1)!= -28 veya sis_kapat(f)!=0 { ver 46; }
+        eğer değil tek193(p,yaz,65) { ver 47; }
+        ver 0;
+    }
+    ver 48;
+}
