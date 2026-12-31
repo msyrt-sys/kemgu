@@ -1,4 +1,4 @@
-kullan drivers::seri::ekran::{ SeriEkran, SeriCizim, seri_ekran_yeni, seri_ciz, seri_liste, seri_bitir };
+kullan drivers::seri::ekran::{ SeriEkran, seri_ekran_yeni, seri_ciz, seri_liste, seri_bitir };
 kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_oturum, tab_bag, tab_baslat, tab_dizin, TabEslesme, tab_bul, tab_yaz, kd_program_ekle, kd_tab_ekle };
 kullan drivers::disk::ortak_kur::{ OrtakPlan, ortak_plan };
 kullan drivers::disk::kemgu_kimlik::{ kemgu_turu, kemgu_kimlik };
@@ -13738,14 +13738,9 @@ işlev kabuk_usb_fare(ke: &değişken KabukEkran,satir: SatirDuzenleyici,im: &de
         }
     }
 }
+işlev kd_seri_bayt(b: tam32) -> tam32 { kis_bayt(b); ver 0; }
 işlev kd_seri_istem(e: &değişken SeriEkran,istem: metin,satir: SatirDuzenleyici,tus: tam32) {
-    değişken c: SeriCizim=seri_ciz(e,istem,&satir,tus);
-    kis_metin(c.bas);
-    için kod: c.kodlar {
-        eğer kod<128 { kis_bayt(kod); }
-        değilse { kis_metin(kod_metin(kod)); }
-    }
-    kis_metin(c.bitis);
+    seri_ciz(e,istem,&satir,tus,kd_seri_bayt);
 }
 
 yapı KsSanalKonsol {
@@ -14695,7 +14690,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             değişken gec: tam32=ks_sanal_tus(ham);
             eğer seri.uzun ve ham.bas==1 ve (ham.kod==28 veya ham.kod==284) {
                 satir_iptal(&değişken satir); seri.uzun=yanlış;
-                kis_metin(seri_bitir(&uc)); kis_satir(); uc=seri_ekran_yeni("",0);
+                seri_bitir(&uc,kd_seri_bayt); kis_satir(); uc=seri_ekran_yeni("",0);
                 p.son_kod=1; kabuk_hata("satir siniri"); ke_kabuk_hazir(ke,d,&değişken p,satir);
             } değilse eğer ayar_paneli ve ham.bas==1 ve ham.kod==1 {
                 ayar_paneli=yanlış;
@@ -14721,7 +14716,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             } değilse eğer ham.bas==1 ve ham.kod==46 ve (ham.degistirici&2)!=0 ve (hi-1==seri_olay veya metin_uzunluk(p.tuzak_int)>0) {
                 satir_iptal(&değişken satir);
                 p.son_kod=130;
-                eğer hi-1==seri_olay { kis_metin(seri_bitir(&uc)); kis_metin("^C"); kis_satir(); uc=seri_ekran_yeni("",0); }
+                eğer hi-1==seri_olay { seri_bitir(&uc,kd_seri_bayt); kis_metin("^C"); kis_satir(); uc=seri_ekran_yeni("",0); }
                 kb_tuzak_cagir(d,&değişken p,p.tuzak_int,x,xb,indeks,&değişken h,&değişken tr);
                 ke_kabuk_hazir(ke,d,&değişken p,satir);
             } değilse eğer değil ke_gecmis_tus(ke,satir,ham) {
@@ -14730,7 +14725,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 değişken adaylar: Dizi<metin> = [];
                 eşleş kd_tab(d,&p,&değişken satir,adaylar) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
                 eğer dizi_boyut(adaylar)>1 {
-                    eğer hi-1==seri_olay { kis_metin(seri_liste(&değişken uc)); }
+                    eğer hi-1==seri_olay { seri_liste(&değişken uc,kd_seri_bayt); }
                     için ad: adaylar { ekran_cift_yaz(ad); }
                 }
                 ke_ciz(ke); ke_girdi(ke,satir);
@@ -14745,7 +14740,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                         kd_seri_istem(&değişken uc,ke.istem,satir,ham.kod);
                     }
                 } değer(s) => {
-            eğer hi-1==seri_olay { kis_metin(seri_bitir(&uc)); kis_satir(); }
+            eğer hi-1==seri_olay { seri_bitir(&uc,kd_seri_bayt); kis_satir(); }
             uc=seri_ekran_yeni("",0);
             değişken oturum_ayrac: tam32=kd_bosluk(s);
             değişken oturum_cmd: metin=kd_bas(s,oturum_ayrac);

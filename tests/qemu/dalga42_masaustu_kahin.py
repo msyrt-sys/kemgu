@@ -690,7 +690,9 @@ def dosyalar_kos(c, ornek=None):
     git(c, 292, 200)
     cift_tikla(c)
     git(c, 600, 400)
-    uygulama_hucre(c, *r.baslik(3), 'Görüntüleyici', arka=r.ODAK)
+    # HTML dosyası Görüntüleyici'de değil, daha dar olan Metin tarayıcı'da açılır.
+    x, y = r.baslik(1)
+    uygulama_hucre(c, x, y+16, 'Metin tarayıcı', arka=r.ODAK)
     uygulamayi_kapat(c, konum, komut_satiri)
     liste = komut(c, 'ls /ram')
     assert b'alpha.txt' in liste and b'beta.html' in liste and b'tasinan.txt' not in liste, liste

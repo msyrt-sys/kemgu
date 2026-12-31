@@ -1,4 +1,4 @@
-kullan drivers::seri::ekran::{ SeriEkran, SeriCizim, seri_ekran_yeni, seri_ciz, seri_liste, seri_bitir, seri_ekle };
+kullan drivers::seri::ekran::{ SeriEkran, seri_ekran_yeni, seri_ciz, seri_liste, seri_bitir, seri_ekle };
 kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_oturum, tab_bag, tab_baslat, tab_dizin, tab_uygula, kd_program_ekle, kd_tab_ekle };
 kullan drivers::seri::kabuk::{ SeriGirdi, seri_girdi_yeni, seri_satir_yeni, seri_kabuk_tus, kt_satir, seri_gecmis };
 kullan drivers::ses::ayar::{ ses_ayar_coz };
@@ -3237,22 +3237,10 @@ işlev av_tab(d: &değişken KabukDisk,p: &AvKabuk,s: &değişken SatirDuzenleyi
     ver tab_uygula(s,yer.ayr,duyarsiz,adlar,bulunan);
 }
 
-// ANSI denetim dizilerini RAMFB ve günlükte basılı metne dönüştürme.
-işlev av_seri_metin(s: metin) {
-    değişken i: tam32=0;
-    iken i<metin_uzunluk(s) {
-        değişken b: tam32=(metin_bayt(s,i) olarak tam32)&255;
-        kis_bayt(b); arm_seri_yaz(b); i=i+1;
-    }
-}
+// ANSI denetim baytları RAMFB ve günlükte basılı metne dönüşmez.
+işlev av_seri_bayt(b: tam32) -> tam32 { kis_bayt(b); arm_seri_yaz(b); ver 0; }
 işlev av_istem(e: &değişken SeriEkran,s: SatirDuzenleyici,tus: tam32) {
-    değişken c: SeriCizim=seri_ciz(e,"kemgu> ",&s,tus);
-    av_seri_metin(c.bas);
-    için kod: c.kodlar {
-        eğer kod<128 { kis_bayt(kod); arm_seri_yaz(kod); }
-        değilse { av_seri_metin(kod_metin(kod)); }
-    }
-    av_seri_metin(c.bitis);
+    seri_ciz(e,"kemgu> ",&s,tus,av_seri_bayt);
 }
 
 işlev av_kabuk(d: &değişken KabukDisk) {
@@ -3291,13 +3279,13 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                     yarim=yanlış;
                     eğer seri.uzun {
                         satir_iptal(&değişken satir); seri=seri_girdi_yeni();
-                        av_seri_metin(seri_bitir(&uc)); uart_satir("");
+                        seri_bitir(&uc,av_seri_bayt); uart_satir("");
                         durum.son_kod=1; uart_satir("HATA satir siniri"); uart_metin("kemgu> ");
                         uc=seri_ekran_yeni(kb_ortam_oku(durum.ortam,"COLUMNS"),7);
                     } değilse eğer ch==3 veya ch==21 {
                         satir_iptal(&değişken satir);
                         eğer ch==3 {
-                            durum.son_kod=130; av_seri_metin(seri_bitir(&uc)); uart_satir("^C"); uart_metin("kemgu> ");
+                            durum.son_kod=130; seri_bitir(&uc,av_seri_bayt); uart_satir("^C"); uart_metin("kemgu> ");
                             uc=seri_ekran_yeni(kb_ortam_oku(durum.ortam,"COLUMNS"),7);
                         }
                         değilse { av_istem(&değişken uc,satir,ham.kod); }
@@ -3305,7 +3293,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                         değişken adaylar: Dizi<metin> = [];
                         eşleş av_tab(d,&durum,&değişken satir,adaylar) { hata(e)=>{ekran_cift_yaz(e);} tamam(v)=>{} }
                         eğer dizi_boyut(adaylar)>1 {
-                            av_seri_metin(seri_liste(&değişken uc));
+                            seri_liste(&değişken uc,av_seri_bayt);
                             için ad: adaylar { ekran_cift_yaz(ad); }
                         }
                         av_istem(&değişken uc,satir,ham.kod);
@@ -3322,7 +3310,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                             }
                             değer(komut)=>{
                                 seri=seri_girdi_yeni();
-                                av_seri_metin(seri_bitir(&uc)); uart_satir("");
+                                seri_bitir(&uc,av_seri_bayt); uart_satir("");
                                 eşleş av_satir_calistir(d,&değişken durum,&değişken satir,once,komut) {
                                     hata(e)=>{ uart_metin("HATA "); uart_satir(kd_kabuk_hata(e)); } tamam(v)=>{}
                                 }
