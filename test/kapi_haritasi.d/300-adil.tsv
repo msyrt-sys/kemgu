@@ -1,0 +1,2 @@
+tests/adil300/*	calistir_arm_surucu_ssh
++tests/drivers/mk/300-adil.mk	calistir_arm_surucu_ssh calistir_kapi_kayit

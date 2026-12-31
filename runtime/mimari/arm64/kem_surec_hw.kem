@@ -1045,17 +1045,49 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
         isler=isler^(1<<i);
     }
 }
+// Ebeveynle çocuk işlemciyi süreyle paylaşır. Eskiden ebeveynin her hizmet isteği çocuğa bir dilim (10 ms) kazandırıyordu:
+// yanında meşgul bir program varken bin istekli bir çizim on saniye sürüyordu. Kayıtta kuyruk alanının kullanılmayan sonu:
+// AEL_KENDI sürecin kendi işi, AEL_DAL ebeveynin bu çocuğa (altındakilerle) verdiği süre, AEL_BEKLER son istek yinelenen bekleyiş.
+sabit AEL_KENDI: tam64=4096;
+sabit AEL_DAL: tam64=4104;
+sabit AEL_BEKLER: tam64=4112;
+çıplak işlev ael_cocuk_sirasi(r: tam64,c: tam64) -> mantıksal {
+    değişken d: tam64=kg_oku64(r+144);
+    // Bekleyen ebeveyn işlemci istemez.
+    eğer kg_oku64(d+AEL_BEKLER)!=0 veya kg_oku64(d+264)!=0 veya kg_oku64(r+24)!=1 veya kg_oku64(r+104)>kem_tik_oku() { ver doğru; }
+    değişken k: tam64=kg_oku64(c+144);
+    değişken a: tam64=kg_oku64(d+AEL_KENDI);
+    değişken b: tam64=kg_oku64(k+AEL_DAL);
+    değişken pay: tam64=kz_cntfrq()/50;
+    // Uyuyup uyanan taraf birikmiş alacakla ötekini aç bırakmasın: fark en çok 20 ms.
+    eğer b>a+pay { a=b-pay; kg_yaz64(d+AEL_KENDI,a); }
+    eğer a>b+pay { b=a-pay; kg_yaz64(k+AEL_DAL,b); }
+    ver b<=a;
+}
 // Hazır iş bir kesmeye veya bir hizmet isteğine kadar çalışır.
 çıplak işlev ael_adim(r: tam64) -> mantıksal {
-    // Tek dolu yuva bu süreçse çocuk olamaz. Aksi halde her
-    // canlı çocuğa tur başına en fazla bir dilim ver.
     değişken i: tam64=0;
+    // Tek dolu yuva bu süreçse çocuk olamaz. Aksi halde sırası gelen
+    // her canlı çocuğa tur başına en fazla bir dilim ver.
     eğer ael_dolu==ael_bit(r) { i=8; }
     iken i<8 {
         değişken c: tam64=kg_oku64(ael_isler+i*8);
-        eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r ve kg_oku64(c+24)==1 { ael_adim(c); }
+        eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r ve kg_oku64(c+24)==1 ve ael_cocuk_sirasi(r,c) {
+            değişken bas: tam64=kgic_sayac();
+            ael_adim(c);
+            değişken k: tam64=kg_oku64(c+144);
+            kg_yaz64(k+AEL_DAL,kg_oku64(k+AEL_DAL)+kgic_sayac()-bas);
+        }
         i=i+1;
     }
+    değişken d: tam64=kg_oku64(r+144);
+    değişken bas: tam64=kgic_sayac();
+    kg_yaz64(d+AEL_BEKLER,0);
+    değişken bitti: mantıksal=ael_kendi_adim(r);
+    kg_yaz64(d+AEL_KENDI,kg_oku64(d+AEL_KENDI)+kgic_sayac()-bas);
+    ver bitti;
+}
+çıplak işlev ael_kendi_adim(r: tam64) -> mantıksal {
     değişken d: tam64=kg_oku64(r+144);
     değişken sebep: tam64=0;
     eğer kg_oku64(d+264)!=0 {
@@ -1098,7 +1130,7 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
             kap_ttbr_sec(eski); kak_irq_geri(f);
         }
         // Yalnız beklemeyi yineleyen dilim iş değildir (kbk_bekle).
-        eğer sonuc==AFD_BEKLIYOR { kg_yaz64(kg_oku64(r)+248,kg_oku64(kg_oku64(r)+248)-4); kbk_is=kbk_is-1; }
+        eğer sonuc==AFD_BEKLIYOR { kg_yaz64(d+AEL_BEKLER,1); kg_yaz64(kg_oku64(r)+248,kg_oku64(kg_oku64(r)+248)-4); kbk_is=kbk_is-1; }
         değilse { kg_yaz64(kg_oku64(r),sonuc); }
     }
     ver yanlış;

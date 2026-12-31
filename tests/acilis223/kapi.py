@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 
 from olc import eklenti, goster, hazirla, olc, oku, tablo
 
-ARM = dict(cekirdek=2_250_000, masaustu=1_410_000, etkin=49_000_000, av_elf_baslat=18_000_000)
+# D-1727/D-1728 kodu bir 64 KiB hizalama sınırını geçti: 2 195 648 → 2 261 960 bayt.
+ARM = dict(cekirdek=2_320_000, masaustu=1_410_000, etkin=49_000_000, av_elf_baslat=18_000_000)
 PC = dict(cekirdek=3_300_000, masaustu=1_590_000, efi=32_768, etkin=72_000_000,
           ks_masa_baslat=5_000_000, kxs_hazirla=11_000_000, bd_usb_diskleri=1_000_000)
 
