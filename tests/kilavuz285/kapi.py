@@ -4,12 +4,13 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from oturum import EK, IMAJ, REHBER, kur, m
+from yardim285 import MASA, denetle, metinler, oku
 from arm_kabuk_parite import ISTEM
 import gorunum139 as r
 
 
 def yazi(c, yer, metin, **ayar):
-    return m.hucre(c, *yer, metin, sure=1, **ayar)
+    return m.hucre(c, *yer, metin, sure=3, **ayar)
 
 
 def baslik(c, ad='Terminal 1'):
@@ -21,6 +22,8 @@ def masa(c):
     yazi(c, r.cubuk_klavye(1280, 800), 'TR-Q', on=r.IPUCU, arka=r.ALT)
     c.input('yardim')
     yazi(c, r.hucre(1, satir=1), 'Komutlar: pwd cd echo ls')
+    for i, satir in enumerate(metinler(oku(REHBER))[:2], 3):
+        yazi(c, r.hucre(1, satir=i), satir)
     c.input('pwd')
     yazi(c, r.hucre(1), '/ev', satirlar=12)
     c.input('echo merhaba')
@@ -97,6 +100,7 @@ def seri(k):
 
 
 def dene(w):
+    denetle(oku(REHBER), oku(MASA))
     disk = kur(w)
     with m.kabuk_ac(w/'q', IMAJ, True, disk=disk, ek=EK) as (k, q, _):
         c = m.Tablet(w, k, q, IMAJ)

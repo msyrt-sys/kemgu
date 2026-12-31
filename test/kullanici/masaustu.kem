@@ -1552,6 +1552,10 @@ işlev term_komut(t: &değişken MasaTerminal, s: metin, is: tam64) {
     eğer term_ad_mi(s,bas_ad,i,"yardim") {
         term_satir(t,"Komutlar: pwd cd echo ls calistir ssh indir");
         term_satir(t,"Pano: Ctrl+C ve Ctrl+V");
+        // Oturum kılavuzu başlangıcı
+        term_satir(t,"Seri kabukta yardım için yardim pwd yaz.");
+        term_satir(t,"Super+F1 genel yardımı açar. Esc kapatır.");
+        // Oturum kılavuzu sonu
         ver;
     }
     eğer term_ad_mi(s,bas_ad,i,"pwd") { term_satir(t,t.cwd); ver; }
@@ -7815,6 +7819,7 @@ işlev dosya_alt_ciz(t: &değişken MasaTerminal) {
         }
         değişken liste: Dizi<metin> = ["Ctrl+S Ada göre sırala", "F2 Görünüm", "F4 Dizin", "F5 Kopya", "F6 Taşı", "F11 ZIP",
             "Enter Aç   Geri Üst dizin", "Ctrl+F Ara   Ctrl+A Tümü", "Shift+Ok Aralık   Del Sil",
+            // Dosyalar yardımında pano
             "Ctrl+C Kopyala   Ctrl+V Yapıştır", "Ctrl+Shift+O Son dosyalar"];
         eğer d.kurulu { dizi_ekle(liste,"F7 Çöp"); }
         eğer dosya_usb_mi(d.yol) { dizi_ekle(liste,"F3 Güvenle çıkar"); }
@@ -8971,22 +8976,27 @@ işlev belge_ac_icerik(t: &değişken MasaTerminal,yol: metin,is: tam64) {
         b.t.boy=dizi_boyut(b.t.veri);
     } değilse eğer t.tur==MENU_YARDIM {
         değişken metinler: metin=metin_birlestir(masa_yardim_metni(),r#"
+Oturum kılavuzu
+Seri kabukta yardım için yardim pwd yaz.
+Super+F1 genel yardımı açar. Esc kapatır.
+Alt+D Dosyalar'ı açar. F1 yardımı gösterir.
+Bu denemede Aşağı ile oku.htm seç. Enter ile aç.
+Alt+A Ayarlar'ı açar. F1 ağı gösterir.
 Yalnız klavyeyle
-Alt+Shift+Tab önceki pencereyi seçer.
-Alt+T, Alt+D, Alt+A ilk uygulama kısayollarıdır.
-Alt+F2 ile kayıtlı tuşlara bakın. Alt+Shift+F1 güç.
+Alt+Shift+Tab önceki pencereye döner.
+Alt+T Terminal açar. Tuşlar değişebilir.
+Alt+F2 kısayollar, Alt+Shift+F1 güç.
 Ctrl+Shift+Z yinele, F3 sonraki eşleşme.
-F1 Dosyalar'da yardım, Ayarlar'da ağ sekmesi.
 Alt+Boşluk başlığa geçer. Tab ve Shift+Tab düğme
 seçer. Enter uygular, Esc içeriğe döner.
 Okuyucu ve tarayıcıda Alt+Sol/Sağ geçmişe gider.
-Yatay taşıma için önce Alt+Boşluk kullanın.
+Yatay taşıma için önce Alt+Boşluk.
 Onayda Tab veya yatay ok, sonra Enter. Esc iptal.
 Alt+Insert işaretçiyi açar. Oklarla ilerleyin.
 Shift ince, Ctrl hızlı. Boşluk sol, Enter sağ,
 Home orta düğmedir. PgUp/PgDn tekerleği çevirir.
 Boşluğu tutarak sürükleyin. Esc ile çıkın.
-PrintScreen yerine Super+F12 de kullanılabilir.
+PrintScreen veya Super+F12 ekranı kaydeder.
 Shift alanı, Alt pencereyi seçer.
 "#);
         değişken boy: tam32=metin_uzunluk(metinler);
