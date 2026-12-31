@@ -60,3 +60,15 @@ program 0, make 2 ve çıktı farkı. Kaynak bayt bayt geri alındı.
 calistir_tur291_arm aynı üst yapımın hazır ARM imajıyla 6/6 geçti
 (D84_ARM_HAZIR=1, imajı calistir_html273 kurdu). Seçim test_tumu.
 İki hedef ayrı 60 saniye sınırında, sırasıyla konak ve ARM altında.
+
+## Ek havuz · İkinci tur · 05.26
+
+Harita commit sonrasında 1472 canlı satır, 1095 kapı, 94 istisna.
+Kayıt, kapi178, kapsam ve taşınabilirlik geçti. Seçici dokuz hedef
+önerdi. Paralel ekteki kısa listeye göre iki şemsiyeyi açmadım.
+
+12–15 çözümlerinde aynı dört derlenebilir koşul bozukluğunu ölçtüm.
+Koşulu doğru veya yanlış yapma, bütün küçük işaretlerini küçük eşit
+veya büyük eşit yapma. İlk sonuçlar ders sırasıyla 2, 2, 3, 1.
+En düşük üçüne 14 yaş, 6 stok, 9 ve 17 saat girdilerini ekledim.
+Sonuçlar 3, 3, 3, 3 oldu. calistir_tur291 10,07 sn.

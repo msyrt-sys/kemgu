@@ -6,6 +6,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 
+import sinir
 import sira
 from sayfa import BELGE, DERSLER, DILLER, HTML, dogrula
 
@@ -34,6 +35,14 @@ def calistir(dizin, kod, beklenen, n, baslangic=False):
     kaynak.write_text(kod, encoding="utf-8", newline="")
     kullanilan = sira.kavramlar(kos(KEMGU, "--ast", kaynak).stdout)
     sira.denetle(n, kullanilan, baslangic)
+    cikti = yurut(kaynak)
+    iste(cikti == (beklenen.replace(" / ", "\n") + "\n").encode(),
+         ("çıktı", dizin.name, beklenen, cikti))
+    return kullanilan
+
+
+def yurut(kaynak):
+    dizin = kaynak.parent
     ir = dizin / "ana.ll"
     sonuc = kos(KEMGU, "--llvm", kaynak)
     iste(sonuc.stdout and not sonuc.stderr, (kaynak, sonuc.stderr))
@@ -42,9 +51,8 @@ def calistir(dizin, kod, beklenen, n, baslangic=False):
     kos("clang", ir, "build/kdl_runtime.o", "-lm", "-pthread", "-o", ikili)
     r = kos(ikili.resolve())
     cikti = r.stdout.replace(b"\r\n", b"\n") if EK else r.stdout
-    iste(not r.stderr and cikti == (beklenen.replace(" / ", "\n") + "\n").encode(),
-         ("çıktı", dizin.name, beklenen, cikti, r.stderr))
-    return kullanilan
+    iste(not r.stderr, (dizin, r.stderr))
+    return cikti
 
 
 def ornek(metin):
@@ -134,4 +142,5 @@ if __name__ == "__main__":
     with TemporaryDirectory(dir="build", prefix="tur291-") as td:
         dersler(Path(td))
         goruntule(Path(td))
+        sinir.dene(Path(td), yurut)
     print(f"TUR291 OK {monotonic() - bas:.2f} sn")
