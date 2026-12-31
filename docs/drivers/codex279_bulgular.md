@@ -62,7 +62,7 @@ Tek değerli hücreler değişmedi. ARM64 ham imaj iki sürümde 33.039.136, BOO
 
 ## 6. Kapı ve tekrar
 
-Kök tarife ek yapılmadı. Mevcut ARM parite hedefi alt tariften kapıyı çağırır. Önkoşullar hazır olduktan sonra tüm kapıya tek 60 saniye sınırı uygulanır. ELF önbelleği açıkken ölçülen 11 saniyeye iki piksel deneyi, iki olağan masaüstü ve iki ek FAT açılışı girer. Aşağıdaki ikinci komut yalnız aynı çalışmada ARM hedefi başarıyla tamamlandıktan sonra kullanılır.
+Kök tarife ek yapılmadı. Mevcut ARM parite hedefi alt tariften kapıyı çağırır. Önkoşullar hazır olduktan sonra tüm kapıya tek 60 saniye sınırı uygulanır. ELF önbelleği açıkken ölçülen 11 saniyeye iki piksel deneyi, iki olağan masaüstü ve iki ek FAT açılışı girer. Ayrıca `make -j1 -f tests/drivers/Makefile.drivers calistir_acilis279` ARM önkoşulunu yeniden derleyip çalıştırarak 42 saniyede geçti. Aşağıdaki ikinci komut yalnız aynı çalışmada ARM hedefi başarıyla tamamlandıktan sonra kullanılır.
 
 ```sh
 /home/msyrt/sinirli.sh make -j1 calistir_kem_os_arm

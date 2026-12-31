@@ -60,3 +60,28 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
   derlenebilir geri alma ile her iki yerel tavanı tek başına kırdım.
   FAT beş alanı taşınmadığında 1.447.653 > 650.000, ikinci tam tampon
   geri konduğunda sıfırlama 928.735 > 680.000. İkisi de ilk kareye ulaştı.
+
+## Kapanış
+
+- 03.07 · python3 -B tools/sabotaj/denetle.py --yaz ile bir piksel bozması
+  envantere girdi. Dolaylı hedefi araç çözemiyor, iki derlenmiş konukta
+  beklenen hata ayrıca doğrulandı. make -j1 uretilenler_yenile sadece
+  kapı sayısını 505 → 506 güncelledi. İki üretilen tablo ayrı tek commit.
+- calistir_sabotaj158 (23 test, 1.230 kayıt, 501 çözülemeyen, 0 hata),
+  calistir_kapi_kayit (1.427 canlı satır), calistir_kapi178 (10 test ve
+  4 bozma), calistir_kapi_kapsam (631 giriş), calistir_uretilenler
+  (65 güncel), calistir_belge_baglari (163 belge), calistir_tarif_tasinabilir
+  (247 dosya) ve lint (10 sn, uyarısız) geçti. Hiçbir kapı atlanmadı.
+  Sabotaj aracının geniş koşum kaydı yok uyarısı sürüyor. Yaş ve yerleşim
+  bu koşumla doğrulanamadı. Geniş takım başlatılmadı.
+- 03.07 · make -j1 -f tests/drivers/Makefile.drivers calistir_acilis279
+  ARM yeniden derlemesiyle 42 sn, rc=0. Üst bellek dalı (RAM ≤ 1 GiB)
+  4 kez atlandı, örnek programın 4 iç sayacı aynı. İki konuk, piksel,
+  parçalı ve kesik zincir sonuçları yeşil. İmaj yerel HTTPS sınamasındaki
+  imajla bayt bayt eşit.
+- Son seçici 26 hedef bildirdi. Paralel koşum ekindeki kapı listesi
+  uygulandı. Genişleyen seçimin tamamı çalıştırılmadı. Tam, geniş ve
+  dayanıklılık takımları çalıştırılmadı. Derleyici kusuru bulunmadı.
+- git diff --check h0/k121 temiz. İlk görev commit'i b35c7efb5'e göre
+  20 dosya kapsam içinde. h0/k121 farkında ayrıca özgün görev dosyası
+  var. 428 evre kaydı tekil, etkin komut farkları ve belge bağları doğrulandı.
