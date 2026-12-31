@@ -12,7 +12,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
-from time import monotonic
+from signal import alarm
+
+from denetim import boz, denetle
 
 sys.path.insert(0, 'tests/masa218')
 from olc import KAYNAK, bekle, degis, m, oku
@@ -121,7 +123,10 @@ def arm_ornek(c, sim):
         sk = sayac(c.q, c.w, c.sim['sk_alan'])
         tablo = m.bellek(c.q, c.w, sk, 32*1024) if sk else bytes(32*1024)
         tcp = sum(bool(struct.unpack_from('<Q', tablo, i*1024)[0]) for i in range(32))
-        return dolu, surec, fd, soket, alan, c.bos(), cekirdek, tcp
+        bos = c.bos()
+        # AEL, süreç sayfalarını ve dokuz tablo çerçevesini ayrı tutar.
+        assert bos + sayac(c.q, c.w, r+136) + 9 == 3584, ('çerçeve', bos)
+        return dolu, surec, fd, soket, alan, bos, cekirdek, tcp
     finally:
         c.q.call('cont')
 
@@ -177,6 +182,14 @@ def islet(w, arm, seri, c, adet):
             satir = (i-2, *deger[:4], pencere, *deger[4:])
             print('GUN284', *satir, flush=True)
             satirlar.append(satir)
+            if i == adet:
+                if arm:
+                    arm_soket_bos(c.q, c.w, c.sim, c.p)
+                    son = arm_ornek(c, sim)
+                    assert son[:6] == deger[:6] and son[-1] == 0, son
+                    print('DURGUN284', *son)
+                else:
+                    assert deger[-1] == 0, deger
             c.vurus('ret' if i < adet else 'esc')
         ham = bekle('bitiş', seri.read_bytes, lambda b: b'BITTI284\n' in b, surec=c.p)
         assert ham.count(b'ORNEK284 ') == adet+1 and ham.count(b'BITTI284\n') == 1
@@ -200,7 +213,6 @@ def kos(w, arm, adet, yol):
     veri.setdefault('bin' if arm else '', {})['masaustu.elf'] = (w/'masaustu.elf').read_bytes()
     ek = []
     if adet == 102:
-        os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
         subprocess.run(['cc', '-O2', '-Wall', '-Werror', '-shared', '-fPIC',
                         D/'saat.c', '-o', w/'say.so'], check=True)
         ek = ['-plugin', f'{w}/say.so,an={w}/an']
@@ -228,6 +240,7 @@ def kos(w, arm, adet, yol):
                 c = m.acilis_konsolu(w, q, proc, seri)
                 c.input('baslat /ev/masaustu.elf oturum')
             assert len(q.call('query-cpus-fast')) == 1
+            assert not q.call('query-kvm')['enabled']
             sat = islet(w, arm, seri, c, adet)
     if ek:
         from hiz import rapor
@@ -244,7 +257,8 @@ def kos(w, arm, adet, yol):
             assert fat.get('/IS/'+adlar[f'i{i}.bin']) == govde(beklenen[-1]), i
     assert istek == beklenen, istek
     print('FAT ve HTTP OK', len(istek))
-    return sat
+    denetle(sat, adet-2)
+    boz(sat, adet-2)
 
 
 if __name__ == '__main__':
@@ -255,5 +269,7 @@ if __name__ == '__main__':
     p.add_argument('--tam', action='store_true')
     p.add_argument('--kaynak', type=Path, default=KAYNAK)
     a = p.parse_args()
+    os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
+    alarm(1200)
     with TemporaryDirectory(dir='build', prefix='g284-') as td:
         kos(Path(td).resolve(), not a.x86, 102 if a.tam else 6, a.kaynak)

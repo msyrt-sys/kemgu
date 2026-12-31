@@ -26,3 +26,10 @@ Seçiciye çalışma yetkisi verilmedi. İlk iki dosyada
   ayrıldı. Taban ARM64 ve x86_64 koşularında genel bölge 68.648 ve
   71.848 bayt arttı. Düzeltme sonrasında iki tam iş gününde artış sıfır,
   her birinde 153 HTTP isteği ve FAT içeriği doğru.
+- 03.57–03.59 · 4. ve 5. bölümler. ARM64 ve x86_64 ölçümünde
+  8.160 saat işareti, iki tuş ve her tuşta ilk ve son 62 olay.
+  Aynı tuşta ortanca komut değişmedi. Süreler ayrı raporlandı.
+- 03.59–04.00 · 6. bölüm. Eski masaüstü aynı kısa koşuda
+  418.936 → 419.208 ile ilk ölçülen dilimde kırmızı (rc=1).
+  Düzeltme ile 4 dilim, 9 istek, çıkışta 3.584 çerçeve ve
+  0 soket, 12 yapay bozma, rc=0.
