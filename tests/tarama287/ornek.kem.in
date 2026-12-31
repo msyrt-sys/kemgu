@@ -1,0 +1,70 @@
+// Satırların uzunluklarını sırayla katla. Sonda LF yoksa son satırı da al.
+işlev satir287(m: metin, i: tam32) -> tam32 {
+    değişken n = metin_uzunluk(m);
+    değişken s = 0;
+    değişken x = 0;
+    iken i < n {
+        değişken b = metin_bayt(m, i) olarak tam32;
+        eğer b == 10 { s = s * 31 + x; x = 0; }
+        değilse { x = x + 1; }
+        i = i + 1;
+    }
+    eğer x > 0 { s = s * 31 + x; }
+    ver s;
+}
+
+// Ondalık sayı dizilerini topla. İlk rakam dışı bayt sayıyı kapatır.
+işlev sayi287(m: metin, i: tam32) -> tam32 {
+    değişken n = metin_uzunluk(m);
+    değişken s = 0;
+    değişken x = 0;
+    iken i < n {
+        değişken b = metin_bayt(m, i) olarak tam32;
+        eğer b >= 48 ve b <= 57 { x = x * 10 + b - 48; }
+        değilse { s = s + x; x = 0; }
+        i = i + 1;
+    }
+    ver s + x;
+}
+
+// Açılış tırnağından sonraki ilk kaçışsız kapanışın bayt konumu.
+işlev json287(m: metin, i: tam32) -> tam32 {
+    değişken n = metin_uzunluk(m);
+    değişken kac = 0;
+    iken i < n {
+        değişken b = metin_bayt(m, i) olarak tam32;
+        eğer kac != 0 { kac = 0; }
+        değilse eğer b == 92 { kac = 1; }
+        değilse eğer b == 34 { ver i; }
+        i = i + 1;
+    }
+    ver -1;
+}
+
+// Yol bileşenlerini ayrı ayrı katla. Boş bileşenler de ayırt edilir.
+işlev yol287(m: metin, i: tam32) -> tam32 {
+    değişken n = metin_uzunluk(m);
+    değişken s = 0;
+    değişken x = 0;
+    iken i < n {
+        değişken b = metin_bayt(m, i) olarak tam32;
+        eğer b == 47 { s = s * 17 + x + 1; x = 0; }
+        değilse { x = x * 33 + b; }
+        i = i + 1;
+    }
+    ver s * 17 + x;
+}
+
+// ASCII boşluk ve denetim baytları ayırıcıdır. UTF-8 baytları sözcüğe aittir.
+işlev sozcuk287(m: metin, i: tam32) -> tam32 {
+    değişken n = metin_uzunluk(m);
+    değişken s = 0;
+    değişken ic = 0;
+    iken i < n {
+        değişken b = metin_bayt(m, i) olarak tam32;
+        eğer (b & 255) <= 32 { ic = 0; }
+        değilse eğer ic == 0 { s = s + 1; ic = 1; }
+        i = i + 1;
+    }
+    ver s;
+}

@@ -277,7 +277,7 @@ yapı Ayr {
     bg_tur: Dizi<tam32>;     // [G211] adayın okunuşu: 1 boy · 2 bayt · 4 sayaç alan işleve geçiş
     // [D-1136] sayaç alan kopyalar (`f$boy`): işlev sırası → 0 sorulmadı · -1 yok · k+1 parametre; istenenler; yayılan kopyanın parametresi
     bt_par: Dizi<tam32>; bt_ist: Dizi<metin>; bt_x: Dzn; bt_kp: tam32; bt_kosul: mantıksal;
-    bg_var: tam32;           // sayaçlı okuma üretildi → yardımcı işlevler yazılacak
+    bg_var: tam32;           // 1: sayaç yardımcısı gerekli, 2: boyu da sorulan tarama var
     br_ad: Dizi<metin>; br_reg: Dizi<metin>;   // [D-1135] yerinde büyüyen metin adları ve giriş yuvaları (kap, boy, bölge, adres)
     br_isr: Dizi<tam32>; br_k: Dizi<tam32>;    // değeri ALIKOYMAYAN okumalar (düğüm) ve karması
     // [D-449] Dizi<E> değişkeninin ELEMANI metin mi — `için x: xs` döngü
@@ -6493,13 +6493,15 @@ işlev bg_yuva(p: &değişken Ayr, cagri: tam32) -> metin {
 // Eksi sıra işaretsiz çok büyüktür: tarama metnin sonunda durur, 0 döner.
 // [D-1600] `kdl.bayt_ilerle` sayacı değerle alır, yenisini değerle verir: yuvanın adresi çağrıya geçince LLVM onu yazmaca alamıyor,
 // her bayt okuması sınırı bellekten yeniden yüklüyordu.
-işlev bg_yardimcilar() -> tam32 {
-    ysat("declare void @llvm.trap()");
-    ysat("define internal i8 @kdl.bayt_g(ptr %s, i32 %i, ptr %y) {");
+işlev bg_okuma(tarama: mantıksal) -> tam32 {
+    eğer tarama { ysat("define internal i8 @kdl.bayt_tara(ptr %s, i32 %i, ptr %y) {"); }
+    değilse { ysat("define internal i8 @kdl.bayt_g(ptr %s, i32 %i, ptr %y) {"); }
     ysat("giris:");
     ysat("  %v = load i32, ptr %y");
     ysat("  %k = icmp ult i32 %i, %v");
-    ysat("  br i1 %k, label %oku, label %yavas");
+    // Boyun sorulması bir ipucudur. Önce bayt okunabilir, indis eksi olabilir.
+    eğer tarama { ysat("  br i1 %k, label %oku, label %yavas, !prof !905"); }
+    değilse { ysat("  br i1 %k, label %oku, label %yavas"); }
     ysat("oku:");
     ysat("  %x = zext i32 %i to i64");
     ysat("  %a = getelementptr i8, ptr %s, i64 %x");
@@ -6519,6 +6521,12 @@ işlev bg_yardimcilar() -> tam32 {
     ysat("  %cb = extractvalue { i32, i8 } %c, 1");
     ysat("  ret i8 %cb");
     ysat("}");
+    ver 0;
+}
+işlev bg_yardimcilar(tarama: mantıksal) -> tam32 {
+    ysat("declare void @llvm.trap()");
+    bg_okuma(yanlış);
+    eğer tarama { bg_okuma(doğru); }
     ysat("define internal { i32, i8 } @kdl.bayt_ilerle(ptr %s, i32 %i, i32 %v) noinline {");
     ysat("giris:");
     ysat("  %n = icmp eq ptr %s, null");
@@ -17714,8 +17722,20 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         değilse eğer ((dizi_boyut(p.bg_ad) > 0) veya (p.bt_kp >= 0)) ve (metin_esit(fname, "kdl_metin_bayt") veya metin_esit(fname, "kdl_metin_uzunluk")) {   // [D-1051]
             değişken yv: metin = bg_yuva(p, idx);
             eğer metin_uzunluk(yv) > 0 {
-                p.bg_var = 1;
-                eğer metin_esit(fname, "kdl_metin_bayt") { fname = "kdl.bayt_g"; } değilse { fname = "kdl.uzunluk_g"; }
+                p.bg_var = p.bg_var | 1;
+                eğer metin_esit(fname, "kdl_metin_bayt") {
+                    fname = "kdl.bayt_g";
+                    // Yalnız baytla ilerleyen taramada her yeni konum yavaş kola gider.
+                    // bg_topla aynı adın boyu da sorulmuşsa derinliği 1000000 yapar.
+                    eğer (p.dongu_d > 0) ve acik_konak_mi(p) {
+                        değişken arg = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
+                        değişken k = bg_sira(p.bg_ad, dizi_al(p.a_deg, arg));
+                        eğer (k >= 0) ve (dizi_al(p.bg_der, k) == 1000000) {
+                            fname = "kdl.bayt_tara";
+                            p.bg_var = p.bg_var | 2;
+                        }
+                    }
+                } değilse { fname = "kdl.uzunluk_g"; }
                 dizi_ekle(args, yv); dizi_ekle(argt, "ptr");
             }
         }
@@ -25441,7 +25461,7 @@ işlev program_uret(p: &değişken Ayr, kok: tam32) -> tam32 {
         yaz_str("@.str.vektor_dizi_panik = private constant [26 x i8] c"); yb(34);
         yaz_str("vektor dizi siniri asildi"); yb(92); yaz_str("00"); yb(34); yb(10);
     }
-    eğer p.bg_var == 1 { bg_yardimcilar(); }
+    eğer p.bg_var != 0 { bg_yardimcilar((p.bg_var & 2) != 0); }
     eğer p.tur_kul { tur_yardimci(p.ici_konak); }
     eğer p.gr_kul { gr_yardimci(); }
     tablo_yaz(p);
