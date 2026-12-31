@@ -110,18 +110,20 @@ def kapi(d):
     else:
         raise ValueError('Tablo bozması kaçtı')
     olumsuz(d, exe)
-    tavan = dict((k, int(v)) for k, v in (s.split() for s in oku(KOK/'tavan.tsv').splitlines()))
-    if tavan.keys() != set(ISLER):
+    # Küçük boy, %10 pay. İkinci sütun LLVM, üçüncü sütun ARM64.
+    satirlar = oku(KOK/'tavan.tsv').splitlines()
+    tavan = {ad: int(v) for ad, v, _ in map(str.split, satirlar)}
+    if len(satirlar) != len(ISLER) or tavan.keys() != set(ISLER):
         raise ValueError('Eksik tavan')
     for ad, say in sayilar(d).items():
         sinir(ad, say, tavan)
     print('LLVM tavanı', len(tavan))
     makine = {}
     if platform.system() == 'Linux' and platform.machine() == 'aarch64':
+        makine = {ad: int(v) for ad, _, v in map(str.split, satirlar)}
         arac = makine_sayaci(d, 'K')
         for ad in ISLER:
             r = taban[ad, 0]
-            makine[ad] = (int(r['K_komut'])*11+9)//10
             sinir(ad, makine_say(arac, ad, 0, r['karma']).total(), makine)
         print('ARM64 tavanı', len(makine))
     else:

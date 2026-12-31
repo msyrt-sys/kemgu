@@ -107,6 +107,131 @@ def hepsi(kurucu, adet, sec=()):
         raise ValueError(('Yakalanmayan bozma', kacan))
 
 
+# Bölüm adını da eşleştir: aynı kısa koşul başka kapıda bulunabilir.
+BOZ225 = [
+    ('deyim_uret', 'satır artışı', 've dz_satir(p, son_cocuk(p, idx), dq.sayac)', 've yanlış'),
+    ('deyim_uret', 'satır eşitliği', 'dq.artar ve dq.esit ve', 'dq.artar ve'),
+    ('deyim_uret', 'satır adımı', 'dq.adim]) == 1)', 'dq.adim]) >= 1)'),
+    ('onl_kapi', 'son artış', 'onl_is(p, "add i64", son, adim), uc', 'onl_is(p, "add i64", son, adim), "2147483648"'),
+    ('dz_yalin', 'yöntem', ' veya (k == TK_ERISIM)', ''),
+    ('dz_yalin', 'kapanış', '(k == TK_LAMBDA) veya ', ''),
+    ('dz_yalin', 'başvuru', 've (bayt(p.a_deg[n], 0) == 38)', 've yanlış'),
+    ('dz_toplu', 'üst uç', 'metin_esit(p.a_deg[c], "<") == yanlış', 'yanlış'),
+    ('dz_toplu', 'ilk uç', '(ilk != x) veya ', ''),
+    ('dz_toplu', 'ikinci atama', ' veya (dz_bir(q.ata, ad) == yanlış)', ''),
+    ('dz_toplu', 'adım', 'mon_artis(p, son, ad, yanlış) != 1', 'mon_artis(p, son, ad, yanlış) < 1'),
+    ('dz_toplu', 'indis ayrıklığı', 'için w: yaz { k = dz_ayrik(p, y, dz_taban(p, w), k); }', ''),
+    ('dz_toplu', 'uç ayrıklığı', 'için w: yaz { k = dz_ayrik(p, x, dz_taban(p, w), k); }', ''),
+    ('dz_toplu', 'en kısa boy', '"icmp ult i64", boy, ust', '"icmp ugt i64", boy, ust'),
+    ('dz_ayrik', 'sol örtüşme', 'k, "icmp uge i64", onl_is(p, "sub i64", y, x)', 'k, "icmp ne i64", onl_is(p, "sub i64", y, x)'),
+    ('dz_ayrik', 'sağ örtüşme', 'r, "icmp uge i64", onl_is(p, "sub i64", x, y)', 'r, "icmp ne i64", onl_is(p, "sub i64", x, y)'),
+    ('dz_tara', 'boş giriş', '"icmp sgt i64", boy', '"icmp sge i64", boy'),
+    ('dz_tara', 'indis sınırı', '"icmp uge i64"', '"icmp ugt i64"'),
+    ('dz_tara', 'tarama sonu', '"icmp ult i64", art', '"icmp ule i64", art'),
+    ('dz_tara', 'karar', '"xor i1"', '"and i1"'),
+    ('dz_cift', 'dış atama', 'gk_var(q.ata, ad) veya ', ''),
+    ('dz_cift_gez', 'çift alt uç', 'srt_ve(p, s, "icmp sge i64", s.lo, "0");', ''),
+    ('dz_cift_gez', 'çift üst uç', 'srt_ve(p, s, "icmp slt i64", s.hi, onl_genis(p, p.gk_n[y], 1));', ''),
+    ('srt_ar', 'ara alt sınır', 'srt_ve(p, s, "icmp sge i64", s.lo, "-2147483648");', ''),
+    ('srt_ar', 'ara üst sınır', 'srt_ve(p, s, "icmp sle i64", s.hi, "2147483647");', ''),
+    ('dz_kalan', 'ilk değer', '"icmp ult i64"', '"icmp ule i64"'),
+    ('dz_kalan', 'toplam taşması', 'bolen[i-1]+m > 2147483649', 'yanlış'),
+    ('dz_kalan', 'önceki kalan', 'dz_ad(p, r, adlar[i-1]) == yanlış', 'yanlış'),
+    ('dz_kalan', 'bölen', '(m < 2)', '(m < 1)'),
+    ('dz_kalan', 'işaret', 'metin_esit(p.a_deg[t], "+") == yanlış', 'yanlış'),
+    ('dz_kalan', 'pay sınırı', '2147483649 - bolen[0]', '2147483650 - bolen[0]'),
+    ('dz_govde', 'özyineleme argümanı', 'veya (dz_ad(p, p.cocuk[cb+sira+1], ad) == yanlış)', ''),
+    ('dz_govde', 'başlık yeniden atandı', 'metin_esit(p.a_deg[n], ad) veya ', ''),
+    ('dz_yazi', 'son göze', 'tam64_str((say-1) olarak tam64)', '"0"'),
+    ('dz_yazi', 'atlama', '== (say olarak tam64)', '>= (say olarak tam64)'),
+    ('dz_yazi', 'ofset yönü', 've metin_esit(p.a_deg[r], "+")', ''),
+    ('dz_yazi', 'yan etkili sağ yan', 've onl_literal(p, son_cocuk(p, a))', ''),
+    ('dz_yazi', 'paket boyu', '"icmp slt i64"', '"icmp sle i64"'),
+    ('dz_gom', 'sabit girdi', 'onl_literal(p, p.cocuk[p.a_cb[idx]+i]) ve (lit_deger(p.a_deg[p.cocuk[p.a_cb[idx]+i]]) > 0)', 'doğru'),
+    ('dz_gom', 'sıfır', '+i]]) > 0', '+i]]) >= 0'),
+    ('dz_sinir', 'yön', 'veya (metin_esit(p.a_deg[c], op) == yanlış)', ''),
+    ('dz_sinir', 'alt sınır', 've (lit_deger(p.a_deg[x]) == lit_deger(p.a_deg[y]))', ''),
+    ('dz_sinir', 'hedef', 'veya (dz_ad(p, p.cocuk[p.a_cb[a]], ad) == yanlış)', ''),
+    ('dz_sinir', 'ara yazma', 'veya (p.a_cs[g] != 1)', ''),
+    ('dz_azalan', 'ağırlık', '"icmp sgt i64"', '"icmp sge i64"'),
+    ('dz_azalan', 'boy', '"icmp slt i64"', '"icmp sle i64"'),
+    ('dz_azalan', 'indis sabitliği', '(srt_gecis(p, g, i, doğru) != 0) veya ', ''),
+    ('dz_azalan', 'azalma', 'veya (metin_esit(p.a_deg[son_cocuk(p, a)], "-") == yanlış)', ''),
+    ('dz_azalan', 'adım boyu', 'veya (lit_deger(p.a_deg[adim]) != 1)', ''),
+    ('dz_az_gez', 'girdi kimliği', 'veya (dz_taban(p, son_cocuk(p, r)) != x)', ''),
+    ('dz_az_gez', 'çıkarma', 'veya (metin_esit(p.a_deg[r], "-") == yanlış)', ''),
+    ('dz_dis', 'dış sayaç katsayısı', 've (q.k == 1)', ''),
+    ('dz_dis', 'değişmez ofset', 've (dizi_boyut(q.tn) > 0)', ''),
+    ('dz_dis', 'yalın dış döngü', 'veya (dz_yalin(p, p.cg_fn) == yanlış)', ''),
+    ('dz_dis', 'dış uçlar', 'ver onl_kapi(p, &değişken q, once);', 'ver once;'),
+    ('dz_maske', 'kaydırma yönü', 'veya (metin_esit(p.a_deg[e], ">>") == yanlış)', ''),
+    ('dz_maske', 'kaydırma miktarı', 'veya (onl_literal(p, son_cocuk(p, e)) == yanlış)', ''),
+    ('dz_maske', 'maske kaynağı', 'veya (srt_gecis(p, g, ad, doğru) != 0)', ''),
+    ('dz_maske', 'maske ataması', 'veya (srt_gecis(p, g, p.a_deg[c], doğru) != 0)', ''),
+    ('dz_maske', 'maske genişliği', 'ver metin_esit(ll_eleman_tip(p, t), "i32");', 'ver doğru;'),
+    ('dz_maske', 'yalın maske', 'veya (dz_yalin(p, p.cg_fn) == yanlış)', ''),
+    ('maske_kapi', 'maske üst ucu', '"icmp sgt i64"', '"icmp sge i64"'),
+    ('dz_yalin', 'güvensiz blok', 'veya (k == TK_GUVENSIZ)', ''),
+    ('dz_gez', 'tarama genişliği', '"i32"', '"i64"'),
+    ('dz_toplu', 'dolaylı okuma', '(dolay == 0) veya ', ''),
+    ('dz_toplu', 'uç dâhil', 'onl_is(p, "add i64", ust, "1")', 'ust'),
+    ('dz_toplu', 'başlangıç boyu', 'ust: metin = "2147483647"', 'ust: metin = "0"'),
+    ('dz_kalan', 'biriken ad', 'veya (dz_ad(p, p.cocuk[p.a_cb[t]], ad) == yanlış)', ''),
+    ('dz_kalan', 'kalan işlemi', 'veya (metin_esit(p.a_deg[e], "%") == yanlış)', ''),
+    ('dz_kalan', 'tek atama', 'veya (dz_bir(q.ata, ad) == yanlış)', ''),
+    ('dz_yazi', 'ilk değer', 'veya (onl_literal(p, son_cocuk(p, ilk)) == yanlış)', ''),
+    ('dz_yazi', 'yazma indisi', 've dz_ad(p, p.cocuk[p.a_cb[r]], ad)', ''),
+    ('dz_sinir', 'karşılaştırılan ad', 'veya (dz_ad(p, p.cocuk[p.a_cb[c]], ad) == yanlış)', ''),
+    ('dz_sinir', 'eksi işareti', 'veya (p.a_tk[y] != TK_TEKLI)', 'veya (p.a_tk[y] == TK_TEKLI)'),
+    ('dz_sinir', 'ikinci dal', 'veya (p.a_cs[n] != 2)', ''),
+    ('dz_az_gez', 'sabit yer', 'veya (dz_ad(p, son_cocuk(p, son_cocuk(p, r)), i) == yanlış)', ''),
+    ('dz_az_gez', 'azalan sayaç', 'veya (dz_ad(p, p.cocuk[p.a_cb[r]], j) == yanlış)', ''),
+    ('dz_azalan', 'tek azaltma', 'veya (srt_gecis(p, g, j, doğru) != 1)', ''),
+    ('dz_azalan', 'çıkarma miktarı', '"sub i64", "0", agirlik', '"add i64", "0", agirlik'),
+    ('dz_maske', 'kaydırma eni', '>= 32', '> 32'),
+    ('maske_kapi', 'pozitif maske', 'maske_degeri(p, son_cocuk(p, c)) > 0', 'maske_degeri(p, son_cocuk(p, c)) >= 0'),
+    ('dz_cift', 'artan adres', 'veya (q.artar == yanlış)', ''),
+    ('dz_cift', 'çift erişim', 'veya (dizi_boyut(s.en) < 2)', ''),
+]
+
+
+def boz225(kurucu, sec):
+    from importlib.util import module_from_spec, spec_from_file_location
+    yol = KOK.parent/'lig225'/'denetle.py'
+    tanim = spec_from_file_location('lig225', yol)
+    kapi = module_from_spec(tanim)
+    tanim.loader.exec_module(kapi)
+    kaynak = Path('selfhost/codegen.kem').read_text(encoding='utf-8')
+    kacan = []
+    with tempfile.TemporaryDirectory(dir='build', prefix='boz225-') as td:
+        d = Path(td)
+        for no, (islev, ad, a, b) in enumerate(BOZ225):
+            if sec and str(no) not in sec:
+                continue
+            bas = kaynak.index('\nişlev '+islev+'(')
+            son = kaynak.index('\n}', bas)
+            govde = kaynak[bas:son]
+            if govde.count(a) != 1:
+                raise ValueError((ad, govde.count(a)))
+            yaz(d/'boz.kem', kaynak[:bas]+govde.replace(a, b)+kaynak[son:])
+            ir = sp.check_output([kurucu, '--llvm', '--tahliye', d/'boz.kem'],
+                                 encoding='utf-8', timeout=120)
+            yaz(d/'boz.ll', ir)
+            cc('-O0', d/'boz.ll', RUNTIME, '-lm', '-o', d/'bozuk')
+            try:
+                kapi.dene(d/'bozuk', d, hizli=True)
+            except AssertionError as e:
+                print(no, ad, 'KIRMIZI', e, flush=True)
+            else:
+                print(no, ad, 'KAÇTI', flush=True)
+                kacan.append(ad)
+        if kacan:
+            raise ValueError(('Yakalanmayan bozma', kacan))
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
-    hepsi(a[0] if a else 'build/kurucu', int(a[1]) if len(a) > 1 else 25, a[2:])
+    if a and a[0] == '--225':
+        boz225(a[1] if len(a)>1 else 'build/kurucu', a[2:])
+    else:
+        hepsi(a[0] if a else 'build/kurucu', int(a[1]) if len(a) > 1 else 25, a[2:])
