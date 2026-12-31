@@ -1,6 +1,7 @@
 """Kılavuzdaki tek oturumu yalıtılmış yollarla, kabuksuz çalıştır."""
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import tempfile
 
@@ -30,6 +31,9 @@ def oturum(metin, dizin):
 
 
 if __name__ == "__main__":
+    if not shutil.which("node"):
+        print("ATLANDI (node yok): arac222 kılavuz")
+        raise SystemExit(0)
     metin = Path("belgeler/araclar.txt").read_bytes().decode()
     with tempfile.TemporaryDirectory(dir="build") as td:
         oturum(metin, Path(td))
