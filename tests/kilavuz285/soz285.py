@@ -20,4 +20,12 @@ def dogrula(html, kaynak):
         gelen = [x.text for x in sayfa.iter(ad)]
         if gelen != beklenen:
             raise ValueError(f'{ad} sırası farklı {gelen}')
+    bolumler = [h.get('id') for h in sayfa.iter('h2')]
+    hedefler = [a.get('href') for a in sayfa.iter('a')]
+    if any(h not in ['#'+b for b in bolumler] for h in hedefler):
+        raise ValueError('Başlığı olmayan bağlantı')
+    if [x.text for x in sayfa.iter('samp')][1:] != [v for _, v in SERI[:-1] if v]:
+        raise ValueError('Seri yanıt farklı')
+    if sayfa.findtext('body/p/samp') != 'pusula':
+        raise ValueError('Arama girdisi farklı')
     denetle(html, kaynak)
