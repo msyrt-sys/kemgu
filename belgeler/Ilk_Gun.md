@@ -2,6 +2,7 @@
 
 Linux için ilk saat arşivin varsa [paket kılavuzuyla](../tools/kurulum/Kurulum.md) başla.
 Kurulumdan sonra aynı terminalde iki dosyalı projeyi çalıştırabilirsin.
+Kendi aracını yazmak için [ilk projeni kur, sına ve paylaş](Ilk_Proje.md).
 
 Sabah [ilk programı](../README.md#ilk-program) çalıştır. Sonucu 42'den 21'e
 indiren satırı bul. Sonra [akış dersinde](kitap/02-akis.md) döngüyle

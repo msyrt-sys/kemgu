@@ -680,6 +680,13 @@ tests/paket263/boz.py	75	?	aday	(degistir(asil, \"bagla.py\", \"sil\"), \"Eksik,
 tests/paket263/boz.py	76	?	aday	(degistir(asil, \"kemgu\", \"bag\"), \"Boş veya özel\"),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/paket263/boz.py	77	?	aday	(degistir(asil, \"ornekler/ilk.kem\", \"bayt\"), \"Arşiv içi SHA256SUMS\")]:	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/paralel216/boz.py	12	?	aday	exe = derle(td, ad, kaynak.replace(once, sonra), False)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/proje280/kapi.py	225	?	aday	degistir(dizin / ad, eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/proje280/kapi.py	228	?	aday	degistir(dizin / ad, \"altılı\", \"yedili\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/proje280/kapi.py	229	?	aday	belge = belge.replace(\"altılı\", \"yedili\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/proje280/kapi.py	231	?	aday	degistir(dizin / ad, \"5 lira\", \"6 lira\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/proje280/kapi.py	232	?	aday	belge = belge.replace(\"5 lira\", \"6 lira\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/proje280/kapi.py	273	?	aday	degistir(yol, eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/proje280/kapi.py	288	?	aday	sonuc = veri.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/ag_arp_sessiz.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);\n        eğer sonuc==42 ve ag_be16(tx,12)==2054 ve ag_be16(tx,20)==2 { sonuc=0; }	1	calistir_bm_x86_ag_l3	tam	evet	-
 tests/qemu/ag_tablo_imaj.py	16	test/ornekler/kem_os_x86_kabuk.kem	-	işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {	// Yalnız sınama imajına bağlanır. Tüm çağrılar yerel tablolarda çalışır.\nişlev ag_tablo_sina() -> tam32 { güvensiz {\n  … [1819 karakter, sha256=59e781e044071faa47c856de727addc4dbe7c0d4359286dd2aea1f5a57042b52]	1	calistir_bm_x86_nic	dışarıda	evet	-
 tests/qemu/akis184.py	38	?	aday	s = s.replace(son, son+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
