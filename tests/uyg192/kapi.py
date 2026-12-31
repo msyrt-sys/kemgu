@@ -147,8 +147,8 @@ def komut(c, ad, yol, adres):
 
 def kos(w, elf, adres, boz):
     iz = w / 'iz'
-    # Boş konukta sanal saat gerçek saatle ilerler. Konak diskinin FLUSH bekleyişi komut sayısına karışmasın.
-    ek = ('-icount', 'shift=0,sleep=on', '-no-reboot', '-set', 'drive.d0.cache=unsafe',
+    # Boş konukta sanal saat gerçek saatle ilerler; konak diskinin FLUSH bekleyişini başlatıcı kaldırır (`onbellek`).
+    ek = ('-icount', 'shift=0,sleep=on', '-no-reboot',
           '-trace', 'enable=virtio_blk_req_complete', '-trace', 'enable=pl011_write', '-D', str(iz))
     sonuc = {}
     with kabuk_ac(w / 'q', Path('build/kem_os.img'), dosyalar=girdi(elf),

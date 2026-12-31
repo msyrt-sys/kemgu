@@ -70,6 +70,9 @@ class HizlandiriciTest(unittest.TestCase):
             self.assertEqual(h.ayarla("x86_64", ["-cpu", "max,rdseed=off"])[0], "tcg")
             self.assertEqual(h.ayarla("aarch64", ["-M", "virt", "-cpu", "cortex-a72"])[0], "tcg")
             self.assertEqual(h.ayarla("x86_64", ["-cpu", "qemu64"])[1][-2:], ["-cpu", "qemu64"])
+            for d in ("file=a,id=d,cache=writeback", "file=blkdebug:x:a", "file=nbd://k/a", "file=o,readonly=on"):
+                self.assertEqual(h.onbellek(["-drive", d]), ["-drive", d])
+            self.assertEqual(h.onbellek(["-drive", "file=a,id=d", "-S"]), ["-drive", "file=a,id=d,cache=unsafe", "-S"])
 
 
 if __name__ == "__main__":

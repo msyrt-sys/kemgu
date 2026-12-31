@@ -34,6 +34,20 @@ def deger(secenekler, *adlar):
     return next((deger for ad, deger in zip(secenekler, secenekler[1:]) if ad in adlar), None)
 
 
+def onbellek(ham):
+    """Konuğun FLUSH isteği konak diskinde fsync olmasın.
+
+    Taze görüntünün ilk fsync'i yavaş konakta saniyeler sürüyor, konuk bekleme sınırlarını aşıyordu. Süreç öldürülse de
+    yazılanlar konak sayfa önbelleğinde kalır; yalnız konağın kendisi çökerse yiter. Kendi önbellek kipini seçen, hata
+    enjekte eden (blkdebug) ve ağ üzerinden kaydeden (nbd) sürücüler olduğu gibi kalır.
+    """
+    args = list(ham)
+    for i, ad in enumerate(args[:-1]):
+        if ad == "-drive" and not any(x in args[i+1] for x in ("cache", "blkdebug", "nbd", "readonly=on")):
+            args[i+1] += ",cache=unsafe"
+    return args
+
+
 def ayarla(konuk, ham):
     """Mevcut model ve TCG seçeneklerini kendi kiplerinde koru."""
     cpu = deger(ham, "-cpu")
@@ -49,7 +63,7 @@ def ayarla(konuk, ham):
     else:
         istek = "auto"
     hiz = sec(konuk, istek)
-    args = list(ham)
+    args = onbellek(ham)
     if eski:
         args[args.index("-accel") + 1] = eski if eski.split(",")[0] == hiz else hiz
     else:
