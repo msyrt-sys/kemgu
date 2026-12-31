@@ -561,6 +561,11 @@ def bicim225(kod):
     ekle('satir', 'guvensiz', 'değişken j =', 'güvensiz { n = n+1; } değişken j =')
     ekle('satir', 'kuresel', 'değişken j =', 'güvensiz { n = dis225; } değişken j =')
     kod = 'küresel değişken dis225: tam32 = 1;\n'+kod
+    # Tarama payı tur sayısına bakar: erken dönen ya da atlayan döngüde pay tutmaz.
+    ekle('toplu', 'erken', 'z[i] = t;', 'eğer t == 7 { ver i; } z[i] = t;')
+    ekle('toplu', 'atla', 'i = i+1;', 'i = i+2;')
+    ekle('indirgeme', 'guvensiz', 'değişken i =', 'güvensiz { u = u+1; } değişken i =')
+    ekle('indirgeme', 'atla', 'i = i+1;', 'i = i+2;')
     ekle('satir', 'kosullu', 'z[j] = z[j-1]+1;', 'eğer j < n { z[j] = z[j-1]+1; }')
     ekle('toplu', 'genis', 'a: Dizi<tam32>', 'a: Dizi<tam64>')
     olumsuz['toplu_genis'] = olumsuz['toplu_genis'].replace('a[j]', '(a[j] olarak tam32)')

@@ -14301,18 +14301,6 @@ işlev uyum_sakla(p: &değişken Ayr, s: metin, s0: metin, n: metin) -> tam32 {
 }
 // Dolaylı indisler. Yalnız yalın, çağrısız gövdelerde gk_deyim'in
 // doğruladığı başlıklarla çalış. Dışarı kaçabilen yerel adları ele.
-işlev dz_satir(p: &değişken Ayr, g: tam32, ad: metin) -> mantıksal {
-    değişken i = 0;
-    iken i < p.a_cs[g] {
-        değişken a = p.cocuk[p.a_cb[g]+i];
-        eğer p.a_tk[a] == TK_ATAMA {
-            değişken n = p.cocuk[p.a_cb[a]];
-            eğer (p.a_tk[n] == TK_INDEKS) ve dz_ad(p, son_cocuk(p, n), ad) ve (onl_bul(p, n) >= 0) { ver doğru; }
-        }
-        i = i+1;
-    }
-    ver yanlış;
-}
 işlev dz_yalin(p: &değişken Ayr, n: tam32) -> mantıksal {
     değişken k = p.a_tk[n];
     eğer (k == TK_LAMBDA) veya (k == TK_GUVENSIZ) veya (k == TK_SATIRICI_ASM) veya (k == TK_ERISIM)
@@ -14337,7 +14325,11 @@ işlev dz_taban(p: &değişken Ayr, n: tam32) -> tam32 {
 }
 // İlk sınama genişliği de içerir. Boş dizide okumadan eski yola dön.
 // Yalnız boy kadar oku; eşleşmeyen bir öğe bile eski döngüyü seçer.
-işlev dz_tara(p: &değişken Ayr, y: tam32, ust: metin, k: metin, eski: metin) -> metin {
+// Bütün dizi okunur: döngü dizinin küçük bir dilimini gezerse her girişte
+// tarama işi n^2 yapar. Boy, tur sayısının `kat` katını geçerse eski yol.
+işlev dz_tara(p: &değişken Ayr, q: &Onl, kat: tam32, y: tam32, ust: metin, once: metin, eski: metin) -> metin {
+    değişken tur = onl_is(p, "add i64", onl_is(p, "sub i64", q.ust, q.alt), "16");
+    değişken k = onl_ve(p, once, "icmp sle i64", onl_genis(p, p.gk_n[y], 0), onl_kat(p, tur, kat));
     değişken gir = yeni_label(p); değişken bas = yeni_label(p); değişken son = yeni_label(p);
     değişken boy = onl_genis(p, p.gk_n[y], 0);
     gk_dallan(p, onl_ve(p, k, "icmp sgt i64", boy, "0"), gir, eski);
@@ -14443,7 +14435,8 @@ işlev dz_toplu(p: &değişken Ayr, idx: tam32, yad: Dizi<metin>, once: metin, e
     eğer (ilk != x) veya (dz_yalin(p, p.cg_fn) == yanlış) { ver once; }
     değişken q = onl_bos(); q.yad = yad;
     eğer (onl_dongu(p, &değişken q, idx) != 1) veya (dz_bir(q.ata, ad) == yanlış) veya (dizi_boyut(q.sn) == 0)
-        veya q.uzun veya (cg_var_isz_bul(p, q.sayac) != 0) { ver once; }
+        veya q.uzun veya (cg_var_isz_bul(p, q.sayac) != 0) veya (gk_dug(p, idx, TK_VER) >= 1000000)
+        veya (onl_literal(p, q.adim) == yanlış) veya (lit_deger(p.a_deg[q.adim]) != 1) { ver once; }
     değişken yaz: Dizi<tam32> = []; değişken yer: Dizi<tam32> = []; değişken bos: Dizi<tam32> = [];
     eğer (dz_gez(p, idx, ad, bos, yaz) == yanlış) veya (dz_gez(p, b, ad, yer, bos) == yanlış) { ver once; }
     değişken dolay = 0;
@@ -14457,7 +14450,7 @@ işlev dz_toplu(p: &değişken Ayr, idx: tam32, yad: Dizi<metin>, once: metin, e
         eğer p.a_tk[s] == TK_INDEKS {
             değişken y = dz_taban(p, s);
             için w: yaz { k = dz_ayrik(p, y, dz_taban(p, w), k); }
-            k = dz_tara(p, y, boy, k, eski);
+            k = dz_tara(p, &q, 32, y, boy, k, eski);
         } değilse {
             değişken az = onl_is(p, "icmp ult i64", boy, ust);
             ust = onl_is(p, "select i1", metin_agac_birlestir([az, ", i64 ", boy]), metin_birlestir("i64 ", ust));
@@ -14465,7 +14458,7 @@ işlev dz_toplu(p: &değişken Ayr, idx: tam32, yad: Dizi<metin>, once: metin, e
         dz_kaydet(p, n);
     }
     için w: yaz { k = dz_ayrik(p, x, dz_taban(p, w), k); }
-    ver dz_tara(p, x, onl_is(p, "add i64", ust, "1"), k, eski);
+    ver dz_tara(p, &q, 4, x, onl_is(p, "add i64", ust, "1"), k, eski);
 }
 
 // Sıralı, tek atamalı indis ara değerlerinin aralıklarını şerit
@@ -14520,7 +14513,8 @@ işlev dz_cift(p: &değişken Ayr, idx: tam32, q: &değişken Onl, once: metin) 
 // sonrakiler hemen önceki kalandan beslenir. İlk tur da dahil her
 // toplam en çok INT_MAX. Başarısız giriş eski srem yoluna döner.
 işlev dz_kalan(p: &değişken Ayr, g: tam32, q: &Onl, once: metin, eski: metin) -> metin {
-    eğer (p.a_cs[g] < 3) veya (p.a_cs[g] > 6) veya (p.cg_fn < 0) veya (p.lam_govde != 0) { ver once; }
+    eğer (p.a_cs[g] < 3) veya (p.a_cs[g] > 6) veya (p.cg_fn < 0) veya (p.lam_govde != 0)
+        veya (onl_literal(p, q.adim) == yanlış) veya (lit_deger(p.a_deg[q.adim]) != 1) { ver once; }
     değişken yer: Dizi<tam32> = []; değişken adlar: Dizi<metin> = []; değişken bolen: Dizi<tam64> = [];
     değişken i = 0; değişken y = 0 - 1;
     iken i+1 < p.a_cs[g] {
@@ -14548,7 +14542,7 @@ işlev dz_kalan(p: &değişken Ayr, g: tam32, q: &Onl, once: metin, eski: metin)
         i = i+1;
     }
     p.dz_kalan = yer;
-    ver dz_tara(p, y, tam64_str(2147483649 - bolen[0]), k, eski);
+    ver dz_tara(p, q, 4, y, tam64_str(2147483649 - bolen[0]), k, eski);
 }
 // j >= x[i] döngüsünde j ve j-x[i]. Yalnız yalın, değişmeyen
 // tam32 adlar. Başlık, i ve ayrıklık doğrulanmadan x[i] okunmaz.
@@ -19724,16 +19718,6 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
                 }
                 j = j + 1;
             }
-        }
-        // İç döngüde de son artış kapıdan geçti. Dizi değeri ve diğer
-        // toplamalar sarmalı kalır. Yerel sınırı veya sayacı kaçırma.
-        eğer dq.sayili ve dq.artar ve dq.esit ve (dq.uzun == yanlış) ve (dq.ekler == yanlış)
-            ve (dizi_boyut(dq.sn) > 0) ve acik_konak_mi(p) ve (p.cg_fn >= 0) ve (p.lam_govde == 0)
-            ve onl_literal(p, dq.adim) ve (lit_deger(p.a_deg[dq.adim]) == 1)
-            ve (p.a_tk[dq.sinir] == TK_TANIMLAYICI) ve (cg_ara(p, p.a_deg[dq.sinir]) >= 0)
-            ve (cg_var_isz_bul(p, dq.sayac) == 0) ve (cg_var_isz_bul(p, p.a_deg[dq.sinir]) == 0)
-            ve dz_satir(p, son_cocuk(p, idx), dq.sayac) ve dz_yalin(p, p.cg_fn) {
-            p.onl_artis = son_cocuk(p, son_cocuk(p, son_cocuk(p, idx)));
         }
         iken_uret(p, idx);
         eğer dizi_boyut(p.dz_kalan) > 0 { p.dz_kalan = []; }

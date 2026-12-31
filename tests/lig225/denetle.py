@@ -16,7 +16,8 @@ IZ = {
     'ofset': 'icmp slt i64', 'maske': 'icmp sgt i64',
     'satir': 'add nsw i32', 'toplu': '%dtbb', 'cift': 'getelementptr double, ptr',
     'indirgeme': 'urem i32', 'agac': '$bas(', 'paket': 'icmp slt i64',
-    'gom': ') alwaysinline', 'kirp': '@llvm.smax.i32', 'azalan': 'ptrtoint ptr',
+    'gom': ') alwaysinline',   # Gömmeyi `yaprak_gom` seçer: tek sabitli çağrı LLVM'e kalır.
+    'kirp': '@llvm.smax.i32', 'azalan': 'ptrtoint ptr',
 }
 
 
@@ -30,6 +31,47 @@ def uret(derleyici, d, s):
     return p.stdout
 
 
+# Ana daldaki artış kuralı bunları da haklı olarak alır: kapı son + adım toplamını 64 bitte sorar, adresi alınan ad elenir.
+GENIS = {'satir_guvensiz', 'satir_kuresel', 'satir_adim'}
+DILIM = '''işlev kes(d: Dizi<tam32>, i: tam32, son: tam32) -> tam32 {
+    değişken a = 1; değişken b = 0;
+    iken i < son { a = (a+d[i])%65521; b = (b+a)%65521; i = i+1; }
+    ver a^b;
+}
+işlev satir(u: Dizi<tam32>, d: Dizi<tam32>, v: Dizi<tam32>, y: Dizi<tam32>, i: tam32, n: tam32) {
+    iken i < n {
+        değişken j = u[i]; değişken t = 0;
+        iken j < u[i+1] { t = t+v[d[j]]; j = j+1; }
+        y[i] = t; i = i+1;
+    }
+}
+işlev main() -> tam32 {
+    değişken u: Dizi<tam32> = [0]; değişken d: Dizi<tam32> = []; değişken y: Dizi<tam32> = [];
+    değişken i = 0;
+    iken i < 200000 { dizi_ekle(d,i); dizi_ekle(u,i+1); dizi_ekle(y,0); i = i+1; }
+    değişken t = 0; i = 0;
+    iken i < 200000 { t = t^kes(d,i,i+8); i = i+8; }
+    i = 0;
+    iken i < 200000 { satir(u,d,d,y,i,i+1); i = i+1; }
+    yazdir_tam(y[199999]); yazdir_tam(t);
+    ver 0;
+}
+'''
+
+
+def dilim(derleyici, d):
+    """Dizinin küçük dilimini gezen döngü bütün diziyi taramaz: iş n^2 olmaz."""
+    yaz(d/'dilim.ll', uret(derleyici, d, DILIM))
+    cc('-O2', d/'dilim.ll', RUNTIME, '-lm', '-o', d/'dilim')
+    once = os.times()
+    sp.run([d/'dilim'], check=True, capture_output=True, timeout=60)
+    sure = os.times().children_user-once.children_user
+    # Doğrusal iş 0,01 sn altında, n^2 iş 5 sn üstünde.
+    if sure > 1:
+        raise AssertionError(('dilim', sure))
+    print(f'dilim {sure:.2f} sn')
+
+
 def kontrol(ir, olumsuz):
     govde = dict(re.findall(r'^define [^@\n]+@(\w+)\(.*?\{\n(.*?)^}', ir, re.S | re.M))
     for ad in [*IZ, *olumsuz]:
@@ -38,7 +80,7 @@ def kontrol(ir, olumsuz):
         # Eski tek yönlü artış kapısı da aynı karşılaştırmayı üretir.
         if ad.startswith('ofset'):
             var = govde[ad].count(iz) == 5
-        if var != (ad in IZ):
+        if var != (ad in GENIS or ad in IZ and ad != 'gom'):
             raise AssertionError((ad, iz))
     # Başlık genişliği, alt/üst uçlar, iki yönde uzaklık, iki ayrı
     # tarama ve özgün denetimli yol. Sadece sonuç eşliği bunları görmez.
@@ -48,7 +90,7 @@ def kontrol(ir, olumsuz):
         'satir': {'add nsw i32': 1, 'icmp sle i64': 2, ', 2147483647': 1},
         'toplu': {'phi i64': 2, 'icmp uge i64': 6, 'icmp ult i64': 4, 'icmp sgt i64': 2,
                   'ptrtoint ptr': 4, 'icmp slt i64': 3, 'icmp sge i64': 3, 'xor i1': 2,
-                  'call i1 @kdl.gen': 5, '!prof': 3},
+                  'call i1 @kdl.gen': 5, '!prof': 4},
         'cift': {'icmp sge i64': 17, 'icmp slt i64': 14, 'icmp sle i64': 13,
                  'getelementptr double, ptr': 5, 'fadd double': 4},
         'indirgeme': {'icmp ult i64': 3, 'urem i32': 2, 'srem i32': 2, 'phi i64': 1, 'icmp uge i64': 1},
@@ -66,7 +108,10 @@ def kontrol(ir, olumsuz):
                       ('kirp', r'@llvm.smin.i32\(i32 %\d+, i32 7\).*@llvm.smax.i32\(i32 %\d+, i32 -5\)'),
                       ('paket', r'zext i32 %\d+ to i64\n  %\d+ = add i64 %\d+, 2\n'),
                       ('toplu', r'select i1 %\d+, i64 %\d+, i64 2147483647\n'),
-                      ('toplu', r'add i64 %\d+, 1\n  %\d+ = sext i32'),
+                      ('toplu', r'add i64 %\d+, 1\n  %\d+ = sub i64'),
+                      # Tarama yalnız boy tur sayısıyla orantılıysa: 32 kat öğe, 4 kat satır ucu.
+                      ('toplu', r'add i64 %\d+, 16\n  %\d+ = sext i32 %\d+ to i64\n  %\d+ = mul i64 %\d+, 32\n  %\d+ = icmp sle i64.*mul i64 %\d+, 4\n  %\d+ = icmp sle i64'),
+                      ('indirgeme', r'add i64 %\d+, 16\n  %\d+ = sext i32 %\d+ to i64\n  %\d+ = mul i64 %\d+, 4\n  %\d+ = icmp sle i64'),
                       ('azalan', r'sub i64 0, %\d+\n'),
                       ('azalan', r'icmp sgt i64 %\d+, 0\n')]:
         if not re.search(desen, govde[ad], re.S):
@@ -102,6 +147,7 @@ def dene(derleyici, d, hizli=False):
     if rc != 42 or hata or list(map(int, cikti.splitlines())) != degerler():
         raise ValueError((rc, cikti, hata))
     print('13 değer eşit, çıkış 42')
+    dilim(derleyici, d)
     kapali = uret(derleyici, d, s+KAPALI)
     if 'add nsw i32' in kapali or '%dtbb' in kapali or '@llvm.smax.i32' in kapali:
         raise ValueError('Kapalı kopyada kural izi')
