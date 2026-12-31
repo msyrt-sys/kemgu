@@ -45,3 +45,14 @@ komutlarını %26,39 artırdı. Dalları koruyan deney sözcükte ARM'de
 %18,31 düşüş, x86'da iki yükte 27→32 verdi. İki hedefte en az
 %3 düşüş ve başka işte artış yok koşulunu genel bir bayrak değişimi
 karşılamadı. Seçici test_tumu, yalnız bölüm deneyi koşuldu.
+
+## 5. Derleme maliyeti · 05.26–05.27
+
+Eski kurucu ve LTO yapımı 05.26.28'de tamamlandı. Son üreticinin
+lig IR'si ve altı işin sayımları -O0 adayınkilerle birebir aynı.
+[Maliyet](../../docs/drivers/codex287_maliyet.tsv) CPU 18'de lig ve
+derleyici için yedi tekrar, CPU 17'de beş tarama için 4 × 15 tekrar.
+En kısa öz derleme IR süresi 442,22→454,31 ms (+%2,73).
+Beş tarama LLVM 1,928→1,945 ms, nesne 25,398→25,404 ms.
+İlk nesne serisindeki +%14,53 sonraki üç seride tekrarlanmadı.
+Derleyici +64 B, beş işin IR'si +645 B. Seçici test_tumu, koşulmadı.
