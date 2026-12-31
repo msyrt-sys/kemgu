@@ -40,3 +40,12 @@ denetledim. 60 T ölçümü ilk tabandaki komut ve ayırma ile birebir
 aynı. Küçük / orta / büyük boyda 5 / 6 / 6 komut düşüşü, 43 eşitlik,
 0 artış var. Değişen altı işlevin hiçbir boyunda %3 süre gerilemesi yok.
 Seçim test_tumu, çalıştırılmadı. Ara koşum build/d286/ara.log içinde.
+
+## 5 · 03.55
+
+[İlk tur](../../docs/drivers/codex286_tur1.tsv) zamanlayıcıdan ayrı
+tek çağrıda /proc/self/status VmHWM ölçüyor. T / K azamileri KiB olarak
+küçük 1536 / 1540, orta 1544 / 1548, büyük 1788 / 1792. Büyük JSON
+1728 / 1640. Büyük pozisyonlar 1728 / 1736. İlk kapasite tek çağrıda
+en fazla 64 KiB, dizi başlığı ayrıca. Küçük sayfa farklarından kazanç
+çıkarılmadı. Seçim test_tumu, çalıştırılmadı.
