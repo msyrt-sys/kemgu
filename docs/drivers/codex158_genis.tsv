@@ -424,7 +424,7 @@ UYGULAMA	dalga65-sol	Seri hat ve ses · sol	hayır	-	ölçülmedi	-	-	-	0.340	15
 UYGULAMA	dalga66-belge	Hibrit uygulama · belge	hayır	-	0.222	10848	0	0	0.127	10700	0	geniş	Ölçüm, stres veya belge denetimi
 UYGULAMA	dalga66-defter	Hibrit uygulama · defter	hayır	-	0.225	16500	0	0	0.115	16468	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
 UYGULAMA	dalga66-hibrit	Hibrit uygulama · hibrit	hayır	-	22.605	161388	0	0	12.639	184644	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
-UYGULAMA	dalga66-ilkel	Hibrit uygulama · ilkel	hayır	7/7	3.27	89800	0	0	2.103	89788	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+UYGULAMA	dalga66-ilkel	Hibrit uygulama · ilkel	hayır	8/8	3.27	89800	0	0	2.103	89788	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
 UYGULAMA	dalga66-qemu	Hibrit uygulama · qemu	hayır	-	ölçülmedi	-	-	-	165.172	573096	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 UYGULAMA	dalga69-belge	MAVLink · belge	hayır	-	0.682	31540	0	0	0.580	31580	0	geniş	Ölçüm, stres veya belge denetimi
 UYGULAMA	dalga69-qemu	MAVLink · qemu	hayır	-	ölçülmedi	-	-	-	220.637	566004	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil

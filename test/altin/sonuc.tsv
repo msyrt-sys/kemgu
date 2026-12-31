@@ -1162,6 +1162,9 @@ test/cg_korpus/cg_kurucu_alici.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_lambda_karsilastirma.kem	8bb4386372ee1a220c076b74ddd8939329b0d13fea646f9c467d814a625755c2	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_lambda_karsilastirma.kem	=	yapı	-	-	-	{"imza":["lambda_0:i1","lambda_1:i1","lambda_2:i1","lambda_3:i1","lambda_4:i1","lambda_5:i1","lambda_6:i1","lambda_7:i1","lambda_8:i1","main:i32","u64:i32","ub:i32","uk:i32","um:i32"],"volatile":0}
 test/cg_korpus/cg_lambda_karsilastirma.kem	=	çalışma	0	5d033da8c23a1c100fa7ecb7d0dd4b55384bc360719ae7916f6b3035b31433b9	["511",""]	-
+test/cg_korpus/cg_lig225.kem	9171e5baa40b090c7e520c578c2b04afdcc9efdd938dec009a1cf3d7f346f846	bölge	-	-	-	{"dizi":"YYGGY","ortam":""}
+test/cg_korpus/cg_lig225.kem	=	yapı	-	-	-	{"imza":["agac:i32","azalan:i32","cift:i32","doldur:void","gom:i32","indirgeme:i32","kirp:i32","main:i32","maske:i32","ofset:i32","paket:i32","satir:i32","toplu:i32"],"volatile":0}
+test/cg_korpus/cg_lig225.kem	=	çalışma	42	12549b2d2601db83d229a26ffa56bcfdd9816503fdc0bb0a1365e14efd8ad288	["3","2","22"]	-
 test/cg_korpus/cg_lig265.kem	7ccdb717eb7cc13037f2036b8a7805cbedc9a81f032a2fbc60e5a9b8c2695ceb	bölge	-	-	-	{"dizi":"Y","ortam":"B"}
 test/cg_korpus/cg_lig265.kem	=	yapı	-	-	-	{"imza":["ekle265:void","kirp265:void","lambda_0:i32","main:i32","satir265:i32","ters265:i32","tur265:void"],"volatile":0}
 test/cg_korpus/cg_lig265.kem	=	çalışma	42	boş	[]	-
@@ -4049,7 +4052,7 @@ test/ornekler/kem_os_x86_ekran.kem	667acee3c357fe5183d7d16964b3dc74f950ef1b7e662
 test/ornekler/kem_os_x86_guc.kem	f2bd2e32841dd1a7eb090cc3726a152e13d6cded44e51b381f9890f66c8eed90	ret	1	-	-	-
 test/ornekler/kem_os_x86_heap_uzat.kem	bfbd51dfa12c9a24d3a5da1eb3c053ca70923793ff176c329b820201344b6f47	ret	1	-	-	-
 test/ornekler/kem_os_x86_istisna.kem	4d4b9a59c09b3685ad732cc44b8779d2f62d0767dd4f08ba313f65465b574505	ret	1	-	-	-
-test/ornekler/kem_os_x86_kabuk.kem	e6b12e65f93f4cf48ac5be023dd9f397cd0b764ea8488422484491c7fd12b48f	ret	1	-	-	-
+test/ornekler/kem_os_x86_kabuk.kem	f57da811f581b8fa510eccb2b9d8f2d8cd5dc01fb25749b951831a1b97b06221	ret	1	-	-	-
 test/ornekler/kem_os_x86_nvme.kem	16690a1bb3856b4d74f45690ddf8335f04791579346ec033e31239e66bc5f007	ret	1	-	-	-
 test/ornekler/kem_os_x86_panik.kem	b650a0c6204cfd724cd3464e7ae3aa4b9d8de9f8aa59008345c4e4a9003a42ac	ret	1	-	-	-
 test/ornekler/kem_os_x86_ps2.kem	1bd5b60eb7a8cc87e8d5f67fc0a3697994cdf846c68b4ca7617bbb00058feb2f	ret	1	-	-	-
