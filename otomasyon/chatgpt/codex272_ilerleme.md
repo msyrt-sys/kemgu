@@ -18,3 +18,9 @@
 
 - 127.0.0.1'de seçilen ilk portu başka bir yerel dinleyici kapınca taban rc=1. Yeni koşumda 36829 dolu, 43401 hazır. Normal kurulumda tek deneme. Genel hata ve ortak 10 sn tavanı ayrıca sınandı. Sunucu yapılandırmasında yalnız portun verilme yeri değişti.
 - İki hata görüntüsü artık benzersiz, bildirilen dosyalar. İki farklı içerik birlikte korundu. Aktarım 213 dört iş/iki yuva, sunucu, görüntü ve öbek sınamaları 8/8. `calistir_takim243` 20/20, imajın özel kopyası ve bozuk damga denetimleri dahil. Şemsiye altındaki 197 ve 212 yazılabilir imajlarını zaten geçici dizinlerde üretiyor. Sabit ARM girdileri yalnız okunuyor. İmaj üretimine değişiklik gerekmedi.
+
+## 4 · Seri akış, 03.34–03.40
+
+- `git grep -l 'SeriAkis(' 41ec5819a -- 'tests/*.py'` 44 dosya. `tests/qemu` içindeki gerçek konuklu kısa kapılardan dosya adı sırasıyla ilk onunu seçtim. Ortak tüketici artık okuduğu baytları ve izlenen süreci bildiriyor. İz yoksa özgün duvar tavanı korunuyor.
+- `make -j1 D84_ARM_HAZIR=1 calistir_<ad>`, CPU 12–15, seri. Ad ve saniye değerleri ag104 40, ag105 15, bellek111 20, hizmet111 56, x86_kabuk100 11, kabuk102 28, kabuk_eslik116 52, kapanis111 22, x86_masa100 65, dosya_parca117 15. 10/10, 0 atlama. 152 komut iki mimaride eşit, HTTP 2000 istek, kapanışta 48 kısa ve bir kalıcı bağlantı, sıfır RST.
+- Ortak sanal saat sınamaları dahil 18/18 geçti. Eski UART'ta 5 saniyede kesilen yavaş tek yanıt 8, parçalı yanıt 12. saniyede eksiksiz döndü. 900 sn bekleyen durmuş UART 15 sn'de hata verdi.
