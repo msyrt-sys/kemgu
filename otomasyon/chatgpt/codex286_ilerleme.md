@@ -49,3 +49,12 @@ küçük 1536 / 1540, orta 1544 / 1548, büyük 1788 / 1792. Büyük JSON
 1728 / 1640. Büyük pozisyonlar 1728 / 1736. İlk kapasite tek çağrıda
 en fazla 64 KiB, dizi başlığı ayrıca. Küçük sayfa farklarından kazanç
 çıkarılmadı. Seçim test_tumu, çalıştırılmadı.
+
+## 6 · 03.55
+
+`make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_kithiz286`
+7,97 sn, 60 karşılaştırma, 445 sınır ve 7 kırmızı denetim. Yavaş
+pozisyonlar 415074 > 173939. Ara koşum çıkış 0. Tutar266 14,53 sn,
+başvuru260 16,95 sn, lig276 1,07 sn, bootstrap 377772 IR satırı ve
+754 tanı, köprü kart ve 323 test, stdlib_check geçti. Seçim test_tumu
+olduğundan çalıştırılmadı.
