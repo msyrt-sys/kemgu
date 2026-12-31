@@ -10,6 +10,7 @@ from baglam import baglam
 from gorunum139 import ODAK, ALT, BEYAZ, SECIM, DIZIN, ON, IPUCU, PASIF, baslik
 from bekle import bekle
 from boru_kahin import BoruConsole
+from calisma_dizini import kusur_kaydet
 from dalga12_kahin import boot
 from dalga42_masaustu_kahin import uygulama_hucre
 from dalga58_pxe import derle
@@ -89,7 +90,7 @@ def kos():
         except Exception:
             kare = w / 'uygulama-hucre.ppm'
             if kare.exists():
-                Path('build/kusur137.ppm').write_bytes(kare.read_bytes())
+                kusur_kaydet('kusur137', lambda f: f.write(kare.read_bytes()))
             raise
     sure = monotonic() - bas
     print(f'Kılavuz 137 · {sure:.1f} sn')
