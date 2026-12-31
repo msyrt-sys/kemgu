@@ -1,0 +1,36 @@
+// Python: (2 + 2*n + 1 + 15)//16 sektör. Her ad bir LFN ve bir kısa yuva.
+// Son dosya adı ve tüm liste ayrı sınanır.
+işlev liste283(yol: metin,p: tam64) -> tam64 {
+    değişken fd: tam64=sis_ac(yol,16);
+    eğer fd<0 { ver -1; }
+    değişken adet: tam64=0;
+    değişken n: tam64=sis_dizin_oku(fd,p,4096);
+    iken n>0 {
+        değişken i: tam64=0;
+        iken i<n {
+            eğer sis_bayt_al(p+i)==10 { adet=adet+1; }
+            i=i+1;
+        }
+        n=sis_dizin_oku(fd,p,4096);
+    }
+    eğer sis_kapat(fd)!=0 veya n<0 { ver -1; }
+    ver adet;
+}
+işlev yaz283(yol: metin) -> mantıksal {
+    değişken fd: tam64=sis_ac(yol,3);
+    eğer fd<0 { ver yanlış; }
+    değişken n: tam64=sis_yaz(fd,sis_metin_adres("son"),3);
+    ver sis_kapat(fd)==0 ve n==3 ve sis_esitle()==0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(16384);
+    eğer p==0 { ver 90; }
+    kag_satir(tam_metin(liste283("/ev/liste",p)));
+    kag_satir(tam_metin(liste283("/ev/tam",p)));
+    kag_satir(tam_metin(liste283("/ev/fazla",p)));
+    eğer yaz283("/ev/liste/ç1999.txt") { kag_satir("SON"); }
+    eğer yaz283("/ev/tam/uzun_ad_olmaz.txt") { kag_satir("TASTI"); }
+    eğer yaz283("/ev/fazla/ç2046.txt") { kag_satir("FAZLA"); }
+    kag_satir("SON283");
+    ver 0;
+}

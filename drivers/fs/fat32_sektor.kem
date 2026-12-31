@@ -1,11 +1,18 @@
 // İsteğe bağlı FAT32 okuma. Eksik sektör gerekli alanında döner; çağıran yükleyip tekrarlar.
-// Dosya/dizin başına 64 KiB. Tahsis taramasının bütçesi FAT boyuna göre büyür.
+// Dosya başına 64 KiB, dizin başına 128 KiB. Tahsis taramasının bütçesi FAT boyuna göre büyür.
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_parcalari };
 kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_parca_kayitlari };
 kullan drivers::fs::fat32_ara::{ DizinYeri, dizin_ara, dizin_kaydi };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::ortak::bayt::{ oku_le32, bayt_ekle };
+// İki yuvalı 2.000 uzun ad ile nokta kayıtları 251 sektör tutar.
+// Sınır kümeyi değil sektörü sayar. Okuma ve yazma aynı bütçeyi kullanır.
+genel sabit FAT_DIZIN_SEKTOR: tam32 = 256;
+genel işlev fat_dizin_kume_siniri(b: Fat32Bpb) -> tam32 {
+    eğer b.kume_sektor<1 veya b.kume_sektor>128 { ver 0; }
+    ver FAT_DIZIN_SEKTOR/b.kume_sektor;
+}
 genel yapı FatSektorKaydi { genel lba: tam64; genel veri: Dizi<dtam8>; }
 genel yapı FatDizinKaydi { kume: tam64; girdiler: Dizi<DizinGirdisi>; genel kayitlar: Dizi<FatKayit>; ayrili: tam64; }
 genel yapı FatTarama {
@@ -142,8 +149,8 @@ işlev dizin_kalani(s: &değişken FatSektor,ilk: tam64,atla: tam32) -> Dizi<tam
     değişken i: tam32=atla;
     değişken iz: FatIz=FatIz {son:hiç};
     s.bitisik=1;
-    iken dizi_boyut(xs)<128 {
-        iken i<s.bpb.kume_sektor ve dizi_boyut(xs)<128 { dizi_ekle(xs,kume_sektoru(s.bpb,c)+(i olarak tam64)); i=i+1; }
+    iken dizi_boyut(xs)<FAT_DIZIN_SEKTOR {
+        iken i<s.bpb.kume_sektor ve dizi_boyut(xs)<FAT_DIZIN_SEKTOR { dizi_ekle(xs,kume_sektoru(s.bpb,c)+(i olarak tam64)); i=i+1; }
         i=0;
         eşleş sonraki(s,c,&değişken iz) {
             hata(e)=>{ ver xs; }
@@ -163,7 +170,9 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal,
     değişken hizli_iz: FatIz=FatIz {son:hiç};
     değişken en_buyuk: tam64=1;
     değişken sira: FatSira=FatSira {sonraki:0};
-    iken dizi_boyut(gezilen) < 128 {
+    değişken sinir: tam32=128;
+    eğer dizin { sinir=fat_dizin_kume_siniri(s.bpb); }
+    iken dizi_boyut(gezilen) < sinir {
         eğer c < 2 veya c-2 >= s.bpb.kume_sayisi { ver hata("fat kume araligi"); }
         // Yeni en büyük küme daha önce görülmüş olamaz.
         eğer c>en_buyuk { en_buyuk=c; }
@@ -183,7 +192,6 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal,
                 ver hata(e);
             } tamam(b) => {
                 eğer dizin {
-                    eğer dizi_boyut(parcalar)>=128 { ver hata("dizin siniri"); }
                     dizi_ekle(parcalar,b);
                 } değilse {
                     değişken n: tam32 = 512;
