@@ -50,7 +50,7 @@ oldu. Kutuyu açarken yalnız ilgili alanı, seçim değişince iki alt
 Bu kez iki başlık düğmesinin alanını yeniledik. İçerik değişirse
 pencerenin eski çizim yolu çalışır.
 
-Aşağıdaki sayılar 0f1bce13e, 10d29525f ve 04d1b3dc1 sürümlerinin
+Aşağıdaki sayılar 0f1bce13e, 10d29525f ve a2720cd37 sürümlerinin
 aynı başlangıç karesiyle yeniden ölçümüdür. Dalga 261 bekleme
 noktasında olay verildi. Ayarlar açılışı ve ilk çizim ölçümden
 önce tamamlandı. Dalga 207 eklentisi TCG'de iki işaret arasındaki
@@ -60,20 +60,20 @@ hız oranı vermez.
 
 | İş | Tur 1 | Tur 2 | Tur 3 | Azalma |
 |---|---:|---:|---:|---:|
-| baslik | 5.563.181 | 5.563.181 | 234.929 | %95,8 |
-| ileri | 5.565.756 | 5.565.756 | 238.097 | %95,7 |
-| geri | 5.565.752 | 5.565.752 | 238.093 | %95,7 |
-| don | 5.535.140 | 5.535.140 | 211.922 | %96,2 |
-| isaret | 91.623 | 91.623 | 91.631 | — |
-| hizli | 21.788 | 21.788 | 21.799 | — |
-| ince | 21.884 | 21.884 | 21.895 | — |
-| birak | 91.589 | 91.589 | 91.597 | — |
-| soru | 6.072.207 | 1.539.860 | 1.539.871 | %74,6 |
-| vazgec | 5.846.265 | 37.064 | 37.069 | %99,4 |
-| sag | 5.846.045 | 37.065 | 37.070 | %99,4 |
-| sol | 5.846.269 | 37.068 | 37.072 | %99,4 |
-| ters | 5.846.047 | 37.067 | 37.072 | %99,4 |
-| Toplam | 51.913.546 | 24.144.837 | 2.838.117 | %94,5 |
+| baslik | 5.563.181 | 5.563.181 | 234.836 | %95,8 |
+| ileri | 5.565.756 | 5.565.756 | 237.995 | %95,7 |
+| geri | 5.565.752 | 5.565.752 | 237.991 | %95,7 |
+| don | 5.535.140 | 5.535.140 | 211.828 | %96,2 |
+| isaret | 91.623 | 91.623 | 91.543 | — |
+| hizli | 21.788 | 21.788 | 21.716 | — |
+| ince | 21.884 | 21.884 | 21.812 | — |
+| birak | 91.589 | 91.589 | 91.509 | — |
+| soru | 6.072.207 | 1.539.860 | 1.539.774 | %74,6 |
+| vazgec | 5.846.265 | 37.064 | 36.981 | %99,4 |
+| sag | 5.846.045 | 37.065 | 36.982 | %99,4 |
+| sol | 5.846.269 | 37.068 | 36.984 | %99,4 |
+| ters | 5.846.047 | 37.067 | 36.984 | %99,4 |
+| Toplam | 51.913.546 | 24.144.837 | 2.836.935 | %94,5 |
 
 İlk kısmi çizim denemesinde tam kareyle 12/13 eşleşme vardı.
 [C278-002](codex278_yamalar/C278-002.md) düzeltmesiyle her adımda

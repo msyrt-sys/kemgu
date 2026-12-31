@@ -73,3 +73,72 @@ son masaüstü kaynağı (04d1b3dc1) sırasıyla 51.913.546, 24.144.837,
 2.838.117 komut verdi. Toplam 39/39 iş, 81 sn. Ön kayıtlardaki
 küçük farklar kazanç olarak sayılmadı. Sonuç tablosu yeniden
 ölçülen değerleri kullanıyor.
+
+03.11 · Ayar274 iki kez x86 aşamasında 60 sn sınırına geldi.
+Aynı kapı, aynı sınır ve önbellekte hazır ELF ile 29 sn'de iki
+mimaride geçti. C278-001 için ayrıca taban ve yeni ARM ELF'ini
+karşılaştırdım. Geçici kaynak adı masaustu.kem olmalı. İlk denemede
+bağlama yardımcıları eklenmedi. Hata kutusu farklı renk kullanıyor
+ve bu konukta “Kapatma desteklenmiyor.” metnini veriyor. Doğru
+renklerle eski ve yeni davranış ayrı ayrı okundu (7 sn).
+
+03.12–03.14 · İlk envanter yazımı Sabotaj108 Alt+Sol kalıbı
+bulunmadığı için dosyaya yazmadan durdu. Başlık koşulunu içerik
+koşulunun dışına aldım. a2720cd37 sonrası eski bozma yine tek bir
+gerçek geçmiş kararını değiştiriyor. İki web penceresi dahil 15/15
+uygulama ve kesit sınaması 3 sn'de geçti. Aynı 13 işin son ölçümü
+2.836.935 komut, 25 sn. 04d1b3dc1 ile fark %3'ün altında.
+[Bulgu tablosu](../../docs/drivers/codex278_bulgular.md) bu son
+ölçümü içeriyor. x86_64 ve ARM64 boyları değişmedi.
+
+Ön denetimde bayat görünen Sabotaj158 envanteri yalnız
+`python3 -B tools/sabotaj/denetle.py --yaz` ile yenilendi.
+`olcum.py` içindeki dolaylı çağrı için bir aday satırı eklendi.
+Geniş takımın ölçülmüş kaydı yok. Yerleşim, yaş ve kaynak farkı
+bu denetimle doğrulanamadı. `make -j1 uretilenler_yenile` bir kez
+çalıştı. 65 dosyadan yalnız kapı yüzey haritası değişti (505 → 506).
+Genel kılavuzun kaydı codex220_belgeler.tsv satır 9'da mevcut.
+Yeni genel okur belgesi olmadığından 278 envanteri yalnız başlıktır.
+
+## Kapanış · 03.18 TSİ
+
+17 hedef geçti. Eksik hedef ve atlama yok. Süreler saniye cinsindendir.
+Kök ve sürücü tarifleri birlikte, make -j1, D84_ARM_HAZIR=1 ile
+önceden oluşturulan ARM64 çekirdeği kullanıldı. Yalnız QEMU TCG,
+eşzamanlı en fazla iki konuk. Her adımın son başarılı koşumu aşağıda.
+
+| Hedef | sn | Sonuç |
+|---|---:|---|
+| calistir_klavye278 | 53 | 6/6, 13 RGB, PSF, PNG ve FAT, ELF yeniden derlendi |
+| calistir_masa261 | 10 | 48/48, 10 tam kare, FAT ve ikinci açılış |
+| calistir_masa254 | 52 | 42/42 ve FAT |
+| calistir_masa248 | 59 | 7 ölçüm, 1.000 aç-kapa, 27 bozma |
+| calistir_olcek270 | 9 | 400/400 |
+| calistir_ayar274 | 37 | ARM64 ve x86_64, yazma, okuma, sıfırlama ve bozuk girdi |
+| calistir_yol166 | 2 | 35 çağrı ve atama grubu, durum programı |
+| calistir_x86_masa100 | 96 | Terminal, dosya, ayar ve izleyici |
+| calistir_sabotaj158 | 6 | 23 test, 1.230 kayıt, 501 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 11 | 1.425 canlı satır, 1.084 kapı, 94 gerekçeli istisna |
+| calistir_kapi178 | 7 | 10 test ve 4 bozma |
+| calistir_kapi_kapsam | 3 | 631/631 |
+| calistir_uretilenler | 14 | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 2 | 163 belge |
+| calistir_tarif_tasinabilir | <1 | 247 dosya |
+| calistir_chatgpt_kopru | 126 | Dil kartı ve 323 test |
+| lint | 27 | Uyarı yok |
+
+calistir_masa261, calistir_olcek270 ilk denemede süre sınırına geldi.
+Aynı sınırlarla ve hazır ELF ile tekrar edildi. Son kare deneyi
+85 sn, 13/13 eş kare ve 8/8 beklenen fark verdi. Son bozma deneyi
+70 sn, tablet reddi ve asıl konukta 16/16 verdi. Yedi kaynak
+bozmasıyla geri, hızlı, ince, sol, ters, harf, menü, kesit reddedildi.
+
+Harita satırları, dosyaların ve testlerin commit'lerinden sonra
+9f1d15994 ile denetlendi. Seçici 17 hedef önerdi. ARM ve x86
+şemsiyeleri için paralel ekte belirtilen yerel kapılar kullanıldı.
+Tam, geniş ve dayanıklılık takımları çalıştırılmadı. Sonraki
+birleştirme ve teslim takımı entegrasyona ait.
+
+`git diff --check 9f1d15994` temiz. 18 yolun tümü görev kapsamında.
+Dal ve ilk görev commit'i değişmedi. Son commit yalnız iki üretilen
+tabloya ayrıldı. Push, PR ve birleştirme yapılmadı.
