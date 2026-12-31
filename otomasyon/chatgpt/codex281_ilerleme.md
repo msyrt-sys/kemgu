@@ -47,3 +47,30 @@ Bu nedenle bölüm sonlarında sınırlı kapılar doğrudan çağrıldı.
 Yeni kök veya belgeler/ sayfası eklenmedi. Belge envanterinde yalnız başlık var.
 
 03.03 · Son ölçümde 58 işin toplamı 783.740.767 → 760.024.637 → 733.779.328 komut. C281-001/002/003 masaüstünde giderildi. Derleyici kusuru gözlenmedi.
+
+## Harita ve denetim
+
+Harita ve işaret ettiği kaynaklar commit edildikten sonra yalnız kapanışta
+`/home/msyrt/sinirli.sh python3 -B tools/sabotaj/denetle.py --yaz` ve
+`/home/msyrt/sinirli.sh make -j1 uretilenler_yenile` çağrıldı.
+Yüzey haritasındaki kapı sayısı 505 → 506 oldu. Sabotaj envanterine
+dosya.py içindeki yedi dolaylı test dönüşümü eklendi. Araç bunların
+hedef ve tekrar sayısını statik olarak çözemiyor. Geniş takım kaydı
+olmadığından yaş ve kaynak farkı bilinmiyor.
+
+| Hedef | Süre (sn) | Sonuç |
+|---|---:|---|
+| calistir_sabotaj158 | 3,38 | 23 test, 1.236 kayıt, 507 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 3,33 | 1.425 canlı satır, 1.084 farklı kapı |
+| calistir_kapi178 | 6,52 | 10 test, 4 bozma |
+| calistir_kapi_kapsam | 1,52 | 631/631 |
+| calistir_uretilenler | 7,47 | 65 dosya güncel |
+| calistir_belge_baglari | 1,81 | 163 belge |
+| calistir_tarif_tasinabilir | 0,24 | 247 dosya |
+| lint | 11,40 | Uyarı yok |
+
+Kapanışta istenen 15 hedefin her biri 0 döndü. Son önbelleksiz
+tekrarda 733.779.894 komut sayıldı. Üçüncü turun 733.779.328
+komutuna göre 566 komutluk fark ölçüm eşiğinin altında.
+
+03.04 · git diff --check h0/k121 temiz. 7f7e7717a sonrasındaki 14 dosya izinli kapsamda. Görev metni aynı, üretilen iki tablo ayrı tutuldu.

@@ -18,7 +18,7 @@ bölümün yeni sınamaları o bölümün düzeltmesinden önce koşularak alın
    çöpten geri alma, ad ve içerik araması var.
 2. **Bağlar arası aktarım.** Dört yeni işin tümü önce −18 döndürdü.
    [C281-001](codex281_yamalar/C281-001.md) ile F5 ve F6 iki yönde de
-   geçti. Yeni hedef özel olarak oluşturulur. Taşımada hedef başarıyla
+   geçti. Var olan bir hedefin üzerine yazılmaz. Taşımada hedef başarıyla
    yayımlanınca kaynak silinir. Kaynak silinemezse yeni hedef kaldırılır.
    Boş, ikili ve uzun Türkçe adlı dosyalar dahil sonuç 44/44.
 3. **Hata sonrası.** Boş blok sayısı sıfır olan ext2'de “Disk dolu”,
@@ -36,7 +36,7 @@ bölümün yeni sınamaları o bölümün düzeltmesinden önce koşularak alın
    Sonraki kopya geçti. Sonuç 58/58.
 6. **Kapı.** `calistir_dosya281` için süre sınırı 60 saniye. Kurulu
    masaüstü, yönetici girişi ve üç ext2 bağı aynı ARM64 açılışında çalışır.
-   Yeni imajlar her koşumda `build/` altında geçici dizinde hazırlanır.
+   Önbelleksiz koşum 30,08 saniye sürdü. Yeni imajlar her koşumda `build/` altında geçici dizinde hazırlanır.
 
 ## Ölçüm ve ek turlar
 
@@ -100,7 +100,7 @@ hatası ve zaman aşımı bozma başarısı sayılmaz.
 128 sektör sınırı nedeniyle büyük dizin 126 sektörlük 8.3 adlarıyla
 ölçüldü. Uzun Türkçe adlar ayrı aktarım işlerinde sınandı. Sıralama
 Türkçe yerel alfabe kurallarını uygulamaz. Bölümler arası taşıma normal
-dosyalarla sınırlı ve güç kesilmesine karşı atomiklik garantisi yok.
+dosyalarla sınırlı ve güç kesilirse her iki kopya da kalabilir.
 Dosya sistemi biçimi ve kurtarma kuralları değişmedi. Yeni 58 iş ARM64,
 mevcut PC regresyonu x86_64 üzerinde koştu. Kapı sonuçları ve süreler
 [ilerleme kaydında](../../otomasyon/chatgpt/codex281_ilerleme.md).
