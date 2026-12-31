@@ -96,3 +96,59 @@ Köprüye mevcut örneklerle aynı yöntemle bir çağrı ekledim. Kendi
 yolunda 50 kaynak tip denetiminden geçti. Boş dizin 50 eksikle
 reddedildi. İkinci denetimde yalnız yüzey haritası bayat kaldı.
 Konak 13,44 sn ve belge bağları geçti. HTML baytları değişmedi.
+
+## Kapanış
+
+Linux paketini geçici bir dizine açtım. Proje280'in Landlock
+düzeneğiyle depo okuması reddedildi. Ardından her programı ayrı
+ayrı dene.kem dosyasına yazarak dizindeki gerçek komutu çalıştırdım.
+78/78 program aynı çıktıyı verdi. Oturum sonunda paket silindi.
+
+Make hedefleri için sinirli.sh altında -j1 ve iki tarif dosyası
+kullanıldı. Örnek çağrı aşağıda.
+
+```sh
+/home/msyrt/sinirli.sh make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_tur291
+```
+
+| Hedef | Ölçüm |
+|---|---|
+| calistir_tur291 | 13,44 sn. 78 program, 50 ret, 24 erken kullanım, 16/16 koşul hatası |
+| calistir_tur291_arm | İmaj hazırken son HTML ile 6/6, TCG |
+| calistir_ilkgun159 | 80 ret ve düzeltme, 6 komşu testi ve 500 düzenleme |
+| calistir_proje280 | 9,31 sn. 48 komut, 9/9 bozma |
+| calistir_basvuru260 | 16,80 sn. 3332 bağ, 52 program, 410 işlev, 16 bozma |
+| calistir_html273 | Her iki mimaride 74/74. Kendi süresi 60,68 sn, önkoşullarla 138 sn |
+| calistir_belge_baglari | 194 belge, 58 tarihsel veya dış ad, 40 kısa ad |
+| calistir_chatgpt_kopru | 79 sn. 50 tur kaynağının tip denetimi, kart ve 323 test |
+| calistir_kapi_kayit | 1472 canlı satır, 1095 farklı kapı ve 94 gerekçeli istisna |
+| calistir_kapi178 | 10 sınama, 4 bozma |
+| calistir_kapi_kapsam | 631 kalıp ve 631 giriş |
+| calistir_tarif_tasinabilir | 257 dosya |
+| calistir_sabotaj158 | 23 test, 1286 kayıt, 557 çözülemedi, 0 hata |
+| calistir_uretilenler | 65 dosya güncel, yeniden denetimde değişiklik yok |
+| lint | 10 sn, uyarı yok |
+
+Ek olarak x86_64 için HTML273 açılış tarifini geçici dizinde
+konuk.py içindeki aynı altı olayla kullandım. Ağ kartı kapalı.
+İlk denemede altı OK geldi ama açılış öncesi ve sonrası ayrılmadığı
+için denetim rc 1 verdi. İkinci koşumda tek KABUK_HAZIR, tek BITTI261
+ve altı OK görüldü. PANIK içeren tek satır kabuktan önceki
+`TAHSIS PANIK 1114112 32768` idi. Dalga63 disk deneyi bu kaydı bekliyor.
+HTML273 gibi kabuk sonrasını denetleyince rc 0. Bu ek ölçüm kalıcı
+bir kapı değil. İki konukta da denenen dosya son 42.923 baytlık HTML.
+
+İlk sabotaj158 çağrısı bayat envanterle rc 2 verdi. Kaynaklar
+tamamlandıktan sonra `python3 -B tools/sabotaj/denetle.py --yaz`
+ile sekiz dolaylı aday eklendi. Bu sekiz kayıt da 557 çözülemeyen
+adayın içinde. Geniş takım kaydı olmadığı için yerleşim, yaş ve
+kaynak farkı doğrulanmadı. `make -j1 uretilenler_yenile` yalnız
+kapı yüzey haritasını yeniledi. Tur için 170 geçişli tüketici
+yazıyor. Bu sayı çalıştırılan deney sayısı değildir.
+
+
+05.34 · Yaklaşık 20 dakika. Listelenen 15 farklı hedefin son
+çıkış kodu 0. test_secili ilk bölümlerde tam takımı seçtiği için
+çalıştırılmadı. Sonrasında paralel ekin kısa listesi uygulandı.
+Harita denetimi, üretilen dosyalar ve belge bağları tekrarlandı.
+Kaynak değişiklikleri görev kapsamıyla sınırlı. Yeni C291 kusuru yok.
