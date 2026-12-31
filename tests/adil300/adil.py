@@ -1,4 +1,4 @@
-"""Ana süreç ve meşgul çocuğu işlemciyi süreyle paylaşır (ARM64).
+"""Ön plan programı, meşgul çocuğuyla ve kabuğun `&` işiyle işlemciyi süreyle paylaşır (ARM64).
 
 Eski sıralamada her hizmet isteği çocuğa bir dilim (10 ms) kazandırıyordu: 400 istek 400 tik sürüyordu, masaüstü
 meşgul bir programın yanında tuşa 12 saniyede yanıt veriyordu. Süre konuk tikiyle, pay çekirdek kaydıyla ölçülür.
@@ -14,10 +14,15 @@ from surec_elf import derle
 IMAJ = Path('build/kem_os.img').resolve()
 
 
-def kos(w, veri, cpu):
-    with kabuk_ac(w/f'vm{cpu}', IMAJ, dosyalar=veri, ek=('-smp', str(cpu), '-no-reboot')) as (s, q, _):
+def kos(w, veri, cpu, arka):
+    with kabuk_ac(w/f'vm{cpu}{arka:d}', IMAJ, dosyalar=veri, ek=('-smp', str(cpu), '-no-reboot')) as (s, q, _):
         sim = semboller(IMAJ.with_suffix('.elf'))
-        s.yaz(b'baslat adil\n')
+        if arka:
+            s.yaz(b'baslat yuk &\n')
+            s.bekle(b'kemgu> ', sure=60)
+            s.yaz(b'baslat adil 1\n')
+        else:
+            s.yaz(b'baslat adil\n')
         b = s.bekle(b'ADIL hesap\n', sure=60)
         assert b'ADIL istek uygun' in b, (cpu, b)
         tablo = sayac(q, w, sim['ael_isler'])
@@ -31,7 +36,7 @@ def kos(w, veri, cpu):
         ana, cocuk = (b-a for a, b in zip(once, son))
         pay = cocuk/(ana+cocuk)
         assert .35 <= pay <= .65, (cpu, ana, cocuk, pay)
-        print(f'{cpu} vCPU: 400 istek 100 tikten kısa, çocuğun payı {pay:.2f}')
+        print(f'{cpu} vCPU: 400 istek 100 tikten kısa, {"arka plan işinin" if arka else "çocuğun"} payı {pay:.2f}')
 
 
 def calistir(w):
@@ -42,7 +47,8 @@ def calistir(w):
         derle('build/codegen', k, w/(ad+'.elf'), arm=True)
         veri['bin'][ad+'.elf'] = (w/(ad+'.elf')).read_bytes()
     for cpu in (1, 4):
-        kos(w, veri, cpu)
+        for arka in (False, True):
+            kos(w, veri, cpu, arka)
     print('ADIL300 OK')
 
 

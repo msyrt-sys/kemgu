@@ -1,0 +1,114 @@
+// Düşmanca HTTP başlığı, DHCP seçeneği ve DNS yanıtı: hepsi ret edilmeli, hiçbiri paniğe düşmemeli (G741).
+kullan drivers::ag::bayt::{ ag_b8, ag_y8, ag_y16, ag_y32 };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_alan, http_son_alan, http_parca_boyu };
+kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap };
+kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_istek, dhcp_al };
+// İki satır tek başına geçerliyken birlikte çelişir.
+işlev cift(a: metin,b: metin) -> mantıksal {
+    değişken h: HttpBaslik=http_yeni(); değişken k: HttpBaslik=http_yeni();
+    ver http_alan(&değişken k,b) ve http_alan(&değişken h,a) ve değil http_alan(&değişken h,b);
+}
+işlev tek(s: metin) -> mantıksal { değişken h: HttpBaslik=http_yeni(); ver http_alan(&değişken h,s); }
+işlev http() -> tam32 {
+    eğer değil cift("Content-Length: 5","Content-Length: 6") { ver 1; }
+    eğer değil cift("Content-Length: 5","Transfer-Encoding: chunked") { ver 2; }
+    eğer değil cift("Transfer-Encoding: chunked","Content-Length: 5") { ver 3; }
+    eğer değil cift("Transfer-Encoding: chunked","transfer-encoding: chunked") { ver 4; }
+    değişken h: HttpBaslik=http_yeni();
+    eğer değil http_alan(&değişken h,"Content-Length: 5") veya değil http_alan(&değişken h,"content-length:5") veya h.boy!=5 { ver 5; }
+    değişken kotu: Dizi<metin> = ["Content-Length: +5","Content-Length: -5","Content-Length: 5, 5","Content-Length: 0x5","Content-Length: 5 5",
+        "Content-Length:","Content-Length: 2147483648","Content-Length: 18446744073709551621","Content-Length : 5"," Content-Length: 5",
+        "Transfer-Encoding: gzip, chunked","Transfer-Encoding: chunked, chunked","Transfer-Encoding : chunked","Transfer-Encoding: identity"];
+    için s: kotu { eğer tek(s) { yazdir(s); ver 6; } }
+    // Değerin içinde satır sonu veya denetim baytı başlık kaçırır.
+    için c: [1,10,13,127] {
+        eğer tek(metin_birlestir(metin_birlestir("X-A: b",kod_metin(c)),"Content-Length: 5")) { ver 7; }
+    }
+    eğer değil tek("Content-Length: 2147483647") veya değil tek("X-A: b") { ver 8; }
+    değişken t: HttpBaslik=http_yeni();
+    eğer http_son_alan(&değişken t,"Content-Length: 5") veya http_son_alan(&değişken t,"Transfer-Encoding: chunked")
+        veya değil http_son_alan(&değişken t,"X-A: b") { ver 9; }
+    için s: ["-1","+1","0x1"," 1","1 ","","g","10000000000000000","80000000000000000000"] {
+        eğer http_parca_boyu(s,9223372036854775807)>=0 { yazdir(s); ver 10; }
+    }
+    ver 0;
+}
+işlev secenek(b: Dizi<dtam8>,k: tam32,kod: tam32,deger: Dizi<tam32>) -> tam32 {
+    ag_y8(b,k,kod olarak tam64); ag_y8(b,k+1,dizi_boyut(deger) olarak tam64);
+    değişken i: tam32=0;
+    iken i<dizi_boyut(deger) { ag_y8(b,k+2+i,deger[i] olarak tam64); i=i+1; }
+    ver k+2+i;
+}
+işlev teklif(s: &DhcpKirasi,b: Dizi<dtam8>) -> tam32 {
+    dhcp_istek(s,b,0,2,1); ag_y8(b,0,2); ag_y32(b,16,0xc0000221);
+    ver secenek(b,240,53,[2]);
+}
+işlev dhcp() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(600);
+    değişken s: DhcpKirasi=dhcp_yeni(9);
+    // Seçenek 52: sunucu kimliği `file` ve `sname` alanında saklı. Bu alanlar okunmaz, teklif eksik sayılır.
+    değişken k: tam32=teklif(&s,b);
+    k=secenek(b,k,52,[3]); ag_y8(b,k,255);
+    secenek(b,108,54,[192,0,2,1]); ag_y8(b,114,255); secenek(b,44,54,[192,0,2,1]); ag_y8(b,50,255);
+    eğer dhcp_al(&değişken s,b,0,k+1,2,0)!=-1 veya s.durum!=1 veya s.sunucu!=0 { ver 20; }
+    // Seçenek 119: kendini gösteren ad sıkıştırması çözülmez, atlanır.
+    k=teklif(&s,b); k=secenek(b,k,119,[192,0,3,97,98,99,192,2]); k=secenek(b,k,54,[192,0,2,1]); ag_y8(b,k,255);
+    // Her kesik boy ret, kira olduğu gibi kalır.
+    değişken n: tam32=0;
+    iken n<=k { eğer dhcp_al(&değişken s,b,0,n,2,0)!=-1 veya s.durum!=1 { ver 21; } n=n+1; }
+    değişken tam: DhcpKirasi=dhcp_yeni(9);
+    eğer dhcp_al(&değişken tam,b,0,k+1,2,0)!=2 veya tam.sunucu!=0xc0000201 { ver 22; }
+    // Her seçenek baytının her değeri: kabul edilse de kira sınırları içinde kalır.
+    n=240;
+    iken n<=k {
+        değişken eski: tam32=ag_b8(b,n); değişken v: tam32=0;
+        iken v<256 {
+            ag_y8(b,n,v olarak tam64);
+            değişken y: DhcpKirasi=dhcp_yeni(9);
+            değişken r: tam32=dhcp_al(&değişken y,b,0,k+1,2,0);
+            eğer (r==2)!=(y.durum==2) veya (r!=2 ve y.adres!=0) { ver 23; }
+            v=v+1;
+        }
+        ag_y8(b,n,eski olarak tam64); n=n+1;
+    }
+    ver 0;
+}
+işlev dns() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(512); değişken ad: Dizi<dtam8> = bayt_sifir(256); değişken w: Dizi<dtam8> = bayt_sifir(768);
+    değişken n: tam32=dns_sorgu(b,0,9,ad,dns_ad_yaz("ornek.test",ad,0));
+    ag_y16(b,2,33152); ag_y16(b,6,1);
+    ag_y16(b,n,49164); ag_y16(b,n+2,1); ag_y16(b,n+4,1); ag_y32(b,n+6,60); ag_y16(b,n+10,4); ag_y32(b,n+12,3221225985);
+    değişken son: tam32=n+16;
+    değişken r: DnsA=dns_cevap(b,0,son,9,ad,w);
+    eğer r.kod!=0 veya r.adres!=3221225985 { ver 40; }
+    // Kesik yanıt işareti (TC): kayıt sağlam görünse de UDP yanıtı kullanılmaz.
+    ag_y16(b,2,33152+512); r=dns_cevap(b,0,son,9,ad,w); eğer r.kod!=-74 veya r.adres!=0 { ver 41; }
+    ag_y16(b,2,33152);
+    değişken i: tam32=0;
+    iken i<son { r=dns_cevap(b,0,i,9,ad,w); eğer r.kod==0 { ver 42; } i=i+1; }
+    // Kayıt adı kendini veya ileriyi gösterir.
+    için h: [n,n+1,n+2,son,16383] {
+        ag_y16(b,n,(49152|h) olarak tam64); r=dns_cevap(b,0,son,9,ad,w); eğer r.kod==0 { ver 43; }
+    }
+    ag_y16(b,n,49164);
+    ag_y16(b,6,65535); r=dns_cevap(b,0,son,9,ad,w); eğer r.kod==0 { ver 44; }
+    ag_y16(b,6,1);
+    // Soru ve başlık baytlarının her değeri: kimlik, soru sayısı ve soru tutmalı (adda yalnız harf boyu değişebilir).
+    i=0;
+    iken i<son {
+        değişken eski: tam32=ag_b8(b,i); değişken v: tam32=0;
+        iken v<256 {
+            ag_y8(b,i,v olarak tam64); r=dns_cevap(b,0,son,9,ad,w);
+            eğer r.kod==0 ve i<n ve v!=eski ve (i<2 veya i==4 veya i==5 veya (i>=12 ve (v^eski)!=32)) { ver 45; }
+            v=v+1;
+        }
+        ag_y8(b,i,eski olarak tam64); i=i+1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken k: tam32=http(); eğer k!=0 { ver k; }
+    k=dhcp(); eğer k!=0 { ver k; }
+    ver dns();
+}

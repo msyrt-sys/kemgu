@@ -122,7 +122,7 @@ calistir_dalga29_dns6:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_dns6
 
 _calistir_dalga29_dns6: $(X86_KAHIN_ON)
-	@$(call d84_dogrula,tests/drivers/ag/udp_dns_test.kem)
+	@$(call d84_dogrula,tests/drivers/ag/udp_dns_test.kem tests/drivers/ag/dusman302_test.kem)
 	@bash tests/drivers/dalga29_x86.sh dns6
 
 _test_dalga29: _calistir_dalga29_dns6
