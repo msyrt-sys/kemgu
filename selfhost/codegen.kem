@@ -25831,7 +25831,7 @@ işlev tani_ipucu(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
 }
 işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> TaniIletisi {
     // Bağlama özgü notu hem terminalde hem dil sunucusunda başlıktan ayrı tut.
-    eğer metin_esit(kod, "T012") {
+    eğer metin_esit(kod, "T012") veya metin_esit(kod, "T049") {
         değişken j = tani_ek_bas(p, i);
         iken (j < dizi_boyut(p.ek_i)) ve (dizi_al(p.ek_i, j) == i) {
             değişken s = dizi_al(p.ek_ad, j);
@@ -34505,7 +34505,13 @@ işlev uygunluk_kontrol(p: &değişken Ayr, u: tam32) -> tam32 {
             eğer (m < 0) ve (dizi_al(p.ozm_vs, k) == 1) ve (cift_var == yanlış) {   // [D-1423] devralınan yöntemin adı da tektir
                 eğer onceki_yontem(p, u, ut, dizi_al(p.ozm_ad, k)) { sekil_hata(p, on, "T024"); cift_var = doğru; }
             }
-            eğer m < 0 { eğer dizi_al(p.ozm_vs, k) == 0 { tani_ek(p, "Özelliğin zorunlu bir yöntemi eksik. Uygulamaya eksik yöntemi ekleyin."); sekil_hata(p, u, "T049"); } }
+            eğer m < 0 {
+                eğer dizi_al(p.ozm_vs, k) == 0 {
+                    tani_ek(p, "Özelliğin zorunlu bir yöntemi eksik. Uygulamaya eksik yöntemi ekleyin.");
+                    tani_ek(p, metin_agac_birlestir(["Not: ", oz, ".", dizi_al(p.ozm_ad, k), " yöntemini ekleyin."]));
+                    sekil_hata(p, u, "T049");
+                }
+            }
             değilse eğer ozellik_imzasi_farkli(p, u, m, metin_birlestir(metin_birlestir(oz, "."), dizi_al(p.ozm_ad, k))) { sekil_hata(p, m, "T049"); }
         }
         k = dz_sonraki(&değişken p.ozo_x, k);
@@ -34513,7 +34519,11 @@ işlev uygunluk_kontrol(p: &değişken Ayr, u: tam32) -> tam32 {
     k = 2;
     iken k < dizi_al(p.a_cs, u) {   // özellikte olmayan metot
         değişken fm: tam32 = dizi_al(p.cocuk, cb + k);
-        eğer dizi_al(p.a_tk, fm) == TK_ISLEV { eğer fn_psay_bul(p, metin_birlestir(metin_birlestir(oz, "."), nokta_son(dizi_al(p.a_deg, fm)))) < 0 { tani_ek(p, "Bu yöntem özellikte yok. Yöntemi özellik uygulamasının dışına taşıyın."); sekil_hata(p, fm, "T049"); } }
+        eğer (dizi_al(p.a_tk, fm) == TK_ISLEV) ve (fn_psay_bul(p, metin_birlestir(metin_birlestir(oz, "."), nokta_son(dizi_al(p.a_deg, fm)))) < 0) {
+            tani_ek(p, "Bu yöntem özellikte yok. Yöntemi özellik uygulamasının dışına taşıyın.");
+            tani_ek(p, metin_agac_birlestir(["Not: ", oz, " özelliğinde ", nokta_son(dizi_al(p.a_deg, fm)), " yok."]));
+            sekil_hata(p, fm, "T049");
+        }
         k = k + 1;
     }
     ver 0;
@@ -34535,9 +34545,9 @@ işlev ozellik_imzasi_farkli(p: &değişken Ayr, u: tam32, m: tam32, key: metin)
         eğer kref_sfn_mi(p, key) { ok = "r"; }
         eğer metot_dref_alici_mi(p, key) { ok = "d"; }
     }
-    eğer metin_esit(ok, alici_kipi(p, m)) == yanlış { ver doğru; }
+    eğer metin_esit(ok, alici_kipi(p, m)) == yanlış { tani_ek(p, metin_birlestir("Not: ", metin_birlestir(key, " için alıcı biçimi farklı."))); ver doğru; }
     değişken n: tam32 = param_say(p, m);
-    eğer n != fn_psay_bul(p, key) { ver doğru; }
+    eğer n != fn_psay_bul(p, key) { tani_ek(p, metin_birlestir("Not: ", metin_birlestir(key, " için parametre sayısı farklı."))); ver doğru; }
     değişken ea: Dizi<metin> = p.ik_ad;
     değişken et: Dizi<metin> = p.ik_tip;
     değişken oa: Dizi<metin> = [];   // özelliğin metodunun kendi `<U>`su ile buradaki aynı sıradakidir
@@ -34551,7 +34561,7 @@ işlev ozellik_imzasi_farkli(p: &değişken Ayr, u: tam32, m: tam32, key: metin)
     eğer od >= 0 { of = fg_ilk(p, od); }
     değişken mf: tam32 = fg_ilk(p, m);
     eğer (of >= 0) ve (mf >= 0) {
-        eğer dizi_al(p.fg_gs, of) != dizi_al(p.fg_gs, mf) { ver doğru; }
+        eğer dizi_al(p.fg_gs, of) != dizi_al(p.fg_gs, mf) { tani_ek(p, metin_birlestir("Not: ", metin_birlestir(key, " için tip parametresi sayısı farklı."))); ver doğru; }
         iken i < dizi_al(p.fg_gs, of) {
             değişken im: metin = metin_birlestir("%", tam64_str(i olarak tam64));
             dizi_ekle(oa, dizi_al(p.gp_ad, dizi_al(p.fg_gb, of) + i)); dizi_ekle(ot, im);
@@ -34583,7 +34593,10 @@ işlev ozellik_imzasi_farkli(p: &değişken Ayr, u: tam32, m: tam32, key: metin)
                 için c: ay_bol(dizi_al(p.gp_bl, dizi_al(p.fg_gb, of) + g), 44) {
                     eğer metin_uzunluk(c) > 0 { var = var veya sinir_karsilar(sinir_coz(p, c, oa, ot), sinir_coz(p, b, ma, mt), yanlış); }
                 }
-                eğer var == yanlış { fark = doğru; }
+                eğer var == yanlış {
+                    eğer fark == yanlış { tani_ek(p, metin_agac_birlestir(["Not: ", key, " yönteminde ek tip sınırı var."])); }
+                    fark = doğru;
+                }
             }
             g = g + 1;
         }
@@ -34609,7 +34622,14 @@ işlev ozellik_imzasi_farkli(p: &değişken Ayr, u: tam32, m: tam32, key: metin)
             eğer otn >= 0 { so = tam_tip(p, otn); }
             p.ik_ad = ma; p.ik_tip = mt;
             eğer ptn >= 0 { sm = tam_tip(p, ptn); }
-            eğer tam_farkli(so, sm) { fark = doğru; }
+            eğer tam_farkli(so, sm) {
+                eğer fark == yanlış {
+                    değişken kisim = "dönüş tipi";
+                    eğer i < dizi_al(p.a_cs, m) { kisim = metin_birlestir("parametre tipi, sıra ", tam64_str(j olarak tam64)); }
+                    tani_ek(p, metin_agac_birlestir(["Not: ", key, " için ", kisim, " farklı."]));
+                }
+                fark = doğru;
+            }
         }
         i = i + 1;
     }

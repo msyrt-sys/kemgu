@@ -40,3 +40,26 @@ def dene(cg, ornek):
             raise ValueError(("Konum", dokum, insan, ret))
         if insan.splitlines().count("  Not: " + notu) != 1:
             raise ValueError(("Eksik not", notu, insan))
+
+OZ = "özellik P { işlev al(&kendin, x: tam32) -> tam32; } yapı S { n: tam32; } uygula P için S { "
+DOGRU = "işlev al(&kendin, x: tam32) -> tam32 { ver 1; }"
+ORNEK += [
+    ("T049", KAT["DT-TIP-010#5"].kaynak, "P.al yönteminde ek tip sınırı var.",
+     "al<U: Q>(&kendin, x: U) -> tam32 { ver x.q(); }", "al<U>(&kendin, x: U) -> tam32 { ver 1; }"),
+    ("T049", KAT["k1651312622-ret"].kaynak, "P.x yöntemini ekleyin.",
+     "S {}", "S { işlev x(kendin) -> tam32 { ver 1; } }"),
+]
+for eski, yeni, neden in [
+    ("&kendin", "kendin", "alıcı biçimi"),
+    (", x: tam32", "", "parametre sayısı"),
+    ("x: tam32", "x: tam64", "parametre tipi, sıra 2"),
+    ("-> tam32", "-> tam64", "dönüş tipi"),
+]:
+    yanlis = DOGRU.replace(eski, yeni)
+    ORNEK.append(("T049", OZ + yanlis + " }", f"P.al için {neden} farklı.", yanlis, DOGRU))
+FAZLA = "işlev fazla(kendin) {}"
+ORNEK += [
+    ("T049", OZ + DOGRU + FAZLA + " }", "P özelliğinde fazla yok.", FAZLA, ""),
+    ("T049", OZ.replace("al(", "al<T>(") + DOGRU.replace("al(", "al<T,U>(") + " }",
+     "P.al için tip parametresi sayısı farklı.", "al<T,U>", "al<T>"),
+]
