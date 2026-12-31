@@ -510,6 +510,7 @@ tests/kit246/eslik246.py	54	?	aday	surucu = degistir(surucu, \"CIFT(D*,tek215,D*
 tests/kit246/eslik246.py	57	?	aday	surucu = degistir(surucu, son, son + TASI)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kit246/eslik246.py	60	?	aday	surucu = degistir(surucu, son, son + SAYI)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kit246/eslik246.py	67	?	aday	kod = degistir(kod, \"ver değer(t[1 + k + bas]);\", \"ver değer(t[1 + bas]);\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/klavye278/olcum.py	44	?	aday	kod = degis(kod, 'değişken sira135: tam64=0;', \"\"\"değişken sira135: tam64=0;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/konak267/kapi.py	103	?	aday	bozuk = replace(t, komut=t.komut.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/konuk_hiz/kapi.py	26	?	aday	metin = metin.replace('@MIMARI@', mim).replace('@CAGRI@', 'bl' if mim == 'arm64' else 'call')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/konuk_hiz/kapi.py	28	?	aday	metin = degis(metin, *kaynak_boz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
