@@ -5,7 +5,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from oturum import EK, IMAJ, REHBER, kur, m
-from yardim285 import MASA, denetle, metinler, oku
+from yardim285 import MASA, metinler, oku
+from soz285 import SERI, TERMINAL, dogrula
 from arm_kabuk_parite import ISTEM
 import kare285
 import gorunum139 as r
@@ -22,13 +23,13 @@ def baslik(c, ad='Terminal 1'):
 def masa(c):
     baslik(c)
     yazi(c, r.cubuk_klavye(1280, 800), 'TR-Q', on=r.IPUCU, arka=r.ALT)
-    c.input('yardim')
+    c.input(TERMINAL[0])
     yazi(c, r.hucre(1, satir=1), 'Komutlar: pwd cd echo ls')
     for i, satir in enumerate(metinler(oku(REHBER))[:2], 3):
         yazi(c, r.hucre(1, satir=i), satir)
-    c.input('pwd')
+    c.input(TERMINAL[1])
     yazi(c, r.hucre(1), '/ev', satirlar=12)
-    c.input('echo merhaba')
+    c.input(TERMINAL[2])
     yazi(c, r.hucre(1), 'merhaba', satirlar=15)
     c.vurus('f1', 'meta_l')
     yazi(c, r.yalin(2), 'Türkçe klavye düzenleri')
@@ -94,10 +95,7 @@ def ag(c):
 def seri(k):
     k.bekle(ISTEM)
     k.komut('sonuc', b'0\n')
-    for ad, yanit in [('yardim pwd', 'pwd çalışma dizinini gösterir.'), ('pwd', '/ev'),
-                      ('ag durum', 'DHCP 0 ip 0.0.0.0 dns 0.0.0.0'), ('yaz not ilk', ''),
-                      ('cat not', 'ilk'), ('yaz not son', 'HATA var'), ('cat not', 'ilk'),
-                      ('cat yok', 'HATA bulunamadi'), ('cat not', 'ilk')]:
+    for ad, yanit in SERI:
         k.komut(ad, (yanit+'\n').encode() if yanit else b'')
     k.yaz(b'kapat\n')
     assert k.surec.wait(timeout=6) == 0
@@ -106,7 +104,7 @@ def seri(k):
 
 
 def dene(w):
-    denetle(oku(REHBER), oku(MASA))
+    dogrula(oku(REHBER), oku(MASA))
     disk = kur(w)
     with m.kabuk_ac(w/'q', IMAJ, True, disk=disk, ek=EK) as (k, q, _):
         c = m.Tablet(w, k, q, IMAJ)
