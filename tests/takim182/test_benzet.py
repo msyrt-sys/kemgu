@@ -64,7 +64,7 @@ class Benzetim(unittest.TestCase):
                 eski.insert(0, Kayit(ad, n * 10, n * 10 + n, 0))
                 yeni.append(Kayit(parca, n * 10, n * 10 + n, 0))
         ortak = [Kayit('calistir_' + ad, 1, 2, 0)
-                 for ad in 'editor153 masa135 masa139 kilavuz137 belge154 girdi98 x86ilkel253 bekle257'.split()]
+                 for ad in 'editor153 masa135 masa139 kilavuz137 belge154 girdi98 x86ilkel253 bekle257 yuk272'.split()]
         ortak.extend([Kayit('calistir_masa135', 80, 82, 0),
                       Kayit('calistir_masa135', 110, 120, 0),
                       Kayit('_calistir_seri_qmp', 3, 4, 0)])

@@ -91,9 +91,10 @@ def kabuk_vur(konsol, ad, *degistiriciler):
         def rapor():
             return konsol.mem(kayit+56, 8)
 
-        # Önceki Enter bırakılmadan sayaç tabanı alınırsa geç bırakma
-        # yeni vuruşun ilk raporu sayılabilir. Basılı AltGr vb. korunur.
-        once = bekle('Önceki Enter bırakıldı', rapor, lambda r: 0x28 not in r[2:],
+        # Önceki tuş bırakılmadan taban alınırsa geç bırakma yeni vuruşun
+        # raporu sayılır ve basılı harfli taban bir daha hiç görülmez (KVM).
+        # Basılı AltGr vb. ilk bayttadır, korunur.
+        once = bekle('Önceki tuş bırakıldı', rapor, lambda r: not any(r[2:]),
                      sure=8, surec=konsol.p, aralik=.002)
         sayac = say('kl_rapor_sayisi')
         sade = len(tuslar) == 1 and len(ad) == 1 and once == bytes(8)
