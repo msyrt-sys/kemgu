@@ -8403,11 +8403,11 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
         değil belge_yer_var(kapasite olarak tam64,boy,sinir==1048576) {
         sis_kapat(fd); ver -12;
     }
-    // Satır dizini gerekmeyen ikili girdiyi doğrudan son yerine oku.
-    değişken dogrudan: mantıksal=değil metinsel ve boy>65536 ve kapasite==(boy olarak tam32);
+    // Tam boyutlu büyük girdiyi doğrudan son yerine oku.
+    değişken dogrudan: mantıksal=boy>65536 ve kapasite==(boy olarak tam32);
     eğer dogrudan { t.veri=bayt_sifir(kapasite); }
     değilse { t.veri=dizi_olustur(kapasite); }
-    // Büyük metni kopyalarken satır başlarını da topla.
+    // Büyük metinde NUL ararken satır başlarını da topla.
     değişken indeks: mantıksal=metinsel ve boy>65536;
     değişken baslar: Dizi<tam32> = [];
     eğer indeks { baslar=dizi_olustur((boy/32+1) olarak tam32); dizi_ekle(baslar,0); }
@@ -8427,10 +8427,10 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
             ver -5;
         }
         değişken i: tam64=0;
-        iken değil dogrudan ve i<n {
-            değişken bayt: tam32=sis_bayt_al(is+i);
+        iken (metinsel veya değil dogrudan) ve i<n {
+            değişken bayt: tam32=sis_bayt_al(hedef+i);
             eğer metinsel ve bayt==0 { sis_kapat(fd); ver -22; }
-            dizi_ekle(t.veri,bayt olarak dtam8);
+            eğer değil dogrudan { dizi_ekle(t.veri,bayt olarak dtam8); }
             eğer indeks ve bayt==10 {
                 // Sık satır sonlarında dizinin metinden büyük olmasını önle.
                 eğer dizi_boyut(baslar)>=(boy/32+1) olarak tam32 { indeks=yanlış; }
