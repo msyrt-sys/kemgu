@@ -31,3 +31,12 @@ Türü belirli sekme sabitini 11 yapınca iki kırpma da yanlış çıktı.
 Ayrıca satır sonu, örtüşme, gizli dosya ve konum bozması yakalandı.
 Ayrılan yeri sıfırlamak doğru çıktıyla 415074 komuta döndü.
 Seçim test_tumu olduğu için çalıştırılmadı.
+
+## 4 · 03.54
+
+`python3 -B tests/kithiz286/sinir.py` ile 445/445. Python JSON
+çözümleyicisi tek vekili sakladığı için UTF-8 kodlanabilirliğini de
+denetledim. 60 T ölçümü ilk tabandaki komut ve ayırma ile birebir
+aynı. Küçük / orta / büyük boyda 5 / 6 / 6 komut düşüşü, 43 eşitlik,
+0 artış var. Değişen altı işlevin hiçbir boyunda %3 süre gerilemesi yok.
+Seçim test_tumu, çalıştırılmadı. Ara koşum build/d286/ara.log içinde.
