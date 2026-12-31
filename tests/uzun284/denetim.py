@@ -17,6 +17,11 @@ def denetle(satirlar, dilim):
         assert r[2:6] == (1, 0, 0, 1), ('kapanış', r)
 
 
+def durgun(bas, son):
+    assert bas[1] == son[1] == 0, ('soket havuzu', bas, son)
+    assert son[0] <= bas[0], ('çekirdek artışı', bas, son)
+
+
 def boz(satirlar, dilim):
     # Yalnız son örneğe bakılsa kaçacak geçici artışları da yakala.
     def reddet(sat, ad):
@@ -37,4 +42,11 @@ def boz(satirlar, dilim):
         r[j] += artis
         bozuk[i] = tuple(r)
         reddet(bozuk, ad)
-    print('UZUN284 OK', dilim, 'dilim, 12 bozma')
+    for son, ad in [((100, 1), 'soket havuzu'), ((101, 0), 'çekirdek artışı')]:
+        try:
+            durgun((100, 0), son)
+        except AssertionError as e:
+            assert ad in e.args[0], (ad, e)
+        else:
+            raise AssertionError(('sessiz bozma', ad))
+    print('UZUN284 OK', dilim, 'dilim, 14 bozma')

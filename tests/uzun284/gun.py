@@ -1,20 +1,20 @@
 """Tek açılışta yüz dilim. Disk ve sunucu her koşuya özeldir."""
 import argparse
-from functools import partial
-from unittest.mock import patch
 from contextlib import contextmanager
+from functools import partial
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import os
 from pathlib import Path
 import re
+from signal import SIGALRM, alarm, signal
 import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
-from signal import alarm
+from unittest.mock import patch
 
-from denetim import boz, denetle
+from denetim import boz, denetle, durgun
 
 sys.path.insert(0, 'tests/masa218')
 from olc import KAYNAK, bekle, degis, m, oku
@@ -165,6 +165,8 @@ def pc_ornek(c, sim):
 def islet(w, arm, seri, c, adet):
     sim = semboller(w/'masaustu.elf')
     satirlar = []
+    bosluk = []
+
     def oku_seri():
         ham = seri.read_bytes().split(b'GIRIS yon\n' if arm else b'KABUK_HAZIR\n', 1)[-1]
         if b'PANIK' in ham or b'HATA284' in ham or b'cikis=' in ham.split(b'ORNEK284')[-1]:
@@ -182,14 +184,15 @@ def islet(w, arm, seri, c, adet):
             satir = (i-2, *deger[:4], pencere, *deger[4:])
             print('GUN284', *satir, flush=True)
             satirlar.append(satir)
-            if i == adet:
+            if i in (2, adet):
+                # İki uçta da TCP kapanışlarını bekle. Sürecin kendisi açık.
+                son = deger
                 if arm:
                     arm_soket_bos(c.q, c.w, c.sim, c.p)
                     son = arm_ornek(c, sim)
-                    assert son[:6] == deger[:6] and son[-1] == 0, son
-                    print('DURGUN284', *son)
-                else:
-                    assert deger[-1] == 0, deger
+                    assert son[:6] == deger[:6], son
+                print('DURGUN284', i-2, *son)
+                bosluk.append(son[-2:])
             c.vurus('ret' if i < adet else 'esc')
         ham = bekle('bitiş', seri.read_bytes, lambda b: b'BITTI284\n' in b, surec=c.p)
         assert ham.count(b'ORNEK284 ') == adet+1 and ham.count(b'BITTI284\n') == 1
@@ -199,6 +202,7 @@ def islet(w, arm, seri, c, adet):
             print('ARM iade OK, 3584 çerçeve, 0 soket')
         else:
             bekle('PC çıkış', seri.read_bytes, lambda b: b'cikis=0]\nKABUK_HAZIR\n' in b, surec=c.p)
+        durgun(*bosluk)
         return satirlar
     except Exception:
         print(seri.read_bytes()[-450:].decode('utf-8', errors='replace'))
@@ -261,6 +265,10 @@ def kos(w, arm, adet, yol):
     boz(sat, adet-2)
 
 
+def sure_doldu(*_):
+    raise TimeoutError('İş günü yirmi dakikayı aştı')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler kapalı')
@@ -270,6 +278,7 @@ if __name__ == '__main__':
     p.add_argument('--kaynak', type=Path, default=KAYNAK)
     a = p.parse_args()
     os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
+    signal(SIGALRM, sure_doldu)
     alarm(1200)
     with TemporaryDirectory(dir='build', prefix='g284-') as td:
         kos(Path(td).resolve(), not a.x86, 102 if a.tam else 6, a.kaynak)

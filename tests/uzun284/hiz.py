@@ -13,11 +13,23 @@ def olaylar(i):
     yield 'terminal_kapat'
 
 
+def denetle(an, olay):
+    assert len(an) == 2*len(olay), ('işaret', len(an), len(olay))
+    assert all(x < y and a < b for (x, a), (y, b) in zip(an, an[1:])), 'saat/komut sırası'
+
+
 def rapor(veri):
     an = list(iter_unpack('=QQ', veri))
     olay = [(i, ad) for i in range(102) for ad in olaylar(i)]
-    assert len(an) == 2*len(olay), ('işaret', len(an), len(olay))
-    assert all(x < y and a < b for (x, a), (y, b) in zip(an, an[1:])), 'saat/komut sırası'
+    denetle(an, olay)
+    # Eksik işaret, durmuş saat ve ilerlemeyen komut sayacı.
+    for eksik in (an[:-1], [(an[1][0], an[0][1]), *an[1:]], [(an[0][0], an[1][1]), *an[1:]]):
+        try:
+            denetle(eksik, olay)
+        except AssertionError:
+            continue
+        raise AssertionError('Bozuk ölçüm kabul edildi')
+    print('SAAT284 OK', len(an), 'işaret, 3 bozma')
     sure = defaultdict(list)
     komut = defaultdict(list)
     for (i, ad), (x, a), (y, b) in zip(olay, an[::2], an[1::2], strict=True):

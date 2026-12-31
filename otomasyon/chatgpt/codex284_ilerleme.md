@@ -42,3 +42,14 @@ Seçiciye çalışma yetkisi verilmedi. İlk iki dosyada
   Sabotaj158 ön denetimi, tus141 satır ekleme noktasının artık tekil
   eşleşmediğini bildirdi. Düz yazı dalını yeniden ilk sıraya aldım.
   İkinci denetimde tek bekleyen fark türetilmiş envanter. Masa254 geçti.
+- 04.04–04.08 · calistir_hiz176, calistir_x86_masa100 ve
+  calistir_chatgpt_kopru (kart + 323 test) geçti. 04.02'de başlayan
+  yedi hedeflik seri çağrı rc=0 ile bitti. Son ARM ölçümüne
+  iki uçta TCP kapanışını bekleme eklendi. İlk ve son çekirdek
+  ölçümünde aynı 3.803.856 bayt bulundu. Eski uygulama aynı
+  denetimde yine 272 baytlık genel bölge artışından kaldı.
+- 04.07–04.09 · Yeniden derlenen sürümde ARM64 ve x86_64 iş günleri
+  ile ayrı piksel koşusu geçti. Her iş gününde 8.160 işaret,
+  100 dilim, 14 kaynak ve 3 saat bozması. RGB 12/12, tek piksel
+  bozması yakalandı. 04.09'da son kısa kapı ve 248, 254, tus141
+  yeniden başlatıldı.

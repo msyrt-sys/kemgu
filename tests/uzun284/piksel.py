@@ -1,6 +1,7 @@
 """İlk dilimdeki tarayıcı ve terminal çizimlerini tam görüntüyle karşılaştır."""
+import os
 from pathlib import Path
-from signal import alarm
+from signal import alarm, signal, SIGALRM
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -58,7 +59,17 @@ def izle(w, arm, seri, c, adet):
         vurus(tus)
         if not tamam:
             for i in ADIM:
-                eslik(i, kare(2*i), kare(2*i+1))
+                kisa, tam = kare(2*i), kare(2*i+1)
+                eslik(i, kisa, tam)
+                if not tamam:
+                    bozuk = bytearray(kisa)
+                    bozuk[0] ^= 1
+                    try:
+                        eslik(i, bozuk, tam)
+                    except AssertionError as e:
+                        assert e.args[0] == (i, 'ilk fark', 0, 0)
+                    else:
+                        raise AssertionError('Tek piksel farkı kaçtı')
                 tamam.append(i)
 
     tamam = []
@@ -72,6 +83,8 @@ def izle(w, arm, seri, c, adet):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler kapalı')
+    os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
+    signal(SIGALRM, gun.sure_doldu)
     alarm(1200)
     with TemporaryDirectory(dir='build') as td, patch.object(gun, 'kaynak', kaynak), patch.object(gun, 'islet', izle):
         gun.kos(Path(td).resolve(), True, 6, gun.KAYNAK)
