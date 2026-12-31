@@ -13,3 +13,8 @@
 - Sanal saatle ekransız ARM olayı 5 sn'de kesiliyordu, vCPU saatiyle 8. saniyede tamamlandı. ARM 900 ve USB ağ komutu 150 yerine durmuş konukta 15 sn'de kırmızı. Üç taban bozması ve üç düzeltilmiş örnek ölçüldü.
 - Süreç 210'da aynı QEMU'da 32 ayrı 16 çocukluk çevrim. Hazır satırı ile durdurulmuş iki boş vCPU arasında 23 kez 65.632 bayt geçici canlı fark, 9 kez sıfır. Bir bayt kalıcı fark bozması kırmızı. Aynı PID, çerçeve, canlı öbek, tepe ve kullanıcı ölçülerini karşılaştıran `calistir_surec210` ARM 3,39 ve PC 14,48 sn geçti. Öbek testi 3/3.
 - `olc.py` adı ölçüm modülüyle çakışmasın diye uzun koşucuya `yuk_kos.py` adı verildi. Harita satırları eklenmeden seçici tam takım istedi, başlatılmadı.
+
+## 3 · Ortak kaynaklar, 03.33
+
+- 127.0.0.1'de seçilen ilk portu başka bir yerel dinleyici kapınca taban rc=1. Yeni koşumda 36829 dolu, 43401 hazır. Normal kurulumda tek deneme. Genel hata ve ortak 10 sn tavanı ayrıca sınandı. Sunucu yapılandırmasında yalnız portun verilme yeri değişti.
+- İki hata görüntüsü artık benzersiz, bildirilen dosyalar. İki farklı içerik birlikte korundu. Aktarım 213 dört iş/iki yuva, sunucu, görüntü ve öbek sınamaları 8/8. `calistir_takim243` 20/20, imajın özel kopyası ve bozuk damga denetimleri dahil. Şemsiye altındaki 197 ve 212 yazılabilir imajlarını zaten geçici dizinlerde üretiyor. Sabit ARM girdileri yalnız okunuyor. İmaj üretimine değişiklik gerekmedi.
