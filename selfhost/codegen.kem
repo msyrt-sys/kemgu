@@ -49928,12 +49928,13 @@ işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, 
         ver ls_gonder(&değişken y);
     }
     değişken p: Ayr = ls_ayr(metni, uri, ls_bos());
-    değişken d: LsB = ls_belge(metni);
     eğer metin_esit(istek, "completion") {
         değişken s: LsS = ls_semboller(&değişken p);
         ls_tamamlama(&değişken y, &s);
+        ver ls_gonder(&değişken y);
     }
-    değilse eğer metin_esit(istek, "semanticTokens/full") { ls_belirtecler(&değişken y, &değişken p, &d); }
+    değişken d: LsB = ls_belge(metni);
+    eğer metin_esit(istek, "semanticTokens/full") { ls_belirtecler(&değişken y, &değişken p, &d); }
     değilse eğer metin_esit(istek, "documentSymbol") {
         ls_yaz(&değişken y, ",'result':[");
         değişken say: tam32 = 0;
