@@ -31,6 +31,7 @@ def kurulanlar():
 
         kayitlar = {}
         def kaydet(dosya, satir, hedef, s, eski, yeni, kapi, adet=1, sinir=-1, sayiyor=True):
+            hedef = str(hedef).replace(chr(92), "/")  # Windows yolu tabloyu değiştirmesin.
             p = Kalip(dosya, satir, hedef, eski, yeni, kapi, adet, sayiyor, bolum="hazırlanmış")
             if s.count(eski) != p.adet or eski == yeni:
                 raise ValueError(f"{dosya}:{satir} {hedef}: {eski!r} → {s.count(eski)}")
