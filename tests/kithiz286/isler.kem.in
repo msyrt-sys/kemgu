@@ -1,0 +1,37 @@
+// Her giriş tek kitaplık çağrısını dışarı açar. Sonuç denetimi saat dışındadır.
+kullan stdlib::metin::{ karakter_sayisi, yansit, sadece_harf_mi, sadece_rakam_mi, kirp_sol, kirp_sag, say, bul_tum };
+kullan stdlib::json::{ JsonDeger, json_ayristir, yaz };
+kullan stdlib::dosya::{ uzanti, oku_metin };
+kullan stdlib::dizi::{ sirala, pozisyonlar, say_esit, ters_cevir, toplam_tam };
+kullan stdlib::sirali::{ sirali_dogrula };
+kullan stdlib::eslem::{ eslem_bul_ya_da, eslem_sil_anahtar };
+
+işlev karakter286(s: metin) -> tam32 { ver karakter_sayisi(s); }
+işlev ayna286(s: metin) -> metin { ver yansit(s); }
+işlev harf286(s: metin) -> tam32 { eğer sadece_harf_mi(s) { ver 1; } ver 0; }
+işlev rakam286(s: metin) -> tam32 { eğer sadece_rakam_mi(s) { ver 1; } ver 0; }
+işlev sol286(s: metin) -> metin { ver kirp_sol(s); }
+işlev sag286(s: metin) -> metin { ver kirp_sag(s); }
+işlev say286(s: metin, p: metin) -> tam32 { ver say(s, p); }
+işlev bul286(s: metin, p: metin) -> Dizi<tam32> { ver bul_tum(s, p); }
+işlev oku286(s: metin) -> metin {
+    eşleş json_ayristir(s) {
+        tamam(j) => { eşleş j { JsonDeger::Metin(x) => { ver x; } _ => { ver "tür"; } } }
+        hata(_) => { ver "ret"; }
+    }
+    ver "ret";
+}
+işlev yaz286(s: metin) -> metin { ver yaz(JsonDeger::Metin(s)); }
+işlev uzanti286(s: metin) -> metin { ver uzanti(s); }
+işlev dosya286(s: metin) -> metin {
+    eşleş oku_metin(s) { tamam(x) => { ver x; } hata(_) => { ver "ret"; } }
+    ver "ret";
+}
+işlev sirala286(d: Dizi<tam32>) -> Dizi<tam32> { ver sirala(d); }
+işlev sira286(d: Dizi<tam32>) -> tam32 { eğer sirali_dogrula(d) { ver 1; } ver 0; }
+işlev eslem286(d: Dizi<tam32>, v: Dizi<tam32>, k: tam32) -> tam32 { ver eslem_bul_ya_da(d, v, k, -1); }
+işlev sil286(d: Dizi<tam32>, k: tam32) -> Dizi<tam32> { ver eslem_sil_anahtar(d, k); }
+işlev konum286(d: Dizi<tam32>, k: tam32) -> Dizi<tam32> { ver pozisyonlar(d, k); }
+işlev adet286(d: Dizi<tam32>, k: tam32) -> tam32 { ver say_esit(d, k); }
+işlev ters286(d: Dizi<tam32>) -> Dizi<tam32> { ver ters_cevir(d); }
+işlev toplam286(d: Dizi<tam32>) -> tam32 { ver toplam_tam(d); }
