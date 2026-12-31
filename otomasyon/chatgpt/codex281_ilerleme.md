@@ -20,3 +20,5 @@ seçici test_tumu döndürüyor. Bölümlerde doğrudan kendi kapımı koştum.
 02.54 · Ek 2 · Harita ilk denetimindeki çift desen kaldırıldı, seçim 13 kapı. Şemsiyeler nedeniyle sınırlı listeyle devam. En pahalı salt_yaz, fat_ext_tasi, fat_ext_kopya işlemleri için açık istemde listeyi yeniden kurmayı bıraktım. 58/58 ve sekiz kare geçti, 33,18 sn.
 
 02.57 · Ek 3 · Aynı üç hedefte istemin son satırı doğrudan okunuyor. İlk iki aday x86 ELF 1573408 bayt ile bütçeyi aştı. Ortak dosya_ciz yolunda 1569272 bayt (+4168). 58/58, 8 RGB, 32,65 sn. Köprü kart + 323 test, rc 0, 73,66 sn.
+
+03.02 · Kapanış öncesi dosya281 58/58, 8 RGB ve hedef istemi PSF eşliği, FAT için son fsck dahil 7,74 sn. boz.py 5,60 sn, beş kod bozmasında 13 kırmızı, FAT bayt değişimi, ext2 bayt değişimi ve silinen dosya da ayrı ayrı reddedildi. Masa261, masa254, masa248, yol166 ve x86_masa100 geçti.

@@ -1,8 +1,8 @@
 """Dalga 281. Gerçek masaüstü olayları ve konuk kapandıktan sonra disk kâhini."""
 from pathlib import Path
 import re
-import subprocess
 import struct
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
@@ -68,12 +68,10 @@ def senaryolar():
     yield 'sirali_son', [END], f'kag_esit(dizi_al(d.girdiler,d.sec).ad,"{AD}")'
     yield 'sirali_ters', [(HOME, 1)], 'd.sec==0 ve d.capa==3'
 
-
     yield 'fat_ext_kopya', [ALT_F4, '@/ev/set', TUM, 63, '/mnt/y/al', ENTER], TAM+' ve dizi_boyut(d.girdiler)==4'
     yield 'ext_fat_kopya', [ALT_F4, '@/mnt/y/ver', TUM, 63, '/ev/al', ENTER], TAM+' ve dizi_boyut(d.girdiler)==2'
     yield 'ext_fat_tasi', [TUM, 64, '/ev/gel', ENTER], TAM+' ve dizi_boyut(d.girdiler)==0'
     yield 'fat_ext_tasi', [ALT_F4, '@/ev/hedef', TUM, 64, '/mnt/y/git', ENTER], TAM+' ve dizi_boyut(d.girdiler)==0'
-
 
     yield 'salt_yaz', [ALT_F4, '@/ev/set', HOME, 63, '/mnt/r/yeni', ENTER], RET_SALT
     yield 'salt_tasi', [ESC, 64, '/mnt/r/yeni', ENTER], RET_SALT+' ve sis_bilgi("/ev/set/z.txt",is)==0'
@@ -82,13 +80,11 @@ def senaryolar():
     yield 'salt_kaynak', [ALT_F4, '@/mnt/r/ver', TUM, 64, '/ev/out', ENTER], RET_SALT+' ve dizi_boyut(d.girdiler)==2'
     yield 'toparlan', [ESC, HOME, 63, '/mnt/y/deneme', ENTER], TAM
 
-
     yield 'd2000_ac', [ALT_F4, '@/ev/liste'], f'dizi_boyut(d.girdiler)=={ADET} ve d.ust==0'
     yield 'd2000_son', [END], f'd.sec=={ADET-1} ve d.ust+dosya_gorunur(&t)=={ADET} ve kag_esit(dizi_al(d.girdiler,d.sec).ad,"{list(BUYUK)[-1]}")'
     yield 'd2000_yukari', [329], f'd.sec=={ADET-1}-dosya_gorunur(&t) ve d.ust==d.sec'
     yield 'd2000_asagi', [337], f'd.sec=={ADET-1} ve d.ust+dosya_gorunur(&t)=={ADET}'
     yield 'd2000_bas', [HOME], 'd.sec==0 ve d.ust==0 ve kag_esit(dizi_al(d.girdiler,0).ad,"F0000.TXT")'
-
 
     yield 'baslamadan', [ALT_F4, '@/ev/set', TUM, 64, '/ev/dur', ENTER], 't.kutu.tur==0 ve kag_esit(d.ileti,"İşlem iptal edildi") ve dizi_boyut(d.girdiler)==4'
     yield 'ilerleme', [TUM, 63, '/ev/dur', ENTER], 't.kutu.tur==0 ve kag_esit(d.ileti,"İşlem iptal edildi. Biten 1") ve dizi_boyut(d.girdiler)==4'
@@ -140,11 +136,15 @@ def ext_denetle(w, bolum):
     kok = w/'son'
     kok.mkdir()
     subprocess.run(['debugfs', '-R', 'rdump / son', p], cwd=w, check=True)
+    ext_icerik(kok)
+    print('EXT281 tamam')
+
+
+def ext_icerik(kok):
     assert {a.name for a in kok.iterdir()} == {'al', 'git', 'ver', 'lost+found', 'deneme'}
     assert (kok/'deneme').read_bytes() == DIS['boş.txt']
     for klasor, dosyalar in {'al': SET, 'git': SET, 'ver': {}}.items():
         assert {a.name: a.read_bytes() for a in (kok/klasor).iterdir()} == dosyalar, klasor
-    print('EXT281 tamam')
 
 
 KARE = ('istem', 'ad_bul', 'icerik', 'sirala', 'fat_ext_kopya', 'salt_yaz', 'd2000_son', 'ilerleme')
@@ -236,9 +236,9 @@ def denetle(fat):
     for dizin, dosyalar in {**VERI, 'bos': {'çığ.txt': SET['z.txt']}, 'al': DIS, 'gel': DIS, '.cop': {},
                             'dur': {'z.txt': SET['z.txt'], 'b.txt': SET['a.txt']}}.items():
         kok = '/'+(dizin.upper() if dizin in VERI else dizin)
-        adlar = set(fat.get(kok)) - {'.', '..'}
-        assert adlar == dosyalar.keys(), (kok, adlar, dosyalar.keys())
         girdiler = fat.get(kok)
+        adlar = set(girdiler) - {'.', '..'}
+        assert adlar == dosyalar.keys(), (kok, adlar ^ dosyalar.keys())
         for ad, veri in dosyalar.items():
             kume, boy, diz = girdiler[ad]
             assert not diz and boy == len(veri), (kok, ad)
@@ -254,9 +254,15 @@ def kos(w, s, olc=False):
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
     veri = {**VERI, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}, 'bin': {'masaustu.elf': elf.read_bytes()}}
-    # Dalga 104 kurulumuyla aynı ESP, boş FAT tabanında ek dizinlere yer var.
-    disk = m.disk_kur(w, {}, yonetici=True)
-    fat = w/'veri.fat'
+    # Dalga 104 ile aynı ESP. Boş bir veri bölümünde ek dizinlere yer var.
+    from dalga12_imaj import FAT_LEN, SECTOR
+    disk, fat, esp_dosya = w/'disk.img', w/'veri.fat', w/'esp.fat'
+    ham = w/'efi.img'
+    kur.hazirla_uefi(ham, kur.efi_stub_derle(w), Path('build/kem_os.elf'),
+                     tani_ayar=b'cekirdek_yuvasi=otomatik\n')
+    esp_dosya.write_bytes(kur.bolum(ham))
+    with fat.open('wb') as f:
+        f.truncate(FAT_LEN*SECTOR)
     subprocess.run(['mkfs.fat', '-F', '32', '-s', '1', fat], check=True)
     veri['sistem'] = {'kullanicilar': kur.kayit('yon', 0, 0, 'deneme43')}
     veri['liste'] = dict(list(BUYUK.items())[::2])
@@ -264,7 +270,7 @@ def kos(w, s, olc=False):
     kisa_adlar(fat)
     y = ext_kur(w)
     dolu = doldur(w)
-    esp, _, yaz, salt, dar = kur.gpt(disk, [(w/'esp.fat', 0, kur.ESP), (fat, 0, kur.DATA),
+    esp, _, yaz, salt, dar = kur.gpt(disk, [(esp_dosya, 0, kur.ESP), (fat, 0, kur.DATA),
                                  (y, 0, kur.DATA), (y, 0, kur.DATA), (dolu, 0, kur.DATA)])
     kur.kurulu_esp(esp)
     ek, say = eklenti(w, adlar) if olc else ([], None)
@@ -288,6 +294,8 @@ def kos(w, s, olc=False):
 
             def karsilastir(ad):
                 ilk = gor('KARE261 '+ad)
+                if ad == 'istem':
+                    m.hucre(tablet, *m.gorunum139.istem(), 'Hedef klasör: /ev/out', arka=m.gorunum139.ALT, sure=3)
                 tablet.vurus('ret')
                 eslik(ad, ilk, gor('TAM261 '+ad))
                 tablet.vurus('ret')
@@ -315,7 +323,10 @@ def kos(w, s, olc=False):
             print('IS281', n, ad, agir, flush=True)
     hata = [a for durum, a in sonuc if durum != 'OK']
     print('DOSYA281', len(adlar)-len(hata), '/', len(adlar), hata)
-    denetle(m.veri_fat(disk))
+    fs = m.veri_fat(disk)
+    denetle(fs)
+    fat.write_bytes(fs.data)
+    subprocess.run(['fsck.fat', '-n', fat], check=True)
     print('FAT281 tamam')
     ext_denetle(w, yaz)
     assert salt.read() == y.read_bytes(), 'salt bölüm değişti'
@@ -327,7 +338,7 @@ def kos(w, s, olc=False):
     subprocess.run(['debugfs', '-R', 'rdump / dar', son], cwd=w, check=True)
     assert {a.name for a in (w/'dar').iterdir()} == {'lost+found', 'dolgu'}
     assert (w/'dar/dolgu').read_bytes() == (w/'dolgu').read_bytes()
-    print('RET281-ORTAM salt ve dolu tamam')
+    print('ORTAM281 salt ve dolu tamam')
     return hata
 
 
