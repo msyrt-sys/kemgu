@@ -720,8 +720,8 @@ class Uretici:
     def argdeg(v, x, o):
         return x.ev(o) if v.ref else kopya(x.ev(o))
 
-    def argumanlar(self, par, m, d, bag, i0=0):
-        k, kul = [], set()
+    def argumanlar(self, par, m, d, bag, i0=0, kul=()):
+        k, kul = [], set(kul)
         for v in par:
             t = ik(v.t, m)
             if v.ref:
@@ -773,16 +773,18 @@ class Uretici:
             aday = self.gorunen(lambda x: x.t == s and not x.kilit and x.ref != 'r')
             if not aday:
                 raise Olmaz
-            al = self.yol_kok(self.r.choice(aday))
+            alici = self.r.choice(aday)
+            al = self.yol_kok(alici)
         else:
             aday = self.gorunen(lambda x: x.t == s)
-            al = self.yol_kok(self.r.choice(aday)) if aday and (s[0] == 'T' or self.sans(.7)) else self.ifade(s, d-1, False)
+            alici = self.r.choice(aday) if aday and (s[0] == 'T' or self.sans(.7)) else None
+            al = self.yol_kok(alici) if alici else self.ifade(s, d-1, False)
             if al.tur == '*ad':
                 raise Olmaz
             if al.tur == 'yapı':
                 al = self.tipli(al)
         self.gorev_cifti(b, m)
-        k, p = self.argumanlar(b.par[1:], m, d, not m, 1)
+        k, p = self.argumanlar(b.par[1:], m, d, not m, 1, [alici.no] if alici and ben.ref else ())   # T054: alıcı ikinci yol olamaz
         self.bulas(b)
 
         def f(o, k):

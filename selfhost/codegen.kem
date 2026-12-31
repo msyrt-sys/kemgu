@@ -25,7 +25,7 @@ yapı Son { tip: metin; elem: metin; elem2: metin; ref: metin; ic: metin; }   //
 yapı Dzn { k: Dizi<tam32>; kap: tam32; boy: tam32; snr: Dizi<tam32>; son: Dizi<tam32>; }
 // [D-1338] Düğüm → yanıt belleği. Yanıt yalnız yazıldığı `cag`da geçerlidir (sorgu sayacı ya da tip ortamı çağı).
 // [G600] `na_kur`un çalışma tabloları. Yuva: işlevdeki bir ad. tur: 1 yapı değeri, 2 `&değişken` parametre, 3 `&` parametre, 9 bilinmiyor.
-yapı Nal { ust: Dizi<tam32>; ad: Dizi<metin>; x: Dzn; tur: Dizi<tam32>; kac: Dizi<tam32>; pn: Dizi<tam32>; ks: Dizi<tam32>; kt: Dizi<tam32>; yon: Dizi<tam32>; }
+yapı Nal { ust: Dizi<tam32>; adl: Dizi<metin>; x: Dzn; bas: Dizi<tam32>; snr: Dizi<tam32>; ad: Dizi<tam32>; tur: Dizi<tam32>; kac: Dizi<tam32>; pn: Dizi<tam32>; ks: Dizi<tam32>; kt: Dizi<tam32>; yon: Dizi<tam32>; }
 yapı Bel { n: Dizi<tam32>; cag: Dizi<tam32>; r: Dizi<tam32>; x: Dzn; }
 // [D-1069] Bir birimin `kullan` yolları: yazılan yol · modülün adı · dosyası · dizini.
 yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
@@ -23520,11 +23520,18 @@ işlev bolge_kapali_islev(p: &değişken Ayr, idx: tam32, def_ad: metin) -> mant
 //   · tahliye kökü adresini yalnız çağrı süresince kullanır; çalışma zamanı kök adresi saklamaz (iş listesinde yığın nesneleri vardır);
 //   · aynı çağrıda aynı köke giden ikinci bir başvuru yoktur (ayrı iki alan dışında).
 işlev na_yuva(z: &değişken Nal, f: tam32, ad: metin, ac: mantıksal) -> tam32 {
-    değişken k: metin = metin_agac_birlestir([dg_say(f), ":", ad]);
-    değişken i: tam32 = dz_ilk(&değişken z.x, z.ad, k);
-    eğer (i >= 0) veya (ac == yanlış) { ver i; }
-    dizi_ekle(z.ad, k); dizi_ekle(z.tur, 0); dizi_ekle(z.kac, 0); dizi_ekle(z.pn, 0 - 1);
-    ver dizi_boyut(z.ad) - 1;
+    // Ad bir kez numaralanır, işlevin yuvaları zincirlidir: aramada yer ayrılmaz.
+    değişken k: tam32 = dz_ilk(&değişken z.x, z.adl, ad);
+    eğer k >= 0 {
+        değişken i: tam32 = dizi_al(z.bas, f);
+        iken i >= 0 { eğer dizi_al(z.ad, i) == k { ver i; } i = dizi_al(z.snr, i); }
+    }
+    eğer ac == yanlış { ver 0 - 1; }
+    eğer k < 0 { k = dizi_boyut(z.adl); dizi_ekle(z.adl, ad); }
+    değişken y: tam32 = dizi_boyut(z.ad);
+    dizi_ekle(z.ad, k); dizi_ekle(z.snr, dizi_al(z.bas, f)); dizi_yaz(z.bas, f, y);
+    dizi_ekle(z.tur, 0); dizi_ekle(z.kac, 0); dizi_ekle(z.pn, 0 - 1);
+    ver y;
 }
 // Düğümü saran işlev; arada kapanış varsa -2 - işlev, işlev dışıysa -1.
 işlev na_islev(p: &değişken Ayr, z: &değişken Nal, n: tam32) -> tam32 {
@@ -23574,7 +23581,7 @@ işlev na_son_ad(tam: metin, ad: metin) -> mantıksal {   // "S.kat" ile "kat"
     değişken f: tam32 = metin_uzunluk(tam) - metin_uzunluk(ad);
     eğer f == 0 { ver metin_esit(tam, ad); }
     eğer f < 1 { ver yanlış; }
-    ver metin_esit(metin_kes(tam, f - 1, metin_uzunluk(ad) + 1), metin_birlestir(".", ad));
+    ver (metin_bayt(tam, f - 1) == 46) ve metin_biter(tam, ad);
 }
 // `y` yuvasının adresi `cg` çağrısının k'inci argümanı (0: alıcı) olarak geçiyor. Alan parametre kesin bilinmiyorsa kaçar.
 işlev na_gecis(p: &değişken Ayr, z: &değişken Nal, ym: Dizi<tam32>, f: tam32, y: tam32, cg: tam32, k: tam32) -> tam32 {
@@ -23656,11 +23663,11 @@ işlev na_arg_uygun(p: &değişken Ayr, z: &değişken Nal, cg: tam32, k: tam32,
 işlev na_kur(p: &değişken Ayr) -> tam32 {
     p.na_hz = 1;
     değişken nn: tam32 = dizi_boyut(p.a_tk);
-    değişken z: Nal = Nal { ust: [], ad: [], x: Dzn { k: [], kap: 0, boy: 0, snr: [], son: [] }, tur: [], kac: [], pn: [], ks: [], kt: [], yon: [] };
+    değişken z: Nal = Nal { ust: [], adl: [], x: Dzn { k: [], kap: 0, boy: 0, snr: [], son: [] }, bas: [], snr: [], ad: [], tur: [], kac: [], pn: [], ks: [], kt: [], yon: [] };
     değişken say: Dizi<tam32> = [];    // işlev düğümü → aynı adlı işlev sayısı / değer kullanımı
     değişken ym: Dizi<tam32> = [];     // yöntemler ve yapı alanları
     değişken n: tam32 = 0;
-    iken n < nn { dizi_ekle(z.ust, 0 - 1); dizi_ekle(say, 0); n = n + 1; }
+    iken n < nn { dizi_ekle(z.ust, 0 - 1); dizi_ekle(z.bas, 0 - 1); dizi_ekle(say, 0); n = n + 1; }
     n = 0;
     iken n < nn {
         değişken i: tam32 = 0;
@@ -37108,48 +37115,62 @@ işlev arg_yer_turu(p: &değişken Ayr, n: tam32) -> tam32 {
 }
 // Aynı çağrıda biri yazılabilir iki başvuru aynı veriye gidemez (T054). `r`yi yalnız okuyan parametre (`&T`) okuma sayılır.
 // `ofs`: yöntemde 1, sıfırıncı yer alıcıdır.
+// Çağrının i'inci konumundaki yer türü (`arg_yer_turu`); alıcı 0'dır. `cakisma_yeri` o yolun düğümüdür.
+işlev cakisma_turu(p: &değişken Ayr, cb: tam32, ad: metin, ofs: tam32, i: tam32) -> tam32 {
+    eğer i == 0 {
+        değişken t: tam32 = arg_yer_turu(p, dizi_al(p.cocuk, dizi_al(p.a_cb, dizi_al(p.cocuk, cb))));
+        değişken basv: mantıksal = (t == 3) veya (t == 4);
+        eğer metot_dref_alici_mi(p, ad) { t = 2; } değilse eğer kref_metot_mi(p, ad) { t = 1; } değilse { t = 0; }
+        eğer basv ve (t > 0) { t = t + 2; }
+        ver t;
+    }
+    değişken t: tam32 = arg_yer_turu(p, dizi_al(p.cocuk, cb + i));
+    eğer t == 4 {
+        değişken tn: tam32 = fn_ptn_bul(p, ad, i - 1 + ofs);
+        eğer tn >= 0 { eğer (dizi_al(p.a_tk, tn) == TK_TIP_REFERANS) ve (metin_esit(dizi_al(p.a_deg, tn), "degisken") == yanlış) { ver 3; } }
+    }
+    ver t;
+}
+işlev cakisma_yeri(p: &değişken Ayr, cb: tam32, i: tam32, t: tam32) -> tam32 {
+    eğer i == 0 { ver dizi_al(p.cocuk, dizi_al(p.a_cb, dizi_al(p.cocuk, cb))); }
+    değişken b: tam32 = dizi_al(p.cocuk, cb + i);
+    eğer (t == 1) veya (t == 2) { ver dizi_al(p.cocuk, dizi_al(p.a_cb, b)); }
+    ver b;
+}
 işlev cagri_yol_cakisma(p: &değişken Ayr, idx: tam32, ad: metin, ofs: tam32) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, idx);
     değişken cs: tam32 = dizi_al(p.a_cs, idx);
-    değişken tur: Dizi<tam32> = [];
-    değişken yer: Dizi<tam32> = [];
+    // Yazan yol yoksa çakışma da yoktur; çağrıların çoğu burada biter.
+    değişken yazan: tam32 = 0;
     değişken i: tam32 = 1 - ofs;
+    iken (i < cs) ve (yazan == 0) {
+        değişken t: tam32 = cakisma_turu(p, cb, ad, ofs, i);
+        eğer (t == 2) veya (t == 4) { yazan = 1; }
+        i = i + 1;
+    }
+    eğer yazan == 0 { ver 0; }
+    i = 2 - ofs;
     iken i < cs {
-        değişken b: tam32 = 0;
-        değişken t: tam32 = 0;
-        eğer i == 0 {
-            b = dizi_al(p.cocuk, dizi_al(p.a_cb, dizi_al(p.cocuk, cb)));
-            t = arg_yer_turu(p, b);
-            değişken basv: mantıksal = (t == 3) veya (t == 4);
-            eğer metot_dref_alici_mi(p, ad) { t = 2; } değilse eğer kref_metot_mi(p, ad) { t = 1; } değilse { t = 0; }
-            eğer basv ve (t > 0) { t = t + 2; }
-        } değilse {
-            b = dizi_al(p.cocuk, cb + i);
-            t = arg_yer_turu(p, b);
-            değişken tn: tam32 = fn_ptn_bul(p, ad, i - 1 + ofs);
-            eğer (t == 4) ve (tn >= 0) { eğer (dizi_al(p.a_tk, tn) == TK_TIP_REFERANS) ve (metin_esit(dizi_al(p.a_deg, tn), "degisken") == yanlış) { t = 3; } }
-        }
-        değişken n: tam32 = b;
-        eğer (i > 0) ve ((t == 1) veya (t == 2)) { n = dizi_al(p.cocuk, dizi_al(p.a_cb, b)); }
-        değişken j: tam32 = 0;
-        iken (j < dizi_boyut(tur)) ve (t > 0) {
-            değişken u: tam32 = dizi_al(tur, j);
+        değişken t: tam32 = cakisma_turu(p, cb, ad, ofs, i);
+        değişken n: tam32 = cakisma_yeri(p, cb, i, t);
+        değişken j: tam32 = 1 - ofs;
+        iken (j < i) ve (t > 0) {
+            değişken u: tam32 = cakisma_turu(p, cb, ad, ofs, j);
             eğer (u > 0) ve ((t == 2) veya (t == 4) veya (u == 2) veya (u == 4)) {
-                değişken m: tam32 = dizi_al(yer, j);
+                değişken m: tam32 = cakisma_yeri(p, cb, j, u);
                 değişken nk: tam32 = yol_kat(p, n);
                 değişken mk: tam32 = yol_kat(p, m);
                 eğer (t == 3) veya (t == 4) { nk = nk + 1; }
                 eğer (u == 3) veya (u == 4) { mk = mk + 1; }
                 // Dizi değeri yalnız başlığını paylaşır: `f(d, &değişken d)`. `f(&değişken s, s.d)` yapının baytlarına dokunmaz.
                 eğer ((u != 5) ve yol_onek_kat(p, n, nk, m, mk)) veya ((t != 5) ve yol_onek_kat(p, m, mk, n, nk)) {
+                    değişken b: tam32 = dizi_al(p.cocuk, cb + i);
                     eğer dugumde_hata_var(p, b, "T054") == yanlış { sekil_hata(p, b, "T054"); }
-                    j = dizi_boyut(tur);
+                    j = i;
                 }
             }
             j = j + 1;
         }
-        dizi_ekle(tur, t);
-        dizi_ekle(yer, n);
         i = i + 1;
     }
     ver 0;

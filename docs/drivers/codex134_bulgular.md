@@ -87,6 +87,8 @@ K6 bu yönde karara bağlandı. K7 (açık dosyalar) açık.
 
 Bu beş program gözlem olarak korunur. Dil tanımına yeni bir zorunluluk eklemezler.
 
+K3, D-1725 ile karara bağlandı. S40 artık T054 ile reddedilir.
+
 ## B4 · 64 ek soru
 
 [Programlar](../../tools/belge/ek134.py) ile [tam çıktılar](../../test/dilkural129/sorular134.tsv)
