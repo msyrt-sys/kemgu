@@ -26,6 +26,10 @@ def kaynak():
     yer = 'değişken sonuc: tam64=sis_kapat(fd);'
     assert s.count(yer) == 1
     s = s.replace(yer, yer+'''
+    eğer yol=="/ev/is/ayni.txt" {
+        eğer değil degistir283(yol,"son") { ver -5; }
+        eğer belge_damga(yol,is)!=damga { ver -11; }
+    }
     eğer yol=="/ev/is/ilk.txt" { dizi_yaz(t.veri,0,98 olarak dtam8); }
     eğer yol=="/ev/is/orta.txt" { dizi_yaz(t.veri,16384,98 olarak dtam8); }
     eğer yol=="/ev/is/son.txt" { dizi_yaz(t.veri,t.boy-1,98 olarak dtam8); }
@@ -50,7 +54,9 @@ def oturum(q, komut, arm, say):
         b = komut('baslat kusur'+(' /ev/is/'+ad if ad else '')).decode('utf-8')
         n = say()-once
         print('ARM64' if arm else 'x86_64', ad or 'dizin', n, repr(b), flush=True)
-        assert n > 0 and komut('echo $?') == b'0\n', b
+        durum = komut('echo $?')
+        assert durum == b'0\n', ('çıkış', durum, b)
+        assert n > 0, ('sayaç', n)
         if not arm:
             b, adet = re.subn(r'\[kusur\.elf pid=[1-9][0-9]* cikis=0\]\n\Z', '', b)
             assert adet == 1, b
@@ -101,6 +107,7 @@ def kos(w, pc=None):
         disk = w/'kem_os_usb.img'
     fat = veri_fat(disk)
     fat.verify_info()
+    assert fat.get('/IS/ayni.txt') == b'son'
     for isim, icerik in belgeler.items():
         assert fat.get('/IS/'+isim) == icerik
     veri['liste']['ç1999.txt'] = b'son'

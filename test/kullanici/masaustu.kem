@@ -8403,6 +8403,8 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
         değil belge_yer_var(kapasite olarak tam64,boy,sinir==1048576) {
         sis_kapat(fd); ver -12;
     }
+    // Önizleme damgasıyla birlikte taşınan eski dizi salt okunur.
+    değişken onek: Dizi<dtam8> = t.veri;
     // Tam boyutlu büyük girdiyi doğrudan son yerine oku.
     değişken dogrudan: mantıksal=boy>65536 ve kapasite==(boy olarak tam32);
     eğer dogrudan { t.veri=bayt_sifir(kapasite); }
@@ -8444,6 +8446,7 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     değişken sonuc: tam64=sis_kapat(fd);
     eğer sonuc<0 { ver sonuc; }
     eğer değil onizleme {
+        eğer once>0 ve değil belge_onek_ayni(onek,t.veri) { ver -116; }
         sonuc=belge_dogrula(yol,is,t.veri,t.boy);
         eğer sonuc<0 { ver sonuc; }
     }
@@ -8992,10 +8995,11 @@ işlev belge_duzenle_ac(t: &değişken MasaTerminal,yol: metin,is: tam64,birak: 
     değişken b: MasaBelge=belge_yeni(numara,katla);
     eğer metin_uzunluk(yol)>0 {
         b.onizleme=değil birak ve değil t.belge.onizleme;
-        eğer t.belge.onizleme ve değil birak { b.damga=t.belge.damga; }
+        eğer t.belge.onizleme ve değil birak {
+            b.damga=t.belge.damga;
+            b.t.veri=t.belge.t.veri;
+        }
         değişken r: tam64=belge_yukle(&değişken b,yol,is,doğru);
-        eğer r==0 ve değil birak ve t.belge.onizleme ve
-            değil belge_onek_ayni(t.belge.t.veri,b.t.veri) { r= -116; }
         eğer r<0 {
             eğer değil birak { t.belge=belge_yeni(numara,katla); }
             t.belge.ileti=belge_acma_hatasi(r);
