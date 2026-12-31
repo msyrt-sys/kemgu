@@ -134,6 +134,10 @@ def ana():
         TABLO.write_text(icerik, encoding="utf-8", newline="")
     elif not a.yaz and (not TABLO.is_file() or oku(TABLO) != icerik):
         hatalar.append(f"{TABLO} güncel değil. python3 -B tools/sabotaj/denetle.py --yaz")
+        eski = oku(TABLO).splitlines() if TABLO.is_file() else []
+        yeni = icerik.splitlines()
+        for im, x, y in (("-", eski, set(yeni)), ("+", yeni, set(eski))):
+            hatalar.extend(f"{im} {s[:300]!r}" for s in [s for s in x if s not in y][:5])
     if not a.yaz:
         from genis import dogrula
         dogrula()
