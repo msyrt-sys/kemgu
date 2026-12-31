@@ -7,7 +7,7 @@ ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
 test_tumu kapi_sinifi_diger: calistir_yol166
 
 calistir_yol166: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
-	@python3 -B -X utf8 tests/yol166/denetle.py
+	$(if $(filter Windows_NT,$(OS)),@echo "ATLANDI (Windows: resource modülü yok): $@",@python3 -B -X utf8 tests/yol166/denetle.py)
 
 # Her denemede tek konuk çalışır. Derlemeyi yollar arasında paylaş.
 calistir_yol166_qemu: export KEMGU_ELF_ONBELLEK := 1

@@ -105,7 +105,8 @@ def program(yol, ir, yabanci):
         if yol.stem in ("kem_mmio_ham", "kem_pointer") and rc == (
                 0xC0000005 if os.name == "nt" else -signal.SIGSEGV):
             rc = "eşlenmemiş-MMIO"
-        elif (os.name == "nt" and rc == 127) or (os.name != "nt" and rc == -signal.SIGABRT):
+        elif (os.name == "nt" and rc in (127, 0xC0000409)) or (os.name != "nt" and rc == -signal.SIGABRT):
+            # Yeni UCRT'de abort() 127 yerine hızlı düşüş (0xC0000409) verir.
             rc = "abort"
         elif rc < 0 or rc > 255:
             raise ValueError(f"{yol} beklenmeyen çıkış {rc}: {p.stderr[:150]!r}")

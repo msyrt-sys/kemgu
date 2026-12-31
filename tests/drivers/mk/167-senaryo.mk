@@ -19,7 +19,7 @@ yerlesim167_uyari:
 yerlesim167_teslim:
 	@python3 -IB -X utf8 tools/kosucu/yerlesim167.py --zorunlu
 calistir_senaryo167: | build
-	@python3 -IB -X utf8 tests/drivers/senaryo167/denetle.py
-	@python3 -IB -X utf8 tests/drivers/senaryo167/sina.py
-	@python3 -IB -X utf8 tests/drivers/senaryo167/bozma.py
+	$(if $(filter Windows_NT,$(OS)),@echo "ATLANDI (Windows: fcntl ve resource yok): $@",@python3 -IB -X utf8 tests/drivers/senaryo167/denetle.py)
+	$(if $(filter Windows_NT,$(OS)),@echo "ATLANDI (Windows: fcntl ve resource yok): $@",@python3 -IB -X utf8 tests/drivers/senaryo167/sina.py)
+	$(if $(filter Windows_NT,$(OS)),@echo "ATLANDI (Windows: fcntl ve resource yok): $@",@python3 -IB -X utf8 tests/drivers/senaryo167/bozma.py)
 endif

@@ -218,7 +218,11 @@ static void esle(K *k, int kac, long adet) {
     }
 }
 
+#ifdef _WIN32
+static double sn(void) { LARGE_INTEGER t, f; QueryPerformanceCounter(&t); QueryPerformanceFrequency(&f); return (double)t.QuadPart * 1e9 / (double)f.QuadPart; }
+#else
 static double sn(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (double)t.tv_sec * 1e9 + (double)t.tv_nsec; }
+#endif
 static int ck(const void *a, const void *b) { double x = *(const double *)a, y = *(const double *)b; return x < y ? -1 : x > y; }
 #ifdef SODIUM
 extern int sodium_init(void), crypto_sign_seed_keypair(b8 *, b8 *, const b8 *), crypto_sign_detached(b8 *, u *, const b8 *, u, const b8 *);

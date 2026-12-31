@@ -11,7 +11,7 @@ calistir_seri_qmp: calistir_surum143
 .PHONY: surum143_prova surum143_kurtarma
 calistir_surum143: surum143_prova surum143_kurtarma
 surum143_kurtarma:
-	@python3 -B -X utf8 tests/surum143/kurtarma.py
+	$(if $(filter Windows_NT,$(OS)),@echo "ATLANDI (Windows: Linux paketi): $@",@python3 -B -X utf8 tests/surum143/kurtarma.py)
 surum143_prova:
-	@python3 -B -X utf8 tests/surum143/prova.py
+	$(if $(filter Windows_NT,$(OS)),@echo "ATLANDI (Windows: Linux paketi): $@",@$(if $(shell command -v qemu-system-x86_64),,SURUM143_YALNIZ_KONAK=1 )python3 -B -X utf8 tests/surum143/prova.py)
 endif

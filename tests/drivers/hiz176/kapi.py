@@ -1,5 +1,6 @@
 """Gerçek KEMGU gövdelerini sayaçlı uçlara bağla. Geçici ürünler yalnız build altında."""
 from pathlib import Path
+import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -20,7 +21,7 @@ def govde(s, ad):
 def dene(w, ad, kod):
     yol = w/(ad+'.kem')
     yol.write_text(kod, encoding='utf-8', newline='')
-    subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', yol], check=True, timeout=60)
+    subprocess.run([shutil.which("bash") or "bash", 'otomasyon/chatgpt/dogrula.sh', yol], check=True, timeout=60)
 
 
 def terminal(w, s):
