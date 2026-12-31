@@ -26,6 +26,9 @@ class SeriAkis:
                 raise AssertionError((isaret, veri[-1000:]))
             return veri
 
-        bekle(f'UART {isaret!r}', oku, lambda v: isaret in v, sure=sure, aralik=.002)
+        # Yalnız okunan yeni baytlar ilerlemedir. Uzun komutun dış tavanı sabit.
+        tavan = sure if sure > 60 or not getattr(self.surec, 'kemgu_iz', None) else None
+        bekle(f'UART {isaret!r}', oku, lambda v: isaret in v, sure=sure, aralik=.002,
+              surec=self.surec, ilerleme=len, tavan=tavan)
         on, self.kalan = bytes(veri).split(isaret, 1)
         return on + isaret

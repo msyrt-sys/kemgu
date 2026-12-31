@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 from bekle import BeklemeAsimi, bekle
+from calisma_dizini import kusur_kaydet
 from dalga33_pencere_kahin import git
 from dalga42_masaustu_kahin import dugme_bekle, tus_vur
 from ekran135 import KIPLER, bellek_bekle, derle, kos, m
@@ -64,7 +65,7 @@ def dene(c, kare, boy, oran):
         try:
             return bekle(f'{boy} ×{oran} {ad}', oku, surec=c.p, sure=12)
         except BeklemeAsimi:
-            kare()[0].save('build/kusur141.ppm')
+            kusur_kaydet('kusur141', lambda f: kare()[0].save(f, format='PPM'))
             raise
 
     def tus(ad, *ek):

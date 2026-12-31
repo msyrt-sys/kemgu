@@ -2,6 +2,7 @@
 import re
 from struct import unpack_from
 
+from bekle import bekle
 from olc210 import KOK, D, oku, derle207
 from surec_kahin import fiziksel_cerceve_haritasi
 
@@ -18,6 +19,14 @@ def durum(arm, q, sim, mem):
         return int.from_bytes(mem(sim[ad], 8), 'little')
     q.call('stop')
     try:
+        if not arm:
+            # KABUK_HAZIR, ke_ciz ve ke_girdi öncesinde çıkar. Yalnız iki
+            # vCPU da boşta durduğunda aynı anın öbek zincirini say.
+            yazmac = q.call('human-monitor-command', {'command-line': 'info registers -a'})
+            hlt = re.findall(r'\bHLT=([01])\b', yazmac)
+            assert len(hlt) == 2, yazmac
+            if '0' in hlt:
+                return None
         if arm:
             bos = say('ael_bos')
             assert bos == 3584, 'boş çerçeve'
@@ -59,7 +68,11 @@ def dene(arm, q, sim, mem, uart):
             assert uart.bekle(b'kemgu> ') == b'sonuc\n0\nkemgu> '
         else:
             assert re.search(rb'\[o.elf pid=\d+ cikis=0\]', b), b
-        p, veri = durum(arm, q, sim, mem)
+        if arm:
+            p, veri = durum(arm, q, sim, mem)
+        else:
+            p, veri = bekle('Öbek ölçümünde iki vCPU boşta', lambda: durum(arm, q, sim, mem),
+                            sure=5, surec=uart.surec)
         print('OMUR210', arm, n, p, veri, flush=True)
         return p, (*veri, int(re.search(rb'BOS210 (\d+)', b)[1]))
     kos(16)

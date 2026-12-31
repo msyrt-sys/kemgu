@@ -23,6 +23,14 @@ SUN_PATH = 108
 SOKET_PAYI = 32   # '/' + en uzun soket adı ("dalga12.sock" 12) + alt dizin payı
 
 
+def kusur_kaydet(ad, yaz):
+    """Başka bir koşumun hata görüntüsünü ezmeden tanı yolunu bildir."""
+    with tempfile.NamedTemporaryFile(dir=BUILD, prefix=ad+'-', suffix='.ppm', delete=False) as f:
+        yaz(f)
+    print(f'Tanı görüntüsü: {f.name}', file=sys.stderr)
+    return Path(f.name)
+
+
 def soket_yolu_denetle(yol):
     uz = len(os.fsencode(str(yol))) + SOKET_PAYI
     if uz > SUN_PATH - 1:
