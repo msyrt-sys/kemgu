@@ -38,3 +38,7 @@ Seçiciye çalışma yetkisi verilmedi. İlk iki dosyada
   Üçüncü turda aynı üç işlemin çizdiği karelerde toplu karşılaştırma
   denendi ve elendi. Kalan iki iyileştirmeyle her iki mimaride 100/100,
   153 istek ve FAT geçti. ARM64 tam çizim karşısında 12/12 RGB eşit.
+- 04.02–04.04 · İlk kısa kapı QEMU içinde 6,711 sn. Masa248 geçti.
+  Sabotaj158 ön denetimi, tus141 satır ekleme noktasının artık tekil
+  eşleşmediğini bildirdi. Düz yazı dalını yeniden ilk sıraya aldım.
+  İkinci denetimde tek bekleyen fark türetilmiş envanter. Masa254 geçti.

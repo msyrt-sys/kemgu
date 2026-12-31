@@ -12406,7 +12406,16 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     } }
                 }
                 dizi_yaz(oturumlar,no,t);
-                eğer komut_farki ve tam_kare ve t.pid==0 ve t.kutu.tur==0 ve t.konsol.y<t.gorunur_satir {
+                eğer değil tam_kare ve h.taban!=0 ve t.iskelet {
+                    için p: m.pencereler {
+                        eğer p.kimlik==m.odak {
+                            değişken sat: tam32=masa_alt(t.konsol.y,t.gorunur_satir-1);
+                            masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(p.x+8,
+                                p.y+masa_ic_ust(p,&t)+sat*16*t.olcek,p.gen-16,16*t.olcek));
+                        }
+                    }
+                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
+                } değilse eğer komut_farki ve tam_kare ve t.pid==0 ve t.kutu.tur==0 ve t.konsol.y<t.gorunur_satir {
                     belge_hucre_farki(&değişken h,&m,&t);
                     için p: m.pencereler {
                         eğer p.kimlik==m.odak {
@@ -12414,15 +12423,6 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             değişken ust: tam32=p.y+masa_ic_ust(p,&t);
                             masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(p.x+8,ust+eski_sat*dy,p.gen-16,dy));
                             masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(p.x+8,ust+t.konsol.y*dy,p.gen-16,dy));
-                        }
-                    }
-                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
-                } değilse eğer değil tam_kare ve h.taban!=0 ve t.iskelet {
-                    için p: m.pencereler {
-                        eğer p.kimlik==m.odak {
-                            değişken sat: tam32=masa_alt(t.konsol.y,t.gorunur_satir-1);
-                            masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(p.x+8,
-                                p.y+masa_ic_ust(p,&t)+sat*16*t.olcek,p.gen-16,16*t.olcek));
                         }
                     }
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
