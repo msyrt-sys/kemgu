@@ -587,7 +587,7 @@ tests/lig217/boz.py	53	?	aday	s = s[:m.start()]+m[0].replace(eski, yeni)+s[m.end
 tests/lig217/denetle.py	46	?	aday	yaz(d/'koruma.c', s.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig217/denetle.py	73	?	aday	ll = kem(d, s.replace(eski, yeni), 'agir')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig225/denetle.py	124	?	aday	return s.replace('\\nişlev ', '\\ndışa işlev '), adlar	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig265/boz.py	19	?	aday	yaz(f, kaynak.replace(iz, bag + ' yanlış ve ' + ifade))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig265/boz.py	23	?	aday	bozuk = bozuk.replace(iz, bag + ' yanlış ve ' + ifade)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig265/denetle.py	92	?	aday	yaz(f, kod.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig276/boz.py	18	?	aday	k.write_text(kaynak.replace(iz, 've yanlış '+iz), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig276/kapi.py	129	?	aday	f.write_text(kod.replace(a, b), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

@@ -10,13 +10,18 @@ from denetle import GIZLI, KORPUS, RT, ZAMAN, denetle, izler, kos, yaz
 def dene(d, eski, yeni='build/kemgu'):
     kaynak = Path('selfhost/codegen.kem').read_text(encoding='utf-8')
     f = d / 'boz.kem'
-    for i, iz in enumerate(('eğer dq.sayili ve dq.esit ve dq.artar',
-                            'eğer kirp_dene(p, idx)', 've yaprak_gom(p, idx, fname)')):
-        if kaynak.count(iz) != 1:
-            raise ValueError(iz)
-        # kirp_dene IR yazdığı için çağrıyı kısa devre ile engelle.
-        bag, ifade = iz.split(' ', 1)
-        yaz(f, kaynak.replace(iz, bag + ' yanlış ve ' + ifade))
+    # İki yanlı kırpmayı dz_kirp ya da kirp_dene üretir: ikisi birlikte kapanır.
+    for i, izi in enumerate((['eğer dq.sayili ve dq.esit ve dq.artar'],
+                             ['eğer kirp_dene(p, idx)', 've dz_kirp(p, a, p.cocuk[cb+i+1])'],
+                             ['ve yaprak_gom(p, idx, fname)'])):
+        bozuk = kaynak
+        for iz in izi:
+            if kaynak.count(iz) != 1:
+                raise ValueError(iz)
+            # Bu işlevler IR yazar: çağrıyı kısa devre ile engelle.
+            bag, ifade = iz.split(' ', 1)
+            bozuk = bozuk.replace(iz, bag + ' yanlış ve ' + ifade)
+        yaz(f, bozuk)
         ll = d / 'boz.ll'
         yaz(ll, kos('build/kurucu', '--llvm', '--tahliye', f))
         exe = d / 'boz'
@@ -29,7 +34,7 @@ def dene(d, eski, yeni='build/kemgu'):
         try:
             denetle(ir)
         except ValueError:
-            print('KIRMIZI', iz, izler(ir), flush=True)
+            print('KIRMIZI', *izi, izler(ir), flush=True)
         else:
             raise ValueError('Bozma kaçtı')
         exe.unlink()
