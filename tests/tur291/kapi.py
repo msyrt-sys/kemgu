@@ -97,7 +97,12 @@ def dersler(kok):
             kaynak = oku(BELGE / yol)
             calistir(kok / f"{n}-{dosya}", kaynak, hedef, n, dosya == "basla")
         yanlislar(kok, n, m, kaynak, retler[2*i:2*i+2])
-    print("25 örnek, 25 başlangıç, 25 çözüm, 50 ret, 24 erken kullanım reddi OK")
+    for ad in ("c", "python", "rust"):
+        m = oku(BELGE / f"{ad}.md")
+        iste(f"]({ad}.md)" in dizin and len(m.splitlines()) <= 30, ("geçiş", ad))
+        kod, cikti = ornek(m)
+        calistir(kok / ad, kod, cikti, "25", baslangic=True)
+    print("3 geçiş, 25 örnek, 25 başlangıç, 25 çözüm, 50 ret, 24 erken kullanım reddi OK")
 
 
 if __name__ == "__main__":

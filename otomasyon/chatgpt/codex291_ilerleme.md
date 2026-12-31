@@ -31,3 +31,9 @@ kavramları ilk dersleriyle eşledim. Örnek ve çözüm kendi konusunu
 göstermeli. Başlangıç o konuyu eksik bırakabilir. Derlenen 02–25
 örnekleri önceki derse alındığında 24/24 erken kullanım reddedildi.
 Seçim test_tumu.
+
+## 4 · 05.21 · Geçiş
+
+C, Python ve Rust sayfalarıyla 78 çalışan program, 6,78 sn.
+Üç ayrı derlenen bozma 5 ve 10, 3, Yer yok verdi. Üçü de beklenen
+çıktıdan ayrıldı. Bağlar 194 belgeyle geçti. Seçim test_tumu.

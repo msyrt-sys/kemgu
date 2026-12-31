@@ -54,3 +54,9 @@ Her sayfadaki Dizin bağlantısıyla buraya dönebilirsin.
 - [23 · Değere göre yol seç](23.md)
 - [24 · Değer olmayabilir](24.md)
 - [25 · Hatanın nedenini taşı](25.md)
+
+## Başka bir dilden geçiyorsan
+
+[C](c.md) · [Python](python.md) · [Rust](rust.md)
+
+Turu bitirince [ilk projeni kur](../Ilk_Proje.md).
