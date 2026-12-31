@@ -89,6 +89,7 @@ Dilin hangi birleşimlerde ölçüldüğü [doğruluk matrisinde](../docs/driver
 
 ## İşletim sistemi kullanan
 
+- [KEMGU-OS ile ilk oturum · ağsız QEMU denemesi](oturum/README.md)
 - [Masaüstünde kısa bir tur](kullanici/masa_turu.md)
 - [KEMGU-OS ile ilk gün](kullanici/ilk_gun.md)
 - [Masaüstü kısayolları](kullanici/kisayollar.md)

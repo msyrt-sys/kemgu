@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<title>KEMGU-OS ile bir oturum</title>
+<style>
+body {max-width: 42rem; margin: 3rem auto; padding: 0 1rem; font: 1.1rem/1.55 system-ui; color: #182d43}
+h2 {margin-top: 2em; border-top: 1px solid #aac3ce; padding-top: .6em}
+a {color: #005a80; margin-right: .8em}
+kbd, code, samp {font: .94em monospace; background: #edf5f8; padding: .1em .25em; overflow-wrap: anywhere}
+</style>
+</head>
+<body>
+<h1>KEMGU-OS ile bir oturum</h1>
+<p><a href="#dosya">Dosyalar</a> <a href="#ag">Ağ</a> <a href="#kabuk">Kabuk</a> <a href="#sorun">Sorun giderme</a></p>
+<p><a href="#kur">Kurulum</a> <a href="#ilk">İlk açılış</a> <a href="#masa">Masaüstü</a></p>
+<h2 id="kur">Kurulum ortamı</h2>
+<p>Linux üzerinde hazır KEMGU derleme ortamını kullan. ARM64 QEMU, GTK, Python 3 ve Pillow gerekir.</p>
+<p>Depo dizininde şu komutu çalıştır. İki pencereyi de açık tut.</p>
+<p><code>make -j1 -f Makefile -f tests/drivers/mk/285-kilavuz.mk kilavuz285</code></p>
+<p>Deneme diski build/ altında geçici olarak kurulur. Ağ kartı yoktur. Kapanışta bu diskteki notların silinir.</p>
+<h2 id="ilk">İlk açılış</h2>
+<p>Komutu verdiğin pencerede kemgu&gt; görünce <code>giris yon</code> yaz. PAROLA satırında <code>deneme43</code> gir. Bu hesap yalnız deneme imajına aittir.</p>
+<p>Her komutun sonunda <kbd>Enter</kbd> tuşuna bas. Grafik pencerede Terminal 1 görünür. Altta TR-Q yazdığını kontrol et.</p>
+<h2 id="masa">Masaüstü</h2>
+<p>Terminal 1 içinde <code>yardim</code> yaz. Kısa komut listesini görürsün. <code>pwd</code> ile bulunduğun klasörü öğren. <code>echo merhaba</code> yazınca merhaba çıkar.</p>
+<p class="ortak"><kbd>Super+F1</kbd> genel yardımı açar. <kbd>Esc</kbd> kapatır.</p>
+<p>Super, pencere logolu tuştur. Yardımda <kbd>PgDn</kbd> ile ilerle. Arama için aşağıdaki dosyayı aç.</p>
+<h2 id="dosya">Dosyalar</h2>
+<p class="ortak"><kbd>Alt+D</kbd> ile Dosyalar'ı aç. <kbd>F1</kbd> dizin yardımını gösterir.</p>
+<p><kbd>Esc</kbd> ile listeye dön. <kbd>F7</kbd> ile çöpü aç. Orada <kbd>F1</kbd> çöp işlemlerini gösterir. <kbd>Esc</kbd> ve ardından <kbd>F7</kbd> ile dön.</p>
+<p class="ortak"><kbd>Aşağı</kbd> ile oku.htm dosyasına gel. <kbd>Enter</kbd> ile aç.</p>
+<p>Metin tarayıcıda <kbd>Tab</kbd> ilk bağlantıyı seçer. <kbd>Enter</kbd> ile Dosyalar başlığına git. <kbd>Alt+Sol</kbd> ile geri dön.</p>
+<p><kbd>Ctrl+F</kbd> ile aramayı aç. <samp>pusula</samp> yazıp <kbd>Enter</kbd> ile bul. <kbd>F3</kbd> ile sonraki eşleşmeye geç.</p>
+<p><kbd>Alt+F4</kbd> ile tarayıcıyı kapat. Seçili dosyayı <kbd>Ctrl+C</kbd> ile kopyala. Aynı yerde <kbd>Ctrl+V</kbd> ile yapıştırmayı dene.</p>
+<p>Hedef zaten var uyarısı özgün dosyayı korur. <kbd>Esc</kbd> ile uyarıyı, <kbd>Alt+F4</kbd> ile Dosyalar'ı kapat.</p>
+<h2 id="ag">Ağ</h2>
+<p class="ortak"><kbd>Alt+A</kbd> ile Ayarlar'ı aç. <kbd>F1</kbd> ağ sayfasına geçer.</p>
+<p>Bu denemede “Ağ aygıtı bulunamadı” yazısı beklenir. 127.0.0.1 konuğun kendisidir. Çevrimdışı devam et.</p>
+<p><kbd>Alt+F4</kbd> ile Ayarlar'ı kapat. Terminal 1 öndeyken <kbd>Esc</kbd> ile masaüstünden çık.</p>
+<h2 id="kabuk">Seri kabuk</h2>
+<p>Komutu verdiğin ilk pencereye dön. kemgu&gt; işaretinden sonra aşağıdaki satırları sırayla yaz.</p>
+<p><code>yardim pwd</code> → <samp>pwd çalışma dizinini gösterir.</samp></p>
+<p><code>pwd</code> → <samp>/ev</samp></p>
+<p><code>ag durum</code> → <samp>DHCP 0 ip 0.0.0.0 dns 0.0.0.0</samp></p>
+<p><code>yaz not ilk</code> ile kısa bir not oluştur.</p>
+<p><code>cat not</code> → <samp>ilk</samp></p>
+<h2 id="sorun">Sorun giderme</h2>
+<p>Pusula sözcüğünü bulduysan arama çalışıyor. Sonuç yoksa Metin tarayıcıda oku.htm açık mı diye bak.</p>
+<p><code>yaz not son</code> → <samp>HATA var</samp></p>
+<p><code>cat not</code> → <samp>ilk</samp>. Önceki içerik durur. Yeni not için başka ad seç.</p>
+<p><code>cat yok</code> → <samp>HATA bulunamadi</samp></p>
+<p>Dosya adını ve klasörü denetle. <code>cat not</code> ile kendi notunu yeniden oku.</p>
+<p>İşin bitince seri kabukta <code>kapat</code> yaz. QEMU penceresi kapanır.</p>
+</body>
+</html>
