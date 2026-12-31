@@ -22311,7 +22311,9 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
     değişken lret: metin = dizi_al(p.lam_ret, qi);
     değişken i64_yolu: tam32 = 0;
     eğer metin_esit(lret, "i64") { i64_yolu = 1; }
-    eğer p.birim == 1 { yaz_str("define internal "); } değilse { yaz_str("define "); }   // [D-821]
+    // İçe aktarılan kapanışın adresi bu birimde kurulur. Dışarıya yalnız işlev değeri taşınır.
+    eğer (p.birim == 1) veya (p.ici_konak ve (metin_uzunluk(p.mod_onek) > 0)) { yaz_str("define internal "); }
+    değilse { yaz_str("define "); }
     yaz_str(lret); yaz_str(" @"); yaz_str(mad); yaz_str("(ptr %rho");
     eğer has_env == 1 { yaz_str(", ptr %env"); }
     // Parametreler: LAMBDA çocukları = PARAMETRE* + gövde (SON çocuk).
