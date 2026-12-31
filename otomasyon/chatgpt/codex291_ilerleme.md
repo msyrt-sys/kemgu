@@ -72,3 +72,10 @@ Koşulu doğru veya yanlış yapma, bütün küçük işaretlerini küçük eşi
 veya büyük eşit yapma. İlk sonuçlar ders sırasıyla 2, 2, 3, 1.
 En düşük üçüne 14 yaş, 6 stok, 9 ve 17 saat girdilerini ekledim.
 Sonuçlar 3, 3, 3, 3 oldu. calistir_tur291 10,07 sn.
+
+## Ek havuz · Üçüncü tur · 05.27
+
+Aynı üç çözümü bu kez sınırda çalıştırdım. 13 yaş, 5 stok, 8 ve 18
+saat girdileriyle küçük eşit hataları da yakalandı. Sonuç 4, 4, 3, 4.
+Seçim yine dokuz hedef. calistir_tur291 12,07 sn. Kontrol olarak
+tutulan 14. derste koşulu yanlış yapma hâlâ sessiz kaldı.
