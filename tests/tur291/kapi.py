@@ -1,6 +1,4 @@
 """Depo kökünde çalıştır. Örneği doğrudan okurun sayfasından al."""
-import sira
-
 import os
 from pathlib import Path
 import re
@@ -8,8 +6,9 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-BELGE = Path("belgeler/tur")
-DERSLER = [f"{i:02}" for i in range(1, 26)]
+import sira
+from sayfa import BELGE, DERSLER, DILLER, HTML, dogrula
+
 EK = ".exe" if os.name == "nt" else ""
 KEMGU = "build/kemgu" + EK
 
@@ -23,8 +22,8 @@ def oku(yol):
     return yol.read_text(encoding="utf-8")
 
 
-def kos(*komut, rc=0):
-    r = subprocess.run(komut, capture_output=True, stdin=subprocess.DEVNULL, timeout=6)
+def kos(*komut, rc=0, girdi=None):
+    r = subprocess.run(komut, capture_output=True, input=girdi, timeout=6)
     iste(r.returncode == rc, (komut, r.returncode, r.stdout[:300], r.stderr))
     return r
 
@@ -72,6 +71,31 @@ def yanlislar(kok, n, m, cozum, satirlar):
              ("tanı", n, parca, yerler, tani))
 
 
+def goruntule(kok):
+    # Dalga 264 üretim okuyucusu her harfin kodunu, biçimini, bağını ve
+    # 31/79 sütundaki satır uçlarını basar. Python düzeni bağımsız hesaplar.
+    d = dogrula()
+    ir = kok / "oku.ll"
+    ir.write_bytes(kos(KEMGU, "--llvm", "tests/html264/oku.kem.in").stdout)
+    program = kok / ("oku" + EK)
+    kos("clang", ir, "build/kdl_runtime.o", "build/kdl_runtime_mmio.o",
+        "-lm", "-pthread", "-o", program)
+    r = kos(program.resolve(), girdi=HTML.read_bytes())
+    gelen = r.stdout.decode().splitlines()
+    beklenen = [d.baslik, *d.bag]
+    for ad, i in d.capa:
+        beklenen.extend((ad, str(i)))
+    for c, bicim, bag in d.harf:
+        beklenen.extend(map(str, (ord(c), bicim, bag)))
+    for en in (31, 79):
+        for i, j in d.satirlar(en):
+            beklenen.extend((str(i), str(j)))
+    for i, (a, b) in enumerate(zip(gelen, beklenen, strict=True)):
+        iste(a == b, ("görüntüleyici", i, a, b))
+    iste(not r.stderr, r.stderr)
+    print("KEMGU-OS", len(d.harf), "harf ve biçim eşit")
+
+
 def dersler(kok):
     retler = oku(Path("tests/tur291/yanlis.tsv")).splitlines()[1:]
     iste(len(retler) == 50, "50 yanlış")
@@ -97,7 +121,7 @@ def dersler(kok):
             kaynak = oku(BELGE / yol)
             calistir(kok / f"{n}-{dosya}", kaynak, hedef, n, dosya == "basla")
         yanlislar(kok, n, m, kaynak, retler[2*i:2*i+2])
-    for ad in ("c", "python", "rust"):
+    for ad in DILLER:
         m = oku(BELGE / f"{ad}.md")
         iste(f"]({ad}.md)" in dizin and len(m.splitlines()) <= 30, ("geçiş", ad))
         kod, cikti = ornek(m)
@@ -109,4 +133,5 @@ if __name__ == "__main__":
     bas = monotonic()
     with TemporaryDirectory(dir="build", prefix="tur291-") as td:
         dersler(Path(td))
+        goruntule(Path(td))
     print(f"TUR291 OK {monotonic() - bas:.2f} sn")

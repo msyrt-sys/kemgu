@@ -37,3 +37,18 @@ Seçim test_tumu.
 C, Python ve Rust sayfalarıyla 78 çalışan program, 6,78 sn.
 Üç ayrı derlenen bozma 5 ve 10, 3, Yer yok verdi. Üçü de beklenen
 çıktıdan ayrıldı. Bağlar 194 belgeyle geçti. Seçim test_tumu.
+
+## 5 · 05.24 · HTML
+
+İlk kopya 41.938 bayt, 261 bağ, 79 çapa. Üretim okuyucusuyla
+23.412 harf, biçimler, bağlar ve 31/79 sütundaki satır uçları
+eşleşti. 79 sütunda en uzun bölüm 20 satır. Konak 7,87 sn.
+Bozmalarda geçersiz ilk hedef, yinelenen kimlik, 33 satırlık ders
+ve 64 KiB aşımı reddedildi. Bağlar geçti. Seçim test_tumu.
+
+ARM64 TCG konuğunda geçici FAT üzerindeki tur.html açıldı.
+Açılış, Tab, Enter, geri, son ve arama 6/6. FAT'a giden kopyanın
+ilk hedefi 01 yerine 02 olunca sec ve git RET verdi, öteki dört
+adım geçti. calistir_html273 ayrıca ARM64 ve x86_64 için 74/74
+olay, hazırlık dahil 138 sn. Önkoşuldaki dört düşük RAM açılışında
+üst bellek atlandı. Dört başka iz bir sınamanın kendi sayacıydı.

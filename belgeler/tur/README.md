@@ -15,6 +15,10 @@ Parantezdeki kod ilk hata iletisine aittir.
 Çıktıda eğik çizgi yeni satırı gösterir. Noktalı virgül komutu bitirir.
 Her sayfadaki Dizin bağlantısıyla buraya dönebilirsin.
 
+[Tek dosyalık turu](tur.html) KEMGU-OS görüntüleyicisinde açabilirsin.
+Tab ile bağlantıyı seç, Enter ile git. Alt ve sol ok ile geri dön.
+Bu dosyada örnekler, başlangıçlar ve çözümler birlikte bulunur.
+
 ## İlk program
 
 - [01 · İlk satır](01.md)

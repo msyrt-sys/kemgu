@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>KEMGU dil turu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{max-width:44rem;margin:auto;padding:1rem;color:#172f35;background:#faf9f5;font:17px/1.45 system-ui}
+h1,h2,h3{color:#0a534f;line-height:1.2} h2{margin-top:2rem}
+a{color:#075997;text-underline-offset:.17em} a:focus{outline:3px solid #cc6611}
+p{margin:.45rem 0} pre{overflow:auto;padding:.8rem;background:#14343a;color:white;border-radius:.4rem}
+section{margin-top:2em;border-top:1px solid #afc9c0} :target{border-color:#b44817}
+</style></head><body>
+<section id="README">
+<h1>KEMGU dil turu</h1>
+<p>İlk saati beş durakta geçir. Her derste önce çıktıyı tahmin et.</p>
+<p>Örneği dene.kem adlı boş bir dosyaya kopyala. Linux'ta ilk saat paketini</p>
+<p>kurduktan sonra dosyanı kaydettiğin dizinde şu komutu çalıştır.</p>
+<pre><code>kemgu calistir dene.kem
+</code></pre>
+<p>Başlangıç bağlantısındaki programı aynı dosyaya kopyala. Çalıştır ve değiştir.</p>
+<p>Okun solunda ilk çıktıyı, sağında hedefi görürsün. Sonra çözümle karşılaştır.</p>
+<p>İki yanlışı ayrı ayrı denemek için çözümde ilgili parçayı listedekiyle değiştir.</p>
+<p>Parantezdeki kod ilk hata iletisine aittir.</p>
+<p>Çıktıda eğik çizgi yeni satırı gösterir. Noktalı virgül komutu bitirir.</p>
+<p>Her sayfadaki Dizin bağlantısıyla buraya dönebilirsin.</p>
+<p>Tek dosyalık turu KEMGU-OS görüntüleyicisinde açabilirsin.</p>
+<p>Tab ile bağlantıyı seç, Enter ile git. Alt ve sol ok ile geri dön.</p>
+<p>Bu dosyada örnekler, başlangıçlar ve çözümler birlikte bulunur.</p>
+<h3>İlk program</h3>
+<p>• <a href="#01">01 · İlk satır</a></p>
+<p>• <a href="#02">02 · Sayı yazdır</a></p>
+<p>• <a href="#03">03 · Bir değere ad ver</a></p>
+<p>• <a href="#04">04 · Toplama</a></p>
+<p>• <a href="#05">05 · Değeri güncelle</a></p>
+<h3>Sayılar ve metin</h3>
+<p>• <a href="#06">06 · Çarpma</a></p>
+<p>• <a href="#07">07 · Tam bölme</a></p>
+<p>• <a href="#08">08 · Kalanı bul</a></p>
+<p>• <a href="#09">09 · Metni sakla</a></p>
+<p>• <a href="#10">10 · Metnin bayt sayısı</a></p>
+<h3>Kararlar</h3>
+<p>• <a href="#11">11 · Koşullu komut</a></p>
+<p>• <a href="#12">12 · Karşılaştırma</a></p>
+<p>• <a href="#13">13 · Koşulu sakla</a></p>
+<p>• <a href="#14">14 · İkinci yol</a></p>
+<p>• <a href="#15">15 · İki koşulu birleştir</a></p>
+<h3>Tekrar ve işlevler</h3>
+<p>• <a href="#16">16 · Koşulla tekrarla</a></p>
+<p>• <a href="#17">17 · Bir işlev tanımla</a></p>
+<p>• <a href="#18">18 · İki girdi al</a></p>
+<p>• <a href="#19">19 · Tipi derleyici bulsun</a></p>
+<p>• <a href="#20">20 · Diziden oku</a></p>
+<h3>Diziler ve durumlar</h3>
+<p>• <a href="#21">21 · Öğeleri say</a></p>
+<p>• <a href="#22">22 · Her öğeyi gez</a></p>
+<p>• <a href="#23">23 · Değere göre yol seç</a></p>
+<p>• <a href="#24">24 · Değer olmayabilir</a></p>
+<p>• <a href="#25">25 · Hatanın nedenini taşı</a></p>
+<h3>Başka bir dilden geçiyorsan</h3>
+<p><a href="#c">C</a> · <a href="#python">Python</a> · <a href="#rust">Rust</a></p>
+<p>Turu bitirince ilk projeni kur.</p>
+</section>
+<section id="01">
+<h2>01 · İlk satır</h2>
+<p>Program main ile başlar. yazdir_metin tırnak içindeki yazıyı bir satıra basar.</p>
+<p>Her komutu noktalı virgülle bitir. ver 0 başarıyla çıkar.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    yazdir_metin("Merhaba");
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>Merhaba</code></p>
+<p><strong>Dene</strong> · Tabeladaki yazıyı Geç yap.</p>
+<p><a href="#01basla">Başlangıç</a> <code>Dur</code> → <a href="#01cozum">Çözüm</a> <code>Geç</code></p>
+<p>• <code>Geç</code> (T002) Yazıyı tırnak içine al, yoksa ad aranır.</p>
+<p>• <code>yazdır_metin</code> (T002) Ad bulunamadı. Noktalı i kullan.</p>
+<p><a href="#README">Dizin</a> · <a href="#02">İleri</a></p>
+</section>
+<section id="02">
+<h2>02 · Sayı yazdır</h2>
+<p>tam32 işaretli bir tam sayıdır. yazdir_tam bu sayıyı bir satıra basar.</p>
+<p>Sayıyı tırnak içine alırsan yazıya dönüşür.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    yazdir_tam(12);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>12</code></p>
+<p><strong>Dene</strong> · Otobüsün yeni hat numarası 23. Ekranı güncelle.</p>
+<p><a href="#02basla">Başlangıç</a> <code>8</code> → <a href="#02cozum">Çözüm</a> <code>23</code></p>
+<p>• <code>"23"</code> (T001) Sayı bekleniyor. Tırnakları kaldır.</p>
+<p>• <code>yazdir_tam()</code> (T010) Yazılacak sayıyı paranteze koy.</p>
+<p><a href="#01">Geri</a> · <a href="#README">Dizin</a> · <a href="#03">İleri</a></p>
+</section>
+<section id="03">
+<h2>03 · Bir değere ad ver</h2>
+<p>değişken ile bir ad seç. İki noktadan sonra tipi, eşittenden sonra değeri yaz.</p>
+<p>Adı kullandığında program o değeri okur.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken kat: tam32 = 4;
+    yazdir_tam(kat);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>4</code></p>
+<p><strong>Dene</strong> · sıra adını iki yerde koltuk yap. Dokuzuncu koltuğu göster.</p>
+<p><a href="#03basla">Başlangıç</a> <code>2</code> → <a href="#03cozum">Çözüm</a> <code>9</code></p>
+<p>• <code>(sıra)</code> (T002) Eski ad kaldı. Yeni adı iki yerde de kullan.</p>
+<p>• <code>= "9"</code> (T001) Koltuğun tipi tam32. Sayıyı tırnaksız yaz.</p>
+<p><a href="#02">Geri</a> · <a href="#README">Dizin</a> · <a href="#04">İleri</a></p>
+</section>
+<section id="04">
+<h2>04 · Toplama</h2>
+<p>Artı işareti iki sayıyı toplar. Önce parantezin içi hesaplanır,</p>
+<p>sonra yazdir_tam sonucu yazar.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken dolu: tam32 = 6;
+    yazdir_tam(dolu + 2);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>8</code></p>
+<p><strong>Dene</strong> · On bir yolcuya dört kişi katıldı. Yeni toplamı bir toplama ile yazdır.</p>
+<p><a href="#04basla">Başlangıç</a> <code>11</code> → <a href="#04cozum">Çözüm</a> <code>15</code></p>
+<p>• <code>dolu + "4"</code> (T003) İki sayı topla. Tırnak içi metindir.</p>
+<p>• <code>dolu, 4</code> (T010) Virgül iki girdi verir. Araya artı koy.</p>
+<p><a href="#03">Geri</a> · <a href="#README">Dizin</a> · <a href="#05">İleri</a></p>
+</section>
+<section id="05">
+<h2>05 · Değeri güncelle</h2>
+<p>Atamada önce sağ tarafı hesapla. Sonucu soldaki ada yaz.</p>
+<p>Aynı adı yeniden tanımlaman gerekmez.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken puan: tam32 = 5;
+    puan = puan + 1;
+    yazdir_tam(puan);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>6</code></p>
+<p><strong>Dene</strong> · Puanı üçle değiştirmek yerine eski puana üç ekle.</p>
+<p><a href="#05basla">Başlangıç</a> <code>3</code> → <a href="#05cozum">Çözüm</a> <code>10</code></p>
+<p>• <code>puan += 3</code> (P101) Güncellemeyi açık atamayla yaz.</p>
+<p>• <code>puan = Puan</code> (T002) Büyük harf başka bir ad başlatır.</p>
+<p><a href="#04">Geri</a> · <a href="#README">Dizin</a> · <a href="#06">İleri</a></p>
+</section>
+<section id="06">
+<h2>06 · Çarpma</h2>
+<p>Yıldız işareti çarpar. Çarpma toplamadan önce yapılır.</p>
+<p>Burada her paket aynı sayıda kalem içerir.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken paket: tam32 = 3;
+    yazdir_tam(paket * 4);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>12</code></p>
+<p><strong>Dene</strong> · Beş paketin her birinde altı kalem var. İki de tek kalem ekle.</p>
+<p><a href="#06basla">Başlangıç</a> <code>7</code> → <a href="#06cozum">Çözüm</a> <code>32</code></p>
+<p>• <code>paket x 6</code> (P122) Çağrı yarım görünür. Çarpma için yıldız koy.</p>
+<p>• <code>paket * "6"</code> (T003) Paket sayısını bir sayıyla çarp.</p>
+<p><a href="#05">Geri</a> · <a href="#README">Dizin</a> · <a href="#07">İleri</a></p>
+</section>
+<section id="07">
+<h2>07 · Tam bölme</h2>
+<p>İki pozitif tam sayıyı böldüğünde yalnız tam bölüm kalır.</p>
+<p>On dört yumurtadan iki tam altılı kutu çıkar.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken adet: tam32 = 14;
+    yazdir_tam(adet / 6);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>2</code></p>
+<p><strong>Dene</strong> · 23 yumurta için dörtlü kutu kullan. Kaç kutu tamamen dolar?</p>
+<p><a href="#07basla">Başlangıç</a> <code>3</code> → <a href="#07cozum">Çözüm</a> <code>5</code></p>
+<p>• <code>adet / "4"</code> (T003) Bölen de bir sayı olmalı.</p>
+<p>• <code>adet / kutu</code> (T002) kutu adı tanımsız. Kapasiteyi sayı olarak ver.</p>
+<p><a href="#06">Geri</a> · <a href="#README">Dizin</a> · <a href="#08">İleri</a></p>
+</section>
+<section id="08">
+<h2>08 · Kalanı bul</h2>
+<p>Yüzde işareti bölmeden artanı verir. On dört yumurtayı</p>
+<p>altışar ayırınca iki yumurta dışarıda kalır.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken adet: tam32 = 14;
+    yazdir_tam(adet % 6);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>2</code></p>
+<p><strong>Dene</strong> · Dörtlü kutular dolduktan sonra kaç yumurta artar? İşlemi değiştir.</p>
+<p><a href="#08basla">Başlangıç</a> <code>5</code> → <a href="#08cozum">Çözüm</a> <code>3</code></p>
+<p>• <code>adet mod 4</code> (P122) Çağrı yarım görünür. Kalan için % kullan.</p>
+<p>• <code>adet % "4"</code> (T003) Tırnaklı bölen yerine sayı kullan.</p>
+<p><a href="#07">Geri</a> · <a href="#README">Dizin</a> · <a href="#09">İleri</a></p>
+</section>
+<section id="09">
+<h2>09 · Metni sakla</h2>
+<p>metin tipindeki bir ada tırnak içinde yazı ver.</p>
+<p>Adı tırnaksız yazarsan sakladığın yazıyı alırsın.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken durak: metin = "İskele";
+    yazdir_metin(durak);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>İskele</code></p>
+<p><strong>Dene</strong> · Durak adını değişkenden oku. Ekranda durak sözcüğü kalmasın.</p>
+<p><a href="#09basla">Başlangıç</a> <code>durak</code> → <a href="#09cozum">Çözüm</a> <code>Çarşı</code></p>
+<p>• <code>Çarşı</code> (T002) Durak adını tırnakla sınırla.</p>
+<p>• <code>(Durak)</code> (T002) Küçük harfle tanımladığın adı koru.</p>
+<p><a href="#08">Geri</a> · <a href="#README">Dizin</a> · <a href="#10">İleri</a></p>
+</section>
+<section id="10">
+<h2>10 · Metnin bayt sayısı</h2>
+<p>metin_uzunluk UTF-8 baytlarını sayar. Ç iki bayt, a ve y birer bayt tutar.</p>
+<p>Bu yüzden Çay üç harf olsa da sonuç dörttür.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken ad: metin = "Çay";
+    yazdir_tam(metin_uzunluk(ad));
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>4</code></p>
+<p><strong>Dene</strong> · İğde adının kapladığı yeri ölç. İ ve ğ ikişer bayt tutar.</p>
+<p><a href="#10basla">Başlangıç</a> <code>2</code> → <a href="#10cozum">Çözüm</a> <code>6</code></p>
+<p>• <code>metin_uzunluk(6)</code> (T001) Uzunluğu değil, ölçülecek metni ver.</p>
+<p>• <code>metin_uzunluk()</code> (T010) Ölçülecek ad eksik.</p>
+<p><a href="#09">Geri</a> · <a href="#README">Dizin</a> · <a href="#11">İleri</a></p>
+</section>
+<section id="11">
+<h2>11 · Koşullu komut</h2>
+<p>eğer doğru ile çalışırsa süslü ayraçların içini yürütür. yanlış ile atlar.</p>
+<p>Son satırdaki sayı her iki durumda da yazılır.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    eğer doğru { yazdir_metin("Hazır"); }
+    yazdir_tam(1);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>Hazır / 1</code></p>
+<p><strong>Dene</strong> · İkinci kapının geçiş iznini aç. Sayıdan önce Geç yazsın.</p>
+<p><a href="#11basla">Başlangıç</a> <code>2</code> → <a href="#11cozum">Çözüm</a> <code>Geç / 2</code></p>
+<p>• <code>eğer 1</code> (T021) Koşula sayı yerine doğru yaz.</p>
+<p>• <code>eğer "doğru"</code> (T021) Tırnakları kaldır. Koşul metin alamaz.</p>
+<p><a href="#10">Geri</a> · <a href="#README">Dizin</a> · <a href="#12">İleri</a></p>
+</section>
+<section id="12">
+<h2>12 · Karşılaştırma</h2>
+<p>Küçüktür işareti iki sayıyı karşılaştırır. İki sayı eşitse sonuç yanlış olur.</p>
+<p>Sekiz ondan küçük olduğu için ilk yolcu indirim alır.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken yaş: tam32 = 8;
+    eğer yaş &lt; 10 { yazdir_metin("İndirim"); }
+    yazdir_tam(yaş);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>İndirim / 8</code></p>
+<p><strong>Dene</strong> · İndirim sınırı 13 yaş oldu. On iki yaşındaki yolcuyu yeniden dene.</p>
+<p><a href="#12basla">Başlangıç</a> <code>12</code> → <a href="#12cozum">Çözüm</a> <code>İndirim / 12</code></p>
+<p>• <code>yaş &lt; "13"</code> (T003) Yaşı başka bir sayıyla karşılaştır.</p>
+<p>• <code>yaş</code> (T021) Yaş tek başına koşul olamaz.</p>
+<p><a href="#11">Geri</a> · <a href="#README">Dizin</a> · <a href="#13">İleri</a></p>
+</section>
+<section id="13">
+<h2>13 · Koşulu sakla</h2>
+<p>mantıksal iki değer alır. doğru ve yanlış tırnaksız yazılır.</p>
+<p>Karşılaştırma sonucunu bir ada bağlayıp koşulda kullanabilirsin.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken stok: tam32 = 1;
+    değişken az: mantıksal = stok &lt; 3;
+    eğer az { yazdir_metin("Sipariş"); }
+    yazdir_tam(stok);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>Sipariş / 1</code></p>
+<p><strong>Dene</strong> · az değerini stok beşin altına düştüğünde doğru olacak şekilde hesapla.</p>
+<p><a href="#13basla">Başlangıç</a> <code>4</code> → <a href="#13cozum">Çözüm</a> <code>Sipariş / 4</code></p>
+<p>• <code>"az"</code> (T001) Metin yerine karşılaştırmanın sonucunu sakla.</p>
+<p>• <code>stok</code> (T001) Stok sayı verir. Sınırla karşılaştır.</p>
+<p><a href="#12">Geri</a> · <a href="#README">Dizin</a> · <a href="#14">İleri</a></p>
+</section>
+<section id="14">
+<h2>14 · İkinci yol</h2>
+<p>değilse yalnız koşul yanlış olduğunda çalışır. İki yoldan biri seçilir.</p>
+<p>Eşik değeri de ikinci yola gider.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken tutar: tam32 = 80;
+    eğer tutar &lt; 50 { yazdir_metin("Ücretli"); }
+    değilse { yazdir_metin("Ücretsiz"); }
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>Ücretsiz</code></p>
+<p><strong>Dene</strong> · Kargo 40 liradan başlayarak ücretsiz. Eşiği düzelt ve sınırda dene.</p>
+<p><a href="#14basla">Başlangıç</a> <code>Ücretli</code> → <a href="#14cozum">Çözüm</a> <code>Ücretsiz</code></p>
+<p>• <code>tutar &lt; sınır</code> (T002) Tanımsız sınır yerine 40 yaz.</p>
+<p>• <code>else</code> (P131) İkinci kolu değilse ile başlat.</p>
+<p><a href="#13">Geri</a> · <a href="#README">Dizin</a> · <a href="#15">İleri</a></p>
+</section>
+<section id="15">
+<h2>15 · İki koşulu birleştir</h2>
+<p>ve iki taraf da doğruysa doğru verir.</p>
+<p>Örnekte hem alt hem üst sınıra bakıyoruz.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken saat: tam32 = 12;
+    eğer 8 &lt; saat ve saat &lt; 18 { yazdir_metin("Açık"); }
+    değilse { yazdir_metin("Kapalı"); }
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>Açık</code></p>
+<p><strong>Dene</strong> · Dükkân 9 ile 17 arasında açık. Sabah yediyi dışarıda bırak.</p>
+<p><a href="#15basla">Başlangıç</a> <code>Açık</code> → <a href="#15cozum">Çözüm</a> <code>Kapalı</code></p>
+<p>• <code>8 &lt; "saat"</code> (T003) Sol koşulda metin yerine saati kullan.</p>
+<p>• <code>ve saat</code> (T004) Sağda da bir karşılaştırma gerekli.</p>
+<p><a href="#14">Geri</a> · <a href="#README">Dizin</a> · <a href="#16">İleri</a></p>
+</section>
+<section id="16">
+<h2>16 · Koşulla tekrarla</h2>
+<p>iken her turdan önce koşulu sınar. Sayaç artmazsa döngü bitmeyebilir.</p>
+<p>Burada i sınır değerine ulaşınca durur.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken i: tam32 = 0;
+    iken i &lt; 3 {
+        i = i + 1;
+    }
+    yazdir_tam(i);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>3</code></p>
+<p><strong>Dene</strong> · Birden başla ve en az altıya ulaşana dek ikişer ilerle. Son sayıyı yaz.</p>
+<p><a href="#16basla">Başlangıç</a> <code>6</code> → <a href="#16cozum">Çözüm</a> <code>7</code></p>
+<p>• <code>i += 2</code> (P101) Artışı açık atamayla yaz.</p>
+<p>• <code>iken i</code> (T021) Sayaç tek başına koşul olamaz.</p>
+<p><a href="#15">Geri</a> · <a href="#README">Dizin</a> · <a href="#17">İleri</a></p>
+</section>
+<section id="17">
+<h2>17 · Bir işlev tanımla</h2>
+<p>Girdinin adı ve tipi paranteze gelir. Okun sağı dönüş tipidir.</p>
+<p>ver sonucu çağrının yapıldığı yere yollar.</p>
+<pre><code>işlev iki_kat(n: tam32) -&gt; tam32 { ver n * 2; }
+işlev main() -&gt; tam32 {
+    yazdir_tam(iki_kat(6));
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>12</code></p>
+<p><strong>Dene</strong> · üç_kat her girdiyi üçle çarpsın. Çağrıyı koru.</p>
+<p><a href="#17basla">Başlangıç</a> <code>5</code> → <a href="#17cozum">Çözüm</a> <code>15</code></p>
+<p>• <code>ver "üç"</code> (T020) Dönüş tipi sayı. Çarpımı ver.</p>
+<p>• <code>üç_kat()</code> (T010) Çarpılacak sayı eksik.</p>
+<p><a href="#16">Geri</a> · <a href="#README">Dizin</a> · <a href="#18">İleri</a></p>
+</section>
+<section id="18">
+<h2>18 · İki girdi al</h2>
+<p>Virgül girdileri ayırır. Çağrıdaki ilk değer ilk ada bağlanır.</p>
+<p>Bölmede sırayı değiştirmek sonucu değiştirir.</p>
+<pre><code>işlev pay(adet: tam32, kişi: tam32) -&gt; tam32 {
+    ver adet / kişi;
+}
+işlev main() -&gt; tam32 {
+    yazdir_tam(pay(14, 3));
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>4</code></p>
+<p><strong>Dene</strong> · 21 bilyeyi beş kişiye paylaştır. Çağrıdaki sırayı düzelt.</p>
+<p><a href="#18basla">Başlangıç</a> <code>0</code> → <a href="#18cozum">Çözüm</a> <code>4</code></p>
+<p>• <code>21</code> (T010) Kişi sayısını da ver.</p>
+<p>• <code>21, "5"</code> (T001) İkinci girdi de tam sayı olmalı.</p>
+<p><a href="#17">Geri</a> · <a href="#README">Dizin</a> · <a href="#19">İleri</a></p>
+</section>
+<section id="19">
+<h2>19 · Tipi derleyici bulsun</h2>
+<p>Tipi yazmazsan derleyici onu sağ taraftan çıkarır.</p>
+<p>Burada bir tam sayıya ve bir metne ad veriyoruz.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken hat = 2;
+    değişken yön = "Liman";
+    yazdir_tam(hat);
+    yazdir_metin(yön);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>2 / Liman</code></p>
+<p><strong>Dene</strong> · İki tip açıklamasını da kaldır. Gar hattının numarasını 8 yap.</p>
+<p><a href="#19basla">Başlangıç</a> <code>3 / Gar</code> → <a href="#19cozum">Çözüm</a> <code>8 / Gar</code></p>
+<p>• <code>Gar</code> (T002) Metni tırnakla yaz ki ad aranmasın.</p>
+<p>• <code>= "8"</code> (T001) Tırnak, çıkarılan tipi metin yapar.</p>
+<p><a href="#18">Geri</a> · <a href="#README">Dizin</a> · <a href="#20">İleri</a></p>
+</section>
+<section id="20">
+<h2>20 · Diziden oku</h2>
+<p>Köşeli ayraçlar aynı tipteki öğeleri sırayla toplar. İlk konum sıfırdır.</p>
+<p>Üç öğeli dizinin son konumu ikidir. Ada eklenen ayraç konumu seçer.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken hatlar = [4, 7, 12];
+    yazdir_tam(hatlar[0]);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>4</code></p>
+<p><strong>Dene</strong> · Son hattı konumuyla seç. Diziye dokunma.</p>
+<p><a href="#20basla">Başlangıç</a> <code>7</code> → <a href="#20cozum">Çözüm</a> <code>12</code></p>
+<p>• <code>hatlar["2"]</code> (T005) Konum için sayı kullan.</p>
+<p>• <code>hatlar</code> (T001) Bütün dizi yerine tek öğe seç.</p>
+<p><a href="#19">Geri</a> · <a href="#README">Dizin</a> · <a href="#21">İleri</a></p>
+</section>
+<section id="21">
+<h2>21 · Öğeleri say</h2>
+<p>dizi_boyut öğe sayısını verir. Bunun için tipi Dizi&lt;tam32&gt; diye yaz.</p>
+<p>Açılı ayraçlar içindeki tam32 her öğenin tipidir.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken yük: Dizi&lt;tam32&gt; = [9, 8];
+    yazdir_tam(dizi_boyut(yük));
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>2</code></p>
+<p><strong>Dene</strong> · Yüklerin ağırlığından bağımsız olarak kaç parça olduğunu yazdır.</p>
+<p><a href="#21basla">Başlangıç</a> <code>5</code> → <a href="#21cozum">Çözüm</a> <code>4</code></p>
+<p>• <code>yük</code> (G003) Boyu okumak için dizi tipini açık yaz.</p>
+<p>• <code>dizi_boyut()</code> (T010) Hangi dizinin sayılacağını belirt.</p>
+<p><a href="#20">Geri</a> · <a href="#README">Dizin</a> · <a href="#22">İleri</a></p>
+</section>
+<section id="22">
+<h2>22 · Her öğeyi gez</h2>
+<p>için sırayla her öğeyi geçici bir ada bağlar.</p>
+<p>Her turda bu değeri toplama ekle.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken akım = [2, 3];
+    değişken toplam: tam32 = 0;
+    için ölçüm: akım { toplam = toplam + ölçüm; }
+    yazdir_tam(toplam);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>5</code></p>
+<p><strong>Dene</strong> · Sayaç ölçüm adedini veriyor. Ölçümlerin toplamını verecek şekilde düzelt.</p>
+<p><a href="#22basla">Başlangıç</a> <code>3</code> → <a href="#22cozum">Çözüm</a> <code>17</code></p>
+<p>• <code>ölçüm in akım</code> (P201) Geçici addan sonra iki nokta koy.</p>
+<p>• <code>+ akım</code> (T003) Diziyi değil, o turun öğesini ekle.</p>
+<p><a href="#21">Geri</a> · <a href="#README">Dizin</a> · <a href="#23">İleri</a></p>
+</section>
+<section id="23">
+<h2>23 · Değere göre yol seç</h2>
+<p>eşleş kolları sırayla dener. Okun solu aranacak değer, sağı yapılacak iştir.</p>
+<p>Alt çizgi geriye kalan her değeri karşılar.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken kat: tam32 = 2;
+    eşleş kat {
+        0 =&gt; { yazdir_metin("Giriş"); }
+        _ =&gt; { yazdir_metin("Üst"); }
+    }
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>Üst</code></p>
+<p><strong>Dene</strong> · Giriş katı sıfır. İlk kolun aradığı katı düzelt.</p>
+<p><a href="#23basla">Başlangıç</a> <code>Üst</code> → <a href="#23cozum">Çözüm</a> <code>Giriş</code></p>
+<p>• <code>0 -&gt;</code> (P220) Kol için eşittenden sonra büyüktür yaz.</p>
+<p>• <code>eşleş Kat</code> (T002) Denetlenen ad küçük harfle başlıyor.</p>
+<p><a href="#22">Geri</a> · <a href="#README">Dizin</a> · <a href="#24">İleri</a></p>
+</section>
+<section id="24">
+<h2>24 · Değer olmayabilir</h2>
+<p>seçimlik bir değer saklayabilir ya da boş kalabilir.</p>
+<p>değer kolunda n sayıyı alır. hiç kolunda sayı yoktur.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken sıra: seçimlik&lt;tam32&gt; = değer(6);
+    eşleş sıra {
+        değer(n) =&gt; { yazdir_tam(n); }
+        hiç =&gt; { yazdir_metin("Boş"); }
+    }
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>6</code></p>
+<p><strong>Dene</strong> · Sıfır da bir sıra numarasıdır. Numara olmadığını belirt.</p>
+<p><a href="#24basla">Başlangıç</a> <code>0</code> → <a href="#24cozum">Çözüm</a> <code>Boş</code></p>
+<p>• <code>= "hiç"</code> (T001) Değer yoksa tırnaksız hiç yaz.</p>
+<p>• <code>= değer("0")</code> (T001) İçeride sayı bekleniyor. Boşsa hiç yaz.</p>
+<p><a href="#23">Geri</a> · <a href="#README">Dizin</a> · <a href="#25">İleri</a></p>
+</section>
+<section id="25">
+<h2>25 · Hatanın nedenini taşı</h2>
+<p>sonuç içinde ilk tip başarıya, ikincisi hataya aittir.</p>
+<p>tamam sayıyı taşır. hata ise neyin yanlış gittiğini söyler.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken bilet: sonuç&lt;tam32, metin&gt; = tamam(12);
+    eşleş bilet {
+        tamam(no) =&gt; { yazdir_tam(no); }
+        hata(neden) =&gt; { yazdir_metin(neden); }
+    }
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>12</code></p>
+<p><strong>Dene</strong> · Satış yapılamadı. Sıfır numaralı bilet yerine Dolu hatası döndür.</p>
+<p><a href="#25basla">Başlangıç</a> <code>0</code> → <a href="#25cozum">Çözüm</a> <code>Dolu</code></p>
+<p>• <code>hata(1)</code> (T001) İkinci tip metin. Nedeni yazıyla ver.</p>
+<p>• <code>tamam("Dolu")</code> (T001) Başarı sayı bekler. Nedeni hata ile taşı.</p>
+<p><a href="#24">Geri</a> · <a href="#README">Dizin</a></p>
+</section>
+<section id="c">
+<h2>C biliyorsan</h2>
+<p>İlk denemede iki pakete birer etiket ekle. C'deki <code>int etiket(int n)</code></p>
+<p>yerine adı öne al. Parametre tipi addan sonra, dönüş tipi oktan sonra</p>
+<p>gelir. <code>return</code> için <code>ver</code> yaz. main yine çıkış kodu verir.</p>
+<pre><code>işlev etiket(n: tam32) -&gt; tam32 { ver n + 1; }
+işlev main() -&gt; tam32 {
+    değişken paket: Dizi&lt;tam32&gt; = [3, 8];
+    için adet: paket { yazdir_tam(etiket(adet)); }
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>4 / 9</code></p>
+<p>• <code>printf</code> biçim dizgisi gerekmez. yazdir_tam bir sayı ve satır sonu yazar.</p>
+<p>• <code>i++</code> yerine <code>i = i + 1;</code> yaz. Yalnız değer gerekiyorsa için yeterli.</p>
+<p>• Sıfırdan başlayan konum tanıdık gelecek. Boy için dizi_boyut kullan.</p>
+<p>• Koşulda sayı kullanamazsın. Örneğin <code>eğer 0 &lt; n</code> ile pozitifliği sına.</p>
+<p>İlk paketi 0 yap. İlk satırda 1 görmelisin.</p>
+<p><a href="#17">İşlev</a> · <a href="#21">Dizi boyu</a> · <a href="#README">Dizin</a></p>
+</section>
+<section id="python">
+<h2>Python biliyorsan</h2>
+<p>Bir listenin belirli bir sınırdan küçük öğelerini say.</p>
+<p><code>for puan in liste:</code> satırında adla liste arasına iki nokta gelir.</p>
+<p>Bloğun sınırını süslü ayraçlar belirler. Komutlar noktalı virgülle biter.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken liste = [7, 3, 5, 2];
+    değişken adet = 0;
+    için puan: liste {
+        eğer puan &lt; 5 { adet = adet + 1; }
+    }
+    yazdir_tam(adet);
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>2</code></p>
+<p>• <code>print</code> yerine sayı için yazdir_tam, metin için yazdir_metin kullan.</p>
+<p>• Derleyici adedin tipini 0'dan çıkarır. Sonra ona metin atayamazsın.</p>
+<p>• <code>len("Çay")</code> üç verir. metin_uzunluk aynı yazıda dört bayt sayar.</p>
+<p>• Pozitif tam sayılarda <code>//</code> ile aldığın bölümü burada <code>/</code> verir.</p>
+<p>Sınırı 6 yap. Bu kez 5 de sayılır ve sonuç 3 olur.</p>
+<p><a href="#10">Bayt sayısı</a> · <a href="#22">Döngü</a> · <a href="#README">Dizin</a></p>
+</section>
+<section id="rust">
+<h2>Rust biliyorsan</h2>
+<p>Boş koltuğu numarasıyla bildir. <code>Option&lt;i32&gt;</code> için seçimlik kullan.</p>
+<p><code>Some</code> karşılığı değer, <code>None</code> karşılığı hiç. Bir kolun taşıdığı</p>
+<p>numaraya yalnız o kolda ad ver.</p>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken boşta: seçimlik&lt;tam32&gt; = değer(4);
+    eşleş boşta {
+        değer(no) =&gt; { yazdir_tam(no); }
+        hiç =&gt; { yazdir_metin("Yer yok"); }
+    }
+    ver 0;
+}
+</code></pre>
+<p>Çıktı <code>4</code></p>
+<p>• <code>fn</code> yerine işlev, <code>let mut</code> yerine değişken yaz. Dönüşte ver kullan.</p>
+<p>• <code>match</code> kollarında ok aynı kalır. Bu bloklar arasına virgül koyma.</p>
+<p>• <code>Result&lt;T, E&gt;</code> için sonuç kullan. Başarıyı tamam, nedeni hata taşır.</p>
+<p>İlk atamada değer(4) yerine hiç yaz. Yer yok iletisini görmelisin.</p>
+<p><a href="#23">Eşleme</a> · <a href="#24">Seçimlik</a> · <a href="#25">Sonuç</a> · <a href="#README">Dizin</a></p>
+</section>
+<section id="01basla"><h2>01 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    yazdir_metin("Dur");
+    ver 0;
+}
+</code></pre>
+<p><a href="#01">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="01cozum"><h2>01 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    yazdir_metin("Geç");
+    ver 0;
+}
+</code></pre>
+<p><a href="#01">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="02basla"><h2>02 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    yazdir_tam(8);
+    ver 0;
+}
+</code></pre>
+<p><a href="#02">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="02cozum"><h2>02 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    yazdir_tam(23);
+    ver 0;
+}
+</code></pre>
+<p><a href="#02">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="03basla"><h2>03 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken sıra: tam32 = 2;
+    yazdir_tam(sıra);
+    ver 0;
+}
+</code></pre>
+<p><a href="#03">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="03cozum"><h2>03 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken koltuk: tam32 = 9;
+    yazdir_tam(koltuk);
+    ver 0;
+}
+</code></pre>
+<p><a href="#03">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="04basla"><h2>04 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken dolu: tam32 = 11;
+    yazdir_tam(dolu);
+    ver 0;
+}
+</code></pre>
+<p><a href="#04">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="04cozum"><h2>04 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken dolu: tam32 = 11;
+    yazdir_tam(dolu + 4);
+    ver 0;
+}
+</code></pre>
+<p><a href="#04">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="05basla"><h2>05 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken puan: tam32 = 7;
+    puan = 3;
+    yazdir_tam(puan);
+    ver 0;
+}
+</code></pre>
+<p><a href="#05">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="05cozum"><h2>05 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken puan: tam32 = 7;
+    puan = puan + 3;
+    yazdir_tam(puan);
+    ver 0;
+}
+</code></pre>
+<p><a href="#05">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="06basla"><h2>06 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken paket: tam32 = 5;
+    yazdir_tam(paket + 2);
+    ver 0;
+}
+</code></pre>
+<p><a href="#06">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="06cozum"><h2>06 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken paket: tam32 = 5;
+    yazdir_tam(paket * 6 + 2);
+    ver 0;
+}
+</code></pre>
+<p><a href="#06">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="07basla"><h2>07 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken adet: tam32 = 23;
+    yazdir_tam(adet / 6);
+    ver 0;
+}
+</code></pre>
+<p><a href="#07">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="07cozum"><h2>07 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken adet: tam32 = 23;
+    yazdir_tam(adet / 4);
+    ver 0;
+}
+</code></pre>
+<p><a href="#07">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="08basla"><h2>08 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken adet: tam32 = 23;
+    yazdir_tam(adet / 4);
+    ver 0;
+}
+</code></pre>
+<p><a href="#08">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="08cozum"><h2>08 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken adet: tam32 = 23;
+    yazdir_tam(adet % 4);
+    ver 0;
+}
+</code></pre>
+<p><a href="#08">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="09basla"><h2>09 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken durak: metin = "Çarşı";
+    yazdir_metin("durak");
+    ver 0;
+}
+</code></pre>
+<p><a href="#09">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="09cozum"><h2>09 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken durak: metin = "Çarşı";
+    yazdir_metin(durak);
+    ver 0;
+}
+</code></pre>
+<p><a href="#09">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="10basla"><h2>10 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken ad: metin = "İğde";
+    yazdir_tam(metin_uzunluk("ad"));
+    ver 0;
+}
+</code></pre>
+<p><a href="#10">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="10cozum"><h2>10 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken ad: metin = "İğde";
+    yazdir_tam(metin_uzunluk(ad));
+    ver 0;
+}
+</code></pre>
+<p><a href="#10">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="11basla"><h2>11 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    eğer yanlış { yazdir_metin("Geç"); }
+    yazdir_tam(2);
+    ver 0;
+}
+</code></pre>
+<p><a href="#11">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="11cozum"><h2>11 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    eğer doğru { yazdir_metin("Geç"); }
+    yazdir_tam(2);
+    ver 0;
+}
+</code></pre>
+<p><a href="#11">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="12basla"><h2>12 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken yaş: tam32 = 12;
+    eğer yaş &lt; 10 { yazdir_metin("İndirim"); }
+    yazdir_tam(yaş);
+    ver 0;
+}
+</code></pre>
+<p><a href="#12">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="12cozum"><h2>12 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken yaş: tam32 = 12;
+    eğer yaş &lt; 13 { yazdir_metin("İndirim"); }
+    yazdir_tam(yaş);
+    ver 0;
+}
+</code></pre>
+<p><a href="#12">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="13basla"><h2>13 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken stok: tam32 = 4;
+    değişken az: mantıksal = yanlış;
+    eğer az { yazdir_metin("Sipariş"); }
+    yazdir_tam(stok);
+    ver 0;
+}
+</code></pre>
+<p><a href="#13">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="13cozum"><h2>13 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken stok: tam32 = 4;
+    değişken az: mantıksal = stok &lt; 5;
+    eğer az { yazdir_metin("Sipariş"); }
+    yazdir_tam(stok);
+    ver 0;
+}
+</code></pre>
+<p><a href="#13">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="14basla"><h2>14 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken tutar: tam32 = 40;
+    eğer tutar &lt; 50 { yazdir_metin("Ücretli"); }
+    değilse { yazdir_metin("Ücretsiz"); }
+    ver 0;
+}
+</code></pre>
+<p><a href="#14">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="14cozum"><h2>14 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken tutar: tam32 = 40;
+    eğer tutar &lt; 40 { yazdir_metin("Ücretli"); }
+    değilse { yazdir_metin("Ücretsiz"); }
+    ver 0;
+}
+</code></pre>
+<p><a href="#14">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="15basla"><h2>15 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken saat: tam32 = 7;
+    eğer saat &lt; 18 { yazdir_metin("Açık"); }
+    değilse { yazdir_metin("Kapalı"); }
+    ver 0;
+}
+</code></pre>
+<p><a href="#15">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="15cozum"><h2>15 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken saat: tam32 = 7;
+    eğer 8 &lt; saat ve saat &lt; 18 { yazdir_metin("Açık"); }
+    değilse { yazdir_metin("Kapalı"); }
+    ver 0;
+}
+</code></pre>
+<p><a href="#15">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="16basla"><h2>16 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken i: tam32 = 1;
+    iken i &lt; 6 {
+        i = i + 1;
+    }
+    yazdir_tam(i);
+    ver 0;
+}
+</code></pre>
+<p><a href="#16">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="16cozum"><h2>16 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken i: tam32 = 1;
+    iken i &lt; 6 {
+        i = i + 2;
+    }
+    yazdir_tam(i);
+    ver 0;
+}
+</code></pre>
+<p><a href="#16">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="17basla"><h2>17 · Başlangıç</h2>
+<pre><code>işlev üç_kat(n: tam32) -&gt; tam32 { ver n; }
+işlev main() -&gt; tam32 {
+    yazdir_tam(üç_kat(5));
+    ver 0;
+}
+</code></pre>
+<p><a href="#17">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="17cozum"><h2>17 · Çözüm</h2>
+<pre><code>işlev üç_kat(n: tam32) -&gt; tam32 { ver n * 3; }
+işlev main() -&gt; tam32 {
+    yazdir_tam(üç_kat(5));
+    ver 0;
+}
+</code></pre>
+<p><a href="#17">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="18basla"><h2>18 · Başlangıç</h2>
+<pre><code>işlev pay(adet: tam32, kişi: tam32) -&gt; tam32 {
+    ver adet / kişi;
+}
+işlev main() -&gt; tam32 {
+    yazdir_tam(pay(5, 21));
+    ver 0;
+}
+</code></pre>
+<p><a href="#18">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="18cozum"><h2>18 · Çözüm</h2>
+<pre><code>işlev pay(adet: tam32, kişi: tam32) -&gt; tam32 {
+    ver adet / kişi;
+}
+işlev main() -&gt; tam32 {
+    yazdir_tam(pay(21, 5));
+    ver 0;
+}
+</code></pre>
+<p><a href="#18">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="19basla"><h2>19 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken hat: tam32 = 3;
+    değişken yön: metin = "Gar";
+    yazdir_tam(hat);
+    yazdir_metin(yön);
+    ver 0;
+}
+</code></pre>
+<p><a href="#19">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="19cozum"><h2>19 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken hat = 8;
+    değişken yön = "Gar";
+    yazdir_tam(hat);
+    yazdir_metin(yön);
+    ver 0;
+}
+</code></pre>
+<p><a href="#19">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="20basla"><h2>20 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken hatlar = [4, 7, 12];
+    yazdir_tam(hatlar[1]);
+    ver 0;
+}
+</code></pre>
+<p><a href="#20">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="20cozum"><h2>20 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken hatlar = [4, 7, 12];
+    yazdir_tam(hatlar[2]);
+    ver 0;
+}
+</code></pre>
+<p><a href="#20">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="21basla"><h2>21 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken yük: Dizi&lt;tam32&gt; = [4, 3, 6, 2];
+    yazdir_tam(yük[0] + 1);
+    ver 0;
+}
+</code></pre>
+<p><a href="#21">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="21cozum"><h2>21 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken yük: Dizi&lt;tam32&gt; = [4, 3, 6, 2];
+    yazdir_tam(dizi_boyut(yük));
+    ver 0;
+}
+</code></pre>
+<p><a href="#21">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="22basla"><h2>22 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken akım = [3, 5, 9];
+    değişken toplam: tam32 = 0;
+    için ölçüm: akım { toplam = toplam + 1; }
+    yazdir_tam(toplam);
+    ver 0;
+}
+</code></pre>
+<p><a href="#22">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="22cozum"><h2>22 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken akım = [3, 5, 9];
+    değişken toplam: tam32 = 0;
+    için ölçüm: akım { toplam = toplam + ölçüm; }
+    yazdir_tam(toplam);
+    ver 0;
+}
+</code></pre>
+<p><a href="#22">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="23basla"><h2>23 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken kat: tam32 = 0;
+    eşleş kat {
+        1 =&gt; { yazdir_metin("Giriş"); }
+        _ =&gt; { yazdir_metin("Üst"); }
+    }
+    ver 0;
+}
+</code></pre>
+<p><a href="#23">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="23cozum"><h2>23 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken kat: tam32 = 0;
+    eşleş kat {
+        0 =&gt; { yazdir_metin("Giriş"); }
+        _ =&gt; { yazdir_metin("Üst"); }
+    }
+    ver 0;
+}
+</code></pre>
+<p><a href="#23">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="24basla"><h2>24 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken sıra: seçimlik&lt;tam32&gt; = değer(0);
+    eşleş sıra {
+        değer(n) =&gt; { yazdir_tam(n); }
+        hiç =&gt; { yazdir_metin("Boş"); }
+    }
+    ver 0;
+}
+</code></pre>
+<p><a href="#24">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="24cozum"><h2>24 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken sıra: seçimlik&lt;tam32&gt; = hiç;
+    eşleş sıra {
+        değer(n) =&gt; { yazdir_tam(n); }
+        hiç =&gt; { yazdir_metin("Boş"); }
+    }
+    ver 0;
+}
+</code></pre>
+<p><a href="#24">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="25basla"><h2>25 · Başlangıç</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken bilet: sonuç&lt;tam32, metin&gt; = tamam(0);
+    eşleş bilet {
+        tamam(no) =&gt; { yazdir_tam(no); }
+        hata(neden) =&gt; { yazdir_metin(neden); }
+    }
+    ver 0;
+}
+</code></pre>
+<p><a href="#25">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+<section id="25cozum"><h2>25 · Çözüm</h2>
+<pre><code>işlev main() -&gt; tam32 {
+    değişken bilet: sonuç&lt;tam32, metin&gt; = hata("Dolu");
+    eşleş bilet {
+        tamam(no) =&gt; { yazdir_tam(no); }
+        hata(neden) =&gt; { yazdir_metin(neden); }
+    }
+    ver 0;
+}
+</code></pre>
+<p><a href="#25">Derse dön</a> · <a href="#README">Dizin</a></p></section>
+</body></html>
