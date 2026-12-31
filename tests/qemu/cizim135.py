@@ -71,7 +71,7 @@ def kaynak(hizli, oturum=False):
     '''+yer.replace('baglam;', 'baglam; masa_kare_profili=say135;'))
     # Piksel sunum alanı, üst üste çizim her geçişte sayılır.
     for islev, adet in [('satiri', 'gen'), ('dikdortgeni', 'sis_alan(alan,2)*sis_alan(alan,3)')]:
-        yer = 'eğer masa_oran==100 { ver sis_piksel_'+islev
+        yer = 'eğer masa_oran==0 { ver sis_piksel_'+islev
         degis(yer, f'term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+{adet}); '+yer)
     yer = 'eğer kod==32 veya bas>=son { ver; }'
     degis(yer, yer+' eğer satir==0 { term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1); }')
@@ -86,14 +86,14 @@ def kaynak(hizli, oturum=False):
     # bir kez say. Sunulan pikseller zaten dikdörtgen sayacına giriyor.
     yer = 'eğer i>=0 { glif=ic.glifler+((i*16) olarak tam64);'
     degis(yer, yer+' term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1);')
-    yer = 'eğer masa_oran==100 veya masa_font_baglam==0'
+    yer = 'eğer masa_oran==0 veya masa_font_baglam==0'
     degis(yer, '''
         değişken k135: tam32=0;
         iken k135<metin_uzunluk(s) {
             değişken b135: tam32=(metin_bayt(s,k135) olarak tam32)&255;
             eğer (b135&192)!=128 {
                 term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+128);
-                eğer b135!=32 ve (masa_oran==100 veya masa_font_baglam==0) { term_sayi_koy(masa_kare_profili,1,sis_alan(masa_kare_profili,1)+1); }
+                eğer b135!=32 ve (masa_oran==0 veya masa_font_baglam==0) { term_sayi_koy(masa_kare_profili,1,sis_alan(masa_kare_profili,1)+1); }
             }
             k135=k135+1;
         }
@@ -113,7 +113,7 @@ def kaynak(hizli, oturum=False):
     if oturum:
         # Bırakılmış blokları da içeren yığın üst sınırını ölç.
         degis('say135: tam64=kag_ayir(16)', 'say135: tam64=kag_ayir(24)')
-        yer = 'eğer masa_oran==100 { ver sis_piksel_satiri'
+        yer = 'eğer masa_oran==0 { ver sis_piksel_satiri'
         degis(yer, 'term_sayi_koy(masa_kare_profili,2,kem_bump-kul_heap_alt()); '+yer)
         metin = metin.replace('eğer sira135<=sinir135 {', """
                 sis_metin("BELLEK139 "); kag_satir(masa_izleme_sayi(sis_alan(say135,2),yazi135));

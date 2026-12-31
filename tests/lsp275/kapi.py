@@ -1,6 +1,7 @@
 """Kurulum paketinin gerçek sunucusunu ve VSIX içindeki istemciyi çalıştır."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -100,4 +101,7 @@ def ana():
 
 
 if __name__ == "__main__":
+    if not shutil.which("node"):
+        print("ATLANDI (node yok): lsp275 istemci")
+        raise SystemExit(0)
     ana()

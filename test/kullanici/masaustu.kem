@@ -85,7 +85,8 @@ sabit MASA_EN_GEN: tam32 = 2560;
 // 8×8 izleri bölmeden, ölçekleyicinin 32 satırlık şeridine sığ.
 sabit MASA_SUNUM_SATIR: tam32 = 32;
 sabit MASA_OLCEK_SERIT: tam32 = 32;
-küresel değişken masa_oran: tam32=100;
+// Yüzde 100'den fark. Sıfır başlangıç ELF'te ayrı bir veri sayfası istemez.
+küresel değişken masa_oran: tam32=0;
 küresel değişken masa_fiz_gen: tam32=0;
 küresel değişken masa_fiz_yuk: tam32=0;
 küresel değişken masa_sunum_istek: tam64=0;
@@ -1794,10 +1795,10 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
     ver 0;
 }
 çıplak işlev masa_olcek_sinir(x: tam32) -> tam32 {
-    ver (x*masa_oran+99)/100;
+    ver (x*(masa_oran+100)+99)/100;
 }
 çıplak işlev masa_mantiksal(x: tam64) -> tam32 {
-    ver ((x*100)/(masa_oran olarak tam64)) olarak tam32;
+    ver ((x*100)/((masa_oran+100) olarak tam64)) olarak tam32;
 }
 işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: tam64) -> tam64 {
     güvensiz {
@@ -1814,8 +1815,8 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
         // %125'te her dördüncü, %150'de her ikinci sütun çift.
         // Şeridin ilk sütunu ekranın mutlak x konumuna bağlıdır.
         değişken maske: tam32=0;
-        eğer masa_oran==125 { maske=3; }
-        değilse eğer masa_oran==150 { maske=1; }
+        eğer masa_oran==25 { maske=3; }
+        değilse eğer masa_oran==50 { maske=1; }
         değişken kaynak: Yuzey=yuzey_bagla(renk,adim*(yuk olarak tam64),gen,yuk,adim olarak tam32);
         değişken hedef: Yuzey=yuzey_bagla(masa_sunum_renk,(MASA_EN_GEN*MASA_OLCEK_SERIT) olarak tam64,boy,MASA_OLCEK_SERIT,boy);
         iken fy<alt {
@@ -1915,13 +1916,13 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
 }
 işlev masa_piksel_satiri(y: tam64,taban: tam64,gen: tam64) -> tam64 {
     güvensiz {
-        eğer masa_oran==100 { ver sis_piksel_satiri(y,taban,gen); }
+        eğer masa_oran==0 { ver sis_piksel_satiri(y,taban,gen); }
         ver masa_olcek_sun(0,y olarak tam32,gen olarak tam32,1,taban,gen);
     }
 }
 işlev masa_piksel_dikdortgeni(alan: tam64,taban: tam64,adim: tam64) -> tam64 {
     güvensiz {
-        eğer masa_oran==100 { ver sis_piksel_dikdortgeni(alan,taban,adim); }
+        eğer masa_oran==0 { ver sis_piksel_dikdortgeni(alan,taban,adim); }
         ver masa_olcek_sun(sis_alan(alan,0) olarak tam32,sis_alan(alan,1) olarak tam32,
             sis_alan(alan,2) olarak tam32,sis_alan(alan,3) olarak tam32,taban,adim);
     }
@@ -1944,10 +1945,10 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
     güvensiz {
         // Panel katmanı bileştiricinin dışından yazılıyor. Saat ise
         // masa yüzeyinin altında, saniye geçişi izi geçersiz kılmaz.
-        eğer masa_oran!=100 veya masa_fiz_yuk==0 veya y*16<((masa_fiz_yuk-MASA_CUBUK_YUK) olarak tam64) {
+        eğer masa_oran!=0 veya masa_fiz_yuk==0 veya y*16<((masa_fiz_yuk-MASA_CUBUK_YUK) olarak tam64) {
             masa_iz_gecersiz=doğru;
         }
-        eğer masa_oran==100 veya masa_font_baglam==0 { ver sis_hucre(y,x,s,on,arka); }
+        eğer masa_oran==0 veya masa_font_baglam==0 { ver sis_hucre(y,x,s,on,arka); }
         değişken gen: tam32=masa_mantiksal((masa_fiz_gen-1) olarak tam64)+1-(x*8) olarak tam32;
         gen=masa_alt(gen,metin_uzunluk(s)*8);
         eğer gen<8 { ver 0; }
@@ -3010,7 +3011,7 @@ işlev masa_fark_sun(istek: tam64,iz: tam64,arka: Yuzey,en: tam32,x: tam32,sag: 
 }
 çıplak işlev masa_iz_al(h: &MasaHasar,en: tam32,boy: tam32) -> tam64 {
     eğer h.iz==0 { ver 0; }
-    eğer masa_oran!=100 veya en!=h.iz_gen veya boy!=h.iz_yuk veya en%2!=0 { masa_iz_gecersiz=doğru; ver 0; }
+    eğer masa_oran!=0 veya en!=h.iz_gen veya boy!=h.iz_yuk veya en%2!=0 { masa_iz_gecersiz=doğru; ver 0; }
     eğer masa_iz_gecersiz {
         masa_iz_sil(h.iz,en,boy);
         masa_iz_gecersiz=yanlış;
@@ -3231,9 +3232,7 @@ işlev belge_hucreleri_al(h: &değişken MasaHasar,k: &Konsol) {
 // Sunum izi 8x8 karelerle tutulur. Kareyi bölen hasar izini siler ve
 // sonraki kaydırma o kareleri yeniden gönderir. Hasarı dışa hizala.
 işlev masa_hasar_kare(h: &değişken MasaHasar,m: &PencereMasa,x: tam32,y: tam32,gen: tam32,yuk: tam32) {
-    değişken sol: tam32=masa_ust(0,x)/8*8;
-    değişken ust: tam32=masa_ust(0,y)/8*8;
-    masa_hasar_ekle(h,m,masa_dikdortgen(sol,ust,masa_alt(m.gen,(x+gen+7)/8*8)-sol,masa_alt(m.yuk,(y+yuk+7)/8*8)-ust));
+    masa_hasar_ekle(h,m,masa_dikdortgen(x&-8,y&-8,((x+gen+7)&-8)-(x&-8),((y+yuk+7)&-8)-(y&-8)));
 }
 işlev belge_hucre_farki(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerminal) {
     değişken k: Konsol=t.konsol;
@@ -4647,7 +4646,7 @@ işlev masa_ekran_bitir(a: &değişken MasaErisim,onay: mantıksal,is: tam64) {
 işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,is: tam64) -> mantıksal {
     değişken ayir: mantıksal=yanlış;
     güvensiz {
-        eğer değil a.ekran_degisti ve a.sistem.arayuz_olcegi==masa_oran { ver doğru; }
+        eğer değil a.ekran_degisti ve a.sistem.arayuz_olcegi==masa_oran+100 { ver doğru; }
         ayir=a.sistem.arayuz_olcegi!=100 ve masa_sunum_istek==0;
     }
     a.ekran_degisti=yanlış;
@@ -4663,7 +4662,7 @@ işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,
         güvensiz { masa_sunum_istek=istek; masa_sunum_renk=sunum; masa_yazi_renk=yazi; }
     }
     güvensiz {
-        masa_oran=a.sistem.arayuz_olcegi;
+        masa_oran=a.sistem.arayuz_olcegi-100;
         masa_fiz_gen=gen olarak tam32; masa_fiz_yuk=yuk olarak tam32;
     }
     değişken mantik_gen: tam32=masa_mantiksal(gen-1)+1;

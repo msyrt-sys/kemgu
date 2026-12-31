@@ -1,6 +1,7 @@
 """Yirmi işlev, üç boy. Süre oynayabilir, yürütülen LLVM komutu sınırlı."""
 import csv
 from pathlib import Path
+import platform
 import tempfile
 from time import monotonic
 
@@ -15,7 +16,9 @@ class Asim(ValueError):
 
 
 def tavanlar():
-    with (KOK/"tavan.tsv").open(encoding="utf-8", newline="") as f:
+    # Komut sayısı makineye bağlı. İki tablo da kendi makinesinde ölçüldü.
+    ad = "tavan_x86_64.tsv" if platform.machine() == "x86_64" else "tavan.tsv"
+    with (KOK/ad).open(encoding="utf-8", newline="") as f:
         satirlar = list(csv.reader(f, delimiter="\t"))
     if (len(ISLER) != 20 or len(set(ISLER)) != 20 or len(BOYLAR) != 3
             or [r[0] for r in satirlar[1:]] != ISLER or any(len(r) != 4 for r in satirlar)):

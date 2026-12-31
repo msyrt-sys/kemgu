@@ -1,6 +1,7 @@
 """Gerçek istemci, derleyici ve proje araçlarıyla kısa sınamalar."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
@@ -30,4 +31,7 @@ def editor():
 
 
 if __name__ == "__main__":
+    if not shutil.which("node"):
+        print("ATLANDI (node yok): arac222 editör")
+        raise SystemExit(0)
     editor()
