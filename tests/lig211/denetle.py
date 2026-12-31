@@ -109,8 +109,8 @@ def dene(d, kalibre):
             raise ValueError(uzanti)
     tavan = {} if kalibre else dict(s.split() for s in oku(KOK/'tavan.tsv').splitlines())
     if not kalibre and platform.machine() in ('x86_64', 'AMD64'):
-        # NEON'un vektöre aldığı iç döngüyü SSE2 taban kümesi skaler bırakıyor.
-        tavan['nukleotit'] = '10360000'
+        # Sayı LLVM komutudur ve hedefe bağlıdır. İki işte SSE2 üretimi NEON'dan uzun.
+        tavan.update(nukleotit='10360000', sozcuk='12270000')
     if not kalibre and tavan.keys() != SONUC.keys():
         raise ValueError('Tavan kümesi eksik')
     for ad, nn in SONUC.items():
