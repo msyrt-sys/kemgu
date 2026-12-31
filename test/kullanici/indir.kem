@@ -155,7 +155,7 @@ işlev indir_oku_iste(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOkuyu
         s=metin_birlestir(s,metin_birlestir(son,metin_birlestir("Content-Length: ",tam_metin(metin_uzunluk(govde) olarak tam64))));
     } değilse { s=metin_birlestir(s,metin_birlestir(son,"Accept-Encoding: gzip")); }
     s=metin_birlestir(s,metin_birlestir(son,metin_birlestir(son,govde)));
-    o.ag=kh_bagla(u);
+    o.ag=kh_bagla_bekle(u,20);
     eğer o.ag<0 { ver o.ag; }
     o.ad=u.ad; o.port=u.port; o.guvenli=u.tls;
     değişken v: tam64=sis_soket_secenek(o.ag,4,KH_OKUMA_MS);
@@ -204,7 +204,7 @@ işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: 
             kh_kapat(o);
             sonuc=indir_oku_iste(o,u,&değişken r,&değişken h,yanlış,"","",al,"",&değişken ilke,ek);
         }
-        değilse { sonuc=kh_iste(o,u,0,&değişken r,&değişken h); }
+        değilse { sonuc=kh_iste_sinirli(o,u,0,&değişken r,&değişken h,20); }
         eğer sonuc<0 {
             eğer okuyucu ve sonuc== -2 { ver 16; }
             eğer sonuc== -110 { ver 6; }
