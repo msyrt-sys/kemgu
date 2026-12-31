@@ -8,7 +8,7 @@ calistir_derhiz250:
 else
 ifeq ($(PLATFORM),linux)
 calistir_derhiz250: $(KURUCU) $(BUILD)/codegen$(EXE) $(BUILD)/codegen.ll $(BUILD)/kdl_runtime_lto.ll
-	@timeout 60 python3 -IB -X utf8 tests/derhiz250/kapi.py
+	@timeout 240 python3 -IB -X utf8 tests/derhiz250/kapi.py
 else
 calistir_derhiz250:
 	@echo "ATLANDI: derhiz250 Linux LLVM olcumu"

@@ -66,7 +66,7 @@ def cekirdek(w, d):
     (w/VFS.name).write_text(v, encoding='utf-8')
     (w/CEKIRDEK.name).write_text(k, encoding='utf-8')
     betik = Path('test/bm_x86_uefi_harness.sh')
-    komut = degis(betik.read_text(encoding='utf-8'), str(VFS), '$UEFI_CALISMA_DIZINI/'+VFS.name)
+    komut = degis(betik.read_text(encoding='utf-8'), VFS.as_posix(), '$UEFI_CALISMA_DIZINI/'+VFS.name)
     subprocess.run(['bash', '-c', komut, str(betik)], check=True, env=dict(
         os.environ, UEFI_YALNIZ_DERLE='1', UEFI_CALISMA_DIZINI=str(w), UEFI_DERLEYICI=d,
         UEFI_KAYNAK=str(w/CEKIRDEK.name)))
