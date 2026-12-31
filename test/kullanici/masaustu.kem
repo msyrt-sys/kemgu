@@ -125,7 +125,7 @@ yapı MasaDosyaSurukle { kimlik: tam32; x: tam32; y: tam32; yol: metin; bolge: t
 yapı MasaDosyaGirdi { ad: metin; parca_yolu: metin; dizin: mantıksal; cop_yuva: metin; kip: tam32; doluluk: tam64; }
 yapı MasaDosya {
     yol: metin; girdiler: Dizi<MasaDosyaGirdi>; bolumler: Dizi<MasaDosyaGirdi>;
-    girdi_bolge: tam64; bolum_bolge: tam64;
+    girdi_bolge: tam64; bolum_bolge: tam64; secili_bolge: tam64;
     sec: tam32; ust: tam32; simge: mantıksal; tik: tam32; zaman: tam64;
     islem: tam64; ileti: metin; cop: mantıksal; kurulu: mantıksal;
     // Shift ile seçilen aralığın sabit ucu. Dizin değişince sıfırlanır.
@@ -3228,6 +3228,13 @@ işlev belge_hucreleri_al(h: &değişken MasaHasar,k: &Konsol) {
         i=i+1;
     }
 }
+// Sunum izi 8x8 karelerle tutulur. Kareyi bölen hasar izini siler ve
+// sonraki kaydırma o kareleri yeniden gönderir. Hasarı dışa hizala.
+işlev masa_hasar_kare(h: &değişken MasaHasar,m: &PencereMasa,x: tam32,y: tam32,gen: tam32,yuk: tam32) {
+    değişken sol: tam32=masa_ust(0,x)/8*8;
+    değişken ust: tam32=masa_ust(0,y)/8*8;
+    masa_hasar_ekle(h,m,masa_dikdortgen(sol,ust,masa_alt(m.gen,(x+gen+7)/8*8)-sol,masa_alt(m.yuk,(y+yuk+7)/8*8)-ust));
+}
 işlev belge_hucre_farki(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerminal) {
     değişken k: Konsol=t.konsol;
     değişken olcek: tam32=t.olcek;
@@ -3248,8 +3255,8 @@ işlev belge_hucre_farki(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTermin
         eğer sag>sol {
             için p: m.pencereler {
                 eğer p.kimlik==m.odak {
-                    masa_hasar_ekle(h,m,masa_dikdortgen(p.x+8+sol*8*olcek,p.y+masa_ic_ust(p,t)+y*16*olcek,
-                        (sag-sol)*8*olcek,16*olcek));
+                    masa_hasar_kare(h,m,p.x+8+sol*8*olcek,p.y+masa_ic_ust(p,t)+y*16*olcek,
+                        (sag-sol)*8*olcek,16*olcek);
                 }
             }
         }
@@ -5258,7 +5265,7 @@ işlev masa_erisim_uygula(a: MasaErisim,m: &değişken PencereMasa,baglam: tam64
     }
 }
 işlev dosya_bos() -> MasaDosya {
-    ver MasaDosya {yol:"/",girdiler:[],bolumler:[],girdi_bolge:0,bolum_bolge:0,capa:-1,sec:-1,ust:0,simge:yanlış,tik:-1,zaman:0,islem:0,ileti:"",cop:yanlış,kurulu:yanlış};
+    ver MasaDosya {yol:"/",girdiler:[],bolumler:[],girdi_bolge:0,bolum_bolge:0,secili_bolge:0,capa:-1,sec:-1,ust:0,simge:yanlış,tik:-1,zaman:0,islem:0,ileti:"",cop:yanlış,kurulu:yanlış};
 }
 işlev dosya_yol(yol: metin, ad: metin) -> metin {
     eşleş gezgin_hedef(yol,ad) { hiç=>{ver yol;} değer(v)=>{ver v;} }
@@ -5339,6 +5346,7 @@ işlev dosya_bolgeleri_birak(d: &değişken MasaDosya) {
     güvensiz {
         eğer d.girdi_bolge!=0 { kdl_bolge_serbest(d.girdi_bolge olarak *tam8); d.girdi_bolge=0; }
         eğer d.bolum_bolge!=0 { kdl_bolge_serbest(d.bolum_bolge olarak *tam8); d.bolum_bolge=0; }
+        eğer d.secili_bolge!=0 { kdl_bolge_serbest(d.secili_bolge olarak *tam8); d.secili_bolge=0; }
     }
 }
 işlev dosya_ac(d: &değişken MasaDosya, yol: metin, is: tam64) {
@@ -6497,7 +6505,7 @@ sabit MASA_BOLGE_BELGE: tam64=102;
 sabit MASA_BOLGE_DOSYA: tam64=103;
 sabit MASA_BOLGE_SURUKLE: tam64=104;
 sabit MASA_BOLGE_DOSYA_ISTEM: tam32=107;
-yapı MasaSurukleYolu { dizin: metin; ad: metin; yol: metin; }
+yapı MasaSurukleYolu { dizin: metin; ad: metin; yol: metin; bolge: tam64; }
 yapı MasaDosyaIslem {
     dizin: metin; ad: metin; hedef: metin; is: tam64; kip: tam64;
     dizin_mi: mantıksal; cop: mantıksal; toplu: mantıksal; denetle: mantıksal; sonuc: tam64;
@@ -7903,11 +7911,35 @@ işlev dosya_sec(t: &değişken MasaTerminal, i: tam32) {
     değişken g: tam32=dosya_gorunur(t);
     eğer t.dosya.sec>=t.dosya.ust+g { t.dosya.ust=t.dosya.sec-g+1; }
 }
+// Yolu kendi bölgesinde kur ve öncekini bırak. Genel bölgede kurulan yol
+// her açılışta kalıcı bellekte iz bırakır.
+işlev dosya_yol_bolgeli(dizin: metin,ad: metin,eski: tam64) -> MasaSurukleYolu {
+    değişken a: MasaSurukleYolu=MasaSurukleYolu {dizin:dizin,ad:ad,yol:"",bolge:0};
+    güvensiz {
+        eğer eski!=0 { kdl_bolge_serbest(eski olarak *tam8); }
+        değişken bolge: *tam8=kdl_bolge_olustur();
+        eğer (bolge olarak tam64)==0 { ver a; }
+        değişken once: tam64=kem_global_bolge;
+        kem_global_bolge=bolge olarak tam64;
+        masa_uygulama_cagir(bolge,(&değişken a) olarak *MasaSurukleYolu olarak tam64,MASA_BOLGE_SURUKLE);
+        kem_global_bolge=once;
+        a.bolge=bolge olarak tam64;
+    }
+    ver a;
+}
 işlev dosya_secili(t: &değişken MasaTerminal, is: tam64) -> metin {
     eğer t.dosya.sec<0 veya t.dosya.cop { ver ""; }
     değişken k: MasaDosyaGirdi=dizi_al(t.dosya.girdiler,t.dosya.sec);
     değişken yol: metin=k.parca_yolu;
-    eğer metin_uzunluk(yol)==0 { yol=dosya_yol(t.dosya.yol,k.ad); }
+    eğer metin_uzunluk(yol)==0 {
+        // Dizin yolu dosya_ac içinde pencerenin adresi olur, bırakılmaz.
+        eğer k.dizin { yol=dosya_yol(t.dosya.yol,k.ad); }
+        değilse {
+            // Açılan yol bir sonraki açılışa dek yaşar.
+            değişken a: MasaSurukleYolu=dosya_yol_bolgeli(t.dosya.yol,k.ad,t.dosya.secili_bolge);
+            t.dosya.secili_bolge=a.bolge; yol=a.yol;
+        }
+    }
     eğer t.dosya.kurulu ve dosya_cop_dizin_mi(yol) {
         t.dosya.cop=doğru; dosya_cop_goster(&değişken t.dosya,is); ver "";
     }
@@ -8153,16 +8185,9 @@ işlev dosya_surukle_bitir(s: &değişken MasaDosyaSurukle) {
 
 işlev dosya_surukle_basla(s: &değişken MasaDosyaSurukle,kimlik: tam32,x: tam32,y: tam32,dizin: metin,ad: metin) {
     dosya_surukle_bitir(s);
-    güvensiz {
-        değişken bolge: *tam8=kdl_bolge_olustur();
-        eğer (bolge olarak tam64)==0 { ver; }
-        değişken a: MasaSurukleYolu=MasaSurukleYolu {dizin:dizin,ad:ad,yol:""};
-        değişken once: tam64=kem_global_bolge;
-        kem_global_bolge=bolge olarak tam64;
-        masa_uygulama_cagir(bolge,(&değişken a) olarak *MasaSurukleYolu olarak tam64,MASA_BOLGE_SURUKLE);
-        kem_global_bolge=once;
-        s.kimlik=kimlik; s.x=x; s.y=y; s.yol=a.yol; s.bolge=bolge olarak tam64;
-    }
+    değişken a: MasaSurukleYolu=dosya_yol_bolgeli(dizin,ad,0);
+    eğer a.bolge==0 { ver; }
+    s.kimlik=kimlik; s.x=x; s.y=y; s.yol=a.yol; s.bolge=a.bolge;
 }
 
 işlev dosya_fare(t: &değişken MasaTerminal,sx: tam32,sy: tam32,is: tam64) -> metin {
@@ -12504,8 +12529,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         eğer p.kimlik==m.odak {
                             değişken dy: tam32=16*t.olcek;
                             değişken ust: tam32=p.y+masa_ic_ust(p,&t);
-                            masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(p.x+8,ust+eski_sat*dy,p.gen-16,dy));
-                            masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(p.x+8,ust+t.konsol.y*dy,p.gen-16,dy));
+                            masa_hasar_kare(&değişken h,&m,p.x+8,ust+eski_sat*dy,p.gen-16,dy);
+                            masa_hasar_kare(&değişken h,&m,p.x+8,ust+t.konsol.y*dy,p.gen-16,dy);
                         }
                     }
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }

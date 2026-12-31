@@ -87,6 +87,7 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Görüntüleyici'de +, -, 0 | Yaklaşır, uzaklaşır veya resmi sığdırır. Sol ve Sağ aynı klasörde gezinir. | Tuş |
 | Görev yöneticisinde Delete | Seçilen süreci durdurmak için onay ister. Enter onaylar, Esc vazgeçer. | Tuş |
 | Ayarlar'da F4 | Gölge ve animasyonu değiştirir. | Tuş |
+| Ayarlar'da Del | Genel sekmesinde varsayılanlara dönmek için onay ister. Enter onaylar, Esc vazgeçer. | İşlem |
 | Ayarlar'da F7, F8, F9, F10 | Tekrar gecikmesi, hızı, gri tonlu yazı ve arayüz ölçeğini değiştirir. | Tuş |
 | Okuyucu ve Metin tarayıcıda Ctrl+L, Alt+Sol, Alt+Sağ | Adresi düzenler, geri veya ileri gider. | Tuş |
 | Okuyucu ve Metin tarayıcıda Ctrl+F, Ctrl+S, Ctrl+D, Ctrl+B, Ctrl+H | Arar, kaydeder, yer imi ekler, yer imlerini veya geçmişi açar. | Tuş |
