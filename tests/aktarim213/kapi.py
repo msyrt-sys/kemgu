@@ -38,6 +38,7 @@ if __name__ == '__main__':
         def kos(a):
             subprocess.run([sys.executable, '-B', Path(__file__).with_name(a[0]), *map(str, a[1:])],
                            check=True, timeout=120)
-        with ThreadPoolExecutor(3) as h:
+        # Model erken biterse kayıp deneyi ile iki aygıt aynı anda QEMU açabilir.
+        with ThreadPoolExecutor(2) as h:
             list(h.map(kos, isler))
     print('AKTARIM213 OK')
