@@ -540,6 +540,22 @@ tests/kusur235/kapi.py	156	?	aday	s = s.replace(iz, \"BOZUK\" + \"x\" * (len(iz.
 tests/kusur235/kapi.py	161	?	aday	s = s.replace(kosul, \"ve yanlış\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kusur235/kapi.py	169	?	aday	s = s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kusur256/boz.py	36	?	aday	s = s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	22	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	26	?	aday	s = degistir(s, \"veya (p.ici_konak ve (metin_uzunluk(p.mod_onek) > 0))\", \"veya yanlış\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	27	?	aday	s = degistir(s, \"uygun = dizi_al(iz.bag, i) == dizi_al(iz.bag, n);\", \"uygun = doğru;\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	30	?	aday	s = degistir(degistir(s, satir, \"\"), once, satir + once)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	32	?	aday	s = degistir(s, 'metin_agac_birlestir([\"Not: \", ', 'metin_agac_birlestir([\"BOZUK \", ', 7)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	33	?	aday	return degistir(s, 'metin_birlestir(\"Not: \", ', 'metin_birlestir(\"BOZUK \", ', 3)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	37	?	aday	s = degistir(s, '[\"Not: \", yazilan_ad(oz),', '[\"Not: \", oz,', 2)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	38	?	aday	s = degistir(s, 'tani_yontem_adi(key)', 'key', 5)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	39	?	aday	return degistir(s, 'ad = metin_agac_birlestir([yazilan_ad(ad), \"::\", son_segment(ad)]);', 'ad = ad;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	46	?	aday	s = degistir(s, \"işlev ls_belge(s: metin) -> LsB {\",	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/kapi.py	78	?	aday	if p.stderr.replace(b\"DIZIN282\", b\"\").strip():	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/tani.py	23	?	aday	for s, hata in [(kaynak, 1), (kaynak.replace(eski, yeni), 0)]:	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/tani.py	58	?	aday	yanlis = DOGRU.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/tani.py	63	?	aday	(\"T049\", OZ.replace(\"al(\", \"al<T>(\") + DOGRU.replace(\"al(\", \"al<T,U>(\") + \" }\",	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/tani.py	84	?	aday	for metin, rc in [(govde, 1), (govde.replace(eski, yeni), 0)]:	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur282/tani.py	100	?	aday	(\"T049\", UYGULA + AL.replace(\"tam32\", \"tam64\") + \" }\", \"P.al için dönüş tipi farklı.\", \"tam64\", \"tam32\"),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	37	?	aday	return s.replace('stdlib::kripto::cekirdek::sifre_cekirdek', 'sifre_cekirdek')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	42	?	aday	return 'lig_' + ad.replace('/', '_').replace('.', '_')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	53	?	aday	k=k.replace('sifre_baytlara(', 'sifre_cekirdek::sifre_baytlara(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

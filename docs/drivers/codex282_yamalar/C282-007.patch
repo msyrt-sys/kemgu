@@ -1,0 +1,9 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -49576,3 +49576,5 @@
+         "sabit", "doğru", "yanlış", "boş", "ve", "veya", "değil", "kullan", "dışa", "tamam", "hata", "uygula", "kendin",
+-        "seçimlik", "sonuç", "değer", "hiç", "güvensiz", "tam32", "tam64", "tam8", "tam16", "metin", "mantıksal"];
++        "seçimlik", "sonuç", "değer", "hiç", "güvensiz", "bölge", "delege", "genel", "geri_al", "gerçekzamanlı", "görev",
++        "imha", "kanal", "küresel", "olarak", "sabitsüre", "satıriçi_asm", "tekkez", "vektör", "yetki", "çeşit", "çıplak",
++        "tam32", "tam64", "tam8", "tam16", "metin", "mantıksal"];
+     ls_yaz(y, ",'result':{'isIncomplete':false,'items':[");
