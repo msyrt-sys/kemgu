@@ -1,0 +1,24 @@
+# Dalga 284 · İlerleme
+
+31 Aralık 2026, İstanbul. Dal `codex/dalga284`. Taban `h0/k121` (f577e24ab),
+görev 61f992328. Yerel çalışma, tek QEMU, tek vCPU, seri make.
+Son paralel koşum eki geçerli. Her adımda ilgili kapılar kullanıldı.
+Seçiciye çalışma yetkisi verilmedi. İlk iki dosyada
+`python3 -B tools/kapi/kapi_secici.py --taban 61f992328` sonucu
+`test_tumu` idi. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
+
+- 03.43–03.45 · Taban kapıları calistir_kem_os_arm, calistir_masa248
+  (7 ölçüm, 1.000 aç-kapa, 27 bozma) ve calistir_masa254 (42/42 ve FAT)
+  geçti. Hedefler için `make -j1 -f Makefile -f tests/drivers/Makefile.drivers`
+  kullanıldı.
+- 03.45–03.48 · 1. bölüm. Tek ARM64 oturumunda 100 dilim ve iki
+  ısınma turu. İlk FAT okumasında büyük harf varsayımı yanlıştı. Gerçek
+  dizin adları ile 102 belge, 51 indirme, 153 istek doğrulandı.
+  İlk aracın sürekli dizgi üretmesi 459.040 baytlık büyüme gösterdi.
+  Bu sonuç ürün ölçümü olarak kullanılmadı.
+- 03.48–03.52 · 2. bölüm. Girdileri ilk örnekten önce hazırladım.
+  Komut karşılaştırması gerçek Enter yolunda, numaralar tek tamponda.
+  Başlangıçta bir açık dosya ve bir UDP soketi sayaçları sınar.
+  PC testinde indir.elf veri bölümünden bulunamadı. UEFI hazırlayıcısının
+  indirme istemcisini ESP'ye koyan seçeneğiyle istekler geçti.
+  QMP hem serbest listeyi hem genel bölgenin kullanılan kısmını ölçüyor.

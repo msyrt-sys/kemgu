@@ -1,0 +1,110 @@
+        değilse {
+            // Çocuk çalışırken term_olay_bekle dalı boruyu boşaltır.
+            // Buraya dönüldüğünde son olayın çizimi de bitmiştir.
+            eğer adim284!=0 { masa_profil_saat(); }
+            değişken t: MasaTerminal=dizi_al(oturumlar,m.odak-1);
+            değişken ac135: tam32=0;
+            değişken yol135: metin="";
+            eğer adim284==0 veya adim284==41 {
+                eğer adim284==41 { tur284=tur284+1; }
+                eğer m.odak!=1 veya t.tur!=MENU_TERMINAL { ver 81; }
+                değişken p284: tam64=0;
+                için p: m.pencereler { eğer p.acik { p284=p284+1; } }
+                // Sayacın sıfıra takılmadığını bir dosya ve UDP yuvasıyla kanıtla.
+                değişken fd284: tam64= -1;
+                değişken ag284: tam64= -1;
+                eğer tur284==0 {
+                    fd284=sis_ac("/ev/is/n0.txt",0); ag284=sis_soket(2);
+                    eğer fd284<3 veya ag284<3 { ver 92; }
+                }
+                sis_metin("ORNEK284 "); sis_metin(masa_izleme_sayi(tur284,yazi284));
+                sis_metin(" "); sis_metin(masa_izleme_sayi(p284,yazi284));
+                sis_metin(" "); sis_metin(masa_izleme_sayi(sis_surec_listesi(is,8),yazi284));
+                sis_metin(" "); kag_satir(masa_izleme_sayi(komut284,yazi284));
+                // QMP gözleminden sonra Enter ile devam edilir.
+                değişken bekle284: mantıksal=doğru;
+                iken bekle284 {
+                    eğer sis_terminal_olay(olay,500)<0 { ver 82; }
+                    eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 {
+                        eğer sis_alan(olay,1)==1 { kag_satir("BITTI284"); ver 0; }
+                        eğer sis_alan(olay,1)==28 { bekle284=yanlış; }
+                    }
+                }
+                eğer tur284==0 ve (sis_kapat(fd284)!=0 veya sis_kapat(ag284)!=0) { ver 97; }
+                eğer tur284>=102 { ver 98; }
+                adim284=0;
+            }
+            değişken j284: tam64=0;
+            iken j284<7 { term_sayi_koy(olay,j284,0); j284=j284+1; }
+            değişken i284: tam32=tur284 olarak tam32;
+            değişken n284: metin=dizi_al(sayilar284,i284);
+            değişken url284: metin=dizi_al(adresler284,i284);
+            eğer adim284==0 veya adim284==4 veya adim284==7 {
+                eğer m.odak!=1 veya pnc_acik_mi(&m,2) { ver 83; }
+            } değilse eğer m.odak!=2 veya t.pid!=0 veya t.kutu.tur!=0 { ver 84; }
+            eşleş adim284 {
+                0=>{
+                    ac135=MENU_DUZENLE;
+                    yol135=dizi_al(yollar284,i284);
+                }
+                1=>{
+                    eğer t.tur!=MENU_DUZENLE veya t.belge.t.boy!=3 { ver 85; }
+                    masa_tus_yolla(olay,30,0,97);
+                }
+                2=>{
+                    eğer değil t.belge.t.kirli { ver 86; }
+                    masa_tus_yolla(olay,31,2,0);
+                }
+                3=>{
+                    eğer t.belge.t.kirli veya değil kag_esit(t.belge.ileti,"Kaydedildi") { ver 87; }
+                    masa_tus_yolla(olay,62,4,0);
+                }
+                4=>{ ac135=MENU_TARAYICI; }
+                5=>{
+                    eğer t.tur!=MENU_TARAYICI { ver 88; }
+                    web_git(&değişken t,url284,doğru,is);
+                    eğer t.pid<=0 { kag_satir(t.web.ileti); ver 89; }
+                    dizi_yaz(oturumlar,1,t);
+                }
+                6=>{
+                    eğer t.web.bolge==0 veya değil kag_esit(t.web.belge.baslik,n284) {
+                        kag_satir(t.web.ileti); kag_satir(t.web.belge.baslik); ver 90;
+                    }
+                    masa_tus_yolla(olay,62,4,0);
+                }
+                7=>{ ac135=MENU_TERMINAL; }
+                38=>{
+                    eğer tur284%2==0 {
+                        pano=pano_sakla(dizi_al(indir284,i284),pano_taban);
+                        masa_tus_yolla(olay,47,2,0);
+                    } değilse { adim284=40; masa_tus_yolla(olay,62,4,0); }
+                }
+                39=>{ masa_tus_yolla(olay,28,0,0); }
+                40=>{
+                    eğer değil bitti284 { ver 91; }
+                    bitti284=yanlış; adim284=40; masa_tus_yolla(olay,62,4,0);
+                }
+                _=>{
+                    // On satır. İlk harf tek tuş, devamı yapıştırma, sonra Enter.
+                    eğer t.tur!=MENU_TERMINAL veya adim284<8 veya adim284>=38 { ver 93; }
+                    değişken k284: tam64=adim284-8;
+                    değişken pwd284: mantıksal=(k284/3)%2==0;
+                    eşleş k284%3 {
+                        0=>{
+                            eğer t.duzen.imlec!=0 { ver 94; }
+                            eğer pwd284 { masa_tus_yolla(olay,25,0,112); }
+                            değilse { masa_tus_yolla(olay,18,0,101); }
+                        }
+                        1=>{
+                            eğer dizi_boyut(t.duzen.kodlar)!=1 { ver 95; }
+                            eğer pwd284 { pano="wd"; } değilse { pano="cho gun"; }
+                            masa_tus_yolla(olay,47,2,0);
+                        }
+                        _=>{
+                            eğer t.duzen.imlec!=metin_uzunluk(pano)+1 { ver 96; }
+                            masa_tus_yolla(olay,28,0,0);
+                        }
+                    }
+                }
+            }
+            masa_profil_saat();
