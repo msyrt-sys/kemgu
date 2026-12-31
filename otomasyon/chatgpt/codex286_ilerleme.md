@@ -83,3 +83,45 @@ ve sabotaj envanteri bayattı, bu nedenle lint önkoşulu da kırmızı.
 Paylaşılan h0/k121 3cb2b1db4'e ilerledi. İki taban arasında stdlib
 farkı yok. Kapsamda ilk taban f577e24ab, kendi farkımda görev
 commit'i 273796ff1 esas alındı.
+
+## Kapanış · 04.00.51–04.03.22
+
+`python3 -B tools/sabotaj/denetle.py --yaz` iki dolaylı aday ekledi.
+`make -j2 -f Makefile -f tests/drivers/Makefile.drivers uretilenler_yenile`
+yalnız yüzey haritasındaki kapı sayısını 510’dan 511’e güncelledi.
+İki üretilen dosya son ayrı commit’te. Yeni kök veya belgeler altı
+el yazımı belge olmadığından codex286_belgeler.tsv yalnız başlıklı.
+
+`/home/msyrt/sinirli.sh make -j2 -k --output-sync=target -f Makefile -f tests/drivers/Makefile.drivers`
+ile aşağıdaki 15 hedef birlikte 151 saniyede çıkış 0 verdi. Altın
+sonuçtaki x86_64 QEMU çağrılarını bu ağacın build dizininde flock
+ile seri çalıştırdım. build/d286/son.log içinde atlama işareti yok.
+
+| Kapı | Sonuç |
+|---|---|
+| calistir_kithiz286 | 8,80 / 60 sn, 60 eşlik ve tavan, 447 sınır, 127 boy, 12 kırmızı denetim |
+| calistir_tutar266 | 16,96 sn |
+| calistir_basvuru260 | 17,54 sn |
+| calistir_lig276 | 1,27 sn |
+| calistir_codegen_bootstrap | 377772 IR satırı aynı, 754 dosyada aynı tanı |
+| calistir_altin_sonuc | 4092 satır, 5 üyelik/kaynak ve 7 sonuç bozması |
+| calistir_chatgpt_kopru | kart ve 323 test |
+| calistir_kapi_kayit | 1448 canlı satır, 1089 farklı kapı, 94 gerekçeli istisna |
+| calistir_kapi178 | 10 test, 4 bozma |
+| calistir_kapi_kapsam | 631 çağrı kalıbı, 631 giriş |
+| calistir_uretilenler | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 164 belge, 58 tarihsel/dış ad, 40 kısa ad |
+| calistir_tarif_tasinabilir | 252 dosya |
+| calistir_sabotaj158 | 1248 kayıt, 519 çözülemedi, 0 hata |
+| lint | boşluk ve envanter kontrolleri geçti |
+
+Geniş koşum kaydı yok. Yerleşim, yaş ve kaynak farkı doğrulanamadı.
+Tam, geniş ve dayanıklılık takımları başlatılmadı. Harita denetiminde
+geçen takım adları kayıt sayımıdır. Ek yerel sınamada 420 metin/desen
+çifti için indeks, son_indeks, say ve bul_tum bayt konumları Python
+ile -O0 ve -O3’te eşleşti. Süre farkı çıkan aynı komutlu üç satırın
+dokuz çift tekrarı [bulgularda](../../docs/drivers/codex286_bulgular.md).
+
+Dört modülde 127 genel bildirim aynı. Görev commit’inden sonraki 27
+dosya kapsam içinde. Yeni C286 kusuru, dal değişikliği, birleştirme,
+rebase, push veya PR yok. Toplam süre yaklaşık 21 dakika.
