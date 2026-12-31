@@ -346,10 +346,10 @@ tests/drivers/hiz174/kapi.py	59	?	aday	dene(\"fat\", s.replace(nokta, nokta + \"
 tests/drivers/hiz174/kapi.py	67	?	aday	dene(\"cerceve\", s.replace(nokta, nokta + \" bakis=bakis+1;\") + oku(DIZIN / \"cerceve.kem.in\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz174/kapi.py	74	?	aday	dene(\"onbellek\", s.replace(nokta, \"güvensiz { arama=arama+1; } \" + nokta) +	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz174/kapi.py	104	?	aday	model = model.replace(\"// BASLA\", \"uefi_hpet_basla();\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/drivers/hiz176/kapi.py	40	?	aday	dene(w, 'yuzey', s.replace('genel ', '')+oku(DIZIN/'yuzey.kem.in')+test[test.index('yapı Bellek'):])	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/drivers/hiz176/kapi.py	47	?	aday	tcp = tcp.replace('genel ', '').replace('%kap', '%say(kap)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/drivers/hiz176/kapi.py	53	?	aday	http = http.replace(yer, 'güvensiz { tasinan=tasinan+u.satir_boy; } '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/drivers/hiz176/kapi.py	67	?	aday	'''+pompa[i:j].replace('&değişken b,', 'b,')+'ver bit;\\n}\\n'	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/kapi.py	41	?	aday	dene(w, 'yuzey', s.replace('genel ', '')+oku(DIZIN/'yuzey.kem.in')+test[test.index('yapı Bellek'):])	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/kapi.py	48	?	aday	tcp = tcp.replace('genel ', '').replace('%kap', '%say(kap)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/kapi.py	54	?	aday	http = http.replace(yer, 'güvensiz { tasinan=tasinan+u.satir_boy; } '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/kapi.py	68	?	aday	'''+pompa[i:j].replace('&değişken b,', 'b,')+'ver bit;\\n}\\n'	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz176/masa176.py	27	?	aday	s = s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz176/masa176.py	32	?	aday	degis(yer, 'güvensiz { '+ad+'='+ad+'+1; }\\n    '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz176/masa176.py	35	?	aday	degis('değişken saat: tam64=masa_saat(is,erisim.saat_farki,olcum.saat_dakika);',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

@@ -93,7 +93,7 @@ def kopru():
             saf.add(hedef)
         for satir in girdiler:
             for desen in satir.split():
-                bulunan = {str(yol) for yol in Path().glob(desen)}
+                bulunan = {yol.as_posix() for yol in Path().glob(desen)}
                 dosyalar.setdefault(hedef, set()).update(bulunan or {desen})
     return {ad: f"{len(k & g)}/{len(g)}" for ad, g in dosyalar.items()}, saf
 

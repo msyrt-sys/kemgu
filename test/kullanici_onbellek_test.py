@@ -143,7 +143,7 @@ class Secim(unittest.TestCase):
         ortam.update(ek)
         komut = ('source test/kullanici_onbellek.sh; surec_kaynaklari; '
                  'printf "%s\\n" "${kaynaklar[@]}"')
-        yollar = subprocess.check_output(["bash", "-eu", "-c", komut], env=ortam, text=True)
+        yollar = subprocess.check_output([shutil.which("bash") or "bash", "-eu", "-c", komut], env=ortam, text=True)
         return [Path(s).stem for s in yollar.splitlines() if s]
 
     def test_senaryolar(self):

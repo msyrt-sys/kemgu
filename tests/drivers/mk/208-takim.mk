@@ -12,7 +12,7 @@ $(D208_PARCA): private export KEMGU_208_IS ?= $(if $(filter-out -j1,$(filter -j%
 endif
 
 calistir_takim208: $(BUILD)/codegen$(EXE)
-	@python3 -B -X utf8 -m unittest discover -s tests/drivers/takim208
+	$(if $(filter Windows_NT,$(OS)),@echo "ATLANDI (Windows: ELF bağlayıcı yok): $@",@python3 -B -X utf8 -m unittest discover -s tests/drivers/takim208)
 else
 calistir_takim208:
 	+$(MAKE) -f Makefile $@

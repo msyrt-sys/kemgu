@@ -1,6 +1,7 @@
 """Üründeki RAM izi, taşıma ve sunum döngüsünü sahte GOP ile çalıştır."""
 from pathlib import Path
 from runpy import run_path
+import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -28,7 +29,7 @@ def dene():
     with TemporaryDirectory(dir='build', prefix='k179-') as yer:
         yol = Path(yer)/'kare.kem'
         yol.write_text(kod, encoding='utf-8', newline='')
-        subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', yol], check=True)
+        subprocess.run([shutil.which("bash") or "bash", 'otomasyon/chatgpt/dogrula.sh', yol], check=True)
         b = oku('runtime/mimari/x86_64/kem_ekran_bga.kem')
         kod = parca(b, 'kullan drivers::ekran::psf', 'çıplak işlev dispi_yaz')
         kod += parca(b, 'çıplak işlev lfb_px(', '// PCI')
@@ -37,7 +38,7 @@ def dene():
         kod += next(s for s in sis.splitlines() if 'işlev sis_alan(' in s) + '\n'
         yol = Path(yer)/'konsol.kem'
         yol.write_text(kod+oku('tests/drivers/hiz179/konsol.kem.in'), encoding='utf-8', newline='')
-        subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', yol], check=True)
+        subprocess.run([shutil.which("bash") or "bash", 'otomasyon/chatgpt/dogrula.sh', yol], check=True)
         # Var olan zil kâhinini bağımsız 179 çağrısında da çalıştır.
         run_path('tests/drivers/hiz176/kapi.py')['tablet'](
             Path(yer), oku('runtime/mimari/arm64/kem_vfs_hw.kem'))
