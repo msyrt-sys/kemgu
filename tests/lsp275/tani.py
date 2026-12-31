@@ -33,7 +33,7 @@ def ornekler(kok):
             raise ValueError((ad, yol))
         s = yol.read_bytes().decode()
         ileti = m[2] + "".join("\n"+a for a in ilk.splitlines()
-                               if a.startswith(("  Yardım:", "  Bildirim:")))
+                               if a.startswith(("  Yardım:", "  Not:", "  Bildirim:")))
         ikinci = re.search(r"^  Bildirim: (\d+):(\d+)$", ilk, re.M)
         sonuc.append(dict(ad=ad, kod=kod, yol=str(yol), ana=str(ana), ileti=ileti,
                           yer=konum(s, m[4], m[5]),
