@@ -2284,41 +2284,44 @@ işlev masa_simge_satiri(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam
     eğer baglam==0 { ver 0; }
     güvensiz {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;
-        değişken a: PencereAlan=(*ptr).simge_sinir;
-        eğer y<a.y veya y>=a.y+a.yuk veya sol>=a.x+a.gen veya sag<=a.x { ver 0; }
-        için simge: (*ptr).simgeler {
-            değişken sat: tam32=y-simge.y;
-            eğer simge.tur==(*ptr).simge_sec ve sat>= -4 ve sat<MASA_SIMGE_YUK+4 {
-                masa_dolgu(&(*ptr),taban,simge.x-4,MASA_SIMGE_ADIM,CIZGI);
-                eğer sat> -4 ve sat<MASA_SIMGE_YUK+3 {
-                    masa_dolgu(&(*ptr),taban,simge.x-3,MASA_SIMGE_ADIM-2,SECIM);
-                }
+        ver masa_simge_icerik(&(*ptr),taban,y,sol,sag);
+    }
+}
+işlev masa_simge_icerik(ic: &MasaIcerik,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 {
+    değişken a: PencereAlan=ic.simge_sinir;
+    eğer y<a.y veya y>=a.y+a.yuk veya sol>=a.x+a.gen veya sag<=a.x { ver 0; }
+    için simge: ic.simgeler {
+        değişken sat: tam32=y-simge.y;
+        eğer simge.tur==ic.simge_sec ve sat>= -4 ve sat<MASA_SIMGE_YUK+4 {
+            masa_dolgu(ic,taban,simge.x-4,MASA_SIMGE_ADIM,CIZGI);
+            eğer sat> -4 ve sat<MASA_SIMGE_YUK+3 {
+                masa_dolgu(ic,taban,simge.x-3,MASA_SIMGE_ADIM-2,SECIM);
             }
-            eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=0 ve sat<28 {
-                değişken govde: tam32=TERM_ON;
-                değişken kenar: tam32=SIMGE_KENAR;
-                eğer simge.tur==MENU_TERMINAL { govde=PNC_IC; kenar=PNC_ODAK; }
-                değişken x: tam32=masa_ust(sol,simge.x+16);
-                iken x<masa_alt(sag,simge.x+44) {
-                    değişken renk: tam32=govde;
-                    değişken sutun: tam32=x-simge.x;
-                    eğer sutun==16 veya sutun==43 veya sat==0 veya sat==27 { renk=kenar; }
-                    eğer simge.tur==MENU_TERMINAL ve sutun>=22 ve sutun<=26 ve
-                        (sat==7+sutun-22 veya sat==15-(sutun-22)) { renk=TERM_ON; }
-                    eğer simge.tur!=MENU_TERMINAL ve sutun>=22 ve sutun<38 ve sat>=8 ve sat<=20 ve sat%4==0 {
-                        renk=SIMGE_KENAR;
-                    }
-                    masa_piksel(taban,x,renk);
-                    x=x+1;
+        }
+        eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=0 ve sat<28 {
+            değişken govde: tam32=TERM_ON;
+            değişken kenar: tam32=SIMGE_KENAR;
+            eğer simge.tur==MENU_TERMINAL { govde=PNC_IC; kenar=PNC_ODAK; }
+            değişken x: tam32=masa_ust(sol,simge.x+16);
+            iken x<masa_alt(sag,simge.x+44) {
+                değişken renk: tam32=govde;
+                değişken sutun: tam32=x-simge.x;
+                eğer sutun==16 veya sutun==43 veya sat==0 veya sat==27 { renk=kenar; }
+                eğer simge.tur==MENU_TERMINAL ve sutun>=22 ve sutun<=26 ve
+                    (sat==7+sutun-22 veya sat==15-(sutun-22)) { renk=TERM_ON; }
+                eğer simge.tur!=MENU_TERMINAL ve sutun>=22 ve sutun<38 ve sat>=8 ve sat<=20 ve sat%4==0 {
+                    renk=SIMGE_KENAR;
                 }
-            } değilse eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=32 ve sat<MASA_SIMGE_YUK {
-                değişken x: tam32=simge.x;
-                için kod: simge.ad {
-                    değişken on: tam32=TERM_ON;
-                    eğer simge.tur==(*ptr).simge_sec { on=BEYAZ; }
-                    term_glif_ciz(&(*ptr),taban,x,sat-32,kod,on,1);
-                    x=x+8;
-                }
+                masa_piksel(taban,x,renk);
+                x=x+1;
+            }
+        } değilse eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=32 ve sat<MASA_SIMGE_YUK {
+            değişken x: tam32=simge.x;
+            için kod: simge.ad {
+                değişken on: tam32=TERM_ON;
+                eğer simge.tur==ic.simge_sec { on=BEYAZ; }
+                term_glif_ciz(ic,taban,x,sat-32,kod,on,1);
+                x=x+8;
             }
         }
     }
