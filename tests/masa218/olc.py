@@ -275,7 +275,10 @@ def kos(w, arm, s, rgb=False, ret=None):
         assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
 
         def oku_seri():
-            b = seri.read_bytes().split(b'KABUK_HAZIR')[-1]
+            ham = seri.read_bytes()
+            # Program hızlı kapanırsa bitiş satırından sonra yeni istem gelir.
+            son = ham.find(b'SON218\n')
+            b = (ham if son < 0 else ham[:son+7]).split(b'KABUK_HAZIR')[-1]
             if b'PANIK' in b or b'HATA218' in b:
                 raise AssertionError(b[-500:])
             return b

@@ -581,7 +581,7 @@ tests/masa218/olc.py	165	?	aday	ac = degis(ac, 'masa_hasar_fark(', 'm.giris=0; m
 tests/masa218/olc.py	200	?	aday	'''.replace('BEKLE', bekleme if rgb else '').replace('==SON ', f'=={len(OLAY)} ').replace('OLAY', '\\n'.join(olaylar))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/olc.py	201	?	aday	return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris.replace('KONTROLLER', '\\n'.join(kontroller))+ac)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/olc.py	243	?	aday	program = program.replace('HATA218 ', 'RET218 ').replace('\"); ver 80; } }', '\"); } }')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/masa218/olc.py	333	?	aday	s = degis(s, yer, 'sayac218(1,8); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	336	?	aday	s = degis(s, yer, 'sayac218(1,8); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/piksel.py	21	?	aday	s = oku('drivers/ekran/yuzey.kem').replace('genel ', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/piksel.py	25	?	aday	return s+govde(oku('drivers/ekran/yazi_gri.kem'), 'yazi_gri_renk').replace('genel ', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/piksel.py	41	?	aday	dene(w, ad, s.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
