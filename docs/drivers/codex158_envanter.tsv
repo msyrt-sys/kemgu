@@ -209,6 +209,13 @@ tests/dizin212/kapi.py	62	?	aday	p.write_text(s.replace(eski, yeni), encoding='u
 tests/dizin212/model.py	39	?	aday	p.write_text(s.replace(eski,yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/dizin212/model.py	67	?	aday	(w/'etiket.kem').write_text(s.replace(eski,yeni) if eski else s, encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/dongu204/boz.py	18	?	aday	yaz(kod, kaynak.replace(a,b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dosya281/dosya.py	156	?	aday	s = degis(s, 'sis_terminal_olay(a.is,0)', 'bekle281(a)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dosya281/dosya.py	189	?	aday	s = degis(s, yer, yer+' değişken sira135: tam64=0; bildirimler=0;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dosya281/dosya.py	190	?	aday	s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dosya281/dosya.py	191	?	aday	s = degis(s, 'eğer sis_tik()>=sonraki {', 'eğer yanlış {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dosya281/dosya.py	193	?	aday	ac = degis(ac[ac.index('            eğer ac135!=0'):], 'ac135,\"/ev/is\"', 'ac135,cwd281')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dosya281/dosya.py	208	?	aday	'''.replace('SON', str(len(olay))).replace('KONTROL', '\\n'.join(kontrol)).replace(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dosya281/dosya.py	210	?	aday	return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris+ac)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/ag/dalga36_ssh_qemu.py	64	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	ssh_dize_ekle(h,acik); ssh_dize_ekle(h,q);	ssh_dize_ekle(h,q); ssh_dize_ekle(h,acik);	1	calistir_dalga36_ssh	geniş	evet	-
 tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@KULLANICI@	KULLANICI	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
 tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@PAROLA@	PAROLA	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
