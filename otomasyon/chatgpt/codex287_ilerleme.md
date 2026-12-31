@@ -74,3 +74,13 @@ açılınca iki başlık bulup durdu. Bütün iç kopyaları ayrı dolaşarak
 yeniden ölçtüm. Dörtlü açma %11,21, %3,57 ve %4,08 artış verdi.
 Hiçbir açma isteği ürüne girmedi. LTO ve -O0 üreticilerinin deney
 tabloları eşleşti. Seçici test_tumu, koşulmadı.
+
+## Ek havuz 3 · 05.25–05.28
+
+Açmayı kapatınca üç iş de aynı kaldı. Dallı ikili açma sayıda
+%16,14 azalırken JSON'da %6,24 arttı. Kalıcı değişiklik yok.
+Son üreticiyle dallı/dalsız ve iki ek tur yeniden üretildi, tablolar
+birebir aynı. Ayrıca hiz172'nin 22 işinden 18'inde IR aynı. Kalan
+dördünde 123 tur × 11 ve 24 tohumları bağımsız kâhinle eşleşti.
+Birleştir, dosya ve JSON'da ARM64 komutları eşit. Tarama 62.948→57.344
+ve 62.912→57.311. Seçici test_tumu, koşulmadı.
