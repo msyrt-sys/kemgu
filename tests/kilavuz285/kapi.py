@@ -6,8 +6,9 @@ from time import monotonic
 
 from oturum import EK, IMAJ, REHBER, kur, m
 from yardim285 import MASA, metinler, oku
-from soz285 import SERI, TERMINAL, dogrula
+from soz285 import BAG, SERI, TERMINAL, dogrula
 from arm_kabuk_parite import ISTEM
+from boz285 import olc
 import kare285
 import gorunum139 as r
 
@@ -56,13 +57,19 @@ def dosya(c):
     x, y = r.yalin(3)
     yazi(c, (x, y+16), '/ev/oku.htm')
     yazi(c, (x, y+48), 'KEMGU-OS ile bir oturum', on=r.BEYAZ)
-    v('tab')
-    v('ret')
-    yazi(c, (x, y+16), '/ev/oku.htm#dosya')
-    yazi(c, (x, y+48), 'Dosyalar', on=0x9dd9ff)
-    kare285.kaydet(c, 'bag', True)
-    v('left', 'alt')
-    yazi(c, (x, y+48), 'KEMGU-OS ile bir oturum', on=r.BEYAZ)
+    for sira, (hedef, ad) in enumerate(BAG, 1):
+        for _ in range(sira):
+            v('tab')
+        yazi(c, (x, y+32), '#'+hedef)
+        v('ret')
+        yazi(c, (x, y+16), '/ev/oku.htm#'+hedef)
+        # Son başlıklar pencereyi dolduracak kadar yukarı kaymayabilir.
+        yazi(c, (x, y+48), ad, on=0x9dd9ff, satirlar=16)
+        if hedef == 'dosya':
+            kare285.kaydet(c, 'bag', True)
+        v('left', 'alt')
+        yazi(c, (x, y+48), 'KEMGU-OS ile bir oturum', on=r.BEYAZ)
+        print('BAĞ285', hedef)
     v('f', 'ctrl')
     yazi(c, (x, y+32), 'Bulunacak metin')
     c.input('pusula')
@@ -128,6 +135,7 @@ if __name__ == '__main__':
     p.add_argument('--kare-yaz', action='store_true')
     ayar = p.parse_args()
     bas = monotonic()
+    print('BOZ285', olc())
     with TemporaryDirectory(dir='build', prefix='k285-') as td:
         w = Path(td).resolve()
         dene(w)

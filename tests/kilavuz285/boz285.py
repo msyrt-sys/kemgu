@@ -30,11 +30,15 @@ def olc():
                 raise ValueError('Bozma tek değil ' + eski)
             bozuk = metin.replace(eski, yeni)
             try:
-                dogrula(html, bozuk) if ad == 'yardım' else dogrula(bozuk, kaynak)
+                if ad == 'yardım':
+                    dogrula(html, bozuk)
+                else:
+                    dogrula(bozuk, kaynak)
             except ValueError:
                 ret.append(eski)
         toplam += len(ret)
-        print(ad, len(ret), '/', len(dizi), *ret)
+        if len(ret) != len(dizi):
+            raise AssertionError((ad, 'Kaçan bozma', [x for x, _ in dizi if x not in ret]))
     return toplam
 
 
