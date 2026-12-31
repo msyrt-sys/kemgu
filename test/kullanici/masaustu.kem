@@ -8899,6 +8899,8 @@ Alt+Insert işaretçiyi açar. Oklarla ilerleyin.
 Shift ince, Ctrl hızlı. Boşluk sol, Enter sağ,
 Home orta düğmedir. PgUp/PgDn tekerleği çevirir.
 Boşluğu tutarak sürükleyin. Esc ile çıkın.
+PrintScreen yerine Super+F12 de kullanılabilir.
+Shift alanı, Alt pencereyi seçer.
 "#);
         değişken boy: tam32=metin_uzunluk(metinler);
         b.t.veri=dizi_olustur(boy);
@@ -11058,6 +11060,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         }
         değişken ham_kod: tam64=sis_alan(olay,1);
         değişken ham_mod: tam64=sis_alan(olay,4)&15;
+        // PrintScreen iletmeyen klavyede aynı üç çekim için Super+F12.
+        eğer super!=0 ve ham_kod==88 { ham_kod=311; }
         eğer tur==1 ve ham_kod!=347 ve ham_kod!=348 ve sis_alan(olay,3)==1 { super_tek=yanlış; }
         eğer kapatma>0 {
             eğer tur==1 ve sis_alan(olay,3)==1 ve (ham_kod==1 veya ham_kod==28 veya ham_kod==18 veya ham_kod==35) {

@@ -1,7 +1,10 @@
 """Yalnız virtio klavye ile üretim masaüstünü RAMFB ve FAT üzerinden sına."""
+from io import BytesIO
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+
+from PIL import Image
 
 sys.path.insert(0, 'tests/masa218')
 from olc import KAYNAK, m, screendump, bekle
@@ -64,6 +67,11 @@ def kutu(c):
     baslik(c)
 
 
+def bosluk(c, bas):
+    c.q.call('input-send-event', {'events': [{'type': 'key', 'data': {
+        'down': bas, 'key': {'type': 'qcode', 'data': 'spc'}}}]})
+
+
 def isaret(c):
     v = c.vurus
     v('insert', 'alt')
@@ -80,8 +88,7 @@ def isaret(c):
     v('right', 'ctrl')
     for yon, dx in [('right', 16), ('left', 0)]:
         for bas in (True, False):
-            c.q.call('input-send-event', {'events': [{'type': 'key', 'data': {
-                'down': bas, 'key': {'type': 'qcode', 'data': 'spc'}}}]})
+            bosluk(c, bas)
             if bas:
                 v(yon)
                 baslik(c, dx=dx)
@@ -209,6 +216,37 @@ def duzen(c):
     cubuk(c, 'TR-Q')
 
 
+def kesit(c):
+    # Sürükleme sonunda (209, 81) veya ilk açılışta (0, 0).
+    # İki sınır da dahil, seçili alan 65 × 17 olmalı.
+    v = c.vurus
+    v('f12', 'meta_l', 'shift')
+    v('insert', 'alt')
+    cubuk(c, 'OK +')
+    for yon, adet in [('left', 4), ('up', 2)]:
+        for _ in range(adet):
+            v(yon, 'ctrl')
+    v('right')
+    v('down')
+    bosluk(c, True)
+    v('right', 'ctrl')
+    v('down')
+    pikseller(c, 'Kesit', (16, 16, r.BASARI), (16, 22, r.BASARI))
+    bosluk(c, False)
+    c.hazir()
+    v('esc')
+    cubuk(c, 'TR-Q')
+
+
+def kayit(fat):
+    dizin = next(a for a in fat.directory(fat.root) if a.casefold() == 'resimler')
+    ad, = [a for a in fat.get('/'+dizin) if a.casefold().endswith('.png')]
+    with Image.open(BytesIO(fat.get('/'+dizin+'/'+ad))) as png:
+        assert (png.format, png.mode, png.size) == ('PNG', 'RGB', (65, 17))
+        png.load()
+        print('PNG278', ad, png.size)
+
+
 def kos(w, kaynak, isler, menu=None):
     elf = w/'masaustu.elf'
     m.derle('build/codegen', kaynak, elf, arm=True)
@@ -234,12 +272,15 @@ def kos(w, kaynak, isler, menu=None):
         k.bekle(ISTEM)
         k.komut('sonuc', b'0\n')
         assert k.seri.read_bytes().count(b'GIRIS HAZIR') == 1
-    m.veri_fat(disk).verify_info()
+    fat = m.veri_fat(disk)
+    fat.verify_info()
     print('KLAVYE278 OK', len(isler))
+    return fat
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='k278-') as td:
-        kos(Path(td).resolve(), KAYNAK, [kutu, isaret, yardim, duzen, pencere])
+        fat = kos(Path(td).resolve(), KAYNAK, [kutu, isaret, yardim, duzen, pencere, kesit])
+        kayit(fat)

@@ -29,6 +29,9 @@ Sürüklemek için Boşluk tuşunu basılı tutup okları kullan, hedefte
 Boşluk tuşunu bırak. Tekerlek için **PgUp/PgDn** kullan.
 **Esc** işaretçi kipini kapatır. Alan kaydında önce **Shift+PrintScreen**,
 ardından **Alt+Insert** kullan ve alanı Boşluk ile sürükle.
+PrintScreen iletmeyen klavyede **Super+F12** ekranı,
+**Super+Alt+F12** pencereyi kaydeder. Alan seçimi için
+**Super+Shift+F12** kullan.
 
 ## 1. Terminal ve kabuk
 

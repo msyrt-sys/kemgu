@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from klavye import KAYNAK, baslik, kos, pikseller, r
+from klavye import KAYNAK, baslik, kayit, kesit, kos, pikseller, r
 
 # İkinci pencerenin sol üst köşesi ve genişliği. Ortak ızgarada
 # gorunum139.pencere, diğerlerinde uygulamaların ilk boyutları.
@@ -42,4 +42,5 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='u278-') as td:
-        kos(Path(td).resolve(), KAYNAK, [tumu], menu='\n'.join(MENU).encode())
+        fat = kos(Path(td).resolve(), KAYNAK, [tumu, kesit], menu='\n'.join(MENU).encode())
+        kayit(fat)
