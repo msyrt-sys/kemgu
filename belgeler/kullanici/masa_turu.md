@@ -83,9 +83,9 @@ Kurulu sistemde “Ayar kaydedildi” mesajından sonra yeniden başlat.
 Ayarlar'ı açıp Arayüz satırını kontrol et. %125 seçimi de korunur.
 
 Genel sekmesinde bir metin düzenlemiyorken **Del** tuşuna bas.
-**Esc** değişiklik yapmadan döner. **Enter** masaüstü görünümünü,
-klavyeyi, tekrar hızını ve gecikmesini, UTC farkını, parlaklığı,
-boşta kalma süresini ve güç düğmesini varsayılana döndürür.
+**Esc** değişiklik yapmadan döner. **Enter** görünümü, klavyeyi, tekrar
+hızını ve gecikmesini varsayılana döndürür. UTC farkı, parlaklık,
+boşta kalma süresi ve güç düğmesi de sıfırlanır.
 Yönetici olmayan hesapta yalnız kişisel tema ve klavye değişir.
 Ağ, açılış seçenekleri, ekran çözünürlüğü, oturum kaydı, görev
 çubuğu sesi ve uygulama kısayolları korunur.

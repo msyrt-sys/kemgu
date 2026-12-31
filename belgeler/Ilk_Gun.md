@@ -32,6 +32,7 @@ Kitapta 22 bölüm ve 66 alıştırma var. [Sözcük listesinde](dil/anahtar.md)
 - **LF** satır sonu için kullanılan 10 numaralı bayttır. **JSON** adlar ve değerlerle veri taşır.
 - **CPU** komutları çalıştıran işlemcidir. **ARM64** ve **x86_64** iki farklı işlemci mimarisidir.
 - **USB** çevre aygıtları için bir bağlantı standardıdır. **UEFI** bilgisayar açılırken sistemi başlatan yazılıma arayüz sağlar.
+- **OK** görev çubuğunda klavye oklarıyla yürütülen işaretçiyi gösterir.
 - **DHCP** ağ ayarlarını otomatik dağıtır. **UTC** saat dilimlerinin esas aldığı ortak zamandır.
 - **HTML** web sayfasının yapısını belirtir. **HTTP** tarayıcı ile sunucu arasındaki istek ve yanıtları tanımlar.
 - **GET** içeriği ister. **HEAD** yalnız başlıkları ister. **PORT** bağlantı noktası numarasını temsil eder.

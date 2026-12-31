@@ -78,7 +78,7 @@ class Kaynak:
 
 # Konuk seçeneklerinin komut başına tam eşlemesini belge_baglari yapar.
 # Burada konak seçeneklerini ve betiklere iletilen seçenekleri ayır.
-DIS_ARAC = {"--tags", "--defsym", "--version", "--no-hardlinks", "--needed", "--output-sync", "--shutdown", "--now"}
+DIS_ARAC = {"--tags", "--defsym", "--version", "--no-hardlinks", "--needed", "--output-sync", "--shutdown", "--now", "--quiet"}
 EK_KAYNAK = {
     "Dosya_Sistemi_Yazma_Sirasi.md": ["tests/drivers/fs/dalga49_kesinti.py"],
     "Test_Kosucu.md": ["tests/qemu/dalga48_yuk.py"],
@@ -131,8 +131,21 @@ def eski_yollar():
     return eski
 
 
-def yol_durumu(yol, ad, satir):
+@cache
+def sayfa_urunleri(yol, metin):
+    # Alıştırma sayfası kendi dizinini ve arşivini kurar. Yalnız kabuk kutusundaki
+    # mkdir ve tar -c sayılır, düz metinde anılan ad kabul edilmez.
+    kabuk = [s for _, s in kabuk_satirlari(yol, metin)]
+    dizinler = {a for s in kabuk for a in re.findall(r"(?:^|&& )mkdir (?:-p )?([\w-]+)(?=$|[ )])", s)}
+    arsivler = {Path(a).name for s in kabuk for a in re.findall(r"tar -c\w* (\S+)", s)}
+    return dizinler - KOKLER, arsivler
+
+
+def yol_durumu(yol, ad, satir, metin=""):
     p = Path(ad)
+    dizinler, arsivler = sayfa_urunleri(yol, metin)
+    if p.parts[0] in dizinler or p.name in arsivler:
+        return "sayfa ürünü"
     if (yol, ad) in eski_yollar():
         return "tarihî veya dış ad"
     if "$" + ad in satir:
@@ -215,6 +228,10 @@ def iddialar(yol, metin, k):
             if parcali and parcali[0] in ("make", "mingw32-make"):
                 # Hedefin hangi makefile'da bulunacağını mevcut bağ denetçisi bilir.
                 eksik = set(komutlar(komut, (k.kok, k.surucu)))
+                yerel = re.match(r"\(cd ([\w-]+) && make ", kabuk.get(no, ""))
+                if yerel and yerel[1] in sayfa_urunleri(yol, metin)[0]:
+                    # Hedef deponun değil, sayfanın kurduğu projenin Makefile'ındadır.
+                    eksik = set()
                 for i, ad in enumerate(parcali[1:]):
                     if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_.-]*", ad) and parcali[i] != "-f":
                         hedefler.discard(ad)
@@ -233,7 +250,7 @@ def iddialar(yol, metin, k):
             yield no, "bayrak", a, durum
         yollar = YOL.findall(s)
         for a in yollar + [ad for ad in DEPO.findall(s) if ad not in yollar]:
-            yield no, "yol", a, yol_durumu(yol, a, s)
+            yield no, "yol", a, yol_durumu(yol, a, s, metin)
         for a in TANI.findall(s):
             if a in k.tani:
                 yield no, "tanı", a, "var"

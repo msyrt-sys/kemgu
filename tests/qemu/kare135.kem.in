@@ -10,7 +10,7 @@
         eğer kare135%9==2 {
             değişken belge139: MasaTerminal=dizi_al(oturumlar,0);
             dosya_sec(&değişken belge139,0);
-            dosya_ciz(&değişken belge139);
+            dosya_ciz(&değişken belge139,yanlış);
             dizi_yaz(oturumlar,0,belge139);
         }
         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));

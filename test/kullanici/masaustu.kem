@@ -8384,7 +8384,7 @@ işlev belge_onek_ayni(once: Dizi<dtam8>,sonra: Dizi<dtam8>) -> mantıksal {
 // tanımlayıcıyla yolu yeniden aç. İkinci kopya için yalnız iş tamponu yeter.
 işlev belge_dogrula(yol: metin,is: tam64,veri: Dizi<dtam8>,boy: tam32) -> tam64 {
     eğer boy==0 { ver 0; }
-    değişken fd: tam64=sis_ac(yol,0);
+    değişken fd: tam64=belge_oku_ac(yol,boy olarak tam64);
     eğer fd<0 { eğer fd== -2 { ver -116; } ver fd; }
     değişken bas: tam32=0;
     iken bas<boy {
@@ -8416,18 +8416,26 @@ işlev belge_dogrula(yol: metin,is: tam64,veri: Dizi<dtam8>,boy: tam32) -> tam64
     }
     ver sis_kapat(fd);
 }
-// ARM64 okuma akışı bir MiB ile sınırlı. Normal oku çağrısı FAT
-// imlecini parçalar arasında korur. Pozitif dönüş yalnız önizlemedir.
+// Büyük dosyada FAT zincirini bir kez çözen okuma akışını kur. ARM64
+// akışı bir MiB ile sınırlı. Kurulamazsa temiz bir tanımlayıcıyla parça
+// parça oku, sonuç aynıdır.
+işlev belge_oku_ac(yol: metin,boy: tam64) -> tam64 {
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<0 veya boy<=65536 veya sis_dosya_akis(fd,1,boy)==0 { ver fd; }
+    sis_kapat(fd);
+    ver sis_ac(yol,0);
+}
+// Pozitif dönüş yalnız önizlemedir.
 işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal,ilk: mantıksal,once: tam64) -> tam64 {
     değişken damga: tam64=belge_damga(yol,is);
     eğer damga<0 { ver damga; }
     eğer once>0 ve once!=damga { ver -116; }
     değişken boy: tam64=sis_alan(is,0);
     eğer boy<0 veya boy>sinir { ver -27; }
-    değişken fd: tam64=sis_ac(yol,0);
-    eğer fd<0 { ver fd; }
     değişken onizleme: mantıksal=ilk ve boy>65536;
     eğer onizleme { boy=16384; }
+    değişken fd: tam64=belge_oku_ac(yol,boy);
+    eğer fd<0 { ver fd; }
     // Büyük düzenleme tamponunun ilk eklemede iki katlık yeni bir
     // blok istemesini önle. Salt okunur yüklemede dosya boyu yeter.
     değişken kapasite: tam32=boy olarak tam32;

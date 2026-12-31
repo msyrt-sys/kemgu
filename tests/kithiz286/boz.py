@@ -21,7 +21,7 @@ def eslik(d):
         "metin": kopya("metin", ("u < 195 veya u > 197", "u < 195 veya u > 196"),
                         ("adet = adet + 1; j = 0;", "adet = adet + 1; j = önek[m - 1];"),
                         ("sekme: vektör<tam8, 16> = vektor_doldur(9)", "sekme: vektör<tam8, 16> = vektor_doldur(11)")),
-        "dosya": kopya("dosya", ("son == 0 veya d[son - 1] == 47", "son == 0")),
+        "dosya": kopya("dosya", ("son == 0 veya metin_bayt(yol, son - 1) == 47", "son == 0")),
         "dizi": kopya("dizi", ("x == hedef { dizi_ekle(sonuc, i);", "x == hedef { dizi_ekle(sonuc, i+1);")),
     }
     exe = derle(d, "H", False, bozuk)["say"]

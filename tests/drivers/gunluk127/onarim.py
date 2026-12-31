@@ -6,6 +6,8 @@ KAYNAK = Path('test/kullanici/masaustu.kem')
 ORTAK = """
 kullan drivers::duzenle::islem::{du_goto,du_degistir_sinir,du_sonraki_eslesme,DuEslesme};
 kullan drivers::ortak::utf8::{utf8_coz,utf8_kodla};
+kullan drivers::duzenle::tampon::{du_geri};
+kullan drivers::uygulama::bul::{bul_kod_on_ek,bul_akis_adimi,BulAkis,bul_harf};
 yapı MasaBelge {
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; girdi: tam32;
     aranan: metin; yerine: metin; sec: tam32; katla: mantıksal; kayit_hata: mantıksal;
@@ -103,7 +105,7 @@ def bozma_govdesi():
     s = KAYNAK.read_text(encoding='utf-8')
     sabit = s[s.index('sabit BELGE_KAYDET:'):s.index('sabit BELGE_IR_SINIRI:')]
     adlar = ['belge_kaydet_goster', 'belge_kaydet_izinli', 'belge_girdi_uygula',
-             'dosya_yol', 'belge_bul', 'masa_kirli_bul', 'masa_belge_kirli']
+             'dosya_yol', 'belge_ara', 'belge_bul', 'masa_kirli_bul', 'masa_belge_kirli']
     govde = ''
     for ad in adlar:
         i = s.index(f'işlev {ad}(')

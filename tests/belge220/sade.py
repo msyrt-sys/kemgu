@@ -91,9 +91,13 @@ def masa(s):
         ("Dosyalar", ["F4", "Backspace"]),
         ("Düzenle", ["Ctrl+S", "Enter"]),
         ("Görüntüleyici", ["Enter", "+", "0"]),
-        ("Ayarlar", ["F2", "F3"]),
+        ("Ayarlar", ["F2", "F3", "F10", "Del", "Esc", "Enter"]),
         ("Görev yöneticisi", ["Esc"]),
     ]
+    # Fare olmadan kullanım ve klavye düzeni uygulama adımı değildir.
+    bolumler = bolumler[:1] + [b for b in bolumler if re.match(r"\d+\. ", b)]
+    # Yalnız turda anlatılan tuşlar kısayol çizelgesinde aranır.
+    turda = {"Ayarlar": {"F10", "Del", "Esc", "Enter"}}
     if len(bolumler) != len(adimlar):
         raise ValueError("Uygulama sayısı farklı")
     for i, (ad, dizi) in enumerate(adimlar):
@@ -105,7 +109,7 @@ def masa(s):
             if not bolum.startswith(f"{i}. {ad}") or baslik not in ilk:
                 raise ValueError(f"Uygulama başlığı eksik {ad}")
             kaynak = ilk.split(baslik)[1].split("\n## ")[0]
-            if any(f"**{t}**" not in kaynak for t in dizi):
+            if any(f"**{t}**" not in kaynak for t in dizi if t not in turda.get(ad, ())):
                 raise ValueError(f"İlk gün ile tuşlar farklı {ad}")
         for t in dizi:
             if t == "Enter" and i:

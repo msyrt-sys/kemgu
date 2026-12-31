@@ -547,22 +547,22 @@ genel işlev yol_birlestir(a: metin, b: metin) -> metin {
 // (`a.tar.gz` → `gz`). Yoksa "". Baştaki nokta uzantı DEĞİLDİR (`.gizli` →
 // ""), sondaki nokta boş uzantı verir (`a.` → "").
 genel işlev uzanti(yol: metin) -> metin {
-    değişken d = metin_baytlari(yol);
-    değişken n = dizi_boyut(d);
-    // Bayt görünümünün kırpıldığı sınırda eski uzunluk denetimi korunur.
-    eğer n == 2147483646 { n = metin_uzunluk(yol); }
-    // Sondaki kısa uzantıda yolun geri kalanını tarama.
+    değişken n = metin_uzunluk(yol);
+    // Noktasız yolda ne bayt kopyasına ne de son tarayıcıya ihtiyaç var.
+    eğer değil metin_icerir(yol, ".") { ver ""; }
+    // Sondaki kısa uzantıda yolun geri kalanını tarama, baytları kopyalama.
     değişken son = n;
     iken son > 0 ve son > n - 16 {
         son = son - 1;
-        değişken b = d[son];
+        değişken b = metin_bayt(yol, son);
         eğer b == 47 { ver ""; }
         eğer b == 46 {
-            eğer son == 0 veya d[son - 1] == 47 { ver ""; }
-            ver metin_baytlardan(d, son + 1, n - son - 1);
+            eğer son == 0 veya metin_bayt(yol, son - 1) == 47 { ver ""; }
+            ver metin_kes(yol, son + 1, n - son - 1);
         }
     }
-    eğer son == 0 veya değil metin_icerir(yol, ".") { ver ""; }
+    eğer son == 0 { ver ""; }
+    değişken d = metin_baytlari(yol);
     // 46 ve 47 yalnız en düşük bitte ayrılır.
     değişken bit: vektör<tam8, 16> = vektor_doldur(1);
     değişken bölü: vektör<tam8, 16> = vektor_doldur(47);
