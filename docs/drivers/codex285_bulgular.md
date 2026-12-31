@@ -64,6 +64,12 @@ birlikte denetlendi. Aramada ikinci eşleşmenin kaybı ve fazladan
 eşleşme de yakalandı. Seri çıktı artık yanında bulunduğu komutla
 karşılaştırılıyor. Süreler performans kazancı olarak yorumlanmadı.
 
+Dört PNG kopyasının her birinde tek bit değişimi reddedildi.
+Terminal yardımında son komutu veya kabuğun tanıdığı bir adı
+tek taraflı değiştiren iki ek deneme de reddedildi. Son kapı
+hazır ARM64 üretim ELF’i ile 4,05 sn sürdü. Ayrı x86_64
+başvuru denetimi sekiz kaynağı, 178 komutu ve 30 konuyu geçti.
+
 ## Tekrar
 
 Depo kökünde hazır derleyiciyle çalıştır. İlk hedef çekirdeği
