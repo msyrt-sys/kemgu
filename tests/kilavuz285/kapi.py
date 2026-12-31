@@ -1,4 +1,5 @@
 """Gerçek virtio tuşlarını, PSF hücrelerini, seri satırları ve FAT'ı karşılaştır."""
+import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -6,6 +7,7 @@ from time import monotonic
 from oturum import EK, IMAJ, REHBER, kur, m
 from yardim285 import MASA, denetle, metinler, oku
 from arm_kabuk_parite import ISTEM
+import kare285
 import gorunum139 as r
 
 
@@ -42,6 +44,7 @@ def dosya(c):
     baslik(c, 'Dosyalar')
     v('f1')
     yazi(c, r.hucre(2), 'Ctrl+C Kopyala   Ctrl+V Yapıştır', satirlar=16)
+    kare285.kaydet(c, 'dizin')
     v('esc')
     v('f7')
     v('f1')
@@ -56,12 +59,14 @@ def dosya(c):
     v('ret')
     yazi(c, (x, y+16), '/ev/oku.htm#dosya')
     yazi(c, (x, y+48), 'Dosyalar', on=0x9dd9ff)
+    kare285.kaydet(c, 'bag', True)
     v('left', 'alt')
     yazi(c, (x, y+48), 'KEMGU-OS ile bir oturum', on=r.BEYAZ)
     v('f', 'ctrl')
     yazi(c, (x, y+32), 'Bulunacak metin')
     c.input('pusula')
     yazi(c, (x+8*len('Ctrl+F ile aramayı aç. '), y+48), 'pusula', on=r.BEYAZ, arka=r.PANEL)
+    kare285.kaydet(c, 'arama', True)
     v('f3')
     yazi(c, (x, y+48), 'Pusula', on=r.BEYAZ, arka=r.PANEL, satirlar=16)
     v('f4', 'alt')
@@ -81,6 +86,7 @@ def ag(c):
     c.vurus('f1')
     yazi(c, r.hucre(2, satir=1), 'Ağ aygıtı bulunamadı')
     yazi(c, r.hucre(2, satir=2), 'lo  127.0.0.1/8')
+    kare285.kaydet(c, 'ag')
     c.vurus('f4', 'alt')
     baslik(c)
 
@@ -120,7 +126,12 @@ def dene(w):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimleri açın')
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--kare-yaz', action='store_true')
+    ayar = p.parse_args()
     bas = monotonic()
     with TemporaryDirectory(dir='build', prefix='k285-') as td:
-        dene(Path(td).resolve())
+        w = Path(td).resolve()
+        dene(w)
+        kare285.denetle(w, ayar.kare_yaz)
     print(f'KILAVUZ285 OK {monotonic()-bas:.2f} sn')
