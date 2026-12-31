@@ -26,6 +26,15 @@ ISLER = [
 ]
 
 
+def kur(w, kod):
+    p = w/'masaustu.kem'
+    p.write_text(kod, encoding='utf-8', newline='')
+    elf = w/'masaustu.elf'
+    m.derle('build/codegen', p, elf, arm=True)
+    return m.disk_kur(w, {'bin': {elf.name: elf.read_bytes()},
+                          'ayarlar': {'sistem.cfg': b'ekran=1280x800\nsaat_dilimi=+03:00\n'}}, yonetici=True)
+
+
 def olc(w, s, ek_isler=()):
     isler = ISLER + list(ek_isler)
     adlar = [ad for ad, _, _ in isler]
@@ -33,13 +42,10 @@ def olc(w, s, ek_isler=()):
     kod = kaynak(s, isler, False)
     # Ayarlar penceresini ilk sayaç çiftinin dışında hazırla.
     kod = degis(kod, 'değişken sira135: tam64=0;', """değişken sira135: tam64=0;
-    eğer değil masa_uygulama_ac(&değişken m,oturumlar,MENU_AYARLAR,masa_cwd,"",is,erisim) { ver 80; }""")
-    p = w/'masaustu.kem'
-    p.write_text(kod, encoding='utf-8', newline='')
-    elf = w/'masaustu.elf'
-    m.derle('build/codegen', p, elf, arm=True)
-    disk = m.disk_kur(w, {'bin': {elf.name: elf.read_bytes()},
-                          'ayarlar': {'sistem.cfg': b'ekran=1280x800\nsaat_dilimi=+03:00\n'}}, yonetici=True)
+    eğer değil masa_uygulama_ac(&değişken m,oturumlar,MENU_AYARLAR,masa_cwd,"",is,erisim) { ver 80; }
+    masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+    eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 81; }""")
+    disk = kur(w, kod)
     ek, say = eklenti(w, adlar)
     with m.kabuk_ac(w/'q', Path('build/kem_os.img').resolve(), True, disk=disk,
                     ek=('-device', 'virtio-keyboard-device', '-no-reboot', *ek)) as (k, q, _):
