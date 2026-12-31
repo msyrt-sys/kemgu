@@ -27,7 +27,9 @@ def ornekler():
     yield "uzanti", "yol/.x", ""
     yield "say", "aaaaa", "aa"
     yield "pozisyonlar", [0, 1, 0, 1], 1
-    yield "json_ayristir", r'"a\nb"', ""
+    yield "json_ayristir", r'"a\n"', ""
+    yield "json_ayristir", r'"\"a"', ""
+    yield "sadece_harf_mi", "Ş", ""
     for x in ("", "a", "a.", "a/b/", "a.b.c", "a/b/.a", "a/..", "a.b/x", "/a.b/.a.b"):
         yield "uzanti", x, ""
     for s, p in (("aa", ""), ("", "a"), ("ab", "abc"), ("aaaabaaaab", "aaab"),

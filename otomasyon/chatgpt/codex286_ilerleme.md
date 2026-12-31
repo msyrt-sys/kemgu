@@ -58,3 +58,11 @@ pozisyonlar 415074 > 173939. Ara koşum çıkış 0. Tutar266 14,53 sn,
 başvuru260 16,95 sn, lig276 1,07 sn, bootstrap 377772 IR satırı ve
 754 tanı, köprü kart ve 323 test, stdlib_check geçti. Seçim test_tumu
 olduğundan çalıştırılmadı.
+
+## Ek tur 2 · 03.56
+
+İlk turdaki en büyük üç K/C komut oranını [yeniden ölçtüm](../../docs/drivers/codex286_tur2.tsv).
+Büyük girdide JSON okuma 2123142 → 1715943, yazma 1042393 → 811901,
+harf 417826 → 328534. Üç boyda kazanç. Kapı 9,19 sn, 447 sınır, 8 çıktı
+bozması, bir boy bozması (28 farklı bayt), bir tavan bozması. Seçim
+test_tumu, çalıştırılmadı.

@@ -832,20 +832,15 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
         }
     }
     iken i < L {
-        değişken u: tam32 = metin_bayt(s, i) olarak tam32;
-        eğer u < 0 { u = u + 256; }
-        değişken cu: tam32 = cp_bayt_sayisi(u);
-        eğer cu == 1 {
-            eğer değil ascii_harf_mi(u) { ver yanlış; }
+        değişken u = (metin_bayt(s, i) olarak tam32) & 255;
+        eğer ascii_harf_mi(u) {
             i = i + 1;
-        } değilse eğer cu == 2 {
-            eğer i + 1 >= L { ver yanlış; }
-            değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
-            eğer b1 < 0 { b1 = b1 + 256; }
+        } değilse {
+            // Türkçe harflerin ilk baytı yalnız C3, C4 veya C5 olabilir.
+            eğer u < 195 veya u > 197 veya i + 1 >= L { ver yanlış; }
+            değişken b1 = (metin_bayt(s, i + 1) olarak tam32) & 255;
             eğer değil tr_harf_2byte(u, b1) { ver yanlış; }
             i = i + 2;
-        } değilse {
-            ver yanlış;
         }
     }
     ver doğru;

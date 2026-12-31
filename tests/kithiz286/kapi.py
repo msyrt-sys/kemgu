@@ -44,6 +44,7 @@ def kapi(d):
             denetle(ad, dene(k, ad, x, p)[0], tavan[ad][j])
     sinir(yerli)
     boz.eslik(d)
+    boz.json_boy(d)
     adet = boz.agir(d)
     try:
         denetle("pozisyonlar", adet, tavan["pozisyonlar"][-1])
