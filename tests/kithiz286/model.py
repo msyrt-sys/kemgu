@@ -36,7 +36,10 @@ def beklenen(ad, x, p):
         return [i for i, c in enumerate(x.encode()) if c == ord(p)]
     if ad == "json_ayristir":
         try:
-            return json.loads(x)
+            sonuc = json.loads(x)
+            # Python tek vekili saklar. KEMGU geçerli UTF-8 ve NUL içermeyen metin ister.
+            sonuc.encode("utf-8")
+            return "ret" if "\0" in sonuc else sonuc
         except ValueError:
             return "ret"
     if ad == "yaz":

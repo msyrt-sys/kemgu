@@ -18,3 +18,16 @@ için test_tumu verdi. Paralel koşum kuralı gereği başlatılmadı.
 
 [Beş fark](../../docs/drivers/codex286_neden.md) için Clang -O3 LLVM
 çıktısı ve ayırma sayıları incelendi. Seçim yine test_tumu, çalıştırılmadı.
+
+## 3 · 03.53
+
+İlk turda altı giriş değişti. Kısa JSON kaçışlarında 4330 → 7,
+çok baytlı sayımda 4 → 2 ayırma. İlk sayım adayı büyükte
+27760 → 42753 ns ve uzantı 320 → 464 ns çıktı. Bu iki adayı
+tutmadım. Önek boşken ilk bayta geçişi hızlandırdım. Uzantıda
+kesit yerine aynı bayt görünümünü kullandım. 60 ölçümde eşlik geçti.
+İlk vektör bozması tip uyuşmazlığıyla derlenmedi, kanıt sayılmadı.
+Türü belirli sekme sabitini 11 yapınca iki kırpma da yanlış çıktı.
+Ayrıca satır sonu, örtüşme, gizli dosya ve konum bozması yakalandı.
+Ayrılan yeri sıfırlamak doğru çıktıyla 415074 komuta döndü.
+Seçim test_tumu olduğu için çalıştırılmadı.

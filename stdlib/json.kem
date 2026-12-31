@@ -691,18 +691,19 @@ işlev ja_metin_kacisli(a: &değişken JsonAyristirici, bas: tam32) -> sonuç<Js
             eğer ja_bitti(a) { ver hata("kacis yarim kaldi"); }
             değişken k: tam32 = ja_bak(a);
             a.poz = a.poz + 1;
-            eğer k == 34 { json_ekle(sonuc, tirnak()); }
-            değilse { eğer k == 92 { json_ekle(sonuc, ters_bolu()); }
-            değilse { eğer k == 47 { json_ekle(sonuc, "/"); }
-            değilse { eğer k == 110 { json_ekle(sonuc, satir_sonu()); }
-            değilse { eğer k == 116 { json_ekle(sonuc, sekme()); }
-            değilse { eğer k == 114 { json_ekle(sonuc, satir_basi()); }
+            // Kısa kaçışın değeri tek bayt. Ara metin oluşturmadan ekle.
+            eğer k == 34 { dizi_ekle(sonuc, 34); }
+            değilse { eğer k == 92 { dizi_ekle(sonuc, 92); }
+            değilse { eğer k == 47 { dizi_ekle(sonuc, 47); }
+            değilse { eğer k == 110 { dizi_ekle(sonuc, 10); }
+            değilse { eğer k == 116 { dizi_ekle(sonuc, 9); }
+            değilse { eğer k == 114 { dizi_ekle(sonuc, 13); }
             // [D-458] `\b` ve `\f` KOLLARI EKSİKTİ: başlık yorumu ikisini de
             // "desteklenir" diye sayıyordu ama hiçbir kol 98/102 değildi →
             // geçerli JSON reddediliyordu. Belgeyi koda uydurmak yerine EKSİK
             // KOLLAR eklendi (JSON standardı ikisini de gerektirir).
-            değilse { eğer k == 98 { json_ekle(sonuc, geri_sil()); }
-            değilse { eğer k == 102 { json_ekle(sonuc, sayfa_ileri()); }
+            değilse { eğer k == 98 { dizi_ekle(sonuc, 8); }
+            değilse { eğer k == 102 { dizi_ekle(sonuc, 12); }
             değilse { eğer k == 117 {
                 // [D-458] `\uXXXX`. Vekil çifti aritmetiği SAF KEMGU'dadır;
                 // yerleşik (`kod_metin`) yalnız TEK kod noktasını kodlar.
@@ -784,10 +785,6 @@ işlev ja_hex4(a: &değişken JsonAyristirici) -> tam32 {
 }
 
 genel işlev satir_sonu() -> metin { ver kod_metin(10); }
-işlev sekme() -> metin { ver kod_metin(9); }
-işlev satir_basi() -> metin { ver kod_metin(13); }
-işlev geri_sil() -> metin { ver kod_metin(8); }    // \b
-işlev sayfa_ileri() -> metin { ver kod_metin(12); } // \f
 
 işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     // [D-460] Sayının BAŞLANGIÇ konumu: ondalık çıkarsa ham metni buradan
