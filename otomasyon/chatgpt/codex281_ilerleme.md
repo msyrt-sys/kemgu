@@ -22,3 +22,28 @@ seçici test_tumu döndürüyor. Bölümlerde doğrudan kendi kapımı koştum.
 02.57 · Ek 3 · Aynı üç hedefte istemin son satırı doğrudan okunuyor. İlk iki aday x86 ELF 1573408 bayt ile bütçeyi aştı. Ortak dosya_ciz yolunda 1569272 bayt (+4168). 58/58, 8 RGB, 32,65 sn. Köprü kart + 323 test, rc 0, 73,66 sn.
 
 03.02 · Kapanış öncesi dosya281 58/58, 8 RGB ve hedef istemi PSF eşliği, FAT için son fsck dahil 7,74 sn. boz.py 5,60 sn, beş kod bozmasında 13 kırmızı, FAT bayt değişimi, ext2 bayt değişimi ve silinen dosya da ayrı ayrı reddedildi. Masa261, masa254, masa248, yol166 ve x86_masa100 geçti.
+
+## Kapanış koşumları
+
+Kökten `/home/msyrt/sinirli.sh make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1` ile her hedef ayrı çağrıldı. İlk masa261 koşumunda ARM çekirdeği hazırlandı, sonraki koşumlarda aynı çekirdek kullanıldı. Ortamda `KEMGU_208_IS=1 KEMGU_HIZLANDIRICI=tcg KEMGU_ELF_ONBELLEK=1 PYTHONDONTWRITEBYTECODE=1` vardı. Süreler konak saniyesidir. Yüzdeler için yalnız konuk komutları kullanıldı.
+
+| Hedef | Süre (sn) | Sonuç |
+|---|---:|---|
+| calistir_dosya281 | 7,74 | 58/58, 8 RGB, 3 PSF, FAT ve ext2 |
+| dosya.py --olc, ELF önbelleği kapalı | 30,08 | 58/58, 116 işaret |
+| boz.py | 5,60 | Beklenen 13 ret ve 3 içerik hatası |
+| calistir_masa261 | 39,11 | 48/48, ikinci açılış |
+| calistir_masa254 | 29,54 | 42/42, FAT |
+| calistir_masa248 | 50,56 | 7 ölçüm, 1.000 aç-kapa, 27 bozma |
+| calistir_yol166 | 0,50 | Geçti |
+| calistir_x86_masa100 | 101,63 | Geçti |
+| calistir_chatgpt_kopru | 73,66 | Kart ve 323 test |
+
+Tam, geniş ve dayanıklılık takımları paralel koşum eki uyarınca koşulmadı.
+`make test_secili TABAN=h0/k121` yerine seçicinin çıktısı incelendi.
+İlk seçim tam takımdı. Harita düzeltmesinden sonraki 13 hedef arasında
+`calistir_arm_surucu_ssh` ve `calistir_x86_surucu_seri` de var.
+Bu nedenle bölüm sonlarında sınırlı kapılar doğrudan çağrıldı.
+Yeni kök veya belgeler/ sayfası eklenmedi. Belge envanterinde yalnız başlık var.
+
+03.03 · Son ölçümde 58 işin toplamı 783.740.767 → 760.024.637 → 733.779.328 komut. C281-001/002/003 masaüstünde giderildi. Derleyici kusuru gözlenmedi.
