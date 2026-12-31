@@ -56,3 +56,7 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
   Tüm tabanlar kapıda kırmızı, tüm son örnekler yeşil. Üretim dosyalarıyla
   calistir_arm_fd (24 sn), calistir_arm_fat_kabuk (3 sn) ve ortak okuyucu
   değişikliğinden sonra calistir_acilis223 (8 sn) tekrar geçti, atlama yok.
+- 03.06 · Sadece sürümü bozunca toplam tavan önce aşıldı. İki bağımsız
+  derlenebilir geri alma ile her iki yerel tavanı tek başına kırdım.
+  FAT beş alanı taşınmadığında 1.447.653 > 650.000, ikinci tam tampon
+  geri konduğunda sıfırlama 928.735 > 680.000. İkisi de ilk kareye ulaştı.
