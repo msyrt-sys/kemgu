@@ -762,6 +762,12 @@ işlev ag_giz_istek() -> tam64 {
     ag_giz_kur();
     güvensiz { ag_giz_sayac=ag_giz_sayac+1; ver gs_istek(ag_giz0,ag_giz1,ag_giz_sayac,arm_ag_us()); }
 }
+// RFC 6056: istemci kapısı sıralı değil. Kapanışı süren son bağlantının kapısı hemen yinelenmez.
+işlev arm_ag_kapi_sec(a: &değişken ArmAg) -> tam32 {
+    değişken s: tam32=gs_kapi(ag_giz_istek())-49152;
+    eğer s==a.tcp_sira { s=(s+1)&16383; }
+    a.tcp_sira=s; ver 49152+s;
+}
 işlev arm_ag_tcp_yeni(a: &değişken ArmAg,ip: tam64,yerel: tam32,port: tam32) -> TcpBag {
     eğer dizi_boyut(a.tcp_rx)==0 {
         a.tcp_rx=bayt_sifir(ARM_TCP_HALKA); a.tcp_tx=bayt_sifir(ARM_TCP_HALKA); a.tcp_bayt=bayt_sifir(2048);
@@ -778,8 +784,7 @@ işlev arm_ag_dns_tcp(a: &değişken ArmAg,isim: Dizi<dtam8>,boy: tam32,id: tam3
     değişken soru: tam32=dns_sorgu_tur(veri,2,id,isim,boy,tur);
     eğer soru<0 { ver -22; }
     ag_y16(veri,0,soru olarak tam64);
-    a.tcp_sira=(a.tcp_sira+1)&16383;
-    değişken s: TcpBag=arm_ag_tcp_yeni(a,hedef,49152+a.tcp_sira,53);
+    değişken s: TcpBag=arm_ag_tcp_yeni(a,hedef,arm_ag_kapi_sec(a),53);
     tcp_aktif(&değişken s,arm_ag_ms(a));
     değişken son: tam64=arm_ag_ms(a)+2000;
     değişken yazildi: mantıksal=yanlış;
@@ -835,8 +840,7 @@ işlev arm_ag_dns_ek(a: &değişken ArmAg,ad: metin,tur: tam32) -> sonuç<metin,
 işlev arm_ag_akisi_sur(a: &değişken ArmAg,ip: tam64,port: tam32,u: &değişken ArmAgAkis) -> mantıksal {
     değişken komsu: tam64=ip4_sonraki(a.l3.ip,a.l3.onek,a.l3.gecit,ip);
     değişken mac: tam64=arm_ag_komsu(a,komsu); eğer mac<=0 veya port<=0 { ver yanlış; }
-    a.tcp_sira=(a.tcp_sira+1)&16383;
-    değişken yerel: tam32=49152+a.tcp_sira;
+    değişken yerel: tam32=arm_ag_kapi_sec(a);
     değişken s: TcpBag=arm_ag_tcp_yeni(a,ip,yerel,port);
     değişken b: Dizi<dtam8> = a.tcp_bayt;
     değişken zaman: tam64=18000; eğer u.sinir<1048576 { zaman=8000; }
@@ -1084,8 +1088,7 @@ işlev atls_bagla(k: &değişken AtlsTcp,ip: tam64,port: tam32) -> mantıksal {
     değişken komsu: tam64=ip4_sonraki(k.ag.l3.ip,k.ag.l3.onek,k.ag.l3.gecit,ip);
     k.mac=arm_ag_komsu(k.ag,komsu);
     eğer k.mac<=0 { ver yanlış; }
-    k.ag.tcp_sira=(k.ag.tcp_sira+1)&16383;
-    k.tcp=arm_ag_tcp_yeni(k.ag,ip,49152+k.ag.tcp_sira,port);
+    k.tcp=arm_ag_tcp_yeni(k.ag,ip,arm_ag_kapi_sec(k.ag),port);
     tcp_aktif(&değişken k.tcp,arm_ag_ms(k.ag));
     değişken son: tam64=arm_ag_ms(k.ag)+12000;
     iken arm_ag_ms(k.ag)<son {

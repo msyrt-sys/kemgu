@@ -5405,13 +5405,27 @@ işlev sk_kur() -> mantıksal {
         sk_alan=uefi_surec_sifir_ayir(SK_ADET*13); ver sk_alan!=0;
     }
 }
+// sk_port_bul TCP'de yalnız dinleyeni görür. Rastgele kapı açık ya da kapanmakta olan
+// bir bağlantınınkiyle çakışırsa aynı uca iki özdeş dörtlü çıkar.
+işlev ag_tcp_kapi_dolu(port: tam32) -> mantıksal {
+    güvensiz {
+        eğer ag_tcp_alan==0 { ver yanlış; }
+        değişken i: tam32=0;
+        iken i<ag_tcp_yuva_sayisi {
+            değişken k: tam64=ag_tcp_yuva(i); i=i+1;
+            değişken p: *TcpBag=k olarak *TcpBag;
+            eğer kem_mmio_oku32(k+576)!=0 ve (*p).port==port { ver doğru; }
+        }
+        ver yanlış;
+    }
+}
 işlev sk_port_sec(tur: tam32) -> tam32 {
     güvensiz {
         // RFC 6056. Aramaya öngörülemez kapıdan başla.
         sk_gecici=gs_kapi(ag_giz_istek());
         değişken i: tam32 = 0; iken i<48 {
             değişken t: tam32 = sk_gecici; sk_gecici=49152+((sk_gecici-49151)%16384);
-            eğer sk_port_bul(tur,t)==0 ve t!=ag_dns_port { ver t; } i=i+1;
+            eğer sk_port_bul(tur,t)==0 ve t!=ag_dns_port ve (tur!=1 veya değil ag_tcp_kapi_dolu(t)) { ver t; } i=i+1;
         } ver 0;
     }
 }
