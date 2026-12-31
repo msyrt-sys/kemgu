@@ -34,15 +34,17 @@ def boz(w):
         ('(kod==15 veya kod==331 veya kod==333)', '(kod==15 veya kod==333)'),
         ('ver (16+i) olarak tam64;', 'ver kod;'),
         ('ham_kod==15 ve ham_mod==1) { menu.secim=', 'ham_kod==15 ve ham_mod==0) { menu.secim='),
+        ('super!=0 ve ham_kod==88', 'super!=0 ve ham_kod==87'),
     ]:
         s = degis(s, eski, yeni)
     ek = [('harf', [1], f'masa_harf_kodu(50,{ord("s")})==31'),
-          ('menu', [(59, 4), 336, 336, (15, 1)], 'menu.acik ve menu.secim==1')]
+          ('menu', [(59, 4), 336, 336, (15, 1)], 'menu.acik ve menu.secim==1'),
+          ('kesit', [1, 347, (88, 1)], 'kesit.acik')]
     for ad in ('asil', 'bozuk'):
         (w/ad).mkdir()
     assert not olc(w/'asil', oku(KAYNAK), ek)
     ret = olc(w/'bozuk', s, ek)
-    assert ret == ['geri', 'hizli', 'ince', 'sol', 'ters', 'harf', 'menu'], ret
+    assert ret == ['geri', 'hizli', 'ince', 'sol', 'ters', 'harf', 'menu', 'kesit'], ret
     print('KIRMIZI278', *ret)
 
 
