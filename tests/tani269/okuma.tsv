@@ -5,7 +5,7 @@ B47	2	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini dene
 B60	2	Küresel değişkenin ilk değeri sabit değil. Değeri doğrudan yazın.
 DT-BEL-001#4	2	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
 DT-BEL-001#6	2	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
-DT-BEL-001#8	2	Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin.
+DT-BEL-001#8	2	Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.
 DT-BEL-002#2	2	Taşınmış değer yeniden tüketilemez. Bu 'imha' çağrısını kaldırın.
 DT-BEL-002#4	2	'paket' yapısı tüketilmedi, alanını tüketmek yetmez. Yapıyı desenle açın ya da 'imha' edin.
 DT-BEL-003#2	2	Devir eldeki izinleri aşıyor. Yalnız sahip olduğunuz izinleri devredin.
@@ -97,8 +97,8 @@ K4-metin	2	'm' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri '
 K4-önce	2	'n' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
 K5-işaretsiz	2	Eşleşme her sayıyı karşılamıyor. Sona '_' kolu ekleyin.
 K6-yük	2	'A' bir sabitin adı, desende sınanmaz. Değerini yazın ya da adı değiştirin.
-K7-alan-önce	2	Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin.
-K7-önek	2	Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin.
+K7-alan-önce	2	Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.
+K7-önek	2	Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.
 K8-dış	2	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın.
 K9-önce	2	'paket' yapısı tüketilmedi, alanını tüketmek yetmez. Yapıyı desenle açın ya da 'imha' edin.
 S11	2	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın.

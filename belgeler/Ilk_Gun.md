@@ -52,7 +52,7 @@ Her bağlantı 29 Aralık'ta onaylanan kararın dil tanımındaki açıklamasın
 4. [Kapanış](dil/KEMGU_Dil_Tanimi_1.0.md#kapanis-atama) · Yakalanan ada atama yapmak yerine yeni değeri döndür.
 5. [Tamsayı deseni](dil/KEMGU_Dil_Tanimi_1.0.md#tamsayi-kolu) · Kalan değerleri bir adla veya alt çizgiyle karşıla.
 6. [Sabit deseni](dil/KEMGU_Dil_Tanimi_1.0.md#desen-sabiti) · Sabitin yalın adı yerine desenin içine değerini yaz.
-7. [İki yazıcı](dil/KEMGU_Dil_Tanimi_1.0.md#cift-basvuru) · Aynı yeri tek çağrıya iki değiştirilebilir başvuruyla verme.
+7. [İki yazıcı](dil/KEMGU_Dil_Tanimi_1.0.md#cift-basvuru) · Değiştirilebilir verdiğin yeri aynı çağrıda ikinci kez verme.
 8. [Taşınan bellek](dil/KEMGU_Dil_Tanimi_1.0.md#tahliye-adresi) · Tahliye sonrasında eski ham adresi kullanma.
 9. [Tek kullanımlık yapı](dil/KEMGU_Dil_Tanimi_1.0.md#yapi-tuketimi) · Bir alanı tükettikten sonra yapının kendisini de tüket.
 10. [Dosya tamponu](dil/KEMGU_Dil_Tanimi_1.0.md#panik-dosya) · Panikten önce başarılı bir boşaltma yap. Fiziksel kalıcılığı ayrıca doğrula.

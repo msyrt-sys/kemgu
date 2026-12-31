@@ -141,6 +141,9 @@ gerçekzamanlı işlev g(k: K) -> tam32 { ver k.al(); }
 değişken f = || d;
 { değişken y = 9; dizi_ekle(f(), &x); }
 yazdir_tam(*d[1]);"""), "f(), &x", "f(), &y", "G006", "7\n")
+    yield from cift("aynı-dizi", ana("""değişken d = [1]; değişken e = [2];
+uzat(&değişken d, e); yazdir_tam(dizi_boyut(d));""", """işlev uzat(a: &değişken Dizi<tam32>, b: Dizi<tam32>) { dizi_ekle(*a, b[0]); }
+"""), "d, e)", "d, d)", "T054", "2\n")
     yield from cift("sakla", ana("""değişken x = 2;
 değişken d: Dizi<tam32> = [];
 sakla(d, x); yazdir_tam(d[0]);""", """işlev sakla<T>(d: Dizi<T>, x: T) {

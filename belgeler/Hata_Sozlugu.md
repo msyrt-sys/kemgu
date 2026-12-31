@@ -3734,7 +3734,7 @@ yapı S { x: tam32; } işlev f(a: S, b: S){ a.x == b.x; }
 
 ### T054
 
-Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin.
+Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.
 
 **Yanlış**
 

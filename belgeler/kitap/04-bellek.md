@@ -144,10 +144,12 @@ alanı değiştirmek içteki başvuruyu değiştirmez. Salt okunur bir
 başvuru bekleyen dizi öğesine veya varyant yüküne değiştirilebilir
 başvuru verebilirsin. Tersi geçerli olmaz.
 
-Bir çağrıda iki değiştirilebilir başvuru gerekiyorsa farklı yerler
-seç. Örneğin aynı yapının `k.a` ve `k.b` alanlarını verebilirsin.
+Bir çağrıda değiştirilebilir verdiğin yeri ikinci kez verme. Okunur
+başvuru da sayılır: `f(&k, &değişken k)` olmaz. Aynı yapının `k.a` ve
+`k.b` alanlarını birlikte verebilirsin.
 [Aynı alanı iki kez](../dil/KEMGU_Dil_Tanimi_1.0.md#cift-basvuru)
-verirsen T054 alırsın. `&değişken k` ile `&değişken k.a` da çakışır.
+verirsen T054 alırsın. `&değişken k` ile `&değişken k.a` da çakışır. Elindeki `r`
+başvurusunu iki kez vermek (`f(r, r)`) de aynı hatadır.
 Örnekte ikinci argümanı `&değişken k.b` yaparak hatayı gider.
 
 <!-- ret T054 -->

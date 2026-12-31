@@ -230,7 +230,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T051 | <code>İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın.</code> | — |
 | T052 | <code>Çeşitte 256'dan fazla varyant var. Varyantları birden çok çeşide ayırın.</code> | — |
 | T053 | <code>Bu tipte eşitlik karşılaştırması yapılamıyor. Karşılaştırılabilir bir öğe seçin.</code> | [11-generic](11-generic.md) |
-| T054 | <code>Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin.</code> | [04-bellek](04-bellek.md) |
+| T054 | <code>Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.</code> | [04-bellek](04-bellek.md) |
 | V001 | <code>Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin.</code><br><code>vektor_doldur için şerit tipi geçersiz. Sayısal veya mantıksal bir değer verin.</code> | — |
 | V002 | <code>Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin.</code> | — |
 | V003 | <code>Vektör karşılaştırmasında tip veya şerit sayısı farklı. Aynı tipte iki vektör verin.</code><br><code>Vektörler uyuşmuyor. Şerit tiplerini ve sayılarını eşitleyin.</code> | — |

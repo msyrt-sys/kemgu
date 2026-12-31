@@ -1,0 +1,17 @@
+// [G600] Ayrı kök, ayrı alan, iki okuma, değerle geçen alan ve yapının dizisi geçerlidir.
+yapı I { c: tam32; }
+yapı S { a: tam32; b: tam32; i: I; d: Dizi<tam32>; }
+uygula S {
+    işlev kat(&değişken kendin, o: &S) { kendin.a = o.a; }
+    işlev ekle(&değişken kendin, n: tam32) { kendin.a = kendin.a + n; }
+    işlev esit(&kendin, o: &S) -> mantıksal { ver kendin.a == o.a; }
+}
+işlev f(o: &S, y: &değişken S) { y.a = o.a; }
+işlev oku(o: &S, y: &S) -> tam32 { ver o.a + y.a; }
+işlev alan(o: &tam32, y: &değişken tam32) { }
+işlev sayi(n: tam32, y: &değişken S) { y.a = n; }
+işlev diz(y: &değişken S, d: Dizi<tam32>) { y.a = dizi_boyut(d); }
+işlev a(s: S, t: S) { f(&s, &değişken t); oku(&s, &s); alan(&s.a, &değişken s.b); sayi(s.a, &değişken s); diz(&değişken s, s.d); }
+işlev b(r: &değişken S, q: &S) { f(q, r); oku(r, r); alan(&r.a, &değişken r.b); sayi(r.a, r); diz(r, r.d); }
+işlev e(s: S, t: S) { s.kat(&t); s.ekle(s.a); s.esit(&s); }
+işlev main() -> tam32 { ver 0; }

@@ -1740,12 +1740,15 @@ işlev ilk(d: Dizi<tam32>) -> &tam32 {
 
 <a id="cift-basvuru"></a>
 
-#### Aynı çağrıda iki değiştirilebilir başvuru
+#### Aynı çağrıda aynı yere iki başvuru
 
-Aynı çağrıda aynı yere iki açık `&değişken` argümanı vermek T054 üretir.
-Bu denetim aynı adı, aynı alan yolunu ve bir yolun diğerinin başlangıcı
-olduğu durumu kapsar. Örneğin `k` ile `k.a` çakışır. Ayrı alanlar
-kullanılabilir. Dizi öğesine doğrudan `&değişken d[i]` zaten T022 verir.
+Aynı çağrıda aynı yere iki başvuru vermek, en az biri `&değişken` ise
+T054 üretir. `&x`, `&değişken x`, başvuru tipindeki bağın kendisi ve
+yöntemin alıcısı başvuru sayılır. Bir `Dizi` değeri, aynı dizinin
+`&değişken` başvurusuyla çakışır. Bu denetim aynı adı, aynı alan yolunu
+ve bir yolun diğerinin başlangıcı olduğu durumu kapsar. Örneğin `k` ile
+`k.a` çakışır. Ayrı alanlar kullanılabilir. Dizi öğesine doğrudan
+`&değişken d[i]` zaten T022 verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1773,11 +1776,20 @@ işlev main() -> tam32 {
 }
 ```
 
-**Denetimin sınırı (G553).** Bir salt okunur ve bir değiştirilebilir
-başvuru, yöntem alıcısıyla aynı yer ve önceden alınmış başvurunun iki
-kez verilmesi kabul edilir. Bu çağrılarda birinden yazılan değer
-diğerinden okunabilir. Başvuru dizisinde `yaz(d[i], d[j])` çağrısında
-da derleyici indisleri karşılaştırmaz.
+<!-- ret T054 satir=4 -->
+```kemgu
+yapı K { a: tam32; }
+işlev f(a: &K, b: &değişken K) { b.a = a.a; }
+işlev main() -> tam32 {
+    değişken k = K { a: 1 }; f(&k, &değişken k);
+    ver 0;
+}
+```
+
+**Denetimin sınırı (G600).** Denetim adlara bakar. Önceden alınmış bir
+başvuru başka adla verilirse aynı yer iki kez geçebilir. Bu çağrılarda
+birinden yazılan değer diğerinden okunabilir. Başvuru dizisinde
+`yaz(d[i], d[j])` çağrısında da derleyici indisleri karşılaştırmaz.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1789,13 +1801,12 @@ uygula K {
         yazdir_tam(kendin.a);
     }
 }
-işlev ikisi(a: &değişken K, b: &değişken K) { b.a = 4; yazdir_tam(a.a); }
 işlev main() -> tam32 {
     değişken k = K { a: 1 };
-    f(&k, &değişken k);
-    k.m(&değişken k);
+    değişken u = &k;
+    f(u, &değişken k);
     değişken p = &değişken k;
-    ikisi(p, p);
+    k.m(p);
     yazdir_tam(k.a);
     ver 0;
 }
@@ -1803,8 +1814,7 @@ işlev main() -> tam32 {
 ```cikti
 2
 3
-4
-4
+3
 ```
 
 <a id="saklama-olasiligi"></a>
@@ -2612,7 +2622,7 @@ Silinen numara yeniden kullanılmaz.
 | [DT-MOD-001](#dt-mod-001) | .01 .02 .03 .04 .05 |
 | [DT-MOD-002](#dt-mod-002) | .01 .02 .03 .04 .05 .06 .07 .08 .09 .10 .11 .12 .13 .14 .15 .16 .17 .18 .19 .20 .21 .22 .23 .24 .25 .26 .27 .28 .29 .30 |
 | [DT-MOD-003](#dt-mod-003) | .01 .02 .03 |
-| [DT-BEL-001](#dt-bel-001) | .01 .02 .03 .04 .05 .06 .07 .08 .09 .10 .11 .12 .13 .14 .15 .16 .17 .18 .19 .20 .21 .22 .23 .24 .25 .26 .27 .28 .29 .30 .31 .32 .33 .34 .35 .36 .37 .38 |
+| [DT-BEL-001](#dt-bel-001) | .01 .02 .03 .04 .05 .06 .07 .08 .09 .10 .11 .12 .13 .14 .15 .16 .17 .18 .19 .20 .21 .22 .23 .24 .25 .26 .27 .28 .39 .40 .29 .30 .31 .32 .41 .42 .34 .35 .36 .37 .38 |
 | [DT-BEL-002](#dt-bel-002) | .01 .02 .03 .04 .05 .06 .07 .08 .09 .10 .11 .12 .13 .14 .15 .16 .17 .18 .19 .20 |
 | [DT-BEL-003](#dt-bel-003) | .01 .02 .03 .04 .05 .06 .07 .08 .09 .10 .11 .12 .13 .14 .15 |
 | [DT-BEL-004](#dt-bel-004) | .01 .02 .03 .04 .05 .06 .07 .08 .09 .10 .11 .12 |
