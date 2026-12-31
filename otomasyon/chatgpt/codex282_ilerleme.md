@@ -17,3 +17,55 @@ Elle kurulan ikililer ve make çağrıları /home/msyrt/sinirli.sh altında.
 - [x] Ek inceleme · 04.05 · Altın tanıları açınca C282-009 ortaya çıktı. İlk ürün dört adaş modül örneğinde iç ad döndürdü. Yeni işlevin ilk denemede geçici düzenleme betiğinden kaynağa aktarılmaması T002 verdi. Tanımı ekledim ve aynı tohumla tekrar kurdum. Dört ret ve dört onarım geçti. İç adı geri getiren bozmayla birlikte 26 kırmızı. Seçim test_tumu, çalıştırılmadı.
 - [x] Ek LSP · tools/lsp/kos.py ile başlangıç ve ilk ürün 57/58. C282-010 T020 bildiriminin konumu tabanda da eski beklentide yok. C282-007 denemesinde eski sözcük listesi nedeniyle 56/58. Tanıkları, yama önerilerini ve dış beklentileri ayrı kaydettim.
 - [x] Ek sınama · 04.09 · C211'in iki örneği kabul. C230-001 / C233-008 için dalga53_arm_llvm.elf_derle ve 2.599 baytlık dalga56_arm.girdi_nesnesi kullanıldı. Önbellek kapalı, konuk açılmadı. 1.824.856 baytlık iki ELF de bölüm ve izin denetiminden geçti. İlk belge ve taşınabilirlik denetimleri geçti.
+
+## Teslim koşumu
+
+Son kaynak 19371b641. Kurulum 04.05.17–04.09.32, make -j1 build/kemgu.
+Kapılar make -j1 -f Makefile -f tests/drivers/Makefile.drivers ile
+tek tek çağrıldı. Süreler saniye çözünürlüklü, hız kıyası için kullanılmadı.
+QEMU çağrıları tekilleştirildi. Altın sonuç aracında bir işçi,
+altın çıktı aracında iki işçi kullanıldı.
+
+| Kapı | Süre (sn) | Sonuç |
+|---|---:|---|
+| calistir_kusur282 | 10 | 60 sn sınırında geçti. 26 kırmızı, 19 çift ve 4 adaş modül çifti. DIZIN282 satırları geçici sayacın çıktısı |
+| calistir_codegen_bootstrap | 16 | 378.599 IR satırı ve 754 dosya aynı, 624 hatalı |
+| calistir_kusur256 | 5 | 11 bozma, 10/10 ipucu, 20 bozuk örnek ve onarımları geçti |
+| calistir_tani269 | 8 | 264 ret, 40 onarım, 39 bozma geçti |
+| calistir_uygunluk239 | 32 | 500 madde, 316 yürütme, 18 beklenen panik geçti. C239-001 sürüyor |
+| calistir_lig276 | 2 | 2 × 12.000 girdi, 2 × 40 panik ve arama bozması geçti |
+| calistir_derhiz277 | 3 | Altı tavan, iki IR ve bir tanı geçti |
+| calistir_altin_sonuc | 135 | 4.092 kayıt, 16 çekirdek birimi geçti. Beş üyelik/kaynak ve yedi sonuç bozması yakalandı |
+| calistir_altin_cikti | 9 | 4.634 kayıtta 0 fark |
+| calistir_sabotaj158 | 3 | 23 sınama, 1.262 kayıt, 533 çözülemeyen, 0 hata. Geniş koşum kaydı yok uyarısı |
+| calistir_kapi_kayit | 6 | 1.448 canlı satır, 1.089 kapı ve 94 gerekçeli istisna geçti |
+| calistir_kapi178 | 3 | 10 sınama ve dört bozma geçti |
+| calistir_kapi_kapsam | 2 | 631 çağrı kalıbı ve giriş geçti |
+| calistir_uretilenler | 5 | 65 dosya güncel, 0 yenileme |
+| calistir_belge_baglari | 2 | 164 belge, 58 tarihsel veya dış ad, 40 kısa ad geçti |
+| calistir_tarif_tasinabilir | 0 | 252 dosya geçti, bir saniyeden kısa |
+| lint | 10 | Uyarısız geçti |
+| calistir_chatgpt_kopru | 77 | Dil kartı ve 323 test geçti |
+
+Son eşlik taraması ilk ölçümle aynı. İki çıplak hedef dâhil 46 dosya
+listesi yeniden üretildi. Üç boyutta istek ve yanıtlar, komut sayıları
+ve iki programın text ölçümleri tekrarlandı. Ek dil sunucusu koşumu
+57/58. Tabanla sonuç satırları aynı, RSS aralığı farklı. C282-010 açık.
+
+Son üç tablo yalnız araçlarıyla üretildi. tools/altin/cikti.py --yenile
+ile 20 insan iletisi, tools/sabotaj/denetle.py --yaz ile yalnız bu dalganın
+16 dolaylı aday satırı, make -j1 uretilenler_yenile ile kapı yüzeyinde
+510 → 511. İlk ek karşılaştırma ret özetinin stdout üzerinde olmadığını
+varsaydığı için durdu. İki sürümün stdout eşitliğini ve stderr içinde
+yalnız yeni notları denetleyerek 20/20 doğruladım. İç ek kalmadı.
+158'in statik taraması dolaylı adayları çözemiyor. Kapı değiştirme
+yerlerinin sayısını denetliyor ve derlenen bozmaları çalıştırıyor.
+Geniş koşumun yerleşim, yaş ve kaynak kıyası doğrulanmadı.
+
+Paralel çalışma talimatı uyarınca tam, geniş ve dayanıklılık takımları
+çalıştırılmadı. Kayıt raporundaki takım adları harita sayımlarıdır.
+Seçici ilk bölümden sonra her seferinde tam takımı seçti.
+Ortak h0/k121 ilerlediği için kapsam görev ebeveyni f577e24ab ve
+h0/k121...HEAD ile denetlendi. Görev metni 4beba9545 ile aynı.
+
+Kapanış 04.14. Yaklaşık 32 dakika. İstenen 18 hedef geçti, atlanan hedef yok.
