@@ -4094,7 +4094,7 @@ işlev ag_ecm_adres(bagli: mantıksal) {
         ag_ip_sil();
         değişken l: *AgL3=ag_l3_alan olarak *AgL3; değişken s: AgL3=*l;
         s.mac=ag_mac; *l=s;
-        değişken p: *DhcpKirasi=ag_l5 olarak *DhcpKirasi; değişken d: DhcpKirasi=dhcp_yeni((ag_mac^ag_us())&4294967295);
+        değişken p: *DhcpKirasi=ag_l5 olarak *DhcpKirasi; değişken d: DhcpKirasi=dhcp_yeni(ag_giz_istek());
         eğer değil bagli veya değil ag_otomatik_adres { d.durum=0; } *p=d;
         eğer bagli ve değil ag_otomatik_adres ve ag_model==6 ve ag_ecm_stat_mac==ag_mac ve ag_ecm_stat_ip!=0 {
             ag_ip_ayarla(ag_ecm_stat_ip,ag_ecm_stat_onek,ag_ecm_stat_gecit);
@@ -4782,7 +4782,7 @@ işlev ag_l5_kur() -> mantıksal {
         ag_dizi_baslik(a+256,a+512,16,8); ag_dizi_baslik(a+288,a+1024,256,4);
         ag_dizi_baslik(a+320,a+4096,768,4); ag_dizi_baslik(a+352,a+8192,256,4);
         değişken p: *DhcpKirasi = a olarak *DhcpKirasi;
-        değişken s: DhcpKirasi = dhcp_yeni((ag_mac^ag_us())&4294967295);
+        değişken s: DhcpKirasi = dhcp_yeni(ag_giz_istek());
         eğer ag_bar==0 { s.durum=0; } *p=s; ag_l5=a; ver doğru;
     }
 }
@@ -5407,6 +5407,8 @@ işlev sk_kur() -> mantıksal {
 }
 işlev sk_port_sec(tur: tam32) -> tam32 {
     güvensiz {
+        // RFC 6056. Aramaya öngörülemez kapıdan başla.
+        sk_gecici=gs_kapi(ag_giz_istek());
         değişken i: tam32 = 0; iken i<48 {
             değişken t: tam32 = sk_gecici; sk_gecici=49152+((sk_gecici-49151)%16384);
             eğer sk_port_bul(tur,t)==0 ve t!=ag_dns_port { ver t; } i=i+1;
@@ -6978,7 +6980,7 @@ işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {
         eğer bm_esit(arg,"dhcp") veya bm_esit(arg,"dhcp kapat") {
             ag_dhcp_s_ip=0;
             eğer ag_l5==0 { ver hata("DHCP tablosu yok"); }
-            değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken v: DhcpKirasi = dhcp_yeni((ag_us()^ag_mac)&4294967295);
+            değişken p: *DhcpKirasi = ag_l5 olarak *DhcpKirasi; değişken v: DhcpKirasi = dhcp_yeni(ag_giz_istek());
             ag_otomatik_adres=değil bm_esit(arg,"dhcp kapat"); ag_ecm_stat_mac=0;
             ag_ip_sil(); eğer değil ag_otomatik_adres { v.durum=0; }
             *p=v; ag_dhcp_adim(); ekran_cift_yaz("DHCP OK"); ver tamam(doğru);

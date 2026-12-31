@@ -30,6 +30,8 @@ genel yapı X509Sertifika {
     genel kullanim: tam32;
     genel sunucu_kullanimi: mantıksal;
     genel bilinmeyen_kritik: mantıksal;
+    genel izinli_ad: Dizi<metin>;   // NameConstraints dNSName altağaçları
+    genel yasak_ad: Dizi<metin>;
 }
 
 genel işlev x509_aralik_es(a: Dizi<dtam8>, x: DerOge, b: Dizi<dtam8>, y: DerOge) -> mantıksal {
@@ -220,6 +222,46 @@ işlev x509_eku(s: &değişken X509Sertifika, oge: DerOge) -> mantıksal {
     ver der_bitti(&c);
 }
 
+// RFC 5280 4.2.1.10. Yalnız DNS adını doğrularız: dNSName altağaçları uygulanır,
+// başka ad türü kritik uzantıda bilinmeyen sayılır ve sertifika reddedilir.
+işlev x509_ad_kisiti(s: &değişken X509Sertifika, oge: DerOge, kritik: mantıksal) -> mantıksal {
+    değişken b: Dizi<dtam8> = s.der;
+    değişken c: DerImlec = der_imlec(b,oge);
+    eğer der_bitti(&c) { ver yanlış; }
+    değişken once: tam32 = -1;
+    iken c.gecerli ve değil der_bitti(&c) {
+        değişken kume: DerOge = der_ilerle(&değişken c);
+        eğer kume.sinif!=2 veya değil kume.bilesik veya kume.tur>1 veya kume.tur<=once { ver yanlış; }
+        once=kume.tur;
+        değişken k: DerImlec = der_imlec(b,kume);
+        eğer der_bitti(&k) { ver yanlış; }
+        iken k.gecerli ve değil der_bitti(&k) {
+            değişken alt: DerOge = der_bekle(&değişken k,0,16,doğru);
+            değişken a: DerImlec = der_imlec(b,alt);
+            değişken ad: DerOge = der_ilerle(&değişken a);
+            // Profil minimum=0 ister, maximum yasaktır; ikisi de kodlanmaz.
+            eğer ad.sinif!=2 veya ad.tur>8 veya değil der_bitti(&a) { ver yanlış; }
+            eğer ad.tur!=2 {
+                eğer kritik { s.bilinmeyen_kritik=doğru; }
+            } değilse {
+                eğer ad.bilesik veya ad.son-ad.veri>254 veya
+                    dizi_boyut(s.izinli_ad)+dizi_boyut(s.yasak_ad)>=128 { ver yanlış; }
+                değişken taban: metin = "";
+                değişken p: tam32 = ad.veri;
+                iken p<ad.son {
+                    değişken bayt: tam32 = b[p] olarak tam32;
+                    eğer bayt<=32 veya bayt>=127 { ver yanlış; }
+                    taban=metin_birlestir(taban,kod_metin(bayt));
+                    p=p+1;
+                }
+                eğer kume.tur==0 { dizi_ekle(s.izinli_ad,taban); } değilse { dizi_ekle(s.yasak_ad,taban); }
+            }
+        }
+        eğer değil der_bitti(&k) { ver yanlış; }
+    }
+    ver der_bitti(&c);
+}
+
 işlev x509_uzanti(s: &değişken X509Sertifika, oid: DerOge, deger: DerOge, kritik: mantıksal) -> mantıksal {
     değişken b: Dizi<dtam8> = s.der;
     değişken tur: tam32 = 0;
@@ -227,6 +269,7 @@ işlev x509_uzanti(s: &değişken X509Sertifika, oid: DerOge, deger: DerOge, kri
     değilse eğer der_icerik_es(b,oid,[85,29,19]) { tur=2; }
     değilse eğer der_icerik_es(b,oid,[85,29,15]) { tur=3; }
     değilse eğer der_icerik_es(b,oid,[85,29,37]) { tur=4; }
+    değilse eğer der_icerik_es(b,oid,[85,29,30]) { tur=5; }
     eğer tur==0 {
         eğer kritik { s.bilinmeyen_kritik=doğru; }
         ver doğru;
@@ -244,6 +287,7 @@ işlev x509_uzanti(s: &değişken X509Sertifika, oid: DerOge, deger: DerOge, kri
     eşleş tur {
         1 => { ver x509_san_oku(s,oge); }
         2 => { ver x509_temel(s,oge); }
+        5 => { ver x509_ad_kisiti(s,oge,kritik); }
         _ => { ver x509_eku(s,oge); }
     }
 }
@@ -306,7 +350,7 @@ işlev x509_tbs_oku(b: Dizi<dtam8>, tbs: DerOge, alg: DerOge, imza: DerOge)
     değişken s: X509Sertifika = X509Sertifika {der:b,tbs:tbs,konu:konu,yayinci:yayinci,
         ilk:ilk,son:son,anahtar_turu:0,anahtar:[],rsa_us:[],imza_turu:x509_algoritma(b,alg,yanlış),
         imza:der_icerik(b,imza.veri+1,imza.son),san:[],ca:yanlış,yol_siniri:-1,kullanim:-1,
-        sunucu_kullanimi:doğru,bilinmeyen_kritik:yanlış};
+        sunucu_kullanimi:doğru,bilinmeyen_kritik:yanlış,izinli_ad:[],yasak_ad:[]};
     eğer değil x509_anahtar_oku(&değişken s,spki) { ver hata("X.509 açık anahtar biçimi veya algoritması"); }
     eğer değil der_bitti(&c) {
         // TLS profili benzersiz kimlik alanlarını kullanmaz.

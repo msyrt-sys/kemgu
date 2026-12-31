@@ -7679,5 +7679,7 @@
 - [ ] G732 [S] (hız): `tests/hiz172` liste işi x86'da 142 → 164 ms (paket 117 → 118). Yeni döngü daha kısa, yavaşlamanın nedeni ölçülmedi.
 - **31.12 · D-1727 (güvenlik, ağ):** TCP ilk sırası saat ve sayaçtan, DNS kimliği saat ile MAC'ten, DNS kapısı kimlikten türüyordu; üçü de öngörülebilirdi. Artık açılışta alınan 128 bit gizli tohumla SipHash-2-4 (`drivers/ag/gizli_sayi.kem`, RFC 6528), iki mimaride. Donanım kaynağı yoksa saat titremesine düşer, panik vermez.
 - **31.12 · D-1728 (güvenlik, SSH):** istemci OpenSSH sıkı anahtar değişimini duyurur (Terrapin, CVE-2023-48795): ilk değişimde yan ileti ve KEXINIT öncesi paket bağlantıyı keser, her NEWKEYS'te sıra sıfırlanır. Önceden ChaCha20 ilk sırada ve korumasız sunuluyordu. `dalga37_ssh_qemu.py` araya IGNORE sokan sunucuyla sınar.
-- [ ] G740 [S] (güvenlik): `sk_port_sec` TCP istemci kapılarını sırayla veriyor (49152, 49153, …). RFC 6056 rastgele başlangıç ister.
-- [ ] G741 [S] (güvenlik): DHCP işlem kimliği saat ^ MAC. X509 kritik olmayan NameConstraints, HTTP çift Content-Length, DHCP seçenek 52/119 ve DNS TC yolu düşmanca girdiyle sınanmadı (`~/gemini_web/SONUC.md` listesi).
+- **31.12 · D-1729 (güvenlik, X.509):** kritik işaretlenmemiş NameConstraints sessizce yok sayılıyordu. dNSName altağaçları artık ara ve kök CA'da uygulanır; başka ad türü kritikse ret. `ad_kisit_kahin.py` 160 rastgele durumda OpenSSL ile aynı kararı verir (yasak altağaca açılan jokerde biz katıyız).
+- **31.12 · D-1730 (güvenlik, ağ):** x86 istemci kapısı (RFC 6056) ve iki mimaride DHCP işlem kimliği de D-1727 tohumundan gelir.
+- [ ] G740 [S] (güvenlik): ARM TCP istemci kapısı hâlâ sıralı (`a.tcp_sira`), TLS indirme kapısı sabit 49152.
+- [ ] G741 [S] (sınama): HTTP çelişkili uzunluk, DHCP seçenek 52/119 ve DNS TC yolu koddan incelendi (ret ediyor), düşmanca girdili kapısı yok.
