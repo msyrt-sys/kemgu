@@ -189,13 +189,29 @@ işlev kh_bagla(u: HttpUrl) -> tam64 {
     }
 }
 
+// Bağlantı kurulmadan geçici tampon yoksa yalnız bu hedefi bekle.
+// HTTP isteği henüz yazılmadığı için gövde ikinci kez gönderilmez.
+işlev kh_bagla_bekle(u: HttpUrl,butce: tam32) -> tam64 {
+    değişken fd: tam64=kh_bagla(u);
+    değişken i: tam32=0;
+    iken fd== -105 ve i<butce {
+        değişken r: tam64=sis_uyu(250);
+        eğer r<0 { ver r; }
+        fd=kh_bagla(u);
+        i=i+1;
+    }
+    ver fd;
+}
 işlev kh_iste(o: &değişken KhOturum,u: HttpUrl,ofset: tam64,r: &değişken KagOkuyucu,h: &değişken HttpBaslik) -> tam64 {
+    ver kh_iste_sinirli(o,u,ofset,r,h,0);
+}
+işlev kh_iste_sinirli(o: &değişken KhOturum,u: HttpUrl,ofset: tam64,r: &değişken KagOkuyucu,h: &değişken HttpBaslik,butce: tam32) -> tam64 {
     eğer o.ag>=0 ve (değil kag_esit(o.ad,u.ad) veya o.port!=u.port veya o.guvenli!=u.tls) { kh_kapat(o); }
     değişken tekrar: mantıksal = o.ag>=0;
     değişken istek: metin = http_indirme_istegi(u.yol,u.yetkili,ofset);
     iken doğru {
         eğer o.ag<0 {
-            o.ag=kh_bagla(u); eğer o.ag<0 { ver o.ag; }
+            o.ag=kh_bagla_bekle(u,butce); eğer o.ag<0 { ver o.ag; }
             değişken zaman: tam64=sis_soket_secenek(o.ag,4,KH_OKUMA_MS);
             eğer zaman<0 { sis_kapat(o.ag); o.ag= -1; ver zaman; }
             o.ad=u.ad; o.port=u.port; o.guvenli=u.tls;

@@ -1,0 +1,119 @@
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_indeks_kur };
+kullan drivers::ortak::bayt::{ bayt_adres, bayt_sifir };
+sabit BELGE_SINIRI: tam32=4194304;
+// Python: (2 + 2*n + 1 + 15)//16 sektör. Her ad bir LFN ve bir kısa yuva.
+// Son dosya adı ve tüm liste ayrı sınanır.
+işlev liste283(yol: metin,p: tam64) -> tam64 {
+    değişken fd: tam64=sis_ac(yol,16);
+    eğer fd<0 { ver -1; }
+    değişken adet: tam64=0;
+    değişken n: tam64=sis_dizin_oku(fd,p,4096);
+    iken n>0 {
+        değişken i: tam64=0;
+        iken i<n {
+            eğer sis_bayt_al(p+i)==10 { adet=adet+1; }
+            i=i+1;
+        }
+        n=sis_dizin_oku(fd,p,4096);
+    }
+    eğer sis_kapat(fd)!=0 veya n<0 { ver -1; }
+    ver adet;
+}
+işlev yaz283(yol: metin) -> mantıksal {
+    değişken fd: tam64=sis_ac(yol,3);
+    eğer fd<0 { ver yanlış; }
+    değişken n: tam64=sis_yaz(fd,sis_metin_adres("son"),3);
+    ver sis_kapat(fd)==0 ve n==3 ve sis_esitle()==0;
+}
+// Aynı yola üçer bayt yaz. FAT saatinin tam değişim anına
+// denk gelinirse aynı damgalı örneği yeniden kur.
+işlev degistir283(yol: metin,icerik: metin) -> mantıksal {
+    değişken fd: tam64=sis_ac(yol,11);
+    eğer fd<0 { ver yanlış; }
+    değişken n: tam64=sis_yaz(fd,sis_metin_adres(icerik),3);
+    ver sis_kapat(fd)==0 ve n==3 ve sis_esitle()==0;
+}
+işlev damga283(p: tam64) -> tam64 {
+    değişken i: tam32=0;
+    iken i<4 {
+        eğer değil degistir283("/ev/is/ayni.txt","ilk") { ver -5; }
+        değişken t: DuTampon=du_bos();
+        değişken r: tam64=belge_veri_oku(&değişken t,"/ev/is/ayni.txt",p,4194304,doğru,yanlış,0);
+        eğer r!= -11 {
+            eğer t.boy!=3 veya (t.veri[0] olarak tam32)!=105 { ver -5; }
+            ver r;
+        }
+        i=i+1;
+    }
+    ver -11;
+}
+// Üretim bekleme döngüsüne bağlantı ve saat yerine iki sayaç ver.
+işlev bagla283(u: tam64) -> tam64 {
+    değişken i: tam64=sis_alan(u,0);
+    kag_koy(u,0,i+1);
+    eğer i>=sis_alan(u,1) { ver 42; }
+    ver sis_alan(u,2);
+}
+işlev bekle283(u: tam64,ms: tam64) -> tam64 {
+    kag_koy(u,3,sis_alan(u,3)+ms);
+    ver sis_alan(u,4);
+}
+işlev ag283(u: tam64,hata_adedi: tam64,kod: tam64,uyku: tam64,butce: tam32,son: tam64,sayi: tam64,ms: tam64) -> mantıksal {
+    kag_koy(u,0,0); kag_koy(u,1,hata_adedi); kag_koy(u,2,kod);
+    kag_koy(u,3,0); kag_koy(u,4,uyku);
+    ver kh_bagla_bekle(u,butce)==son ve sis_alan(u,0)==sayi ve sis_alan(u,3)==ms;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(16384);
+    eğer p==0 { ver 90; }
+    eğer argc==2 {
+        değişken yol: metin=sis_argv(argv,1);
+        değişken t: DuTampon=du_bos();
+        değişken once: DuTampon=du_bos();
+        değişken damga: tam64=0;
+        eğer yol=="/ev/is/duzen.txt" {
+            damga=belge_veri_oku(&değişken once,yol,p,4194304,doğru,doğru,0);
+            eğer damga<=0 veya once.boy!=16384 { ver 92; }
+            t.veri=once.veri;
+        }
+        değişken metin_mi: mantıksal=yol!="/ev/is/veri.bin";
+        değişken r: tam64=belge_veri_oku(&değişken t,yol,p,4194304,metin_mi,yanlış,damga);
+        eğer r!=0 { ver 93; }
+
+        kag_satir(tam_metin(t.boy olarak tam64));
+        ver 0;
+    }
+    eğer değil ag283(p,1,-105,0,20,42,2,250) { ver 81; }
+    eğer değil ag283(p,22,-105,0,20,-105,21,5000) { ver 82; }
+    eğer değil ag283(p,1,-104,0,20,-104,1,0) { ver 83; }
+    eğer değil ag283(p,1,-105,-4,20,-4,1,250) { ver 84; }
+    eğer değil ag283(p,1,-105,0,0,-105,1,0) { ver 85; }
+    kag_satir("AG283");
+    kag_satir(tam_metin(liste283("/ev/liste",p)));
+    kag_satir(tam_metin(liste283("/ev/tam",p)));
+    kag_satir(tam_metin(liste283("/ev/fazla",p)));
+    eğer yaz283("/ev/liste/Ç1999.TXT") { kag_satir("SON"); }
+    eğer yaz283("/ev/tam/uzun_ad_olmaz.txt") { kag_satir("TASTI"); }
+    eğer yaz283("/ev/fazla/ç2046.txt") { kag_satir("FAZLA"); }
+    için yol: ["/ev/is/es.txt","/ev/is/ilk.txt","/ev/is/orta.txt","/ev/is/son.txt"] {
+        değişken t: DuTampon=du_bos();
+        değişken r: tam64=belge_veri_oku(&değişken t,yol,p,4194304,doğru,yanlış,0);
+        eğer t.boy!=65537 { ver 91; }
+        kag_satir(tam_metin(r));
+    }
+    değişken ham: DuTampon=du_bos();
+    eğer belge_veri_oku(&değişken ham,"/ev/is/ham.bin",p,4194304,yanlış,yanlış,0)!=0 veya
+        ham.boy!=65537 veya ((ham.veri[65536] olarak tam32)&255)!=255 { ver 95; }
+    değişken sifir: DuTampon=du_bos();
+    eğer belge_veri_oku(&değişken sifir,"/ev/is/sifir.txt",p,4194304,doğru,yanlış,0)!= -22 { ver 96; }
+    değişken eski: DuTampon=du_bos();
+    değişken onceki: tam64=belge_veri_oku(&değişken eski,"/ev/is/es.txt",p,4194304,doğru,doğru,0);
+    eğer onceki<=0 veya eski.boy!=16384 { ver 92; }
+    dizi_yaz(eski.veri,16383,98 olarak dtam8);
+    değişken yeni: DuTampon=du_bos();
+    yeni.veri=eski.veri;
+    eğer belge_veri_oku(&değişken yeni,"/ev/is/es.txt",p,4194304,doğru,yanlış,onceki)!= -116 { ver 94; }
+    eğer damga283(p)!= -116 { ver 97; }
+    kag_satir("SON283");
+    ver 0;
+}

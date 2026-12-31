@@ -2284,41 +2284,44 @@ işlev masa_simge_satiri(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam
     eğer baglam==0 { ver 0; }
     güvensiz {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;
-        değişken a: PencereAlan=(*ptr).simge_sinir;
-        eğer y<a.y veya y>=a.y+a.yuk veya sol>=a.x+a.gen veya sag<=a.x { ver 0; }
-        için simge: (*ptr).simgeler {
-            değişken sat: tam32=y-simge.y;
-            eğer simge.tur==(*ptr).simge_sec ve sat>= -4 ve sat<MASA_SIMGE_YUK+4 {
-                masa_dolgu(&(*ptr),taban,simge.x-4,MASA_SIMGE_ADIM,CIZGI);
-                eğer sat> -4 ve sat<MASA_SIMGE_YUK+3 {
-                    masa_dolgu(&(*ptr),taban,simge.x-3,MASA_SIMGE_ADIM-2,SECIM);
-                }
+        ver masa_simge_icerik(&(*ptr),taban,y,sol,sag);
+    }
+}
+işlev masa_simge_icerik(ic: &MasaIcerik,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 {
+    değişken a: PencereAlan=ic.simge_sinir;
+    eğer y<a.y veya y>=a.y+a.yuk veya sol>=a.x+a.gen veya sag<=a.x { ver 0; }
+    için simge: ic.simgeler {
+        değişken sat: tam32=y-simge.y;
+        eğer simge.tur==ic.simge_sec ve sat>= -4 ve sat<MASA_SIMGE_YUK+4 {
+            masa_dolgu(ic,taban,simge.x-4,MASA_SIMGE_ADIM,CIZGI);
+            eğer sat> -4 ve sat<MASA_SIMGE_YUK+3 {
+                masa_dolgu(ic,taban,simge.x-3,MASA_SIMGE_ADIM-2,SECIM);
             }
-            eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=0 ve sat<28 {
-                değişken govde: tam32=TERM_ON;
-                değişken kenar: tam32=SIMGE_KENAR;
-                eğer simge.tur==MENU_TERMINAL { govde=PNC_IC; kenar=PNC_ODAK; }
-                değişken x: tam32=masa_ust(sol,simge.x+16);
-                iken x<masa_alt(sag,simge.x+44) {
-                    değişken renk: tam32=govde;
-                    değişken sutun: tam32=x-simge.x;
-                    eğer sutun==16 veya sutun==43 veya sat==0 veya sat==27 { renk=kenar; }
-                    eğer simge.tur==MENU_TERMINAL ve sutun>=22 ve sutun<=26 ve
-                        (sat==7+sutun-22 veya sat==15-(sutun-22)) { renk=TERM_ON; }
-                    eğer simge.tur!=MENU_TERMINAL ve sutun>=22 ve sutun<38 ve sat>=8 ve sat<=20 ve sat%4==0 {
-                        renk=SIMGE_KENAR;
-                    }
-                    masa_piksel(taban,x,renk);
-                    x=x+1;
+        }
+        eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=0 ve sat<28 {
+            değişken govde: tam32=TERM_ON;
+            değişken kenar: tam32=SIMGE_KENAR;
+            eğer simge.tur==MENU_TERMINAL { govde=PNC_IC; kenar=PNC_ODAK; }
+            değişken x: tam32=masa_ust(sol,simge.x+16);
+            iken x<masa_alt(sag,simge.x+44) {
+                değişken renk: tam32=govde;
+                değişken sutun: tam32=x-simge.x;
+                eğer sutun==16 veya sutun==43 veya sat==0 veya sat==27 { renk=kenar; }
+                eğer simge.tur==MENU_TERMINAL ve sutun>=22 ve sutun<=26 ve
+                    (sat==7+sutun-22 veya sat==15-(sutun-22)) { renk=TERM_ON; }
+                eğer simge.tur!=MENU_TERMINAL ve sutun>=22 ve sutun<38 ve sat>=8 ve sat<=20 ve sat%4==0 {
+                    renk=SIMGE_KENAR;
                 }
-            } değilse eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=32 ve sat<MASA_SIMGE_YUK {
-                değişken x: tam32=simge.x;
-                için kod: simge.ad {
-                    değişken on: tam32=TERM_ON;
-                    eğer simge.tur==(*ptr).simge_sec { on=BEYAZ; }
-                    term_glif_ciz(&(*ptr),taban,x,sat-32,kod,on,1);
-                    x=x+8;
-                }
+                masa_piksel(taban,x,renk);
+                x=x+1;
+            }
+        } değilse eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=32 ve sat<MASA_SIMGE_YUK {
+            değişken x: tam32=simge.x;
+            için kod: simge.ad {
+                değişken on: tam32=TERM_ON;
+                eğer simge.tur==ic.simge_sec { on=BEYAZ; }
+                term_glif_ciz(ic,taban,x,sat-32,kod,on,1);
+                x=x+8;
             }
         }
     }
@@ -8334,6 +8337,52 @@ işlev belge_yer_var(kapasite: tam64,boy: tam64,html: mantıksal) -> mantıksal 
     belge_tampon_birak(veri);
     ver dizin!=0 ve (değil html veya plan!=0) ve alan!=0 ve cizim!=0;
 }
+// Görüntüde son kod noktası kırpılsa da okunan tüm öneki karşılaştır.
+işlev belge_onek_ayni(once: Dizi<dtam8>,sonra: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(once)>dizi_boyut(sonra) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(once) {
+        eğer once[i]!=sonra[i] { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+// FAT zamanı tek başına aynı boydaki iki sürümü ayıramaz. Yeni bir
+// tanımlayıcıyla yolu yeniden aç. İkinci kopya için yalnız iş tamponu yeter.
+işlev belge_dogrula(yol: metin,is: tam64,veri: Dizi<dtam8>,boy: tam32) -> tam64 {
+    eğer boy==0 { ver 0; }
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<0 { eğer fd== -2 { ver -116; } ver fd; }
+    değişken bas: tam32=0;
+    iken bas<boy {
+        değişken adet: tam32=masa_alt(16384,boy-bas);
+        değişken n: tam64=sis_oku(fd,is,adet olarak tam64);
+        eğer n<=0 veya n>(adet olarak tam64) {
+            sis_kapat(fd);
+            eğer n==0 veya n== -2 { ver -116; }
+            eğer n<0 { ver n; }
+            ver -5;
+        }
+        // Kısa okumadan sonra başlangıç hizasız olabilir. Yalnız iki
+        // adres de hizalıysa tam sözcükleri karşılaştır, kuyruğu baytla bitir.
+        değişken i: tam64=0;
+        değişken adres: tam64=bayt_adres(veri,bas,n olarak tam32);
+        eğer adres!=0 ve ((adres|is)&7)==0 {
+            iken i+8<=n {
+                eğer sis_alan(adres+i,0)!=sis_alan(is+i,0) { sis_kapat(fd); ver -116; }
+                i=i+8;
+            }
+        }
+        iken i<n {
+            eğer ((veri[bas+(i olarak tam32)] olarak tam32)&255)!=sis_bayt_al(is+i) {
+                sis_kapat(fd); ver -116;
+            }
+            i=i+1;
+        }
+        bas=bas+(n olarak tam32);
+    }
+    ver sis_kapat(fd);
+}
 // ARM64 okuma akışı bir MiB ile sınırlı. Normal oku çağrısı FAT
 // imlecini parçalar arasında korur. Pozitif dönüş yalnız önizlemedir.
 işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal,ilk: mantıksal,once: tam64) -> tam64 {
@@ -8354,11 +8403,13 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
         değil belge_yer_var(kapasite olarak tam64,boy,sinir==1048576) {
         sis_kapat(fd); ver -12;
     }
-    // Satır dizini gerekmeyen ikili girdiyi doğrudan son yerine oku.
-    değişken dogrudan: mantıksal=değil metinsel ve boy>65536 ve kapasite==(boy olarak tam32);
+    // Önizleme damgasıyla birlikte taşınan eski dizi salt okunur.
+    değişken onek: Dizi<dtam8> = t.veri;
+    // Tam boyutlu büyük girdiyi doğrudan son yerine oku.
+    değişken dogrudan: mantıksal=boy>65536 ve kapasite==(boy olarak tam32);
     eğer dogrudan { t.veri=bayt_sifir(kapasite); }
     değilse { t.veri=dizi_olustur(kapasite); }
-    // Büyük metni kopyalarken satır başlarını da topla.
+    // Büyük metinde NUL ararken satır başlarını da topla.
     değişken indeks: mantıksal=metinsel ve boy>65536;
     değişken baslar: Dizi<tam32> = [];
     eğer indeks { baslar=dizi_olustur((boy/32+1) olarak tam32); dizi_ekle(baslar,0); }
@@ -8378,10 +8429,10 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
             ver -5;
         }
         değişken i: tam64=0;
-        iken değil dogrudan ve i<n {
-            değişken bayt: tam32=sis_bayt_al(is+i);
+        iken (metinsel veya değil dogrudan) ve i<n {
+            değişken bayt: tam32=sis_bayt_al(hedef+i);
             eğer metinsel ve bayt==0 { sis_kapat(fd); ver -22; }
-            dizi_ekle(t.veri,bayt olarak dtam8);
+            eğer değil dogrudan { dizi_ekle(t.veri,bayt olarak dtam8); }
             eğer indeks ve bayt==10 {
                 // Sık satır sonlarında dizinin metinden büyük olmasını önle.
                 eğer dizi_boyut(baslar)>=(boy/32+1) olarak tam32 { indeks=yanlış; }
@@ -8394,6 +8445,11 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     }
     değişken sonuc: tam64=sis_kapat(fd);
     eğer sonuc<0 { ver sonuc; }
+    eğer değil onizleme {
+        eğer once>0 ve değil belge_onek_ayni(onek,t.veri) { ver -116; }
+        sonuc=belge_dogrula(yol,is,t.veri,t.boy);
+        eğer sonuc<0 { ver sonuc; }
+    }
     değişken son: tam64=belge_damga(yol,is);
     eğer son== -19 { ver son; }
     eğer son!=damga { ver -116; }
@@ -8939,7 +8995,10 @@ işlev belge_duzenle_ac(t: &değişken MasaTerminal,yol: metin,is: tam64,birak: 
     değişken b: MasaBelge=belge_yeni(numara,katla);
     eğer metin_uzunluk(yol)>0 {
         b.onizleme=değil birak ve değil t.belge.onizleme;
-        eğer t.belge.onizleme ve değil birak { b.damga=t.belge.damga; }
+        eğer t.belge.onizleme ve değil birak {
+            b.damga=t.belge.damga;
+            b.t.veri=t.belge.t.veri;
+        }
         değişken r: tam64=belge_yukle(&değişken b,yol,is,doğru);
         eğer r<0 {
             eğer değil birak { t.belge=belge_yeni(numara,katla); }
