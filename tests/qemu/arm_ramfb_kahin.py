@@ -55,8 +55,8 @@ def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=No
                     c.bekle(isaret)
                     olcum = (monotonic_ns()-bas)/1e6
                 # Başlangıç hızının ölçümüne QMP sorgusunu katma.
-                if aygit:
-                    konuk_izle(p, q.call, seri)
+                # Ekransız disk deneylerinde de aynı vCPU ve PL011 çalışıyor.
+                konuk_izle(p, q.call, seri)
                 yield c, q, olcum
 
 
