@@ -11,9 +11,13 @@ import re
 import select
 import sys
 import tempfile
-import termios
 import time
 import zlib
+
+try:
+    import termios
+except ModuleNotFoundError:   # Windows: modül yüklenir, gerçek seri aygıt açılamaz
+    termios = None
 
 HAZIR = b'KABUK_HAZIR\n'
 YENI_ACILIS = b'KEMGU EFI AYAR'

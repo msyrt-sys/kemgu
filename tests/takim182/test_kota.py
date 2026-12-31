@@ -123,6 +123,10 @@ class Kaynak(unittest.TestCase):
                                 'KEMGU_BELLEK_AYRILAN_HEDEF')}
             env.update(KEMGU_BELLEK_HAVUZU=str(havuz), KEMGU_ZAMAN_DOSYASI=str(kok / 'zaman'),
                        KABUK=str(KOK / 'test/zaman_kabuk.sh'))
+            # Payı QEMU'nun varlığı açar. CI'da QEMU yok, yalnız adı arandığı için boş dosya yeter.
+            (kok / 'bin').mkdir()
+            (kok / 'bin/qemu-system-x86_64').touch(0o755)
+            env['PATH'] = f"{kok / 'bin'}{os.pathsep}{env['PATH']}"
             (kok / 'Makefile').write_text('''SHELL := $(KABUK)
 .SHELLFLAGS = $@ -c
 calistir_x86_usb_cok_uc:

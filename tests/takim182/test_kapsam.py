@@ -35,5 +35,5 @@ class Kapsam(unittest.TestCase):
                 for hedef in alt:
                     self.assertIn('calistir_kem_os_arm', t[hedef].onkosullar)
             self.assertEqual(len(alt), len(beklenen))
-            self.assertEqual(Counter(t[k].komut.strip().rsplit('tests/', 1)[-1] for k in alt),
+            self.assertEqual(Counter(t[k].komut.strip().rstrip(')').rsplit('tests/', 1)[-1] for k in alt),
                              Counter(beklenen))

@@ -39,6 +39,7 @@ class Paket(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "CRC"):
             uzanti(io.BytesIO(veri.replace(b"publishDiagnostics", b"publishDiagnosticX", 1)))
 
+    @unittest.skipIf(os.name == 'nt', 'Linux paketinin başlatıcısı')
     def test_komutlar(self):
         with tempfile.TemporaryDirectory(dir=KOK / "build", prefix="İlk ev ") as td:
             ev = Path(td)

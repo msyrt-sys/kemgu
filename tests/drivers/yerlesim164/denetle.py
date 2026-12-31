@@ -50,7 +50,7 @@ def hucreler(yol, metin):
         alan.update((k.arg, k.value) for k in n.keywords)
         x, y = (getattr(alan.get(a), 'value', None) for a in ('x', 'y'))
         if isinstance(x, int) and isinstance(y, int):
-            yield (str(yol), x, y), n.lineno
+            yield (Path(yol).as_posix(), x, y), n.lineno
 
 
 def istisnalar():
