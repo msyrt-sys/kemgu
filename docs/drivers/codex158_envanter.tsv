@@ -540,6 +540,12 @@ tests/kusur235/kapi.py	156	?	aday	s = s.replace(iz, \"BOZUK\" + \"x\" * (len(iz.
 tests/kusur235/kapi.py	161	?	aday	s = s.replace(kosul, \"ve yanlış\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kusur235/kapi.py	169	?	aday	s = s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kusur256/boz.py	36	?	aday	s = s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur283/kapi.py	28	?	aday	s = s.replace(yer, yer+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur283/kapi.py	44	?	aday	bekle = bekle.replace('HttpUrl', 'tam64').replace('kh_bagla(u)', 'bagla283(u)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur283/kapi.py	45	?	aday	bekle = bekle.replace('sis_uyu(', 'bekle283(u,')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur283/sektor.py	26	?	aday	p.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur283/soket.py	21	?	aday	b = b.replace(yer, yer+b'\\n    '+ 'eğer sis_sil(\"/ev/veri/bir.txt\")==0 { ver -105; }'.encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur283/soket.py	24	?	aday	b = b.replace(b'fd== -105 ve i<butce', b'fd== -104 ve i<butce')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	37	?	aday	return s.replace('stdlib::kripto::cekirdek::sifre_cekirdek', 'sifre_cekirdek')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	42	?	aday	return 'lig_' + ad.replace('/', '_').replace('.', '_')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	53	?	aday	k=k.replace('sifre_baytlara(', 'sifre_cekirdek::sifre_baytlara(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
