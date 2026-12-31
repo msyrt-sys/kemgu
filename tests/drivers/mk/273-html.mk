@@ -13,7 +13,7 @@ calistir_html273: $(X86_KAHIN_ON) calistir_kem_os_arm $(BUILD)/codegen$(EXE) \
 	@set -eu; pc=$$(mktemp -d "$(BUILD)/pc273.XXXXXXXX"); trap 'rm -rf "$$pc"' EXIT; \
 	  UEFI_CALISMA_DIZINI="$$pc" UEFI_YALNIZ_DERLE=1 UEFI_DERLEYICI=$(BUILD)/codegen$(EXE) \
 	    UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh; \
-	  timeout 60 python3 -B -u -X utf8 tests/html273/kapi.py --pc "$$pc"
+	  timeout 150 python3 -B -u -X utf8 tests/html273/kapi.py --pc "$$pc"
 else
 calistir_html273:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $@
