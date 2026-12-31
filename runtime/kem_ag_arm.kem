@@ -565,7 +565,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
 // Ağ modüllerinin bölme/sınır denetimleri ARM çekirdeğinin mevcut panik yolunu kullanır.
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
-kullan drivers::ag::gizli_sayi::{ gs_tcp_sira, gs_istek, gs_kimlik, gs_kapi, gs_sozcuk, gs_ozet };
+kullan drivers::ag::gizli_sayi::{ gs_tcp_sira, gs_istek, gs_kimlik, gs_kapi, gs_ozet };
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_sure, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPANIYOR, TCP_KAPALI, TCP_SURE_BEKLE };
 kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_son_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon,
     http_indirme_istegi, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER, http_crlf, http_goreli, http_gzip_kabul,
@@ -736,23 +736,21 @@ işlev arm_ag_tcp_secenek(a: &değişken ArmAg,s: &değişken TcpBag) {
     eğer f<1000000 { ver arm_ag_sayac(); }
     ver arm_ag_sayac()/(f/1000000);
 }
-// Donanım kaynağı yoksa panik yerine saat titremesine düşer.
 küresel değişken ag_giz0: dtam64 = 0;
 küresel değişken ag_giz1: dtam64 = 0;
 küresel değişken ag_giz_sayac: tam64 = 0;
 işlev ag_giz_kur() {
     güvensiz {
         eğer ag_giz0!=0 veya ag_giz1!=0 { ver; }
-        eşleş gizli_arm_tohum() {
-            tamam(b) => { ag_giz0=gs_sozcuk(b,0); ag_giz1=gs_sozcuk(b,8); }
-            hata(e) => {
-                // Kaynak yok. Saat okuma aralıklarının titremesini özet üzerinden biriktir.
-                ag_giz0=1; değişken i: tam32=0;
-                iken i<256 {
-                    ag_giz1=gs_ozet(ag_giz0,ag_giz1,arm_ag_sayac() olarak dtam64,i olarak dtam64);
-                    ag_giz0=ag_giz0^(ag_giz1<<1)|1; i=i+1;
-                }
-            }
+        // Açılışta bölge bloğu açmamak için dizi kurulmaz. RNDR varsa ilk 16 turda karışır,
+        // yoksa yalnız saat okuma aralıklarının titremesi kalır.
+        değişken var: mantıksal=gizli_rndr_var();
+        ag_giz0=1; değişken i: tam32=0;
+        iken i<256 {
+            değişken r: dtam64=0;
+            eğer var ve i<16 { gizli_rndr(&değişken r); }
+            ag_giz1=gs_ozet(ag_giz0,ag_giz1,arm_ag_sayac() olarak dtam64,r);
+            ag_giz0=ag_giz0^(ag_giz1<<1)|1; i=i+1;
         }
     }
 }
