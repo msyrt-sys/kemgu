@@ -13,3 +13,8 @@ ayrı modül adıyla derleyince 60/60 komut ve ayırma sayısı eşit.
 İlk denemede tek çağrı 0 ns ölçüldü. Küçük çağrıları grupladım.
 CPU 19, bir dakikalık yük 27,49. `test_secili` ön seçimi h0/k121
 için test_tumu verdi. Paralel koşum kuralı gereği başlatılmadı.
+
+## 2 · 03.50
+
+[Beş fark](../../docs/drivers/codex286_neden.md) için Clang -O3 LLVM
+çıktısı ve ayırma sayıları incelendi. Seçim yine test_tumu, çalıştırılmadı.
