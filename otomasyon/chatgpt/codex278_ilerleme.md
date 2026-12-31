@@ -48,3 +48,11 @@ Ek tur 3 · 02.59 · 13/13, 30 sn. İleri 5.565.748 → 238.080,
 geri 5.565.744 → 238.076, başlık 5.553.728 → 234.807 komut.
 calistir_klavye278 5/5, 31 sn. Ek menü sınaması 15/15, 4 sn.
 İki web penceresi de başlık odaklıyken 8 piksel sağa taşındı.
+
+03.03 · Kısmi çizim denetimi. İlk karşılaştırma 12/13.
+Sıfırlama sorusunda ilk fark (120, 132) oldu. Açılan kutu
+metin istemi sanıldığından tam çizim araç çubuğunu değiştiriyordu.
+İstem bayrağı düzeltildi. Yeniden 13/13 kare aynı. İki alandan da
+birer satır eksiltilince dört başlık karesinde (860, 120), dört
+düğme karesinde (506, 425) fark görüldü. Kare çifti başına
+3.072.000 RGB baytı, 62 sn (asıl ve bozuk konuk birlikte).

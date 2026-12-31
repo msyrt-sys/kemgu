@@ -4852,7 +4852,8 @@ işlev ayar_liste(t: &değişken MasaTerminal,a: &MasaErisim) {
 }
 işlev masa_erisim_ayar_icerik(t: &değişken MasaTerminal,a: MasaErisim) {
     konsol_alan_sil(&değişken t.konsol,0,t.konsol.sutunlar*t.konsol.satirlar);
-    t.ayar_ilk= -1; t.ayar_girdi=a.duzen>=0 ve değil a.ag_sekme;
+    // Varsayılana dönüş sorusu araç çubuğunda metin istemi açmaz.
+    t.ayar_ilk= -1; t.ayar_girdi=a.duzen>=0 ve a.duzen!=19 ve değil a.ag_sekme;
     // Sayaç yenilendiğinde seçili düğmeyi koru.
     eğer a.duzen!=19 ve a.kip_son==0 { t.kutu.tur=0; }
     eğer a.ag_sekme { t.ayar_ilk= -2; eğer a.duzen>=0 { t.ayar_ilk= -3; } }
