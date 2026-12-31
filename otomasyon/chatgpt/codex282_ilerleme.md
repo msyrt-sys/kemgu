@@ -7,3 +7,5 @@ Elle kurulan ikililer ve make çağrıları /home/msyrt/sinirli.sh altında.
 - [x] 2a · C282-001 · Beş ithal kapanışın dış simgesini kaldırınca boş program ve paralel ithalatı 76.393 baytta eşitlendi. Önce 92.241. Taban bag.py dış simgede kırmızı, adayda iki program iki eniyileme düzeyinde geçti.
 - [x] 2b · C282-002 · Tamamlamada konum tablosunu ertele. 245 sayacıyla tek isteğin ek komutları 100, 1.000 ve 10.000 yorum satırında 667545 → 459870, 4531226 → 2469578, 43168182 → 22566570. Üç ham yanıt birebir aynı. Ardından belge simgesi konumu doğru.
 - [x] 2c · C282-003 · Dört yerel okuma üst düzey düzenlemeden çıktı. Tanım, başvuru, yeniden adlandırma ve yeni adı yakalama denetimleri geçti. Taban üst düzey başvuruda kırmızı. İlk denemedeki her okumada bağ yığını arama yerine yalnız imleçteki adı izledim. Eski tohumla kuruldu.
+- [x] 2d–f · 03.54 · C282-004/005/006. T012 iki, T049 sekiz, M001 üç ret ve aynı sayıda onarım. 269'un beş eksik örneğinde 0 → 5 ayrıntılı not. Kod, başlık ve konum korunuyor.
+- [x] 3 · 03.55 · Kural kararları ayrı sayfada. 2 ve 3 sonunda h0/k121 seçimi test_tumu olduğundan yalnız seçim sorgulandı. Paralel koşum talimatıyla bu hedef çağrılmadı.
