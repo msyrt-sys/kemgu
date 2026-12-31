@@ -11038,9 +11038,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         // etkin düzenin harfine göre çöz. Fare Enter/Esc yollar.
                         değişken harf: tam64=sis_alan(olay,2);
                         eğer harf==69 veya harf==101 veya (kod==28 ve t.tur==MENU_DOSYALAR) {
-                            masa_tus_yolla(olay,18,0,101);
-                        } değilse eğer harf==72 veya harf==104 { masa_tus_yolla(olay,35,0,104); }
+                            kod=18; harf=101;
+                        } değilse eğer harf==72 veya harf==104 { kod=35; harf=104; }
                         değilse eğer kod!=1 ve kod!=28 { tur=0; }
+                        eğer tur==1 ve (kod==18 veya kod==35) { masa_tus_yolla(olay,kod,0,harf); }
                     } değilse eğer kod!=1 ve kod!=28 { tur=0; }
                 }
             }
