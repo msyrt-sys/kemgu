@@ -1,0 +1,6 @@
++belgeler/tur/*	calistir_surucu_konak calistir_arm_surucu_ssh calistir_belge_baglari
+ornekler/tur/*	calistir_surucu_konak calistir_arm_surucu_ssh
+tests/tur291/*	calistir_surucu_konak calistir_arm_surucu_ssh
++tests/drivers/mk/291-tur.mk	calistir_surucu_konak calistir_arm_surucu_ssh calistir_kapi_kayit
+docs/drivers/codex291*	calistir_belge_baglari
+otomasyon/chatgpt/codex291*	calistir_belge_baglari
