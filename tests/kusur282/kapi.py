@@ -33,6 +33,12 @@ def boz(s):
     return degistir(s, 'metin_birlestir("Not: ", ', 'metin_birlestir("BOZUK ", ', 3)
 
 
+def adas_boz(s):
+    s = degistir(s, '["Not: ", yazilan_ad(oz),', '["Not: ", oz,', 2)
+    s = degistir(s, 'tani_yontem_adi(key)', 'key', 5)
+    return degistir(s, 'ad = metin_agac_birlestir([yazilan_ad(ad), "::", son_segment(ad)]);', 'ad = ad;')
+
+
 def kur(cg, d, s):
     kaynak = d / "selfhost/codegen.kem"
     kaynak.parent.mkdir(exist_ok=True)
@@ -101,6 +107,8 @@ def kapi(cg):
     s = Path("selfhost/codegen.kem").read_bytes().decode("utf-8")
     with TemporaryDirectory(dir="build") as tmp:
         d = Path(tmp)
+        for x in tani.ADAS:
+            tani.adas(cg, d, x)
         dizin(kur(cg, d, s))
         aday = kur(cg, d, boz(s))
         kirmizi(lambda: dizin(aday), "Tamamlamada gereksiz konum tablosu")
@@ -108,8 +116,11 @@ def kapi(cg):
         kirmizi(lambda: sunucu.golge(aday), "C255-001 üst düzey başvuru")
         for x in TANILAR:
             kirmizi(lambda: tani.dene(aday, x), "Eksik not")
+        aday = kur(cg, d, adas_boz(s))
+        for x in tani.ADAS:
+            kirmizi(lambda: tani.adas(aday, d, x), "$yan")
     print(f"KUSUR282 · bağlama, konum dizini, gölgeleme, {len(TANILAR)} tanı ve onarım, "
-          f"{3 + len(TANILAR)} kırmızı tanık")
+          f"{len(tani.ADAS)} adaş modül deneyi, {3 + len(TANILAR) + len(tani.ADAS)} kırmızı tanık")
 
 
 if __name__ == "__main__":

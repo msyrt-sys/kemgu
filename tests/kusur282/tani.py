@@ -71,3 +71,32 @@ ORNEK += [
     ("M001", "işlev f(x: seçimlik<mantıksal>) { eşleş x { hiç => {} değer(doğru) => {} } }",
      "değer → yanlış dalı eksik.", "değer(doğru)", "değer(_)"),
 ]
+
+
+def adas(cg, d, ornek):
+    # İki ayrı dosya zorunlu. Aynı baytları yüklemek aynı modülü seçebilir.
+    for ad, kol in [("yan", "B"), ("ayri", "C")]:
+        (d / (ad + ".kem")).write_text(
+            "genel çeşit R { A, " + kol + " } özellik P { işlev al(kendin) -> tam32; }",
+            encoding="utf-8", newline="")
+    kod, govde, bek, eski, yeni = ornek
+    ana = d / "ana.kem"
+    for metin, rc in [(govde, 1), (govde.replace(eski, yeni), 0)]:
+        ana.write_text("kullan yan olarak m; kullan ayri olarak n; " + metin, encoding="utf-8", newline="")
+        r = sp.run([cg, "--check", ana], capture_output=True, encoding="utf-8", timeout=6)
+        if r.returncode != rc or (not rc and r.stderr) or (rc and not r.stderr.startswith(f"hata[{kod}]: ")):
+            raise ValueError(("Adaş modül", r))
+        if rc and r.stderr.splitlines().count("  Not: " + bek) != 1:
+            raise ValueError(("İç ad", bek, r.stderr))
+
+
+UYGULA = "yapı S { v: tam32; } uygula m::P için S { "
+AL = "işlev al(kendin) -> tam32 { ver 0; }"
+EK = "işlev ek(kendin) {}"
+ADAS = [
+    ("M001", "işlev f(x: m::R) { eşleş x { m::R::A => {} } }", "R::B dalı eksik.",
+     "A => {}", "A => {} m::R::B => {}"),
+    ("T049", UYGULA + "}", "P.al yöntemini ekleyin.", "S { }", "S { " + AL + " }"),
+    ("T049", UYGULA + AL.replace("tam32", "tam64") + " }", "P.al için dönüş tipi farklı.", "tam64", "tam32"),
+    ("T049", UYGULA + AL + EK + " }", "P özelliğinde ek yok.", EK, ""),
+]
