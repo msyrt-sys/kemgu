@@ -108,7 +108,22 @@ def dns():
     ])
 
 
-PARCALAR = [rto, sifir, yari, kapanis, dns]
+def arp():
+    kod = oku('drivers/ag/arp.kem')+oku('drivers/ag/l3.kem').split('\n', 3)[3]+oku(D/'arp.kem.in')
+    kod = 'kullan drivers::ag::bayt::{ ag_be32, ag_kopyala };\nkullan drivers::ag::eth::{ eth_tur };\n'+kod
+    return boz('arp', kod, [
+        ('tahliye', 'eğer değil yer ve kurban>=0 {', 'eğer yanlış {', 2),
+        ('eski', 'dizi_al(t,i+2)<dizi_al(t,kurban+2)', 'dizi_al(t,i+2)>dizi_al(t,kurban+2)', 3),
+        ('bulma', 'dizi_yaz(t,i+1,m|ARP_KULLANILAN);', '', 5),
+        ('yanit', 'eğer istendi { im=ARP_KULLANILAN; }', '', 5),
+        ('yenileme', 'eğer k { im=ARP_KULLANILAN; }', '', 6),
+        ('istek', '(istendi veya değil k)', 'doğru', 7),
+        ('gecit', 'dizi_al(t,i)!=gecit ve ', '', 8),
+        ('maske', 'ver dizi_al(t,i*3+1)&(ARP_KULLANILAN-1);', 'ver dizi_al(t,i*3+1);', 10),
+    ])
+
+
+PARCALAR = [rto, sifir, yari, kapanis, arp, dns]
 
 if __name__ == '__main__':
     if not __debug__:

@@ -7,7 +7,7 @@ kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_tx_so
 kullan drivers::ag::arayuz::{ AgArayuz };
 kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_y32, ag_ip_oku };
 kullan drivers::ag::eth::{ eth_tur, eth_yaz, eth_mac, eth_mac_yaz };
-kullan drivers::ag::arp::{ arp_yaz, arp_bul };
+kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_mac };
 kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik, ip4_sonraki };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku };

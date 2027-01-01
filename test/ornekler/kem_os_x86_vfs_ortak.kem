@@ -1306,7 +1306,7 @@ işlev sk_ag_kayit(tur: tam64,i: tam64,out: tam64) -> tam64 {
             değişken l: *AgL3=ag_l3_alan olarak *AgL3; değişken t: Dizi<tam64> =(*l).arp;
             değişken j: tam32=(3*i) olarak tam32; değişken yas: tam64=dizi_al(t,j+2)-ag_us()/1000;
             eğer yas<=0 veya dizi_al(t,j)==0 { ver 0; }
-            kxm_y64(out,dizi_al(t,j)); kxm_y64(out+8,dizi_al(t,j+1)); kxm_y64(out+16,yas); ver 1;
+            kxm_y64(out,dizi_al(t,j)); kxm_y64(out+8,arp_mac(t,i olarak tam32)); kxm_y64(out+16,yas); ver 1;
         }
         eğer i<32 {
             eğer ag_tcp_alan==0 veya i>=(ag_tcp_yuva_sayisi olarak tam64) { ver 0; }

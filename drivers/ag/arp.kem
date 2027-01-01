@@ -13,11 +13,23 @@ genel işlev arp_yaz(b: Dizi<dtam8>,tur: tam32,mac: tam64,ip: tam64,hedef_mac: t
     ag_y16(b,20,tur olarak tam64); eth_mac_yaz(b,22,mac); ag_y32(b,28,ip);
     eth_mac_yaz(b,32,hedef_mac); ag_y32(b,38,hedef); ver 42;
 }
-// 16 giriş, satır başına IP / MAC / bitiş zamanı. Geçerli komşuyu doluyken silme.
+// 16 giriş, satır başına IP / MAC / bitiş zamanı. MAC sütununun 48. biti, komşunun kullanıldığını
+// ya da sorgumuza yanıt verdiğini gösterir. Sütunu arp_bul ve arp_mac maskeleyerek okur.
+sabit ARP_KULLANILAN: tam64 = 281474976710656;
+genel işlev arp_mac(t: Dizi<tam64>,i: tam32) -> tam64 { ver dizi_al(t,i*3+1)&(ARP_KULLANILAN-1); }
 genel işlev arp_bul(t: Dizi<tam64>,ip: tam64,simdi: tam64) -> tam64 {
     değişken i: tam32 = 0;
-    iken i+2<dizi_boyut(t) { eğer dizi_al(t,i)==ip ve dizi_al(t,i+2)>simdi { ver dizi_al(t,i+1); } i=i+3; } ver 0;
+    iken i+2<dizi_boyut(t) {
+        eğer dizi_al(t,i)==ip ve dizi_al(t,i+2)>simdi {
+            değişken m: tam64 = dizi_al(t,i+1);
+            eğer m<ARP_KULLANILAN { dizi_yaz(t,i+1,m|ARP_KULLANILAN); }
+            ver m&(ARP_KULLANILAN-1);
+        }
+        i=i+3;
+    }
+    ver 0;
 }
+// Geçerli komşuyu doluyken silmez.
 genel işlev arp_kaydet(t: Dizi<tam64>,ip: tam64,mac: tam64,simdi: tam64,omur: tam64) -> mantıksal {
     eğer ip<=0 veya mac<=0 veya (mac&1)!=0 veya omur<=0 { ver yanlış; }
     değişken bos: tam32 = -1; değişken i: tam32 = 0;
@@ -28,6 +40,24 @@ genel işlev arp_kaydet(t: Dizi<tam64>,ip: tam64,mac: tam64,simdi: tam64,omur: t
     }
     eğer bos<0 { ver yanlış; }
     dizi_yaz(t,bos,ip); dizi_yaz(t,bos+1,mac); dizi_yaz(t,bos+2,simdi+omur); ver doğru;
+}
+// Telden gelen komşu. Dolu tabloda en erken bitecek girdi düşer: önce hiç kullanılmamışlar,
+// istendiyse (sorgu yanıtı) kullanılanlar da. Geçit hiç düşmez, böylece sel bağlantıyı kesemez.
+genel işlev arp_ogren(t: Dizi<tam64>,ip: tam64,mac: tam64,simdi: tam64,omur: tam64,istendi: mantıksal,gecit: tam64) -> mantıksal {
+    eğer ip<=0 veya mac<=0 veya (mac&1)!=0 veya omur<=0 { ver yanlış; }
+    değişken im: tam64 = 0; eğer istendi { im=ARP_KULLANILAN; }
+    değişken kurban: tam32 = -1; değişken kullanilan: mantıksal = yanlış; değişken yer: mantıksal = yanlış; değişken i: tam32 = 0;
+    iken i+2<dizi_boyut(t) {
+        değişken k: mantıksal = dizi_al(t,i+1)>=ARP_KULLANILAN;
+        eğer dizi_al(t,i)==ip { yer=doğru; eğer k { im=ARP_KULLANILAN; } }
+        değilse eğer dizi_al(t,i+2)<=simdi { yer=doğru; }
+        değilse eğer dizi_al(t,i)!=gecit ve (istendi veya değil k) {
+            eğer kurban<0 veya (kullanilan ve değil k) veya (k==kullanilan ve dizi_al(t,i+2)<dizi_al(t,kurban+2)) { kurban=i; kullanilan=k; }
+        }
+        i=i+3;
+    }
+    eğer değil yer ve kurban>=0 { dizi_yaz(t,kurban+2,0 olarak tam64); }
+    ver arp_kaydet(t,ip,mac|im,simdi,omur);
 }
 
 // Bekleme tablosu satırı: sonraki IP, paket boyu, bitiş ms, sonraki sorgu ms.

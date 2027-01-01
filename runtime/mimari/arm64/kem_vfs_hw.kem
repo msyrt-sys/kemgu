@@ -5682,7 +5682,7 @@ işlev av_ag_kayit(v: &değişken AvElfAg,tur: tam64,i: tam64,out: tam64) -> tam
         değişken j: tam32=(i*3) olarak tam32;
         değişken yas: tam64=dizi_al(v.ag.l3.arp,j+2)-arm_ag_ms(&değişken v.ag);
         eğer yas<=0 veya dizi_al(v.ag.l3.arp,j)==0 { ver 0; }
-        kg_yaz64(out,dizi_al(v.ag.l3.arp,j)); kg_yaz64(out+8,dizi_al(v.ag.l3.arp,j+1)); kg_yaz64(out+16,yas); ver 1;
+        kg_yaz64(out,dizi_al(v.ag.l3.arp,j)); kg_yaz64(out+8,arp_mac(v.ag.l3.arp,i olarak tam32)); kg_yaz64(out+16,yas); ver 1;
     }
     eğer i!=0 { ver 0; }
     eğer tur==3 {
