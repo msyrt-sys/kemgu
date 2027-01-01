@@ -70,7 +70,7 @@ kontrol "çıplak+iken: imza ρ-suz"         0 "$(grep 'define .*@topla(' "$TMP/
 cat > "$TMP/icin.kem" <<'EOF'
 küresel değişken g_s: tam64 = 0;
 çıplak işlev bas(d: Dizi<tam32>) -> tam64 {
-    için e içinde d { g_s = g_s + 1; }
+    için e: d { g_s = g_s + 1; }
     ver g_s;
 }
 işlev main() -> tam32 { güvensiz { değişken d: Dizi<tam32> = [1,2,3]; bas(d); ver 42; } }

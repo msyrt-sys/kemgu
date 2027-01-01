@@ -7802,3 +7802,10 @@
   "x86_64'te yeniden derleme yapılmadı" cümlesi yanlıştı, iki x86_64 konağı CI her birleşmede tohumdan kurar.
 - **D-1805 (kanıt tazeliği):** birleşme commit'inin ağacı, kanıtı içeren bir atanın ağacıyla aynıysa birleşmenin farkı sayılmaz. PR ucunda alınan kanıt, main
   ağacı aynı kaldığında artık bayatlamaz. Arada main'e giren başka commit yine eskitir (sınama: `Tazelik.test_birlesme`, eski kural aynı sınamada kırmızı).
+- **D-1806 (kör kapılar, K1–K12):** kusur varken yeşil dönen on iki yer onarıldı; her birinde eski betik aynı kusurda yeşil, yenisi kırmızı ölçüldü (K5, K9, K12
+  ayrı). `asan_denetim` artık `test/asan_e2e.tsv`deki sonucu ister: yanlış ret, panik, asılma ve yanlış değer "atlandı" ya da "ASan temiz" sayılmaz. lexer ve
+  parser farkı boş korpusta ve iki taraf düşünce, çıplak bölge kapısı IR yokken, ag_kosum dinleyicisi derlenmeyince, kanal_omru ve e4k ASan bağlanmayınca,
+  dizi_sinir 1 dışındaki çıkışta, bolge_tembel 42 dışındaki çıkışta, check_kapisi eksik ARM parçasında kırmızıdır. `test_llvm.sh` koşmuyordu, silindi.
+  Dış ağ yanıtı gelmeyen ARM örnekleri artık ATLANDI der; kullanici_metin yalnız bağlandığını söyler. Çıplak bölge kapısının `için` ölçümü hiç
+  yapılmamış: programı `için e içinde d` yazıyordu, derlenmiyordu ve 0 sayısı boş dosyadan geliyordu. Geçerli yazımla (`için e: d`) ölçüldü, yine 0 bölge.
+  Derleyicide yeni bir kusur çıkmadı.
