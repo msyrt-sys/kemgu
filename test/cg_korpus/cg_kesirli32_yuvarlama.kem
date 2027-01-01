@@ -1,0 +1,44 @@
+// [D-1772] `kesirli32` literali bir kez, metnin tam değerinden yuvarlanır (DT-TIP-002): önce `kesirli64`e yuvarlanınca orta noktanın yönü kayboluyordu.
+// Alt = 1, üst = 1 + 2^-23, orta nokta 1,000000059604644775390625. Doğru sonuç 42.
+yapı K { v: kesirli32; }
+küresel değişken gu: kesirli32 = 1.00000005960464477540;
+küresel değişken ga: kesirli32 = 1.00000005960464477538;
+işlev ust(x: kesirli32) -> mantıksal { ver x == 1.00000011920928955078125; }
+işlev alt(x: kesirli32) -> mantıksal { ver x == 1.0; }
+işlev yaz() -> kesirli32 { ver 1.00000005960464477540; }
+işlev main() -> tam32 {
+    değişken a: kesirli32 = 1.00000005960464477540;
+    eğer ust(a) == yanlış { ver 1; }
+    eğer alt(1.00000005960464477538) == yanlış { ver 2; }
+    eğer alt(1.000000059604644775390625) == yanlış { ver 3; }                  // tam orta: çift olan
+    eğer alt(1.0000000596046447753906250000) == yanlış { ver 4; }
+    eğer ust(1.0000000596046447753906250000000000000000000000001) == yanlış { ver 5; }
+    eğer alt(1.0000000596046447753906249999999999999999999999999) == yanlış { ver 6; }
+    eğer ust(1.000_000_059_604_644_775_40) == yanlış { ver 7; }
+    eğer ust(10.0000005960464477540e-1) == yanlış { ver 8; }
+    eğer ust(0.000100000005960464477540e+4) == yanlış { ver 9; }
+    eğer ust(-(-1.00000005960464477540)) == yanlış { ver 10; }
+    güvensiz { eğer ust(gu) == yanlış { ver 11; } }
+    güvensiz { eğer alt(ga) == yanlış { ver 12; } }
+    değişken k = K { v: 1.00000005960464477540 };
+    eğer ust(k.v) == yanlış { ver 13; }
+    değişken d: Dizi<kesirli32> = [1.00000005960464477540, 1.0];
+    eğer ust(d[0]) == yanlış { ver 14; }
+    eğer ust(yaz()) == yanlış { ver 15; }
+    eğer ust(d[1] * 1.00000005960464477540) == yanlış { ver 16; }
+    değişken b: kesirli32 = 16777217.0000000001;                               // orta nokta 2^24 + 1
+    eğer b != 16777218.0 { ver 17; }
+    değişken c: kesirli32 = 16777218.9999999999;
+    eğer c != 16777218.0 { ver 18; }
+    değişken e: kesirli32 = 340282356779733661637539395458142568447.0;         // sonsuzluk sınırının 1 altı: en büyük değer
+    eğer e != 340282346638528859811704183484516925440.0 { ver 19; }
+    değişken u: kesirli32 = 0.0000000000000000000000000000000000000000000007006492321624085354618;   // en küçük değerin yarısının altı
+    eğer u != 0.0 { ver 20; }
+    değişken w: kesirli32 = 0.0000000000000000000000000000000000000000000007006492321624085354619;   // üstü
+    eğer w == 0.0 { ver 21; }
+    değişken g: kesirli64 = 1.00000005960464477540;                            // `kesirli64` değişmez
+    eğer g != 1.0000000596046448 { ver 22; }
+    değişken v: vektör<kesirli32, 4> = vektor_doldur(1.00000005960464477540);
+    eğer ust(vektor_eleman(v, 2)) == yanlış { ver 23; }
+    ver 42;
+}

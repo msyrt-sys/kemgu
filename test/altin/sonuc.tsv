@@ -1120,6 +1120,9 @@ test/cg_korpus/cg_kesirli32_negatif_literal.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kesirli32_sabit.kem	c6a7343d52b27728e7d911179f05486cab0401796505c8e3d4e0a5018e9be668	bölge	-	-	-	{"dizi":"YY","ortam":""}
 test/cg_korpus/cg_kesirli32_sabit.kem	=	yapı	-	-	-	{"imza":["ikikat:float","main:i32","olcek:float","yedi:float"],"volatile":0}
 test/cg_korpus/cg_kesirli32_sabit.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_kesirli32_yuvarlama.kem	0f7f536d247c983e307c2fb2b0d56d2b52621e48b640e0c0e01ea93f16d4fe97	bölge	-	-	-	{"dizi":"Y","ortam":""}
+test/cg_korpus/cg_kesirli32_yuvarlama.kem	=	yapı	-	-	-	{"imza":["alt:i1","main:i32","ust:i1","yaz:float"],"volatile":0}
+test/cg_korpus/cg_kesirli32_yuvarlama.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kesirli_dizi.kem	5319638922cb9aff879830f7c1f763251c12dbfffc223c395881627e6a957d76	bölge	-	-	-	{"dizi":"GYYY","ortam":""}
 test/cg_korpus/cg_kesirli_dizi.kem	=	yapı	-	-	-	{"imza":["main:i32","topla_dongu:double","topla_indeks:double"],"volatile":0}
 test/cg_korpus/cg_kesirli_dizi.kem	=	çalışma	42	boş	[]	-
@@ -2045,6 +2048,7 @@ test/check_korpus/tc1768_01_rt_metin_deseni_red.kem	16e632d995c419c5b552e9fd42fc
 test/check_korpus/tc176_01_birim_sayi_red.kem	3b43c3c1d1e041bc0ff1119aa44a6a2e4e7c9187c4ac433b7ff6b249c344131e	tanı	-	-	["T001:12:5","T003:11:16","T003:11:22","T003:11:31","T003:11:47","T003:11:56","T003:11:77"]	-
 test/check_korpus/tc1770_01_uzun_hatali_zincir_red.kem	e0d3d8b3e9c693c13237033136eaa71e9b0def3cee8e012bb11839f8d135a9d5	tanı	-	-	["T007:3:35","T002:4:25","T007:5:51","T007:6:55","T002:7:25","T002:8:25","T007:9:33"]	-
 test/check_korpus/tc1771_01_tutamac_kapsam_red.kem	033d9ec0c0d7bb183b8d0c6611e2ec5054ec4d7540295949b4a9b5df7b134c9d	tanı	-	-	["L001:3:1","L002:4:157","L002:5:132","L001:6:1","L001:7:1","CP005:8:90","L001:9:1","L001:10:1"]	-
+test/check_korpus/tc1772_01_kesirli32_sinir_red.kem	899020fa8246f547a45047b17d994e32f5830a1b051bedd1b24baf010d09dab3	tanı	-	-	["T043:4:31","T043:5:31"]	-
 test/check_korpus/tc177_01_odunc_atama_red.kem	f79e5b7125c2464d8543a0c6fdb40baf4711355e52909660c0e375c556da3f72	tanı	-	-	["T001:7:54","T001:7:73","T001:8:42","T001:9:48","T001:9:55","T001:10:43","T001:11:51","T001:12:43"]	-
 test/check_korpus/tc178_01_ozellik_tip_parametresi.kem	b50a0517611a564f22867059732201b864f5ea981e0644802da9c54dabb07d97	tanı	-	-	["T011:6:85","T001:10:5","T001:11:5","T001:12:5"]	-
 test/check_korpus/tc179_01_ozellik_generic_uygula.kem	b9d80e259f14d8ee0ec46db77641e2d17d2c6ed001a76e4391449a564ebeb2ff	tanı	-	-	["T001:11:5","T001:12:5","T001:13:5","T001:15:9","T001:16:9","T013:17:10","T001:18:9","T001:19:9","T020:21:41"]	-

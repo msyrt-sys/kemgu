@@ -2899,7 +2899,9 @@ işlev parse_birincil(p: &değişken Ayr) -> tam32 {
     eğer metin_esit(t, "ONDALIK") {
         değişken lx: metin = sim_lex(p);
         ilerle(p);
-        ver dugum0(p, "KESIRLI", ondalik_bicimle(lx), s, u);
+        değişken km: metin = ondalik_bicimle(lx);
+        eğer metin_kesirli_gecerli(km) { eğer kes_orta_mi(metin_kesirli(km)) { km = alt_cizgisiz(lx); } }   // [D-1772] yönü kısa biçim taşımaz
+        ver dugum0(p, "KESIRLI", km, s, u);
     }
     eğer metin_esit(t, "DOGRU") { ilerle(p); ver dugum0(p, "MANTIKSAL", "1", s, u); }
     eğer metin_esit(t, "YANLIS") { ilerle(p); ver dugum0(p, "MANTIKSAL", "0", s, u); }
@@ -8661,12 +8663,81 @@ işlev int_ll_mi(t: metin) -> mantıksal {
 // ondalığı (C D-961 aynası; float'a zaten bu değer yüklenir). `double` register: fptrunc.
 işlev kes_float_sabit(op: metin) -> metin {
     eğer metin_kesirli_gecerli(op) == yanlış { ver op; }
-    ver kesirli_lit(kesirli_metin(kes_float_yuvarla(metin_kesirli(op))));
+    değişken v: kesirli64 = metin_kesirli(op);
+    değişken yon: tam32 = 0;
+    eğer kes_orta_mi(v) { yon = kes_ondalik_kars(op, v); }
+    ver kesirli_lit(kesirli_metin(kes_float_yuvarla(v, yon)));
+}
+işlev alt_cizgisiz(s: metin) -> metin {   // `1_000.5` → `1000.5`
+    değişken r: metin = "";
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) { eğer bayt(s, i) != 95 { r = metin_birlestir(r, metin_kes(s, i, 1)); } i = i + 1; }
+    ver r;
+}
+// [D-1772] `m * 2^us`nin tam ondalık basamakları (önemsiz olandan başlar); `kes_ondalik_kars` için. Negatif `us`ta 5'le çarpılır (nokta kayar).
+işlev kes_tam_basamak(m: tam64, us: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = [];
+    değişken k: tam64 = m;
+    iken k > 0 { dizi_ekle(d, (k % 10) olarak tam32); k = k / 10; }
+    değişken carpan: tam32 = 2;
+    değişken n: tam32 = us;
+    eğer us < 0 { carpan = 5; n = 0 - us; }
+    iken n > 0 {
+        değişken elde: tam32 = 0;
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(d) { elde = elde + d[i] * carpan; d[i] = elde % 10; elde = elde / 10; i = i + 1; }
+        eğer elde > 0 { dizi_ekle(d, elde); }
+        n = n - 1;
+    }
+    ver d;
+}
+// Ondalık metin `v`nin üstünde mi (1), altında mı (-1), ona eşit mi (0)? `v` sıfırdan büyük, `kesirli32` orta noktasıdır (en çok 25 anlamlı bit).
+işlev kes_ondalik_kars(s: metin, v: kesirli64) -> tam32 {
+    değişken m: kesirli64 = v;
+    değişken us: tam32 = 0;
+    iken m >= 9007199254740992.0 { m = m / 2.0; us = us + 1; }
+    iken m != ((m olarak tam64) olarak kesirli64) { m = m * 2.0; us = us - 1; }
+    değişken d: Dizi<tam32> = kes_tam_basamak(m olarak tam64, us);
+    değişken t: Dizi<tam32> = [];   // metnin basamakları, baştaki sıfırlar atılmış
+    değişken yer: tam32 = 0;        // ilk anlamlı basamağın 10 üssü + 1
+    değişken nokta: mantıksal = yanlış;
+    değişken i: tam32 = 0;
+    değişken n: tam32 = metin_uzunluk(s);
+    iken i < n {
+        değişken b: tam32 = bayt(s, i);
+        eğer (b == 101) veya (b == 69) {
+            yer = yer + (metin_tam(metin_kes(s, i + 1, n - i - 1)) olarak tam32);
+            i = n;
+        }
+        değilse eğer b == 46 { nokta = doğru; }
+        değilse eğer (b >= 48) ve (b <= 57) {
+            eğer (b != 48) veya (dizi_boyut(t) > 0) { dizi_ekle(t, b - 48); eğer nokta == yanlış { yer = yer + 1; } }
+            değilse eğer nokta { yer = yer - 1; }
+        }
+        i = i + 1;
+    }
+    değişken vyer: tam32 = dizi_boyut(d);
+    eğer us < 0 { vyer = vyer + us; }
+    eğer yer > vyer { ver 1; }
+    eğer yer < vyer { ver 0 - 1; }
+    i = 0;
+    iken (i < dizi_boyut(t)) veya (i < dizi_boyut(d)) {
+        değişken a: tam32 = 0;
+        değişken c: tam32 = 0;
+        eğer i < dizi_boyut(t) { a = t[i]; }
+        eğer i < dizi_boyut(d) { c = d[dizi_boyut(d) - 1 - i]; }
+        eğer a > c { ver 1; }
+        eğer a < c { ver 0 - 1; }
+        i = i + 1;
+    }
+    ver 0;
 }
 // IEEE float'a en yakına yuvarlama (eşitlikte çift), sonuç double olarak. `kesirli64 olarak
 // kesirli32` dilde yasak (E004) → aritmetikle: 2'nin kuvvetleriyle ölçekleme double'da TAM.
+// [D-1772] Literal iki kez yuvarlanıyordu: `v` tam orta noktaya düşünce yönü literalin metni belirler (denetim D3): `yon` 1 yukarı, -1 aşağı, 0 eşitlik.
 // Float aralığı dışı (|v| >= 2^128) değer olduğu gibi döner (LLVM yine reddeder — gürültülü).
-işlev kes_float_yuvarla(v: kesirli64) -> kesirli64 {
+işlev kes_orta_mi(v: kesirli64) -> mantıksal { ver kes_float_yuvarla(v, 1) != kes_float_yuvarla(v, 0 - 1); }
+işlev kes_float_yuvarla(v: kesirli64, yon: tam32) -> kesirli64 {
     eğer v == 0.0 { ver v; }
     değişken neg: mantıksal = v < 0.0;
     değişken a: kesirli64 = v;
@@ -8686,7 +8757,7 @@ işlev kes_float_yuvarla(v: kesirli64) -> kesirli64 {
     değişken r: tam64 = m olarak tam64;
     değişken kalan: kesirli64 = m - (r olarak kesirli64);
     eğer kalan > 0.5 { r = r + 1; }
-    değilse { eğer kalan == 0.5 { eğer (r % 2) == 1 { r = r + 1; } } }
+    değilse eğer (kalan == 0.5) ve ((yon > 0) veya ((yon == 0) ve ((r % 2) == 1))) { r = r + 1; }
     değişken sonuc: kesirli64 = r olarak kesirli64;
     i = 0;
     eğer k >= 0 { iken i < k { sonuc = sonuc / 2.0; i = i + 1; } }
@@ -30677,7 +30748,7 @@ işlev lit_sigar(v: tam64, k: metin, neg: tam32) -> tam32 {
 işlev kesirli_sigar(s: metin, t: metin) -> mantıksal {
     eğer metin_kesirli_gecerli(s) == yanlış { ver yanlış; }   // [D-1082] kesirli64'ten taşan metin; `metin_kesirli` onda 0 verir
     değişken v: kesirli64 = metin_kesirli(s);
-    eğer metin_esit(t, "kesirli32") { ver v < 340282356779733661637539395458142568448.0; }
+    eğer metin_esit(t, "kesirli32") { ver (v < 340282356779733661637539395458142568448.0) veya ((v == 340282356779733661637539395458142568448.0) ve (kes_ondalik_kars(s, v) < 0)); }   // [D-1772]
     ver v <= 1.7976931348623157e308;
 }
 // D-630: T043'ü düğüm başına BİR KEZ raporla (ifade_tip aynı düğüm için birden

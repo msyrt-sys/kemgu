@@ -7875,3 +7875,6 @@
 - **D-1771 (denetim D4, adaş tutamaç):** kilit, dosya ve soket kaydı ada göre İLK kaydı buluyordu: kardeş bloktaki ikinci `f` "kapatılmış" sayılıyor (YANLIŞ RET CP005, L001, L002), iç blokta
   açık kalan ya da gölgelenen dıştaki kaynak kaçıyordu. Ad en iç kapsamdakini gösterir (DT-MOD-001), blok sonunda kayıt kapanır ve sorulur; izlenmeyen adaş da gölgeler. L001 yeri yine işlevdir.
   Kanıt: 7 yanlış tanı gitti, kaçan 2 L001 (ve yeri yanlış 1 L002) geldi; 5 sabotaj kırmızı, altıncısı (kapanan kaydın durumu) sessiz: aynı yerdeki ikinci L001 zaten teke iner; 5.903 dosyada başka fark yok.
+- **D-1772 (denetim D3, çift yuvarlama):** `kesirli32` literali önce `kesirli64`e, sonra `kesirli32`ye yuvarlanıyordu: 1.0000000596046447754 1 oluyordu (DT-TIP-002: en yakın değer). Değer tam orta
+  noktaya düşünce yön literalin ondalık metninden tam sayı basamaklarıyla bulunur; düğüm o durumda kısa biçimi değil yazılan metni taşır. Üst sınırın hemen altı artık T043 almaz.
+  Kanıt: orta nokta çevresinde 6.000 rastgele literal tam oranla aynı (eski derleyicide dörtte biri yanlış), 8 sabotaj kırmızı, sessiz kalan iki ek kod silindi; 5.905 dosyada başka fark yok.
