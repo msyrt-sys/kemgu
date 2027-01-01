@@ -7771,3 +7771,5 @@
 - **`tampon144` (sınama yarışı):** HP'de her koşuda, Spark'ta ara sıra kırmızıydı (`HATA144 12`). Masaüstü oturum açılır açılmaz
   indirmeye başlıyor, DHCP adresi yaklaşık bir saniye sonra geliyor; çekirdek bağlanmaya doğru olarak -101 veriyor. Eskiden tuş
   yazımı yeterince yavaştı, D-1743'ün tek istekte basma ve bırakması bu payı kaldırdı. `omur105` artık önce adresi bekler.
+- **Tek anlık ARM ölçümleri:** `oturum111` biten indirmenin soketini FIN beklerken sayabiliyordu (`(0, 1)`); önce `arm_soket_bos` bekler.
+  `gecici_blok` pompanın 48 baytlık ilk parçasını da tanır. Kalıcı 48 bayt ya da adım adım artış hâlâ kırmızıdır.

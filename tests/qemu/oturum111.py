@@ -9,7 +9,7 @@ from time import monotonic, sleep
 from omur105 import (IP, ODAK, VERI, Tablet, arm_olc, hucre, klavye, kos, semboller,
                      x86_olc)
 from dalga42_saglam_kahin import bolge_kullanimi
-from smp_kahin import sayac
+from smp_kahin import arm_soket_bos, sayac
 from tur107 import tikla, tus_vur
 from uefi_kabuk_kahin import keys
 
@@ -40,6 +40,8 @@ def islemler(c, elf, http, *, hazirla=True):
                 c.hazir()
 
     def olc():
+        if arm:   # biten indirmenin soketi FIN ve TIME_WAIT bitince kalkar
+            arm_soket_bos(c.q, c.w, c.sim, c.p)
         # İki ölçer de tam bir kullanıcı süreci ve olay bekleme durumu arar.
         cekirdek, kullanici, bos, fd = arm_olc(c, sim) if arm else x86_olc(c, sim, bosta=True)
         c.q.call('stop')

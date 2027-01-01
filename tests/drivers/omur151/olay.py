@@ -64,7 +64,7 @@ def derle(w, arm, ad, adet, adim, tahliye):
 
 def blok_sina():
     for y, kabul in (((9, 9, 9), True), ((65641, 9, 9), True), ((9, 65641, 9), True), ((9, 9, 65641), True),
-                     ((9, 65641, 65641), False), ((9, 10, 9), False), ((9, 9, 131273), False)):
+                     ((9, 9, 57), True), ((9, 57, 105), False), ((9, 57, 57), False), ((9, 65641, 65641), False), ((9, 10, 9), False), ((9, 9, 131273), False)):
         assert gecici_blok(y) is kabul, y
 
 

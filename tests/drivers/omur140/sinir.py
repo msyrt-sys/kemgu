@@ -21,9 +21,9 @@ def ozet(ad, kip, veriler, adet, adim):
 
 
 def gecici_blok(y):
-    """ARM ağ pompasının tek bloğu (65584 + 48 bayt) örneklerin bir kısmında açık olabilir.
+    """ARM ağ pompasının geçici ayırmaları (48 bayt, ardından 65584) örneklerin bir kısmında açık olabilir.
     Son iki örnekten biri tabanda değilse artış kalıcıdır."""
-    return set(y) <= {min(y), min(y)+65584+48} and min(y) in y[-2:]
+    return set(y) <= {min(y)+k for k in (0, 48, 65584+48)} and min(y) in y[-2:]
 
 
 def sinirla(ad, kip, seri, dizin=False, *, arm=False):
