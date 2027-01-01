@@ -23,6 +23,7 @@ test/buyume124/aile.py	181	?	aday	govde += \"\".join(satir.replace(\"#\", str(i)
 test/cekirdek_onbellek_harness.sh	48	test/ornekler/kem_os_x86_ekran.kem	desen	f.yukseklik \\+ 4;	f.yukseklik + 5;	1	calistir_cekirdek_onbellek	tam	hayır	-
 test/e4k_harness.sh	17	test/e4k/yerel_buyume.kem	üretilen	define i32 @main(	define i32 @kem_main(	1	calistir_e4k_bellek	tam	hayır	Geçici LLVM çıktısındaki giriş işlevi
 test/e4k_harness.sh	49	test/e4k/cagri_sonucu.kem	üretilen	define i32 @main(	define i32 @kem_main(	1	calistir_e4k_bellek	tam	hayır	Geçici LLVM çıktısındaki giriş işlevi
+test/gorev_sahip_harness.sh	93	?	aday	with open(yol, \"w\", encoding=\"utf-8\", newline=\"\") as f: f.write(s.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 test/hedef131/bozma.py	51	ARM IR	üretilen	define ptr @kdl_metin_baytlari_r(	define weak ptr @kdl_metin_baytlari_r(	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor
 test/hedef131/bozma.py	51	ARM IR	üretilen	define ptr @kdl_metin_baytlari_r(	define internal ptr @kdl_metin_baytlari_r(	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor
 test/hedef131/bozma.py	51	ARM IR	üretilen	define ptr @kdl_metin_baytlari_r(	define i32 @kdl_metin_baytlari_r(	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor

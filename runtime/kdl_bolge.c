@@ -47,19 +47,14 @@ typedef struct KdlBolgeBlok {
     unsigned char veri[];          /* C99 esnek dizi — bump alanı */
 } KdlBolgeBlok;
 
-/* [D-770] E4k-A: bolgeyi OLUSTURAN is parcacigi. Dizi buyumesi kendi
- * bolgesini yalniz AYNI is parcacigindaysa kullanir (kdl_bolge_bu_is_parcacigi);
- * gorev'e tasinan/kanaldan gelen dizide ayirici kilitsiz oldugu icin baska
- * is parcacigininin bolgesine yazmak veri yarisi olurdu. Bare-metal: tek. */
-#if __STDC_HOSTED__ && !defined(KEMGU_BARE_METAL) && !defined(__STDC_NO_THREADS__)
-static _Thread_local char kdl_bolge_ip_isaret;
-#  define KDL_BOLGE_IP_ISARET ((const void *)&kdl_bolge_ip_isaret)
-#else
-#  define KDL_BOLGE_IP_ISARET ((const void *)0)
-#endif
-
+/* [D-770] [D-1785] Bölgenin SAHİBİ: ondan kilitsiz ayırabilen tek iş parçacığı. Dizi büyümesi dizinin kendi bölgesini yalnız
+ * sahibiyken kullanır (kdl_bolge_bu_is_parcacigi). Kimlik, iş parçacığının sayaç yuvasıdır: yuvayı aynı anda tek iş parçacığı
+ * tutar, biten iş parçacığının yuvası (ve artık kimsenin ayırmadığı bölgeleri) `dolu` üzerinden sıralanarak sonrakine geçer.
+ * İş parçacığının adresi kimlik olamaz: yeni görev bitenin adresini alabilir, ama yuvasını alan başka bir görev olabilir.
+ * Görevin bölgesini başlatan açar, görev sahiplenir, biterken bırakır, birleştiren alır (kdl_bolge_sahiplen/sahipsiz).
+ * Çıplak hedef: tek iş parçacığı, hep sahip. */
 #ifdef KDL_SAYAC_IP
-#  define KDL_IP_IMI _Atomic(const void *)   /* genel bölge el değiştirirken başka iş parçacığı dizi büyütmede sorabilir */
+#  define KDL_IP_IMI _Atomic(const void *)   /* görev biterken bırakır; o sırada kanaldan dizi alan sorabilir */
 #else
 #  define KDL_IP_IMI const void *
 #endif
@@ -67,7 +62,7 @@ struct KdlBolge {
     KdlBolgeBlok *bas;             /* aktif blok = en yeni (liste başı) */
     int32_t blok_sayisi;          /* teşhis/test için blok adedi */
     uint32_t ilk_kap;              /* [D-1066] 0 = 64 KB; döngü bölgesinin YALNIZ ilk bloğu bundan küçük olabilir */
-    KDL_IP_IMI sahip_ip;           /* [D-770] olusturan is parcacigi (SONDA: kem_os ofsetleri korunur) */
+    KDL_IP_IMI sahip_ip;           /* [D-770] sahip (SONDA: kem_os ofsetleri korunur) */
     KdlBolge *devir;               /* blokları bu bölgeye eklendi (kdl_bolge_ekle); içindeki diziler artık orada büyür */
     KdlBolge *kabuk;               /* buna eklenmiş bölgelerin kabukları; dizi başlıkları onları gösterebilir */
     uint64_t eski_kul;             /* [D-1066] etkin OLMAYAN blokların kullanılan baytı: kdl_bolge_kullanim her turda O(1) */
@@ -96,10 +91,7 @@ static KdlSayacBlok *sayac_kur(void) {   /* iş parçacığının ilk bölgesi *
     kdl_ayirici_ayarla();   /* [D-783] */
     for (KdlSayacBlok *k = atomic_load(&kdl_sayac_bas); k; k = k->sonraki) {
         int bos = 0;
-        if (atomic_compare_exchange_strong(&k->dolu, &bos, 1)) {
-            if (k->genel) atomic_store_explicit(&k->genel->sahip_ip, KDL_BOLGE_IP_ISARET, memory_order_relaxed);
-            return kdl_sayac_ip = k;
-        }
+        if (atomic_compare_exchange_strong(&k->dolu, &bos, 1)) return kdl_sayac_ip = k;
     }
     KdlSayacBlok *y = (KdlSayacBlok *)malloc(sizeof(KdlSayacBlok));
     if (!y) return kdl_sayac_ip = &kdl_sayac_yedek;
@@ -137,7 +129,6 @@ void kdl_bolge_ip_bitti(void) {
     kdl_sayac_ip = NULL;
     if (k && k != &kdl_sayac_yedek) atomic_store(&k->dolu, 0);
 }
-#  define SAYAC_OLUSTUR() SAYAC_BIR(olustur)
 #  define SAYAC_SERBEST() SAYAC_BIR(serbest)
 #else
 KDL_SAYAC_T kdl_bolge_olustur_sayisi = 0;   /* [D-665] hosted'da atomik — bkz. .h */
@@ -257,8 +248,7 @@ static KdlBolge *kabuk_dilimi_ac(KdlSayacBlok *k) {
     return k->havuz = t;
 }
 static KdlBolge *(*const volatile kabuk_dilimi_yolu)(KdlSayacBlok *) = kabuk_dilimi_ac;   /* soğuk yol gömülmesin */
-static KdlBolge *kabuk_al(void) {
-    KdlSayacBlok *k = sayac_blok();
+static KdlBolge *kabuk_al(KdlSayacBlok *k) {
     KdlBolge *b = k->havuz ? k->havuz : kabuk_dilimi_yolu(k);
     if (b) k->havuz = b->kabuk;
     return b;
@@ -270,15 +260,24 @@ static void kabuk_ver(KdlBolge *b) {
     k->havuz = b;
 }
 #else
-static KdlBolge *kabuk_al(void) { return (KdlBolge *)malloc(sizeof(KdlBolge)); }
+#ifdef KDL_SAYAC_IP
+static KdlBolge *kabuk_al(KdlSayacBlok *k) { (void)k; return (KdlBolge *)malloc(sizeof(KdlBolge)); }
+#endif
 static void kabuk_ver(KdlBolge *b) { free(b); }
+#endif
+#ifdef KDL_SAYAC_IP
+/* Yedek yuva ortaktır: kimseyi tanıtmaz, onunla açılan bölge sahipsizdir. */
+static const void *sahip_kimligi(const KdlSayacBlok *k) { return k == &kdl_sayac_yedek ? NULL : (const void *)k; }
 #endif
 
 KdlBolge *kdl_bolge_olustur(void) {
-#ifndef KDL_SAYAC_IP
+#ifdef KDL_SAYAC_IP
+    KdlSayacBlok *k = sayac_blok();
+    KdlBolge *b = kabuk_al(k);
+#else
     kdl_ayirici_ayarla();   /* [D-783] */
+    KdlBolge *b = (KdlBolge *)malloc(sizeof(KdlBolge));
 #endif
-    KdlBolge *b = kabuk_al();
     if (!b) return NULL;
     /* [D-910] E4e-s (b): TEMBEL blok — ilk kdl_bolge_ayir'da alınır (o yol bas == NULL'u zaten
      * ele alıyor). Tahsis etmeyen işlev/döngü turu artık 64 KB blok malloc/free ödemez. */
@@ -287,11 +286,12 @@ KdlBolge *kdl_bolge_olustur(void) {
     b->devir = b->kabuk = NULL;
     b->eski_kul = 0; b->ilk_kap = 0;
 #ifdef KDL_SAYAC_IP
-    atomic_init(&b->sahip_ip, KDL_BOLGE_IP_ISARET);   /* [D-770] */
+    atomic_init(&b->sahip_ip, sahip_kimligi(k));   /* [D-770] */
+    atomic_store_explicit(&k->olustur, atomic_load_explicit(&k->olustur, memory_order_relaxed) + 1, memory_order_relaxed);
 #else
-    b->sahip_ip = KDL_BOLGE_IP_ISARET;
-#endif
+    b->sahip_ip = NULL;
     SAYAC_OLUSTUR();
+#endif
     return b;
 }
 
@@ -381,9 +381,25 @@ void kdl_bolge_serbest(KdlBolge *b) {
 
 int kdl_bolge_bu_is_parcacigi(const KdlBolge *b) {   /* [D-770] */
 #ifdef KDL_SAYAC_IP
-    return b && atomic_load_explicit(&b->sahip_ip, memory_order_relaxed) == KDL_BOLGE_IP_ISARET;
+    const KdlSayacBlok *k = kdl_sayac_ip;   /* yuvasız iş parçacığının bölgesi de yoktur */
+    return b && k && atomic_load_explicit(&b->sahip_ip, memory_order_relaxed) == (const void *)k;
 #else
-    return b && b->sahip_ip == KDL_BOLGE_IP_ISARET;
+    return b != NULL;
+#endif
+}
+/* [D-1785] Sahiplik el değiştirir. Sıralama çağırandadır: görevin başlatılması ve birleştirilmesi. */
+void kdl_bolge_sahiplen(KdlBolge *b) {
+#ifdef KDL_SAYAC_IP
+    if (b) atomic_store_explicit(&b->sahip_ip, sahip_kimligi(sayac_blok()), memory_order_relaxed);
+#else
+    (void)b;
+#endif
+}
+void kdl_bolge_sahipsiz(KdlBolge *b) {
+#ifdef KDL_SAYAC_IP
+    if (b) atomic_store_explicit(&b->sahip_ip, (const void *)NULL, memory_order_relaxed);
+#else
+    (void)b;
 #endif
 }
 

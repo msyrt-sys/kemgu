@@ -1,0 +1,19 @@
+// [D-1786] G795: iki iş parçacığı birlikte ömür boyu döngüye girer; tahliye bayrağını ikisi de yazar.
+işlev say(n: tam32) -> tam32 {
+    değişken s: metin = ""; değişken i = 0;
+    iken doğru {
+        s = metin_birlestir("a", tam_metin(i olarak tam64));
+        i = i + 1;
+        eğer i > n { ver metin_uzunluk(s); }
+    }
+}
+işlev main() -> tam32 {
+    eşleş görev_başlat(|| say(50)) {
+        tamam(g) => {
+            değişken a = say(50);
+            ver a + görev_birleştir(g) + 36;
+        }
+        hata(x) => { ver 1; }
+    }
+    ver 2;
+}
