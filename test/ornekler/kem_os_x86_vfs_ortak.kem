@@ -561,7 +561,7 @@ işlev ksv_tus_doldur(b: &değişken KsvBaglam) -> tam64 {
     bh_olaylar();
     eğer bh_durum(0) != 2 { ver 0; }
     değişken n: tam32 = ksv_hid_oku(&değişken b.h,&değişken b.tr,b.hid_tampon);
-    eğer n < 0 { ver 0-KX_HATA_IO; }
+    eğer n < 0 { ver 0; } // eksik boylu rapor atılır, uygulama girdisini yitirmez (G830)
     kl_led_degisti(&değişken b.x,b.xb,b.klavye_indeksi,&değişken b.tr,led);
     değişken i: tam32 = 0;
     iken i < n {

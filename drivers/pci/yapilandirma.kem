@@ -41,6 +41,8 @@ genel işlev bar_boyu(okunan_maske: tam64) -> tam64 {
     değişken m: tam64 = okunan_maske & 4294967280;
     eğer (okunan_maske & 1) != 0 { m = okunan_maske & 4294967292; }
     eğer m == 0 { ver 0; }
+    // 16 bitlik G/Ç çözücüsü üst yarıyı sıfıra bağlayabilir (PCI 3.0 §6.2.5.1).
+    eğer (okunan_maske & 1) != 0 ve m < 65536 { m = m | 4294901760; }
     ver (m ^ 4294967295) + 1;
 }
 genel işlev bar_boyu64(okunan_maske: dtam64) -> dtam64 {

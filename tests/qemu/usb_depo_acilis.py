@@ -25,7 +25,7 @@ TUS = {'/': ('7', True), '.': ('slash', False), ' ': ('spc', False), 'i': ('apos
 
 
 class Konuk:
-    def __init__(self, elf, w, ek):
+    def __init__(self, elf, w, ek, klavye=('-device', 'usb-kbd,bus=x.0,port=1')):
         self.seri, qmp = w/'depo-seri.txt', w/'depo-qmp.sock'
         for p in (self.seri, qmp):
             p.unlink(missing_ok=True)
@@ -33,7 +33,7 @@ class Konuk:
             ['qemu-system-x86_64', '-M', 'q35', '-m', '256M', '-display', 'none', '-no-reboot',
              '-serial', f'file:{self.seri}', '-kernel', str(elf), '-qmp', f'unix:{qmp},server=on,wait=off',
              '-device', 'isa-debug-exit,iobase=0xf4,iosize=0x04', '-device', 'qemu-xhci,id=x',
-             '-device', 'usb-kbd,bus=x.0,port=1', '-drive', f'if=none,id=d0,format=raw,file={w/"nvme.img"}',
+             *klavye, '-drive', f'if=none,id=d0,format=raw,file={w/"nvme.img"}',
              '-device', 'nvme,drive=d0,serial=kemgu8', *ek], stderr=(w/'depo-qemu.log').open('w'))
         try:
             self.bekle('QMP', qmp.exists)

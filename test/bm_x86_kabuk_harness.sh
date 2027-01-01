@@ -23,4 +23,6 @@ if [[ ${BM_YALNIZ_DERLE:-0} == 1 ]]; then exit 0; fi
 
 python3 tests/qemu/bm_kabuk.py "$W/k.elf" "$W" || exit $?
 # Açılamayan USB depo (kartsız okuyucu, CD-ROM, 4096 bayt sektör) kabuğu ve öteki diskleri durdurmaz.
-python3 tests/qemu/usb_depo_acilis.py "$W/k.elf" "$W"
+python3 tests/qemu/usb_depo_acilis.py "$W/k.elf" "$W" || exit $?
+# Çalışırken takılan, hatayla bırakılan ve kısa rapor veren USB klavye.
+python3 tests/qemu/usb_klavye_takma.py "$W/k.elf" "$W"

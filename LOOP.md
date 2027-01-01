@@ -7794,3 +7794,7 @@
 - **D-1824 (girdi, üç yol eş):** USB HID 0x32 (ISO klavyede Enter yanı) artık yazar: Q'da `,`/`;`, F'de `x`/`X`. Sayısal takımın `/` tuşu PS/2 ve ARM'da da `/` verir. ARM sanal
   klavyesi takım Enter'ı, sağ Ctrl, Yazdır ve Menü'yü de tanır (`klavye_evdev`). Bırakma, basıştaki NumLock kodunu taşır. Fare: 4 bayttan uzun boot raporu kabul edilir,
   PS/2 taşmasında eksen sınıra dayanır ve düğme bırakması kaybolmaz. Kanıt: `tus_gecis_test`, `fare_test`, `hid_fare_test`; 14 bozma kırmızı.
+- **D-1825 (USB klavye çalışırken takılınca):** Kesmesiz PS/2 yoklamasında takılan klavye artık kurulur (U17). Aktarım hatası yalnız o klavyeyi bırakır: `kb_usb_bozuk` yerine takılan
+  klavyeyi de ölü bırakıyordu, denetimdeki aday doğrulandı. Kök port adayı doğrulanmadı: numaralamada çekilen aygıt ötekileri durdurmuyor, kod değişmedi, sınaması kalıcı.
+- **G830 (onarıldı):** Sekiz bayttan kısa tek USB klavye raporu kabuğu `KABUK HATA` ile bitiriyordu; rapor artık atılır. Kanıt: `usb_klavye_takma.py` (`calistir_bm_x86_kabuk` içinde).
+- **D-1826:** 16 bitlik G/Ç BAR boyu doğru (0xFFE1 → 32). NCM'de sıfır blok boyu ve son işaretinden sonraki dolgu kabul edilir.

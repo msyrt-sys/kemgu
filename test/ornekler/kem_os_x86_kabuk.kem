@@ -112,6 +112,7 @@ sabit KE_ON: tam32 = 16777215;       // 0xFFFFFF
 sabit KE_ARKA: tam64 = 1056832;      // 0x102040
 yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam32; istem: metin; istem_kod: Dizi<tam32>; }
 küresel değişken kb_usb_bozuk: mantıksal = yanlış;
+küresel değişken kl_klavye_yeni: mantıksal = yanlış;
 küresel değişken ks_masa_pid: tam64 = 0;
 küresel değişken ks_acilis_ms: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
@@ -290,9 +291,15 @@ işlev kl_usb_led(x: &değişken XhciDurum,bar: tam64,indeks: tam32,maske: tam32
         ver kl_usb_cagrisi(x,bar,indeks,p,veri);
     } }
 }
+// Seçili klavye az önce kurulduysa bir kez doğru verir. Aynı dizine takılan yeni klavye
+// eskisinin basılı tuşlarını ve son raporunu devralmaz.
+çıplak işlev kl_klavye_degisti(indeks: tam32) -> mantıksal {
+    değişken yeni: mantıksal = kl_klavye_yeni; kl_klavye_yeni=yanlış;
+    ver yeni veya indeks!=kl_indeks();
+}
 işlev kl_hidleri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
     değişken bos: Dizi<dtam8> = [];
-    değişken kl: tam32 = -1; değişken fa: tam32 = -1; değişken arno: tam32 = 0;
+    değişken kl: tam32 = -1; değişken fa: tam32 = -1; değişken arno: tam32 = 0; değişken yeni: mantıksal = yanlış;
     değişken i: tam32 = 0;
     iken i < dizi_boyut(x.aygitlar) {
         değişken a: XhciAygit = dizi_al(x.aygitlar,i);
@@ -313,7 +320,7 @@ işlev kl_hidleri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,
                             } }
                         }
                     }
-                    eğer ar.protokol == 1 ve (kl < 0 veya i == kl_indeks()) { kl=i; arno=ar.no; }
+                    eğer ar.protokol == 1 ve (kl < 0 veya i == kl_indeks()) { kl=i; arno=ar.no; yeni=değil a.hid_hazir veya i != kl_indeks(); }
                     eğer ar.protokol == 2 ve değil a.hid_ret ve (fa < 0 veya i == bh_fare()) { fa=i; }
                 }
             }
@@ -322,6 +329,8 @@ işlev kl_hidleri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,
         }
         i=i+1;
     }
+    // Aktarım hatası yalnız o klavyeyi bırakır, yerine takılan dinlenir.
+    eğer yeni { güvensiz { kb_usb_bozuk=yanlış; kl_klavye_yeni=doğru; } }
     güvensiz { kl_arayuz=arno; kl_hid_indeksi=kl; bh_fare_indeks=fa; }
     ver tamam(doğru);
 }
@@ -2728,7 +2737,7 @@ işlev ks_olay(p: &değişken KsKabukSureci,y: tam64,cok: mantıksal,
         eğer bh_hub_olayi() {
             değişken eski_klavye: tam32=kl_indeks();
             eşleş kd_hub_olayi(&değişken b.disk,x,b.xb) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } }
-            eğer eski_klavye!=kl_indeks() { kl_aygit_degisti(h,tr); }
+            eğer kl_klavye_degisti(eski_klavye) { kl_aygit_degisti(h,tr); }
         }
         eğer kd_yedek_takvim_hazir() {
             kd_yedek_takvim_yurut(&değişken b.disk);
@@ -14629,7 +14638,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         eğer bh_hub_olayi() {
             eşleş kd_hub_olayi(d,x,xb) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } }
         }
-        eğer indeks != kl_indeks() {
+        eğer kl_klavye_degisti(indeks) {
             indeks=kl_indeks(); kl_aygit_degisti(&değişken h,&değişken tr);
         }
         eğer masa_yuva>=0 {
@@ -14655,7 +14664,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             }
             // Bozuk USB klavye ya da hiç klavye/8042 yok: yalnız seri girdi beklenir (PS/2 portu okunmaz).
             eğer (indeks >= 0 ve kb_bozuk) veya (indeks < 0 ve değil guc_ps2_izin()) {
-                iken p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
+                iken p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                     // Yalnız seri uç varken de hazır çocuk ilk dilimini ve ağ hizmetini almalı.
                     eğer değil ks_etkin_mi() veya değil ks_adim(&değişken p,x,&değişken h,&değişken tr) {
                         güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } }
@@ -14699,10 +14708,10 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         // Eski yoklamalı kabukta kullanıcı gelene kadar heap ayırma.
         değişken yoklanan: tam32 = -1;
         eğer masa_yuva<0 ve indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
-            iken yoklanan < 0 ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
+            iken yoklanan < 0 ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil bh_hub_olayi() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                 // Kesmesiz PS/2 yolunda da seri arka plan işlerini ilerlet.
                 eğer ks_etkin_mi() { ks_adim(&değişken p,x,&değişken h,&değişken tr); }
-                ag_al();
+                ag_al(); bh_olaylar();
                 yoklanan=ps2_bekle();
             }
         }
@@ -14717,7 +14726,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             } değilse {
                 eğer bh_durum(0) == 2 {
                     adet=ksv_hid_oku(&değişken h,&değişken tr,hid_tampon);
-                    eğer adet < 0 { ver hata("hid klavye rapor boyu"); }
+                    // Eksik boylu rapor atılır. Tek bozuk aktarım kabuğu bitirmez (G830).
+                    eğer adet < 0 { adet=0; }
                 }
             }
             kl_led_degisti(x,xb,indeks,&değişken tr,eski_led);
