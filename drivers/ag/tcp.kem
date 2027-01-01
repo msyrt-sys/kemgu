@@ -14,6 +14,9 @@ genel sabit TCP_KAPANIYOR: tam32 = 8;
 genel sabit TCP_SON_ACK: tam32 = 9;
 genel sabit TCP_SURE_BEKLE: tam32 = 10;
 sabit TCP_CWND_TAVAN: tam32 = 1048576;
+sabit TCP_DENEME: tam32 = 8;
+// Uygulaması kalmamış bağ, sıfır pencerede ilerlemeden en çok bu kadar bekler.
+sabit TCP_SIFIR_MS: tam64 = 480000;
 genel yapı TcpBaslik {
     genel h: tam32; n: tam32; genel sp: tam32; genel dp: tam32; genel seq: tam64; genel ack: tam64; genel bayrak: tam32; genel pencere: tam32; genel mss: tam32; genel olcek: tam32; genel damga: tam64; genel yanki: tam64;
     sack_izin: mantıksal; sack_ofs: tam32; sack_adet: tam32;
@@ -91,14 +94,14 @@ genel yapı TcpBag {
     genel srtt: tam64; genel sapma: tam64; genel rto: tam64; genel alarm: tam64; olcum_ms: tam64; olcum_bas: tam64; olcum_son: tam64;
     genel cwnd: tam32; genel esik: tam32; artis: tam64; yinelenen: tam32; genel hizli: mantıksal; genel kurtar: mantıksal; kurtar_son: tam64;
     genel geri: mantıksal; geri_sira: tam64; genel deneme: tam32; genel yeniden: tam64; genel sira_disi: mantıksal; ara_bas: tam64; ara_son: tam64;
-    syn: tam32; genel onay: mantıksal; genel kapat: mantıksal; fin_yolda: mantıksal; son_ms: tam64; yokla_ms: tam64; genel hata_kodu: tam32;
+    syn: tam32; genel onay: mantıksal; genel kapat: mantıksal; fin_yolda: mantıksal; son_ms: tam64; yokla_ms: tam64; yokla_adet: tam32; sifir_son: tam64; genel hata_kodu: tam32;
 }
 genel işlev tcp_yeni(ip: tam64,es: tam64,port: tam32,ep: tam32,isn: tam64,rx: Dizi<dtam8>,tx: Dizi<dtam8>) -> TcpBag {
     ver TcpBag {durum:0,ip:ip,es:es,port:port,es_port:ep,una:tcp_sira(isn),sonraki:tcp_sira(isn),beklenen:0,pencere:0,mss:536,rx:rx,tx:tx,
         rx_ilk:0,rx_boy:0,tx_ilk:0,tx_boy:0,tx_ucus:0,olcek_iste:-1,biz_olcek:-1,es_olcek:-1,damga_iste:yanlış,damgali:yanlış,
         pencere_sira:0,pencere_onay:0,sack_iste:yanlış,sackli:yanlış,sack_sol:-1,sack_sag:-1,ts_son:0,ts_ms:0,ts_onay_sira:0,
         gecikmeli:yanlış,ack_ms:0,nagle:yanlış,kisa_son:-1,canli_ms:0,canli_son:0,canli_adet:0,yoklama_adet:0,srtt:0,sapma:0,rto:1000,alarm:0,olcum_ms:0,olcum_bas:0,olcum_son:0,
-        cwnd:5360,esik:65535,artis:0,yinelenen:0,hizli:yanlış,kurtar:yanlış,kurtar_son:0,geri:yanlış,geri_sira:0,deneme:0,yeniden:0,sira_disi:yanlış,ara_bas:0,ara_son:0,syn:0,onay:yanlış,kapat:yanlış,fin_yolda:yanlış,son_ms:0,yokla_ms:0,hata_kodu:0};
+        cwnd:5360,esik:65535,artis:0,yinelenen:0,hizli:yanlış,kurtar:yanlış,kurtar_son:0,geri:yanlış,geri_sira:0,deneme:0,yeniden:0,sira_disi:yanlış,ara_bas:0,ara_son:0,syn:0,onay:yanlış,kapat:yanlış,fin_yolda:yanlış,son_ms:0,yokla_ms:0,yokla_adet:0,sifir_son:0,hata_kodu:0};
 }
 genel işlev tcp_aktif(s: &değişken TcpBag,ms: tam64) { s.durum=TCP_SYN_GITTI; s.syn=2; s.son_ms=ms+10000; }
 genel işlev tcp_yaz(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -> tam32 {
@@ -339,6 +342,8 @@ işlev tcp_al_ic(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,ms:
     eğer değil ack veya syn { s.onay=doğru; ver; }
     eğer tcp_once(s.sonraki,v.ack) { s.onay=doğru; ver; }
     s.canli_son=ms; s.canli_adet=0;
+    // Yanıt veren eş yaşıyordur. Seyrelmiş yoklama eski aralığına döner.
+    eğer s.yokla_adet>0 { s.yokla_adet=0; eğer s.yokla_ms>ms+1000 { s.yokla_ms=ms+1000; } }
     eğer s.durum==TCP_SYN_GELDI {
         eğer v.ack!=s.sonraki veya s.sonraki==s.una { ver; }
         tcp_onay_ilerledi(s,v.ack,0,ms); s.durum=TCP_BAGLI; s.son_ms=0; s.una=v.ack;
@@ -359,7 +364,10 @@ işlev tcp_al_ic(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,ms:
             s.pencere=ilan; s.pencere_sira=v.seq; s.pencere_onay=v.ack;
         }
         değişken veri: tam32 = s.tx_ucus; eğer al<(veri olarak tam64) { veri=al olarak tam32; }
+        // Uçuştaki verinin üstüne daralan sıfır pencere kayıp değildir (RFC 9293 §3.8.6).
+        eğer s.pencere==0 { s.deneme=0; }
         eğer al>0 {
+            s.sifir_son=0;
             // Damga, yinelenen kesitin kendi süresini verir; geri çekilmiş RTO ilk onayda iner.
             eğer s.damgali ve v.yanki>0 ve (s.olcum_ms!=0 veya s.geri) {
                 değişken yas: tam64 = tcp_sira(ms-v.yanki);
@@ -465,6 +473,13 @@ işlev tcp_sec_tam_yaz(b: Dizi<dtam8>,o: tam32,n: tam32,src: tam64,dst: tam64,sp
     ag_kopyala(hedef,o,halka,ilk,adet);
     eğer adet<n { ag_kopyala(hedef,o+adet,halka,0,n-adet); }
 }
+// Yanıt veren eşi yalnız uygulama bekler. Uygulama kapattıysa (kapat) ilerlemeyen sıfır
+// pencere yuvayı süresiz tutamaz. Süre ilk yoklamada başlar, onaylanan her baytla silinir.
+işlev tcp_sifir_doldu(s: &değişken TcpBag,ms: tam64) -> mantıksal {
+    eğer değil s.kapat { ver yanlış; }
+    eğer s.sifir_son==0 { s.sifir_son=ms+TCP_SIFIR_MS; }
+    ver ms>=s.sifir_son;
+}
 genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) -> tam32 {
     ver tcp_cikar_ic(s,b,o,ms,yanlış,yanlış);
 }
@@ -512,7 +527,7 @@ işlev tcp_cikar_ic(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64,ayri
         değişken devam: mantıksal = değil s.hizli ve değil asim;
         eğer devam { seq=s.geri_sira; }
         değilse eğer değil s.hizli {
-            s.deneme=s.deneme+1; eğer s.deneme>=8 { s.durum=TCP_KAPALI; s.hata_kodu= -110; ver 0; }
+            s.deneme=s.deneme+1; eğer s.deneme>=TCP_DENEME { s.durum=TCP_KAPALI; s.hata_kodu= -110; ver 0; }
             // Aynı kesit birden çok kez zaman aşımına uğrarsa ilk eşik korunur.
             eğer s.deneme==1 { tcp_esik_indir(s); }
             s.cwnd=s.mss; s.kurtar=yanlış; s.yinelenen=0;
@@ -577,7 +592,10 @@ işlev tcp_cikar_ic(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64,ayri
             eğer s.durum==TCP_BAGLI { s.durum=TCP_FIN_1; } değilse { s.durum=TCP_SON_ACK; }
         } değilse eğer s.tx_boy>0 ve s.pencere==0 ve ms>=s.yokla_ms ve kapasite>sec_boy {
             // Son onaylanan sıra uzayından tek baytlık yoklama yeni veri tüketmez.
-            s.yokla_ms=ms+1000; seq=tcp_sira(s.una-1); n=1; ag_y8(b,o+sec_boy,0);
+            // Yanıtsız yoklama üstel seyrekleşir, sekizincinin süresi dolunca bağ kapanır.
+            eğer s.yokla_adet>=TCP_DENEME veya tcp_sifir_doldu(s,ms) { s.durum=TCP_KAPALI; s.hata_kodu= -110; ver 0; }
+            değişken ara: tam64=(1000 olarak tam64)<<s.yokla_adet; eğer ara>60000 { ara=60000; }
+            s.yokla_adet=s.yokla_adet+1; s.yokla_ms=ms+ara; seq=tcp_sira(s.una-1); n=1; ag_y8(b,o+sec_boy,0);
         } değilse eğer s.canli_ms>0 ve s.durum==TCP_BAGLI ve s.tx_boy==0 ve ms-s.canli_son>=s.canli_ms ve değil s.onay {
             eğer s.canli_adet>=3 { s.durum=TCP_KAPALI; s.hata_kodu= -110; ver 0; }
             seq=tcp_sira(s.una-1); s.canli_son=ms; s.canli_adet=s.canli_adet+1; s.yoklama_adet=s.yoklama_adet+1;

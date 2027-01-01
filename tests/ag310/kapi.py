@@ -45,7 +45,21 @@ def rto():
     ])
 
 
-PARCALAR = [rto]
+def sifir():
+    kod = oku('drivers/ag/tcp.kem')+oku(D/'sifir.kem.in')
+    return boz('sifir', kod, [
+        ('sayma', 's.yokla_adet=s.yokla_adet+1; ', '', 50),
+        ('ustel', '(1000 olarak tam64)<<s.yokla_adet', '(1000 olarak tam64)', 51),
+        ('yanit', 's.yokla_adet=0; eğer s.yokla_ms>', 'eğer s.yokla_ms>', 52),
+        ('aralik', ' eğer s.yokla_ms>ms+1000 { s.yokla_ms=ms+1000; }', '', 57),
+        ('uygulama', 'eğer değil s.kapat { ver yanlış; }', '', 52),
+        ('sure', 'ver ms>=s.sifir_son;', 'ver yanlış;', 54),
+        ('ilerleme', '            s.sifir_son=0;\n', '', 55),
+        ('daralma', 'eğer s.pencere==0 { s.deneme=0; }', '', 60),
+    ])
+
+
+PARCALAR = [rto, sifir]
 
 if __name__ == '__main__':
     if not __debug__:
