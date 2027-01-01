@@ -960,6 +960,12 @@ işlev bd_portlari_uyandir(xb: tam64,cl: tam64,adet: tam32) {
     eğer bm_gc_bekle(10000) { }
     bm_yaz(metin_birlestir("USB_UYANDIR port ",tam_metin(dizi_boyut(uyanan) olarak tam64)));
 }
+işlev bh_olay_esle(x: &XhciDurum) {
+    güvensiz { eğer bh_halka != 0 ve bh_halka == x.olay.taban {
+        bh_bas=x.olay.bas olarak tam64; bh_dongu=0; eğer x.olay.dongu { bh_dongu=1; }
+        eğer bd_usb_olay == bh_halka { bd_usb_konum_koy(bh_halka,x.olay.bas,x.olay.dongu); }
+    } }
+}
 işlev bd_xsur_ortak(bar: tam64,x: &değişken XhciDurum,diskler: seçimlik<Dizi<BlokDonanim>>) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0; değişken bekledi: mantıksal = yanlış;
     değişken hazir: Dizi<mantıksal> = [];
@@ -973,13 +979,14 @@ işlev bd_xsur_ortak(bar: tam64,x: &değişken XhciDurum,diskler: seçimlik<Dizi
         }
         eşleş r {
             GcIstek::Bitti => {
-                güvensiz { eğer bh_halka != 0 ve bh_halka == x.olay.taban {
-                    bh_bas=x.olay.bas olarak tam64; bh_dongu=0; eğer x.olay.dongu { bh_dongu=1; }
-                    eğer bd_usb_olay == bh_halka { bd_usb_konum_koy(bh_halka,x.olay.bas,x.olay.dongu); }
-                } }
+                bh_olay_esle(x);
+                için a: x.atlanan { bm_yaz(metin_birlestir("UYARI USB aygit atlandi, ",a)); }
+                x.atlanan=[];
                 ver tamam(doğru);
             }
             GcIstek::Hata(e) => {
+                // evre 100: yalnız bu istek reddedildi, denetleyici ve olay sırası sağlam.
+                eğer x.evre == 100 { bh_olay_esle(x); }
                 eğer bh_kontrol_ayrildi(x,bar) { ver hata("USB denetim aktariminda aygit cikarildi"); }
                 kap_dok("XHCI_YONET_HATA",x.bek_tur olarak tam64,x.yuva olarak tam64,x.sonra olarak tam64);
                 ver hata(e);

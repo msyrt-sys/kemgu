@@ -298,25 +298,27 @@ işlev kl_hidleri_sec(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,
         değişken a: XhciAygit = dizi_al(x.aygitlar,i);
         eğer a.yuva != 0 {
             için ar: a.yapi.arayuzlar {
-                // PenPartner (056a:0000) fare protokolü bildirir, SET_PROTOCOL(boot)
-                // isteğini STALL ile bitirir. Kalem raporunu göreli fare olarak çözme.
-                değişken kalem: mantıksal = a.kimlik.vid == 1386 ve a.kimlik.pid == 0;
-                eğer değil kalem ve ar.alternatif == 0 ve ar.sinif == 3 ve ar.alt_sinif == 1 ve (ar.protokol == 1 veya ar.protokol == 2) {
+                eğer ar.alternatif == 0 ve ar.sinif == 3 ve ar.alt_sinif == 1 ve (ar.protokol == 1 veya ar.protokol == 2) {
                     eğer değil a.hid_hazir {
                         eşleş usb_hid_set_protocol(ar.no,doğru) { hata(e) => { ver hata(e); } tamam(p) => {
-                            eşleş kl_usb_cagrisi(x,bar,i,p,bos) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                            // PenPartner gibi kalemler fare protokolü bildirir ama boot kipini STALL ile reddeder.
+                            // Raporu göreli fare diye çözülmez. Klavyeler reddetse de boot raporu gönderir.
+                            eşleş kl_usb_cagrisi(x,bar,i,p,bos) { tamam(v) => { }
+                                hata(e) => { eğer x.evre != 100 { ver hata(e); } eğer ar.protokol == 2 { a.hid_ret=doğru; } } }
                         } }
+                        // SET_IDLE isteğe bağlıdır, birçok klavye reddeder.
                         eğer ar.protokol == 1 {
                             eşleş usb_hid_set_idle(ar.no,0,0) { hata(e) => { ver hata(e); } tamam(p) => {
-                                eşleş kl_usb_cagrisi(x,bar,i,p,bos) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                                eşleş kl_usb_cagrisi(x,bar,i,p,bos) { hata(e) => { eğer x.evre != 100 { ver hata(e); } } tamam(v) => { } }
                             } }
                         }
                     }
                     eğer ar.protokol == 1 ve (kl < 0 veya i == kl_indeks()) { kl=i; arno=ar.no; }
-                    eğer ar.protokol == 2 ve (fa < 0 veya i == bh_fare()) { fa=i; }
+                    eğer ar.protokol == 2 ve değil a.hid_ret ve (fa < 0 veya i == bh_fare()) { fa=i; }
                 }
             }
-            a=dizi_al(x.aygitlar,i); a.hid_hazir=doğru; dizi_yaz(x.aygitlar,i,a);
+            değişken ret: mantıksal=a.hid_ret;
+            a=dizi_al(x.aygitlar,i); a.hid_hazir=doğru; a.hid_ret=ret; dizi_yaz(x.aygitlar,i,a);
         }
         i=i+1;
     }
