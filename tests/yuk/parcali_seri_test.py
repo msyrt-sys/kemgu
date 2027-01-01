@@ -10,7 +10,7 @@ from bekle import BeklemeAsimi, bekle
 from klavye16_kahin import ps2_say
 from psf_kahin import ekran_metni, kabuk_goruntu
 from smp_kahin import ipi_ozeti, kilit_ozeti
-from tus import Vurucu
+from tus import Vurucu, vur_birak
 
 
 class ParcaliSeri(unittest.TestCase):
@@ -41,9 +41,9 @@ class Klavye:
         self.okuma = self.sayac = self.dusen = self.tik = 0
 
     def komut(self, ad, arg):
-        assert ad == "send-key" and arg["hold-time"] > 0
-        tuslar = [t["data"] for t in arg["keys"]]
-        for olay in [(t, 1) for t in tuslar]+[(t, 0) for t in reversed(tuslar)]:
+        assert ad == "input-send-event"
+        for o in arg["events"]:
+            olay = (o["data"]["key"]["data"], int(o["data"]["down"]))
             if len(self.kuyruk) == 16:
                 self.dusen += 1
             else:
@@ -78,7 +78,7 @@ class Tus(unittest.TestCase):
         # Eski bekleme: yalnız iki tik. Aynı yavaş konukta kuyruk taşar.
         k = Klavye(7)
         for ad in "catmerhabatxt":
-            k.komut("send-key", {"keys": [{"data": ad}], "hold-time": 2})
+            vur_birak(k.komut, [ad])
             for _ in range(4):
                 k.isle()
         self.assertGreater(k.dusen, 0)

@@ -3,8 +3,9 @@
 QEMU'nun USB klavye kuyruğu 16 olay tutar, doluyken gelen olayı sessizce atar.
 Zamanlayıcının ilerlemesi raporun tüketildiğini göstermez: tik kesmede sayılır,
 rapor kabuk döngüsünde okunur. Yavaş vCPU'da kuyruk bu yüzden taşıyordu.
-Bırakmayı QEMU sanal saatiyle yollar. Konakta iki QMP çağrısının arası açılınca
-basılı kalan tuş yarım saniye sonra yineleniyordu.
+Basma ve bırakma tek çağrıda kuyruğa girer. `send-key` bırakmayı QEMU ana döngüsündeki
+zamanlayıcıya bırakır. Yüklü konakta bu bir saniye gecikti, konuk basılı kalan harfi
+yineledi (`baslllllat`).
 """
 from collections import deque
 import struct
@@ -16,9 +17,9 @@ from psf_kahin import ekran_metni, screendump
 
 class Vurucu:
     """`say`, konuğun tükettiği basma ve bırakma sayısını veren birikimli sayaçtır."""
-    def __init__(self, komut, say, surec=None, *, sure=8, tutma_ms=2):
+    def __init__(self, komut, say, surec=None, *, sure=8):
         self.komut, self.say, self.surec = komut, say, surec
-        self.sure, self.tutma_ms = sure, tutma_ms
+        self.sure = sure
         self.iz = deque(maxlen=64)
         self.bas = time.monotonic()
         # Geç tüketilen bir Enter bırakması sonraki tuşların hedefini kaydırmaz.
@@ -45,7 +46,7 @@ class Vurucu:
     def vur(self, ad, *degistiriciler):
         tuslar = [*degistiriciler, ad]
         # Enter komut başlatır. Bırakması komut bitince tüketilebilir.
-        self.yolla('+'.join(tuslar), lambda: gonder(self.komut, tuslar, self.tutma_ms),
+        self.yolla('+'.join(tuslar), lambda: vur_birak(self.komut, tuslar),
                    2*len(tuslar), eksik=int(ad == 'ret'))
 
     def ozet(self):
@@ -62,11 +63,18 @@ def tani(hata, f, yol, yanit, vurucu):
 
 
 def gonder(komut, tuslar, tutma_ms=None):
-    """Bırakmayı QEMU'nun sanal saatine kur. Menüde varsayılan süreyi koru."""
+    """Menü ve tekil tuş: bırakmayı QEMU'nun sanal saati verir. Yüklü konakta gecikebilir."""
     veri = {'keys': [{'type': 'qcode', 'data': t} for t in tuslar]}
     if tutma_ms is not None:
         veri['hold-time'] = tutma_ms
     return komut('send-key', veri)
+
+
+def vur_birak(komut, tuslar):
+    """Basmaları ve ters sırada bırakmaları aynı anda kuyruğa koy."""
+    return komut('input-send-event', {'events': [
+        {'type': 'key', 'data': {'down': bas, 'key': {'type': 'qcode', 'data': t}}}
+        for bas, sira in ((True, tuslar), (False, tuslar[::-1])) for t in sira]})
 
 
 def ps2_bayt(ad):
@@ -84,7 +92,6 @@ def kabuk_vur(konsol, ad, *degistiriciler):
         return int.from_bytes(konsol.mem(konsol.symbols[ad], n), 'little')
 
     usb = say('kl_hid_indeksi', 4) < 0x80000000
-    sade = False
     if usb:
         kayit = say('bh_kayitlar')
 
@@ -97,7 +104,6 @@ def kabuk_vur(konsol, ad, *degistiriciler):
         once = bekle('Önceki tuş bırakıldı', rapor, lambda r: not any(r[2:]),
                      sure=8, surec=konsol.p, aralik=.002)
         sayac = say('kl_rapor_sayisi')
-        sade = len(tuslar) == 1 and len(ad) == 1 and once == bytes(8)
 
         def oku():
             artis = say('kl_rapor_sayisi') - sayac
@@ -124,6 +130,6 @@ def kabuk_vur(konsol, ad, *degistiriciler):
             # Enter uzun bir komut başlatabilir. Bırakma yayımlanmalı.
             return (ad == 'ret' or r == w) and artis >= beklenen
 
-    gonder(konsol.q.call, tuslar, 2 if sade else 12)
+    vur_birak(konsol.q.call, tuslar)
     bekle('Tüketilen tuş '+ad, oku, alindi, sure=8, surec=konsol.p,
           aralik=.002, saat=konsol.acilis_saati)

@@ -729,6 +729,8 @@ regex.grup_sayisi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 semafor.olustur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 semafor.semaforda	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 semafor.yok_et	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+siralama.metin_sirala	genel	-	-	-	-	-	-	-	D-1740 ölçümü: 300.000 metin 36 ms, std::sort 33 ms
+siralama.olcutle_sirala	genel	-	-	-	-	-	-	-	D-1740 ölçümü: dolaylı çağrılı ölçüt, 300.000 metin 129 ms
 sirali.sirali_boyut	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 sonuc.bagla	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
 sonuc.basarili_mi	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit

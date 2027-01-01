@@ -7720,6 +7720,11 @@
 - **Ölçüm** (Spark, 300.000 metin, kopya dâhil): rastgele 9 hane 36 ms, `std::sort` 33, `std::stable_sort` 38. 100 farklı
   değer 12 ms, C++ 26. `olcutle_sirala` ile aynı işler 129 ve 76 ms (dolaylı çağrı ve metin karşılaştırma).
 - **Kanıt:** basit sıralamayla karşılaştırma, ASan temiz, 14 bozmanın 12'si yakalandı, ikisi eşdeğer.
+- **Yük altındaki masaüstü kırmızısı çözüldü (D-1743):** `masa139` HP takımında sekiz turdur ara ara düşüyordu, tek başına
+  hep yeşildi. Ekran görüntüsü ve PS/2 halkası nedeni gösterdi: 66 bayt eksiksiz ve sıralı gelmiş, satırda `baslllllat` yazıyor.
+  Sınama `send-key` ile 12 ms basıyordu. Bırakmayı QEMU ana döngüsü yolladığı için yük altında 1 sn gecikti, kabuk haklı olarak
+  harfi yineledi. Artık basma ve bırakma `input-send-event` ile tek istekte kuyruğa girer.
+  Çekirdek: halkada okunmamış bayt varken yazılımsal yineleme üretilmez (uzun bir işten dönüşte fazladan harf çıkabiliyordu).
 - **G745 (daraldı):** `sort` programı zaten birleştirmeli sıralıyor ve satırları bayt dizisindeki dilimler olarak tutuyor.
   Kitaplık sıralamasına geçmesi her satır için metin kopyası ister, kazanç vermez. Kalan soru yalnız masaüstü dosya listesi.
 

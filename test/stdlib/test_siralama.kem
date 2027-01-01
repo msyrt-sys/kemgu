@@ -45,6 +45,19 @@ işlev test_olcut_yonu() -> tam32 {
     ver 0;
 }
 
+// Kitaplıktan bağımsız ölçüt: işaretsiz bayt sırası, önek önce gelir.
+işlev bayt_once(a: metin, b: metin) -> mantıksal {
+    değişken x = metin_baytlari(a);
+    değişken y = metin_baytlari(b);
+    değişken i = 0;
+    iken i < dizi_boyut(x) ve i < dizi_boyut(y) {
+        değişken p = ((x[i] olarak tam32) + 256) % 256;
+        değişken q = ((y[i] olarak tam32) + 256) % 256;
+        eğer p != q { ver p < q; }
+        i = i + 1;
+    }
+    ver dizi_boyut(x) < dizi_boyut(y);
+}
 işlev basit(xs: Dizi<metin>) -> Dizi<metin> {
     değişken d: Dizi<metin> = [];
     için s: xs { dizi_ekle(d, s); }
@@ -52,7 +65,7 @@ işlev basit(xs: Dizi<metin>) -> Dizi<metin> {
     iken i < dizi_boyut(d) {
         değişken x = d[i];
         değişken j = i;
-        iken j > 0 ve sozluk_karsilastir(x, d[j - 1]) < 0 { d[j] = d[j - 1]; j = j - 1; }
+        iken j > 0 ve bayt_once(x, d[j - 1]) { d[j] = d[j - 1]; j = j - 1; }
         d[j] = x;
         i = i + 1;
     }

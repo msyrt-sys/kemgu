@@ -50,9 +50,9 @@ class Sure(unittest.TestCase):
         c.vurus('9')
         c.q.call.assert_called_once()
         ad, arg = c.q.call.call_args.args
-        self.assertEqual(ad, 'send-key')
-        self.assertEqual(arg['keys'], [{'type': 'qcode', 'data': '9'}])
-        self.assertTrue(0 < arg['hold-time'] <= 12)
+        self.assertEqual(ad, 'input-send-event')
+        self.assertEqual([(o['data']['down'], o['data']['key']['data']) for o in arg['events']],
+                         [(True, '9'), (False, '9')])
         self.assertIsNone(next(raporlar, None))
 
     def test_sessiz(self):

@@ -542,7 +542,7 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 İşlev | Ne yapar? | Süre | Panik | Örnek
 ---|---|---|---|---
 `olcutle_sirala` | Diziyi verilen ölçüt işleviyle yerinde ve kararlı sıralar. | O(n log n) | — | [`olcutle_sirala(d, kayit_once)`](../../test/stdlib/test_siralama.kem) · satır 18
-`metin_sirala` | Metinleri bayt sırasına yerinde ve kararlı dizer. | O(n log n + toplam bayt) | — | [`metin_sirala(xs)`](../../test/stdlib/test_siralama.kem) · satır 64
+`metin_sirala` | Metinleri bayt sırasına yerinde ve kararlı dizer. | O(n log n + toplam bayt) | — | [`metin_sirala(xs)`](../../test/stdlib/test_siralama.kem) · satır 77
 
 ## [stdlib/sirali.kem](../../stdlib/sirali.kem)
 

@@ -29,4 +29,7 @@ class Tus(unittest.TestCase):
                 kabuk_vur(c, *tuslar)
                 self.assertEqual(okunan[-1], adet)
                 self.assertEqual(len(olay), 1)
-                self.assertEqual(olay[0][0], 'send-key')
+                self.assertEqual(olay[0][0], 'input-send-event')
+                yon = [(o['data']['down'], o['data']['key']['data']) for o in olay[0][1]['events']]
+                sira = [*tuslar[1:], tuslar[0]]
+                self.assertEqual(yon, [(True, t) for t in sira]+[(False, t) for t in sira[::-1]])
