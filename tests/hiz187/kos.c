@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static uint64_t is[16];
+static uint64_t is[18];
 static int tum;
 void say187(int i) { is[i]++; }
 
@@ -83,7 +83,7 @@ int main(int argc, char **argv) {
         kdl_bolge_serbest(b);
     }
     if (argc > 1 && !strcmp(argv[1], "say")) {
-        for (int i = 0; i < 16; ++i)
+        for (int i = 0; i < 18; ++i)
             fprintf(stderr, "%llu ", (unsigned long long)is[i]);
         fputc('\n', stderr);
     }

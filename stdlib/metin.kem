@@ -702,6 +702,24 @@ genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
     ver metin_eslesmeleri(metin_baytlari(s), alt, yanlış, yanlış, -1);
 }
 
+// `s`nin [i, i + M) aralığı yerine `yeni`. Parçalar ayrı metin olmadan tek tampona yazılır.
+işlev metin_yerlestir(s: metin, i: tam32, M: tam32, yeni: metin) -> metin {
+    değişken b = metin_baytlari(s);
+    değişken y = metin_baytlari(yeni);
+    değişken n = dizi_boyut(b);
+    değişken u = dizi_boyut(y);
+    değişken boy = ((n - M) olarak tam64) + (u olarak tam64);
+    eğer boy > 2147483646 { ver birlestir(birlestir(metin_kes(s, 0, i), yeni), metin_kes(s, i + M, n - i - M)); }
+    değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
+    değişken j = 0;
+    iken j < i { dizi_ekle(d, b[j]); j = j + 1; }
+    j = 0;
+    iken j < u { dizi_ekle(d, y[j]); j = j + 1; }
+    j = i + M;
+    iken j < n { dizi_ekle(d, b[j]); j = j + 1; }
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
+}
+
 // Değiştir_ilk — `hedef`in YALNIZ ilk geçişini `yeni` ile değiştir. `yer_degistir`
 // tümünü değiştirir; bu yalnız ilkini. Bulunamaz/boş hedef -> aynen ver.
 genel işlev degistir_ilk(s: metin, hedef: metin, yeni: metin) -> metin {
@@ -723,10 +741,7 @@ genel işlev degistir_ilk(s: metin, hedef: metin, yeni: metin) -> metin {
     }
     eşleş indeks(s, hedef) {
         değer(i) => {
-            değişken L: tam32 = metin_uzunluk(s);
-            değişken on: metin = metin_kes(s, 0, i);
-            değişken arka: metin = metin_kes(s, i + M, L - i - M);
-            ver birlestir(birlestir(on, yeni), arka);
+            ver metin_yerlestir(s, i, M, yeni);
         }
         hiç => { ver s; }
     }

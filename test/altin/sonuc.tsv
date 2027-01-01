@@ -4017,6 +4017,7 @@ test/ornekler/16_degiskenli_dil.kem	81e1fe89216178c259f4660321ff88c35860b3a00703
 test/ornekler/17_kontrol_dili.kem	8ea70a8370a12e56fd8eba94849cb383b51b11180b1e421ae38cc180963586d3	çalışma	42	boş	[]	-
 test/ornekler/18_fonksiyon_dili.kem	1f6464f1386638fa8e0c5f492b8181e4678c7596853bf40db8fbd57eca37f9ac	çalışma	42	boş	[]	-
 test/ornekler/arama90.kem	cd362d3ac220b204ec485b4c08e52a7f583662bd6fdec199150a74548b3dd41b	çalışma	2	112346ac4548c6edb537acb93e0a7008116e333c70f86d880d48092d8fe86ebb	["arama90 <tam|harf|sözcük|say> <sorgu> <girdi>",""]	-
+test/ornekler/ayristirici58.kem	50875cca79382ee4d8f9c2f73d29b5daa5f614d567301045b669d8b7444439d9	çalışma	0	0839aa16b722905520c1e6b7962f5424c8ea7bae373e91961ebb41330cc79546	["{\"ad\":\"Çağrı\",\"liste\":[1,-2.5,true,false,null,[],{}]}","[0,0,-0,0.1,1000,1e-07,123456789012345.6,9223372036854775807,-9223372036854775808]","[\"\\\"\\\\/\\u0008\\u000c\\n\\r\\t\\u0001ç€😀\"]"]	-
 test/ornekler/bignum_selfhost.kem	b74ecfeac383a46d9bfe7c83c068b9e797f5a09818b6b085abe70e601ce0861d	çalışma	0	2ca3ca34a502c4ce1cf920f0774b82e43ea148034d587bff8b4503bb11eac4d3	["KEM BIGNUM BASLA","V1 (0,MAX)+(0,1) bek (1,0):","  toplam yuksek="]	-
 test/ornekler/cesit_ic_secimlik.kem	521873f448accf044967eb5945ab4a1c1edbfc4d62c924adfd9331ae4c111e1a	çalışma	7	boş	[]	-
 test/ornekler/codegen_kullanici_dizi_oncelik.kem	f40a2ce6e122ef76a562b950829f608860bd3a5758973cc5704e6d35d9fca369	çalışma	42	boş	[]	-

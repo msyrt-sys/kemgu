@@ -16,8 +16,8 @@ def kopya(modul, *degisim):
 def eslik(d):
     # Ayrı girişlerden ulaşılır. Kırpma yardımcısını iki yönde de sına.
     bozuk = {
-        "json": kopya("json", ("dizi_ekle(sonuc, b olarak tam8);", "dizi_ekle(sonuc, 33);"),
-                       ("k == 110 { dizi_ekle(sonuc, 10)", "k == 110 { dizi_ekle(sonuc, 110)")),
+        "json": kopya("json", ("k == 34 { ver 34; }", "k == 34 { ver 33; }"),
+                       ("k == 110 { ver 10; }", "k == 110 { ver 110; }")),
         "metin": kopya("metin", ("u < 195 veya u > 197", "u < 195 veya u > 196"),
                         ("adet = adet + 1; j = 0;", "adet = adet + 1; j = önek[m - 1];"),
                         ("sekme: vektör<tam8, 16> = vektor_doldur(9)", "sekme: vektör<tam8, 16> = vektor_doldur(11)")),

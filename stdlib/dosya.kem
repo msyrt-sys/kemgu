@@ -229,9 +229,24 @@ işlev dosya_baytlari(veri: Dizi<dtam8>, n: tam32) -> Dizi<tam8> {
 // [D-874] G19: onceki surum dosyayi HIC okumuyordu (3 satirlik dosya → `tamam([])`; olmayan dosya da `tamam([])`).
 genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
+    değişken bilinen = dosya_boyut(yol);
+    // [D-1777] Büyük dosyanın metni kopyasız bölünür: tepe bellek yarıya iner. Küçük dosyada ayrı okuma daha ucuz.
+    // Okunan boydan kısaysa (NUL, kısalan dosya) ya da okunamadıysa aşağıdaki bayt yolu tanıyı verir.
+    eğer bilinen >= 262144 ve bilinen < 2147483647 ve yol != "-" {
+        değişken m: metin = dosya_oku(yol);
+        eğer metin_gecerli(m) ve (metin_uzunluk(m) olarak tam64) >= bilinen { ver metin_satirlari(m); }
+    }
+    ver akis_satirlari(yol, bilinen);
+}
+
+işlev metin_satirlari(m: metin) -> sonuç<Dizi<metin>, metin> {
+    değişken b = metin_baytlari(m);
+    ver bayt_satirlari(b);
+}
+
+işlev akis_satirlari(yol: metin, boy: tam64) -> sonuç<Dizi<metin>, metin> {
     // Bilinen boy yalnız kapasite ipucudur. Akışı sonuna kadar bir
     // kez oku. NUL ve satır sonlarını aynı geçişte ayırt et.
-    değişken boy = dosya_boyut(yol);
     değişken baytlar: Dizi<tam8> = [];
     // Boyu alınamayan özel dosyalarda ve metin boyu sınırında
     // önceki okuma ve hata davranışını koru.
@@ -252,6 +267,10 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
         eğer b < -1 { ver hata("dosya okunamadi"); }
         baytlar = dosya_baytlari(veri, dizi_boyut(veri));
     }
+    ver bayt_satirlari(baytlar);
+}
+
+işlev bayt_satirlari(baytlar: Dizi<tam8>) -> sonuç<Dizi<metin>, metin> {
     değişken n = dizi_boyut(baytlar);
     // İlk bölümdeki satır sıklığı yalnız kapasite ipucudur.
     değişken lf: vektör<tam8, 16> = vektor_doldur(10);

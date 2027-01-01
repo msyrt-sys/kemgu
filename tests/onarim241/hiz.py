@@ -58,8 +58,9 @@ class Olcum(unittest.TestCase):
             json187(Path(d))
             with self.assertRaisesRegex(ValueError, "JSON blokları"):
                 json187(Path(d), ("iken bitis - i >= 64 {", "iken yanlış {"))
-            with self.assertRaisesRegex(ValueError, "JSON ayraç dizini"):
-                json187(Path(d), ("a.dizin[blok] == 1", "a.dizin[blok] == 5"))
+            with self.assertRaisesRegex(ValueError, "girdi kopyası"):
+                json187(Path(d), ("    değişken a: JsonAyristirici = JsonAyristirici {",
+                                   "    b[0] = b[0];\n    değişken a: JsonAyristirici = JsonAyristirici {"))
 
     def test_bozma_hedefleri(self):
         s = kod()

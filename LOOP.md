@@ -7593,9 +7593,9 @@
 
 - [ ] G650 [M]: bayt görünümü çıplak hedefte kapalı (`ici_konak`). Çekirdekte metin belleğine `güvensiz` yazan yollar (`ksv_metin`) çağıran
   tarafta kalabilir; G2'nin orada yetip yetmediği ayrıca kanıtlanmalı.
-- [ ] G651 [M] (hız): bayt dizisini yapı alanında taşıyan ayrıştırıcılar (`json_ayristir`, `regex.derle`nin genel yolu, `oku_satirlar`) kopyalar;
+- [~] G651 [M] (hız; kitaplık payı D-1775/D-1777 ile kapandı, derleyici kanıtı açık): bayt dizisini yapı alanında taşıyan ayrıştırıcılar (`json_ayristir`, `regex.derle`nin genel yolu, `oku_satirlar`) kopyalar;
   yalnız okunan, kaçmayan yapı alanı kanıtı gerekir.
-- [ ] G652 [M] (hız): `ver metin_baytlardan(d, 0, dizi_boyut(d))` ölü `d`yi yeniden kopyalar (`json.yaz`, `degistir_ilk`, `regex.degistir`). Depo aynı
+- [~] G652 [M] (hız; `degistir_ilk`in çok baytlı yolu D-1777 ile tek tampona indi, son kopya derleyicide açık): `ver metin_baytlardan(d, 0, dizi_boyut(d))` ölü `d`yi yeniden kopyalar (`json.yaz`, `degistir_ilk`, `regex.degistir`). Depo aynı
   bölgedeyse ve bir bayt boş kapasite varsa sonuna NUL yazılıp verilebilir; `dizi_olustur(boy)` tam boy ayırdığı için yer payı da ister.
 - [ ] G653 [S]: taban derleyicide de kırmızı üç kapı: `calistir_esdeger` (`cg_dongu_kacis.kem:83`), `calistir_llvm_test` [139] (gömülü kaynak artık
   M001 alıyor), `calistir_uretken` (üreteç T022 alan program yazıyor, 120'de 36).
@@ -7781,3 +7781,25 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+
+### D-1775…D-1777 (01.01.2027) Kitaplık ayrıştırıcıları: kopyasız JSON okuma, konumla yazma
+- **D-1775 (`json_ayristir`):** girdi görünümü yapı alanında değil parametrede taşınır (D-1650 kopyası yok); ön dizin geçişi kalktı. Öğeler ortak yığında
+  birikir, kap kapanınca tam boy diziye taşınır. Kaçış tamponu ilk kaçışta bir kez açılır. Kap döngüleri `iken doğru` DEĞİLDİR: ömür boyu döngü
+  sayılıp her kapta tahliye bölgesi açıyordu (1 MB girdide ~50 MB ayırma; eski sürenin en büyük payı).
+- **D-1776 (`yaz`, `kacisla`):** boyu bilinen sıfırlı tampona konumla yazılır; sayı iki basamakta bir bölünür.
+- **D-1777:** `oku_satirlar` 256 KB ve üstü dosyayı ikinci kopya olmadan böler (38 MB dosyada tepe 234 → 128 MB); küçük dosyada eski yol ölçümde eş ya da
+  daha iyi olduğundan kaldı. `degistir_ilk` çok baytlı hedefte dört ayırma yerine tek tampon. Regex sınıf denetimi ilk eşleşen aralıkta durur, ASCII'de
+  kod noktası boyu dallanmadan döner. `degistir_ilk`in tek baytlı yolunda kopyayı aramadan sonraya almak denendi, daha yavaş çıktı (0,38 → 0,46 µs), geri alındı. `regex.derle`/`degistir`
+  kopyalarına dokunulmadı: ikisi de C'nin yarı süresinde ya da altında.
+- **Ölçüm (X925, tek çekirdek, 15 koşumun en iyisi, µs; eski → yeni | C):** oku 1 MB 15355 → 2341 | 1962 · 10 KB sınıfı 30,0 → 15,9 | 11,1 · sayı 21,8 → 12,9 | 7,4 ·
+  kaçış 26,8 → 15,9 | 11,7 · uzun dizgi 5,4 → 1,9 | 9,1 · yaz 1 MB 3696 → 2775 | 2824 · sayı 22,2 → 11,7 | 6,5 · kaçış 14,8 → 11,0 | 3,7 ·
+  uzun dizgi 8,1 → 3,0 | 7,6 · `degistir_ilk` çok bayt 0,83 → 0,41 | 0,33. Regex derleme/arama/değiştirme ve satır okuma C'den hızlı ya da eş.
+- **Kanıt:** eski ve yeni kitaplık 393.477 rastgele girdide (JSON, kaçış, regex, satır, değiştirme) aynı sonuç ve ileti, ASan ile 42.477 girdi temiz; `calistir_hiz195` 502.500 girdi.
+  Tepe bellek ölçülen beş 1 MB'lik biçimde azaldı. Kalıcı: `test/ornekler/ayristirici58.kem`, `tests/hiz187` (girdi kopyası, kap bölgesi, dizgi blokları; 5 yeni bozma), `test_dosya.kem`
+  (256 KB üstü satır sonu ve NUL). `tests/hiz172` stdlib kullanmaz: oradaki `json`/`sonuç`/`yapı` oranları bu işle değişmez, derleyici konusudur.
+- `tests/kithiz286` `yaz` tavanı yükseldi (1024 baytta 53020 → 67332): kapı iyileştirme ÖNCESİ LLVM komutunu sayar, artış tamponu sıfırlayan döngüdür
+  ve makine kodunda tek `memset` olur (süre 14,8 → 11,0 µs). x86 satırı ölçülmedi, ARM ölçümünden %1 payla türetildi; CI'da doğrulanmalı.
+- [ ] G780 [M] (hız, derleyici): `çeşit` yükleri üst üste binmez; `JsonDeger` 56 bayt (C karşılığı 24). JSON okumada kalan farkın ana adayı: yığına koyma, kaba
+  taşıma ve okuma hep 56 bayt kopyalar. Yol: yük alanlarını boya göre birleştirmek (ABI, `yapı` içi yerleşim ve tahliye tiplerini etkiler).
+- [ ] G781 [S] (hız, derleyici): `iken doğru` girdiyle sınırlı özyinelemeli işlevde de ömür boyu sayılır ve çağrı başına `kdl_bolge_olustur` açar. Tanı ya da
+  her çıkışı `ver` olan kısa döngüde bölgeyi ilk tahliye gereğine dek ertelemek kullanıcı kodunda da aynı kazancı verir.

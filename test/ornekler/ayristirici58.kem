@@ -1,0 +1,82 @@
+// [D-1775, D-1776, D-1777] Kopyasız JSON okuma, konumla yazma, tek tamponda metin değiştirme.
+// Her satır: girdinin yeniden yazımı ya da hata iletisi. Blok (16 bayt) ve yığın (32 öğe) sınırlarının iki yanı var.
+kullan stdlib::json::{JsonDeger, json_ayristir, json_uzunluk, yaz};
+kullan stdlib::metin::{degistir_ilk};
+kullan stdlib::regex::{Regex, derle, degistir};
+
+işlev goster(s: metin) {
+    eşleş json_ayristir(s) {
+        tamam(d) => { yazdir_metin(yaz(d)); }
+        hata(h) => { yazdir_metin(metin_birlestir("hata: ", h)); }
+    }
+}
+
+// `n` bayt dolgudan sonra `ek` taşıyan dizgi.
+işlev dolgulu(n: tam32, ek: metin) -> metin {
+    değişken s = r#"[""#;
+    değişken i = 0;
+    iken i < n { s = metin_birlestir(s, "a"); i = i + 1; }
+    ver metin_birlestir(metin_birlestir(s, ek), r#""]"#);
+}
+
+işlev sirali(n: tam32, ac: metin, kapa: metin) -> metin {
+    değişken s = ac;
+    değişken i = 0;
+    iken i < n {
+        eğer i > 0 { s = metin_birlestir(s, ","); }
+        eğer ac == "{" { s = metin_birlestir(metin_birlestir(s, r#""a"#), metin_birlestir(tam_metin(i olarak tam64), r#"":"#)); }
+        s = metin_birlestir(s, tam_metin(i olarak tam64));
+        i = i + 1;
+    }
+    ver metin_birlestir(s, kapa);
+}
+
+// Yeniden yazım girdinin aynısı olmalı.
+işlev ayni(s: metin) -> tam32 {
+    eşleş json_ayristir(s) {
+        tamam(d) => { eğer yaz(d) == s { ver json_uzunluk(d); } ver -1; }
+        hata(h) => { ver -2; }
+    }
+    ver -3;
+}
+
+işlev main() -> tam32 {
+    goster(r#" { "ad" : "Çağrı" ,  "liste" : [ 1 , -2.5 , true , false , null , [ ] , { } ] } "#);
+    goster(r#"[0,-0,-0.0,0.1,1e3,1E-7,123456789012345.6,9223372036854775807,-9223372036854775808]"#);
+    goster(r#"["\"\\\/\b\f\n\r\t\u0001\u00e7\u20ac\ud83d\ude00"]"#);
+    değişken n = 13;
+    iken n < 19 {
+        goster(dolgulu(n, r#"\n\ud83d\ude00ş"#));
+        n = n + 1;
+    }
+    yazdir_tam(ayni(sirali(31, "[", "]")));
+    yazdir_tam(ayni(sirali(32, "[", "]")));
+    yazdir_tam(ayni(sirali(33, "[", "]")));
+    yazdir_tam(ayni(sirali(65, "{", "}")));
+    goster("");
+    goster("[1,");
+    goster("[1 2]");
+    goster("[01]");
+    goster("[1.]");
+    goster("[1e]");
+    goster("[1e400]");
+    goster("[9223372036854775808]");
+    goster("[nul]");
+    goster(r#"{"a" 1}"#);
+    goster(r#"{"a":1,}"#);
+    goster(r#"["a"#);
+    goster(r#"["\q"]"#);
+    goster(r#"["\u12x4"]"#);
+    goster(r#"["\ud83d"]"#);
+    goster(r#"["\ud83d\u0041"]"#);
+    goster(r#"["\u0000"]"#);
+    goster("[1] 2");
+    yazdir_metin(degistir_ilk("bir iki üç iki", "iki", "😀😀"));
+    yazdir_metin(degistir_ilk("bir iki", "iki", ""));
+    yazdir_metin(degistir_ilk("bir iki", "dört", "x"));
+    eşleş derle("[a-zç]+([0-9]|é)") {
+        tamam(x) => { değişken r: Regex = x; yazdir_metin(degistir(&değişken r, "aç1 b- çé Z9 z", "<>")); }
+        hata(h) => { yazdir_metin(h); }
+    }
+    ver 0;
+}
