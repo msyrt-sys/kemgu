@@ -30,8 +30,23 @@ def doku(n, tohum):
 BUYUK, DEV = doku(100_000, 'buyuk'), doku(MiB + MiB // 2, 'dev')
 # Küme 512 bayt: bir bayt eklenince yeni küme gerekir.
 TAM = doku(40_960, 'tam')
+# M14: masaüstü betiği yapamadığı satırı düz metin saymaz. Sondaki betik geçerli kalır.
+BETIK = {
+    'YON.KS': b'echo once\necho merhaba > /ev/veri/CIKTI.TXT\n', 'ZIN.KS': b'echo a ; yaz /ev/veri/CIKTI.TXT b\n',
+    'IKA.KS': b'echo "$(pwd)"\n', 'BEL.KS': b'cat <<SON\nveri\nSON\n', 'ARK.KS': b'echo a &\n', 'TIR.KS': b'echo "a\n',
+    'DUZ.KS': ('echo "a > b ; c" \'$1\' "$1"  son\niçin f içinde "a b" c { echo $f }\n'
+               'yaz /ev/veri/DUZ.TXT "x  y"\nkosul "$YOK" = ""\n').encode()}
+# Tablo: 2. sütun sayı, 1. sütun Türkçe ad. L.CSV geçersiz UTF-8 taşır.
+TABLO = {
+    'S.CSV': 'ad,puan\nZeki,10\nirem,3000000000\nÇınar,-1\nIşık,-5\nCem,\nAli,9\nçınar,2.5\n'.encode(),
+    'H.CSV': b'x,y\n2000000000,=A2+A2\n-1,=A2\n', 'L.CSV': b'ad,x\nA\xfeB,=B3\nc,1\n', 'G.CSV': 'Ürün,2026\na,1\nb,2\n'.encode(),
+    'GEC.TXT': b'1 = 1\n'*10922}
+TABLO_KOMUT = ['baslat tab365 /ev/veri/S.CSV --sirala 2', 'baslat tab365 /ev/veri/S.CSV --sirala 1',
+               'baslat tab365 /ev/veri/H.CSV --hesapla --toplam 2', 'baslat tab365 konum /ev/veri/H.CSV',
+               'baslat tab365 /ev/veri/L.CSV --kaydet /ev/veri/L2.CSV', 'baslat tab365 konum /ev/veri/G.CSV',
+               'kopyala /ev/veri/GEC.TXT /ev/.hesap-gecmis', 'baslat hesap 1+1 ; echo $?', 'baslat hesap 1/0 ; echo $?']
 DOSYA = {'BUYUK.TXT': BUYUK, 'DEV.TXT': DEV, 'ORTA.TXT': doku(200_000, 'orta'),
-         'IKI.TXT': b'ilk\n', 'EZ.TXT': b'ilk\n', 'KUCUK.TXT': b'k\n', 'SIL.TXT': b'silinecek\n', 'VAR.TXT': b'var\n'}
+         'IKI.TXT': b'ilk\n', 'EZ.TXT': b'ilk\n', 'KUCUK.TXT': b'k\n', 'SIL.TXT': b'silinecek\n', **BETIK, **TABLO, 'VAR.TXT': b'var\n'}
 
 
 GIZLI = ('gizli', 'gizli2')
@@ -44,9 +59,13 @@ EXT = {'DEV.BIN': DEV, 'gizli': doku(3000, 'gizli'), 'gizli2': doku(3000, 'gizli
 
 def elfler(w, d, arm):
     sonuc = {}
-    for ad, kaynak, ek in (('duz365', 'duzenle', 'duzenle'), ('masa365', 'masaustu', 'masa')):
+    for ad, kaynak, ek in (('duz365', 'duzenle', 'duzenle'), ('masa365', 'masaustu', 'masa'), ('tab365', 'tablo', 'tablo'),
+                           ('hesap', 'hesap', '')):
         temel = (KAYNAK / f'{kaynak}.kem').read_text(encoding='utf-8')
-        temel = temel.split('\nişlev kullanici_main(')[0] + '\n'
+        if ek == 'tablo':
+            temel = temel.replace('\nişlev kullanici_main(', '\nişlev tablo_ana(')
+        elif ek:
+            temel = temel.split('\nişlev kullanici_main(')[0] + '\n'
         if ad == 'masa365':
             once = 'sis_terminal_olay(is,1)'
             assert temel.count(once) == 1
@@ -54,9 +73,12 @@ def elfler(w, d, arm):
         # Derleyici sürücüsü masaüstünün eklerini dosya adından seçer.
         p = w / ad / f'{kaynak}.kem'
         p.parent.mkdir()
-        p.write_text(temel + Path(f'tests/qemu/kayit365_{ek}.kem').read_text(encoding='utf-8'), encoding='utf-8')
+        ekle = Path(f'tests/qemu/kayit365_{ek}.kem').read_text(encoding='utf-8') if ek else ''
+        p.write_text(temel + ekle, encoding='utf-8')
         derle(d, p, p.with_suffix('.elf'), arm=arm)
         sonuc[ad + '.elf'] = p.with_suffix('.elf').read_bytes()
+    derle(d, Path('tests/qemu/kayit365_imlec.kem'), w / 'imlec.elf', arm=arm)
+    sonuc['imlec.elf'] = (w / 'imlec.elf').read_bytes()
     return sonuc
 
 
@@ -138,7 +160,7 @@ def kos(w, programlar, arm, dolu):
         _, bolum, *ext = gpt(disk, [(esp, 0, ESP), (veri, 0, DATA), *exts])
         if dolu:
             doldur(bolum)
-        with kabuk_ac(w / 'vm', IMAJ, disk=disk) as (s, q, _):
+        with kabuk_ac(w / 'vm', IMAJ, not dolu, disk=disk) as (s, q, _):
             for k in satirlar:
                 sonuc.append((k, s.komut(k, sure=90).decode()))
             s.komut('sync')
@@ -169,6 +191,7 @@ def kos(w, programlar, arm, dolu):
 
 
 V = '/ev/veri/'
+BETIK_KOMUT = [f'baslat masa365 betik {V}{ad}' for ad in list(BETIK)[:6]] + [f'baslat masa365 betik {V}DUZ.KS "bir iki"']
 M = 'baslat masa365'
 EXT_KOMUT = [f'{M} tasi /mnt/e/DEV.BIN /mnt/e/yeni.bin', 'tasi /mnt/e/gizli /mnt/e/ad', 'tasi /mnt/e/dizin /mnt/e/dizin2',
              'tasi /mnt/e/gizli2 /mnt/f/gizli2', 'kopyala /mnt/e/a.txt /mnt/e/b.txt', f'{M} kop /mnt/e/a.txt /mnt/e/b.txt',
@@ -192,7 +215,7 @@ def komutlar(arm):
     ]
     ayg = 'virtio0p' if arm else 'usb1p'
     ilk = 3 if arm else 1
-    return xs + [f'bagla ext2-rw {ayg}{ilk} /mnt/e', f'bagla ext2-rw {ayg}{ilk+1} /mnt/f'] + EXT_KOMUT
+    return xs + [f'bagla ext2-rw {ayg}{ilk} /mnt/e', f'bagla ext2-rw {ayg}{ilk+1} /mnt/f'] + EXT_KOMUT + BETIK_KOMUT + TABLO_KOMUT + ['baslat imlec', f'{M} not x']
 
 
 def denetle(arm, sonuc, veri, ext, tam_sonuc, tam_veri, _):
@@ -256,6 +279,26 @@ def denetle(arm, sonuc, veri, ext, tam_sonuc, tam_veri, _):
     bak('M16-bos', x[12] == 'BOS 0\n' and e.get('bos.txt') == b'' and x[13] == 'BOS 0\n' and oku('/VERI/SIL.TXT') == b'',
         x[12], x[13])
     bak('M7-ext2', x[15] == 'boy 100001\nKaydedildi\n' and e.get('belge.txt') == b'X' + EXT['belge.txt'], x[15])
+    for k, satir in zip(BETIK_KOMUT, (2, 1, 1, 1, 1, 1)):
+        bak('M14', c[k] == f'Satır {satir}: zincir, boru, yönlendirme veya tırnak burada çalışmaz\n2\n', k, c[k])
+    bak('M14', oku('/VERI/CIKTI.TXT') is None, 'dosya')
+    bak('M14-duz', c[BETIK_KOMUT[-1]] == 'a > b ; c $1 bir iki son\na b\nc\n0\n' and oku('/VERI/DUZ.TXT') == b'x  y',
+        c[BETIK_KOMUT[-1]], oku('/VERI/DUZ.TXT'))
+    t = [c[a] for a in TABLO_KOMUT]
+
+    def sutun(b, i):
+        return [a.split('|')[i].strip() for a in b.splitlines()[1:]]
+    bak('T1', sutun(t[0], 1) == ['-5', '-1', '2.5', '9', '10', '3000000000', ''], t[0])
+    bak('T1-harf', sutun(t[1], 0) == ['Ali', 'Cem', 'Çınar', 'çınar', 'Işık', 'irem', 'Zeki'], t[1])
+    bak('T2', t[2].endswith('TOPLAM 2 6000000000.000\n') and t[3] == '40 120 200\n', t[2], t[3])
+    bak('T3', oku('/VERI/L2.CSV') == b'ad,x\nA\xfeB,=B3\nc,1', t[4], oku('/VERI/L2.CSV'))
+    bak('T8', t[5] == '120 40 200\n', t[5])
+    g = oku('/.hesap-gecmis') or b''
+    bak('T7', t[7] == '2\n0\n' and 30000 < len(g) <= 65536 and g.startswith(b'1 = 1\n') and g.endswith(b'1 = 1\n1+1 = 2\n'),
+        t[6], t[7], len(g), g[-30:])
+    bak('T6', c[f'{M} not x'] == '0\n260 1 Not en çok 255 bayt olabilir\n0 0 Not kaydedildi\n0 0 Boş not kaydedilmedi\n250\n', c[f'{M} not x'])
+    bak('V3', c['baslat imlec'] == '16,16,16,0,\n', c['baslat imlec'])
+    bak('hesap-hata', t[8].startswith('HATA ') and t[8].endswith('\n2\n'), t[8])
     return dusen
 
 

@@ -1,3 +1,8 @@
 tests/drivers/mk/365-masa.mk	calistir_kayit365 calistir_kapi_kayit
 tests/qemu/kayit365*	calistir_kayit365
 tests/qemu/sabotaj365.py	calistir_kayit365
+tests/drivers/uygulama/kabuk_sozcuk_test.kem	calistir_chatgpt_kopru
+tests/drivers/uygulama/konak365_boz.py	calistir_chatgpt_kopru
+tests/drivers/ekran/konsol_kucult_test.kem	calistir_chatgpt_kopru
+tests/drivers/girdi/birlesik_harf_test.kem	calistir_chatgpt_kopru
+tests/drivers/ps2/halka365.py	calistir_ps2_halka365

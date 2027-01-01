@@ -1,0 +1,13 @@
+// tablo.kem'in kendi girişi tablo_ana adıyla durur. Grafik, ekransız ölçülür.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=3 veya değil kag_esit(sis_argv(argv,1),"konum") { ver tablo_ana(argc,argv); }
+    eşleş csv_dosya(sis_argv(argv,2)) { hata(e)=>{kag_satir(e); ver 1;} tamam(t)=>{
+        eşleş csv_duz(t) { hata(e)=>{kag_satir(e); ver 1;} tamam(d)=>{
+            eşleş ctg_veri(d,1) { hata(e)=>{kag_satir(e); ver 1;} tamam(g)=>{
+                için k: g.konum { sis_metin(tam_metin(k olarak tam64)); sis_metin(" "); }
+                kag_satir(tam_metin(g.sifir olarak tam64));
+                ver 0;
+            } }
+        } }
+    } }
+}

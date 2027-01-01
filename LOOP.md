@@ -7791,3 +7791,17 @@
 - [ ] **G841 [K]:** ext2 yazıcısında zaman alanı ayarlayan ilkel yok; bağlar arası taşımada değişiklik zamanı yenilenir.
 - [ ] **G842 [K]:** kabuk `yaz` ext2'de var olan dosyayı uyarısız yeniler (FAT'ta `var` der). Kopya ve taşıma yolu etkilenmez; iki dosya sistemi eş değil.
 - [ ] **G843 [K]:** dışarıda değişme damgası boy + zamandır; FAT'ta 2 saniyelik dilimde aynı boyda yapılan ikinci yazma ayırt edilemez.
+- **D-1831 · Kabukta tek sözcük kuralı (M1, M2, M3, M5, M6, M11, M12, M14):** tırnak, kaçış ve joker kararını yalnız `kem_os_kabuk_ikame.kem` verir; zincir, boru,
+  yönlendirme, betik planı, `durum`, takma ad ve iki çekirdeğin komut ayırıcısı onu çağırır. Değer genişlerken tırnak kalır, sözcük ayrılınca çözülür (`kb_pisir` saklar,
+  `kb_coz` açar): tırnaklı `;`, `|`, `*`, boşluk ve boş sözcük düz metindir, yollar boşluk taşıyabilir. Belgenin sustuğu yerde POSIX sh. `echo` sözcükleri tek boşlukla
+  yazar ve tırnağı kaldırır. Masaüstü terminali zincir, boru, yönlendirme ve ikame isteyen betiği satırını söyleyip başlatmaz (önceden düz metin sayıp başka iş yapıyordu).
+  Kapılar `calistir_kabuk_eslik116`, `calistir_kayit365`, `kabuk_sozcuk_test.kem`; bozma `calistir_konak365_sabotaj`.
+- **D-1832 · Tablo, hesap ve takvim (T1, T2, T3, T6, T7, T8):** `--sirala` sayıları değerle, metni Türkçe alfabeyle dizer, sayılar öndedir. Formül değeri metinden geri
+  okunmaz. Çözülemeyen bayt `--kaydet`te olduğu gibi kalır. Grafik ilk satırı `--toplam` gibi başlık sayar. Dolan `hesap` geçmişinin eski yarısı atılır, geçmiş hatası çıkış
+  kodunu değiştirmez. Kaydedilemeyen takvim notu satırda kalır; notu silecek kapatma E/H sorar. Masaüstünde oturum kopyası tek yerde alınır (x86 ELF 1 569 552 → 1 541 480 bayt).
+- **D-1833 · Konsol, imleç, PS/2 (M4, M10, M13/U15, M15, V3):** alçalan konsolda üst satırlar geçmişe gider. U+0300–036F önündeki harfe bağlıdır; Backspace yalnız işareti siler.
+  Fare halkası yalnız bütün paket yayımlar, taşma ve eşlik hatası paketi düşürür, hizayı bozmaz (`calistir_ps2_halka365`). ARM64 `duzenle` sorusu 256 baytta işi bırakır.
+  ARM64 imleci temizlemede sıfırlanır, metin yazılırken söndürülüp yeniden çizilir.
+- [ ] **G844 [K]:** takma adın genişlemesindeki `;` yeniden bölünmez; tırnaksız `mkdir a b` kalanı tek yol sayar; `a | b &` arka plana geçmez. POSIX'ten bilinen farklar.
+- [ ] **G845 [K]:** ARM64 kabuğunda `$( )` yok, x86'da var. Ortak sınama onu yalnız x86'da koşar.
+- [ ] **G846 [K]:** PS/2 faresi sökülüp takılınca gelen AA 00 baytları 3. bit denetimini geçebilir; hiza, 3. biti sıfır ilk bayta dek kayık kalır. Süre aralığıyla hizalama yok.
