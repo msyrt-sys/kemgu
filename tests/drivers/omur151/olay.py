@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import bellek111
 from hazirla import ISINMA, UYG, degis, surec_elf
 import olc
-from sinir import ozet
+from sinir import gecici_blok, ozet
 
 # Olay alımı yerine belirli tuş, fare ya da süre sonu. Üretim döngüsü,
 # çizim, dosya ve RTC çağrıları konukta kalır. Yılan'da her duvarda yeniden başla.
@@ -62,7 +62,14 @@ def derle(w, arm, ad, adet, adim, tahliye):
     return elf
 
 
+def blok_sina():
+    for y, kabul in (((9, 9, 9), True), ((65641, 9, 9), True), ((9, 65641, 9), True), ((9, 9, 65641), True),
+                     ((9, 65641, 65641), False), ((9, 10, 9), False), ((9, 9, 131273), False)):
+        assert gecici_blok(y) is kabul, y
+
+
 def kos(arm, adlar, taban):
+    blok_sina()
     # Sayfalayıcı çok sayıda satır bastığından onu en son başlat.
     adlar = sorted(adlar, key=lambda ad: ad == 'daha')
     adet, adim = 256, 64
@@ -73,7 +80,7 @@ def kos(arm, adlar, taban):
         degerler = ozet(ad, kip, seri, adet, adim)
         if not taban:
             for alan, deger in degerler.items():
-                if deger != (0, 0, 0):
+                if deger != (0, 0, 0) and not (arm and alan == 'cekirdek' and gecici_blok([v[3] for v in seri])):
                     raise ValueError(f'{ad} sabit kalmadı {alan} {deger}')
     print('OLAY151', 'TABAN' if taban else 'OK', len(sonuc))
 

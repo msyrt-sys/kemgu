@@ -1070,14 +1070,14 @@ tests/uygunluk239/tanik.py	66	?	aday	yield ad, Tanik(dosyalar.pop(\"ana.kem\"), 
 tests/uygunluk239/tanik.py	71	?	aday	yield \"K\" + o.ad.replace(\" \", \"\"), Tanik(o.kaynak, o.tani, o.cikti,	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/uygunluk239/tanik.py	90	?	aday	yield ad + \"-ret\", Tanik(kaynak.replace(once, sonra), kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/uygunluk239/tanik.py	200	?	aday	yield \"iç-yol-ret\", Tanik(kod.replace(\"iç::al()\", \"m::oku()\"), \"T016\", moduller=modul)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/uzun284/gun.py	34	?	aday	s = degis(s, yer, yer+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/uzun284/gun.py	57	?	aday	s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/uzun284/gun.py	58	?	aday	s = degis(s, 'eğer sis_tik()>=sonraki {', 'eğer yanlış {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/uzun284/gun.py	59	?	aday	s = degis(s, 'eğer t.indirme_bitti {', 'eğer t.indirme_bitti { bitti284=doğru;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/uzun284/gun.py	61	?	aday	s = degis(s, yer, yer+' eğer kag_esit(s,\"pwd\") veya kag_esit(s,\"echo gun\") { komut284=komut284+1; }')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/uzun284/gun.py	64	?	aday	ac = degis(ac, 'sira135=sira135+1;', 'adim284=adim284+1;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/uzun284/gun.py	66	?	aday	return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', ek+ac)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/uzun284/gun.py	139	?	aday	s = degis(oku(m.CEKIRDEK), yer, yer+' bm_yaz(kd_tamsayi(\"FD284\",depo));')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/uzun284/gun.py	35	?	aday	s = degis(s, yer, yer+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/uzun284/gun.py	58	?	aday	s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/uzun284/gun.py	59	?	aday	s = degis(s, 'eğer sis_tik()>=sonraki {', 'eğer yanlış {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/uzun284/gun.py	60	?	aday	s = degis(s, 'eğer t.indirme_bitti {', 'eğer t.indirme_bitti { bitti284=doğru;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/uzun284/gun.py	62	?	aday	s = degis(s, yer, yer+' eğer kag_esit(s,\"pwd\") veya kag_esit(s,\"echo gun\") { komut284=komut284+1; }')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/uzun284/gun.py	65	?	aday	ac = degis(ac, 'sira135=sira135+1;', 'adim284=adim284+1;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/uzun284/gun.py	67	?	aday	return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', ek+ac)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/uzun284/gun.py	140	?	aday	s = degis(oku(m.CEKIRDEK), yer, yer+' bm_yaz(kd_tamsayi(\"FD284\",depo));')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/vektor194/sinama.py	98	?	aday	bozuk = metin.replace(\"tablo194:\", \"tablo194:\\n\\t\" + ek + \"\\n\", 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/vektor205/ag205.py	70	?	aday	kod = (saat(arm)+OKU(D/'ag.kem.in').replace('@AD@', ad)+	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/vektor205/ag205.py	71	?	aday	OKU(D/(ad+'.kem.in')).replace('@PIN@', pin))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

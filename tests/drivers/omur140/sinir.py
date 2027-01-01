@@ -20,6 +20,12 @@ def ozet(ad, kip, veriler, adet, adim):
     return sonuc
 
 
+def gecici_blok(y):
+    """ARM ağ pompasının tek bloğu (65584 + 48 bayt) örneklerin bir kısmında açık olabilir.
+    Son iki örnekten biri tabanda değilse artış kalıcıdır."""
+    return set(y) <= {min(y), min(y)+65584+48} and min(y) in y[-2:]
+
+
 def sinirla(ad, kip, seri, dizin=False, *, arm=False):
     sonuc = ozet(ad, kip, seri, 6000 if dizin else 1000, 300 if dizin else 100)
     # Eğim (bayt/iş), en büyük sapma ve net artış (bayt).

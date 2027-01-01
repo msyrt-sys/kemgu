@@ -12,6 +12,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
+from time import sleep
 from unittest.mock import patch
 
 from denetim import boz, denetle, durgun
@@ -192,7 +193,15 @@ def islet(w, arm, seri, c, adet):
                     son = arm_ornek(c, sim)
                     assert son[:6] == deger[:6], son
                 print('DURGUN284', i-2, *son)
-                bosluk.append(son[-2:])
+                # QMP çekirdeği bir ayırmanın ortasında durdurabilir. Kalıcı artış her örnekte görünür.
+                en_az = son[-2]
+                for _ in range(6):
+                    sleep(.05)
+                    yeni = (arm_ornek if arm else pc_ornek)(c, sim)[-2]
+                    if yeni != en_az:
+                        print('GECICI284', en_az, yeni, flush=True)
+                    en_az = min(en_az, yeni)
+                bosluk.append((en_az, son[-1]))
             c.vurus('ret' if i < adet else 'esc')
         ham = bekle('bitiş', seri.read_bytes, lambda b: b'BITTI284\n' in b, surec=c.p)
         assert ham.count(b'ORNEK284 ') == adet+1 and ham.count(b'BITTI284\n') == 1

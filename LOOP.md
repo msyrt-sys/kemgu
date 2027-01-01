@@ -7754,3 +7754,6 @@
 - **D-1744 (omur bayrağı dizini):** `om_ta` tablosu her sorguda baştan taranıyordu; çok sayıda yapı tipiyle çağrılan genel
   işlevde denetim kareseldi (`girdi98` generic `--check` CI'da 9,9 kat ile düştü, eşik 9). İki sorgu da `dz_ilk` dizinine
   bağlandı. 32.000 tip: 3,85 → 0,39 sn, bellek aynı; 8.000 → 32.000 oranı 4,3.
+- **Geçici çekirdek bloğu (sınama):** `omur151` ve `uzun284` HP takımında birer kez 65.632 baytlık "çekirdek artışı" verdi.
+  Kaynağı ağ pompasının geçici bloğu: QMP örneği ayırmanın ortasına denk geliyor, değer 50 ms sonra tabana dönüyor.
+  `uzun284` iki uçta yedi örneğin en azını, `omur151` `gecici_blok` kuralını kullanır. Kalıcı artış iki yerde de kırmızıdır.
