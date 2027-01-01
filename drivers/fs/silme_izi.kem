@@ -1,0 +1,58 @@
+// Açık dosyanın adı silinir ya da taşınırsa tanıtıcı o adla sonradan
+// oluşturulan başka dosyaya bağlanmamalı. Alan çağıranındır, sıfırlanmış gelir.
+// Yerleşim: [0] silme sayacı, sonra SI_ADET kayıt {sayaç, bağ, yol özeti}.
+sabit SI_ADET: tam64 = 128;
+genel işlev si_boy() -> tam64 { ver 8+SI_ADET*24; }
+işlev si_al(p: tam64) -> tam64 { güvensiz { değişken a: *tam64=p olarak *tam64; ver *a; } }
+işlev si_koy(p: tam64,v: tam64) { güvensiz { değişken a: *tam64=p olarak *tam64; *a=v; } }
+işlev si_kat(h: tam64,b: tam32) -> tam64 { ver (h^(b olarak tam64))*1099511628211; }
+// FAT'ta harf farkı aynı dosyadır. Temel Latin, Latin-1 ve Türkçe harfler
+// katlanır, ı ayrı kalır. Kaçan eşleşme yalnız eski davranışa döner.
+işlev si_harf(yol: metin,i: tam32,duyarli: mantıksal) -> tam32 {
+    değişken b: tam32=(metin_bayt(yol,i) olarak tam32)&255;
+    eğer duyarli { ver b; }
+    eğer b>=65 ve b<=90 { ver b+32; }
+    eğer b<128 { ver b; }
+    eğer b==196 ve i+1<metin_uzunluk(yol) ve ((metin_bayt(yol,i+1) olarak tam32)&255)==176 { ver 105; }
+    eğer b>=192 veya i==0 { ver b; }
+    değişken once: tam32=(metin_bayt(yol,i-1) olarak tam32)&255;
+    eğer once==195 ve b>=128 ve b<=158 ve b!=151 { ver b+32; }
+    eğer (once==196 veya once==197) ve b==158 { ver 159; }
+    eğer once==196 ve b==176 { ver 0; }
+    ver b;
+}
+işlev si_ozet(h: tam64,yol: metin,i: tam32,duyarli: mantıksal) -> tam64 {
+    değişken b: tam32=si_harf(yol,i,duyarli);
+    eğer b==0 { ver h; }
+    ver si_kat(h,b);
+}
+genel işlev si_sayac(alan: tam64) -> tam64 { eğer alan==0 { ver 0; } ver si_al(alan); }
+genel işlev si_ekle(alan: tam64,bag: tam32,yol: metin,duyarli: mantıksal) {
+    değişken h: tam64=1469598103934665603;
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(yol) { h=si_ozet(h,yol,i,duyarli); i=i+1; }
+    değişken n: tam64=si_al(alan)+1;
+    değişken p: tam64=alan+8+(n%SI_ADET)*24;
+    si_koy(p,n); si_koy(p+8,bag olarak tam64); si_koy(p+16,h); si_koy(alan,n);
+}
+// Tanıtıcının yolu ya da üst dizinlerinden biri dogum sayacından sonra silindi mi?
+// Halkadan düşmüş silme bilinemez, o zaman tanıtıcı geçerli sayılır.
+genel işlev si_bayat(alan: tam64,bag: tam32,yol: metin,duyarli: mantıksal,dogum: tam64) -> mantıksal {
+    eğer si_sayac(alan)==dogum { ver yanlış; }
+    değişken boy: tam32=metin_uzunluk(yol);
+    değişken h: tam64=1469598103934665603;
+    değişken i: tam32=0;
+    iken i<=boy {
+        eğer i==boy veya (i>0 ve metin_bayt(yol,i)==(47 olarak tam8)) {
+            değişken j: tam64=0;
+            iken j<SI_ADET {
+                değişken p: tam64=alan+8+j*24;
+                eğer si_al(p)>dogum ve si_al(p+8)==(bag olarak tam64) ve si_al(p+16)==h { ver doğru; }
+                j=j+1;
+            }
+        }
+        eğer i<boy { h=si_ozet(h,yol,i,duyarli); }
+        i=i+1;
+    }
+    ver yanlış;
+}

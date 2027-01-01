@@ -92,6 +92,7 @@ kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BE
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
 kullan drivers::ekran::font_tr16::{ font_tr16 } olarak ft;
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
+kullan drivers::fs::silme_izi::{ si_boy, si_ekle, si_bayat };
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_indisi, fat_sektor_yer_ac, fat_sektor_butcesi, fat_tarama_yeni, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu, fat_sektor_esp_plani };
 kullan drivers::fs::ram::{ RamDugum, RamDosyalar, RamYer, ramfs_yeni, ramfs_yer, ramfs_bilgi, ramfs_liste, ramfs_sayfa, ramfs_sayfa_adedi, ramfs_parcalar, ramfs_yaz, ramfs_sil, ramfs_tasi } olarak gecici_fs;
@@ -480,7 +481,7 @@ işlev kd_fk_kur(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,kim: BagBolum,h
         eşleş fk_bpb(b,p.adet) { hata(e)=>{ver hata(e);} tamam(s)=>{
             değişken a: KvExt2Aygit=kv_ext2_ham_aygit(d,i,p.bas,s.sektor);
             değişken alan: tam64=kv_ext2_baglami(&değişken a);
-            değişken kok: DizinGirdisi=DizinGirdisi {ad:"",ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0};
+            değişken kok: DizinGirdisi=DizinGirdisi {ad:"",ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0,yer:0};
             eşleş fk_tablo(alan,kv_ext2_okuyucu,s) { hata(e)=>{ver hata(e);} tamam(t)=>{
                 eşleş fk_liste(alan,kv_ext2_okuyucu,s,t,kok) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             } }
@@ -1660,7 +1661,7 @@ işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> s
                 FatYazIslem::Yaz(b) => { ki_tek(d,"OLUSTUR",y); }
                 FatYazIslem::DizinOlustur => { ki_tek(d,"OLUSTUR",y); }
                 FatYazIslem::Degistir(b) => { ki_tek(d,"YAZ",y); }
-                _ => { ki_tek(d,"SIL",y); }
+                _ => { kv_silindi(d,y); ki_tek(d,"SIL",y); }
             }
             ver tamam(v);
         }
@@ -1752,7 +1753,7 @@ işlev kd_kopyala_ham(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi:
 işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mantıksal) -> sonuç<mantıksal,metin> {
     eşleş kd_kopyala_ham(d,src,dst,tasi) {
         hata(e) => { ver hata(e); }
-        tamam(v) => { eğer tasi { ki_olay(d,"YENIDEN_ADLANDIR",src,dst); } ver tamam(v); }
+        tamam(v) => { eğer tasi { kv_silindi(d,src); kv_silindi(d,dst); ki_olay(d,"YENIDEN_ADLANDIR",src,dst); } ver tamam(v); }
     }
 }
 

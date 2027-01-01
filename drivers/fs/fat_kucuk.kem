@@ -116,7 +116,7 @@ genel işlev fk_tablo(a: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dta
     } }
 }
 genel işlev fk_yol(a: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,s: FatKucuk,t: Dizi<dtam8>,ys: Dizi<metin>) -> sonuç<DizinGirdisi,metin> {
-    değişken g: DizinGirdisi=DizinGirdisi {ad:"",ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0};
+    değişken g: DizinGirdisi=DizinGirdisi {ad:"",ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0,yer:0};
     için ad: ys {
         değişken bulundu: mantıksal=yanlış;
         eşleş fk_liste(a,oku,s,t,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{

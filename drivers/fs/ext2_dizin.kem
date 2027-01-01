@@ -41,10 +41,15 @@ genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Di
             tamam(b) => {
                 değişken i: tam32 = 0;
                 iken i<s.blok_boyu {
+                    değişken bas: tam32=i;
                     eşleş ext2_girdi_sec(s,b,i,hedef) { hata(e) => { ver hata(e); } tamam(g) => {
                         i=g.sonraki;
                         eğer g.inode!=0 {
-                            eğer metin_uzunluk(ad)==0 { dizi_ekle(xs,g); }
+                            eğer metin_uzunluk(ad)==0 {
+                                // Listede yer, girdinin dizindeki başlangıcıdır. Komşusu silinince değişmez.
+                                g.sonraki=(ofs olarak tam32)+bas;
+                                dizi_ekle(xs,g);
+                            }
                             değilse eğer metin_esit(g.ad,ad) { dizi_ekle(xs,g); ver tamam(xs); }
                         }
                     } }

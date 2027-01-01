@@ -265,7 +265,7 @@ işlev fat_bilesen(s: &değişken FatSektor,c: tam64,ad: metin) -> sonuç<DizinG
     } }
 }
 işlev bul(s: &değişken FatSektor, yol: metin) -> sonuç<DizinGirdisi,metin> {
-    değişken sonuc: DizinGirdisi = DizinGirdisi { ad: "/", ozellik: 16, ilk_kume: s.bpb.kok_kume, boyut: 0, dizin_mi: doğru, tarih: 0, saat: 0 };
+    değişken sonuc: DizinGirdisi = DizinGirdisi { ad: "/", ozellik: 16, ilk_kume: s.bpb.kok_kume, boyut: 0, dizin_mi: doğru, tarih: 0, saat: 0, yer: 0 };
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
         için ad: xs {
             eğer değil sonuc.dizin_mi { ver hata("dizin degil"); }

@@ -5,7 +5,7 @@ sabit KSV_SONLANDIR: tam64 = 15;
 sabit KSV_STDERR_ESLE: tam32 = -8;
 sabit KSV_STDERR_KONSOL: tam32 = -9;
 sabit KSV_TUS_KAPASITE: tam32 = 256;
-yapı KsvFd { akis: tam64; acik: mantıksal; yol: KabukYol; kip: tam64; konum: tam64; yol_deposu: tam64; }
+yapı KsvFd { akis: tam64; acik: mantıksal; yol: KabukYol; kip: tam64; konum: tam64; yol_deposu: tam64; dogum: tam64; }
 yapı KsvSinyal {
     isleyiciler: Dizi<tam64>; kosucular: Dizi<tam64>; bekleyen: tam64;
     etkin: mantıksal; donuyor: mantıksal; yazi: Dizi<tam64>;
@@ -25,7 +25,7 @@ küresel değişken ksv_baglam_adresi: tam64 = 0;
 küresel değişken ksv_bolge_adresi: tam64 = 0;
 
 çıplak işlev ksv_fd_bos() -> KsvFd {
-    ver KsvFd {akis:0,acik:yanlış,yol:KabukYol {indeks:0,yol:""},kip:0,konum:0,yol_deposu:0};
+    ver KsvFd {akis:0,acik:yanlış,yol:KabukYol {indeks:0,yol:""},kip:0,konum:0,yol_deposu:0,dogum:0};
 }
 işlev ksv_fd_tablo() -> Dizi<KsvFd> {
     değişken fds: Dizi<KsvFd> = [];
@@ -81,7 +81,7 @@ işlev ksv_yol(b: &değişken KsvBaglam,p: tam64,y: &değişken KabukYol) -> tam
 }
 // Bağlama dizini VFS'de üretilir. Negatif indeks FAT sürücüsüne geçmez.
 işlev ksv_sanal_girdi(ad: metin) -> DizinGirdisi {
-    ver DizinGirdisi {ad:ad,ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0};
+    ver DizinGirdisi {ad:ad,ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0,yer:0};
 }
 işlev ksv_yoldan_bilgi(b: &değişken KsvBaglam,y: KabukYol) -> sonuç<DizinGirdisi,metin> {
     eşleş kd_fat(&değişken b.disk,y) { hata(e) => { ver hata(e); } tamam(fat) => {
@@ -107,7 +107,7 @@ işlev ksv_dosya_kaydet(b: &değişken KsvBaglam,fd: tam32,y: KabukYol,kip: tam6
         memcpy(adres,(*metin_ptr) olarak *tam8,boy+1);
         değişken depo: tam64 = adres olarak tam64;
         y.yol=ksv_metin(depo);
-        dizi_yaz(b.fds,fd,KsvFd {akis:0,acik:doğru,yol:y,kip:kip,konum:konum,yol_deposu:depo});
+        dizi_yaz(b.fds,fd,KsvFd {akis:0,acik:doğru,yol:y,kip:kip,konum:konum,yol_deposu:depo,dogum:kv_silme_sayaci()});
     }
     ver fd olarak tam64;
 }
@@ -185,7 +185,7 @@ küresel değişken kb_havuz: tam64 = 0;
     eğer yaz { indeks=-4; kip=1; }
     değişken sayac: tam64 = p+16+kip*8;
     kxm_y64(sayac,kxm_o64(sayac)+1);
-    ver KsvFd {akis:0,acik:doğru,yol:KabukYol {indeks:indeks,yol:""},kip:kip,konum:p,yol_deposu:0};
+    ver KsvFd {akis:0,acik:doğru,yol:KabukYol {indeks:indeks,yol:""},kip:kip,konum:p,yol_deposu:0,dogum:0};
 }
 işlev kb_birak(f: KsvFd) {
     güvensiz { eğer f.yol_deposu!=0 { free(f.yol_deposu olarak *tam8); } }
@@ -257,6 +257,7 @@ işlev ksv_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
     eğer n == 0 { ver 0; }
     eğer değil kxs_aralik(p,n,doğru) { ver 0-KX_HATA_FAULT; }
     değişken i: tam32 = fd olarak tam32;
+    eğer ksv_bayat(b,i) { ver 0-KX_HATA_NOENT; }
     değişken a: KsvFd = dizi_al(b.fds,i);
     eğer a.kip == KSV_DIZIN { ver 0-KX_HATA_ISDIR; }
     eşleş kd_fat(&değişken b.disk,a.yol) { hata(e) => { ver ksv_hata(e); } tamam(fat) => {
@@ -292,6 +293,8 @@ işlev ksv_yaz(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
     eğer (a.kip&KSV_YAZ) == 0 { ver 0-KX_HATA_BADF; }
     eğer n == 0 { ver 0; }
     eğer değil kxs_aralik(p,n,yanlış) { ver 0-KX_HATA_FAULT; }
+    eğer ksv_bayat(b,i) { ver 0-KX_HATA_NOENT; }
+    a.dogum=kv_silme_sayaci();
     eşleş kd_yazma_izni(&değişken b.disk,a.yol) { hata(e) => { ver ksv_hata(e); } tamam(v) => { } }
     eşleş kv_tum_izinle(&değişken b.disk,a.yol,65536,2) { hata(e) => { ver ksv_hata(e); } tamam(eski) => {
         değişken konum: tam64 = a.konum;
@@ -324,6 +327,7 @@ işlev ksv_konumla(b: &değişken KsvBaglam,fd: tam64,ofset: tam64,nereden: tam6
     eğer nereden == 1 { bas=a.konum; }
     eğer nereden == 2 ve a.akis!=0 { bas=kxm_o64(a.akis+16); }
     değilse eğer nereden == 2 {
+        eğer ksv_bayat(b,i) { ver 0-KX_HATA_NOENT; }
         eşleş ksv_yoldan_bilgi(b,a.yol) { hata(e) => { ver ksv_hata(e); } tamam(g) => { bas=g.boyut; } }
     }
     eğer ofset < 0-bas veya ofset > 4294967295-bas { ver 0-KX_HATA_INVAL; }
@@ -355,19 +359,32 @@ işlev ksv_dosya_kipi(b: &değişken KsvBaglam,p: tam64) -> tam64 {
     eğer r<0 { ver r; }
     ver kv_dosya_kipi(&değişken b.disk,y);
 }
+// Denetim geçince sayaç ilerler, aynı silmeler bir daha taranmaz.
+işlev ksv_bayat(b: &değişken KsvBaglam,fd: tam32) -> mantıksal {
+    değişken a: KsvFd = dizi_al(b.fds,fd);
+    eğer kv_silinmis(&değişken b.disk,a.yol,a.dogum) { ver doğru; }
+    a.dogum=kv_silme_sayaci(); dizi_yaz(b.fds,fd,a);
+    ver yanlış;
+}
+işlev ksv_sanal_ekle(xs: &değişken Dizi<DizinGirdisi>,ad: metin,yer: tam64) {
+    değişken g: DizinGirdisi = ksv_sanal_girdi(ad); g.yer=yer; dizi_ekle(xs,g);
+}
+// Konum, girdinin diskteki yeridir. Okurken silinen ad ötekileri kaydırmaz.
 işlev ksv_dizin_kopyala(b: &değişken KsvBaglam,fd: tam32,p: tam64,n: tam32,xs: Dizi<DizinGirdisi>) -> tam64 {
     değişken a: KsvFd = dizi_al(b.fds,fd);
-    değişken i: tam32 = a.konum olarak tam32;
+    değişken ilk: tam64 = a.konum;
+    değişken son: tam64 = ilk;
+    değişken i: tam32 = 0;
     değişken yazilan: tam32 = 0;
     iken i < dizi_boyut(xs) {
         değişken g: DizinGirdisi = dizi_al(xs,i);
-        eğer değil bm_esit(g.ad,".") ve değil bm_esit(g.ad,"..") {
+        eğer g.yer>=ilk ve değil bm_esit(g.ad,".") ve değil bm_esit(g.ad,"..") {
             değişken boy: tam32 = metin_uzunluk(g.ad);
             değişken ek: tam32 = 1;
             eğer g.dizin_mi { ek=2; }
             eğer boy+ek > n-yazilan {
                 eğer yazilan == 0 { ver 0-KX_HATA_RANGE; }
-                a.konum=i olarak tam64; dizi_yaz(b.fds,fd,a);
+                a.konum=g.yer; dizi_yaz(b.fds,fd,a);
                 ver yazilan olarak tam64;
             }
             değişken j: tam32 = 0;
@@ -376,9 +393,10 @@ işlev ksv_dizin_kopyala(b: &değişken KsvBaglam,fd: tam32,p: tam64,n: tam32,xs
             eğer g.dizin_mi { kis_buf_yaz8(p,yazilan,47); yazilan=yazilan+1; }
             kis_buf_yaz8(p,yazilan,10); yazilan=yazilan+1;
         }
+        eğer g.yer>=son { son=g.yer+1; }
         i=i+1;
     }
-    a.konum=i olarak tam64; dizi_yaz(b.fds,fd,a);
+    a.konum=son; dizi_yaz(b.fds,fd,a);
     ver yazilan olarak tam64;
 }
 işlev ksv_dizin_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
@@ -389,21 +407,22 @@ işlev ksv_dizin_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> ta
     eğer a.kip != KSV_DIZIN { ver 0-KX_HATA_NOTDIR; }
     eğer a.yol.indeks == -2 {
         değişken xs: Dizi<DizinGirdisi> = [];
-        eğer bm_esit(a.yol.yol,"/") { dizi_ekle(xs,ksv_sanal_girdi("diskler")); eğer b.disk.ram_bag >= 0 { dizi_ekle(xs,ksv_sanal_girdi("ram")); } }
+        eğer bm_esit(a.yol.yol,"/") { ksv_sanal_ekle(&değişken xs,"diskler",KV_SANAL_YER); eğer b.disk.ram_bag >= 0 { ksv_sanal_ekle(&değişken xs,"ram",KV_SANAL_YER+1); } }
         değilse { için k: b.disk.baglar { eğer değil bm_esit(k.kayit.ad,"/ram") ve kd_hub_bagli(&değişken b.disk,k.indeks) {
             değişken ad: metin = k.kayit.ad;
             eğer metin_uzunluk(ad)>9 ve bm_esit(metin_kes(ad,0,9),"/diskler/") {
-                dizi_ekle(xs,ksv_sanal_girdi(metin_kes(ad,9,metin_uzunluk(ad)-9)));
+                ksv_sanal_ekle(&değişken xs,metin_kes(ad,9,metin_uzunluk(ad)-9),dizi_boyut(xs) olarak tam64);
             }
         } } }
         ver ksv_dizin_kopyala(b,fd olarak tam32,p,n olarak tam32,xs);
     }
+    eğer ksv_bayat(b,fd olarak tam32) { ver 0-KX_HATA_NOENT; }
     eşleş kd_fat(&değişken b.disk,a.yol) { hata(e) => { ver ksv_hata(e); } tamam(fat) => {
         değişken f: FatSektor = fat;
         eşleş kd_liste(&değişken b.disk,a.yol,&değişken f) {
             hata(e) => { ver ksv_hata(e); }
             tamam(xs) => {
-                eğer a.yol.indeks == b.disk.kok ve bm_esit(a.yol.yol,"/") { dizi_ekle(xs,ksv_sanal_girdi("diskler")); eğer b.disk.ram_bag >= 0 { dizi_ekle(xs,ksv_sanal_girdi("ram")); } }
+                eğer a.yol.indeks == b.disk.kok ve bm_esit(a.yol.yol,"/") { ksv_sanal_ekle(&değişken xs,"diskler",KV_SANAL_YER); eğer b.disk.ram_bag >= 0 { ksv_sanal_ekle(&değişken xs,"ram",KV_SANAL_YER+1); } }
                 ver ksv_dizin_kopyala(b,fd olarak tam32,p,n olarak tam32,xs); }
         }
     } }
@@ -1035,7 +1054,7 @@ işlev kv_olay(b: &değişken KsvBaglam,p: tam64,maske: tam64,ms: tam64,num: tam
     }
     ver r;
 }
-işlev sk_fd(k: tam64) -> KsvFd { ver KsvFd {akis:0,acik:doğru,yol:KabukYol {indeks:-5,yol:""},kip:1,konum:k,yol_deposu:0}; }
+işlev sk_fd(k: tam64) -> KsvFd { ver KsvFd {akis:0,acik:doğru,yol:KabukYol {indeks:-5,yol:""},kip:1,konum:k,yol_deposu:0,dogum:0}; }
 işlev sk_fd_adresi(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
     eğer değil ksv_fd_gecerli(b,fd) { ver 0; } değişken f: KsvFd = dizi_al(b.fds,fd olarak tam32);
     eğer f.yol.indeks!= -5 { ver 0; } ver f.konum;
@@ -2324,6 +2343,7 @@ işlev ksa_islem(b: &değişken KsvBaglam,fd: tam64,islem: tam64,sinir: tam64) -
     eğer değil ksv_fd_gecerli(b,fd) { ver -9; }
     değişken f: KsvFd=dizi_al(b.fds,fd olarak tam32);
     eğer f.yol.indeks<0 veya f.kip==KSV_DIZIN { ver -22; }
+    eğer ksv_bayat(b,fd olarak tam32) { ver -2; }
     eğer islem==3 {
         eğer sinir!=0 veya f.akis==0 veya kxm_o64(f.akis)!=2 { ver -22; }
         eşleş ksa_dosya(&değişken b.disk,f.yol,f.akis+4096,kxm_o64(f.akis+16),doğru) {

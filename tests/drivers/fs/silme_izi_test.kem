@@ -1,0 +1,25 @@
+kullan drivers::fs::silme_izi::{ si_boy, si_sayac, si_ekle, si_bayat };
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_adres };
+işlev main() -> tam32 {
+    değişken alan: Dizi<dtam8> = bayt_sifir(si_boy() olarak tam32);
+    değişken a: tam64=bayt_adres(alan,0,dizi_boyut(alan));
+    eğer si_sayac(0)!=0 veya si_sayac(a)!=0 veya si_bayat(a,2,"/a.txt",yanlış,0) { ver 1; }
+    si_ekle(a,2,"/is/Çay.TXT",yanlış);
+    eğer si_sayac(a)!=1 veya değil si_bayat(a,2,"/is/çay.txt",yanlış,0) { ver 2; }
+    eğer değil si_bayat(a,2,"/İS/ÇAY.txt",yanlış,0) { ver 8; }
+    // Silmeden sonra açılan, başka bağdaki ve başka adlı tanıtıcı geçerlidir.
+    eğer si_bayat(a,2,"/is/çay.txt",yanlış,1) veya si_bayat(a,3,"/is/çay.txt",yanlış,0)
+        veya si_bayat(a,2,"/is/çay.tx",yanlış,0) veya si_bayat(a,2,"/is",yanlış,0) { ver 3; }
+    // Üst dizin taşınırsa altındaki tanıtıcı da bayattır, ad öneki yetmez.
+    si_ekle(a,2,"/is",doğru);
+    eğer değil si_bayat(a,2,"/is/alt/b",doğru,1) veya si_bayat(a,2,"/isim/b",doğru,1) { ver 4; }
+    // ext2'de harf farkı başka dosyadır.
+    si_ekle(a,4,"/B",doğru);
+    eğer si_bayat(a,4,"/b",doğru,2) veya değil si_bayat(a,4,"/B",doğru,2) { ver 5; }
+    değişken i: tam64=0;
+    iken i<127 { si_ekle(a,5,metin_birlestir("/x",tam_metin(i)),yanlış); i=i+1; }
+    eğer değil si_bayat(a,4,"/B",doğru,2) { ver 6; }
+    si_ekle(a,5,"/son",yanlış);
+    eğer si_bayat(a,4,"/B",doğru,2) veya değil si_bayat(a,5,"/x0",yanlış,2) { ver 7; }
+    ver 0;
+}

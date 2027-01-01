@@ -35,7 +35,7 @@ işlev dene(tur: tam32) -> tam32 {
         f.toplu=doğru; f.imlec_etkin=doğru;
         değişken d: KabukDisk=KabukDisk {ram:tur};
         değişken k: KabukBag=KabukBag {kayit:Kayit {ad:"/"}};
-        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:3,boyut:524288,dizin_mi:yanlış,tarih:0,saat:0};
+        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:3,boyut:524288,dizin_mi:yanlış,tarih:0,saat:0,yer:0};
         eşleş kv_parcalar(&değişken d,k,&değişken f,g,204807,512) {
             hata(e)=>{
                 eğer tur==1 ve metin_esit(e,"fat dongu") { ver 0; }
