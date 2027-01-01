@@ -57,12 +57,13 @@ deger_bekle() {
     if [ "$rc" -eq "$brc" ]; then echo "  ✅ $ad: rc=$rc (doğru)"; pass=$((pass+1));
     else echo "  🔴 $ad: rc=$rc (beklenen $brc) — geçerli erişim bozuldu!"; fail=$((fail+1)); fi
 }
-# segfault_yok <ad> <dosya>: D-065 koruması — bozuk girdi parse-hatası, segfault DEĞİL.
+# segfault_yok <ad> <dosya>: D-065 koruması — bozuk girdi ayrıştırma hatası verir (çıkış 1 ve P kodu); çökme, panik, asılma DEĞİL.
 segfault_yok() {
     local ad="$1" dosya="$2"
     "$KEMGU" --check "$dosya" > "$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
-    if [ "$rc" -eq 139 ]; then echo "  🔴 $ad: SEGFAULT (rc=139)"; fail=$((fail+1));
-    else echo "  ✅ $ad: çökme yok (rc=$rc)"; pass=$((pass+1)); fi
+    if [ "$rc" -eq 1 ] && cat "$TMP/$ad.out" "$TMP/$ad.err" | grep -q 'hata\[P[0-9]'; then
+        echo "  ✅ $ad: ayrıştırma hatası (rc=1)"; pass=$((pass+1));
+    else echo "  🔴 $ad: rc=$rc (1 ve P tanısı bekleniyor; 139 = SEGFAULT)"; fail=$((fail+1)); fi
 }
 
 echo "=== Dizi sınır-güvenliği (D-069) ==="
