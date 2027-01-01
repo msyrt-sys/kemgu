@@ -157,16 +157,22 @@ tests/belge220/kitaplik.py	154	?	aday	kirmizi(lambda: satirlar(s.replace(eski, y
 tests/belge268/kapi.py	100	?	aday	s = degis(s, yer, '''değişken istek268: tam64=adet;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge268/kapi.py	109	?	aday	s = degis(s, yer, f'''eğer yol==\"/ev/is/{ad}\" {{	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge268/kapi.py	124	?	aday	s = degis(s, yer, yer+f' bellek248({i},is);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/belge97/sabotaj.py	49	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	51	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	53	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	62	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 42 | ac |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	63	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 41 | yaz |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	64	belgeler/KEMGU_OS_Syscall_ABI.md	-	| Yol, kip | Dosya tanımlayıcısı |	| kip, Yol | Dosya tanımlayıcısı |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	65	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 40 | abi_surumu | 0 | | 2 |	| 40 | abi_surumu | 0 | | 3 |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	66	belgeler/KEMGU_OS_Syscall_ABI.md	-	| -3 | ESRCH |	| -4 | ESRCH |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	75	test/ornekler/kem_os_vfs_ortak.kem	KX_SIS_KAPAT	ver kv_abi_dosya(b,num,a,0,0);	ver 5;	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	78	belgeler/Surum_Notlari_1.0.md	-	`make calistir_kilavuz`		1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	50	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	52	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	54	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	56	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	rota sil	rota yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	57	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ayna ayir	ayna yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	59	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ayarlar denetle	ayarlar yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	60	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	kur ortak	kur yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	62	belgeler/KEMGU_OS_Ag.md	-	ag tcp sessiz	ag tcp yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	66	test/ornekler/kem_os_x86_kabuk.kem	-	eğer bm_esit(arg,\"tcp profil\") {	eğer bm_esit(arg,\"tcp yeni97\") { } eğer bm_esit(arg,\"tcp profil\") {	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	78	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 42 | ac |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	79	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 41 | yaz |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	80	belgeler/KEMGU_OS_Syscall_ABI.md	-	| Yol, kip | Dosya tanımlayıcısı |	| kip, Yol | Dosya tanımlayıcısı |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	81	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 40 | abi_surumu | 0 | | 2 |	| 40 | abi_surumu | 0 | | 3 |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	82	belgeler/KEMGU_OS_Syscall_ABI.md	-	| -3 | ESRCH |	| -4 | ESRCH |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	91	test/ornekler/kem_os_vfs_ortak.kem	KX_SIS_KAPAT	ver kv_abi_dosya(b,num,a,0,0);	ver 5;	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	94	belgeler/Surum_Notlari_1.0.md	-	`make calistir_kilavuz`		1	belge97	dışarıda	evet	-
 tests/birim96/duzenle.py	93	?	aday	islem = durum.degistir(adim, rng)	?	?	?	?	?	Rastgele modül düzenleme işlemi
 tests/birim96/eslik.py	27	tests/birim96/eslik.py	temel	alan: 1	alan: 2	1	calistir_birim96	tam	evet	-
 tests/birim96/eslik.py	27	tests/birim96/eslik.py	temel	kur(n: tam32	kur(n: tam64	1	calistir_birim96	tam	evet	-

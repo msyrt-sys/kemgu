@@ -9,7 +9,7 @@ import time
 from ag_es import EthernetEs
 from dalga12_kahin import boot
 from dalga58_pxe import derle
-from kilavuz import denetle
+from kilavuz import KILAVUZ, betikler, denetle
 from kisa_yardim import kisa_yardim
 from gorunum139 import ODAK, PNC_ODAK, baslik
 from dalga42_masaustu_kahin import git, dugme_bekle, uygulama_hucre, tus_vur, uygulamayi_kapat
@@ -71,7 +71,8 @@ def kos(w):
     yardim = kisa_yardim()
     # İlk imajdaki eksik araçlar ve takma adları, ikinci imajda kurulu olabilir.
     yalin = {masa.name: programlar[masa.name]}
-    usb, nvme, sata = imajlar(w, yalin, dosyalar={"yardim.txt": yardim})
+    betik = {Path(yol).name: govde.encode() for yol, govde in betikler(KILAVUZ.read_text(encoding="utf-8")).items()}
+    usb, nvme, sata = imajlar(w, yalin, dosyalar={"yardim.txt": yardim, **betik})
     es = EthernetEs()
     with es, boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=(
             "-netdev", es.qemu_netdev(), "-device", "e1000,netdev=n0")) as (q, p, s):

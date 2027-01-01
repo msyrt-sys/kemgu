@@ -9,3 +9,8 @@ tests/belge97/ileti.tsv	calistir_kilavuz
 tests/qemu/goruntu97.py	calistir_kurulum_qemu
 belgeler/kullanici/ekran/*	calistir_kurulum_qemu
 tools/belge/durum97.py	calistir_belge_baglari
+tools/belge/alt_komutlar.py	calistir_belge_baglari
++test/ornekler/kem_os_[xv][8f][6s]_*.kem	calistir_belge_baglari
++tools/belge/*154.py	calistir_x86_surucu_seri
++tools/belge/sonuc_yorumu.py	calistir_x86_surucu_seri
++belgeler/stdlib/*.md	calistir_x86_surucu_seri

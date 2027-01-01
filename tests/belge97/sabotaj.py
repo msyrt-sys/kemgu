@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 KOK = Path(__file__).resolve().parents[2]
 sys.path.extend(str(KOK / ad) for ad in ["tools/belge", "tools/kapi"])
 import abi
+import alt_komutlar
 import belge_baglari
 import iletiler
 import secenekler
@@ -51,6 +52,21 @@ def kos(dizin):
     reddet("komut", "Komutlar:", secenekler.denetle, degistir(belge, satir, ""))
     reddet("fazla komut", "Komutlar:", secenekler.denetle, belge + "\n| `bilinmeyen97` | yok |\n")
     reddet("seçenek", "ls:", secenekler.denetle, degistir(belge, "ls --renk [yol]", "ls --yok [yol]"))
+    eksik = "kılavuzda olmayan alt komut"
+    reddet("rota sil", "rota: "+eksik, secenekler.denetle, degistir(belge, "rota sil", "rota yok"))
+    reddet("ayna ayir", "ayna: "+eksik, secenekler.denetle, degistir(belge, "ayna ayir", "ayna yok"))
+    reddet("ayarlar denetle", "ayarlar: "+eksik, secenekler.denetle,
+           degistir(belge, "ayarlar denetle", "ayarlar yok"))
+    reddet("kur ortak", "kur: "+eksik, secenekler.denetle, degistir(belge, "kur ortak", "kur yok"))
+    ag = abi.oku("belgeler/KEMGU_OS_Ag.md")
+    ag = degistir(ag, "ag tcp sessiz", "ag tcp yok")
+    reddet("ağ sayfası", f"ag: {eksik} ['tcp sessiz']", alt_komutlar.denetle, None, None, lambda _: ag)
+    # Belge aynı kalıp kaynağa alt komut eklenince de kırmızı olmalı.
+    kabuk = abi.oku(alt_komutlar.KABUK)
+    kabuk = degistir(kabuk, 'eğer bm_esit(arg,"tcp profil") {',
+                     'eğer bm_esit(arg,"tcp yeni97") { } eğer bm_esit(arg,"tcp profil") {')
+    yeni_alt = alt_komutlar.Kaynak(kabuk, abi.oku(alt_komutlar.ORTAK)).alt_komutlar()
+    reddet("kaynakta yeni alt komut", f"ag: {eksik} ['tcp yeni97']", alt_komutlar.denetle, None, yeni_alt)
 
     p = Path("test/kullanici/grep.kem")
     kaynak = abi.oku(p)

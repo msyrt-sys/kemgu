@@ -10,6 +10,8 @@ from dalga32_kilavuz_indeks import denetle as konuk_yardimi
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/belge"))
 import kullanici
 
+BETIK = re.compile(r"^```betik\n# (/ram/\w+\.ks)\n(.*?)^```$", re.M | re.S)
+
 
 def uygulamalar(metin):
     menu = Path("drivers/uygulama/masa_menu.kem").read_text(encoding="utf-8")
@@ -27,6 +29,17 @@ def uygulamalar(metin):
     return len(adlar)
 
 
+def betikler(metin):
+    """Betik bloklarını, açıklama satırında yazan kayıt yoluna göre ver."""
+    bloklar = {yol: f"# {yol}\n{govde}" for yol, govde in BETIK.findall(metin)}
+    if len(bloklar) != len(BETIK.findall(metin)):
+        raise ValueError("Yinelenen betik adı")
+    for yol in bloklar:
+        if f"\n> calistir {yol}\n" not in metin:
+            raise ValueError(f"Çalıştırılmayan betik: {yol}")
+    return bloklar
+
+
 def oturumlar(metin):
     # İlk çift eski komut kâhiniyle de sınanır. Diğer oturumlarda istem satırları
     # komuttur. Bir sonraki isteme kadar boş çıktı da dahil her bayt anlamlıdır.
@@ -34,7 +47,10 @@ def oturumlar(metin):
     if not ilk:
         raise ValueError("İlk komut ve çıktısı eksik")
     yield ilk[2], ilk[3]+"\n"
-    kalan = ilk[1]+ilk[4]
+    # Betikler imajın veri dizininde hazır bulunur; okurun kaydettiği yere kopyalanır.
+    kalan = BETIK.sub("", ilk[1]+ilk[4])
+    for yol in betikler(metin):
+        yield f"kopyala /diskler/usb0p2/veri/{Path(yol).name} {yol}", ""
     oturum = re.compile(r"^```oturum\n(.*?)^```$", re.M | re.S)
     if "```" in oturum.sub("", kalan):
         raise ValueError("İşaretsiz veya yarım kod bloğu")

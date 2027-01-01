@@ -18,7 +18,7 @@ ARM64 üzerinde `ayir` bir paylaşımı ayırır.
 
 ```oturum
 > yardim ag
-ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını gösterir. x86 ag phy Intel bağlantı durumunu, hızı ve çift yönlülüğü, RTL8139 için bağlantı durumunu bildirir. ag ntp <ip> saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp <yuva> Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar.
+ag adres IPv4 ve IPv6 adreslerini, ag durum kirayı, ag sayac protokol sayaçlarını, ag baglantilar TCP ve UDP uçlarını, ag istatistik arayüz sayaçlarını gösterir. x86 ag phy Intel bağlantı durumunu, hızı ve çift yönlülüğü, RTL8139 için bağlantı durumunu bildirir. ag ntp <ip> saati eşitler. ag dhcp sunucu ve ag dns sunucu yerel ağa hizmet verir. ARM'da ag dhcp istemci kira alır. ag tcp liste x86 ve ARM bağlantı yuvalarını, ag tcp <yuva> Reno pencere ve tekrar değerlerini gösterir. x86 ag tcp nagle ve ag tcp gecikmeli, ac veya kapat ile yeni bağlantıları ayarlar. ag ayarla <adres/önek> <geçit> sabit adres verir. ag arayuzler arayüzleri, ag arp komşu makineleri listeler. ag dns temizle saklanan DNS yanıtını siler. Öteki alt komutlar KEMGU_OS_Ag.md sayfasındadır.
 ```
 
 ## aktar
@@ -67,14 +67,14 @@ ayarla AD=deger bir kabuk değişkeni tanımlar. $AD değerini, $? son çıkış
 
 ```oturum
 > yardim ayarlar
-ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular.
+ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. ayarlar denetle <dosya> bir .cfg ayar dosyasının veya .dat oturum kaydının geçerli olduğunu sınar, hiçbir şeyi değiştirmez.
 ```
 
 ## ayna
 
 ```oturum
 > yardim ayna
-İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller.
+ayna kur iki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. Üye numarası 0 veya 1 olur. ayna ayir numara üyeyi aynadan çıkarır. ayna esitle numara üyeyi günceller, sona arka eklenirse bunu arka planda yapar. ayna oku sektör o sektördeki metni yazar. ayna yaz sektör metin sektörün eski içeriğini siler, yalnız deneme diskinde kullanın.
 ```
 
 ## bag
@@ -88,7 +88,7 @@ bag -s <hedef> <ad> yazılabilir ext2 bölümünde sembolik bağ oluşturur.
 
 ```oturum
 > yardim bagla
-bagla yaz <bölüm> veya bagla --yazilabilir <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 <bölüm> /mnt/<ad> FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p <etiket> /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır.
+bagla yaz <bölüm> veya bagla --yazilabilir <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 <bölüm> /mnt/<ad> FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. bagla ext4 ve FAT12/16 için bagla fat x86’da salt okunur bağlar. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p <etiket> /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır.
 ```
 
 ## bas
@@ -102,7 +102,7 @@ bas [-n sayı] [dosya] girdinin başındaki satırları gösterir.
 
 ```oturum
 > yardim base64
-base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür.
+base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. çöz yazımı da geçerlidir.
 ```
 
 ## baslat
@@ -158,7 +158,7 @@ bolumle listele <aygıt> GPT kopyalarını doğrular. bolumle olustur <aygıt> <
 
 ```oturum
 > yardim bul
-bul <yol> -ad, -tip, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [--sinir sayı] [-i veya -E veya --regex] <desen> [dosya...] eşleşen satırları numaralandırır.
+bul <yol> -ad, -tip, -tur, -boyut ve -yeni ile girdileri süzer. -tip f veya dosya dosyaları, -tip d veya dizin dizinleri seçer. baslat bul [--sinir sayı] [-i veya -E veya --regex] <desen> [dosya...] eşleşen satırları numaralandırır.
 ```
 
 ## cal
@@ -249,7 +249,7 @@ daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, 
 
 ```oturum
 > yardim dayanim
-x86 seri sayacını dayanim <sn> ile başlatın (1–86400 saniye), dayanim dur ile durdurun.
+x86 seri sayacını dayanim <sn> ile başlatın (1–86400 saniye), dayanim dur ile durdurun. dayanim disk iç disk ve USB yazma sayaçlarını, dayanim klavye Türkçe Q tablosunun denetim satırını yazar.
 ```
 
 ## degistir
@@ -333,7 +333,7 @@ durum $x { a|b) komut; *) komut; } ilk eşleşen kolu çalıştırır.
 
 ```oturum
 > yardim duzen
-duzen tr|us düzeni seçer. Ctrl+Boşluk düzeni değiştirir.
+duzen tr-q|tr-f|us düzeni seçer. tr, tr-q ile aynıdır. Ctrl+Boşluk düzeni değiştirir.
 ```
 
 ## duzenle
@@ -368,7 +368,7 @@ echo <metin> satırı yazar.
 
 ```oturum
 > yardim ekran
-ekran ozet komutuyla çalışan masaüstünün GOP bölgelerini seri hatta ölçün. Yönetici gerekir.
+ekran kip geçerli çözünürlüğü yazar. QEMU ekranında ekran kip 1024x768 gibi bir değer çözünürlüğü değiştirir; önce masaüstünü kapatın. ekran ozet komutuyla çalışan masaüstünün GOP bölgelerini seri hatta ölçün, ekran ozet liste etkin pencerede içerik yerine sütun başlığını ölçer. ekran ozet için yönetici gerekir.
 ```
 
 ## ext2_buyut
@@ -396,7 +396,7 @@ fark [-u] [-r] <ilk> <ikinci> birleşik farkı, -r ile alt dizinleri gösterir.
 
 ```oturum
 > yardim find
-find [yol] [-name desen] bir ağaçta ada göre arar. -ad, -tip, -tur, -boyut ve -yeni süzgeçlerini de kabul eder.
+find [yol] [-name desen] bir ağaçta ada göre arar. -ad, -tip, -tur, -boyut ve -yeni süzgeçlerini de kabul eder. -tip f veya dosya yalnız dosyaları, -tip d veya dizin yalnız dizinleri bulur.
 ```
 
 ## fsck
@@ -655,7 +655,7 @@ kip <000-777> <yol> yazılabilir ext2, ext3-meta veya 9P yolunun sekizlik erişi
 
 ```oturum
 > yardim klavye
-klavye tr-q|tr-f|us düzeni seçer. Kurulu masaüstünde Ctrl+Alt+Boşluk düzeni değiştirir.
+klavye tr-q|tr-f|us düzeni seçer. tr, tr-q ile aynıdır. Kurulu masaüstünde Ctrl+Alt+Boşluk düzeni değiştirir.
 ```
 
 ## konsol
@@ -690,14 +690,14 @@ koşul -f ve -d dosya türünü sınar. = ve != metin, -eq -ne -lt -le -gt -ge s
 
 ```oturum
 > yardim kullanici
-kullanici ekle <ad> <uid> <gid> <ev>, kullanici sil <ad> ve kullanici listele. Parola ayrı bir istemde yazılır.
+kullanici ekle <ad> <uid> <gid> <ev>, kullanici sil <ad> ve kullanici listele. kullanici yonetici <ad> 1 hesabı yönetici yapar, 0 bu yetkiyi alır. Parola ayrı bir istemde yazılır.
 ```
 
 ## kur
 
 ```oturum
 > yardim kur
-kur dogrula kurulu EFI, ayar ve çekirdek imzalarını denetler. kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. Boş diskte --onayla seçeneği sondaki onayın yerine geçer. kur [--sifreli] <nvmeN veya sataN> --evet USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister.
+kur dogrula kurulu EFI, ayar ve çekirdek imzalarını denetler. kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. Boş diskte --onayla seçeneği sondaki onayın yerine geçer. kur [--sifreli] <nvmeN veya sataN> --evet USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. kur ortak <nvmeN veya sataN> ONAY başka sistemin bulunduğu diskteki boş alana yalnız KEMGU veri bölümü ekler, açılış dosyası kurmaz. Bu işlem diskin bölüm tablosunu değiştirir, önce yedek alın.
 ```
 
 ## log
@@ -732,7 +732,7 @@ masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu k
 
 ```oturum
 > yardim mavlink
-mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. Hedef için --hedef 2 42 eklenebilir. mavlink izle --ham ham veriyi gösterir. mavlink izle --kaydet ayrı OTP defteriyle ucus.kgl yazar.
+mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. 512 için geçerli ileti numaraları 0, 1, 24, 30, 33 ve 147'dir. Hedef için --hedef 2 42 eklenebilir. mavlink izle --ham ham veriyi gösterir. mavlink izle --kaydet ayrı OTP defteriyle ucus.kgl yazar.
 ```
 
 ## merhaba
@@ -893,7 +893,7 @@ resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. 
 
 ```oturum
 > yardim rm
-rm -r <yol> açılış verisi veya /ram altında bir ağacı siler.
+rm -r <yol> açılış verisi veya /ram altında bir dizini içindekilerle siler. -r zorunludur. Tek dosya için sil kullan.
 ```
 
 ## rmdir
@@ -907,14 +907,14 @@ rmdir <yol> boş dizini kaldırır.
 
 ```oturum
 > yardim rota
-rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak <hedef> en uzun öneki seçer.
+rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak <hedef> o adrese giden yolu seçer. rota ekle <ağ/önek> <geçit> eth0 veya lo yol ekler. rota sil <ağ/önek> eth0 veya lo yolu kaldırır.
 ```
 
 ## saat
 
 ```oturum
 > yardim saat
-saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller. baslat saat canlı saati açar.
+saat yerel saati gösterir. saat esitle [ipv4] NTP ile RTC’yi günceller, saat esitle durum son eşitlemenin durumunu yazar. baslat saat canlı saati açar.
 ```
 
 ## sahiplik
@@ -1236,7 +1236,7 @@ Yılan oyununu x86 ve ARM RAMFB üzerinde açar, rekoru kullanıcı evinde sakla
 
 ```oturum
 > yardim yonetici
-Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder.
+Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. Kabul ettiği komutlar: bagla, bicimle, bolumle, cat, ext2_buyut, fsck, kimlik, kip, kullanici, sahiplik ve sync.
 ```
 
 ## zaman

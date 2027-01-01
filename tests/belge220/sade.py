@@ -116,9 +116,30 @@ def masa(s):
                 continue
             if not any((not i or ad in satir) and t in satir for satir in tuslar.splitlines()):
                 raise ValueError(f"Kısayol yok {ad} {t}")
-    oturum, = re.findall(r"```oturum\n(.*?)```", s, re.S)
-    if not oturum.strip() or f"```oturum\n{oturum}```" not in oku(BELGE / "KEMGU_OS_Kullanici_Kilavuzu.md"):
-        raise ValueError("Kabuk oturumu farklı")
+    terminal(s, oku(Path("test/kullanici/masaustu.kem")))
+
+
+def terminal(s, kaynak):
+    """Turdaki Terminal bloğunu masaüstü kaynağının kendi yanıtlarıyla karşılaştır."""
+    govde = kaynak.partition("işlev term_komut(")[2].partition("\n}")[0]
+    yardim = re.findall(r'term_satir\(t,"([^"]*)"\);', govde.partition('"yardim") {')[2].partition("ver;")[0])
+    blok, = re.findall(r"```terminal\n(.*?)```", s, re.S)
+    adimlar = re.findall(r"> (\S+)(.*)\n((?:[^>].*\n)*)", blok)
+    if not yardim or [ad for ad, _, _ in adimlar] != ["echo", "yardim"]:
+        raise ValueError("Terminal adımları farklı")
+    for ad, arg, yanit in adimlar:
+        # echo yanıtı argümanın kendisidir. yardim argüman almaz.
+        if yanit.splitlines() != ([arg.strip()] if ad == "echo" else yardim) or (ad == "yardim" and arg):
+            raise ValueError(f"Terminal yanıtı farklı {ad}")
+
+
+def secenekler(s, kaynak):
+    """Ders 13'ün seçenek bölümü derleyicinin yardım metniyle aynı adları içermeli."""
+    kalip = r"--[a-z]+(?:-[a-z]+)*"
+    yardim = {b for satir in re.findall(r'^.*"  --.*$', kaynak, re.M) for b in re.findall(kalip, satir)}
+    bolum = s.partition("## Derleyicinin seçenekleri\n")[2].partition("\n## ")[0]
+    if not yardim or yardim ^ set(re.findall(kalip, bolum)):
+        raise ValueError(f"Derleyici seçenekleri farklı {sorted(yardim ^ set(re.findall(kalip, bolum)))}")
 
 
 if __name__ == "__main__":
@@ -139,13 +160,19 @@ if __name__ == "__main__":
     dizin(baslangic, dersler, cozumler)
     kararlar(sozluk)
     masa(tur)
+    araclar, derleyici = oku(KITAP / "13-araclar.md"), oku(Path("selfhost/codegen.kem"))
+    secenekler(araclar, derleyici)
     print(len(yollar), "metin,", adet, "kısaltma, altı sayı, karar bağlantıları ve 17 tuş adımı")
+    kirmizi(lambda: secenekler(araclar.replace("--birim-modul", "--modul"), derleyici), "Derleyici seçenekleri")
     kirmizi(lambda: cumle("söz " * 19), "Uzun cümle")
     kirmizi(lambda: terimler("LLVM", sozluk.replace("**LLVM**", "LLVM")), "Terim açıklaması")
     kirmizi(lambda: sayilar(sozluk.replace("22 bölüm", "18 bölüm"), dersler), "Bayat sayı")
     kirmizi(lambda: kararlar(sozluk.replace("#atama-etkisi", "#eski")), "Dil kararı")
     kirmizi(lambda: masa(tur.replace("**Ctrl+S**", "**Ctrl+Z**")), "Uygulama veya tuş")
-    kirmizi(lambda: masa(tur.replace("echo merhaba", "echo başka")), "Kabuk oturumu")
+    kirmizi(lambda: masa(tur.replace("echo merhaba", "echo başka")), "Terminal yanıtı")
+    kirmizi(lambda: masa(tur.replace("> yardim", "> yardim pwd")), "Terminal yanıtı")
+    kirmizi(lambda: masa(tur.replace("calistir ssh", "calistir bul ssh")), "Terminal yanıtı")
+    kirmizi(lambda: masa(tur.replace("> yardim", "> dizin")), "Terminal adımları")
     kirmizi(lambda: masa(tur.replace("**Alt+F4**", "**Alt+Tab**")), "Uygulama veya tuş")
     kirmizi(lambda: masa(tur.replace("**F3**", "**F2**")), "Uygulama veya tuş")
     kirmizi(lambda: masa(tur.split("## 6.")[0]), "Uygulama sayısı")

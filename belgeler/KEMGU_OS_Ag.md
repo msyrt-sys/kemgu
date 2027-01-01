@@ -134,6 +134,28 @@ Paralel QEMU yükünde ölçülen ilk 64 MiB aktarım 1,075 MiB/s sürdü. Kapı
 
 `nc [-z ms] ad port` ve `nc -d [-z ms] port` TCP üzerinden standart girdi ve çıktıyı taşır. `-u` UDP seçer. Varsayılan hareketsizlik sınırı 30 saniyedir. `echo merhaba | nc 127.0.0.1 9000` yerel bağlantıya yazar. `nc -d 9000 > gelen.bin` alınan baytları dosyaya yönlendirir. TCP’de standart girdi bitince yazma yarısı kapanır, yanıtın sonuna kadar okumaya devam edilir.
 
+## Ağ tanısı ve TCP denemesi
+
+Bu komutlar kabuğun x86 sürümünde ağ kartını ve TCP yığınını sınamak içindir. Günlük kullanımda gerekmez. Ayar değiştirenler yeniden başlatınca eski hâline döner.
+
+| Komut | Ne yapar? |
+| --- | --- |
+| `ag arayuzler` | Arayüz adlarını ve durumlarını listeler. |
+| `ag saat` | Ağ katmanının milisaniye sayacını yazar. |
+| `ag dene` | Kartın çalıştığını görmek için tek bir deneme çerçevesi yollar. |
+| `ag son` | Son alınan çerçeveyi onaltılık yazar. |
+| `ag dns tcp <IPv4>` | DNS sorgularını TCP üzerinden bu sunucuya yollar. `ag dns tcp kapat` bundan vazgeçer. |
+| `ag dns temizle` | Saklanan DNS yanıtını siler. |
+| `ag dhcp kapat` | Adresi ve DHCP kirasını bırakır. `ag dhcp` yeniden adres ister. |
+| `ag tcp dinle 32` | 9001 numaralı portta yankıyı ek bağlantı yuvalarıyla açar. |
+| `ag tcp sessiz` | 9001 numaralı portu yanıt vermeden dinler. Boş bağlantı yoklamasını denemek içindir. |
+| `ag tcp 4m` | `ag tcp bagla` denemesinin boyunu 4 MiB yapar. |
+| `ag tcp 64m` | Denemeyi 64 MiB ve tek yönlü yapar. |
+| `ag tcp nagle ac` | Küçük yazıları birleştirmeyi açar. `ag tcp nagle kapat` kapatır. |
+| `ag tcp gecikmeli ac` | Gecikmeli onayı açar. `ag tcp gecikmeli kapat` kapatır. |
+| `ag tcp olcek kapat` | Yeni bağlantılarda pencere ölçeği önermez. |
+| `ag tcp profil` | TCP işleme süresini ölçmeye başlar. Sayaçları yalnız QEMU sınaması okur. |
+
 ## HTTP
 
 `indir http://sunucu:8000/dosya /ram/kopya` komutu IPv4 veya DNS adıyla GET yapar. İkinci bir URL ve hedef aynı komuta eklenebilir. Aynı kökende, gövdenin sonu biliniyor ve sunucu izin veriyorsa ikinci istek açık TCP bağlantısından geçer. 301, 302 ve 307 yanıtlarında en fazla beş yönlendirme izlenir. Gövde uzunluğu başlıktan, parçalı aktarımın sonundan veya bağlantının kapanmasından belirlenir. Eksik bir gövde hata verir. Başlık ve parça sonları telde CR LF bayt çiftidir. [HTTP/1.1 ileti biçimi, RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html)
