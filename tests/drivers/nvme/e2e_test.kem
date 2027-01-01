@@ -66,4 +66,16 @@ işlev test_olumsuz() -> mantıksal {
     }
     ver doğru;
 }
-işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_dosya() { yazdir_metin("nvme gpt fat32"); h=h+1; } eğer değil test_olumsuz() { yazdir_metin("nvme olumsuz"); h=h+1; } ver h; }
+işlev sessiz_kur(ariza: tam32) -> metin {
+    değişken a: SahteNvme = sahte_nvme_yeni(); a.ariza=ariza;
+    eşleş nvme_yeni(65536,2) {
+        hata(e) => { ver e; }
+        tamam(d) => {
+            değişken s: NvmeDurum = d;
+            eşleş nvme_test_sur(&değişken s,&değişken a) { hata(e) => { ver e; } tamam(v) => { } }
+            ver metin_birlestir("hazır ",tam_metin(a.sessiz olarak tam64));
+        }
+    }
+}
+işlev test_sessiz() -> mantıksal { ver metin_esit(sessiz_kur(8),"hazır 0") ve metin_esit(sessiz_kur(9),"nvme zaman asimi"); }
+işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_dosya() { yazdir_metin("nvme gpt fat32"); h=h+1; } eğer değil test_olumsuz() { yazdir_metin("nvme olumsuz"); h=h+1; } eğer değil test_sessiz() { yazdir_metin("nvme sessiz"); h=h+1; } ver h; }

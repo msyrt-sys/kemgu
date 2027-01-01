@@ -265,7 +265,9 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
         eğer değil s.c.adres64 ve s.dma+8388608 > 4294967296 { ver hata_ver(s,"xhci 32bit dma siniri"); }
         ekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); s.evre=2; ver GcIstek::Yaz32(s.c.caplength olarak tam64,0);
     }
-    eğer s.evre == 2 { eğer (y.deger&1) == 0 { ver bekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); } s.bekleme=0; s.evre=3; ekle(s,GcIstek::Oku32(s.c.caplength olarak tam64)); ver GcIstek::Yaz32(s.c.caplength olarak tam64,2); }
+    eğer s.evre == 2 { eğer (y.deger&1) == 0 { ver bekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); } s.bekleme=0; s.evre=3;
+        // Intel denetleyicileri HCRST'den sonraki 1 ms içinde yazmaç okunursa kilitlenebilir (Linux XHCI_INTEL_HOST).
+        ekle(s,GcIstek::Bekle(1000)); ekle(s,GcIstek::Oku32(s.c.caplength olarak tam64)); ver GcIstek::Yaz32(s.c.caplength olarak tam64,2); }
     eğer s.evre == 3 { eğer (y.deger&2) != 0 { ver bekle(s,GcIstek::Oku32(s.c.caplength olarak tam64)); } s.evre=4; s.bekleme=0; ver GcIstek::Oku32((s.c.caplength olarak tam64)+4); }
     eğer s.evre == 4 { eğer (y.deger&2048) != 0 { ver bekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); } s.evre=5; ver GcIstek::Oku32((s.c.caplength olarak tam64)+8); }
     eğer s.evre == 5 {

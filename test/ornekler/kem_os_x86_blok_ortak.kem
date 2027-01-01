@@ -1097,6 +1097,17 @@ işlev bh_port_tara(x: &değişken XhciDurum,bar: tam64,i: tam32,port: tam32,ilk
     }
     ver hata("USB hub port sifirlama zaman asimi");
 }
+// Tek portun hatası öteki portları ve hub'ın dinlenmesini durdurmaz. Denetleyici sağlam değilse (evre 100 dışı) hata sürer.
+işlev bh_port_dene(x: &değişken XhciDurum,bar: tam64,i: tam32,port: tam32,ilk: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş bh_port_tara(x,bar,i,port,ilk) {
+        tamam(v) => { ver tamam(v); }
+        hata(e) => {
+            eğer x.evre != 100 { ver hata(e); }
+            bm_yaz(metin_birlestir(metin_birlestir("UYARI USB hub port ",tam_metin(port olarak tam64)),metin_birlestir(" atlandi: ",e)));
+            ver tamam(yanlış);
+        }
+    }
+}
 işlev bh_hublari_kur(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
     değişken i: tam32 = 0;
     iken i < dizi_boyut(x.aygitlar) {
@@ -1110,7 +1121,7 @@ işlev bh_hublari_kur(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,
             eğer değil bm_gc_bekle(100000+a.hub.guc_ms*1000) { ver hata("USB hub guc zaman asimi"); }
             p=1;
             iken p <= a.hub.portlar {
-                eşleş bh_port_tara(x,bar,i,p,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                eşleş bh_port_dene(x,bar,i,p,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
                 p=p+1;
             }
             a=dizi_al(x.aygitlar,i); a.hub_hazir=doğru; dizi_yaz(x.aygitlar,i,a); i=-1;
@@ -1145,7 +1156,7 @@ işlev bh_hub_isle(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,met
             değişken p: tam32 = 1;
             iken p <= a.hub.portlar {
                 eğer (oku_u8(b,p/8)&(1<<(p%8))) != 0 {
-                    eşleş bh_port_tara(x,bar,i,p,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                    eşleş bh_port_dene(x,bar,i,p,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
                     // Kilitli değişiklik sürekli IN üretir. Onaylanmamış raporu yeniden kurma.
                     eşleş bh_port_iste(x,bar,i,p,0,0) { hata(e) => { ver hata(e); } tamam(v) => {
                         eğer (v&65536) != 0 {

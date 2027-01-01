@@ -17,13 +17,13 @@ yapı Sahte {
     portlar: Dizi<tam32>;           // 0 boş, -1 sağlam, öteki değer arıza
     run: mantıksal; kom: tam64; kom_d: tam64; olay_i: tam32; olay_d: tam64;
     yuva_port: Dizi<tam32>; cek: Dizi<tam64>; cek_d: Dizi<tam64>; uc: Dizi<tam32>; // uç: 0 çalışır, 1 durmuş (halted), 2 durdurulmuş
-    son_port: tam32; birakilan: tam32; sifirlanan: tam32; bozuk: metin; komut_sessiz: mantıksal; erdp: tam64; ret_istek: tam32;
+    son_port: tam32; birakilan: tam32; sifirlanan: tam32; bozuk: metin; komut_sessiz: mantıksal; sifirlandi: mantıksal; erdp: tam64; ret_istek: tam32;
 }
 işlev sahte_yeni(portlar: Dizi<tam32>) -> Sahte {
     değişken a: Dizi<tam32> = [0,0,0,0,0,0,0,0,0,0]; değişken b: Dizi<tam64> = [0,0,0,0,0,0,0,0,0,0];
     değişken c: Dizi<tam64> = [1,1,1,1,1,1,1,1,1,1]; değişken d: Dizi<tam32> = [0,0,0,0,0,0,0,0,0,0];
     ver Sahte { bellek:bayt_sifir(2097152), portlar:portlar, run:yanlış, kom:TABAN+4096, kom_d:1, olay_i:0, olay_d:1,
-        yuva_port:a, cek:b, cek_d:c, uc:d, son_port:0, birakilan:0, sifirlanan:0, bozuk:"", komut_sessiz:yanlış, erdp:0, ret_istek:-1 };
+        yuva_port:a, cek:b, cek_d:c, uc:d, son_port:0, birakilan:0, sifirlanan:0, bozuk:"", komut_sessiz:yanlış, sifirlandi:yanlış, erdp:0, ret_istek:-1 };
 }
 işlev boz(f: &değişken Sahte, e: metin) { eğer metin_uzunluk(f.bozuk) == 0 { f.bozuk=e; } }
 işlev olay_yaz(f: &değişken Sahte, adres: tam64, dw2: tam64, dw3: tam64) {
@@ -110,7 +110,9 @@ işlev aktarim_yurut(f: &değişken Sahte, y: tam32) {
 işlev yanitla(f: &değişken Sahte, q: GcIstek) -> GcYanit {
     değişken cap: Dizi<tam64> = [16777280,134221888,15,0,552961,8192,4096,0]; değişken y: GcYanit = gc_bos();
     eşleş q {
+        GcIstek::Bekle(n) => { eğer n >= 1000 { f.sifirlandi=yanlış; } }
         GcIstek::Oku32(a) => {
+            eğer f.sifirlandi { boz(f,"HCRST sonrası beklemeden okuma"); }
             eğer a < 32 { y.deger=cap[(a/4) olarak tam32]; }
             değilse eğer a == 68 { eğer değil f.run { y.deger=1; } }
             değilse eğer a == 72 { y.deger=1; }
@@ -122,7 +124,7 @@ işlev yanitla(f: &değişken Sahte, q: GcIstek) -> GcYanit {
             }
         }
         GcIstek::Yaz32(a,n) => {
-            eğer a == 64 { f.run=(n&1) != 0; }
+            eğer a == 64 { f.run=(n&1) != 0; eğer n == 2 { f.sifirlandi=doğru; } }
             eğer a >= 1088 ve a < 1216 ve (n&16) != 0 { f.son_port=((a-1088)/16) olarak tam32+1; }
             eğer a == 8192 { komut_yurut(f); }
             eğer a > 8192 ve a < 8256 { aktarim_yurut(f,((a-8192)/4) olarak tam32); }

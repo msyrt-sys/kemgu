@@ -7708,9 +7708,8 @@
 - **Kanıt:** sahte aygıt testleri (9/9 bozma yakalandı); `dalga47-guc` QEMU izinde son NVMe olayının kapanış, son ATA
   komutunun E0h olduğunu denetler.
 - ARM64'te NVMe yalnız sınama konuğunda sürülüyor; kabuk bağlanınca aynı `nvme_kapat` çağrılmalıdır.
-- **G743 (açık):** AHCI BIOS devri (`CAP2.BOH`, `BOHC`) yapılmıyor. QEMU'da `CAP2=0` olduğu için ölçülemez.
-- **G744 (açık):** NVMe'de `CC.EN` sonrası `CSTS=0xFFFFFFFF` okunursa hemen `cfs` hatası verilir. Linux bazı
-  denetleyicilerde okumadan önce bekler (`NVME_QUIRK_DELAY_BEFORE_CHK_RDY`).
+- **G743 (kapandı):** AHCI BIOS devri (`CAP2.BOH`, `BOHC`; 25 ms, BB ise 2 sn). QEMU'da `CAP2=0`, yalnız sahte aygıtla sınandı.
+- **G744 (kapandı):** `CC.EN` değişince CSTS `0xFFFFFFFF` okunursa CFS sayılmaz, CAP.TO içinde yeniden okunur.
 
 ### D-1740 (01.01.2027) Ölçütlü ve metin sıralaması (`stdlib/siralama.kem`)
 - **Boşluk:** `metin`de `<` bilerek yok (T003), `hizli_sirala` yalnız `<` ister. Kitaplıkta metin ya da yapı dizisi
@@ -7722,3 +7721,27 @@
   değer 12 ms, C++ 26. `olcutle_sirala` ile aynı işler 129 ve 76 ms (dolaylı çağrı ve metin karşılaştırma).
 - **Kanıt:** basit sıralamayla karşılaştırma, ASan temiz, 14 bozmanın 12'si yakalandı, ikisi eşdeğer.
 - **G745 (açık):** masaüstü dosya listesi ve `sort` programı kitaplık sıralamasına geçirilebilir.
+
+### D-1741 (01.01.2027) xHCI: tek aygıtın hatası bütün USB'yi durdurmaz
+- **Kusur:** bir denetim aktarımı 1/13 dışında kodla biterse (ör. STALL) sürücü `evre=-1`e geçiyor, sonraki her çağrı
+  "xhci durdu" alıyordu. Klavye, fare ve USB disk birlikte gidiyordu. Birçok gerçek klavye `SET_IDLE`ı reddeder.
+  Kurulum sırasında tek bozuk aygıt da bütün taramayı, dolayısıyla açılışı durduruyordu.
+- **Çözüm:** (1) Kurulu aygıtta STALL/taşma/hat hatası (6/3/4): Reset Endpoint + Set TR Dequeue ile yalnız uç 0 onarılır,
+  istek `xhci istek reddedildi` döner, evre 100'de kalır. Olay TD'nin herhangi bir TRB'sini gösterebilir. (2) Kurulum
+  sırasında hata: yuva Disable Slot ile bırakılır, DCBAA girdisi silinir, port `atlanan`a yazılır, tarama sürer. Çekirdek
+  `UYARI USB aygit atlandi, port N: neden` yazar. (3) Olay halkası/komut/denetleyici hataları eskisi gibi ölümcüldür.
+- HID: `SET_IDLE` reddi yok sayılır. `SET_PROTOCOL` reddinde klavye kullanılır, fare atlanır. PenPartner özel durumu kalktı.
+- **Kanıt:** `xhci_hata_test` TRB halkalarını kendi yürüten sahte denetleyiciyle 6 arıza, 200 ret, 3×300 yeniden takma;
+  18 bozmanın 17'si yakalandı, biri (`kuyruk` sıfırlama) yalnız önlem. QEMU Wacom tableti `SET_PROTOCOL`ü gerçekten
+  reddeder (`calistir_x86_usb_matris`). Dokuz USB kapısı yeşil.
+- Hub portu: tek portun hatası (`bh_port_dene`) uyarıyla atlanır. Önceden çalışırken takılan bozuk aygıt hub'ın kesme
+  dinlemesini yeniden kurmadan dönüyor, hub o andan sonra sağır kalıyordu.
+- HCRST sonrası ilk okumadan önce 1 ms beklenir (Intel; Linux `XHCI_INTEL_HOST`).
+
+### D-1742 (01.01.2027) Parametre/yerel, aynı adlı işlevi gölgeler (G004 yanlış reddi)
+- **Kusur:** `işlev f(ilk: tam32) { değişken b = ilk; b = b + 1; }`, kapsamda `ilk` adlı bir işlev varsa G004 alıyordu.
+  `yerel_topla` kapsam bilmeden yalnız ada bakıyordu (D-860). #593 CI'ında kitaplığın `ilk` işleviyle ortaya çıktı.
+- **Çözüm:** bildirim denetlenirken değer adının görünen bağlaması veri ise işaret silinir (`islev_isareti_duzelt`).
+  Tipi bilinmiyorsa işaret kalır.
+- **Kanıt:** `cg_islev_adi_golge` (8 kabul biçimi, çıkış 42), `tc1742_g004_golge` (kapsam dışı adaş, işlev tipli bağlama:
+  7 ret). Kapsam yığınıyla yapılan ilk sürüm gereksiz çıktı; D-1403 denetimi kapsamı zaten biliyor.

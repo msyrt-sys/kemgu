@@ -94,4 +94,20 @@ işlev test_yavas_flush() -> mantıksal {
         ver yanlış;
     } }
 }
-işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_yavas_flush() { yazdir_metin("ahci yavas flush"); h=h+1; } eğer değil test_dosya() { yazdir_metin("ahci gpt fat32"); h=h+1; } eğer değil test_olumsuz() { yazdir_metin("ahci olumsuz"); h=h+1; } ver h; }
+// BIOS devri: toplam bekleme ve son BOHC. Devir yoksa BOHC'a dokunulmaz.
+işlev devir(boh: tam64,bohc: tam64,birakma_us: tam32,sure: tam32,son: tam64) -> mantıksal {
+    değişken a: SahteAhci = sahte_ahci_yeni(); a.boh=boh; a.bohc=bohc; a.birakma_us=birakma_us;
+    a.cr_kalan=1;   // port bir okuma geç durur: devirde beklenen süre onun sınırından düşülmemeli
+    eşleş ahci_yeni(65536,0-1) {
+        hata(e) => { ver yanlış; }
+        tamam(d) => {
+            değişken s: AhciDurum = d;
+            ver kabul(ahci_test_sur(&değişken s,&değişken a)) ve a.bekleme_us == sure+1000 ve a.bohc == son;
+        }
+    }
+}
+işlev test_devir() -> mantıksal {
+    ver devir(0,1,0,0,1) ve devir(1,0,0,0,0) ve devir(1,9,5000,5000,2) ve devir(1,1,99000000,25000,3)
+        ve devir(1,17,400000,400000,2) ve devir(1,17,99000000,2000000,19);
+}
+işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_devir() { yazdir_metin("ahci bios devri"); h=h+1; } eğer değil test_yavas_flush() { yazdir_metin("ahci yavas flush"); h=h+1; } eğer değil test_dosya() { yazdir_metin("ahci gpt fat32"); h=h+1; } eğer değil test_olumsuz() { yazdir_metin("ahci olumsuz"); h=h+1; } ver h; }

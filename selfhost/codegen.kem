@@ -36606,6 +36606,21 @@ işlev bag_lam(p: &değişken Ayr, ad: metin) -> tam32 {
     eğer i < 0 { ver 0 - 1; }
     ver dizi_al(p.yerel_lam, i);
 }
+// [D-1742] `yerel_topla` kapsamı bilmeden çalışır: `değişken b = ilk` değerinde `ilk` adlı bir işlev varsa bağlamayı işlev
+// sayar. Burada değer adının GÖRÜNEN bağlaması bilinir; o bir veriyse işaret silinir (geçerli `b = b + 1` G004 alıyordu).
+// Tipi bilinmeyen adda işaret kalır: fazladan G004, kapanışın yeniden atanmasını kaçırmaktan iyidir.
+işlev islev_isareti_duzelt(p: &değişken Ayr, dn: tam32) -> tam32 {
+    değişken i: tam32 = yerel_dn_indeks(p, dn);
+    eğer i < 0 { ver 0; }
+    değişken v: tam32 = dizi_al(p.yerel_lam, i);
+    eğer v < 0 { ver 0; }
+    eğer dizi_al(p.a_tk, v) != TK_TANIMLAYICI { ver 0; }
+    değişken t: metin = tam_ifade(p, v);
+    eğer metin_esit(t, "?") veya metin_baslar(t, "işlev<") { ver 0; }
+    dizi_yaz(p.yerel_fn, i, 0);
+    dizi_yaz(p.yerel_lam, i, 0 - 1);
+    ver 0;
+}
 işlev bag_biti(p: &değişken Ayr, ad: metin, hangi: tam32) -> mantıksal {
     değişken i: tam32 = etkin_bag_bul(p, ad);   // [D-967] önce GÖRÜNEN bağlama
     iken i >= p.yerel_basla {
@@ -42236,6 +42251,7 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
         // [D-996] aynı KAPSAMDA ikinci bildirim → T024 (iç blokta gölgeleme serbest).
         eğer etkin_ustte_mi(p, dizi_al(p.a_deg, idx), p.blok_bas) { tani_ek(p, metin_agac_birlestir(["'", dizi_al(p.a_deg, idx), "' bu blokta zaten var. Tekrar bildirmek yerine atama yapın."])); sekil_hata(p, idx, "T024"); }
         değişken omv: tam32 = om_bildirim(p, idx);   // [D-1024]
+        islev_isareti_duzelt(p, idx);
         etkin_bag_it(p, idx);   // bildirimden SONRA görünür (değer ifadesi eski bağlamayı görür)
         eğer omv >= 0 { om_bagla(p, yerel_dn_indeks(p, idx), omv); }
         ver 0;

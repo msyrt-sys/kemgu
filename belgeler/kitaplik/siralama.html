@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::siralama · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::siralama</h1>
+<p><a href="../../stdlib/siralama.kem">Kaynak</a> · 2 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#olcutle_sirala">olcutle_sirala</a></li>
+<li><a href="#metin_sirala">metin_sirala</a></li>
+</ul>
+<article id="olcutle_sirala"><h3><a href="#olcutle_sirala">olcutle_sirala</a></h3>
+<p>xs öğelerini yerinde ve kararlı sıralar. once(a, b), a kesinlikle b&#x27;den önce gelecekse doğru verir.</p><pre>genel işlev olcutle_sirala&lt;T&gt;(xs: Dizi&lt;T&gt;, once: işlev(T, T) -&gt; mantıksal) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · once tutarlı bir sıra tanımlamalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Uzunluğa göre ve sözlük sırasıyla</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="metin_sirala"><h3><a href="#metin_sirala">metin_sirala</a></h3>
+<p>Metinleri yerinde ve kararlı biçimde bayt sırasına dizer.</p><pre>genel işlev metin_sirala(xs: Dizi&lt;metin&gt;) -&gt; Dizi&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yerel alfabe sıralaması uygulanmaz.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Uzunluğa göre ve sözlük sırasıyla</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Uzunluğa göre ve sözlük sırasıyla</h2>
+<div class="baglar"><a href="#olcutle_sirala">olcutle_sirala</a> <a href="#metin_sirala">metin_sirala</a></div>
+<pre class="program"><code>kullan stdlib::siralama::*;
+işlev kisa(a: metin, b: metin) -&gt; mantıksal { ver metin_uzunluk(a) &lt; metin_uzunluk(b); }
+işlev yaz(d: Dizi&lt;metin&gt;) { için s: d { yazdir_metin(s); } }
+işlev main() -&gt; tam32 {
+    yaz(olcutle_sirala([&quot;kiraz&quot;, &quot;nar&quot;, &quot;elma&quot;], kisa));
+    yaz(metin_sirala([&quot;kiraz&quot;, &quot;nar&quot;, &quot;elma&quot;]));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>nar
+elma
+kiraz
+elma
+kiraz
+nar
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

@@ -150,7 +150,9 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     }
     eğer s.adim == 2 { s.adim=3; ver GcIstek::Yaz32(20,y.deger&4294967294); }
     eğer s.adim == 3 veya s.adim == 15 { s.adim=4; ver GcIstek::Oku32(28); }
+    // Sıfırlanırken kimi denetleyici yazmaç okumasına yanıt vermez, CSTS tümüyle 1 okunur: CFS değil, henüz hazır değil.
     eğer s.adim == 4 {
+        eğer y.deger == 4294967295 { ver bekle(s,15); }
         eğer nvme_fatal(y.deger) { ver nvme_hata(s,"nvme cfs"); }
         eğer nvme_hazir(y.deger) { ver bekle(s,15); }
         s.adim=5; ver GcIstek::BellekYaz(s.taban,bayt_sifir(4096));
@@ -168,6 +170,7 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 11 { s.adim=12; s.beklenen_us=0; ver GcIstek::Yaz32(20,4587521); }
     eğer s.adim == 12 veya s.adim == 14 { s.adim=13; ver GcIstek::Oku32(28); }
     eğer s.adim == 13 {
+        eğer y.deger == 4294967295 { ver bekle(s,14); }
         eğer nvme_fatal(y.deger) { ver nvme_hata(s,"nvme cfs"); }
         eğer değil nvme_hazir(y.deger) { ver bekle(s,14); }
         ver emir_baslat(s);
