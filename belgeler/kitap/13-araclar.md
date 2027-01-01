@@ -113,6 +113,35 @@ işlev main() -> tam32 {
 atanmasını gösterir. Tırnakları kaldırınca sayı elde edersin.
 [Çözümlü tanı örneklerine](15-hatalar.md) kodla ulaşabilirsin.
 
+## Derleyicinin seçenekleri
+
+Bütün seçenekleri derleyicinin kendisi listeler.
+
+```sh
+build/kemgu --help
+```
+
+Günlük işte `--check` ile `--llvm` yeter. Seçenek yazmazsan derleyici
+`--check` gibi davranır. Dosya adı yerine `-` yazarsan kaynağı standart
+girdiden okur.
+
+| Seçenek | Ne zaman işine yarar? |
+|---|---|
+| `--token`, `--parse`, `--ast` | Derleyicinin kaynağı nasıl okuduğunu adım adım görmek için. |
+| `--arayuz` | Bir modülün dışarıya açtığı imzaları listelemek için. |
+| `--bagimliliklar` | Programın okuduğu bütün modül dosyalarını görmek için. |
+| `--checkdump` | Tanıları bir betikle okumak için. Her satırda kod, satır ve sütun vardır. |
+| `--lsp` | Editör bağlamak için. |
+| `--birim`, `--birim-modul`, `--arayuz-dizini` | Dosyaları ayrı ayrı derlemek için. Artımlı derleme aracı bunları senin yerine verir. |
+| `--mimari` | Başka bir işlemci için kod üretmek için. Değerler `arm64`, `x86_64` ve `x86_64-none`. |
+| `--tahliye`, `--tahliye-yok` | Bitmeyen döngülerde bellek boşaltmayı açar veya kapatır. Bilgisayarında varsayılan açıktır. |
+| `--tip-atla` | Tip hatasına karşın kod üretir. Yalnız derleyiciyi geliştirirken kullan. |
+| `--no-verify` | Eski betikler bozulmasın diye kabul edilir, etkisi yoktur. |
+
+Derleyicinin tanımadığı seçenek hata verir ve çıkış kodu 2 olur.
+Depoda kurduğun derleyicinin sürüm seçeneği yoktur. Kurulu pakette sürümü
+`kemgu surum` yazar.
+
 ## Editöre bağla
 
 Dil sunucusu istemcisinde program olarak `build/kemgu` dosyasının mutlak
