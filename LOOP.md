@@ -7720,7 +7720,8 @@
 - **Ölçüm** (Spark, 300.000 metin, kopya dâhil): rastgele 9 hane 36 ms, `std::sort` 33, `std::stable_sort` 38. 100 farklı
   değer 12 ms, C++ 26. `olcutle_sirala` ile aynı işler 129 ve 76 ms (dolaylı çağrı ve metin karşılaştırma).
 - **Kanıt:** basit sıralamayla karşılaştırma, ASan temiz, 14 bozmanın 12'si yakalandı, ikisi eşdeğer.
-- **G745 (açık):** masaüstü dosya listesi ve `sort` programı kitaplık sıralamasına geçirilebilir.
+- **G745 (daraldı):** `sort` programı zaten birleştirmeli sıralıyor ve satırları bayt dizisindeki dilimler olarak tutuyor.
+  Kitaplık sıralamasına geçmesi her satır için metin kopyası ister, kazanç vermez. Kalan soru yalnız masaüstü dosya listesi.
 
 ### D-1741 (01.01.2027) xHCI: tek aygıtın hatası bütün USB'yi durdurmaz
 - **Kusur:** bir denetim aktarımı 1/13 dışında kodla biterse (ör. STALL) sürücü `evre=-1`e geçiyor, sonraki her çağrı
