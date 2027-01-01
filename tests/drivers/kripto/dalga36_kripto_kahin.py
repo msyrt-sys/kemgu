@@ -179,17 +179,17 @@ def sha512_hkdf_vektorler():
             assert x.hex() == ('3cb25f25faacd57a90434f64d0362f2a'
                                '2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865')
         ekle(f'hkdf/prk-{i}', p, f'değişken p{i}: Dizi<sabitsüre<dtam8>> = '
-             f'hkdf_sha256_cikar(hmac_sha256,{dizi(tuz)},{dizi(girdi)}); k36_baytlar(@,p{i});')
+             f'hkdf_sha256_cikar({dizi(tuz)},{dizi(girdi)}); k36_baytlar(@,p{i});')
         cikti = 'k36_baytlar(@,x);'
         if n == 8160:
             x = hashlib.sha256(x).digest()
             cikti = 'k36_kelimeler(@,sha256_bayt(x,dizi_boyut(x)),yanlış);'
-        ekle(f'hkdf/okm-{i}', x, f'eşleş hkdf_sha256_genislet(hmac_sha256,p{i},{dizi(bilgi)},{n}) '
+        ekle(f'hkdf/okm-{i}', x, f'eşleş hkdf_sha256_genislet(p{i},{dizi(bilgi)},{n}) '
              '{ tamam(x)=>{ ' + cikti + ' } hata(e)=>{ k36_cikti(e); } }')
     ekle('hkdf/sinir', b'\x00', '''değişken durum: tam32=0;
-eşleş hkdf_sha256_genislet(hmac_sha256,p1,k36_bos8(),0) { tamam(x)=>{ eğer dizi_boyut(x)!=0 { durum=1; } } hata(e)=>{ durum=2; } }
-eşleş hkdf_sha256_genislet(hmac_sha256,p1,k36_bos8(),8161) { tamam(x)=>{ durum=3; } hata(e)=>{} }
-eşleş hkdf_sha256_genislet(hmac_sha256,k36_bos8(),k36_bos8(),32) { tamam(x)=>{ durum=4; } hata(e)=>{} }
+eşleş hkdf_sha256_genislet(p1,k36_bos8(),0) { tamam(x)=>{ eğer dizi_boyut(x)!=0 { durum=1; } } hata(e)=>{ durum=2; } }
+eşleş hkdf_sha256_genislet(p1,k36_bos8(),8161) { tamam(x)=>{ durum=3; } hata(e)=>{} }
+eşleş hkdf_sha256_genislet(k36_bos8(),k36_bos8(),32) { tamam(x)=>{ durum=4; } hata(e)=>{} }
 k36_cikti(metin_birlestir("hkdf/sinir ",k36_hex(durum)));
 ''')
     for i, (girdi, tuz, bilgi, n) in enumerate(hkdf[:3], 1):

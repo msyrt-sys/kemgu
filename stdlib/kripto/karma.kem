@@ -512,7 +512,10 @@ genel işlev hmac_sha256_bitir(h: &HmacSha256, c: &değişken Sha256) -> Dizi<sa
     sha256_sifirla(o);
     c.zincir = hmac_zincir(h.durum, 8);
     c.boy = 96;
-    ver sha256_bitir(c);
+    değişken e: Dizi<sabitsüre<dtam32>> = sha256_bitir(c);
+    // Etiket anahtar türetmede gizlidir, zincirde kopyası kalmaz.
+    c.zincir = sha256_ilk();
+    ver e;
 }
 
 genel işlev hmac_sha256(

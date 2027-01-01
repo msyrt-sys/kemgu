@@ -1,7 +1,13 @@
 // Python düzeneğinin çağırdığı yüz.
 kullan stdlib::kripto::karma::{ sha256_bayt, hmac_sha256 };
+kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
 genel işlev s_sha(v: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> { ver sha256_bayt(v, n); }
 genel işlev s_hmac(k: Dizi<sabitsüre<dtam8>>, kn: tam32, v: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> { ver hmac_sha256(k, kn, v, n); }
+genel işlev s_cikar(t: Dizi<sabitsüre<dtam8>>, g: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> { ver hkdf_sha256_cikar(t, g); }
+// Ret, tek baytlık dizidir.
+genel işlev s_genislet(p: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    eşleş hkdf_sha256_genislet(p, b, n) { tamam(z) => { ver z; } hata(h) => { ver [sabitsüre_olustur(0 olarak dtam8)]; } }
+}
 // PARCA: bundan sonrası eski sürümlerde yok.
 kullan stdlib::kripto::karma::{ Sha256, HmacSha256, sha256_yeni, sha256_ekle, sha256_ekle_acik, sha256_bitir,
     hmac_sha256_kur, hmac_sha256_basla, hmac_sha256_bitir, hmac_sha256_sil };

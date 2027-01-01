@@ -20,11 +20,11 @@
 <li><a href="#hkdf_sha256_genislet">hkdf_sha256_genislet</a></li>
 </ul>
 <article id="hkdf_sha256_cikar"><h3><a href="#hkdf_sha256_cikar">hkdf_sha256_cikar</a></h3>
-<p>Ara anahtar üretir</p><pre>genel işlev hkdf_sha256_cikar(hmac: işlev(Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,tam32,Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,tam32) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, tuz: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,girdi: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;) -&gt; Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;</pre>
+<p>Ara anahtar üretir</p><pre>genel işlev hkdf_sha256_cikar(tuz: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, girdi: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;) -&gt; Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · İkinci adımda PRK ≥ 32, çıktı 0…8160</p>
 <div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
 <article id="hkdf_sha256_genislet"><h3><a href="#hkdf_sha256_genislet">hkdf_sha256_genislet</a></h3>
-<p>Çıktı anahtarı üretir</p><pre>genel işlev hkdf_sha256_genislet(hmac: işlev(Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,tam32,Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,tam32) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, prk: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,bilgi: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,n: tam32) -&gt; sonuç&lt;Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,metin&gt;</pre>
+<p>Çıktı anahtarı üretir</p><pre>genel işlev hkdf_sha256_genislet(prk: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, bilgi: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, n: tam32) -&gt; sonuç&lt;Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, metin&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · hata · İkinci adımda PRK ≥ 32, çıktı 0…8160</p>
 <div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
 </main>

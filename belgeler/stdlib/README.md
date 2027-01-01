@@ -327,8 +327,8 @@ Dışa açık bildirim yok.
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
-`genel işlev hkdf_sha256_cikar(hmac: işlev(Dizi<sabitsüre<dtam8>>,tam32,Dizi<sabitsüre<dtam8>>,tam32) -> Dizi<sabitsüre<dtam32>>, tuz: Dizi<sabitsüre<dtam8>>,girdi: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>` | Ara anahtar üretir | İkinci adımda PRK ≥ 32, çıktı 0…8160 | O(n) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
-`genel işlev hkdf_sha256_genislet(hmac: işlev(Dizi<sabitsüre<dtam8>>,tam32,Dizi<sabitsüre<dtam8>>,tam32) -> Dizi<sabitsüre<dtam32>>, prk: Dizi<sabitsüre<dtam8>>,bilgi: Dizi<sabitsüre<dtam8>>,n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>,metin>` | Çıktı anahtarı üretir | hata · İkinci adımda PRK ≥ 32, çıktı 0…8160 | O(n) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev hkdf_sha256_cikar(tuz: Dizi<sabitsüre<dtam8>>, girdi: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>>` | Ara anahtar üretir | İkinci adımda PRK ≥ 32, çıktı 0…8160 | O(n) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev hkdf_sha256_genislet(prk: Dizi<sabitsüre<dtam8>>, bilgi: Dizi<sabitsüre<dtam8>>, n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>, metin>` | Çıktı anahtarı üretir | hata · İkinci adımda PRK ≥ 32, çıktı 0…8160 | O(n) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
 
 ## [stdlib/kripto/karma.kem](../../stdlib/kripto/karma.kem)
 

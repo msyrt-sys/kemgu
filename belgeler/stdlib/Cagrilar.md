@@ -323,8 +323,8 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 
 İşlev | Ne yapar? | Süre | Panik | Örnek
 ---|---|---|---|---
-`hkdf_sha256_cikar` | Ara anahtar üretir. | O(n) | Çağrılan işlev paniklerse | [`hkdf_sha256_cikar(hmac_sha256, bos, bos)`](../../tests/stdlib/ek/kripto.kem) · satır 16
-`hkdf_sha256_genislet` | Çıktı anahtarı üretir. | O(n) | Çağrılan işlev paniklerse | [`hkdf_sha256_genislet(hmac_sha256, prk, bos, 8161)`](../../tests/stdlib/ek/kripto.kem) · satır 17
+`hkdf_sha256_cikar` | Ara anahtar üretir. | O(n) | Çağrılan işlev paniklerse | [`hkdf_sha256_cikar(bos, bos)`](../../tests/stdlib/ek/kripto.kem) · satır 16
+`hkdf_sha256_genislet` | Çıktı anahtarı üretir. | O(n) | Çağrılan işlev paniklerse | [`hkdf_sha256_genislet(prk, bos, 8161)`](../../tests/stdlib/ek/kripto.kem) · satır 17
 
 ## [stdlib/kripto/karma.kem](../../stdlib/kripto/karma.kem)
 

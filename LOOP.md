@@ -7803,7 +7803,7 @@
   (konukta komut/bayt, ARM64 / x86_64: genel GCM 498 → 121 / 685 → 179, SSH gönder 295 → 257 / 359 → 322, TLS gönder 207 → 174 / 261 → 227).
 - [x] **G760 [M] (hız, kapandı D-1757):** SSH paketinde süre artık HMAC'te: konukta komutların %44'ü `stdlib.kripto.karma.sha256_bayt` (bayt başına ~113 komut), %9'u
   `ssh_hmac`in bayt bayt kopyası; listelenen AES işlevleri %8. SHA-256 sözcük okuması ve kopyasız HMAC girdisi denenmeli.
-- [ ] **G761 [S] (bayat sınama):** `dalga33_sifreli_kahin.py` ve `dalga33_sifreli_fat_kahin.py` NVMe'ye yazmayı bekliyor; 22.12'deki iç disk salt okunur kuralından
+- [x] **G761 [S] (bayat sınama, kapandı D-1758):** `dalga33_sifreli_kahin.py` ve `dalga33_sifreli_fat_kahin.py` NVMe'ye yazmayı bekliyor; 22.12'deki iç disk salt okunur kuralından
   beri `HATA ic disk salt okunur` alır. Takımda değiller. Parola ve okuma yolu çalışıyor; yazma adımı kurulum akışına ya da USB diske taşınmalı.
 - **D-1756 · GCM ve SSH akışının gizli ara değerleri yine siliniyor:** D-1755'te etiket maskesi AES(J0), GHASH durumu, H, J0 ve akış blokları değer olarak dönen
   yapılara geçmiş, silme kalkmıştı. Ölçüldü (AArch64, -O2): iş bitince maskenin iki yarısı, son GHASH değeri ve akış blokları yığında duruyordu, ret yolunda da.
@@ -7818,4 +7818,15 @@
   Kapı `calistir_sha56`: FIPS 180-4, RFC 4231, `hashlib` ile rastgele ve 0-300 baytın her kesiminde eşlik, 8 bozma.
   Bellek taramasına HMAC anahtarı ve durumu eklendi. `tests/kripto_hiz` tek adım izi artık SHA-256, HMAC, GCM, TLS GCM ve SSH'ı da kapsar: yerel, konuk ve
   x86_64 için eniyilenmiş IR'da komut ve bellek adresleri gizliden bağımsız. x86_64 makine kodu ayrıca izlenmedi.
-- [ ] **G762 [S] (hız):** HKDF sağlayıcı işlevini her blokta ham anahtarla çağırır, `HmacSha256` durumunu kullanmaz; blok başına iki sıkıştırma fazla.
+- [x] **G762 [S] (hız, kapandı D-1759):** HKDF sağlayıcı işlevini her blokta ham anahtarla çağırır, `HmacSha256` durumunu kullanmaz; blok başına iki sıkıştırma fazla.
+- **D-1758 · Şifreli disk sınamaları çıkarılabilir bellekte (G761):** İç disk koruması değişmedi. `dalga33` `sifreli` ve `sifreli_fat` artık yazmayı ikinci USB bellekte
+  (`usb1p1`) ölçer: kilitliyken ret, yanlış parola reddi, yazma ve geri okuma, ham imajda düz metin bulunmaması, konakta çözülen dosyalar, `e2fsck`/`fsck.fat`.
+  Aynı şifreli bölüm NVMe'ye de konur: parola onu okumaya açar, yazma `HATA ic disk salt okunur` alır ve imajın özeti değişmez. Dört çekirdek bozması (diske düz metin
+  yazma, yanlış parolayı kabul, iç disk korumasını kaldırma, kilit reddini kaldırma) iki sınamada da kırmızı. `calistir_dalga33_x86` üçünü birden koşar (9P dahil 112 sn, yüklü makine).
+- **D-1759 · HKDF anahtar durumunu bir kez kurar (G762):** `hkdf_sha256_cikar(tuz, girdi)` ve `hkdf_sha256_genislet(prk, bilgi, n)` artık HMAC sağlayıcısı almaz. Parametre
+  yalnız `hmac_sha256` ile kullanılıyordu ve durumu taşıyamazdı. **İmza değişti**, depodaki bütün çağıranlar güncellendi. Önceki blok çıktının kendisinden okunur, kopyası yok.
+  ns, X925, en iyi, eski → yeni: çıkar 32 B 646 → 665, genişlet 32 B 749 → 700, 64 B 1579 → 1023, 256 B 6481 → 3090, 8160 B 211392 → 88880. Tek blokta kazanç yok.
+  Özet sözcükleri ve HMAC durumu silinir. `hmac_sha256_bitir` etiketin zincirdeki kopyasını da siler: HKDF'de etiket anahtardır ve yığında kalıyordu. `anahtar.kem` PRK ve girdi
+  kopyalarını siler. Bellek taramasına HKDF eklendi (PRK, HMAC durumu, çıktının verilmeyen ucu, çıktının ikinci kopyası; 4 bozma). `calistir_sha56`: RFC 5869 A.1-3,
+  Python `hmac` ile eşlik, 7 bozma. Eski kodla 5.000 rastgele girdi aynı. `kripto_hiz iz` HKDF'yi de kapsar: yerel, konuk ve x86_64 için eniyilenmiş IR'da iz gizliden bağımsız.
+  `calistir_ag227`nin x86_64 bölümü koşuldu ve yeşil. SSH tavanı D-1757'den sonra bayattı, indirildi (370/375 → 200/205; ölçülen 181/186 komut/bayt).

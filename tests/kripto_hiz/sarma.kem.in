@@ -5,6 +5,7 @@ kullan stdlib::kripto::sifre::{ chacha20_akis, poly1305_etiket, aead_chacha20_po
     aead_chacha20_poly1305_sifrele, aead_chacha20_poly1305_dogrula };
 
 kullan stdlib::kripto::karma::{ sha256_bayt, hmac_sha256 };
+kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
 kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
 kullan drivers::ag::tls_gcm::{ TlsGcm, tls_gcm_kur, tls_gcm, tls_gcm_sil };
 kullan drivers::ag::ssh::{ ssh_aralik };
@@ -48,6 +49,9 @@ genel işlev s_ac32(k: Dizi<sabitsüre<dtam32>>, n: Dizi<sabitsüre<dtam32>>, a:
 }
 genel işlev s_sha(m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam32>> { ver sha256_bayt(m, dizi_boyut(m)); }
 genel işlev s_hmac(k: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam32>> { ver hmac_sha256(k, dizi_boyut(k), m, dizi_boyut(m)); }
+genel işlev s_hkdf(k: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    eşleş hkdf_sha256_genislet(hkdf_sha256_cikar(k, m), m, 42) { tamam(z) => { ver z; } hata(h) => { ver dizi_olustur(0); } }
+}
 // Aşağıdakilerde ret boş dizidir.
 genel işlev s_gcm(k: Dizi<sabitsüre<dtam8>>, n: Dizi<sabitsüre<dtam8>>, a: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>, coz: tam32) -> Dizi<sabitsüre<dtam8>> {
     eğer coz != 0 {

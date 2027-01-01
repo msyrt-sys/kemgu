@@ -11,7 +11,7 @@ from olc227 import IS, mikro
 TAVAN = {
     True: dict(blok=220, ctr=285, gcm=140, poly=10, aead=55, ssh_y=130, ssh_a=140,
                tls_y=200, tls_a=205, cha_y=125, cha_a=125),
-    False: dict(blok=385, ctr=460, gcm=205, poly=13, aead=60, ssh_y=370, ssh_a=375,
+    False: dict(blok=385, ctr=460, gcm=205, poly=13, aead=60, ssh_y=200, ssh_a=205,
                 tls_y=260, tls_a=265, cha_y=125, cha_a=125),
 }
 

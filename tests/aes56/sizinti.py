@@ -1,4 +1,5 @@
-"""Etiket maskesi, H, GHASH durumu ve akış blokları iş bitince bellekte kalmamalı: şifreleme, çözme ve ret."""
+"""Etiket maskesi, H, GHASH durumu, akış blokları ve HKDF'nin ara anahtarı iş bitince bellekte kalmamalı: şifreleme, çözme ve ret."""
+from hmac import digest
 from pathlib import Path
 import random
 import shutil
@@ -10,7 +11,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 D = Path(__file__).resolve().parent
 GCM, TLS, SSH = 'drivers/kripto/aes_gcm.kem', 'drivers/ag/tls_gcm.kem', 'drivers/ag/ssh_sifre.kem'
-KARMA = 'stdlib/kripto/karma.kem'
+KARMA, HKDF = 'stdlib/kripto/karma.kem', 'stdlib/kripto/hkdf_sha256.kem'
 # (ad, dosya, silinen satır, kalması beklenen iğne)
 BOZMA = [
     ('gcm_g', GCM, '    aes_sil64(g);\n', 'maske'),
@@ -19,6 +20,10 @@ BOZMA = [
     ('ssh_w', SSH, '    aes_sil64(w);\n', 'akis'),
     ('ssh_hmac', SSH, '    hmac_sha256_sil(&s.hmac);\n', 'hmac_ic'),
     ('hmac_k', KARMA, '    sha256_sifirla(k);\n', 'hmac_k'),
+    ('hkdf_ozet', HKDF, ' o[i] = sabitsüre_olustur(0 olarak dtam32);', 'prk_s'),
+    ('hkdf_zincir', KARMA, '    c.zincir = sha256_ilk();\n', 'artan_s'),
+    ('hkdf_hmac', HKDF, '    hkdf_karma::hmac_sha256_sil(&h);\n    ver tamam', 'hmac_ic'),
+    ('hkdf_prk', 'drivers/kripto/gizli_kdf.kem', '    kripto_sil(prk);\n', 'prk'),
 ]
 
 
@@ -30,7 +35,7 @@ def kur(w, ad, bozma=None):
         p = agac/bozma[0]
         kod = p.read_text(encoding='utf-8')
         assert kod.count(bozma[1]) == 1, bozma
-        p.write_text(kod.replace(bozma[1], ''), encoding='utf-8', newline='')
+        p.write_text(kod.replace(bozma[1], '    ver tamam' if bozma[1].endswith('    ver tamam') else ''), encoding='utf-8', newline='')
     shutil.copy(D/'sizinti.kem.in', agac/'s.kem')
     ll = sp.run([Path('build/kemgu').resolve(), '--llvm', 's.kem'], cwd=agac, check=True, capture_output=True, timeout=60).stdout
     (agac/'s.ll').write_bytes(ll)
@@ -93,22 +98,63 @@ def kos(w, so, simge, coz, k, iv, a, b, degerler):
     return int(c[0]), [f'{x} {simge} {len(b)} {coz}' for x in c[1:]]
 
 
-def dene(w, so, simgeler=('s_gcm', 's_tls', 's_ssh')):
+def sozcuk(b):
+    """Büyük uçlu sözcüklerin bu makinenin belleğindeki hâli."""
+    return b''.join(b[i:i+4][::-1] for i in range(0, len(b), 4))
+
+
+def hmac_izleri(k):
+    """Dolgulu anahtardan sonraki iki zincir ve son dolgulu anahtar, küçük uçlu sözcüklerle."""
+    for ad, x in (('ic', 0x36), ('dis', 0x5c)):
+        p = bytes(y ^ x for y in k.ljust(64, b'\0'))
+        yield f'hmac_{ad}', b''.join(y.to_bytes(4, 'little') for y in sikistir(p))
+        if ad == 'dis':
+            yield 'hmac_k', sozcuk(p[:32])
+
+
+def hkdf(w, so, rng):
+    """Çıktı yalnız dönen dizide kalır. PRK, HMAC durumu ve son bloğun verilmeyen ucu hiçbir yerde kalmaz."""
+    kalan = []
+    for n in (16, 42, 104):
+        g, tuz, bilgi = (rng.randbytes(x) for x in (40, 20, 11))
+        prk = digest(tuz, g, 'sha256')
+        t, o = b'', []
+        for i in range(1, n//32+2):
+            t = digest(prk, t+bilgi+bytes([i]), 'sha256')
+            o.append(t)
+        ucu = (n % 32+7)//8*8
+        deger = [('prk', prk), ('prk_s', sozcuk(prk)), *hmac_izleri(prk), ('artan', t[ucu:]), ('artan_s', sozcuk(t)[ucu:])]
+        for i, x in enumerate(o):
+            dolu = min(32, (n-32*i)//8*8)
+            deger += [('cikti', x[:dolu]), ('cikti_s', sozcuk(x)[:dolu])]
+        igne = [ad+'='+bytes(255-y for y in b[i:i+8]).hex() for ad, b in deger for i in range(0, len(b), 8)]
+        c = sp.run([w/'sizinti', so, 's_hkdf', '0', *(x.hex() for x in (g, tuz, bilgi, bytes(n))), *igne],
+                   check=True, capture_output=True, text=True, timeout=60).stdout.splitlines()
+        assert int(c[0]) == n, c[0]
+        adet = n//32*4+n % 32//8
+        assert c.count('cikti öbek') >= adet, ('dönen çıktı görülmedi', n, c)
+        for _ in range(adet):
+            c.remove('cikti öbek')
+        kalan += [f'{x} s_hkdf {n}' for x in c[1:]]
+    return 3, kalan
+
+
+def dene(w, so, simgeler=('s_gcm', 's_tls', 's_ssh', 's_hkdf')):
     rng = random.Random(56)
     kalan = []
     adet = 0
     for simge in simgeler:
+        if simge == 's_hkdf':
+            a, k = hkdf(w, so, rng)
+            adet += a
+            kalan += k
+            continue
         for n, niv in ((16, 12), (200, 12), (100, 20)):
             k, iv, a, b = (rng.randbytes(t) for t in (16, niv, 5, n))
             if simge == 's_ssh':
                 iv, b = iv.ljust(16, b'\5')[:16], rng.randbytes(n//16*16)
                 deger = [('akis', ecb(k, artir(iv, i, 16))) for i in range(min(4, n//16))]
-                # Dolgulu anahtarlar ve onlardan sonraki zincir, bellekte küçük uçlu sözcüklerdir.
-                for ad, x in (('ic', 0x36), ('dis', 0x5c)):
-                    p = bytes(y ^ x for y in HMAC.ljust(64, b'\0'))
-                    deger.append((f'hmac_{ad}', b''.join(y.to_bytes(4, 'little') for y in sikistir(p))))
-                    if ad == 'dis':
-                        deger.append(('hmac_k', b''.join(p[i:i+4][::-1] for i in range(0, 32, 4))))
+                deger += hmac_izleri(HMAC)
                 for coz in range(1+(n == 16)):
                     boy, iz = kos(w, so, simge, coz, k, iv, a, b, deger)
                     assert boy == len(b)+32*(1-coz), boy
@@ -145,7 +191,7 @@ def kapi(w):
     adet, kalan = dene(w, kur(w, 'saglam'))
     assert not kalan, kalan
     for ad, dosya, satir, beklenen in BOZMA:
-        simge = {GCM: 's_gcm', TLS: 's_tls', SSH: 's_ssh', KARMA: 's_ssh'}[dosya]
+        simge = {GCM: 's_gcm', TLS: 's_tls', SSH: 's_ssh', KARMA: 's_ssh'}.get(dosya) if not ad.startswith('hkdf') else 's_hkdf'
         _, kalan = dene(w, kur(w, ad, (dosya, satir)), (simge,))
         assert any(x.startswith(beklenen+' ') for x in kalan), (ad, kalan)
         print(ad, 'kalan iz', len(kalan))

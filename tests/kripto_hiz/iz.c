@@ -18,10 +18,10 @@
 
 typedef struct { void *v; int32_t n, kap, en; void *b; } D;
 static const char *AD[] = { "x25519", "açık anahtar", "imza", "akış 2100 B", "Poly1305 300 B", "AEAD 700 B", "SHA-512 300 B",
-    "SHA-256 300 B", "HMAC-SHA-256 300 B", "AES-GCM kapama", "AES-GCM açma", "AES-GCM ret", "TLS GCM kapama", "TLS GCM açma", "TLS GCM ret",
+    "SHA-256 300 B", "HMAC-SHA-256 300 B", "HKDF 42 B", "AES-GCM kapama", "AES-GCM açma", "AES-GCM ret", "TLS GCM kapama", "TLS GCM açma", "TLS GCM ret",
     "SSH kapama", "SSH açma", "SSH ret",
     "kontrol: gizli indis", "kontrol: gizli dal", "kontrol: gizli seçim", "kontrol: gizli bölen" };
-enum { GCM = 9, KONTROL = 18, IS = KONTROL + 4 };
+enum { GCM = 10, KONTROL = 19, IS = KONTROL + 4 };
 static volatile uint8_t tablo[4096]; static volatile int son;
 
 static void cocuk(const char *yol, int is, int tohum) {
@@ -37,7 +37,7 @@ static void cocuk(const char *yol, int is, int tohum) {
     void *b = ((void *(*)(void))dlsym(h, "kdl_bolge_olustur"))();
     static uint8_t u8[32] = { 9 };
     D T = { t, 32, 32, 1, 0 }, U = { u8, 32, 32, 1, 0 }, K = { t, 8, 8, 4, 0 }, N = { iv, 3, 3, 4, 0 }, E = { e, 4, 4, 4, 0 }, M = { m, 300, 300, 1, 0 }, C = { c, 300, 300, 1, 0 };
-    const char *simge[] = { "s_x25519", "s_acik", "s_imzala", "s_akis", "s_poly", "s_kapat", "s_ozet", "s_sha", "s_hmac",
+    const char *simge[] = { "s_x25519", "s_acik", "s_imzala", "s_akis", "s_poly", "s_kapat", "s_ozet", "s_sha", "s_hmac", "s_hkdf",
         "s_gcm", "s_gcm", "s_gcm", "s_tls", "s_tls", "s_tls", "s_ssh", "s_ssh", "s_ssh" };
     void *f = is < KONTROL ? dlsym(h, simge[is]) : NULL;
     if (is < KONTROL && !f) _exit(9);
@@ -74,6 +74,7 @@ static void cocuk(const char *yol, int is, int tohum) {
     case 6: ((D *(*)(void *, D *))f)(b, &M); break;
     case 7: ((D *(*)(void *, D *))f)(b, &M); break;
     case 8: ((D *(*)(void *, D *, D *))f)(b, &T, &M); break;
+    case 9: ((D *(*)(void *, D *, D *))f)(b, &T, &M); break;
     case KONTROL: son = tablo[t[3]]; break;
     case KONTROL + 1: if (t[3] & 1) son = 1; else tablo[5] = 2; break;
     case KONTROL + 2: __asm__ volatile("cmp %w1, #1\n csel %w0, %w1, wzr, eq" : "=r"(e[0]) : "r"(t[3] & 1) : "cc"); break;

@@ -13,8 +13,8 @@ işlev main() -> tam32 {
     eğer değil boy_hatasi(ed25519_acik_anahtar(sha512_ozet, bos)) { ver 2; }
     eğer değil boy_hatasi(ed25519_imzala(sha512_ozet, bos, bos)) { ver 3; }
     eğer ed25519_dogrula(sha512_ozet, bos, bos, bos) { ver 4; }
-    değişken prk: Dizi<sabitsüre<dtam8>> = hkdf_sha256_cikar(hmac_sha256, bos, bos);
-    eğer değil boy_hatasi(hkdf_sha256_genislet(hmac_sha256, prk, bos, 8161)) { ver 5; }
+    değişken prk: Dizi<sabitsüre<dtam8>> = hkdf_sha256_cikar(bos, bos);
+    eğer değil boy_hatasi(hkdf_sha256_genislet(prk, bos, 8161)) { ver 5; }
     // Python hashlib.sha384(b'').digest_size, hashlib.sha512(b'').digest_size
     eğer dizi_boyut(sha384_ozet(bos)) != 48 veya dizi_boyut(hmac_sha512(bos, bos)) != 64 { ver 6; }
     eşleş rastgele_aygit_ac(prk, sha256_bayt, chacha20_blok) {

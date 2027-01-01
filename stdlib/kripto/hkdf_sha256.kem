@@ -1,37 +1,49 @@
-// RFC 5869. Çağıran kripto biriminin HMAC-SHA256 sağlayıcısını geçirir.
-işlev hkdf256_baytlar(h: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam8>> {
-    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(32);
-    için v: h {
-        dizi_ekle(b,(v>>24) olarak sabitsüre<dtam8>);
-        dizi_ekle(b,(v>>16) olarak sabitsüre<dtam8>);
-        dizi_ekle(b,(v>>8) olarak sabitsüre<dtam8>);
-        dizi_ekle(b,v olarak sabitsüre<dtam8>);
+// RFC 5869, HMAC-SHA256 ile. HMAC durumu her anahtar için bir kez kurulur.
+// Blok özetlerinin sözcükleri ve HMAC durumu iş bitince silinir, dönen diziyi çağıran siler.
+// Takma ad, kitaplığın tek dosyada birleştirildiği derlemede adların çakışmasını önler.
+kullan stdlib::kripto::karma olarak hkdf_karma;
+
+// HMAC'i kapatır, özetin ilk n baytını (en çok 32) b'ye ekler.
+işlev hkdf256_kapat(h: &hkdf_karma::HmacSha256, c: &değişken hkdf_karma::Sha256, b: Dizi<sabitsüre<dtam8>>, n: tam32) {
+    değişken o: Dizi<sabitsüre<dtam32>> = hkdf_karma::hmac_sha256_bitir(h, c);
+    değişken i: tam32 = 0;
+    iken i < 32 ve i < n {
+        dizi_ekle(b, (o[i / 4] >> (24 - 8 * (i % 4))) olarak sabitsüre<dtam8>);
+        i = i + 1;
     }
-    ver b;
+    i = 0;
+    iken i < dizi_boyut(o) { o[i] = sabitsüre_olustur(0 olarak dtam32); i = i + 1; }
 }
 
-genel işlev hkdf_sha256_cikar(hmac: işlev(Dizi<sabitsüre<dtam8>>,tam32,Dizi<sabitsüre<dtam8>>,tam32) -> Dizi<sabitsüre<dtam32>>,
-        tuz: Dizi<sabitsüre<dtam8>>,girdi: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+genel işlev hkdf_sha256_cikar(tuz: Dizi<sabitsüre<dtam8>>, girdi: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
     // HMAC boş anahtarı sıfırla doldurur; eksik tuz HashLen sıfırla eşdeğerdir.
-    ver hkdf256_baytlar(hmac(tuz,dizi_boyut(tuz),girdi,dizi_boyut(girdi)));
+    değişken prk: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    değişken h: hkdf_karma::HmacSha256 = hkdf_karma::hmac_sha256_kur(tuz, dizi_boyut(tuz));
+    değişken c: hkdf_karma::Sha256 = hkdf_karma::hmac_sha256_basla(&h);
+    hkdf_karma::sha256_ekle(&değişken c, girdi, 0, dizi_boyut(girdi));
+    hkdf256_kapat(&h, &değişken c, prk, 32);
+    hkdf_karma::hmac_sha256_sil(&h);
+    ver prk;
 }
 
-genel işlev hkdf_sha256_genislet(hmac: işlev(Dizi<sabitsüre<dtam8>>,tam32,Dizi<sabitsüre<dtam8>>,tam32) -> Dizi<sabitsüre<dtam32>>,
-        prk: Dizi<sabitsüre<dtam8>>,bilgi: Dizi<sabitsüre<dtam8>>,n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
-    eğer dizi_boyut(prk)<32 { ver hata("HKDF PRK boyu"); }
-    eğer n<0 veya n>8160 { ver hata("HKDF cikti boyu"); }
-    değişken cikti: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
-    değişken onceki: Dizi<sabitsüre<dtam8>> =[];
-    değişken sayac: tam32=1;
-    iken dizi_boyut(cikti)<n {
-        değişken mesaj: Dizi<sabitsüre<dtam8>> =[];
-        için b: onceki { dizi_ekle(mesaj,b); }
-        için b: bilgi { dizi_ekle(mesaj,b); }
-        dizi_ekle(mesaj,sabitsüre_olustur(sayac olarak dtam8));
-        onceki=hkdf256_baytlar(hmac(prk,dizi_boyut(prk),mesaj,dizi_boyut(mesaj)));
-        değişken i: tam32=0;
-        iken i<32 ve dizi_boyut(cikti)<n { dizi_ekle(cikti,onceki[i]); i=i+1; }
-        sayac=sayac+1;
+genel işlev hkdf_sha256_genislet(prk: Dizi<sabitsüre<dtam8>>, bilgi: Dizi<sabitsüre<dtam8>>,
+        n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>, metin> {
+    eğer dizi_boyut(prk) < 32 { ver hata("HKDF PRK boyu"); }
+    eğer n < 0 veya n > 8160 { ver hata("HKDF cikti boyu"); }
+    değişken cikti: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken h: hkdf_karma::HmacSha256 = hkdf_karma::hmac_sha256_kur(prk, dizi_boyut(prk));
+    değişken sayac: Dizi<dtam8> = [0];
+    değişken bas: tam32 = 0;
+    iken bas < n {
+        değişken c: hkdf_karma::Sha256 = hkdf_karma::hmac_sha256_basla(&h);
+        // Önceki blok zaten çıktının sonundadır.
+        eğer bas > 0 { hkdf_karma::sha256_ekle(&değişken c, cikti, bas - 32, 32); }
+        hkdf_karma::sha256_ekle(&değişken c, bilgi, 0, dizi_boyut(bilgi));
+        sayac[0] = (bas / 32 + 1) olarak dtam8;
+        hkdf_karma::sha256_ekle_acik(&değişken c, sayac, 0, 1);
+        hkdf256_kapat(&h, &değişken c, cikti, n - bas);
+        bas = bas + 32;
     }
+    hkdf_karma::hmac_sha256_sil(&h);
     ver tamam(cikti);
 }
