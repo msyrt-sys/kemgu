@@ -66,4 +66,6 @@ SEKILLER = {
     "eger": lambda n: ana("değişken t: tam32 = 0;\n" + tekrar(n, "eğer t == # { t = t + 1; }\n")),
     "generic": lambda n: "işlev f<T>(x: T) -> T { ver x; }\n" + tekrar(n, "yapı A# { v: tam32; }\n")
         + ana(tekrar(n, "f::<A#>(A# { v: # });\n")),
+    "sabit-zincir": lambda n: "sabit S0: tam32 = 0;\n" + "".join(f"sabit S{i}: tam32 = S{i-1} + 1;\n" for i in range(1, n)) + ana(""),
+    "generic-yapi": lambda n: "yapı K<T> { v: T; }\n" + tekrar(n, "yapı Y# { v: tam32; }\nişlev f#(k: K<Y#>) -> tam32 { ver k.v.v; }\n") + ana(""),
 }

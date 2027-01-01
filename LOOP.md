@@ -7757,3 +7757,12 @@
 - **Geçici çekirdek bloğu (sınama):** `omur151` ve `uzun284` HP takımında birer kez 65.632 baytlık "çekirdek artışı" verdi.
   Kaynağı ağ pompasının geçici bloğu: QMP örneği ayırmanın ortasına denk geliyor, değer 50 ms sonra tabana dönüyor.
   `uzun284` iki uçta yedi örneğin en azını, `omur151` `gecici_blok` kuralını kullanır. Kalıcı artış iki yerde de kırmızıdır.
+- **D-1745 (sabit döngüsü ve generic yapı araması):** iki arama daha kareseldi. `sabit_gez` her sabitten bütün zinciri
+  yeniden yürüyordu; döngüde olmadığı kanıtlanan sabit artık yeniden gezilmez (4.000'lik zincir 7,6 → 0,005 sn). Kanıt yalnız
+  aynı taraftaki kök için geçer: içe aktarılan kopyada adlar başka çözülür. `mono_bul` `dz_ilk` dizinine bağlandı.
+  Eski ve yeni derleyici 6.000 rastgele sabit programında (2.326'sı E012) ve 2.425 korpus dosyasında aynı tanıyı, korpusta aynı
+  IR'ı verdi. `girdi98`e `sabit-zincir` ve `generic-yapi` eklendi. Açık: kullanımı tanımından önce gelen zincir hâlâ karesel
+  (4.000 sabit 0,5 sn).
+- **Güç kesintisi ölçümü (01.01, HP, `84cafeb41`):** `DALGA23_ADET=3000 calistir_bm_x86_disk` rc=0. 3000 kesinti, hata 0; 2.116 kez
+  günlük onarımı, 388 kez ayna ayrışması onarıldı, her birinden sonra fsck temiz. Tohum 23015..26014, 6.017 sn. Kurulum, güncelleme
+  ve kurtarma sırasındaki kesintiler bu ölçümde yok.
