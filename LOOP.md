@@ -7792,3 +7792,6 @@
 - **D-1801 (H3.3, açık bulgu sayımı):** sayım kalın yazılan kimliği, "SESSİZ varsayılan", "SESSİZ kayıp" ve "GÜVENLİK" etiketini, girintili devam satırını görmüyordu.
   Kapalı kaydın altında aynı kimliğin açık satırı artık çelişki sayılır; yeniden açan satır "yeniden açıldı" yazar. Kimliği okunamayan etiketli görev de
   sayılır. G287, G399 ve G443 ölçülerek kapandı. G386, G396, G441, G500 yeniden üretildi, açık. Kitaplık bulguları G810 ve G811 eklendi.
+- **D-1802 (H0.6, C oranı):** HP ve CI'da "ölçülemedi" satırının ardından `DERLEME OK` geliyordu, yani C oranı yalnız Spark'ta ölçülüyordu. Tabanı olmayan makine
+  artık a37898d54'ün C derleyicisini kendisi kurar (`gcc -std=c11 -O2`) ve iki derleyiciyi dönüşümlü ölçer. Kurulamıyorsa dört `ÖLÇÜLMEDİ` satırı sayılır. Spark'ta
+  yabancı makine gibi koşulan deneme (yük altında, tek tur): LLVM süresi 0,526, belleği 1,05, denetim süresi 0,91, belleği 1,088. x86_64 oranı henüz ölçülmedi.

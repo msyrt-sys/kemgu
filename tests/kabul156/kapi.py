@@ -20,6 +20,7 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kabul"))
 import durum
 import kanit
+from atlama import olculmeyenler
 from durum import c_son, dis, dil_kaniti as dil
 
 
@@ -66,12 +67,54 @@ class Oran(unittest.TestCase):
                     hatalar = c_son.denetle(td, lambda: (v["makine"], [0]))
                 self.assertEqual([h.split()[0] for h in hatalar], [ad] if ad else [])
                 self.assertEqual("C-SON-SERT" in log.getvalue(), not ad)
-            olc.reset_mock()
+
+    def test_yerinde(self):
+        """Tabanı olmayan makinede C aynı yerde kurulur. Kurulamazsa dört oran ÖLÇÜLMEDİ sayılır."""
+        def kos(oran, github=False, kur=None, coken=False):
+            def olc(ikili, dizin, cpu, kip, tekrar=c_son.TEKRAR):
+                if tekrar == 0:
+                    return []
+                if coken:
+                    raise subprocess.CalledProcessError(139, "codegen")
+                i = 2*c_son.KIPLER.index(kip)
+                return [[[oran[i], oran[i+1]]]*tekrar, [[100, 100]]*tekrar]
             log = StringIO()
-            with redirect_stdout(log):
-                c_son.denetle(td, lambda: ("yabancı", [0]))
-            olc.assert_not_called()
-            self.assertIn("ölçülemedi", log.getvalue())
+            with (TemporaryDirectory() as td, redirect_stdout(log), patch.object(c_son.sys, "platform", "linux"),
+                  patch.dict(os.environ, {"RUNNER_ENVIRONMENT": "github-hosted" if github else ""}),
+                  patch.object(c_son.subprocess, "run", return_value=Mock(returncode=0)),
+                  patch.object(c_son, "hazirla"), patch.object(c_son, "c_kur", side_effect=kur),
+                  patch.object(c_son, "olc", side_effect=olc) as cagri):
+                sorun = c_son.denetle(td, lambda: ("x86_64 deneme", [0]))
+            return sorun, log.getvalue() + "DERLEME OK build/derleme_olcum.json", cagri.call_count
+        sorun, log, adet = kos((100, 125, 100, 125))
+        self.assertEqual((sorun, adet), ([], 4))     # iki yetenek çağrısı ve tek tur
+        for ad, d in (("H0.1", "karşılandı"), ("H0.2", "karşılandı"), ("H0.3", "ölçülmüyor"), ("H0.4", "karşılandı"),
+                      ("H0.6", "karşılandı"), ("H1.12", "karşılandı")):
+            self.assertEqual(c_son.karar(ad, log)[0], d, ad)
+        # Her aşım hatadır, ama ancak bütün turlar bitince.
+        for i, ad in enumerate(c_son.MADDELER):
+            sorun, log, adet = kos([x+(i == j) for j, x in enumerate((100, 125, 100, 125))])
+            self.assertEqual(([s.split()[0] for s in sorun], adet), ([ad], 2+2*c_son.YERINDE_TUR))
+            self.assertEqual(c_son.karar("H0.6", log)[0], "açık")
+        self.assertEqual(kos((100, 125, 125, 125), True)[0], [])
+        self.assertTrue(kos((100, 125, 126, 125), True)[0])
+        # Çöken KEMGU ölçülmedi sayılmaz.
+        with self.assertRaises(subprocess.CalledProcessError):
+            kos((1, 1, 1, 1), coken=True)
+        sorun, log, _ = kos((1, 1, 1, 1), kur=ValueError("gcc (13) yok"))
+        self.assertEqual((sorun, len(olculmeyenler(log))), ([], 4))
+        self.assertEqual(kanit.hata(kanit.Kanit("2026-12-31", "a"*40, "g", log, 0)), "")
+        for ad in (*c_son.MADDELER, "H0.6", "H1.12"):
+            self.assertEqual(c_son.karar(ad, log)[0], "ölçülmüyor")
+
+    def test_yerinde_bozuk(self):
+        v = dict(makine="x", sinif="yerel", taban=c_son.kimlik(c_son.TABAN), llvm=[[1, 1]]*7, check=[[1, 1]]*7,
+                 yerinde=dict(derleyici=c_son.TABAN["derleyici"], llvm=[[1, 1]]*7, check=[[1, 1]]*7))
+        self.assertEqual(c_son.karar("H0.6", c_gunluk(v))[0], "karşılandı")
+        for bozuk in (dict(v, makine=c_son.TABAN["makine"]), dict(v, sinif="Spark"), dict(v, llvm=[[1, 1]]*8),
+                      dict(v, yerinde=dict(v["yerinde"], derleyici="a"*40)), dict(v, taban="eski"),
+                      dict(v, yerinde=dict(v["yerinde"], check=[[1, 1]]*14)), dict(v, llvm=[], check=[])):
+            self.assertEqual(c_son.karar("H0.6", c_gunluk(bozuk))[0], "ölçülmüyor")
 
     def test_iki_kat(self):
         v = ornek_c()
@@ -350,7 +393,7 @@ class Takim(unittest.TestCase):
                 "\nkabuk --llvm rss_kib 156250 (tohum 111222)"),
             calistir_tohum_prova="Sabit nokta GEÇTİ: src yok, örnek\nDepo tohumları GEÇTİ: örnek",
             calistir_codegen_bootstrap="=== kendini derleme sabit noktası: 9999 IR satırı birebir, örnek ===",
-            calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 18\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
+            calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 22\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
             calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 46 sözcüğün tamamı gramerde geçiyor ===")
         return gunluk
 
@@ -358,7 +401,7 @@ class Takim(unittest.TestCase):
         s = self.ornek()["calistir_kabul155"]
         m = {"kapi": "calistir_kabul155"}
         self.assertTrue(kanit.dogrula(m, s))
-        self.assertFalse(kanit.dogrula(m, s.replace("SABOTAJ156 OK 18", "SABOTAJ156 OK 1")))
+        self.assertFalse(kanit.dogrula(m, s.replace("SABOTAJ156 OK 22", "SABOTAJ156 OK 1")))
 
     def test_cli(self):
         gunluk = self.ornek()
@@ -386,7 +429,7 @@ class Takim(unittest.TestCase):
             kayit[ad] = kotu
             self.assertIn(ad, kanit.tum_takim(self.gerekli, kayit, self.g6))
         kayit[ad] = once
-        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL156 OK\nSABOTAJ156 OK 18\nKABUL155 OK")
+        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL156 OK\nSABOTAJ156 OK 22\nKABUL155 OK")
         self.assertIn("derleyici", kanit.tum_takim(self.gerekli, kayit, self.g6))
 
     def test_dil_ortak_kanit(self):
@@ -402,7 +445,7 @@ class Takim(unittest.TestCase):
             "calistir_garanti": f"GARANTI OK: {a+b+c} program ({a} ihlal, {b} modul, {c} gecerli), "
                                 "25531 sargili, 0 bilinen acik, 0 hata",
             "calistir_dilkural129": f"{veri['kural']} DT, {veri['cumle']} cümle, 1 taban boşluğu\n1 örnek, 1.00 sn",
-            "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 18\nKABUL155 OK",
+            "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 22\nKABUL155 OK",
         }
         kayit = {k: replace(self.g6, gunluk=s) for k, s in metinler.items()}
         for ad in ("H2.3", "H3.2", "H3.3"):

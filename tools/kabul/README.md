@@ -114,6 +114,12 @@ Sayı yokken eksiksiz kayıt dahi kullanıcı kararı bekler.
   Tohum ölçümü ayrı kalır. Girdiyi içermeyen sığ kopyada ve farklı
   makinede bu karşılaştırma ölçülemez. H0.6 dört zorunlu eşik için
   `C-SON-SERT 4/4` de ister. Derleme kapısı başarısızsa kabul verilmez.
+  Spark'ın tabanı kayıtlıdır. Başka makinede (HP, CI) son C derleyicisi git
+  arşivinden orada kurulur, iki derleyici aynı çekirdekte dönüşümlü ölçülür.
+  Aşım ancak beş tur biterse hatadır. H0.3 yalnız Spark ölçümüyle
+  karşılanır. C kurulamazsa her madde için
+  `ÖLÇÜLMEDİ (neden): C-SON H0.n` yazılır. Kapı yeşil kalır, madde
+  "ölçülmüyor" olur, durum.py ve koşucu bu satırları sayar.
 - H1.6 için `KAPI dalgaNN-AD rc=0` biçimi de desteklenir. Üç takımın
   make grafında tarifi olan bütün kapıların tekil sonuçları, dolu
   günlükleri ve aynı commit için fiziksel G6-tam kaydı gerekir.

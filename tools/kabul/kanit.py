@@ -217,7 +217,7 @@ def dogrula(m, metin):
         "kilavuz": (r"QEMU kılavuz: [1-9]\d* komut ve çıktı eşit",),
         "belge_baglari": (r"Belge envanteri: [1-9]\d* belge, .+",),
         "belge_kapisi": (r"=== belge/ölçüm kapısı: ([1-9]\d*)/\1 kaçış kolu ölçülüyor ===",),
-        "kabul155": (r"KABUL155 OK", r"KABUL156 OK", r"SABOTAJ156 OK 18"),
+        "kabul155": (r"KABUL155 OK", r"KABUL156 OK", r"SABOTAJ156 OK 22"),
     }
     return ad in desenler and all(re.search("^"+d+"$", metin, re.M) for d in desenler[ad])
 

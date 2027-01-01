@@ -21,6 +21,7 @@ from make_tarifleri import tarifleri_oku
 
 sys.path.insert(0, str(KOK / "test/olcum"))
 import c_son
+from atlama import olculmeyenler
 import dil_kaniti
 import dis_kayit as dis
 import kayit as defter
@@ -235,6 +236,9 @@ def rapor(dosya=None, kayitli=False):
             satir["eksik_birlesmeler"] = dis.eksikler(satir["kayitlar"], gecmis)
             satir["main_gecmisi"] = len(gecmis)
             satir["ardisik_esik"] = sinir
+        # Yeşil kapının bu koşuda ölçemediği ölçütler. H1.6 bütün takımınkini taşır.
+        adlar = sorted(gerekli & kayit.keys()) if ad == "H1.6" else [m["kapi"]] if m["kapi"] in kayit else []
+        satir["olculmeyen"] = [s for k in adlar for s in olculmeyenler(kayit[k].gunluk)]
         sonuc.append(satir)
     return sonuc
 
@@ -273,6 +277,9 @@ def terminal(sonuclar):
                 print("       D-984 sonrası yerel main birleşmesi bulunamadı")
             for sha in m["eksik_birlesmeler"]:
                 print("       Eksik main birleşmesi", sha)
+    olculmeyen = {s: None for m in sonuclar for s in m["olculmeyen"]}
+    if olculmeyen:
+        print(f"{len(olculmeyen)} ölçüt yeşil kapıda ÖLÇÜLMEDİ", *olculmeyen, sep="\n       ")
     sayi = Counter(m["durum"] for m in sonuclar)
     print(" · ".join(f"{sayi[d]} {d}" for d in DURUMLAR))
 

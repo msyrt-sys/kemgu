@@ -9,10 +9,14 @@ from kapi import c_son, dil, dis
 # İşlev, tekil eski ifade, derlenebilir bozuk ifade, bunu yakalaması gereken sınama.
 BOZ = (
     (c_son.asimlar, "a * 100 > b * t", "False", kapi.Oran.test_dort_sert_sinir),
-    (c_son.denetle, "return sorun", "return []", kapi.Oran.test_olcum_yolu),
+    (c_son.bildir, "return sorun", "return []", kapi.Oran.test_olcum_yolu),
     (c_son.karar, "t = 200", "t = 201", kapi.Oran.test_iki_kat),
     (c_son.oranlar, 'veri["makine"] != taban["makine"]', "False", kapi.Oran.test_yabanci_ve_eksik),
     (c_son.ozet, "n <= 0", "n < 0", kapi.Oran.test_yabanci_ve_eksik),
+    (c_son.olculmedi, "for ad in MADDELER:", "for ad in MADDELER[:1]:", kapi.Oran.test_yerinde),
+    (c_son.yerinde_olc, "if not asimlar(oranlar(veri)):", "if True:", kapi.Oran.test_yerinde),
+    (c_son.karar, 'ad == "H0.3" and', "False and", kapi.Oran.test_yerinde),
+    (c_son.yerinde_oranlar, 'c["derleyici"] != TABAN["derleyici"]', "False", kapi.Oran.test_yerinde_bozuk),
     (kapi.kanit.hata, "KIRMIZI.search(k.gunluk)", "None", kapi.Gunluk.test_gercek_kirmizi),
     (kapi.kanit.hata, "atlamalar(k.gunluk)", "None", kapi.Gunluk.test_atlama),
     (kapi.kanit.hata, "if m := KIRMIZI.search(k.gunluk):", "if m := re.search('(?i)hata|atlandi', k.gunluk):",

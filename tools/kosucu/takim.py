@@ -16,7 +16,7 @@ from tempfile import mkdtemp
 from time import monotonic
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
-from atlama import SATIR
+from atlama import SATIR, olculmeyenler
 from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku
 from siniflar import KOK, agac, dogrula
 from olcum import cpu_ornekleme, kaynaklari_yaz
@@ -259,6 +259,11 @@ def birlestir(cikti, parcalar, siniflar, hatalar, yedekler):
         sonuc = json.loads((dizin / "sonuc.json").read_text(encoding="utf-8"))
         with (dizin / "make.log").open(encoding="utf-8", errors="replace") as log:
             atlas = list(atlama_satirlari(log))
+            log.seek(0)
+            olculmeyen = olculmeyenler(log.read())
+        if olculmeyen:
+            # Kapıyı düşürmez (makine farkı), ama yeşil özetin içinde kaybolmaz.
+            print(f"{parca.ad} · ölçülemeyen ölçüt ({len(olculmeyen)})", *olculmeyen, sep="\n", flush=True)
         if atlas:
             print(f"{parca.ad} · önkoşul yüzünden atlama ({len(atlas)})", *atlas, sep="\n", flush=True)
             basarisiz = True
