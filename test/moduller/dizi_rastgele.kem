@@ -1,0 +1,48 @@
+// [D-1780] `dizi::Liste` üstünde rastgele işlem dizisi. Karşılaştırılan model dilin kendi sınır denetimli `Dizi`sidir.
+kullan dizi;
+
+işlev sonraki(t: tam64) -> tam64 { ver (t * 1103515245 + 12345) & 2147483647; }
+
+işlev tur(tohum: tam64, adim: tam32) -> tam32 {
+    değişken l: dizi::Liste<tam64> = dizi::oluştur(yetki_olustur(3, 3));
+    değişken model: Dizi<tam64> = [];
+    değişken t = tohum;
+    değişken i = 0;
+    iken i < adim {
+        t = sonraki(t);
+        değişken iş = (t >> 8) % 8;
+        t = sonraki(t);
+        değişken x = t >> 4;
+        değişken n = dizi_boyut(model) olarak tam64;
+        eğer iş < 4 {
+            dizi::ekle(&değişken l, yetki_olustur(3, 3), x << 20);
+            dizi_ekle(model, x << 20);
+        } değilse eğer iş < 7 {
+            // -n-2 .. 2n+1: eksi, içeride ve ötede.
+            değişken k = x % (3 * n + 4) - n - 2;
+            değişken bek: tam64 = -5;
+            eğer k >= 0 ve k < n { bek = model[k olarak tam32]; }
+            eğer dizi::al(&l, k, -5) != bek { ver 1; }
+        } değilse {
+            dizi::kapasiteAyır(&değişken l, yetki_olustur(3, 3), x % (2 * n + 3));
+        }
+        eğer dizi::boy(&l) != (dizi_boyut(model) olarak tam64) { ver 2; }
+        i = i + 1;
+    }
+    i = 0;
+    iken i < dizi_boyut(model) {
+        eğer dizi::al(&l, i olarak tam64, -5) != model[i] { ver 3; }
+        i = i + 1;
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken s: tam64 = 1;
+    iken s <= 200 {
+        değişken r = tur(s * 7919, 60);
+        eğer r != 0 { yazdir_tam(s olarak tam32); ver r; }
+        s = s + 1;
+    }
+    ver 42;
+}

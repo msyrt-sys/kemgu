@@ -48,6 +48,7 @@ standart hatada iki satır görünür: önce aşağıdaki ileti, sonra `PANIK: s
 | `mat_carp`, `mat_transpoze`, `mat_iz`e dizinin boyuna uymayan satır ve sütun | `PANIK: matris boyutu diziye uymuyor (<işlev>)` |
 | `mat_al`, `mat_yaz`a dizinin boyunu bölmeyen sütun | `PANIK: matris boyutu diziye uymuyor (mat_al, mat_yaz)` |
 | `mat_topla`da farklı boylar | `PANIK: matris boylari farkli (mat_topla)` |
+| `dizi::kapasiteAyır`da eksi kapasite ([kütüphane/dizi.kem](../../kütüphane/dizi.kem)) | `PANIK: liste kapasitesi gecersiz (kapasiteAyır)` |
 | `tablo_olustur`da 715827882'den büyük kapasite | `PANIK: tablo kapasitesi cok buyuk (tablo_olustur)` |
 
 İleti kaynağı [LLVM üretimi](../../selfhost/codegen.kem), [dizi işlemleri](../../runtime/kdl_dizi.inc)
