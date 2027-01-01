@@ -44,38 +44,56 @@ BAGLAR = (
     ("MMIO/yetki", "BEL-003.05", "Y iki", "CP005", "10/p08_bel_yetki_abi", "CP005:9"),
 )
 G_KURAL = {"G358": "TIP-010", "G386": "ES-001", "G396": "MOD-002.24", "G399": "TIP-002.08",
-           "G367": "TIP-007", "G375": "BEL-001", "G62": "MOD-002"}
+           "G367": "TIP-007", "G375": "BEL-001", "G62": "MOD-002", "G500": "MOD-002",
+           "G810": "kitaplık", "G811": "kitaplık"}
 KAPILAR = ("calistir_dil_tanimi", "calistir_dilkural129", "calistir_garanti",
            "calistir_inceleme", "calistir_kabul155")
 
 
+CELISKI = "hem kapalı hem açık yazılı"
+GOREV = re.compile(r"^- \[([ x~])\] (?:\(.*?\) )?\W*(G\d+)\b(.*)", re.S)
+
+
 def aciklar(satirlar):
-    # G kayıtları Günlük'te de sürüyor. Yalnız görev satırlarını ayrıştır.
+    # G kayıtları Günlük'te de sürüyor. Yalnız görev satırlarını ve girintili devamlarını ayrıştır.
     # Kapanışın parantezinde başka G numarası olabilir (G373 ve G386).
-    acik = {}
+    acik, kapali, gorevler = {}, set(), []
+    for no, s in enumerate(satirlar, 1):
+        if s.startswith(("- [ ]", "- [~]", "- [x]")):
+            gorevler.append([no, s])
+        elif s.startswith("  ") and gorevler and gorevler[-1]:
+            gorevler[-1][1] += " " + s
+        elif gorevler and gorevler[-1]:
+            gorevler.append(None)     # başka madde ya da boş satır görevi bitirir
     kayit_var = False
-    for s in satirlar:
-        if not s.startswith(("- [ ]", "- [~]", "- [x]")):
-            continue
-        m = re.match(r"^- \[([ x~])\] (?:\(.*?\) )?(G\d+)\b(.*)", s)
+    for no, s in filter(None, gorevler):
+        m = GOREV.match(s)
         if not m:
+            # Kimliği okunamayan açık görev kaybolmasın: sınıf etiketi varsa sessiz() onu da sayar.
+            if not s.startswith("- [x]"):
+                acik[f"kimliksiz:{no}"] = s
             continue
         kayit_var = True
         durum, ad, metin = m.groups()
         if durum == "x":
             acik.pop(ad, None)
+            kapali.add(ad)
         else:
-            acik[ad] = metin
+            # Kapanmış kimliğin yeniden açıldığını satırın kendisi söylemeli. Yoksa ikisinden biri bayattır.
+            acik[ad] = metin if ad not in kapali or "yeniden açıldı" in metin else CELISKI
     if not kayit_var:
         raise ValueError("LOOP içinde G görev kaydı bulunamadı")
     return acik
 
 
+# Yanlış retlerin ve açıkça bildirilen üretim hatalarının sınıfı ayrıdır. "Sessizce" sözcüğü sınıf değildir.
+SESSIZ = re.compile(r"sess[iı]z (?:yanl[iı]ş|varsay[iı]lan|kay[iı]p)|sessiz yanlis|yanl[iı][şs] kabul|"
+                    r"ver[iı] yar[iı][şs][iı]|(?-i:G[ÜU]VENL[İI]K)", re.I)
+
+
 def sessiz(acik):
-    # Yanlış retlerin ve açıkça bildirilen üretim hatalarının sınıfı ayrıdır.
-    return [f"{ad} ({G_KURAL.get(ad, 'kural bağı gerekli')})" for ad, s in acik.items()
-            if re.search(r"sess[iı]z yanl[iı]ş|sessiz yanlis|yanl[iı][şs] kabul|ver[iı] yar[iı][şs][iı]",
-                         s, re.I)]
+    return [f"{ad} ({CELISKI if s is CELISKI else G_KURAL.get(ad, 'kural bağı gerekli')})"
+            for ad, s in acik.items() if s is CELISKI or SESSIZ.search(s)]
 
 
 def uyum(tanim, surum, acik):

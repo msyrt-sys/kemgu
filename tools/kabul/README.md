@@ -124,6 +124,11 @@ Sayı yokken eksiksiz kayıt dahi kullanıcı kararı bekler.
   Eşiği değiştirme yetkisi dil sahibindedir. H2.3 ve H3 için JSON
   çıktısında `dil.baglar` cümle, olumlu örnek, ihlal, inceleme ve
   bozma bağlarını gösterir. `dil.acik` yanlış kabul, veri yarışı ve
-  sessiz yanlış kayıtlarını içerir. Açık kayıtlardan bağımsız olarak
+  sessiz yanlış kayıtlarını içerir. Kaynağı LOOP.md görevlerinin sınıf
+  etiketidir: SESSİZ YANLIŞ, varsayılan veya kayıp, YANLIŞ KABUL, VERİ
+  YARIŞI, GÜVENLİK. Kitaplık (`stdlib/`, `kütüphane/`) bulguları da bu
+  etiketle yazılır, araç kitaplığı kendisi sınamaz. Yalnız "sessizce"
+  diyen karar soruları etiket almadıkça sayılmaz. Aynı kimlik hem kapalı
+  hem açık yazılıysa çelişki açık bulgu sayılır. Açık kayıtlardan bağımsız olarak
   dil_tanimi, dilkural129, garanti, inceleme ve kabul155 sonuçları
   aynı commit'ten gelmelidir. H4.4 doğrudan Hız paragrafına bakar.

@@ -142,6 +142,34 @@ class Dil(unittest.TestCase):
         self.assertEqual([x.split()[0] for x in dil.sessiz(dil.aciklar(s))], ["G3", "G4"])
         self.assertEqual(len(dil.sessiz(dil.aciklar(s[:4]))), 3)
 
+    def test_g_bicimleri(self):
+        def ad(*s):
+            return [x.split()[0] for x in dil.sessiz(dil.aciklar(s))]
+        # Kalın yazılan kimlik (G747), SESSİZ varsayılan (G428) ve kayıp (G550), GÜVENLİK etiketi.
+        self.assertEqual(ad("- [ ] **G1 [M] (sessiz yanlış, C sınırı):** x", "- [ ] G2 [S] (SESSİZ varsayılan, eski): x",
+                            "- [ ] G3 [S] (karar bekliyor; SESSİZ kayıp, eski): x", "- [ ] **G4 [S] (GÜVENLİK):** x",
+                            "- [ ] G5 [S] (GÜVENLİK, kitaplık): `dizi::al`", "- [~] (D-1) **G6** (Sessiz Yanlış)"),
+                         ["G1", "G2", "G3", "G4", "G5", "G6"])
+        # Sınıf etiketi olmayan "sessizce" ve yanlış ret H3.3'e girmez.
+        self.assertEqual(ad("- [ ] G1 [karar]: literal sessizce kırpılır", "- [ ] G2 (YANLIŞ RET): x"), [])
+        # Etiket girintili devam satırında da okunur; sonraki görevin metni karışmaz.
+        self.assertEqual(ad("- [ ] G1 [M]: uzun", "  açıklama (SESSİZ YANLIŞ)", "- [ ] G2 [M]: temiz", "", "  GÜVENLİK"), ["G1"])
+        # Kimliği okunamayan görev sessizce düşmez.
+        self.assertEqual(ad("- [ ] G1 (YANLIŞ RET)", "- [ ] _G9_ (SESSİZ YANLIŞ)"), ["kimliksiz:2"])
+
+    def test_g_celiskisi(self):
+        # Kapanmış kimliğin altında aynı kimliğin açık satırı: biri bayat, hangisi olduğu bilinmiyor.
+        acik = dil.aciklar(["- [x] (✓ D-1242) G287 [S] x", "- [ ] G287 [S] x", "- [ ] G1 (YANLIŞ RET)", "- [x] G1"])
+        self.assertEqual(dil.sessiz(acik), ["G287 (hem kapalı hem açık yazılı)"])
+        # Kapanan satırdan sonra yeniden açılan iş açık nedenini yazar.
+        acik = dil.aciklar(["- [x] G2 x", "- [ ] G2 (yeniden açıldı; YANLIŞ KABUL) x"])
+        self.assertEqual(dil.sessiz(acik), ["G2 (kural bağı gerekli)"])
+
+    def test_loop_kayitlari(self):
+        with (KOK / "LOOP.md").open(encoding="utf-8") as f:
+            acik = dil.aciklar(f)
+        self.assertNotIn("hem kapalı", " ".join(dil.sessiz(acik)))
+
     def test_taslak(self):
         tanim = ("## Açık dil kararları\n| D8e | 1.0 dışında |\n## 1.x uyumluluk sözü\n"
                  "1.x derleyicisinde de derlenir. Tanımlı sonuçlar ve yan etkiler korunur.")
@@ -322,7 +350,7 @@ class Takim(unittest.TestCase):
                 "\nkabuk --llvm rss_kib 156250 (tohum 111222)"),
             calistir_tohum_prova="Sabit nokta GEÇTİ: src yok, örnek\nDepo tohumları GEÇTİ: örnek",
             calistir_codegen_bootstrap="=== kendini derleme sabit noktası: 9999 IR satırı birebir, örnek ===",
-            calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 15\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
+            calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 18\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
             calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 46 sözcüğün tamamı gramerde geçiyor ===")
         return gunluk
 
@@ -330,7 +358,7 @@ class Takim(unittest.TestCase):
         s = self.ornek()["calistir_kabul155"]
         m = {"kapi": "calistir_kabul155"}
         self.assertTrue(kanit.dogrula(m, s))
-        self.assertFalse(kanit.dogrula(m, s.replace("SABOTAJ156 OK 15", "SABOTAJ156 OK 1")))
+        self.assertFalse(kanit.dogrula(m, s.replace("SABOTAJ156 OK 18", "SABOTAJ156 OK 1")))
 
     def test_cli(self):
         gunluk = self.ornek()
@@ -358,7 +386,7 @@ class Takim(unittest.TestCase):
             kayit[ad] = kotu
             self.assertIn(ad, kanit.tum_takim(self.gerekli, kayit, self.g6))
         kayit[ad] = once
-        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL156 OK\nSABOTAJ156 OK 15\nKABUL155 OK")
+        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL156 OK\nSABOTAJ156 OK 18\nKABUL155 OK")
         self.assertIn("derleyici", kanit.tum_takim(self.gerekli, kayit, self.g6))
 
     def test_dil_ortak_kanit(self):
@@ -374,7 +402,7 @@ class Takim(unittest.TestCase):
             "calistir_garanti": f"GARANTI OK: {a+b+c} program ({a} ihlal, {b} modul, {c} gecerli), "
                                 "25531 sargili, 0 bilinen acik, 0 hata",
             "calistir_dilkural129": f"{veri['kural']} DT, {veri['cumle']} cümle, 1 taban boşluğu\n1 örnek, 1.00 sn",
-            "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 15\nKABUL155 OK",
+            "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 18\nKABUL155 OK",
         }
         kayit = {k: replace(self.g6, gunluk=s) for k, s in metinler.items()}
         for ad in ("H2.3", "H3.2", "H3.3"):
