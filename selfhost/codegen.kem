@@ -50191,6 +50191,9 @@ işlev rt_sabiti(p: &değişken Ayr, node: tam32) -> tam32 {   // adın gösterd
 }
 işlev rt_yuru(p: &değişken Ayr, node: tam32, fn_ad: metin) -> mantıksal {
     eğer node < 0 { ver yanlış; }
+    eğer (dizi_al(p.a_tk, node) == TK_DESEN_LITERAL) ve (dizi_al(p.a_cs, node) > 0) {   // [D-1768] `"a" =>` de metin karşılaştırmasıdır
+        eğer dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, node))) == TK_METIN { rt_tani(p, "RT004", node); ver doğru; }
+    }
     değişken im: tam32 = 0;
     iken im < dizi_boyut(p.rt_im) {
         eğer dizi_al(p.rt_im, im) == node { rt_tani(p, dizi_al(p.rt_ik, im), node); ver doğru; }

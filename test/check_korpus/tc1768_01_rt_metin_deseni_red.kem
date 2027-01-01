@@ -1,0 +1,10 @@
+// [D-1768] Metin deseni de metin karşılaştırmasıdır: `gerçekzamanlı` işlevde RT004 (DT-ES-003).
+yapı K { s: metin; n: tam32; }
+gerçekzamanlı işlev a(s: metin) -> tam32 { eşleş s { "a" => { ver 1; } _ => { ver 2; } } }
+gerçekzamanlı işlev b(s: seçimlik<metin>) -> tam32 { eşleş s { değer("a") => { ver 1; } _ => { ver 2; } } }
+gerçekzamanlı işlev c(k: K) -> tam32 { eşleş k.s { "" => { ver 1; } _ => { ver 2; } } }
+gerçekzamanlı işlev d(s: metin) -> mantıksal { ver s == "a"; }
+gerçekzamanlı işlev g(s: seçimlik<seçimlik<metin>>) -> tam32 { eşleş s { değer(değer(r#"a"#)) => { ver 1; } _ => { ver 2; } } }
+gerçekzamanlı işlev h<T>(x: T, s: metin) -> tam32 { eşleş s { "a" => { ver 1; } "b" => { ver 3; } _ => { ver 2; } } }
+uygula K { gerçekzamanlı işlev m(&kendin) -> tam32 { eşleş kendin.s { "a" => { ver 1; } _ => { ver 2; } } } }
+işlev main() -> tam32 { ver 0; }
