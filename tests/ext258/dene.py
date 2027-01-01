@@ -153,7 +153,8 @@ def bozuk_imaj(w, p):
     disk = bytearray(p.read_bytes())
     isler = []
     for n, ofs, deger, hata in [
-        (13, 4, (12+256+256**2+1)*1024, 'ext2 uclu dolayli blok desteklenmiyor'),
+        # Üçlü dolaylı boy bu bölüme sığmaz, blok tablosuna gelmeden reddedilir.
+        (13, 4, (12+256+256**2+1)*1024, 'ext2 dizin boyu'),
         (12, 40+12*4, 1, 'ext2 dolu tablo yuvasi'),
         (268, 40+12*4, 0, 'ext2 bos dizin bloku'),
         (524, 40+13*4, EXT//1024, 'ext2 blok aralik disi'),
@@ -164,14 +165,13 @@ def bozuk_imaj(w, p):
         assert struct.unpack_from('<I', disk, i+4)[0] == n*1024
         struct.pack_into('<I', disk, i+ofs, deger)
         isler.append(islem(0, 'b'*248, d=n, hata=hata))
-    # Her sözcük konumunda NUL, eğik çizgi ve geçersiz UTF-8.
-    for j in range(12):
+    # Her sözcük konumunda NUL ve eğik çizgi. Geçersiz UTF-8 adı ext2'de yasaldır (fsonarim330 ext_ad).
+    for j in range(8):
         d = 600+j
         bas = bmap(p, d, 0)
         i = disk.index(b'uzun-ad-258', bas, bas+1024)
-        disk[i+j%4] = [0, 47, 255][j//4]
-        hata = 'ext2 dizin adi' + (' UTF-8' if j >= 8 else '')
-        isler.append(islem(0, 'başka', d=d, hata=hata))
+        disk[i+j%4] = [0, 47][j//4]
+        isler.append(islem(0, 'başka', d=d, hata='ext2 dizin adi'))
     q = w/'bozuk.img'
     q.write_bytes(disk)
     kos(w, q, isler, bozuk=True)

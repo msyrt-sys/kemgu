@@ -626,10 +626,8 @@ işlev kv_ext2_esitle(alan: tam64) -> sonuç<mantıksal,metin> {
     }
 }
 işlev kv_ext2_zaman() -> tam64 {
-    // PL011 kabuğunun günlüğü ARM genel sayacında saniye cinsindendir.
-    değişken hz: tam64=kz_cntfrq();
-    eğer hz<=0 { ver 0; }
-    ver arm_ag_sayac()/hz;
+    // Genel sayaç açılıştan beri geçen süredir, dosya tarihi olamaz.
+    ver (vblk_o32(arm_rtc_pl031) olarak tam64)&0xffffffff;
 }
 işlev kd_sync(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     eğer vblk_flush(d.taban)!=0 { ver hata("VirtIO flush"); }

@@ -192,10 +192,10 @@ işlev kd_ext2_islem(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext2Sup
         değişken r: sonuç<mantıksal,metin> = hata("ext2 yazma islemi desteklenmiyor");
         eşleş islem {
             FatYazIslem::Yaz(b) => { değişken veri: Ext2Veri = Ext2Veri {uzunluk:dizi_boyut(b),adres:0,baytlar:b};
-                r=ext2_dosya_akisi_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,doğru,kimlik); }
+                r=ext2_dosya_akisi_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,doğru,kv_ext2_zaman(),kimlik); }
             FatYazIslem::Degistir(b) => { değişken veri: Ext2Veri = Ext2Veri {uzunluk:dizi_boyut(b),adres:0,baytlar:b};
-                r=ext2_dosya_akisi_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,yanlış,kimlik); }
-            FatYazIslem::DizinOlustur => { r=ext2_dizin_isle_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::Olustur,0,kimlik); }
+                r=ext2_dosya_akisi_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,yanlış,kv_ext2_zaman(),kimlik); }
+            FatYazIslem::DizinOlustur => { r=ext2_dizin_isle_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::Olustur,kv_ext2_zaman(),kimlik); }
             FatYazIslem::DizinSil => { r=ext2_dizin_isle_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::DizinSil,kv_ext2_zaman(),kimlik); }
             FatYazIslem::DosyaSil => { r=ext2_dizin_isle_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::DosyaSil,kv_ext2_zaman(),kimlik); }
         }

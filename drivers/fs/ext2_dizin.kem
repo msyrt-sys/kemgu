@@ -2,11 +2,25 @@ kullan drivers::fs::ext4_htree::{ ext4_dx_yapraklar };
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, ext2_izin, ext2_girdi_sec, ext2_hedef };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_baglanti };
 
+// Seyrek dizin yoktur: her blok i_blocks içinde sayılır ve bölümde yer kaplar.
+// Uyuşmayan boy bozuk imajdır, blokları tek tek okunmadan reddedilir.
+genel işlev ext2_dizin_boyu(s: Ext2Super,dugum: Ext2Inode) -> sonuç<tam64,metin> {
+    değişken boy: tam64 = s.blok_boyu olarak tam64;
+    eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
+    eğer dugum.boyut<=0 veya dugum.boyut%boy!=0 veya dugum.boyut/512>dugum.sektor_sayisi
+        veya dugum.boyut/boy>s.blok_sayisi { ver hata("ext2 dizin boyu"); }
+    ver tamam(dugum.boyut/boy);
+}
+
+// Listenin tamamı belleğe alınır. Sınır ISO okuyucusununkiyle aynıdır, tek ad aramasını kapsamaz.
+sabit EXT2_LISTE_SINIRI: tam64 = 16777216;
+
 genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                          s: Ext2Super,dugum: Ext2Inode,ad: metin) -> sonuç<Dizi<Ext2Girdi>,metin> {
     değişken boy: tam64 = s.blok_boyu olarak tam64;
-    eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
-    eğer dugum.boyut<=0 veya dugum.boyut%boy!=0 { ver hata("ext2 dizin boyu"); }
+    değişken adet: tam64=0;
+    eşleş ext2_dizin_boyu(s,dugum) { hata(e) => { ver hata(e); } tamam(v) => { adet=v; } }
+    eğer metin_uzunluk(ad)==0 ve dugum.boyut>EXT2_LISTE_SINIRI { ver hata("ext2 dizin liste siniri"); }
     değişken xs: Dizi<Ext2Girdi> = [];
     değişken yapraklar: Dizi<tam64> = [];
     değişken indeksli: mantıksal=s.ext4 ve (dugum.bayraklar&0x1000)!=0;
@@ -17,7 +31,6 @@ genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Di
     }
     değişken hedef: Dizi<dtam8> = ext2_hedef(ad);
     değişken blok: tam64=0;
-    değişken adet: tam64=dugum.boyut/boy;
     eğer indeksli { adet=dizi_boyut(yapraklar) olarak tam64; }
     iken blok<adet {
         değişken mantiksal: tam64=blok;
@@ -28,7 +41,7 @@ genel işlev ext2_dizin(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Di
             tamam(b) => {
                 değişken i: tam32 = 0;
                 iken i<s.blok_boyu {
-                    eşleş ext2_girdi_sec(s,b,i,hedef,indeksli) { hata(e) => { ver hata(e); } tamam(g) => {
+                    eşleş ext2_girdi_sec(s,b,i,hedef) { hata(e) => { ver hata(e); } tamam(g) => {
                         i=g.sonraki;
                         eğer g.inode!=0 {
                             eğer metin_uzunluk(ad)==0 { dizi_ekle(xs,g); }

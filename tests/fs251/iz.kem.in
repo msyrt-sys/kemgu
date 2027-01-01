@@ -82,7 +82,7 @@ işlev adim251(s: Ext2Super,k: KabukBag,b: Dizi<dtam8>,x: tam32,t: tam64,is: tam
     iken i<n { yaz_u8(v,i,t+(i olarak tam64)); i=i+31; }
     eğer is==0 {
         değişken veri: Ext2Veri=Ext2Veri {adres:0,uzunluk:n,baytlar:v};
-        eşleş ext2_dosya_akisi(EX,oku251,iz_yaz,iz_esitle,s,p,veri,ham251,doğru) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}
+        eşleş ext2_dosya_akisi(EX,oku251,iz_yaz,iz_esitle,s,p,veri,ham251,doğru,1700000000) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}
         eşleş dosya_yaz(b,y,v) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}
     } değilse eğer is==1 {
         eşleş ext2_dizin_isle(EX,oku251,iz_yaz,iz_esitle,s,p,Ext2DizinIslem::DosyaSil,1700000000) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}

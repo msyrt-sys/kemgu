@@ -1484,7 +1484,7 @@ işlev kd_ext2_tasi(d: &değişken KabukDisk,k: KabukBag,s: Ext2Super,kaynak: Ka
     eşleş yol_bol(kaynak.yol) { hata(e) => { ver hata(e); } tamam(src) => {
         eşleş yol_bol(hedef.yol) { hata(e) => { ver hata(e); } tamam(dst) => {
             değişken r: sonuç<mantıksal,metin> = ext2_tasi(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,
-                kv_ext2_yazici,kv_ext2_esitle,s,src,dst);
+                kv_ext2_yazici,kv_ext2_esitle,s,src,dst,kv_ext2_zaman());
             ver kv_ext2_bitis(d,kaynak,k,r);
         } }
     } }
@@ -1514,7 +1514,7 @@ işlev kd_ext2_buyuk_yaz(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext
     değişken kaynak: Ext2Veri = Ext2Veri {uzunluk:boy olarak tam32,adres:adres,baytlar:[]};
     eşleş yol_bol(y.yol) { hata(e) => { ver hata(e); } tamam(xs) => {
         değişken r: sonuç<mantıksal,metin> = ext2_dosya_akisi_sahip(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,
-            kv_ext2_yazici,kv_ext2_esitle,s,xs,kaynak,kv_ext2_ham_yaz,doğru,kimlik);
+            kv_ext2_yazici,kv_ext2_esitle,s,xs,kaynak,kv_ext2_ham_yaz,doğru,kv_ext2_zaman(),kimlik);
         ver kv_ext2_bitis(d,y,k,r);
     } }
 }

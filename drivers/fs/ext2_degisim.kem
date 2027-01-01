@@ -136,12 +136,19 @@ genel işlev ext2_dosya_yayinla(t: &değişken Ext2Degisim,yaz: işlev(tam64,tam
                     değişken n: tam32 = dizi_boyut(y.yeni);
                     değişken gecis: Dizi<dtam8> = ext2_kopya(y.yeni,0,n);
                     değişken i: tam32 = 0;
+                    değişken yeni_bit: mantıksal = yanlış;
                     iken i<n {
                         değişken eski: dtam8 = y.eski[i];
-                        eğer eski!=0 { gecis[i]=(eski|gecis[i]) olarak dtam8; }
+                        eğer eski!=gecis[i] {
+                            gecis[i]=(eski|gecis[i]) olarak dtam8;
+                            eğer gecis[i]!=eski { yeni_bit=doğru; }
+                        }
                         i=i+1;
                     }
-                    dizi_ekle(plan.yamalar,Ext2Yama {blok:y.blok,eski:y.eski,yeni:gecis,asama:asama});
+                    // Yalnız bırakma varsa diskteki eşlem bu aşama için zaten doğrudur.
+                    eğer yeni_bit {
+                        dizi_ekle(plan.yamalar,Ext2Yama {blok:y.blok,eski:y.eski,yeni:gecis,asama:asama});
+                    }
                 } değilse eğer asama==EXT2_YAMA_SAYAC {
                     dizi_ekle(plan.yamalar,Ext2Yama {blok:y.blok,eski:y.eski,yeni:y.yeni,asama:asama});
                 }
