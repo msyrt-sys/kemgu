@@ -960,8 +960,9 @@ işlev kd_hub_diskleri(d: &değişken KabukDisk,x: &değişken XhciDurum,xb: tam
     eşleş bd_usb_diskleri(x,xb,d.aygitlar) { hata(e) => { ver hata(e); } tamam(v) => { } }
     eğer i<dizi_boyut(d.aygitlar) { kd_bag_degisti(); }
     iken i < dizi_boyut(d.aygitlar) {
-        eşleş kd_bolumler(d,i) { hata(e) => { ver hata(e); } tamam(xs) => {
-            için p: xs { eşleş kd_bolum_ekle(d,i,p,"usb",no) { hata(e) => { ver hata(e); } tamam(v) => { } } }
+        // Okunamayan bölüm tablosu yalnız o diski bağsız bırakır, sonraki disk sürer (kd_bagla_bas ile aynı kural).
+        eşleş kd_bolumler(d,i) { hata(e) => { bm_yaz(metin_birlestir(metin_birlestir("UYARI usb",tam_metin(no olarak tam64)),metin_birlestir(" ",e))); } tamam(xs) => {
+            için p: xs { eşleş kd_bolum_ekle(d,i,p,"usb",no) { hata(e) => { bm_yaz(metin_birlestir("UYARI ",e)); } tamam(v) => { } } }
         } }
         i=i+1; no=no+1;
     }

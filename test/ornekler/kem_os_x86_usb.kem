@@ -1,10 +1,10 @@
 // Bare-metal xHCI + BOT: FAT32 metadata'sı ve dosya sektörleri ayrı okunur.
 // Python kâhini: tests/qemu/fat_yazici.py; 1300 bayt, üç küme.
-kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim, xhci_depo_hazir };
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_yeni, xhci_adim, xhci_depo_hazir, xhci_cikis_baglami };
 kullan drivers::usb::xhci_kayit::{ XhciYetenek };
 kullan drivers::usb::xhci_trb::{ XhciHalka, XhciOlayHalkasi };
 kullan drivers::usb::tanim::{ UsbAygit, UsbArayuz, UsbUc, UsbHid, UsbHidEk, UsbYapilandirma };
-kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_adim, usb_depo_oku, usb_depo_yaz, usb_depo_flush };
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_adim, usb_depo_oku, usb_depo_yaz, usb_depo_flush, usb_depo_onarim };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le32, yaz_u8 };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
@@ -89,7 +89,7 @@ işlev bm_usb_akis(bar: tam64, s: &değişken XhciDurum) -> sonuç<mantıksal,me
             eşleş xhci_depo_hazir(s,i) { hata(e) => { ver hata(e); } tamam(v) => { } }
             eşleş bm_xsur(bar,s) { hata(e) => { ver hata(e); } tamam(v) => { } }
             eşleş usb_depo_yeni(a.dma,s.c.dboff+(a.yuva olarak tam64)*4,s.c.rtsoff+56,a.yuva,out,gir,ar.no) {
-                hata(e) => { ver hata(e); } tamam(v) => { değişken d: UsbDepo = v; ver bm_usb_dosya(bar,&değişken d); }
+                hata(e) => { ver hata(e); } tamam(v) => { değişken d: UsbDepo = v; usb_depo_onarim(&değişken d,s.komut,xhci_cikis_baglami(s,a.yuva),s.c.baglam_boy); ver bm_usb_dosya(bar,&değişken d); }
             }
         } i=i+1;
     } ver hata("usb depo yok");

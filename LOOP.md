@@ -7781,3 +7781,9 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+- **D-1820 (hazır olmayan USB deposu açılışı durdurmaz):** Kartsız okuyucu, USB CD-ROM ve 4096 baytlık sektör çekirdeği açılışta kapatıyordu. Artık yalnız o
+  aygıt dışarıda kalır (`UYARI USB depo atlandi, port N: neden`) ve yeniden takılana dek denenmez. UNIT ATTENTION açılışta en çok 8 kez, "hazırlanıyor" (2/04)
+  en çok 5 sn yinelenir. Çalışırken ortam değişirse yazma yeni ortama YİNELENMEZ, aygıt kapanır. Duyu verisinin ek boyu üstten sınırlanmaz.
+  Kanıt: `depo_hazir_test` (köprü kapısı, takımda), `usb_depo_acilis.py` (`calistir_bm_x86_kabuk` içinde, 4 açılış + çalışırken takma).
+- **D-1821 (BOT onarımı):** STALL'da Reset Endpoint + Set TR Dequeue + CLEAR_FEATURE, sonra CSW; hat, CBW ve faz hatasında tam BOT sıfırlaması ve en çok 3 yineleme.
+  Komut halkasının konumu olay halkası gibi ortaktır. Kanıt: `depo_onarim_test`; `usb_depo_qtest` gerçek QEMU xHCI'de her 11. CSW'yi bozar ve onarımları sayar.

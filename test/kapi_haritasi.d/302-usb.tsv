@@ -1,0 +1,7 @@
+# USB depolama ve xHCI onarımı: birim sınamaları joker CHATGPT_TESTLER ile köprü kapısında, açılış sınaması kabuk kapısında koşar.
++tests/drivers/usb/depo_hazir_test.kem	calistir_chatgpt_kopru
++tests/drivers/usb/depo_onarim_test.kem	calistir_chatgpt_kopru
++tests/drivers/usb/xhci_hata_test.kem	calistir_chatgpt_kopru
++tests/drivers/usb/sahte_depo.kem	calistir_chatgpt_kopru
+tests/qemu/usb_depo_acilis.py	calistir_bm_x86_kabuk
+test/bm_x86_kabuk_harness.sh	calistir_bm_x86_kabuk

@@ -1,12 +1,12 @@
 // mkfs.fat imajı -> gerçek USB BOT -> mevcut FAT32 -> yaz/flush/oku -> dış kâhin.
 // Python beklenen veri: bytes((i*29+7)&255 for i in range(1300)).
-kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_depo_hazir };
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_depo_hazir, xhci_cikis_baglami };
 kullan drivers::usb::xhci_kayit::{ XhciYetenek };
 kullan drivers::usb::xhci_trb::{ XhciHalka, XhciOlayHalkasi };
 kullan drivers::usb::tanim::{ UsbAygit, UsbArayuz, UsbUc, UsbHid, UsbHidEk, UsbYapilandirma };
-kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_adim, usb_depo_oku, usb_depo_yaz, usb_depo_flush };
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_adim, usb_depo_oku, usb_depo_yaz, usb_depo_flush, usb_depo_onarim };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
-kullan drivers::ortak::bayt::{ oku_u8 };
+kullan drivers::ortak::bayt::{ oku_u8, yaz_u8 };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_imaj::{ DizinResmi, FatKayit };
@@ -15,11 +15,19 @@ kullan drivers::fs::fat32_oku;
 kullan tests::qemu::qtest::{ Qt, qt_ac, qt_kapat, qt_yurut };
 kullan tests::qemu::xhci_qtest::{ XHCI_BAR, xhci_qbaslat, xhci_qsur, xhci_qdogrula };
 
+// Her on birinci CSW'nin imzası bozulur: sürücü gerçek xHCI üzerinde BOT sıfırlama onarımı yapıp
+// aynı komutu yinelemelidir (Stop Endpoint, CLEAR_FEATURE, Configure Endpoint).
+küresel değişken csw_sayisi: tam32 = 0;
 genel işlev usb_qsur(q: &değişken Qt, s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0;
     iken i < 100000 {
         değişken r: GcIstek = usb_depo_adim(s,y);
-        eşleş r { GcIstek::Bitti => { ver tamam(doğru); } GcIstek::Hata(e) => { ver hata(metin_birlestir(e,metin_birlestir(" is=",metin_birlestir(tam_metin(s.is olarak tam64),metin_birlestir(" sense=",metin_birlestir(tam_metin(s.anahtar olarak tam64),metin_birlestir("/",tam_metin(s.asc olarak tam64)))))))); } _ => { y=qt_yurut(q,XHCI_BAR,r); } }
+        eşleş r { GcIstek::Bitti => { ver tamam(doğru); } GcIstek::Hata(e) => { ver hata(metin_birlestir(e,metin_birlestir(" is=",metin_birlestir(tam_metin(s.is olarak tam64),metin_birlestir(" sense=",metin_birlestir(tam_metin(s.anahtar olarak tam64),metin_birlestir("/",tam_metin(s.asc olarak tam64)))))))); } _ => {
+            değişken csw: mantıksal = yanlış;
+            eşleş r { GcIstek::BellekOku(a,n) => { csw=n == 13; } _ => { } }
+            y=qt_yurut(q,XHCI_BAR,r);
+            eğer csw { güvensiz { csw_sayisi=csw_sayisi+1; eğer csw_sayisi%11 == 0 { yaz_u8(y.baytlar,0,0); } } }
+        } }
         i=i+1;
     } ver hata("usb qtest adim siniri");
 }
@@ -43,6 +51,8 @@ işlev dosya(q: &değişken Qt, s: &değişken UsbDepo) -> sonuç<mantıksal,met
     eşleş usb_qsur(q,s) { hata(e) => { ver hata(e); } tamam(v) => { } }
     eşleş oku(q,s,0,n) { hata(e) => { ver hata(e); } tamam(b) => { fat=b; } }
     eşleş fat32_oku::dosya_oku(fat,"/DALGA6.TXT") { hata(e) => { ver hata(e); } tamam(v) => { eğer dizi_boyut(v) != 1300 { ver hata("usb dosya geri boyu"); } i=0; iken i < 1300 { eğer oku_u8(v,i) != ((i*29+7)&255) { ver hata("usb dosya geri icerik"); } i=i+1; } } }
+    değişken beklenen: tam32 = 0; güvensiz { beklenen=csw_sayisi/11; }
+    eğer beklenen < 2 veya s.kurtarma != beklenen { ver hata(metin_birlestir("usb onarim sayisi ",tam_metin(s.kurtarma olarak tam64))); }
     ver tamam(doğru);
 }
 işlev akis(q: &değişken Qt, s: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
@@ -53,7 +63,7 @@ işlev akis(q: &değişken Qt, s: &değişken XhciDurum) -> sonuç<mantıksal,me
             eşleş xhci_depo_hazir(s,i) { hata(e) => { ver hata(e); } tamam(v) => { } }
             eşleş xhci_qsur(q,s) { hata(e) => { ver hata(e); } tamam(v) => { } }
             q.xhci_mfindex = XHCI_BAR + s.c.rtsoff;
-            eşleş usb_depo_yeni(a.dma,s.c.dboff+(a.yuva olarak tam64)*4,s.c.rtsoff+56,a.yuva,2,129,ar.no) { hata(e) => { ver hata(e); } tamam(v) => { değişken d: UsbDepo = v; ver dosya(q,&değişken d); } }
+            eşleş usb_depo_yeni(a.dma,s.c.dboff+(a.yuva olarak tam64)*4,s.c.rtsoff+56,a.yuva,2,129,ar.no) { hata(e) => { ver hata(e); } tamam(v) => { değişken d: UsbDepo = v; usb_depo_onarim(&değişken d,s.komut,xhci_cikis_baglami(s,a.yuva),s.c.baglam_boy); ver dosya(q,&değişken d); } }
         } i=i+1;
     } ver hata("usb depo yok");
 }
