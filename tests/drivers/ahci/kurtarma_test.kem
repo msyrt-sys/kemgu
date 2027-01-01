@@ -25,7 +25,8 @@ işlev main() -> tam32 {
         eğer değil adim(&değişken s,0,3,0,1000) { ver 10; }
         eğer değil adim(&değişken s,0,2,300,48) { ver 11; }
         eğer değil adim(&değişken s,0,1,296,0) { ver 12; }
-        eğer değil adim(&değişken s,259,2,280,17) { ver 13; }
+        eğer değil adim(&değişken s,259,2,304,4294967295) { ver 15; }
+        eğer değil adim(&değişken s,0,2,280,17) { ver 13; }
         eğer değil adim(&değişken s,0,1,288,0) veya s.deneme != 1 { ver 14; }
     } } ver 0;
 }

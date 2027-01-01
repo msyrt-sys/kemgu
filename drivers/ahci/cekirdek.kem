@@ -9,7 +9,7 @@ kullan drivers::ag::bayt::{ ag_be32 } olarak ab;
 kullan drivers::ahci::ata_kimlik::{ AtaKimlik, ata_kimlik_coz };
 genel yapı AhciDurum {
     genel cerceve_hedefi: tam64; adres64: mantıksal; atapi: mantıksal; genel kimlik: seçimlik<AtaKimlik>;
-    genel deneme: tam32; genel son_is: tam64; genel son_tfd: tam64; sctl: tam64; eski_tfd: mantıksal; genel adim: tam32; taban: tam64; secim: tam32; genel port: tam32; aranan: tam32; nport: tam32; nyuva: tam32;
+    genel deneme: tam32; asim: tam32; sifirla: mantıksal; cr_takili: mantıksal; genel son_is: tam64; genel son_tfd: tam64; sctl: tam64; eski_tfd: mantıksal; genel adim: tam32; taban: tam64; secim: tam32; genel port: tam32; aranan: tam32; nport: tam32; nyuva: tam32;
     genel portlar: Dizi<tam32>; pi: tam64; cmd: tam64; aktif: tam64; genel yuva: tam32; mesgul: mantıksal;
     beklenen_us: tam32; sinir: tam32; genel hazir: mantıksal; mesaj: metin; genel kapasite: tam64; genel blok_bayt: tam32;
     genel islem: tam32; genel lba: tam64; kalan: tam32; parca: tam32; tamamlanan: tam32; bayt: tam32;
@@ -21,7 +21,7 @@ genel çıplak işlev ahci_okuma_tamponlari(s: &değişken AhciDurum,once: AhciD
 genel işlev ahci_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer taban <= 0 veya taban%4096 != 0 veya taban > 9223372036854775807-73728 veya port < 0-1 veya port > 31 { ver hata("ahci dma veya port"); }
     değişken b: Dizi<dtam8> = []; değişken ps: Dizi<tam32> = [];
-    ver tamam(AhciDurum { cerceve_hedefi:0, adres64:yanlış, atapi:yanlış, kimlik:hiç, deneme:0, son_is:0, son_tfd:0, sctl:0, eski_tfd:yanlış, adim: 0, taban: taban, secim: port, port: 0-1, aranan: 0, nport: 0, nyuva: 0, portlar: ps, pi: 0, cmd: 0, aktif: 0, yuva: 0, mesgul: yanlış, beklenen_us: 0, sinir: 1000, hazir: yanlış, mesaj: "", kapasite: 0, blok_bayt: 512, islem: 0, lba: 0, kalan: 0, parca: 0, tamamlanan: 0, bayt: 0, veri: b, sonuc: b, baslik: b, tablo: b });
+    ver tamam(AhciDurum { cerceve_hedefi:0, adres64:yanlış, atapi:yanlış, kimlik:hiç, deneme:0, asim:0, sifirla:yanlış, cr_takili:yanlış, son_is:0, son_tfd:0, sctl:0, eski_tfd:yanlış, adim: 0, taban: taban, secim: port, port: 0-1, aranan: 0, nport: 0, nyuva: 0, portlar: ps, pi: 0, cmd: 0, aktif: 0, yuva: 0, mesgul: yanlış, beklenen_us: 0, sinir: 1000, hazir: yanlış, mesaj: "", kapasite: 0, blok_bayt: 512, islem: 0, lba: 0, kalan: 0, parca: 0, tamamlanan: 0, bayt: 0, veri: b, sonuc: b, baslik: b, tablo: b });
 }
 genel işlev ahci_atapi_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer port<0 { ver hata("ATAPI port gerekli"); }
@@ -33,15 +33,31 @@ genel işlev ahci_atapi_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,meti
 işlev hata_ver(s: &değişken AhciDurum, m: metin) -> GcIstek { s.adim=0-1; s.hazir=yanlış; s.mesaj=m; ver GcIstek::Hata(m); }
 işlev p(s: &değişken AhciDurum, o: tam64) -> tam64 { ver 256+(s.port olarak tam64)*128+o; }
 işlev bekle(s: &değişken AhciDurum, adim: tam32) -> GcIstek {
-    // FLUSH CACHE EXT, ortam bütün önbelleğini kalıcı yazınca biter. Bir saniyeyi aşması arıza
-    // değildir (D-1077). Yalnız onun tamamlanması uzun beklenir, öbür adımların sınırı değişmez.
+    // Uyuyan disk plakayı döndürür, yıpranmış sektörü yeniden dener, FLUSH bütün önbelleği
+    // yazar. Bir saniyeyi aşmaları arıza değildir (D-1077). Hazır diskte komutun bitişi ve
+    // önceki işten kalan BSY uzun beklenir, öbür adımların sınırı değişmez.
     değişken sinir: tam32 = s.sinir;
-    eğer adim == 43 ve s.hazir ve s.islem >= 3 { sinir=30000; }
-    eğer s.beklenen_us >= sinir*1000 { ver hata_ver(s,"ahci zaman asimi"); }
+    eğer s.hazir ve (adim == 43 veya adim == 31) { sinir=30000; }
+    eğer s.beklenen_us >= sinir*1000 { ver sure_doldu(s,adim); }
     // Yalnız komut tamamlanmasını hızlandır. Hazır ve sıfırlama evreleri değişmez.
     değişken us: tam32=1000;
     eğer adim==43 { us=disk_yoklama_us(s.beklenen_us); }
     s.beklenen_us=s.beklenen_us+us; s.adim=adim; ver GcIstek::Bekle(us);
+}
+// Süresi dolan komutun DMA'sı hâlâ sürebilir. Hata dönmeden port durur ve bağ sıfırlanır,
+// çağıran tamponunu ancak ondan sonra geri alır.
+işlev sure_doldu(s: &değişken AhciDurum,adim: tam32) -> GcIstek {
+    eğer s.hazir ve (adim == 43 veya adim == 31 veya adim == 34) {
+        s.asim=s.asim+1; s.sifirla=doğru;
+        ver kurtarma_baslat(s,"ahci zaman asimi");
+    }
+    // ST kapalıyken CR inmedi (AHCI 1.3.1, 10.4.2). Bağı sıfırla, sonra yeniden bak.
+    eğer adim == 62 ve değil s.cr_takili {
+        s.cr_takili=doğru; s.beklenen_us=0; s.adim=66; ver GcIstek::Oku32(p(s,44));
+    }
+    // Bağ kurulamadı ya da port durmadı. DET=4 hattı kapatır, diskten veri gelemez.
+    eğer adim == 69 veya adim == 75 { s.adim=77; ver GcIstek::Yaz32(p(s,44),s.sctl|4); }
+    ver hata_ver(s,"ahci zaman asimi");
 }
 işlev tara(s: &değişken AhciDurum) -> GcIstek {
     iken s.aranan < s.nport {
@@ -91,7 +107,7 @@ işlev tamamlandi(s: &değişken AhciDurum) -> GcIstek {
 // Komut tablosu ve DMA bellekleri port çalışmayı bırakana kadar yeniden kullanılmaz.
 işlev kurtarma_baslat(s: &değişken AhciDurum,m: metin) -> GcIstek {
     eğer değil s.hazir { ver hata_ver(s,m); }
-    s.mesaj=m; s.beklenen_us=0; s.adim=60; ver GcIstek::Oku32(p(s,32));
+    s.mesaj=m; s.beklenen_us=0; s.cr_takili=yanlış; s.adim=60; ver GcIstek::Oku32(p(s,32));
 }
 işlev port_baslat(s: &değişken AhciDurum) -> GcIstek {
     s.adim=73; ver GcIstek::Yaz32(p(s,24),s.cmd|17);
@@ -107,18 +123,26 @@ işlev port_kurtar(s: &değişken AhciDurum,v: tam64) -> GcIstek {
     }
     eğer s.adim == 64 { s.adim=65; ver GcIstek::Yaz32(p(s,48),4294967295); }
     eğer s.adim == 65 {
-        // SRST/COMRESET yalnız BSY veya DRQ portu hâlâ meşgul tutuyorsa gerekir.
-        eğer ahci_tfd_mesgul(s.son_tfd) { s.adim=66; ver GcIstek::Oku32(p(s,44)); }
+        // COMRESET yalnız BSY veya DRQ portu meşgul tutuyorsa ya da komutun süresi dolduysa gerekir.
+        eğer ahci_tfd_mesgul(s.son_tfd) veya s.sifirla { s.adim=66; ver GcIstek::Oku32(p(s,44)); }
         ver port_baslat(s);
     }
     eğer s.adim == 66 { s.sctl=v&4294967280; s.adim=67; ver GcIstek::Yaz32(p(s,44),s.sctl|1); }
     eğer s.adim == 67 { s.adim=68; ver GcIstek::Bekle(1000); }
     eğer s.adim == 68 { s.adim=69; ver GcIstek::Yaz32(p(s,44),s.sctl); }
     eğer s.adim == 69 { s.adim=70; ver GcIstek::Oku32(p(s,40)); }
-    eğer s.adim == 70 { eğer (v&15) != 3 { ver bekle(s,69); } ver port_baslat(s); }
+    eğer s.adim == 70 { eğer (v&15) != 3 { ver bekle(s,69); } s.beklenen_us=0; s.adim=74; ver GcIstek::Yaz32(p(s,48),4294967295); }
+    // SERR.DIAG.X silinmeden aygıtın ilk D2H FIS'i TFD'ye işlenmez (AHCI 1.3.1, 3.3.12).
+    eğer s.adim == 74 veya s.adim == 75 {
+        eğer değil s.cr_takili { ver port_baslat(s); }
+        s.adim=76; ver GcIstek::Oku32(p(s,24));
+    }
+    eğer s.adim == 76 { eğer (v&32768) != 0 { ver bekle(s,75); } ver port_baslat(s); }
+    eğer s.adim == 77 { ver hata_ver(s,s.mesaj); }
     // Bir önceki D2H FIS'in ERR biti, bir sonraki komut gelene kadar geçerlidir.
-    s.eski_tfd=doğru;
-    eğer değil disk_yeniden_dene(s.deneme) { s.adim=100; ver GcIstek::Hata(s.mesaj); }
+    s.eski_tfd=doğru; s.sifirla=yanlış;
+    // Süre aşımı bir kez yeniden denenir. Disk yine de açık kalır, sonraki istek çalışabilir.
+    eğer s.asim > 1 veya değil disk_yeniden_dene(s.deneme) { s.adim=100; ver GcIstek::Hata(s.mesaj); }
     s.deneme=s.deneme+1; ver komut_baslat(s);
 }
 // BIOS HBA'yı SMI ile sürüyorsa sahiplik istenir (AHCI 1.3.1, 10.6.3: CAP2.BOH, BOHC). BIOS 25 ms içinde, meşgulse (BB)
@@ -139,7 +163,7 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
     eğer değil y.basarili { ver hata_ver(s,"ahci tasiyici"); }
     // Okuma değerleri 32 bit yazmaçlardır; DMA yanıtlarının boyu aşağıda denetlenir.
     eğer y.deger < 0 veya y.deger > 4294967295 { ver hata_ver(s,"ahci yazmac boyu"); }
-    eğer s.adim >= 60 ve s.adim <= 73 { ver port_kurtar(s,y.deger); }
+    eğer s.adim >= 60 ve s.adim <= 77 { ver port_kurtar(s,y.deger); }
     eğer s.adim == 100 { ver GcIstek::Bitti; }
     eğer s.adim == 0 { s.adim=1; ver GcIstek::Oku32(0); }
     eğer s.adim == 1 {
@@ -271,7 +295,7 @@ işlev istek_kur(s: &değişken AhciDurum, lba: tam64, sayi: tam32, islem: tam32
     eğer değil s.hazir veya s.adim != 100 { ver hata("ahci hazir degil"); }
     eğer s.atapi ve islem!=1 { ver hata("ATAPI salt okunur"); }
     eğer islem < 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
-    değişken b: Dizi<dtam8> = []; s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
+    değişken b: Dizi<dtam8> = []; s.cerceve_hedefi=0; s.deneme=0; s.asim=0; s.sifirla=yanlış; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
 }
 genel işlev ahci_oku(s: &değişken AhciDurum, lba: tam64, sayi: tam32) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,lba,sayi,1,b); }
 // veri Bitti/Hata yanıtına kadar değiştirilemez.

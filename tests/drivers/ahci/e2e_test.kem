@@ -61,7 +61,7 @@ işlev test_olumsuz() -> mantıksal {
                         tamam(v) => { ver yanlış; }
                         hata(e) => {
                             eğer tur == 1 ve değil metin_esit(e,"ahci tfes") { ver yanlış; }
-                            eğer tur == 2 ve (değil metin_esit(e,"ahci zaman asimi") veya a.bekleme_us != 1000000) { ver yanlış; }
+                            eğer tur == 2 ve (değil metin_esit(e,"ahci zaman asimi") veya a.bekleme_us != 60002000 veya a.sifirlama != 2) { ver yanlış; }
                             eğer tur == 5 ve değil metin_esit(e,"ahci tfd err") { ver yanlış; }
                             eğer tur == 6 ve değil metin_esit(e,"ahci kisa aktarim") { ver yanlış; }
                         }
@@ -73,7 +73,7 @@ işlev test_olumsuz() -> mantıksal {
     }
     ver doğru;
 }
-// Kalıcılaştırma saniyeler sürebilir (D-1077). Biten okuma/yazmanın 1000 ms sınırı yukarıda (tur 2).
+// Kalıcılaştırma saniyeler sürebilir (D-1077). Süre dolunca port sıfırlanır, komut bir kez yinelenir.
 işlev test_yavas_flush() -> mantıksal {
     değişken a: SahteAhci = sahte_ahci_yeni();
     eşleş ahci_yeni(65536,0-1) { hata(e) => { ver yanlış; } tamam(d) => {
@@ -82,11 +82,11 @@ işlev test_yavas_flush() -> mantıksal {
         a.ariza=2; a.bekleme_us=0;
         eğer değil kabul(ahci_flush(&değişken s)) { ver yanlış; }
         değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0;
-        iken i < 200000 {
+        iken i < 600000 {
             değişken istek: GcIstek = ahci_adim(&değişken s,y);
             eşleş istek {
                 GcIstek::Bitti => { ver yanlış; }
-                GcIstek::Hata(m) => { ver metin_esit(m,"ahci zaman asimi") ve a.bekleme_us == 30000000; }
+                GcIstek::Hata(m) => { ver metin_esit(m,"ahci zaman asimi") ve a.bekleme_us == 60002000 ve a.sifirlama == 2; }
                 _ => { y=sahte_ahci_yanit(&değişken a,istek); }
             }
             i=i+1;

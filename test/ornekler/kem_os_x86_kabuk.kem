@@ -12529,7 +12529,7 @@ işlev xa_islem(st: &değişken XaAyna,arg: metin) -> sonuç<mantıksal,metin> {
         st.ayna=s; ver r;
     }
     eğer bm_esit(cmd,"oku") ve j==metin_uzunluk(kalan) {
-        değişken r: sonuç<Dizi<dtam8>,metin> = raid1_oku(&değişken s,alan,no,xa_oku);
+        değişken r: sonuç<Dizi<dtam8>,metin> = raid1_oku(&değişken s,alan,no,xa_oku,xa_yaz);
         st.ayna=s;
         eşleş r { hata(e)=>{ver hata(e);} tamam(b)=>{
             değişken i: tam32=0;
