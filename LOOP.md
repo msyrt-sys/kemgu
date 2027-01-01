@@ -7843,7 +7843,7 @@
   (`ob_*`); bağ ad, yapı alanı, dizi öğesi, desen, `için`, görev ve döngünün ertesi turu boyunca izlenir. Ölü kapanışı çağırmak, çağıran işleve vermek ya da döndürmek L002. Yeni dil
   kuralı yok: DT-BEL-002 eski adın metodunu zaten yasaklıyor. Ölü kapanışın yanındaki alan ve öğe okunabilir; `p` yeniden dolunca yeni kapanış geçerlidir. Kanıt: 34 ret biçimi, 42
   dönen geçerli dosya, 37 sabotajın 37'si kırmızı; 5.893 dosyada fark yalnız yeni örneklerde, iki çekirdeğin IR'ı aynı. İç blokta yapılan tam atama eski bağı silmez (tutucu ret).
-- [ ] **G755 [S] (eski; D-1753'ün kalanı):** ölü kapanış taşıyan YAPI, gövdesi görünmeyen (başka modüldeki) işleve verilirse sorulmuyor: `m::kos(s)`, `kos(s) { ver (s.f)(); }`. Hepsini
+- [ ] **G772 [S] (eski; D-1753'ün kalanı):** ölü kapanış taşıyan YAPI, gövdesi görünmeyen (başka modüldeki) işleve verilirse sorulmuyor: `m::kos(s)`, `kos(s) { ver (s.f)(); }`. Hepsini
   reddetmek yalnız `s.n` okuyan `m::oku(s)`yi de reddederdi. Yol: G758'teki modül özeti.
 - [ ] **G756 [S] (yetki, eski):** kısmi taşımadan sonra metot çağrısı sorulmuyor: `geri_al(p.y); p.bak()`, `bak` `kendin.y`yi kullanıyorsa geri alınmış yetkiyle bölge alınıyor (koşar, 9).
   Yalnız `kendin.n` okuyan metot geçerlidir; ayrım için metot gövdesinin dokunduğu lineer alanlar gerekir. Aynı şeyi yakalayan kapanış da (`|| p.bak()`) bu yüzden kabul ediliyor.
@@ -7864,3 +7864,8 @@
 - **D-1768 (denetim D1, gerçek zamanda metin deseni):** `gerçekzamanlı` işlevde `eşleş s { "a" => .. }` ve `değer("a")` kabul ediliyor, uzunluğa bağlı karşılaştırma üretiliyordu;
   aynı gövdede `s == "a"` zaten RT004'tü. DT-ES-003 metin karşılaştırmasını yasaklıyor, yeni kural yok: `rt_yuru` metin desenini de sorar. Kanıt: 7 ret biçimi (6'sı yeni), tamsayı,
   mantıksal ve ad bağlayan desen geçerli (42), 2 sabotaj kırmızı, 5.899 dosyada fark yalnız yeni ret örneğinde.
+- **D-1769 (G755, denetim D6 ve D7, KRİTİK):** `k(v | v)`de (`& | ^`) generic işlevin T'si sessizce tam32 oluyordu: 64 baytlık vektör 256 bayt okunuyor, `--check` OK. Aynı kökten işaretsiz
+  vektörde `vektor_max(v | v)` işaretli çalışıyor, `G { v: v | v }`, `[v | v]`, `|| v | v` clang'da düşüyordu. Kök: işlecin sonuç tipi yalnız `+ - * / %`de işlenenden alınıyordu
+  (`ortak_tipli_mi`). Kaydırma, tekli `-` ve `~`, `==` vektörde zaten reddediliyor (T028, T003, T053); skalerde doğru. Kanıt: 165 biçim 42 (O0/O2), eski derleyicide 61'i yanlış ya da
+  clang reddi; 4 sabotaj kırmızı (beşinci yer ayırt edilemedi, değiştirilmedi); 5.900 dosyada 64'ünün IR'ında fark yalnız geçici yuvanın giriş bloğuna taşınması; x86 çekirdeği aynı.
+- [ ] **G773 [S] (eski, gürültülü):** `a: tam64` iken `q = değer(bir() + a)` bağlamasının tipi tam32 yüklü sayılıyor; `ilk(q, 0) == 8589934593` T043 alıyor (YANLIŞ RET). `değer(a + bir())` yolu sınanmadı.

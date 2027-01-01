@@ -10231,7 +10231,7 @@ işlev deger_tn_ic(p: &değişken Ayr, n: tam32) -> tam32 {
     }
     eğer k == TK_MANTIKSAL { ver tn_basit(p, "mantıksal"); }
     eğer k == TK_BOS { ver tn_basit(p, "boş"); }   // [D-1530] `eşleş değer(boş)`
-    eğer (k == TK_IKILI) ve (aritmetik_mi(dizi_al(p.a_deg, n)) == yanlış) {   // [D-1036] `[|x: tam32| x > 3]`
+    eğer (k == TK_IKILI) ve (ortak_tipli_mi(dizi_al(p.a_deg, n)) == yanlış) {   // [D-1036] `[|x: tam32| x > 3]`
         değişken op: metin = dizi_al(p.a_deg, n);
         değişken sl: tam32 = alici_soy(p, alici_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n))));
         eğer sl >= 0 { eğer metin_esit(dizi_al(p.a_ad, sl), "TIP_VEKTOR") { ver 0 - 1; } }
@@ -10638,7 +10638,7 @@ işlev alici_tn_ic(p: &değişken Ayr, n: tam32) -> tam32 {
         eğer metin_baslar(op, "&") veya metin_esit(op, "neg") veya metin_esit(op, "~") { ver ot; }   // `&x`: çağıranlar referansı zaten soyar
         ver 0 - 1;
     }
-    eğer (a_tk == TK_IKILI) ve aritmetik_mi(dizi_al(p.a_deg, n)) {
+    eğer (a_tk == TK_IKILI) ve ortak_tipli_mi(dizi_al(p.a_deg, n)) {
         değişken ik: tam32 = 0;
         iken ik < kip_say(p.tn_kip) {   // `kim(bir()) + x`: tip `x`ten
             değişken s1: tam32 = alici_tn_kip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)), kip_al(p.tn_kip, ik));
@@ -30245,6 +30245,9 @@ işlev aritmetik_mi(op: metin) -> mantıksal {
     ver metin_esit(op, "+") veya metin_esit(op, "-") veya metin_esit(op, "*")
       veya metin_esit(op, "/") veya metin_esit(op, "%");
 }
+// [D-1769] İşlenenleri ve sonucu aynı tipte olan işleç. `& | ^` sayılmıyordu: `k(v | v)`de T tam32 oluyor, 64 baytlık vektör 256 bayt okunuyor,
+// işaretsiz şerit işaretli genişliyordu (G755). Kaydırmada sağ işlenenin tipi sonucu belirlemez.
+işlev ortak_tipli_mi(op: metin) -> mantıksal { ver aritmetik_mi(op) veya metin_esit(op, "&") veya metin_esit(op, "|") veya metin_esit(op, "^"); }
 // Karşılaştırma ikili op mu? (C OP_KUCUK/BUYUK/... — T003 sayısal ister.)
 işlev sirali_kars_mi(op: metin) -> mantıksal {
     ver metin_esit(op, "<") veya metin_esit(op, ">")
