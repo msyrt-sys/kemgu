@@ -7773,3 +7773,5 @@
   yazımı yeterince yavaştı, D-1743'ün tek istekte basma ve bırakması bu payı kaldırdı. `omur105` artık önce adresi bekler.
 - **Tek anlık ARM ölçümleri:** `oturum111` biten indirmenin soketini FIN beklerken sayabiliyordu (`(0, 1)`); önce `arm_soket_bos` bekler.
   `gecici_blok` pompanın 48 baytlık ilk parçasını da tanır. Kalıcı 48 bayt ya da adım adım artış hâlâ kırmızıdır.
+- **`omur112` ölçütü:** kapanış belleği testere dişi çizer (64 KiB'lık adımlar, ~19 kapanışta bir aynı dibe dönüş: 3.791.088). Ölçüt
+  yalnız son on örneğe bakınca dibi kaçırıyordu. Artık iki yarının dipleri karşılaştırılır; 16 bayt/kapanış sızıntı bozması kırmızıdır.
