@@ -7,3 +7,5 @@ tests/kabul155/*	calistir_kanit161
 +tools/g6/kanit157.py	calistir_kanit161
 tools/kapi/atlama.py	calistir_kanit161 calistir_kapi_butcesi calistir_yuk_arac calistir_senaryo167
 tests/kabul156/*	calistir_kanit161
+tests/kabul156/kural.py	calistir_kural156
++tests/drivers/mk/156-kural.mk	calistir_kural156

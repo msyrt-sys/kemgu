@@ -52,6 +52,7 @@ include tests/drivers/mk/161-kanit.mk
 include tests/drivers/mk/162-gercek.mk
 include tests/drivers/mk/160-duzenleyici.mk
 include tests/drivers/mk/158-sabotaj.mk
+include tests/drivers/mk/156-kural.mk
 include tests/drivers/mk/163-matris.mk
 include tests/drivers/mk/164-yerlesim.mk
 include tests/drivers/mk/166-yol.mk

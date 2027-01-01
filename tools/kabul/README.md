@@ -111,8 +111,8 @@ Sayı yokken eksiksiz kayıt dahi kullanıcı kararı bekler.
   [Yeniden üretim](../../docs/drivers/codex156_bulgular.md) yalnız yerel
   geçmişi kullanır. En küçük süre ve en büyük bellek karşılaştırılır.
   C kaldırılırken yazılan göreli sayılardan ham süre türetilmez.
-  Tohum ölçümü ayrı kalır. Girdiyi içermeyen sığ kopyada ve farklı
-  makinede bu karşılaştırma ölçülemez. H0.6 dört zorunlu eşik için
+  Tohum ölçümü ayrı kalır. Girdiyi ve son C kaynağını içermeyen sığ
+  kopyada bu karşılaştırma ölçülemez. H0.6 dört zorunlu eşik için
   `C-SON-SERT 4/4` de ister. Derleme kapısı başarısızsa kabul verilmez.
   Spark'ın tabanı kayıtlıdır. Başka makinede (HP, CI) son C derleyicisi git
   arşivinden orada kurulur, iki derleyici aynı çekirdekte dönüşümlü ölçülür.
@@ -137,4 +137,6 @@ Sayı yokken eksiksiz kayıt dahi kullanıcı kararı bekler.
   diyen karar soruları etiket almadıkça sayılmaz. Aynı kimlik hem kapalı
   hem açık yazılıysa çelişki açık bulgu sayılır. Açık kayıtlardan bağımsız olarak
   dil_tanimi, dilkural129, garanti, inceleme ve kabul155 sonuçları
-  aynı commit'ten gelmelidir. H4.4 doğrudan Hız paragrafına bakar.
+  aynı commit'ten gelmelidir. H3.2 bunlara kural156'yı ekler: dokuz
+  taahhüdün kuralı derleyicinin build/ altındaki kopyasında kapatılır,
+  bağlı program artık yakalanmamalıdır. H4.4 doğrudan Hız paragrafına bakar.

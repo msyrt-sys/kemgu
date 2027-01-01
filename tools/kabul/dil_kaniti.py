@@ -48,6 +48,11 @@ G_KURAL = {"G358": "TIP-010", "G386": "ES-001", "G396": "MOD-002.24", "G399": "T
            "G810": "kitaplık", "G811": "kitaplık"}
 KAPILAR = ("calistir_dil_tanimi", "calistir_dilkural129", "calistir_garanti",
            "calistir_inceleme", "calistir_kabul155")
+KURAL = "calistir_kural156"     # kuralı derleyicinin kopyasında kapatan sabotaj, yalnız H3.2
+
+
+def kapilar(ad):
+    return KAPILAR + (KURAL,) * (ad == "H3.2")
 
 
 CELISKI = "hem kapalı hem açık yazılı"
@@ -156,7 +161,7 @@ def envanter(tanim, garanti, inceleme):
             raise ValueError(f"{ad} kanıt bağı eksik ({dt})")
         olumlu = [f"{kural}#{i}" for i, (o, _) in enumerate(kurallar[kural], 1) if o.tur == "kos"]
         baglar[ad] = dict(kural=dt, cumle=cumle[dt], olumlu=olumlu, garanti=ornek, tani=tani,
-                          inceleme=yol, beklenen=hukum, sabotaj="Dil.test_dokuz_bag")
+                          inceleme=yol, beklenen=hukum, sabotaj=KURAL)
     return baglar, len(kurallar), len(cumle)
 
 
@@ -190,7 +195,7 @@ def birlesik(ad, veri, kayit):
         return veri["uyum"]
     if veri["acik"]:
         return "açık bulgular " + ", ".join(veri["acik"])
-    for kapi in KAPILAR:
+    for kapi in kapilar(ad):
         k = kayit.get(kapi)
         if not k or hata(k):
             return kapi + " · " + (hata(k) if k else "kanıt yok")
@@ -204,6 +209,6 @@ def birlesik(ad, veri, kayit):
             tamam = dogrula({"kapi": kapi}, s)
         if not tamam:
             return kapi + " · eksik çıktı"
-    if len({kayit[k].commit for k in KAPILAR}) != 1:
+    if len({kayit[k].commit for k in kapilar(ad)}) != 1:
         return "kapıların commit bilgileri farklı"
     return ""

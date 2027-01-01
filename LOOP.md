@@ -7795,3 +7795,10 @@
 - **D-1802 (H0.6, C oranı):** HP ve CI'da "ölçülemedi" satırının ardından `DERLEME OK` geliyordu, yani C oranı yalnız Spark'ta ölçülüyordu. Tabanı olmayan makine
   artık a37898d54'ün C derleyicisini kendisi kurar (`gcc -std=c11 -O2`) ve iki derleyiciyi dönüşümlü ölçer. Kurulamıyorsa dört `ÖLÇÜLMEDİ` satırı sayılır. Spark'ta
   yabancı makine gibi koşulan deneme (yük altında, tek tur): LLVM süresi 0,526, belleği 1,05, denetim süresi 0,91, belleği 1,088. x86_64 oranı henüz ölçülmedi.
+- **D-1803 (H3.2, gerçek sabotaj):** `test_dokuz_bag` yalnız beklenen tabloyu bozuyordu, derleyiciye dokunmuyordu. `calistir_kural156` codegen.kem'in kopyasını
+  `tools/kural/isaretle.py` ile işaretler, bir kez derler ve dokuz taahhüdün kuralını (G001, T001, T003, L001, DRF008, CT001, G006, CP005, dizi sınırı)
+  sırayla kapatır. Dokuzunda da bağlı program yakalanmaz oldu; kapatılmayan kural da ayrıca fark edildi. Küçük olduğu için takımdadır, geniş tarama ayrı kalır.
+- **D-1804 (H4.1, H5.6, H8.8 kapsamı):** üç satırın ölçmediği şeyler hedef belgesinde tablonun altına yazıldı. Ölçüt ve eşikler değişmedi. Sürüm notunun
+  "x86_64'te yeniden derleme yapılmadı" cümlesi yanlıştı, iki x86_64 konağı CI her birleşmede tohumdan kurar.
+- **D-1805 (kanıt tazeliği):** birleşme commit'inin ağacı, kanıtı içeren bir atanın ağacıyla aynıysa birleşmenin farkı sayılmaz. PR ucunda alınan kanıt, main
+  ağacı aynı kaldığında artık bayatlamaz. Arada main'e giren başka commit yine eskitir (sınama: `Tazelik.test_birlesme`, eski kural aynı sınamada kırmızı).

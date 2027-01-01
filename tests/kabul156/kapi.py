@@ -135,6 +135,37 @@ class Oran(unittest.TestCase):
         self.assertEqual(c_son.oranlar(ornek_c(t), t)["H0.3"][2], 125)
 
 
+class Tazelik(unittest.TestCase):
+    def test_birlesme(self):
+        """PR ucundaki kanıt, ağacı değiştirmeyen birleşmede geçerli kalır; ağacı değiştirende bayatlar."""
+        with TemporaryDirectory() as td:
+            def git(*a):
+                return subprocess.check_output(["git", "-c", "user.name=t", "-c", "user.email=t@ornek.test",
+                                                "-c", "commit.gpgsign=false", *a], cwd=td, text=True,
+                                               stderr=subprocess.DEVNULL).strip()
+            def yaz(ad, dal):
+                git("switch", "-q", dal)
+                (Path(td) / ad).write_text(ad)
+                git("add", "-A")
+                git("commit", "-qm", ad)
+                return git("rev-parse", "HEAD")
+            git("init", "-qb", "main")
+            taban = yaz("a", "main") if git("commit", "-q", "--allow-empty", "-m", "ilk") == "" else ""
+            git("branch", "pr")
+            uc = yaz("b", "pr")
+            git("switch", "-q", "main")
+            git("merge", "-q", "--no-ff", "-m", "M1", "pr")
+            with patch.object(durum, "degisenler", return_value=[]):
+                self.assertEqual(durum.Yuzey(td).fark(uc), [])
+                self.assertEqual(durum.Yuzey(td).fark(taban), ["b"])
+                git("branch", "pr2")
+                uc = yaz("c", "pr2")
+                yaz("d", "main")
+                git("merge", "-q", "--no-ff", "-m", "M2", "pr2")
+                # main'e arada giren d, PR ucunda ölçülmedi.
+                self.assertIn("d", durum.Yuzey(td).fark(uc))
+
+
 class Dil(unittest.TestCase):
     def test_dokuz_bag(self):
         tanim = dil.oku(dil.TANIM)
@@ -446,12 +477,14 @@ class Takim(unittest.TestCase):
                                 "25531 sargili, 0 bilinen acik, 0 hata",
             "calistir_dilkural129": f"{veri['kural']} DT, {veri['cumle']} cümle, 1 taban boşluğu\n1 örnek, 1.00 sn",
             "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 22\nKABUL155 OK",
+            "calistir_kural156": f"KURAL156 OK {len(dil.BAGLAR)}",
         }
         kayit = {k: replace(self.g6, gunluk=s) for k, s in metinler.items()}
         for ad in ("H2.3", "H3.2", "H3.3"):
             self.assertEqual(dil.birlesik(ad, veri, kayit), "")
             self.assertIn("G386", dil.birlesik(ad, dict(veri, acik=["G386"]), kayit))
-            for k in kayit:
+            self.assertEqual("calistir_kural156" in dil.kapilar(ad), ad == "H3.2")
+            for k in dil.kapilar(ad):
                 self.assertTrue(dil.birlesik(ad, veri, dict(kayit, **{k: replace(kayit[k], kod=1)})))
             self.assertTrue(dil.birlesik(ad, veri, dict(kayit, calistir_inceleme=self.g6)))
 
