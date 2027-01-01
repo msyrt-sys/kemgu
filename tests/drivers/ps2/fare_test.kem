@@ -164,6 +164,17 @@ işlev test_tasma_4_192() -> mantıksal {
     ver esit(fare_bayt(&değişken d, 0), 5, 3, 0, 0);
 }
 
+işlev test_tasma_dugme() -> mantıksal {
+    // 09 01 00 ile basılan sol düğme, X'i taşan 58 FF 00 paketiyle bırakılır.
+    değişken d: FareDurumu = fare_yeni(yanlış);
+    fare_bayt(&değişken d, 9); fare_bayt(&değişken d, 1);
+    eğer değil esit(fare_bayt(&değişken d, 0), 1, 0, 0, 1) { ver yanlış; }
+    fare_bayt(&değişken d, 88); fare_bayt(&değişken d, 255);
+    eğer değil esit(fare_bayt(&değişken d, 0), -256, 0, 0, 0) { ver yanlış; }
+    fare_bayt(&değişken d, 170); fare_bayt(&değişken d, 3);
+    ver esit(fare_bayt(&değişken d, 7), 3, -256, 0, 2);
+}
+
 işlev test_senkron() -> mantıksal {
     değişken d: FareDurumu = fare_yeni(yanlış);
     eğer değil yok(fare_bayt(&değişken d, 0)) veya d.n != 0 { ver yanlış; }
@@ -180,17 +191,6 @@ işlev test_bozuk_girdi() -> mantıksal {
     eğer değil yok(fare_bayt(&değişken d, 256)) { ver yanlış; }
     d.paket_boyu = 0;
     ver yok(fare_bayt(&değişken d, 8)) ve d.n == 0;
-}
-
-// U5: 09 01 00 ile basılan sol düğme, X'i taşan 58 FF 00 paketiyle bırakılır.
-işlev test_tasma_dugme() -> mantıksal {
-    değişken d: FareDurumu = fare_yeni(yanlış);
-    fare_bayt(&değişken d, 9); fare_bayt(&değişken d, 1);
-    eğer değil esit(fare_bayt(&değişken d, 0), 1, 0, 0, 1) { ver yanlış; }
-    fare_bayt(&değişken d, 88); fare_bayt(&değişken d, 255);
-    eğer değil esit(fare_bayt(&değişken d, 0), -256, 0, 0, 0) { ver yanlış; }
-    fare_bayt(&değişken d, 170); fare_bayt(&değişken d, 3);
-    ver esit(fare_bayt(&değişken d, 7), 3, -256, 0, 2);
 }
 
 işlev main() -> tam32 {
@@ -212,8 +212,8 @@ işlev main() -> tam32 {
     eğer değil test_tasma_4_64() { yazdir_metin("BASARISIZ tasma_4_64"); h = h + 1; }
     eğer değil test_tasma_4_128() { yazdir_metin("BASARISIZ tasma_4_128"); h = h + 1; }
     eğer değil test_tasma_4_192() { yazdir_metin("BASARISIZ tasma_4_192"); h = h + 1; }
+    eğer değil test_tasma_dugme() { yazdir_metin("BASARISIZ tasma_dugme"); h = h + 1; }
     eğer değil test_senkron() { yazdir_metin("BASARISIZ senkron"); h = h + 1; }
     eğer değil test_bozuk_girdi() { yazdir_metin("BASARISIZ bozuk_girdi"); h = h + 1; }
-    eğer değil test_tasma_dugme() { yazdir_metin("BASARISIZ tasma_dugme"); h = h + 1; }
     ver h;
 }
