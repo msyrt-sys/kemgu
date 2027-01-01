@@ -103,54 +103,76 @@ işlev json_ilk(m: tam32) -> tam32 {
     ver i;
 }
 
+// Kaçış ister mi? İşaretli tam8'in negatif değerleri UTF-8 baytlarıdır.
+işlev json_kacar(x: tam8) -> mantıksal { ver (x >= 0 ve x < 32) veya x == 34 veya x == 92; }
+
+// Tek baytın kaçışı: en çok altı bayt yazar, yeri çağıran açmıştır.
+işlev json_kacis_yaz(t: Dizi<tam8>, k: tam32, x: tam8) -> tam32 {
+    değişken y = x;
+    eğer x == 10 { y = 110; }
+    değilse eğer x == 13 { y = 114; }
+    değilse eğer x == 9 { y = 116; }
+    değilse eğer x < 32 { y = 117; }
+    t[k] = 92;
+    t[k + 1] = y;
+    eğer y != 117 { ver k + 2; }
+    t[k + 2] = 48;
+    t[k + 3] = 48;
+    t[k + 4] = 48 + x / 16;
+    değişken z = x % 16;
+    eğer z > 9 { z = z + 39; }
+    t[k + 5] = 48 + z;
+    ver k + 6;
+}
+
 // JSON dizgi kaçışı: `"` ve `\` ters-bölü ile, kontrol karakterleri \u00XX. `b`nin ilk `n` baytını yazar.
-// Dönüşte tamponda en az 24 boş göze vardır.
+// Tamponda hep kalan girdi + 24 boş göze vardır: düz bayt ikisini birlikte azaltır, kaçıştan sonra yeniden sorulur.
 işlev json_onek_yaz(t: Dizi<tam8>, ilk: tam32, b: Dizi<tam8>, n: tam32) -> tam32 {
     değişken k = ilk;
     değişken i = 0;
-    değişken dar = 0;                 // kaçış görülen bloğun sonuna dek bayt bayt
-    json_yer(t, k, 24);
+    json_yer(t, k, n + 24);
     iken i < n {
-        değişken m = 1;
-        eğer i >= dar ve i <= n - 16 {
-            dar = i + 16;
-            // Bloğu olduğu gibi koy, ilk kaçışa kadar ilerle.
+        değişken son = n;
+        eğer i <= n - 16 {
+            // Bloğu olduğu gibi koy, maskeyi bir kez hesapla.
+            son = i + 16;
             değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
             vektor_sakla(t, k, v);
-            m = vektor_maske(json_kacislar(v)) olarak tam32;
-            değişken adım = 16;
-            eğer m != 0 { adım = json_ilk(m); }
-            i = i + adım;
-            k = k + adım;
-        }
-        eğer m != 0 {
-            değişken x = b[i];
-            i = i + 1;
-            // İşaretli tam8'in negatif değerleri UTF-8 baytlarıdır.
-            eğer (x >= 32 ve x != 34 ve x != 92) veya x < 0 {
-                t[k] = x;
-                k = k + 1;
-            } değilse {
-                t[k] = 92;
-                değişken y = x;
-                eğer x == 10 { y = 110; }
-                değilse eğer x == 13 { y = 114; }
-                değilse eğer x == 9 { y = 116; }
-                değilse eğer x < 32 { y = 117; }
-                t[k + 1] = y;
-                k = k + 2;
-                eğer y == 117 {
-                    t[k] = 48;
-                    t[k + 1] = 48;
-                    t[k + 2] = 48 + x / 16;
-                    değişken z = x % 16;
-                    eğer z > 9 { z = z + 39; }
-                    t[k + 3] = 48 + z;
-                    k = k + 4;
+            değişken m = vektor_maske(json_kacislar(v)) olarak tam32;
+            // Beşten çok kaçış varsa blok aşağıda bayt bayt yazılır: dalları öngörülür, yeniden koymaktan hızlıdır.
+            değişken sık = m & (m - 1);
+            sık = sık & (sık - 1);
+            sık = sık & (sık - 1);
+            sık = sık & (sık - 1);
+            eğer (sık & (sık - 1)) == 0 {
+                iken m != 0 {
+                    değişken adım = json_ilk(m);
+                    i = i + adım;
+                    k = json_kacis_yaz(t, k + adım, b[i]);
+                    i = i + 1;
+                    json_yer(t, k, n - i + 24);
+                    m = m >> (adım + 1);
+                    // Kalanı yeni yerine bir daha koy.
+                    eğer i <= n - 16 {
+                        v = vektor_yukle(b, i);
+                        vektor_sakla(t, k, v);
+                    } değilse { m = 0; son = i; }       // kuyruğa kaldı
                 }
+                k = k + (son - i);
+                i = son;
             }
         }
-        json_yer(t, k, 24);
+        iken i < son {
+            değişken x = b[i];
+            i = i + 1;
+            eğer json_kacar(x) {
+                k = json_kacis_yaz(t, k, x);
+                json_yer(t, k, n - i + 24);
+            } değilse {
+                t[k] = x;
+                k = k + 1;
+            }
+        }
     }
     ver k;
 }

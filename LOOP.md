@@ -7797,9 +7797,23 @@
 - **Kanıt:** eski ve yeni kitaplık 393.477 rastgele girdide (JSON, kaçış, regex, satır, değiştirme) aynı sonuç ve ileti, ASan ile 42.477 girdi temiz; `calistir_hiz195` 502.500 girdi.
   Tepe bellek ölçülen beş 1 MB'lik biçimde azaldı. Kalıcı: `test/ornekler/ayristirici58.kem`, `tests/hiz187` (girdi kopyası, kap bölgesi, dizgi blokları; 5 yeni bozma), `test_dosya.kem`
   (256 KB üstü satır sonu ve NUL). `tests/hiz172` stdlib kullanmaz: oradaki `json`/`sonuç`/`yapı` oranları bu işle değişmez, derleyici konusudur.
-- `tests/kithiz286` `yaz` tavanı yükseldi (1024 baytta 53020 → 67332): kapı iyileştirme ÖNCESİ LLVM komutunu sayar, artış tamponu sıfırlayan döngüdür
-  ve makine kodunda tek `memset` olur (süre 14,8 → 11,0 µs). x86 satırı ölçülmedi, ARM ölçümünden %1 payla türetildi; CI'da doğrulanmalı.
+- `tests/kithiz286` `yaz` tavanı burada yükselmişti (1024 baytta 53020 → 67332); gerekçesi yanlış çıktı, D-1778 kodu düzeltip tavanı indirdi.
 - [ ] G780 [M] (hız, derleyici): `çeşit` yükleri üst üste binmez; `JsonDeger` 56 bayt (C karşılığı 24). JSON okumada kalan farkın ana adayı: yığına koyma, kaba
   taşıma ve okuma hep 56 bayt kopyalar. Yol: yük alanlarını boya göre birleştirmek (ABI, `yapı` içi yerleşim ve tahliye tiplerini etkiler).
 - [ ] G781 [S] (hız, derleyici): `iken doğru` girdiyle sınırlı özyinelemeli işlevde de ömür boyu sayılır ve çağrı başına `kdl_bolge_olustur` açar. Tanı ya da
   her çıkışı `ver` olan kısa döngüde bölgeyi ilk tahliye gereğine dek ertelemek kullanıcı kodunda da aynı kazancı verir.
+
+### D-1778 (01.01.2027) D-1775…D-1777'nin bağımsız incelemesi: iki kusur
+- [x] G782 [K]: `oku_satirlar`da boy sorulduktan sonra UZAYAN ≥ 256 KB dosyada eklenen parçadaki NUL, satırları sessizce kesiyordu (`metin` orada biter,
+  `uzunluk >= boy` tutar); eski sürüm "dosyada NUL bayti var" derdi. Kopyasız yol artık yalnız uzunluk boya EŞİTSE kullanılır, değilse bayt yolu.
+  Kalıcı: `tests/kithiz286/boz.py` `uzayan` (bozmada 30001 satır).
+- [x] G783 [K]: `yaz` tavanını yükselten artış tamponu sıfırlayan döngü DEĞİLDİ: kapı İYİLEŞTİRİLMİŞ IR'ı sayar, o döngü IR'da zaten tek `memset`tir. 1024 baytlık
+  örnekte 65371 komutun 62433'ü `json_onek_yaz`dı: kaçış görülen blok bayt bayt, her baytta yer sorularak yazılıyordu. Yeni biçim blok maskesini tüketir; kaçıştan
+  sonra kalanı yeni yerine bir daha koyar, blokta beşten çok kaçış varsa bayt bayta döner. 65371 → 35428 (D-1776 öncesi 51476), tavan 36490.
+  Süre (X925, 1000 bayt, ns; D-1776 öncesi / D-1776 / şimdi): 10'da bir kaçış 1852 / 1328 / 760 · 40'ta bir 1008 / 488 / 364 · 2'de bir 1892 / 1820 / 1880 ·
+  hepsi tırnak 1948 / 2180 / 2620 · hepsi denetim baytı 7828 / 3076 / 3760. Son iki biçimde D-1776'ya göre ~%20 kayıp bilinerek bırakıldı.
+- x86 tavanı ARM'den türetilmedi: x86_64 hedefiyle iyileştirilmiş IR sayaçlanıp ARM'de yürütüldü. Yöntem tablonun değişmemiş satırlarını birebir verir; `yaz` iki makinede aynı.
+- **Temiz çıkanlar:** 160.000'den çok üretilmiş JSON girdisi eski sürümle bayt bayt, Python `json` ile değerce aynı (kesik UTF-8, yarım vekil, uç sayı, 126-5000 derinlik,
+  yinelenen anahtar); ikinci ayrıştırma ilk ağacı ve girdiyi değiştirmez. `oku_satirlar` 472 dosyada (256 KB ve 1 MB eşiklerinin iki yanı) eski sürümle aynı.
+- **Bellek:** 100.000 ayrıştırma + yazmada, çağrı başına bölgede ve `iken doğru`da RSS düz (hata yolu dahil). Sınırlı döngü (`iken i < n`) iki sürümde de çağıranın
+  bölgesinde biriktirir; çağrı başına pay biçime göre değişti: 40 öğeli düz dizi 6,5 → 9,9 KB, 128 derinlik 33 → 13 KB. Yığını baştan açmak denendi, kazandırmadı.

@@ -38,6 +38,10 @@ def ornekler():
     for x in (r'"\b\f\n\t\r\/\"\\"', r'"\u011f\uD83D\uDE00"', r'"a\q"', r'"x\uD800"',
               '"a\n"', '"son', '"yarım\\', r'"\u00x0"', r'"\uDC00"', r'"\u0000"', '""'):
         yield "json_ayristir", x, ""
+    # Yazıcı blokta kaçıştan sonrasını yeniden koyar: her şerit, art arda kaçış, blok sonu ve kuyruk.
+    for n in range(34):
+        for x in ("a"*n+'"'+"b"*40, "a"*n+'\x01"\x1f'+"ğ"*12+"\\", "a"*n+"\n"*20, ('"'+"c"*n)*9):
+            yield "yaz", x, ""
     for x in ("a b", "z1", "çÇğĞıİöÖşŞüÜ", "漢", "a"*128+"!", "123", "é"):
         yield "sadece_harf_mi", x, ""
         yield "sadece_rakam_mi", x, ""
