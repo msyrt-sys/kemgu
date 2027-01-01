@@ -144,7 +144,14 @@ def arp():
     ])
 
 
-PARCALAR = [rto, sifir, yari, kapanis, arp, dns, slaac, dhcp_s]
+def igb():
+    return boz('igb', oku('drivers/ag/e1000.kem')+oku(D/'igb.kem.in'), [
+        ('eski', 'eğer s.model==3 { s.bekleme=0; s.sira=33; } ', '', 2),
+        ('yoklama', 's.sira=33; ver GcIstek::Bekle(100);', 's.sira=34; ver GcIstek::Bekle(100);', 3),
+    ])
+
+
+PARCALAR = [igb, rto, sifir, yari, kapanis, arp, dns, slaac, dhcp_s]
 
 if __name__ == '__main__':
     if not __debug__:
