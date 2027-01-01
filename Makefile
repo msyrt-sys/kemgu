@@ -3354,7 +3354,7 @@ calistir_port_scan_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64
 		if grep -q "PORT SCAN OK" $(BUILD)/port_scan_arm.out; then \
 			echo "PENTEST aarch64 port-tarama testi gecti: en az bir AÇIK port bulundu (SYN-ACK RX)."; \
 		elif grep -a -q "KEMG" $(BUILD)/port_scan_arm.pcap; then \
-			echo "PENTEST aarch64 port-tarama testi gecti (TX-pcap fallback): SYN'ler farklı dst-portlara insa+gonderildi (pcap'te 'KEMG' seq)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 port-tarama acik port bulma; olculen yalniz SYN gonderimi (pcap'te 'KEMG' seq)"; \
 			echo "PORT SCAN SENT OK"; \
 		else \
 			echo "FAIL: seri 'PORT SCAN OK' (SYN-ACK RX) veya pcap'te 'KEMG' seq (TX) bekleniyor"; \
@@ -4343,7 +4343,7 @@ calistir_userspace_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 		if grep -q "USERDNS OK" $(BUILD)/userspace_dns_arm.out; then \
 			echo "aarch64 userspace DNS testi gecti (RX round-trip): EL0 surec syscall ile tam DNS cozumledi (isim -> IPv4)."; \
 		elif grep -q "USERDNS SENT OK" $(BUILD)/userspace_dns_arm.out; then \
-			echo "aarch64 userspace DNS testi gecti (SENT fallback): EL0 surec DNS sorgusunu sys2(24) ile gonderdi (RX yok/internet yok)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 userspace DNS alma yolu; olculen yalniz gonderme, EL0 surec DNS sorgusunu sys2(24) ile gonderdi"; \
 		elif xxd -p $(BUILD)/userspace_dns_arm.pcap 2>/dev/null | tr -d '\n' | grep -q "0035"; then \
 			echo "aarch64 userspace DNS testi gecti (pcap-TX fallback): EL0'in DNS sorgusu pcap'te var (UDP dst-port 53 = '0035')."; \
 		else \
@@ -4382,7 +4382,7 @@ calistir_userspace_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 		if grep -q "USERTCP OK" $(BUILD)/userspace_tcp_arm.out; then \
 			echo "aarch64 userspace TCP handshake testi gecti (RX round-trip): EL0 surec syscall ile TAM TCP el sikismasi yapti (ESTABLISHED)."; \
 		elif grep -q "USERTCP SENT OK" $(BUILD)/userspace_tcp_arm.out; then \
-			echo "aarch64 userspace TCP handshake testi gecti (SENT fallback): EL0 surec SYN'i sys2(24) ile gonderdi (SYN-ACK yok/internet yok)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 userspace TCP handshake alma yolu; olculen yalniz gonderme, EL0 surec SYN'i sys2(24) ile gonderdi"; \
 		elif grep -a -q "KEMG" $(BUILD)/userspace_tcp_arm.pcap; then \
 			echo "aarch64 userspace TCP handshake testi gecti (pcap-TX fallback): EL0'in SYN'i pcap'te var (TCP seq 'KEMG')."; \
 			echo "USERTCP SENT OK"; \
@@ -4532,7 +4532,7 @@ calistir_userspace_http_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 		if grep -q "USERHTTP OK" $(BUILD)/userspace_http_arm.out; then \
 			echo "aarch64 userspace HTTP GET testi gecti (RX round-trip): EL0 surec syscall ile gercek web sunucusundan HTTP durum satiri aldi (uygulama katmani)."; \
 		elif grep -q "USERHTTP SENT OK" $(BUILD)/userspace_http_arm.out; then \
-			echo "aarch64 userspace HTTP GET testi gecti (SENT fallback): EL0 surec HTTP GET istegini sys2(24) ile gonderdi (RX yok/internet yok)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 userspace HTTP GET alma yolu; olculen yalniz gonderme, EL0 surec HTTP GET istegini sys2(24) ile gonderdi"; \
 		elif grep -a -q "GET /" $(BUILD)/userspace_http_arm.pcap; then \
 			echo "aarch64 userspace HTTP GET testi gecti (pcap-TX fallback): EL0'in HTTP GET istegi pcap'te var ('GET /')."; \
 		else \
@@ -4573,7 +4573,7 @@ calistir_userspace_post_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 		if grep -q "USERPOST OK" $(BUILD)/userspace_post_arm.out; then \
 			echo "aarch64 userspace HTTP POST testi gecti (RX round-trip): EL0 surec syscall ile sunucuya veri POST'ladi ve HTTP durum satiri aldi (uygulama katmani)."; \
 		elif grep -q "USERPOST SENT OK" $(BUILD)/userspace_post_arm.out; then \
-			echo "aarch64 userspace HTTP POST testi gecti (SENT fallback): EL0 surec HTTP POST istegini sys2(24) ile gonderdi (RX yok/internet yok)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 userspace HTTP POST alma yolu; olculen yalniz gonderme, EL0 surec HTTP POST istegini sys2(24) ile gonderdi"; \
 		elif grep -a -q "POST /" $(BUILD)/userspace_post_arm.pcap; then \
 			echo "aarch64 userspace HTTP POST testi gecti (pcap-TX fallback): EL0'in HTTP POST istegi pcap'te var ('POST /')."; \
 		else \
