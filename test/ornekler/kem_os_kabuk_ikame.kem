@@ -1,19 +1,230 @@
+// Kabuğun tek sözcük ve tırnak kuralı burada durur. İki mimarinin kabuğu, betik
+// planı ve masaüstü terminali aynı işlevleri çağırır. Belgede yazmayan durumda
+// POSIX sh geçerlidir:
+//   '...' içindeki her bayt olduğu gibi kalır.
+//   "..." içinde $ genişler, \ yalnız $ ` " \ önünde kaçıştır.
+//   Tırnaksız \x her zaman x demektir.
+sabit KB_IC_SINIR: tam32 = 16;
+işlev kb_bayt(s: metin,i: tam32) -> tam32 {
+    eğer i<0 veya i>=metin_uzunluk(s) { ver -1; }
+    ver (metin_bayt(s,i) olarak tam32)&255;
+}
+// i konumundaki bölünmez parçanın sonu: kaçış çifti, tırnaklı metin, $(...),
+// ${...} ya da tek bayt. Kapanmayan ikame -1, kapanmayan tırnak -2 verir.
+genel işlev kb_parca_son(s: metin,i: tam32) -> tam32 { ver kb_parca_derin(s,i,0); }
+işlev kb_parca_derin(s: metin,bas: tam32,derin: tam32) -> tam32 {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken c: tam32=kb_bayt(s,bas);
+    değişken i: tam32=bas+1;
+    eğer c==92 { eğer i<n { ver i+1; } ver i; }
+    eğer c==39 {
+        iken i<n ve kb_bayt(s,i)!=39 { i=i+1; }
+        eğer i>=n { ver -2; }
+        ver i+1;
+    }
+    eğer c==34 {
+        iken i<n {
+            c=kb_bayt(s,i);
+            eğer c==34 { ver i+1; }
+            eğer c==92 { i=i+2; }
+            değilse eğer kb_ikame_mi(s,i) {
+                i=kb_ikame_derin(s,i,derin+1);
+                eğer i<0 { ver i; }
+            } değilse { i=i+1; }
+        }
+        ver -2;
+    }
+    eğer c==36 ve kb_bayt(s,i)==40 { ver kb_ikame_derin(s,bas,derin+1); }
+    eğer c==36 ve kb_bayt(s,i)==123 {
+        değişken j: tam32=i+1;
+        iken j<n ve kb_bayt(s,j)!=125 ve kb_bayt(s,j)!=32 { j=j+1; }
+        eğer kb_bayt(s,j)==125 { ver j+1; }
+    }
+    ver i;
+}
+// Tırnaksız ilk c baytı. Yoksa -1.
+genel işlev kb_ayrac_bul(s: metin,bas: tam32,c: tam32) -> tam32 {
+    değişken i: tam32=bas;
+    iken i<metin_uzunluk(s) {
+        eğer kb_bayt(s,i)==c { ver i; }
+        i=kb_parca_son(s,i);
+        eğer i<0 { ver -1; }
+    }
+    ver -1;
+}
+
+// Genişletmeden sonra tırnaklar kalkar. Tırnaklı ya da kaçışlı söz dizimi baytı
+// 0xFF ve üst biti açık eşiyle, boş tırnak 0xFF 0x80 ile saklanır. 0xFF geçerli
+// UTF-8 metinde bulunmaz. Böylece boşluktan bölme, * arama ve & denetimi tırnaklı
+// metne dokunmaz. Yol, çıktı ve süreç argümanına kb_coz sonucu gider.
+işlev kb_ozel(c: tam32) -> mantıksal {
+    ver c==32 veya c==9 veya c==10 veya c==34 veya c==36 veya (c>=38 ve c<=42) veya c==59 veya c==60 veya
+        c==62 veya c==63 veya c==92 veya (c>=123 ve c<=125);
+}
+işlev kb_sakla(b: Dizi<tam8>,c: tam32) {
+    eğer kb_ozel(c) { dizi_ekle(b,255 olarak tam8); c=c|128; }
+    dizi_ekle(b,c olarak tam8);
+}
+genel işlev kb_pisir(s: metin) -> metin {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    iken i<n ve kb_bayt(s,i)!=34 ve kb_bayt(s,i)!=39 ve kb_bayt(s,i)!=92 { i=i+1; }
+    eğer i==n { ver s; }
+    değişken b: Dizi<tam8> = dizi_olustur(2*n+2);
+    i=0;
+    iken i<n {
+        değişken c: tam32=kb_bayt(s,i);
+        eğer c==92 ve i+1<n { kb_sakla(b,kb_bayt(s,i+1)); i=i+2; }
+        değilse eğer (c==34 veya c==39) ve kb_parca_son(s,i)>i {
+            değişken son: tam32=kb_parca_son(s,i)-1;
+            i=i+1;
+            eğer i==son { dizi_ekle(b,255 olarak tam8); dizi_ekle(b,128 olarak tam8); }
+            iken i<son {
+                değişken v: tam32=kb_bayt(s,i);
+                değişken y: tam32=kb_bayt(s,i+1);
+                eğer c==34 ve v==92 ve (y==34 veya y==36 veya y==92 veya y==96) { v=y; i=i+1; }
+                kb_sakla(b,v);
+                i=i+1;
+            }
+            i=son+1;
+        } değilse { dizi_ekle(b,c olarak tam8); i=i+1; }
+    }
+    ver metin_baytlardan(b,0,dizi_boyut(b));
+}
+genel işlev kb_coz(s: metin) -> metin {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    iken i<n ve kb_bayt(s,i)!=255 { i=i+1; }
+    eğer i==n { ver s; }
+    değişken b: Dizi<tam8> = dizi_olustur(n);
+    i=0;
+    iken i<n {
+        değişken c: tam32=kb_bayt(s,i);
+        değişken y: tam32=kb_bayt(s,i+1);
+        eğer c==255 ve y==128 { i=i+2; }
+        değilse {
+            // Kullanıcının kendi 0xFF baytı söz dizimi eşi taşımaz, yerinde kalır.
+            eğer c==255 ve y>128 ve kb_ozel(y&127) { c=y&127; i=i+1; }
+            dizi_ekle(b,c olarak tam8);
+            i=i+1;
+        }
+    }
+    ver metin_baytlardan(b,0,dizi_boyut(b));
+}
+// Hazır değeri tek sözcük olarak geri sakla.
+genel işlev kb_koru(s: metin) -> metin {
+    değişken b: Dizi<tam8> = dizi_olustur(2*metin_uzunluk(s)+2);
+    değişken i: tam32=0;
+    eğer metin_uzunluk(s)==0 { dizi_ekle(b,255 olarak tam8); dizi_ekle(b,128 olarak tam8); }
+    iken i<metin_uzunluk(s) { kb_sakla(b,kb_bayt(s,i)); i=i+1; }
+    ver metin_baytlardan(b,0,dizi_boyut(b));
+}
+// Saklı bayt taşıyan desende tırnaksız * ve ? dışındaki her bayt düz metindir.
+// kb_koru ile saklanan adla karşılaştırılır.
+genel işlev kb_desen(s: metin) -> metin {
+    değişken b: Dizi<tam8> = dizi_olustur(2*metin_uzunluk(s));
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken c: tam32=kb_bayt(s,i);
+        eğer c==255 ve kb_bayt(s,i+1)==128 { i=i+2; }
+        değilse {
+            eğer c==42 veya c==63 { dizi_ekle(b,c olarak tam8); }
+            değilse { kb_sakla(b,c); }
+            i=i+1;
+        }
+    }
+    ver metin_baytlardan(b,0,dizi_boyut(b));
+}
+// Saklı sözcükleri tek boşlukla birleştirip çöz.
+genel işlev kb_yazi(s: metin) -> metin {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    değişken ara: mantıksal=yanlış;
+    değişken b: Dizi<tam8> = dizi_olustur(n);
+    iken i<n {
+        değişken c: tam32=kb_bayt(s,i);
+        eğer c==32 veya c==9 { ara=dizi_boyut(b)>0; }
+        değilse {
+            eğer ara { dizi_ekle(b,32 olarak tam8); ara=yanlış; }
+            dizi_ekle(b,c olarak tam8);
+        }
+        i=i+1;
+    }
+    ver kb_coz(metin_baytlardan(b,0,dizi_boyut(b)));
+}
+// Komutun sonundaki tırnaksız & işaretinin yeri. Yoksa -1.
+genel işlev kb_arka_yeri(s: metin) -> tam32 {
+    değişken i: tam32=0;
+    değişken yer: tam32=-1;
+    iken i<metin_uzunluk(s) {
+        değişken c: tam32=kb_bayt(s,i);
+        eğer c==38 { yer=i; } değilse eğer c!=32 { yer=-1; }
+        i=kb_parca_son(s,i);
+        eğer i<0 { ver -1; }
+    }
+    ver yer;
+}
+// Ham metinde tırnak dışında yönlendirme ya da boru var mı? Bozuk tırnak da
+// ayrıştırıcıya gitsin diye doğru sayılır.
+genel işlev kb_hat_mi(s: metin) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken c: tam32=kb_bayt(s,i);
+        eğer c==60 veya c==62 veya c==124 { ver doğru; }
+        i=kb_parca_son(s,i);
+        eğer i<0 { ver doğru; }
+    }
+    ver yanlış;
+}
+// Tırnaklı tek sözcüğün değeri.
+genel işlev kb_duz(s: metin) -> metin { ver kb_coz(kb_pisir(s)); }
+// Genişletilen değerin kendi tırnağı, kaçışı, $ ve & işareti söz dizimi değildir.
+// Tırnak dışında boşluk sözcük ayırmayı, * dosya adı aramayı sürdürür.
+genel işlev kb_deger(s: metin,tirnakli: mantıksal) -> metin {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    değişken b: Dizi<tam8> = [];
+    iken i<n {
+        değişken c: tam32=kb_bayt(s,i);
+        eğer c==34 veya c==36 veya c==92 veya (değil tirnakli ve (c==38 veya c==39 veya c==123 veya c==125)) {
+            eğer dizi_boyut(b)==0 {
+                değişken j: tam32=0;
+                iken j<i { dizi_ekle(b,metin_bayt(s,j)); j=j+1; }
+            }
+            dizi_ekle(b,92 olarak tam8);
+            dizi_ekle(b,c olarak tam8);
+        } değilse eğer dizi_boyut(b)>0 { dizi_ekle(b,c olarak tam8); }
+        i=i+1;
+    }
+    eğer dizi_boyut(b)==0 { ver s; }
+    ver metin_baytlardan(b,0,dizi_boyut(b));
+}
+
 // Bir $(...) ifadesinin bitişi. İç parantezli ifadeler ve iç içe ikameler dengelenir.
+// Tırnak içindeki parantez sayılmaz.
 genel işlev kb_ikame_mi(s: metin,i: tam32) -> mantıksal {
     ver i>=0 ve i+1<metin_uzunluk(s) ve metin_bayt(s,i)==36 ve metin_bayt(s,i+1)==40;
 }
 genel işlev kb_ikame_son(s: metin,bas: tam32) -> tam32 {
     eğer değil kb_ikame_mi(s,bas) { ver -1; }
+    değişken son: tam32=kb_ikame_derin(s,bas,0);
+    eğer son<0 { ver -1; }
+    ver son;
+}
+işlev kb_ikame_derin(s: metin,bas: tam32,derin: tam32) -> tam32 {
+    eğer derin>=KB_IC_SINIR { ver -1; }
     değişken i: tam32 = bas+2;
     değişken acik: tam32 = 1;
     iken i<metin_uzunluk(s) {
-        değişken c: tam32 = metin_bayt(s,i) olarak tam32;
-        eğer c==40 { acik=acik+1; }
+        değişken c: tam32 = kb_bayt(s,i);
+        eğer c==40 { acik=acik+1; i=i+1; }
         değilse eğer c==41 {
-            acik=acik-1;
-            eğer acik==0 { ver i+1; }
+            acik=acik-1; i=i+1;
+            eğer acik==0 { ver i; }
+        } değilse {
+            i=kb_parca_derin(s,i,derin);
+            eğer i<0 { ver i; }
         }
-        i=i+1;
     }
     ver -1;
 }
@@ -37,18 +248,12 @@ genel işlev kb_grup_son(s: metin,bas: tam32) -> tam32 {
     değişken derin: tam32=1;
     değişken i: tam32=bas+1;
     değişken n: tam32=metin_uzunluk(s);
-    değişken tirnak: tam32=0;
     iken i<n {
         değişken c: tam32=metin_bayt(s,i) olarak tam32;
-        eğer c==92 ve tirnak!=39 { i=i+2; }
-        değilse eğer tirnak!=0 {
-            eğer c==tirnak { tirnak=0; }
-            i=i+1;
-        } değilse eğer c==39 veya c==34 { tirnak=c; i=i+1; }
-        değilse eğer kb_ikame_mi(s,i) {
-            i=kb_ikame_son(s,i);
-            eğer i<0 { ver -1; }
-        } değilse {
+        değişken parca: tam32=kb_parca_son(s,i);
+        eğer parca<0 { ver -1; }
+        eğer parca>i+1 { i=parca; }
+        değilse {
             eğer c==40 veya c==123 {
                 eğer derin>=12 { ver -1; }
                 eğer derin==dizi_boyut(yigin) { dizi_ekle(yigin,c); }
@@ -84,11 +289,7 @@ genel işlev kb_iken_oku_mi(s: metin,bas: tam32) -> mantıksal {
     ver kb_onek_esit(s,bas,"iken oku ");
 }
 genel işlev kb_iken_oku_ac(s: metin,bas: tam32) -> tam32 {
-    değişken i: tam32=bas+9;
-    değişken n: tam32=metin_uzunluk(s);
-    iken i<n ve metin_bayt(s,i)!=123 { i=i+1; }
-    eğer i==n { ver -1; }
-    ver i;
+    ver kb_ayrac_bul(s,bas+9,123);
 }
 genel işlev kb_iken_oku_son(s: metin,bas: tam32) -> tam32 {
     değişken i: tam32=kb_iken_oku_ac(s,bas);
@@ -103,16 +304,10 @@ genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
     değişken i: tam32=0;
     değişken op: tam32=0;
     değişken ilk: mantıksal=doğru;
-    değişken tirnak: tam32=0;
     değişken xs: Dizi<KbZincirUcu> = [];
     iken i<n {
         değişken c: tam32=metin_bayt(s,i) olarak tam32;
-        eğer tirnak!=0 {
-            eğer c==tirnak { tirnak=0; }
-            i=i+1;
-        } değilse eğer c==39 veya c==34 {
-            tirnak=c; ilk=yanlış; i=i+1;
-        } değilse eğer ilk ve c==32 { i=i+1; }
+        eğer ilk ve c==32 { i=i+1; }
         değilse eğer ilk ve kb_iken_oku_mi(s,i) {
             i=kb_iken_oku_son(s,i);
             eğer i<0 { ver hata("iken oku blok kapanisi eksik"); }
@@ -120,9 +315,10 @@ genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
         }
         değilse eğer ilk ve ((c==100 ve kb_onek_esit(s,i,"durum ")) veya
                                   (c==101 ve kb_onek_esit(s,i,"eşleş "))) {
-            iken i<n ve metin_bayt(s,i)!=123 { i=i+1; }
-            eğer i<n {
-                i=kb_grup_son(s,i);
+            değişken ac: tam32=kb_ayrac_bul(s,i,123);
+            i=n;
+            eğer ac>=0 {
+                i=kb_grup_son(s,ac);
                 eğer i<0 { ver hata("durum kapanisi eksik"); }
             }
             ilk=yanlış;
@@ -131,9 +327,11 @@ genel işlev kb_zincir(s: metin) -> sonuç<Dizi<KbZincirUcu>,metin> {
             i=kb_grup_son(s,i);
             eğer i<0 { ver hata("grup kapanisi eksik veya eslesmiyor"); }
             ilk=yanlış;
-        } değilse eğer kb_ikame_mi(s,i) {
-            i=kb_ikame_son(s,i);
-            eğer i<0 { ver hata("ikame kapanis parantezi eksik"); }
+        } değilse eğer c!=59 ve c!=38 ve c!=124 {
+            i=kb_parca_son(s,i);
+            eğer i== -1 { ver hata("ikame kapanis parantezi eksik"); }
+            // Kapanmayan tırnağı sözcük ayırıcı bildirir.
+            eğer i<0 { i=n; }
             ilk=yanlış;
         } değilse {
             değişken uzun: mantıksal=i+1<n ve (c==38 veya c==124) ve metin_bayt(s,i+1)==(c olarak tam8);

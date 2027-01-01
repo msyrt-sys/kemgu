@@ -515,7 +515,9 @@ de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
 açabilirsin. ARM64 için virtio klavye ve tablet gerekir. ELF kurulmamışsa
 çekirdek kendi masaüstünü açmaz. `make calistir_betik105` deneyindeki
 betikler kuruluysa terminalde `calistir /ev/bin/a.ks iki` yazabilirsin. Betik ayrı bir süreçte
-çalışır. Ön plandaki betiği Ctrl+C ile durdurabilirsin.
+çalışır. Zincir, boru, yönlendirme ve `$( )` isteyen betiği seri kabukta
+çalıştır: terminal böyle bir satırı numarasıyla bildirir ve betiği
+başlatmaz. Ön plandaki betiği Ctrl+C ile durdurabilirsin.
 `cd /ev/bin` ardından `calistir iki.ks &` yazarsan aynı terminalde
 `echo` veya `pwd` kullanabilirsin. Pencere başına bir çocuk çalışır.
 İkinci iş için başka terminal aç ve Alt+Tab ile geçiş yap. Arka plandaki

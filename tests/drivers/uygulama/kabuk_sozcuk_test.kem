@@ -1,0 +1,158 @@
+// Kabuğun ortak sözcük ve tırnak kuralı: zincir, ikame, betik, döngü, durum.
+// KEMGU dizgisinde kaçış yoktur. Örneklerde T çift tırnak, K tek tırnak, B ters bölüdür.
+kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_son, kb_parca_son, kb_ayrac_bul, kb_zincir, kb_pisir, kb_coz, kb_duz, kb_deger, kb_grup_son, kb_koru, kb_desen, kb_yazi, kb_arka_yeri, kb_hat_mi };
+kullan test::ornekler::kem_os_betik::{ KbOrtamGirdisi, KbBetikAdimi, kb_genislet_arg, kb_betik_sozcukler, kb_karsilastir, kb_betik_plan, kb_ortam_oku, kb_ortam_yaz,
+    kb_dizi_ata, kb_dongu_yeni, KB_BETIK_ICIN };
+kullan drivers::uygulama::durum::{ durum_sec };
+
+işlev o(s: metin) -> metin {
+    değişken out: metin="";
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        değişken p: metin=metin_kes(s,i,1);
+        eğer c==84 { p=kod_metin(34); }
+        değilse eğer c==75 { p=kod_metin(39); }
+        değilse eğer c==66 { p=kod_metin(92); }
+        out=metin_birlestir(out,p); i=i+1;
+    }
+    ver out;
+}
+küresel değişken hata_sayisi: tam32=0;
+işlev esit(ad: metin,a: metin,b: metin) {
+    eğer metin_esit(a,b) { ver; }
+    güvensiz { hata_sayisi=hata_sayisi+1; }
+    yazdir(metin_birlestir(metin_birlestir(ad,": "),metin_birlestir(metin_birlestir("[",a),metin_birlestir(metin_birlestir("] beklenen [",b),"]"))));
+}
+işlev birles(xs: Dizi<metin>) -> metin {
+    değişken s: metin=tam_metin(dizi_boyut(xs) olarak tam64);
+    için x: xs { s=metin_birlestir(metin_birlestir(s,"|"),x); }
+    ver s;
+}
+işlev zincir(s: metin) -> metin {
+    eşleş kb_zincir(o(s)) { hata(e)=>{ver e;} tamam(xs)=>{
+        değişken ys: Dizi<metin> = [];
+        için x: xs { dizi_ekle(ys,x.komut); }
+        ver birles(ys);
+    } }
+}
+işlev sozcuk(s: metin) -> metin {
+    eşleş kb_betik_sozcukler(s) { hata(e)=>{ver e;} tamam(xs)=>{ver birles(xs);} }
+}
+işlev kosul(s: metin) -> metin {
+    eşleş kb_betik_sozcukler(o(s)) { hata(e)=>{ver e;} tamam(xs)=>{
+        eşleş kb_karsilastir(xs) { hata(e)=>{ver e;} tamam(v)=>{eğer v { ver "evet"; } ver "hayır";} }
+    } }
+}
+işlev bayt(s: metin) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { dizi_ekle(b,metin_bayt(s,i) olarak dtam8); i=i+1; }
+    ver b;
+}
+işlev plan(s: metin) -> metin {
+    eşleş kb_betik_plan(bayt(o(s)),doğru) { hata(e)=>{ver e;} tamam(xs)=>{
+        değişken ys: Dizi<metin> = [];
+        için x: xs { dizi_ekle(ys,x.komut); }
+        ver birles(ys);
+    } }
+}
+işlev dongu(s: metin,ortam: Dizi<KbOrtamGirdisi>) -> metin {
+    değişken bos: Dizi<metin> = [];
+    eşleş kb_betik_plan(bayt(o(s)),doğru) { hata(e)=>{ver e;} tamam(xs)=>{
+        değişken a: KbBetikAdimi=dizi_al(xs,0);
+        eğer a.tur!=KB_BETIK_ICIN { ver "döngü değil"; }
+        eşleş kb_dongu_yeni(a,0,ortam,0,bos) { hata(e)=>{ver e;} tamam(d)=>{ver birles(d.degerler);} }
+    } }
+}
+işlev durum(s: metin) -> metin { eşleş durum_sec(o(s)) { hata(e)=>{ver e;} tamam(v)=>{ver v;} } }
+
+işlev main() -> tam32 {
+    değişken bos: Dizi<metin> = [];
+    değişken ortam: Dizi<KbOrtamGirdisi> = [];
+    kb_ortam_yaz(ortam,"AD=deger"); kb_ortam_yaz(ortam,"iki=a b"); kb_ortam_yaz(ortam,"bos=");
+    kb_ortam_yaz(ortam,o("tir=xTyKzBw")); kb_ortam_yaz(ortam,"YIL=*"); kb_ortam_yaz(ortam,"SUS={"); kb_ortam_yaz(ortam,"PARA=$(pwd)");
+
+    // Zincir (M1)
+    esit("z1",zincir("echo TaBT ; sil bT"),"0");
+    esit("z2",zincir("echo aB;b ; son"),o("2|echo aB;b|son"));
+    esit("z3",zincir("echo KaBK ; son"),o("2|echo KaBK|son"));
+    esit("z4",zincir("bir && iki || uc ; dort"),"4|bir|iki|uc|dort");
+    esit("z5",zincir("echo $(echo T)T) ; son"),o("2|echo $(echo T)T)|son"));
+    esit("z6",zincir("echo T$(echo T;T)T ; son"),o("2|echo T$(echo T;T)T|son"));
+    esit("z7",zincir("durum T{T { a) echo b ; } ; son"),o("2|durum T{T { a) echo b ; }|son"));
+    esit("z8",zincir("echo $(echo bir"),"ikame kapanis parantezi eksik");
+    // İkame sonu (M2)
+    eğer kb_ikame_son(o("$(echo T)T)"),0)!=11 { esit("i1","yanlış","11"); }
+    eğer kb_ikame_son(o("$(echo T(T)"),0)!=11 { esit("i2","yanlış","11"); }
+    eğer kb_ikame_son(o("$(echo B))"),0)!=10 { esit("i3","yanlış","10"); }
+    eğer kb_ikame_son("$((2+(3)))x",0)!=10 { esit("i4","yanlış","10"); }
+    eğer kb_ikame_son(o("$(echo K(K"),0)!= -1 { esit("i5","yanlış","-1"); }
+    değişken derin: metin="";
+    değişken i: tam32=0;
+    iken i<64 { derin=metin_birlestir(derin,o("$(T")); i=i+1; }
+    eğer kb_ikame_son(derin,0)!= -1 { esit("i6","yanlış","-1"); }
+    // Betik planı (M3)
+    esit("p1",plan("echo T1 << 2T"),o("1|echo T1 << 2T"));
+    esit("p2",plan("echo B<< 2"),o("1|echo B<< 2"));
+    esit("p3",plan(metin_birlestir(metin_birlestir("cat <<SON",kod_metin(10)),metin_birlestir("veri",metin_birlestir(kod_metin(10),"SON")))),"1|cat");
+    esit("p4",plan("cat << SON"),"burada belge sonu eksik");
+    esit("p5",plan("için x içinde T{T b { echo $x }"),o("3|x içinde T{T b|echo $x|"));
+    // Döngü ve koşul (M5)
+    esit("d1",dongu("için f içinde Ta bT c { echo $f }",ortam),"2|a b|c");
+    esit("d2",dongu("için f içinde $iki { echo $f }",ortam),"2|a|b");
+    esit("d3",dongu("için f içinde T$ikiT { echo $f }",ortam),"1|a b");
+    esit("d4",dongu("için f içinde K$ikiK { echo $f }",ortam),"1|$iki");
+    esit("d5",dongu("için f içinde $bos TT { echo $f }",ortam),"1|");
+    eşleş kb_dizi_ata(ortam,o("xs=(Tbir ikiT uc)"),2,0,bos) { hata(e)=>{esit("d6",e,"");} tamam(v)=>{} }
+    esit("d7",dongu("için f içinde T${xs[@]}T { echo $f }",ortam),"2|bir iki|uc");
+    esit("d8",dongu("için f içinde ${xs[1]} { echo $f }",ortam),"1|uc");
+    esit("k1",kosul("Ta bT = Ta bT"),"evet");
+    esit("k2",kosul("TaT = a"),"evet");
+    esit("k3",kosul("a = b"),"hayır");
+    esit("k4",kosul(kb_genislet_arg(o("T$yokT = x"),ortam,0,bos)),"hayır");
+    esit("k5",kosul("a b = a b"),"kosul bicimi");
+    // Genişletme (M6)
+    esit("g1",kb_duz(kb_genislet_arg(o("K$ADK"),ortam,0,bos)),"$AD");
+    esit("g2",kb_duz(kb_genislet_arg(o("B$AD"),ortam,0,bos)),"$AD");
+    esit("g3",kb_duz(kb_genislet_arg(o("TB$ADT"),ortam,0,bos)),"$AD");
+    esit("g4",kb_duz(kb_genislet_arg(o("TK$ADKT"),ortam,0,bos)),o("KdegerK"));
+    esit("g5",kb_duz(kb_genislet_arg(o("a$AD.b"),ortam,0,bos)),"adeger.b");
+    esit("g6",kb_duz(kb_genislet_arg("$tir",ortam,0,bos)),o("xTyKzBw"));
+    esit("g7",kb_duz(kb_genislet_arg(o("T$tirT"),ortam,0,bos)),o("xTyKzBw"));
+    esit("g8",kb_duz(kb_genislet_arg(o("T$PARAT"),ortam,0,bos)),"$(pwd)");
+    esit("g9",sozcuk(kb_pisir(kb_genislet_arg("$PARA $SUS",ortam,0,bos))),"2|$(pwd)|{");
+    esit("g10",kb_duz(o("TaBbT")),o("aBb"));
+    esit("g11",kb_duz(o("aBbTcTKdKe")),"abcde");
+    esit("g12",kb_duz(kb_genislet_arg(o("KaK$ADKbK"),ortam,0,bos)),"adegerb");
+    // Sözcükler ve korunan baytlar (M11, M12)
+    esit("s1",sozcuk(o("cp Ta b.txtT c")),"3|cp|a b.txt|c");
+    esit("s2",sozcuk(o("a TT KK b")),"4|a|||b");
+    esit("s3",sozcuk(o("aB b c")),"2|a b|c");
+    esit("s4",sozcuk(o("a Tb")),"tirnak kapanisi eksik");
+    esit("s5",sozcuk(o("TağaçT Kçay bahçeK")),"2|ağaç|çay bahçe");
+    değişken p: metin=kb_pisir(o("Ta*T b* B* K&K &"));
+    eğer kb_ayrac_bul(p,0,42)!=5 { esit("s6","korunmadı",""); }
+    eğer kb_ayrac_bul(p,0,38)!=metin_uzunluk(p)-1 { esit("s7","korunmadı",""); }
+    esit("s8",kb_coz(p),"a* b* * & &");
+    esit("s9",kb_pisir(p),p);
+    eğer kb_ayrac_bul(kb_pisir(kb_genislet_arg("$YIL",ortam,0,bos)),0,42)!=0 { esit("s10","yıldız",""); }
+    eğer kb_ayrac_bul(kb_pisir(kb_genislet_arg(o("T$YILT"),ortam,0,bos)),0,42)!= -1 { esit("s11","yıldız",""); }
+    esit("s12",kb_yazi(kb_pisir(o("  a   Tb  cT  d TT "))),"a b  c d ");
+    esit("s13",kb_coz(kb_koru(o("a b*TKB ç"))),o("a b*TKB ç"));
+    esit("s14",kb_koru("a b"),kb_pisir(o("Ta bT")));
+    esit("s15",kb_koru(""),kb_pisir(o("TT")));
+    esit("s16",kb_desen(kb_pisir(o("Ta b*T(*?"))),metin_birlestir(kb_koru("a b*("),"*?"));
+    eğer kb_arka_yeri(o("echo Ta &T & "))!=11 { esit("s17","yer","11"); }
+    eğer kb_arka_yeri(o("echo Ta &T"))!= -1 veya kb_arka_yeri(o("echo a B&"))!= -1 veya kb_arka_yeri("a & b")!= -1 { esit("s18","yer","-1"); }
+    eğer kb_hat_mi(o("echo Ta | bT K>K B< $(a | b)")) { esit("s19","işleç",""); }
+    eğer değil kb_hat_mi("echo a>b") veya değil kb_hat_mi(o("echo Ta")) { esit("s20","işleç yok",""); }
+    // Durum
+    esit("u1",durum("Ta bT { Ta bT) tamam; *) yok; }"),"tamam");
+    esit("u2",durum("ab { Ta*T) yok; a*) tamam; }"),"tamam");
+    esit("u3",durum("a { a) echo T;T ; }"),o("echo T;T"));
+    esit("u4",durum("T)T { B)) tamam; }"),"tamam");
+    esit("u5",durum("TT { TT) tamam; *) yok; }"),"tamam");
+    güvensiz { eğer hata_sayisi!=0 { ver 1; } }
+    yazdir("KABUK SOZCUK OK"); ver 0;
+}
