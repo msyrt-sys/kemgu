@@ -50,8 +50,8 @@ test/kullanici_onbellek_test.py	63	test/kullanici/merhaba.kem	-	ver 124;	ver ara
 test/kullanici_onbellek_test.py	72	test/kullanici/merhaba.kem	-	ver 124;	ver 122;	1	calistir_kullanici_onbellek147	tam	evet	-
 test/modulhiz130/kapi.py	47	?	aday	p[f\"m{i}\"] = p[f\"m{i}\"].replace(f\"ver {i};\", f\"ver m{i-1}::f{i-1}();\")	?	?	?	?	?	Ölçüm anında üretilen modül grafiği
 test/modulhiz130/kapi.py	95	?	aday	p[\"m0\"] = p[\"m0\"].replace(\"ver 0\", \"ver doğru\")	?	?	?	?	?	Ölçüm anında üretilen modül grafiği
-test/olcum/c_son.py	112	?	aday	yol.write_text(metin.replace(eski, ara + eski), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-test/olcum/c_son.py	117	?	aday	yol.write_text(metin.replace(SON_KOL, SON_KOL + \"            _=>{}\\n\"), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+test/olcum/c_son.py	141	?	aday	yol.write_text(metin.replace(eski, ara + eski), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+test/olcum/c_son.py	146	?	aday	yol.write_text(metin.replace(SON_KOL, SON_KOL + \"            _=>{}\\n\"), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 test/tahliye_dongu_harness.sh	130	?	aday	for k in $(sed -n 's/.*kip == \"\\([a-zA-Z_]*\\)\".*/\\1/p' test/tahliye/birikme.kem); do	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 test/tani136/sabotaj.py	18	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Donus bitmedi. Sonuna nokta koyun.	1	elle	dışarıda	evet	-
 test/tani136/sabotaj.py	19	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Dönüş çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok uzun. Kısaltın.	1	elle	dışarıda	evet	-
@@ -490,11 +490,11 @@ tests/ilkgun159/dene.py	47	?	aday	kaynak = kaynak.replace(r\"\\n\", \"\\n\")	?	?
 tests/ilkgun159/dene.py	48	?	aday	dogru = dogru.replace(r\"\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/dene.py	54	?	aday	if ham.stderr or ham.stdout.strip().replace(\"\\t\", \":\").replace(\"\\n\", \",\") != dokum:	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/dene.py	72	?	aday	elif no != 60 and bekle.replace(\" \", \"\") not in dogru.replace(\" \", \"\"):	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kabul156/kapi.py	47	?	aday	self.assertEqual(c_son.karar(\"H0.6\", c_gunluk(ornek_c()).replace(\"4/4\", \"3/4\"))[0], \"açık\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kabul156/kapi.py	113	?	aday	dil.envanter(tanim.replace(\"bir kez tüketilir.\", \"iki kez tüketilir.\"), g, i)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kabul156/kapi.py	150	?	aday	self.assertTrue(dil.uyum(tanim.replace(\"1.0 dışında\", \"belirsiz\"), surum, {}))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kabul156/kapi.py	165	?	aday	self.assertFalse(dil.hiz(kaynak.replace(once, \"XXX\")))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kabul156/kapi.py	259	?	aday	self.assertFalse(kanit.dogrula(m, s.replace(\"SABOTAJ156 OK 12\", \"SABOTAJ156 OK 1\")))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kabul156/kapi.py	49	?	aday	self.assertEqual(c_son.karar(\"H0.6\", c_gunluk(ornek_c()).replace(\"4/4\", \"3/4\"))[0], \"açık\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kabul156/kapi.py	188	?	aday	dil.envanter(tanim.replace(\"bir kez tüketilir.\", \"iki kez tüketilir.\"), g, i)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kabul156/kapi.py	253	?	aday	self.assertTrue(dil.uyum(tanim.replace(\"1.0 dışında\", \"belirsiz\"), surum, {}))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kabul156/kapi.py	268	?	aday	self.assertFalse(dil.hiz(kaynak.replace(once, \"XXX\")))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kabul156/kapi.py	435	?	aday	self.assertFalse(kanit.dogrula(m, s.replace(\"SABOTAJ156 OK 22\", \"SABOTAJ156 OK 1\")))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kapanis201/boz201.py	42	?	aday	kaynak = kaynak.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kapanis201/denetle201.py	22	?	aday	CAGRI = \"işlev tek(d: Dizi<tam32>) -> tam32 { ver katla(d, |x: tam32| x + 1); }\"	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kapanis201/denetle201.py	27	?	aday	yield \"yakalama\", KISA+CAGRI.replace(\"ver katla\", \"değişken z=3; ver katla\").replace(\"+ 1\", \"+ z\"), False	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
