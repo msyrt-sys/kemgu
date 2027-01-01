@@ -7829,3 +7829,7 @@
   tutulmuyor (`esit_belirsiz`): `g<W>(w: W) { değişken y = Y { u: w }; ver f(&y); }`, `uygula<U> Z için Y<U>`nun `c`si `kendin.u + t` (t: tam64) iken
   `g(5 olarak tam32)` 2^33'ü kırpar; `f(&Y<tam32>)` T001 alır. Yol: gömülü bağlama "f|X" → "Y<%W>" ayrı yazılır, `zincir_ac` W'yi çağıranın
   bağlamasından yerine koyar; derinleşen özyineleme (`f(Y<W>)`) için sınır gerekir.
+- **D-1751 (G790, SESSİZ yanlış sonuç):** döngü öncesi tek kapı denetimi (`onl_degismez`) `k.a.n`yi değişmez sayarken yalnız `.n`ye yazmaya bakıyordu; `k = K { .. }` ve
+  `k.a = ..` görülmediği için eski sınır kullanılıyor, panik de kayboluyordu. Artık yolun her öneki sorulur (`onl_yol_yazilir`). Öbür kestirmeler (`mon_*`, `iki_kapi`, `maske_*`,
+  `dz_*`, `glg_*`, `kal_*`, `srt_*`, döngü bölgesi) tam yapı ataması, `eşleş` bağlaması, `&değişken` çağrısı ve iç içe alanla okundu ve sınandı: kusur yalnız buradaydı.
+  Kanıt: iki sabotaj kırmızı; 2.200 rastgele döngü programı Python kâhiniyle aynı (eski derleyici aynı üreteçte 20'de 4 yanlış).

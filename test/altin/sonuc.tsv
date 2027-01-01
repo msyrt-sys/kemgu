@@ -650,6 +650,12 @@ test/cg_korpus/cg_dongu_onu.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_dongu_ver_dizi.kem	8b02a78e3b6f4c2c0294eebaacf924ecfc19c0ced7b3de3d6c8fb464e5ce58d3	bölge	-	-	-	{"dizi":"CC","ortam":""}
 test/cg_korpus/cg_dongu_ver_dizi.kem	=	yapı	-	-	-	{"imza":["ic_ice:ptr","main:i32","topla:ptr"],"volatile":0}
 test/cg_korpus/cg_dongu_ver_dizi.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_dongu_yapi_sinir.kem	ce0ce3f78d427bd0cc95ed06752b225f276d5efc1d3ddebc7d0cbe9b1d4fb44b	bölge	-	-	-	{"dizi":"YGY","ortam":""}
+test/cg_korpus/cg_dongu_yapi_sinir.kem	=	yapı	-	-	-	{"imza":["bas:i32","ic:i32","icalan:i32","kosullu:i32","main:i32","ogeden:i32","sabit_k:i32","yaz:i32"],"volatile":0}
+test/cg_korpus/cg_dongu_yapi_sinir.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_dongu_yapi_taban_panik.kem	4aa2a27404e2804660e3781dc3a87316f5a13687f18eba3d0c37d63ae38439f1	bölge	-	-	-	{"dizi":"YY","ortam":""}
+test/cg_korpus/cg_dongu_yapi_taban_panik.kem	=	yapı	-	-	-	{"imza":["f:i32","main:i32"],"volatile":0}
+test/cg_korpus/cg_dongu_yapi_taban_panik.kem	=	çalışma	abort	boş	[]	-
 test/cg_korpus/cg_dongu_yapi_yigin.kem	672721670bc2f723d797ab12a98720a2730e709aee30fee13358e5668b00544f	bölge	-	-	-	{"dizi":"GG","ortam":""}
 test/cg_korpus/cg_dongu_yapi_yigin.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_dongu_yapi_yigin.kem	=	çalışma	42	boş	[]	-

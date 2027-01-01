@@ -13496,6 +13496,11 @@ işlev onl_sakin(p: &değişken Ayr, n: tam32) -> mantıksal {
     eğer (metin_esit(op, "+") veya metin_esit(op, "-") veya metin_esit(op, "*")) == yanlış { ver yanlış; }
     ver onl_sakin(p, dizi_al(p.cocuk, cb)) ve onl_sakin(p, dizi_al(p.cocuk, cb + 1));
 }
+// [D-1751] `k.a.n` yalnız `k.a.n = ..` ile değil, yolunun her önekine yapılan atamayla da değişir (`k = K { .. }`, `k.a = ..`).
+işlev onl_yol_yazilir(p: &değişken Ayr, q: &değişken Onl, n: tam32) -> mantıksal {
+    eğer p.a_tk[n] != TK_ERISIM { ver gk_var(q.ata, p.a_deg[n]); }
+    ver gk_var(q.alan, p.a_deg[n]) veya onl_yol_yazilir(p, q, p.cocuk[p.a_cb[n]]);
+}
 // Döngü boyunca değişmeyen, yan etkisiz ve paniksiz 32 bitlik değer mi (`dar`: dönüşümün işleneni, her genişlik olur).
 işlev onl_degismez(p: &değişken Ayr, q: &değişken Onl, n: tam32, dar: mantıksal) -> mantıksal {
     değişken k: tam32 = dizi_al(p.a_tk, n);
@@ -13506,7 +13511,7 @@ işlev onl_degismez(p: &değişken Ayr, q: &değişken Onl, n: tam32, dar: mant�
         değişken t: metin = "";
         değişken ad: metin = dizi_al(p.a_deg, n);
         eğer k == TK_ERISIM {
-            eğer gk_var(q.alan, ad) veya (gk_kok(p, n) == yanlış) { ver yanlış; }
+            eğer onl_yol_yazilir(p, q, n) veya (gk_kok(p, n) == yanlış) { ver yanlış; }
             t = ll_tip(p, alici_tn(p, n));
         }
         değilse {

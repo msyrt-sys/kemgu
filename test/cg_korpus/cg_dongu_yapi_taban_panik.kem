@@ -1,0 +1,18 @@
+// [D-1751] İndis tabanı ikinci turda 1000000 olur: panik. Eski derleyici eski tabandan okuyup 0 ile çıkıyordu (G790).
+yapı K { o: tam32; }
+işlev f(k0: K, d: Dizi<tam32>, e: Dizi<tam32>) -> tam32 {
+    değişken k = k0;
+    değişken i = 0;
+    iken i < 4 {
+        dizi_ekle(e, d[k.o + i]);
+        k = K { o: 1000000 };
+        i = i + 1;
+    }
+    ver i;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4, 5];
+    değişken e: Dizi<tam32> = dizi_olustur(64);
+    yazdir_tam(f(K { o: 0 }, d, e));
+    ver 0;
+}
