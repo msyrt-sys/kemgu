@@ -7781,3 +7781,19 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+- **D-1855 (FAT32 günlüğü, F9):** günlük başlığı her hedefin önceki içeriğinin özetini taşır. Açılışta bir hedef ne eski ne yeni içerikteyse disk arada dışarıda değişmiştir:
+  günlük uygulanmaz, `FAT32 GUNLUK UYGULANMADI` yazılır, /ev olağan kirli disk denetimine, ESP salt okunura gider. Yükleyicinin deneme hakkı yazımı (FAT[1], FSInfo ipucu,
+  girdi tarihi) özete girmez. Önceki çekirdek yeni alanı okumaz; onun özetsiz günlüğü eskisi gibi işlenir. Özetsiz günlüğü /ev'de reddetmek denendi: diski kirli bıraktı, geri alındı.
+  h5/kesinti-kurulum ile: D-1766..D-1768 üstüne çakışmasız uygulanır, oradaki G774'ü kapatır. Kesilen güncellemenin yinelenmesi bu iletiye düşmez.
+- **D-1856 (FAT32, F1/F10/F2):** dosya zinciri sınırı 2048 yerine bölümün küme sayısıdır. Uzak konumdan okuma uzun zincirde de sürer. Büyük `I`, `ı` ve `i` ile eşleşir.
+- **D-1857 (disk, F11/F6/F7):** AHCI okuma, yazma ve FLUSH sınırı 30 sn; süre dolunca COMRESET, tampon ancak ondan sonra geri verilir. RAID1 okunamayan sektörü öteki üyeden
+  onarır, son üyeyi düşürmez. Kimlikteki yazdırılamaz bayt hata değildir.
+- **D-1858 (ext2, F5/F8/F4/F3):** dizin işlemleri aşama aşama boşaltılır (`fs251`: yazım aynı, FLUSH 212 → 256). Dizin boyu i_blocks ve bölümle, liste 16 MiB ile sınırlı.
+  Geçersiz UTF-8 ad listelenir ve silinebilir. Zamanlar yazılır; ARM64'te kaynak PL031'dir.
+- **D-1859 (açık dosya):** silinip yeniden oluşturulan adda eski tanıtıcı yeni dosyanın üstüne yazıyordu (iki mimaride ölçüldü). Bayat tanıtıcı artık -2 alır. Dizin okurken silme
+  24 addan 10'unu atlatıyordu; konum artık girdinin diskteki yeridir. Kapılar: `calistir_fsonarim330`, `calistir_kusur283`.
+- [ ] **G865 (kod okuması):** 23 sektörü aşan uzun silme günlüğe sığmaz. Kesinti FAT kopyalarını ayrı bırakırsa `kd_fsck_fat` "FAT kopyalari farkli" der, /ev salt okunur kalır. Öneri: birinci kopya esas.
+- [ ] **G866 (karar):** KEMGU bağladığı ext2'nin `s_state` alanını kirli yapmaz. Yapsaydı her kesinti diski salt okunur kilitlerdi, KEMGU'da e2fsck yok. Yazım sırası tutarlılığı korur;
+  kesintiden sonra yalnız sızan blok ya da inode kalabilir ve başka sistem bunu kendiliğinden denetlemez.
+- [ ] **G867 (sınır, D-1859):** aynı tanıtıcının iki kullanımı arasında 128'den çok silme olursa bayatlık görülmez. FAT'ın kısa adıyla (`AD~1`) ya da Latin-1 ve Türkçe dışı harf farkıyla açılan
+  tanıtıcıda da görülmez. Silinen dosyanın içeriği açık tanıtıcıdan okunamaz (POSIX'ten farklı).
