@@ -9,7 +9,7 @@ işlev test_trb() -> mantıksal {
     değişken paket: Dizi<dtam8> = [];
     eşleş usb_get_descriptor(1,0,0,18) { hata(e) => { ver yanlış; } tamam(v) => { paket=v; } }
     eşleş xhci_setup(paket,doğru) { hata(e) => { ver yanlış; } tamam(b) => { eğer oku_le64(b,0) != oku_le64(paket,0) veya oku_le32(b,8) != 8 veya oku_le32(b,12) != 198721 { ver yanlış; } } }
-    eşleş xhci_data(131072,18,doğru,doğru) { hata(e) => { ver yanlış; } tamam(b) => { eğer oku_le32(b,12) != 68609 { ver yanlış; } } }
+    eşleş xhci_data(131072,18,doğru,doğru) { hata(e) => { ver yanlış; } tamam(b) => { eğer oku_le32(b,12) != 68613 { ver yanlış; } } }
     eşleş xhci_status(yanlış,doğru) { hata(e) => { ver yanlış; } tamam(b) => { eğer oku_le32(b,12) != 4129 { ver yanlış; } } }
     değişken turler: Dizi<tam32> = [9,11,12]; değişken i: tam32 = 0;
     iken i < 3 { değişken tur: tam32 = dizi_al(turler,i); eşleş xhci_trb_kur(4096,0,tur,doğru,16777216) { hata(e) => { ver yanlış; } tamam(b) => { eşleş xhci_trb_coz(b) { hata(e) => { ver yanlış; } tamam(t) => { eğer t.tur != tur veya değil t.dongu { ver yanlış; } } } } } i=i+1; }

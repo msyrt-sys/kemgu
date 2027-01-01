@@ -39,7 +39,8 @@ genel işlev xhci_setup(paket: Dizi<dtam8>, dongu: mantıksal) -> sonuç<Dizi<dt
     değişken trt: tam64 = 0; eğer oku_le16(paket,6) > 0 { trt=2; eğer (oku_u8(paket,0)&128) != 0 { trt=3; } }
     ver xhci_trb_kur(oku_le64(paket,0),8,2,dongu,64|(trt<<16));
 }
-genel işlev xhci_data(adres: tam64, boy: tam32, giris: mantıksal, dongu: mantıksal) -> sonuç<Dizi<dtam8>,metin> { eğer değil dma_gecerli(adres,boy) { ver hata("xhci dma 64k araligi"); } değişken b: tam64 = 0; eğer giris { b=65536; } ver xhci_trb_kur(adres,boy olarak tam64,3,dongu,b); }
+// Girişte ISP (bit 2): kısa veride kalan boy yalnız Data TRB'nin kod 13 olayında bildirilir (xHCI 4.10.1.1).
+genel işlev xhci_data(adres: tam64, boy: tam32, giris: mantıksal, dongu: mantıksal) -> sonuç<Dizi<dtam8>,metin> { eğer değil dma_gecerli(adres,boy) { ver hata("xhci dma 64k araligi"); } değişken b: tam64 = 0; eğer giris { b=65540; } ver xhci_trb_kur(adres,boy olarak tam64,3,dongu,b); }
 genel işlev xhci_status(giris: mantıksal, dongu: mantıksal) -> sonuç<Dizi<dtam8>,metin> { değişken b: tam64 = 32; eğer giris { b=b|65536; } ver xhci_trb_kur(0,0,4,dongu,b); }
 işlev halka_gecerli(taban: tam64, adet: tam32) -> mantıksal { ver taban > 0 ve taban%64 == 0 ve adet >= 2 ve adet <= 4096 ve (adet olarak tam64)*16 <= 9223372036854775807-taban ve taban%65536+(adet olarak tam64)*16 <= 65536; }
 genel işlev xhci_halka_yeni(taban: tam64, adet: tam32) -> sonuç<XhciHalka,metin> { eğer değil halka_gecerli(taban,adet) { ver hata("xhci halka araligi"); } ver tamam(XhciHalka { taban: taban, adet: adet, son: 0, dongu: doğru, dolu: 0 }); }

@@ -7787,3 +7787,7 @@
   Kanıt: `depo_hazir_test` (köprü kapısı, takımda), `usb_depo_acilis.py` (`calistir_bm_x86_kabuk` içinde, 4 açılış + çalışırken takma).
 - **D-1821 (BOT onarımı):** STALL'da Reset Endpoint + Set TR Dequeue + CLEAR_FEATURE, sonra CSW; hat, CBW ve faz hatasında tam BOT sıfırlaması ve en çok 3 yineleme.
   Komut halkasının konumu olay halkası gibi ortaktır. Kanıt: `depo_onarim_test`; `usb_depo_qtest` gerçek QEMU xHCI'de her 11. CSW'yi bozar ve onarımları sayar.
+- **D-1822 (xHCI, tek aygıtın hatası):** Kurulu aygıtın uç 0 isteği kod 36 ile biterse ya da yanıtsız kalırsa yalnız o istek reddedilir (Stop Endpoint, geç STALL'da
+  Reset Endpoint, Set TR Dequeue); eskiden bütün denetleyici kapanıyordu. Komutun yanıtsız kalması hâlâ ölümcüldür.
+- **D-1823 (kısa denetim okuması ve hız kimliği):** Data TRB ISP taşır, sonuç gerçek boydadır; eskiden önceki aktarımın baytları ekleniyordu. Kayıtlı QEMU izinde yalnız
+  sekiz Data TRB özeti değişti. Hız kimliği 5–7 SuperSpeed yolundan kurulur, 8 ve üstü reddedilir. Kanıt: `xhci_hata_test`, 11 bozma kırmızı.

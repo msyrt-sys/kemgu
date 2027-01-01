@@ -1,9 +1,10 @@
 // Gerçek QEMU 8.2.2, HLT BIOS, q35/qemu-xhci/usb-storage/usb-kbd.
 // Yenileme: USB_QTEST_IZ=1 bash test/qtest_harness.sh xhci > build/xhci-iz.log
 // python3 tools/codex/dalga6_xhci_fikstur.py build/xhci-iz.log
+// D-1823: sekiz Data TRB özeti ISP biti için yeni QEMU izinden alındı, öteki kayıtlar aynı kaldı.
 kullan tests::drivers::usb::sahte_xhci::{ XhciIz };
 genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
-    // 205 istek; kanonik JSON SHA256 e78acb959fb473b7205a9d33d2e2a07ff8ab211c2a7aaeca87c59a3080ea94b9
+    // 205 istek; kanonik JSON SHA256 c3002a923c19a811ff04de32194f0c4244ef3a23fb78d3c2e23c9b51b898679f
     eğer der == 0 {
     ver [
         XhciIz { tur: 1, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 16777280, baytlar: [] },
@@ -61,7 +62,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232320, deger: 0, boy: 16, ozet: 811119536, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2232336, deger: 0, boy: 16, ozet: 1280637994, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2232336, deger: 0, boy: 16, ozet: 108545296, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232352, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8196, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056816, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [32 olarak dtam8,16 olarak dtam8,34 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,1 olarak dtam8] },
@@ -71,7 +72,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232368, deger: 0, boy: 16, ozet: 576529983, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2232384, deger: 0, boy: 16, ozet: 2060389228, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2232384, deger: 0, boy: 16, ozet: 888296530, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232400, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8196, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056832, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [80 olarak dtam8,16 olarak dtam8,34 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,1 olarak dtam8] },
@@ -81,7 +82,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232416, deger: 0, boy: 16, ozet: 1247103749, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2232432, deger: 0, boy: 16, ozet: 929116388, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2232432, deger: 0, boy: 16, ozet: 1904507337, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232448, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8196, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056848, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [128 olarak dtam8,16 olarak dtam8,34 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,1 olarak dtam8] },
@@ -91,7 +92,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232464, deger: 0, boy: 16, ozet: 1499782137, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2232480, deger: 0, boy: 16, ozet: 1510762060, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2232480, deger: 0, boy: 16, ozet: 338669362, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232496, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8196, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056864, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [176 olarak dtam8,16 olarak dtam8,34 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,1 olarak dtam8] },
@@ -152,7 +153,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363392, deger: 0, boy: 16, ozet: 811119536, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2363408, deger: 0, boy: 16, ozet: 1157448245, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2363408, deger: 0, boy: 16, ozet: 2132839194, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363424, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8200, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056960, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [32 olarak dtam8,16 olarak dtam8,36 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,2 olarak dtam8] },
@@ -162,7 +163,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363440, deger: 0, boy: 16, ozet: 576529983, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2363456, deger: 0, boy: 16, ozet: 1937199479, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2363456, deger: 0, boy: 16, ozet: 765106781, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363472, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8200, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056976, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [80 olarak dtam8,16 olarak dtam8,36 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,2 olarak dtam8] },
@@ -172,7 +173,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363488, deger: 0, boy: 16, ozet: 1247103749, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2363504, deger: 0, boy: 16, ozet: 805926639, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2363504, deger: 0, boy: 16, ozet: 1781317588, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363520, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8200, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056992, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [128 olarak dtam8,16 olarak dtam8,36 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,2 olarak dtam8] },
@@ -182,7 +183,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363536, deger: 0, boy: 16, ozet: 1734371690, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2363552, deger: 0, boy: 16, ozet: 607821077, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2363552, deger: 0, boy: 16, ozet: 1583212026, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363568, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8200, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1057008, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [176 olarak dtam8,16 olarak dtam8,36 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,2 olarak dtam8] },
@@ -213,7 +214,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] }
     ];
     }
-    // 205 istek; kanonik JSON SHA256 e78acb959fb473b7205a9d33d2e2a07ff8ab211c2a7aaeca87c59a3080ea94b9
+    // 205 istek; kanonik JSON SHA256 c3002a923c19a811ff04de32194f0c4244ef3a23fb78d3c2e23c9b51b898679f
     ver [
         XhciIz { tur: 1, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 16777280, baytlar: [] },
         XhciIz { tur: 1, adres: 4, deger: 0, boy: 0, ozet: 0, yanit: 134221888, baytlar: [] },
@@ -270,7 +271,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232320, deger: 0, boy: 16, ozet: 811119536, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2232336, deger: 0, boy: 16, ozet: 1280637994, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2232336, deger: 0, boy: 16, ozet: 108545296, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232352, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8196, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056816, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [32 olarak dtam8,16 olarak dtam8,34 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,1 olarak dtam8] },
@@ -280,7 +281,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232368, deger: 0, boy: 16, ozet: 576529983, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2232384, deger: 0, boy: 16, ozet: 2060389228, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2232384, deger: 0, boy: 16, ozet: 888296530, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232400, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8196, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056832, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [80 olarak dtam8,16 olarak dtam8,34 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,1 olarak dtam8] },
@@ -290,7 +291,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232416, deger: 0, boy: 16, ozet: 1247103749, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2232432, deger: 0, boy: 16, ozet: 929116388, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2232432, deger: 0, boy: 16, ozet: 1904507337, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232448, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8196, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056848, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [128 olarak dtam8,16 olarak dtam8,34 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,1 olarak dtam8] },
@@ -300,7 +301,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232464, deger: 0, boy: 16, ozet: 1499782137, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2232480, deger: 0, boy: 16, ozet: 1510762060, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2232480, deger: 0, boy: 16, ozet: 338669362, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2232496, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8196, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056864, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [176 olarak dtam8,16 olarak dtam8,34 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,1 olarak dtam8] },
@@ -361,7 +362,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363392, deger: 0, boy: 16, ozet: 811119536, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2363408, deger: 0, boy: 16, ozet: 1157448245, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2363408, deger: 0, boy: 16, ozet: 2132839194, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363424, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8200, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056960, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [32 olarak dtam8,16 olarak dtam8,36 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,2 olarak dtam8] },
@@ -371,7 +372,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363440, deger: 0, boy: 16, ozet: 576529983, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2363456, deger: 0, boy: 16, ozet: 1937199479, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2363456, deger: 0, boy: 16, ozet: 765106781, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363472, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8200, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056976, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [80 olarak dtam8,16 olarak dtam8,36 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,2 olarak dtam8] },
@@ -381,7 +382,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363488, deger: 0, boy: 16, ozet: 1247103749, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2363504, deger: 0, boy: 16, ozet: 805926639, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2363504, deger: 0, boy: 16, ozet: 1781317588, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363520, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8200, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1056992, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [128 olarak dtam8,16 olarak dtam8,36 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,2 olarak dtam8] },
@@ -391,7 +392,7 @@ genel işlev xhci_qemu_izi(der: tam32) -> Dizi<XhciIz> {
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 7, adres: 0, deger: 0, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363536, deger: 0, boy: 16, ozet: 1734371690, yanit: 0, baytlar: [] },
-        XhciIz { tur: 6, adres: 2363552, deger: 0, boy: 16, ozet: 607821077, yanit: 0, baytlar: [] },
+        XhciIz { tur: 6, adres: 2363552, deger: 0, boy: 16, ozet: 1583212026, yanit: 0, baytlar: [] },
         XhciIz { tur: 6, adres: 2363568, deger: 0, boy: 16, ozet: 126095765, yanit: 0, baytlar: [] },
         XhciIz { tur: 2, adres: 8200, deger: 1, boy: 0, ozet: 0, yanit: 0, baytlar: [] },
         XhciIz { tur: 5, adres: 1057008, deger: 0, boy: 16, ozet: 0, yanit: 0, baytlar: [176 olarak dtam8,16 olarak dtam8,36 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,0 olarak dtam8,1 olarak dtam8,1 olarak dtam8,128 olarak dtam8,1 olarak dtam8,2 olarak dtam8] },
