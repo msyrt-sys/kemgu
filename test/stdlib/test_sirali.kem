@@ -147,6 +147,62 @@ işlev test_bilesik_zincir_boyut() -> tam32 {
     ver sirali_boyut(sirali_ekle(hizli_sirala(a), 2));   // 4
 }
 
+// --- [D-1737] iki uçtan birleştirme: kararlı ekleme sıralamasıyla her boyda aynı sonuç ---
+// Eksi sıfır ile sıfır eşittir ama ayırt edilir: yerleri kararlılığı gösterir. Dönen değer ilk ayrılan boydur, yoksa 0.
+işlev isaret_ile(x: kesirli64) -> kesirli64 {
+    eğer x == 0.0 { ver 1.0 / x; }
+    ver x;
+}
+
+işlev kararli_ayrilan(cesit: tam32, sirali_pay: tam32) -> tam32 {
+    değişken t = 12345;
+    değişken n = 2;
+    iken n < 140 {
+        değişken d: Dizi<kesirli64> = dizi_olustur(n);
+        değişken e: Dizi<kesirli64> = dizi_olustur(n);
+        değişken i = 0;
+        iken i < n {
+            t = (t * 1103 + 377) % 65536;
+            değişken x = ((t / 16 % cesit - cesit / 2) olarak kesirli64);
+            eğer i % sirali_pay != 0 { x = (i / 3) olarak kesirli64; }
+            eğer x == 0.0 ve t % 32 < 16 { x = -0.0; }
+            dizi_ekle(d, x);
+            dizi_ekle(e, x);
+            değişken j = i;
+            iken j > 0 ve e[j] < e[j - 1] { değişken y = e[j]; e[j] = e[j - 1]; e[j - 1] = y; j = j - 1; }
+            i = i + 1;
+        }
+        hizli_sirala(d);
+        i = 0;
+        iken i < n { eğer isaret_ile(d[i]) != isaret_ile(e[i]) { ver n; } i = i + 1; }
+        n = n + 1;
+    }
+    ver 0;
+}
+
+// NaN sırayı tutarsız kılar; yine de hiçbir öğe yinelenmez ya da kaybolmaz.
+işlev nan_ayrilan() -> tam32 {
+    değişken sifir = 0.0;
+    değişken t = 777;
+    değişken n = 2;
+    iken n < 140 {
+        değişken d: Dizi<kesirli64> = dizi_olustur(n);
+        değişken bekle = 0.0;
+        değişken i = 0;
+        iken i < n {
+            t = (t * 1103 + 377) % 65536;
+            eğer t / 16 % 5 == 0 { dizi_ekle(d, sifir / sifir); }
+            değilse { dizi_ekle(d, t olarak kesirli64); bekle = bekle + (t olarak kesirli64); }
+            i = i + 1;
+        }
+        hizli_sirala(d);
+        için x: d { eğer x == x { bekle = bekle - x; } }
+        eğer bekle != 0.0 { ver n; }
+        n = n + 1;
+    }
+    ver 0;
+}
+
 // Sentinel sürücü: tüm kontroller geçerse 42, aksi halde ilk başarısız
 // kontrolün indeksi.
 işlev main() -> tam32 {
@@ -178,5 +234,9 @@ işlev main() -> tam32 {
     eğer test_hizli_negatifli() != 1 { ver 26; }
     eğer değil test_bilesik_zincir() { ver 27; }
     eğer test_bilesik_zincir_boyut() != 4 { ver 28; }
+    eğer kararli_ayrilan(4000, 1) != 0 { ver 29; }
+    eğer kararli_ayrilan(5, 1) != 0 { ver 30; }
+    eğer kararli_ayrilan(9, 7) != 0 { ver 31; }
+    eğer nan_ayrilan() != 0 { ver 32; }
     ver 42;
 }
