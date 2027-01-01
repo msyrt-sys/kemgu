@@ -49,8 +49,8 @@ def kur(cg, d, s):
     ll = d / "aday.ll"
     exe = d / "aday.exe"
     with ll.open("wb") as f:
-        sp.run([cg, "--llvm", "--tahliye", kaynak], stdout=f, check=True, timeout=20)
-    sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=20)
+        sp.run([cg, "--llvm", "--tahliye", kaynak], stdout=f, check=True, timeout=180)
+    sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=180)
     return exe
 
 

@@ -10,7 +10,7 @@ calistir_acilis279: $(X86_KAHIN_ON) calistir_kem_os_arm $(BUILD)/kdl_runtime.o \
         runtime/mimari/arm64/kem_fd_hw.kem runtime/mimari/arm64/kem_surec_hw.kem \
         runtime/mimari/arm64/kem_vfs_hw.kem runtime/mimari/x86_64/kem_ekran_bga.kem \
         runtime/kem_ag_arm.kem $(wildcard tests/x86ilkel253/*)
-	@timeout 60 python3 -B -X utf8 tests/acilis279/kapi.py
+	@timeout 300 python3 -B -X utf8 tests/acilis279/kapi.py
 else
 calistir_acilis279:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $@

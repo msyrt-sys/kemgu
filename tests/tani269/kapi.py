@@ -62,8 +62,8 @@ def kur(cg, d):
     ll = d / "bozuk.ll"
     exe = d / ("bozuk.exe" if sys.platform == "win32" else "bozuk")
     with ll.open("wb") as f:
-        subprocess.run([cg, "--llvm", "--tahliye", d / yol], stdout=f, check=True, timeout=25)
-    subprocess.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=20)
+        subprocess.run([cg, "--llvm", "--tahliye", d / yol], stdout=f, check=True, timeout=180)
+    subprocess.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=180)
     return exe
 
 

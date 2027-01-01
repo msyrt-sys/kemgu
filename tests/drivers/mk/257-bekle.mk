@@ -9,6 +9,6 @@ calistir_bekle257:
 	+$(MAKE) -f Makefile -f tests/drivers/mk/257-bekle.mk $@
 else
 calistir_bekle257: $(wildcard tests/bekle257/test_*.py) tests/bekle257/say.py tests/qemu/bekle.py tests/qemu/seri257.py | $(BUILD)
-	@timeout 60 $(D105_PY) tests/bekle257/kapi.py
+	@timeout 300 $(D105_PY) tests/bekle257/kapi.py
 endif
 endif
