@@ -7096,7 +7096,7 @@
 - 2026-12-28 D-1295 (YANLIŞ RET, eski; G342, G354): tanımın parametresi adaş küresel tipi temkinli görünümde de örter (`om_tip_paramli`). `tc197_03`, `cg_adas_parametre`.
 - [x] (✓ D-1359) G356 [M] (SESSİZ KABUL, L002 kaçağı, eski; D-1287 sırasında ölçüldü): ithal güvenli `m` varken `modül dis { modül m { genel işlev f(..) {görev_başlat ..} } işlev g(y) { m::f(y, y) } }`: `dis` içindeki `m::f` ithal edilenin özetiyle yanıtlanıyor. İthal modül yokken L002 geliyor.
 - [x] (✓ D-1307) G357 [S] (YANLIŞ RET, eski): `f(&[7])` ve `p: &Dizi<tam64> = &[7]` (f(x: &Dizi<tam64>)) T001; `&değer(7)`, `&G { v: 7 }` ve büyük literalli `&[8589934599]` kabul. `&6` → `&tam64` bilinçli ret.
-- [ ] G358 [M] (SESSİZ YANLIŞ; G294/G295'in kalanı; gömülü parametre ve dönüş ✓ D-1352): istek kaydedilmeyen biçimler: özellik başka modüldeyken argümansız sınır, ithal generic yapının parametresi (`"*"`), varsayılan metodun `uygula`daki metoda zinciri (`=Cv.e|T`, `+..` hedefleri).
+- [x] (✓ D-1747; ilk iki biçim 01.01'de ölçüldü: önceki derleyici de T001 veriyor) G358 [M] (SESSİZ YANLIŞ; G294/G295'in kalanı; gömülü parametre ve dönüş ✓ D-1352): istek kaydedilmeyen biçimler: özellik başka modüldeyken argümansız sınır, ithal generic yapının parametresi (`"*"`), varsayılan metodun `uygula`daki metoda zinciri (`=Cv.e|T`, `+..` hedefleri).
 - 2026-12-28 D-1296 (DERLEME SÜRESİ, eski; C121-001): iç içe çağrı, metot zinciri, generic yapı literali ve `değer(..)` 2^derinlikti (dört kök: argümanın ön geçişi `arg_gez`, `alici_tn`, `yuk_uyumsuz` → `tam_tip_uyumsuz`, `tam_dogal`). Derinlik 40'ta 34 biçim iki kipte en çok 0,3 sn (`test/olcum/ic_ice.py`, `calistir_derleme_olcum` içinde). 4.808 kaynakta `--checkdump` ve `--llvm` birebir aynı. Asıl geçiş hiç atlanmaz; ön geçişte aynı yanıtı iki kez veren argüman üçüncü kez gezilmez.
 - 2026-12-28 D-1297 (BELLEK; C6): AST sütunlarına içe aktarılan imzalar için 1/1024 pay. Büyümüş kabukta `--check` 97,6 → 90,4 MB; `--llvm` +1,2 MB.
 - 2026-12-28 D-1303 (BELLEK HATASI, D-1281 ile açıldı, yayına girmedi; Gemini 12. inceleme): annotasyonsuz `p = &G { v: 1 }` bağlaması `&G<?>` kaydediliyor, `f(p)` (f(x: &G<metin>)) kabul ediliyordu. Bağlam yokken `&` altındaki literal doğal tipini alır; `p = G { v: &G { v: 1 } }.v` de (o eskiydi). Önceden yanlış ret olan `&G<tam32>` bekleyen yere `p` artık geçer.
@@ -7789,3 +7789,15 @@
 - [ ] **G748 [S] (GEÇERSİZ IR, eski):** bağlamsız kapanış tam32'ye kapanır ama denetleyici tipini açık bırakır: `f = || G { v: bir() }` sonrasında
   `m: G<tam64> = f()` ve `f = || değer(bir()); m: seçimlik<tam64> = f()` kabul edilir, clang reddeder. Yol: bildirimsiz bağlamada T001
   (`f = || bir()` için D-1287 bunu yapıyor).
+- **D-1747 (varsayılan metot zinciri; G358):** `s.v(x)` → varsayılan `v` → `uygula`nın yazdığı `e<P>` zincirinde `e`nin P'den istediği hiçbir
+  çağrıda sorulmuyordu: `a + b` (b: tam64, P = tam32) sonucu kırpıyor, metinde geçersiz IR çıkıyor, gizli değer `==`ye ulaşıyordu (CT003 yok).
+  Varsayılan gövdenin `kendin.e(..)` çağrıları ve `uygula`nın yazdığı metotlar kayda geçer; `zincir_ac` programın sonunda her `s.v(x)`ten
+  ulaşılan metotları o çağrının tipleriyle bağlar (`zincir_yaz`ın üstündeki not). Eşitlik, işleç, gizli değer ve şerit istekleri kapsanır.
+  `tc1747_01`, `tc1747_02`, `cg_tc1747_varsayilan_zinciri`, `ana_d1747`, `ana_d1747_red`. 5.779 dosyada yalnız yeni ret örnekleri değişti.
+  Altı ayrı bozma yakalanır.
+- [ ] **G749 [M] (SESSİZ yanlış sonuç, eski):** varsayılan metodun kendi parametresi özelliğin T'siyle karşılaşınca sorulmuyor: `v<K>(&kendin, k: K) -> K
+  { ver k + kendin.c(); }` (c: T), `uygula Cv<tam64> için S` iken `s.v(5 olarak tam32)` 12 verir (2^33 + 12 kırpılır). Generic `uygula<U>`da
+  soruluyor. Kural olduğu gibi sorulursa bugün doğru çalışan `top<K>(k: K) -> T { ver kendin.c() + k; }` ile `s.top(1)` de T001 alır: önce karar
+  gerekir (serbest `f<T, U>`da kural bu ikisini de reddediyor).
+- [ ] **G750 [M] (SESSİZ yanlış sonuç, eski):** sınırlı parametreden çağrı: `f<X: O>(x: &X) { ver x.e(5 olarak tam32, 8589934592); }`, `uygula O için S`
+  içindeki `e<P>(a: P, b: tam64) -> P { ver a + b; }`; `f(&s)` 5 verir, `s.e(..)` T001 alır. `zincir_ac`a `f|X` bağlamasından başlayan kenar gerekir.

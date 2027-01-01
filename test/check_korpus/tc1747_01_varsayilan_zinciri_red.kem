@@ -1,0 +1,29 @@
+// [D-1747] Varsayılan metodun içinden çağrılan metodun istekleri `s.v(x)` çağrısında sorulur: T001 15, 16, 17, 20, 22; T003 18, 19.
+özellik O {
+    işlev e<T>(&kendin, a: T, b: tam64) -> T;
+    işlev iki<T>(&kendin, a: T) -> T;
+    işlev v<T>(&kendin, a: T) -> T { ver kendin.e(a, 8589934592); }
+    işlev vv<Q>(&kendin, a: Q) -> Q { ver kendin.v(a); }
+    işlev i<T>(&kendin, a: T) -> T { ver kendin.iki(a); }
+    işlev w<T>(&kendin, a: T) -> T { ver kendin.d(a, 8589934592); }
+    işlev d<K>(&kendin, a: K, b: tam64) -> K { ver a + b; }
+}
+yapı S { n: tam32; }   yapı R { n: tam32; }
+uygula O için S { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } işlev iki<P>(&kendin, a: P) -> P { ver a + a; } }
+uygula O için R { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a; } işlev iki<P>(&kendin, a: P) -> P { ver a; } }
+işlev dis<Q>(s: &S, q: Q) -> Q { ver s.vv(q); }
+işlev f1(s: &S) -> tam32 { ver s.v(5 olarak tam32); }
+işlev f2(s: &S) -> tam32 { ver s.vv(5 olarak tam32); }
+işlev f3(s: &S) -> tam32 { ver dis(s, 5 olarak tam32); }
+işlev f4(s: &S) -> metin { ver s.i("ab"); }
+işlev f5(s: &S) -> mantıksal { ver s.i(doğru); }
+işlev f6(r: &R) -> tam32 { ver r.w(5 olarak tam32); }
+yapı Y<U> { u: U; }   özellik Z { işlev c(&kendin) -> tam64; işlev z(&kendin) -> tam64 { ver kendin.c(); } }   uygula<U> Z için Y<U> { işlev c(&kendin) -> tam64 { değişken t: tam64 = 1; ver kendin.u + t; } }
+işlev f7(y: &Y<tam32>) -> tam64 { ver y.z(); }   işlev f8(y: &Y<tam64>) -> tam64 { ver y.z(); }
+işlev main() -> tam32 {
+    değişken s = S { n: 1 }; değişken r = R { n: 1 };
+    değişken b: tam64 = 1;
+    değişken iyi = s.v(b) + s.vv(b) + dis(&s, b) + s.w(b) + s.i(b);
+    değişken iyi2 = r.v(5 olarak tam32) + r.vv(5 olarak tam32); değişken iyi3 = r.i("ab");
+    ver 0;
+}

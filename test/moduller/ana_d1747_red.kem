@@ -1,0 +1,21 @@
+// [D-1747] Modül ötesinde zincir, argümansız sınır ve ithal generic yapının parametresi: T001 9, 10, 15, 16, 17, 18, 19.
+kullan d1747_m;
+kullan d1747_m::{Cv, Ku};
+yapı R { n: tam32; }
+uygula d1747_m::O için R { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a; } }
+yapı P { v: tam32; }
+uygula Cv<tam64> için P { işlev w(&kendin, a: tam64) -> tam32 { ver 1; } işlev c(&kendin) -> tam64 { ver 8589934599; } işlev d(&kendin) -> Dizi<tam64> { ver [1]; } }
+işlev yer<X: Cv>(k: &Ku<X>) -> tam32 { değişken z: tam32 = k.x.c(); ver z; }
+işlev f1(s: &d1747_m::S) -> tam32 { ver s.vv(5 olarak tam32); }
+işlev f2(s: &d1747_m::S) -> tam32 { ver d1747_m::dis(s, 5 olarak tam32); }
+işlev main() -> tam32 {
+    değişken s = d1747_m::S { n: 1 }; değişken r = R { n: 1 };
+    değişken iyi = r.vv(5 olarak tam32); değişken iyi2 = s.vv(5 olarak tam64) + d1747_m::dis(&s, 6 olarak tam64);
+    değişken k = Ku { x: P { v: 1 } };
+    değişken a = k.git();
+    değişken b = k.gon();
+    değişken c = d1747_m::al(P { v: 1 });
+    değişken d = d1747_m::ald(&k);
+    değişken e = yer(&k);
+    ver 0;
+}
