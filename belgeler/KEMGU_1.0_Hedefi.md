@@ -251,6 +251,25 @@ Aşağıdaki otomatik kayıtta görünen 41, önceki sayımın eşiğidir.
 
 <!-- kabul155 bitiş -->
 
+### Üç satır neyi ölçmüyor?
+
+"Karşılandı" yalnız bağlı kapının ölçtüğü kadardır.
+
+- **H4.1.** `calistir_e4k_bellek` büyümeyi üç programda ölçer: yerel
+  dizi (`yerel_buyume`), çağrı sonucu (`cagri_sonucu`) ve `main`
+  döngüsü (`dongu_sonucu`). "Her program sınırlı kalır" demez. Büyümeye
+  devam ettiği bilinen biçimler LOOP.md'de G560, G590, G620, G621 ve G622.
+- **H5.6.** Açılıştaki "tum bolumler salt okunur" satırı bir iletidir,
+  sayaç değildir. Sayaçları kabukta `dayanim disk` yazar
+  (`YAZMA ic usb <iç> <usb>`), [fiziksel kabul](../tools/g6/kabul.py)
+  bunları okur. 01.01.2027 uzun koşusunda bu komut koşulmadı, o koşu H5.6
+  için kanıt değildir. Sayaç çekirdek sürücüsünün yazma isteklerini sayar.
+  Aygıt yazılımının (UEFI) çekirdekten önceki yazmaları ölçülemez.
+- **H8.8.** `calistir_kabul155` her satırda takımda koşan bir kapının adı
+  bulunduğunu, G159, G186 ve G245 kayıtlarının durduğunu denetler.
+  Kapının o cümleyi gerçekten sınadığını okumaz, kapının rengine bakmaz.
+  Notların başlığı hâlâ "Taslak"tır, bu satır onu da ölçmez.
+
 ## Kaba boyut (TAHMİN, ölçüm değil)
 
 H1 en büyük kalem (Claude hattı, birkaç hafta). Codex hattı: H5 ≈ 3–4 dalga, H6 ≈ 3–5
