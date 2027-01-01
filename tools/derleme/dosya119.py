@@ -26,13 +26,13 @@ def once(kod):
 
 def satirlar(veri):
     parcalar = veri.split(b"\n")
-    if not parcalar[-1]:
-        parcalar.pop()
+    son = parcalar.pop()
+    parcalar = [s.removesuffix(b"\r") for s in parcalar] + ([son] if son else [])  # LF'siz CR veridir
     cikti = bytearray()
     for s in parcalar:
         if b"\0" in s:
             return cikti + b"satirda NUL bayti var\n"
-        cikti.extend(s.removesuffix(b"\r") + b"\n")
+        cikti.extend(s + b"\n")
     return cikti + b"0\n"
 
 

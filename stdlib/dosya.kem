@@ -138,7 +138,7 @@ genel işlev bosalt(d: Dosya) -> sonuç<Dosya, metin> {
     ver surdur(d, iyi, "yazma hatasi");
 }
 
-// Sıradaki satırı oku. Satır sonu (LF ya da CRLF) atılır; son satır satır sonuyla bitmese de döner. Kurallar
+// Sıradaki satırı oku. Satır sonu (LF ya da CRLF) atılır; son satır satır sonuyla bitmese de döner, LF'siz CR atılmaz. Kurallar
 // `oku_satirlar` ile aynıdır. Yazma kipiyle açılan dosyada ve dizinde hata. Metin NUL baytı taşıyamaz: NUL içeren
 // satır kırpılmaz, hatadır (`ikili_oku` kullanılır).
 genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
@@ -152,8 +152,10 @@ genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
     eğer b < -1 { ileti = "okuma hatasi"; }
     değilse eğer dizi_boyut(veri) > 0 {
         değişken n = dizi_boyut(veri);
-        eğer veri[n - 1] == 10 { n = n - 1; }
-        eğer n > 0 ve veri[n - 1] == 13 { n = n - 1; }
+        eğer veri[n - 1] == 10 {
+            n = n - 1;
+            eğer n > 0 ve veri[n - 1] == 13 { n = n - 1; }   // [D-1781] yalnız CRLF'nin CR'si: LF'siz CR veridir
+        }
         // Kesintisiz dönüşüm toplu kopyalanır. Gömülü NUL son metnin
         // uzunluğunu kısaltır ve öncekiyle aynı hata yoluna gider.
         değişken t = dosya_baytlari(veri, n);
@@ -221,8 +223,8 @@ işlev dosya_baytlari(veri: Dizi<dtam8>, n: tam32) -> Dizi<tam8> {
     ver t;
 }
 
-// Satir satir oku — Dizi<metin>. Satir sonu bayt 10 (`\n`); satir sonundaki bayt 13 (`\r`, CRLF dosyalar) atilir;
-// `\n` ile bitmeyen son satirda da.
+// Satir satir oku — Dizi<metin>. Satir sonu bayt 10 (`\n`); ona bitisik bayt 13 (`\r`, CRLF dosyalar) da atilir.
+// Baska yerdeki bayt 13 veridir, `\n` ile bitmeyen son satirin sonunda da.
 // NUL iceren dosya kirpilmaz, hatadir.
 // Son satir `\n` ile bitmiyorsa o da eklenir; bos dosya → bos dizi. UTF-8 guvenli: 10 ve 13 hicbir cok baytli
 // dizinin parcasi olamaz, bolme bayt duzeyinde yapilir.
@@ -320,9 +322,7 @@ işlev bayt_satirlari(baytlar: Dizi<tam8>) -> sonuç<Dizi<metin>, metin> {
         i = bitiş;
     }
     eğer n > bas {
-        değişken son = n;
-        eğer baytlar[n - 1] == 13 { son = son - 1; }
-        dizi_ekle(satirlar, metin_baytlardan(baytlar, bas, son - bas));
+        dizi_ekle(satirlar, metin_baytlardan(baytlar, bas, n - bas));   // [D-1781] LF'siz CR veridir
     }
     ver tamam(satirlar);
 }

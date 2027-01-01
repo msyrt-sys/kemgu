@@ -222,10 +222,8 @@ def dosyalar(lib, r, tur, yol):
                 i = r.randrange(n)
                 s = s[:i]+b"\0"+s[i+1:]
             yol.write_bytes(s)
-            l = s.split(b"\n")
-            if not l[-1]:
-                l.pop()
-            bek = [x.removesuffix(b"\r") for x in l]+[b"tamam"]
+            *l, son = s.split(b"\n")
+            bek = [x.removesuffix(b"\r") for x in l]+[son][:len(son)]+[b"tamam"]  # [D-1781] LF'siz CR veridir
             if b"\0" in s:
                 bek = [b"hata", b"dosyada NUL bayti var"]
             es("satır", oku(satir(b, bytes(yol)), S), bek)

@@ -98,8 +98,7 @@ static R oku202(KdlBolge *b,int tek) {
     S sonuc="";
     while((n=getline(&s,&kap,f))>=0){
         if(memchr(s,0,n))abort();
-        if(n&&s[n-1]==10)n--;
-        if(n&&s[n-1]==13)n--;
+        if(n&&s[n-1]==10){n--;if(n&&s[n-1]==13)n--;}
         sonuc=kes(b,s,n);
         if(tek)break;
         if(d->n==d->kap)kdl_dizi_kapasite_ayarla(b,d,2*d->n+1);

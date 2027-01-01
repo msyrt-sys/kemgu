@@ -27,7 +27,7 @@ işlev main() -> tam32 {
     eşleş dosya::oku_satirlar(y) { tamam(m) => { ver 15; } hata(e) => { } }
     eşleş dosya::ikili_yaz(y, [97, 13, 10, 98, 13]) { tamam(n) => { } hata(e) => { ver 16; } }
     eşleş dosya::oku_satirlar(y) {
-        tamam(s) => { eğer dizi_boyut(s) != 2 veya metin_uzunluk(s[0]) != 1 veya metin_uzunluk(s[1]) != 1 { ver 17; } }
+        tamam(s) => { eğer dizi_boyut(s) != 2 veya metin_uzunluk(s[0]) != 1 veya metin_uzunluk(s[1]) != 2 { ver 17; } }   // [D-1781] LF'siz CR veridir
         hata(e) => { ver 18; }
     }
     eşleş dosya::sil(y) { tamam(n) => { } hata(e) => { ver 19; } }
