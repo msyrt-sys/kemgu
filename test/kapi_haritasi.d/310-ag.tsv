@@ -1,2 +1,4 @@
 tests/ag310/*	calistir_surucu_konak
++tests/ag310/nic*	calistir_arm_surucu_ssh
++tests/ag310/usbredir310.py	calistir_arm_surucu_ssh
 +tests/drivers/mk/310-ag.mk	calistir_surucu_konak calistir_kapi_kayit
