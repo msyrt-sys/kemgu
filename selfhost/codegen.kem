@@ -29015,7 +29015,7 @@ işlev lin_tuketilmis(p: &değişken Ayr, n: tam32) -> mantıksal {
 işlev lin_gecici(p: &değişken Ayr, n: tam32) -> tam32 {
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer ((k == TK_CAGRI) veya (k == TK_YAPI_OLUSTUR) veya (k == TK_KULLAN_IFADE)) == yanlış { ver 0; }
-    değişken t: metin = tam_ifade(p, n);
+    değişken t: metin = lin_tipi(p, n);
     eğer (p.tuk_kapali == 0) ve tam_lin(p, t) {
         değişken kod = lin_kod_t(p, t, "L001");
         eğer metin_esit(kod, "L001") ve (metin_uzunluk(t) <= 50) ve (metin_icerir(t, "#") == yanlış) {
@@ -37583,7 +37583,13 @@ işlev dizi_eleman_kontrol(p: &değişken Ayr, idx: tam32, dbt: tam32, th_el: Di
     }
     değişken cb: tam32 = dizi_al(p.a_cb, idx);
     değişken tk0: tam32 = dizi_al(p.cocuk, cb);   // [D-994] LR-2: dizi lineer (tekkez) eleman içeremez
-    eğer cagri_adi_mi(p, tk0, "tekkez_olustur") veya tam_lin(p, tam_ifade(p, tk0)) { sekil_hata(p, idx, "LR002"); }
+    değişken lo: tam32 = 0;
+    iken lo < n {   // [D-1754] `[hiç, değer(P { .. })]`: `hiç` ve kurucu tipin yalnız bir parçasını söyler, sonrakine de bakılır
+        değişken lc: tam32 = dizi_al(p.cocuk, cb + lo);
+        lo = lo + 1;
+        eğer cagri_adi_mi(p, lc, "tekkez_olustur") veya tam_lin(p, lin_tipi(p, lc)) { sekil_hata(p, idx, "LR002"); lo = n; }
+        değilse eğer (yapici_mi(p, lc) veya metin_esit(dizi_al(p.a_deg, lc), "hiç")) == yanlış { lo = n; }
+    }
     değişken bek: metin = p.dizi_bek;
     eğer metin_esit(bek, "?") == yanlış {          // (a) bağlamlı yol
         değişken i: tam32 = 0;
@@ -38789,6 +38795,15 @@ işlev lin_tip_argumani(p: &değişken Ayr, idx: tam32) -> tam32 {
     için a: tam_argler(tam_dogal(p, idx)) { eğer tam_lin(p, a) { ver sekil_hata(p, idx, "LR002"); } }
     ver 0;
 }
+// [D-1754] Lineerlik sorulurken değerin tam tipi. `tam_ifade`, yükü yapı literali olan kurucuda yükü "?" bırakır (G794): `s = değer(P { .. })` lineer
+// sayılmıyor, aynı yetki iki kez geri alınabiliyordu. Literal yükün tipi kendisindedir.
+işlev lin_tipi(p: &değişken Ayr, v: tam32) -> metin {
+    değişken t: metin = tam_ifade(p, v);
+    eğer (dizi_boyut(p.ly_ad) == 0) veya (yapici_mi(p, v) == yanlış) veya tam_lin(p, t) { ver t; }
+    değişken d: metin = tam_dogal(p, v);
+    eğer tam_lin(p, d) { ver d; }
+    ver t;
+}
 // [D-1027] Tam tip dizgisi (`tam_ifade`) lineer mi?
 işlev tam_lin(p: &değişken Ayr, t: metin) -> mantıksal {
     eğer metin_baslar(t, "tekkez<") veya metin_baslar(t, "yetki<") { ver doğru; }
@@ -39417,7 +39432,7 @@ işlev lin_atama(p: &değişken Ayr, idx: tam32, hedef: tam32, deger: tam32, tem
         }
     }
     eğer i < 0 {
-        eğer temiz { eğer tam_lin(p, tam_ifade(p, deger)) { sekil_hata(p, idx, "LR002"); } }   // izlenemeyen yer: `*p`, küresel
+        eğer temiz { eğer tam_lin(p, lin_tipi(p, deger)) { sekil_hata(p, idx, "LR002"); } }   // izlenemeyen yer: `*p`, küresel
         lin_tuket_dugum(p, deger);   // tanı basıldıysa ayrıca L001 patlamasın
         ver 0;
     }
@@ -40715,7 +40730,7 @@ işlev deg_lineer_mi(p: &değişken Ayr, idx: tam32, temiz: mantıksal) -> mant�
         eğer (dizi_al(p.a_tk, h) == TK_TANIMLAYICI)
           ve metin_esit(dizi_al(p.a_deg, h), "tekkez_olustur") { ver doğru; }
     }
-    eğer temiz ve (vc >= 0) ve (annot_node(p, idx) < 0) { ver tam_lin(p, tam_ifade(p, vc)); }   // [D-1027] `o = yo(1)` (seçimlik<tekkez<..>>)
+    eğer temiz ve (vc >= 0) ve (annot_node(p, idx) < 0) { ver tam_lin(p, lin_tipi(p, vc)); }   // [D-1027] `o = yo(1)` (seçimlik<tekkez<..>>)
     ver yanlış;
 }
 // D-321 (LC-3): bağlama annotasyonu `tekkez<işlev(...)>` mü? Böyle bir bağlama
@@ -43518,7 +43533,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken kms: Dizi<tam32> = lin_sifir(p, eb0, en0, doğru);
         değişken kcn: tam32 = 0;
         değişken lsk: metin = "?";   // [D-1027] lineer skrutininin tam tipi
-        eğer ec > 0 { lsk = tam_soy(tam_ifade(p, dizi_al(p.cocuk, eb))); }
+        eğer ec > 0 { lsk = tam_soy(lin_tipi(p, dizi_al(p.cocuk, eb))); }
         değişken lsl: mantıksal = tam_lin(p, lsk);
         değişken yutuldu: mantıksal = yanlış;   // önceki bir kol her değeri aldı: bu kola gelinmez
         değişken ki: tam32 = 1;
@@ -44074,7 +44089,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 // değeri bir yapıya KOYMAK imkânsızdı.
                 lin_tuket_dugum(p, val);
                 eğer (ybt < 0) ve (ikn < 0) ve (lineer_yapi_mi(p, tad) == yanlış) ve (alan_hata == yanlış) ve tn_generic_icerir(p, ftn) {
-                    eğer tam_lin(p, tam_ifade(p, val)) { tani_ek(p, "Bu alana lineer değer yerleştirilemez. Değeri ayrı bir değişkende tutun."); sekil_hata(p, aa, "LR002"); }   // [D-1027] `K { v: b }`
+                    eğer tam_lin(p, lin_tipi(p, val)) { tani_ek(p, "Bu alana lineer değer yerleştirilemez. Değeri ayrı bir değişkende tutun."); sekil_hata(p, aa, "LR002"); }   // [D-1027] `K { v: b }`
                 }
                 eğer (alan_hata == yanlış) ve yuk_uyumsuz(p, gat, val) { tani_tip_cifti(p, gat, tam_ifade(p, val)); tani_bildirim(p, ftn); sekil_hata(p, aa, "T001"); }   // [D-1019]
                 eğer metin_esit(ft, "?") { ft = sab_hedef_ic(p, ftn); }   // [D-949]

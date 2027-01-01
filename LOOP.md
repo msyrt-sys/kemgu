@@ -7847,3 +7847,7 @@
   reddetmek yalnız `s.n` okuyan `m::oku(s)`yi de reddederdi. Yol: G754'teki modül özeti.
 - [ ] **G756 [S] (yetki, eski):** kısmi taşımadan sonra metot çağrısı sorulmuyor: `geri_al(p.y); p.bak()`, `bak` `kendin.y`yi kullanıyorsa geri alınmış yetkiyle bölge alınıyor (koşar, 9).
   Yalnız `kendin.n` okuyan metot geçerlidir; ayrım için metot gövdesinin dokunduğu lineer alanlar gerekir. Aynı şeyi yakalayan kapanış da (`|| p.bak()`) bu yüzden kabul ediliyor.
+- **D-1754 (G794, yükü yapı literali olan kurucu):** `s = değer(P { .. })` lineer sayılmıyordu: `tam_ifade` literal yükü `?` bırakıyor, aynı yetki iki kez geri alınabiliyor, hiç
+  tüketilmeyen değer L001 almıyordu. Lineerlik soran yerler artık yükün tipini literalden okur (`lin_tipi`): bağlama, `eşleş`, tek başına deyim, yapı alanı, `*x = ..` ve dizi;
+  `[hiç, değer(P { .. })]`da ilk öğeyle yetinilmez (ad yükünde de sessizdi). Yeni dil kuralı yok (DT-BEL-002). Kanıt: 37 ret biçimi (generic ve kapanış dâhil; modülden gelen `P`
+  elle sınandı), 42 dönen geçerli dosya, 9 sabotajın 9'u kırmızı; 5.895 dosyada fark yalnız yeni ret örneğinde, iki çekirdeğin IR'ı aynı.
