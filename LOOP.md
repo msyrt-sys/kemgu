@@ -7751,3 +7751,27 @@
   Tipi bilinmiyorsa işaret kalır.
 - **Kanıt:** `cg_islev_adi_golge` (8 kabul biçimi, çıkış 42), `tc1742_g004_golge` (kapsam dışı adaş, işlev tipli bağlama:
   7 ret). Kapsam yığınıyla yapılan ilk sürüm gereksiz çıktı; D-1403 denetimi kapsamı zaten biliyor.
+- **D-1744 (omur bayrağı dizini):** `om_ta` tablosu her sorguda baştan taranıyordu; çok sayıda yapı tipiyle çağrılan genel
+  işlevde denetim kareseldi (`girdi98` generic `--check` CI'da 9,9 kat ile düştü, eşik 9). İki sorgu da `dz_ilk` dizinine
+  bağlandı. 32.000 tip: 3,85 → 0,39 sn, bellek aynı; 8.000 → 32.000 oranı 4,3.
+- **Geçici çekirdek bloğu (sınama):** `omur151` ve `uzun284` HP takımında birer kez 65.632 baytlık "çekirdek artışı" verdi.
+  Kaynağı ağ pompasının geçici bloğu: QMP örneği ayırmanın ortasına denk geliyor, değer 50 ms sonra tabana dönüyor.
+  `uzun284` iki uçta yedi örneğin en azını, `omur151` `gecici_blok` kuralını kullanır. Kalıcı artış iki yerde de kırmızıdır.
+- **D-1745 (sabit döngüsü ve generic yapı araması):** iki arama daha kareseldi. `sabit_gez` her sabitten bütün zinciri
+  yeniden yürüyordu; döngüde olmadığı kanıtlanan sabit artık yeniden gezilmez (4.000'lik zincir 7,6 → 0,005 sn). Kanıt yalnız
+  aynı taraftaki kök için geçer: içe aktarılan kopyada adlar başka çözülür. `mono_bul` `dz_ilk` dizinine bağlandı.
+  Eski ve yeni derleyici 6.000 rastgele sabit programında (2.326'sı E012) ve 2.425 korpus dosyasında aynı tanıyı, korpusta aynı
+  IR'ı verdi. `girdi98`e `sabit-zincir` ve `generic-yapi` eklendi. Açık: kullanımı tanımından önce gelen zincir hâlâ karesel
+  (4.000 sabit 0,5 sn).
+  İlk sürüm kanıtı düğüm numarasıyla dizinlenen bir dizide tutuyordu; çekirdek derlemesi 2,2 MiB büyüdü ve `yukleyici138` CI'da
+  sınırı aştı. Kanıt artık yalnız başka sabite dayanan sabitleri tutan küçük bir karmada; bellek D-1744 düzeyinde.
+- **Güç kesintisi ölçümü (01.01, HP, `84cafeb41`):** `DALGA23_ADET=3000 calistir_bm_x86_disk` rc=0. 3000 kesinti, hata 0; 2.116 kez
+  günlük onarımı, 388 kez ayna ayrışması onarıldı, her birinden sonra fsck temiz. Tohum 23015..26014, 6.017 sn. Kurulum, güncelleme
+  ve kurtarma sırasındaki kesintiler bu ölçümde yok.
+- **`tampon144` (sınama yarışı):** HP'de her koşuda, Spark'ta ara sıra kırmızıydı (`HATA144 12`). Masaüstü oturum açılır açılmaz
+  indirmeye başlıyor, DHCP adresi yaklaşık bir saniye sonra geliyor; çekirdek bağlanmaya doğru olarak -101 veriyor. Eskiden tuş
+  yazımı yeterince yavaştı, D-1743'ün tek istekte basma ve bırakması bu payı kaldırdı. `omur105` artık önce adresi bekler.
+- **Tek anlık ARM ölçümleri:** `oturum111` biten indirmenin soketini FIN beklerken sayabiliyordu (`(0, 1)`); önce `arm_soket_bos` bekler.
+  `gecici_blok` pompanın 48 baytlık ilk parçasını da tanır. Kalıcı 48 bayt ya da adım adım artış hâlâ kırmızıdır.
+- **`omur112` ölçütü:** kapanış belleği testere dişi çizer (64 KiB'lık adımlar, ~19 kapanışta bir aynı dibe dönüş: 3.791.088). Ölçüt
+  yalnız son on örneğe bakınca dibi kaçırıyordu. Artık iki yarının dipleri karşılaştırılır; 16 bayt/kapanış sızıntı bozması kırmızıdır.

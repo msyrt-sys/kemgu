@@ -90,6 +90,7 @@ def goruntu(c):
 
 
 def kosum(w, arm, adet, tur):
+    olcut_sina()
     ornek = []
     ilk_tur = set()
     ek_bloklar = set()
@@ -148,12 +149,24 @@ def kosum(w, arm, adet, tur):
     denetle(ornek, ek_bloklar)
 
 
+def olcut_sina():
+    dis = [(1000+655*(i%19//3), 3584) for i in range(50)]
+    denetle(dis, set())
+    for bozuk, ek in (([(n+16*i, b) for i, (n, b) in enumerate(dis)], set()), (dis[:-1]+[(1000, 3583)], set()), (dis, {1})):
+        try:
+            denetle(bozuk, ek)
+        except AssertionError:
+            continue
+        raise ValueError('sessiz bozma')
+
+
 def denetle(ornek, ek_bloklar):
     assert len({bos for _, bos in ornek}) == 1, 'Boş çerçeveler geri dönmedi'
     if len(ornek) >= 50:
-        # İlk iki açılış ısınmadır. Son on kapanışta aynı düzeye dönüşü ara.
-        taban = ornek[1][0]
-        assert min(n for n, _ in ornek[-10:]) <= taban, 'Kapanış tabanı yükseldi'
+        # İlk iki açılış ısınmadır. Bölge 64 KiB'lık adımlarla dolar ve ~19 kapanışta bir boşalır: iki yarının dibi aynı olmalı.
+        yari = len(ornek)//2
+        ilk, son = (min(n for n, _ in y) for y in (ornek[2:yari], ornek[yari:]))
+        assert son <= ilk, f'Kapanış tabanı yükseldi {ilk} {son}'
         assert not ek_bloklar, 'İlk komutun ek blokları geri dönmedi'
 
 
