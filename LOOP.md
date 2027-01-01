@@ -7795,3 +7795,18 @@
   bölüm türünü ya da yazma iznini değiştirir, bu yüzden uygulanmadı. Güncelleme kesintisi USB'deki kurulu sistemde ölçüldü.
 - **G771 (karar):** geri yükleme yarıda kesilir, kullanıcı yinelemeden önce sistemi düzgün kapatırsa `/.gecmis` değişir ve `geri_yukle` `geri yukleme hedefi farkli` der.
   `--degistir` ile yineleme tamamlanır. `/.gecmis` arşivden çıksın mı, yoksa bu dosya farkı sayılmasın mı, kullanıcı kararı.
+- **D-1767 · Kullanılmış disk yarım kurulum sayılmaz:** güç, MBR yazıldıktan sonra ama kurulum kaydı (LBA 34) silinmeden kesilirse kayıt çalışan diskte kalır. Böyle bir
+  diskin MBR'si sonradan silinirse D-1765 onu yarım kurulum sanıyor ve `kur` kullanıcı dosyalarını eziyordu (GPT'si de silinmişse D-1765'ten önce de). Artık yedek sistem
+  bölümü ve veri bölümünün biçim alanı dışı boş değilse `kur: yarim kurulum veri bolumu dolu` denir, tek bayt yazılmaz; şifreli kurulumda da. Disk biçimi değişmedi.
+  Bedel: yarım kurulumu sürdürmek, ilk kurulum gibi veri bölümünü baştan sona okur. ESP ve A sistem bölümündeki değişiklikler hâlâ denetlenmez.
+- **D-1768 · Ret sonrası NVMe zaman aşımı:** `yarim kurulum ilk MiB dolu` ve `son MiB dolu` retleri aygıtın kuyruk durumunu geri yazmıyordu; ardından gelen ilk `kur`
+  `nvme zaman asimi` veriyordu. `kd_kur_bos` durumu her sonuçta geri yazar.
+- **`kur-kesinti` ölçütü (D-1767, D-1768):** `dolu` denemesi eklendi; eski çekirdekte ve iki bozmada kırmızı. `fsck.fat` yoksa kapı artık durur (önce denetimi atlayıp yeşil
+  dönüyordu); bir akışın bütün denemeleri akış bittikten sonra kesildiyse kırmızıdır. Ayrıca ölçüldü: 30 yabancı ya da dolu disk değişmedi; yinelenen ilk açılışta ikinci
+  kesinti 80 tohum, 0 hata (57'sinde günlük yinelendi); bozuk günlük 24 deneme, hepsinde sistem açıldı ve ESP'ye yazılmadı.
+- **G772 (karar):** yeni sürümün ilk iki açılışı da güç kesintisiyle yarıda kalırsa üçüncü açılış eski sürüme döner (ölçüldü). Aynı paket artık yüklenemez: reddedilen kaydın
+  sürümü alt sınırdır, `guncelle: eski veya gecersiz surum` (kod okuması). Kullanıcı bir sonraki sürümü bekler. Çekirdek hatası ile güç kesintisi ayırt edilmiyor.
+- **G773 (karar):** ESP günlüğünün başlığı ya da bir sektörü bozulursa ESP salt okunur kalır ve `guncelle` `yayinci anahtari okunamadi` der; ileti nedeni söylemez. Deneme
+  sürümü de sağlıklı sayılamadığı için eski sürüme dönülür. Veri kaybı yok, onarım yolu belgede yok.
+- **G774 (bulgu, kod okuması):** kesintiden sonra ESP'yi başka bir sistem onarıp değiştirirse KEMGU etkin kalan günlüğü yine yineler ve o değişikliğin FAT kayıtlarını geri alır.
+  `kd_esp_gunluk_kur` etkin başlıkta kirli biti sormuyor. D-1766'dan önce de böyleydi; denenmedi.

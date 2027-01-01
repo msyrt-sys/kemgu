@@ -103,7 +103,9 @@ bölümünü doğrular. Bu deney her olası güç kesintisini kapsamaz.
 
 Kurulum yarıda kesilirse disk açılmaz. Aynı ortamdan `kur nvme0 --evet`
 yeniden çalıştırılınca kurulum baştan yazılır ve tamamlanır. Kesinti bölüm
-tablosu yazılırken olsa da böyledir. `make kur-kesinti` kurulumu, güncellemeyi
+tablosu yazılırken olsa da böyledir. Veri bölümünde dosya varsa disk yarım
+kurulum sayılmaz: `kur` `yarim kurulum veri bolumu dolu` der ve diske
+dokunmaz. `make kur-kesinti` kurulumu, güncellemeyi
 ve geri yüklemeyi tohumla seçilen noktalarda keser ve diski yeniden açar.
 Yalnız QEMU'nun sanal diskini sınar.
 

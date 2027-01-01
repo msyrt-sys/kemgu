@@ -7,6 +7,7 @@ Her akış bir kez QEMU'da baştan sona koşar; sistem diskine giden her yazma v
   kritik  sira gibidir; nokta bir yayım yazmasının hemen ardından ya da FAT günlüğü etkinken seçilir.
   oldur   akış yeniden koşar ve QEMU rastgele bir anda SIGKILL alır; imaj QEMU'nun bıraktığı dosyadır.
 Kesilen imaj QEMU'da yeniden açılır, akış yinelenir ve sonuç disk içeriğinden denetlenir.
+`dolu` kesinti değildir: kurulum kaydı silinmeden kalmış, sonra kullanılmış disk `kur` ile değişmemelidir.
 """
 
 import argparse
@@ -33,7 +34,7 @@ sys.path[:0] = [str(TEST / p) for p in ('qemu', 'drivers/fs')]
 from dalga12_fat import Fat
 from dalga12_imaj import DATA, ESP, SECTOR, Parti, gpt
 from dalga12_kahin import boot, fsck, wait_for
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, cikti, imaj, komut, veri_yukle
+from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, cikti, imaj, komut, ozet, veri_yukle
 from dalga51_yuva import kayit
 from surec_elf import derle
 from surec_imaj import dosyali_fat, kurulu_imaj
@@ -383,6 +384,8 @@ class Ortam:
             uygula(taban, disk, istekler[:n])
             return f'BOZMA n={n}/{len(istekler)}'
         r = random.Random(f'{ad}:{tohum}:{kip}')
+        if kip == 'dolu':
+            return 'kullanılmış disk'
         if kip == 'oldur':
             return self.oldur(w, ad, r, disk, sure)
         # Yarısı bütün akışa, yarısı FLUSH aralıklarına eşit yayılır: kısa ama kritik aralıklar da sınanır.
@@ -476,6 +479,11 @@ class Ortam:
         nokta = '?'
         try:
             nokta = self.kes(w, ad, tohum, kip, disk)
+            if kip == 'dolu':
+                sonuc = self.dolu_dene(w, ad, disk, tohum, kip)
+                print(f'KESINTI325 DOLU OK {sonuc}', flush=True)
+                shutil.rmtree(w)
+                return sonuc
             kopya(disk, w / 'kesik.img')
             sonuc = {'kur': self.kur_dene, 'guncelle': self.guncelle_dene}.get(ad, self.geri_dene)(w, ad, disk, tohum, kip)
         except Exception as e:      # tek deneme ötekileri durdurmasın; imajı saklanır ve sayılır
@@ -526,6 +534,39 @@ class Ortam:
         if tohum % 4 == 0:
             self.ac_ve_kapat(w, disk)
         return 'kurulum sürdü' if surer else 'baştan kuruldu'
+
+    def dolu_dene(self, w, ad, disk, tohum, kip):
+        """Kayıt silinmeden kesilen kurulum kullanılmış, sonra MBR'si silinmiştir. Yarım kurulum sanılıp ezilmemelidir."""
+        taban, istekler, *_ = self.akis['kur']
+        k = next(i for i, x in enumerate(istekler) if x[1] and x[0] == 0)
+        uygula(taban, disk, istekler[:k+1])
+        yedek, veri = bolumler(disk)[2:]
+        veri_yukle(w, veri, {**BELGE, **KORU})
+        son = HEDEF_SEKTOR-33
+        bos = w / 'bosveri.img'
+        uygula(taban, bos, istekler[:k])
+        with bos.open('r+b') as f:      # kurulumun hiç yazmadığı yedek sistem bölümünde tek sektör
+            f.seek((yedek.start+9)*512)
+            f.write(b'x')
+        usb = w / 'usb.img'
+        kopya(self.usb, usb)
+        for imaj_, silinen in ((disk, ((0, 1),)), (disk, ((0, 34), (son, 33))), (bos, ())):
+            with imaj_.open('r+b') as f:
+                for lba, n in silinen:
+                    f.seek(lba*512)
+                    f.write(bytes(n*512))
+                f.seek(ISARET*512)
+                assert f.read(8) == b'KEMKUR41', 'kurulum kaydı yok; deneme geçersiz'
+            ilk = ozet(imaj_)
+            with ac(w, imaj_, usb, acilis='usb') as (q, p, ser):
+                c = acilis_konsolu(w, q, p, ser)
+                for _ in range(2):      # ikinci ret, aygıt durumunun ilk retten sonra korunduğunu da ölçer
+                    sonuc = komut(c, KUR)
+                    assert b'kur: yarim kurulum veri bolumu dolu' in sonuc, ('dolu disk reddedilmedi', silinen, sonuc[-300:])
+                q.call('quit')
+                p.wait(timeout=10)
+            assert ozet(imaj_) == ilk, ('dolu disk değişti', silinen)
+        return 'dolu disk korundu'
 
     def acilmaz(self, w, disk):
         """Yarım disk tek başına KEMGU açmamalı; firmware kendi kabuğuna düşer."""
@@ -643,11 +684,15 @@ def main():
     p.add_argument('--tohum', type=int, default=325000)
     p.add_argument('--isci', type=int, default=3)
     p.add_argument('--akis', choices=AKISLAR, action='append')
-    p.add_argument('--kip', choices=(*KIPLER, 'bozma'), action='append')
+    p.add_argument('--kip', choices=(*KIPLER, 'bozma', 'dolu'), action='append')
     p.add_argument('--dizin', type=Path, help='çalışma dizini; `ana` altındaki derleme yeniden kullanılır')
     a = p.parse_args()
     if not 1 <= a.isci <= 6:
         p.error('bir ile altı arasında işçi gerekli')
+    if shutil.which('fsck.fat') is None:        # ortak `fsck` yardımcısı araç yokken yalnız yazı basıp geçer
+        p.error('fsck.fat gerekli')
+    if a.kip and 'dolu' in a.kip and a.akis != ['kur']:
+        p.error('dolu kipi yalnız `--akis kur` ile koşar')
     akislar = a.akis or list(AKISLAR)
     Path('build').mkdir(exist_ok=True)
     kok = (a.dizin or Path(tempfile.mkdtemp(prefix='kes-', dir='build'))).resolve()
@@ -667,11 +712,14 @@ def main():
         sonuclar = list(havuz.map(lambda i: o.dene(*i), isler))
     hata = 0
     for ad in akislar:
-        hata += sum(s is None for i, s in zip(isler, sonuclar, strict=True) if i[0] == ad and i[2] == 'bozma')
-        bu = [s for i, s in zip(isler, sonuclar, strict=True) if i[0] == ad and i[2] != 'bozma']
+        hata += sum(s is None for i, s in zip(isler, sonuclar, strict=True) if i[0] == ad and i[2] in ('bozma', 'dolu'))
+        bu = [s for i, s in zip(isler, sonuclar, strict=True) if i[0] == ad and i[2] not in ('bozma', 'dolu')]
         sonra = bu.count(SONRA)         # kesinti değil; sınıra katılmaz
         bu = [s for s in bu if s != SONRA]
         if not bu:
+            if sonra:                   # hiç kesinti ölçülmedi: yeşil sayılmaz
+                hata += 1
+                print(f'KESINTI325 KIRMIZI {ad}: bütün denemeler akış bittikten sonra kesildi', flush=True)
             continue
         kotu = bu.count(None)
         hata += kotu
@@ -689,6 +737,7 @@ def main():
 # Kısa küme: (akış, tohum, kip). Kayıt uzunluğu değişse de noktalar akışa yayılı kalır. `bozma` kırmızı vermelidir.
 KISA = {ad: [(ad, 325000+i, kip) for i, kip in enumerate(('sira', 'onbellek', 'kritik', 'kritik', 'oldur', 'bozma'))]
         for ad in AKISLAR}
+KISA['kur'].append(('kur', 325000, 'dolu'))                 # kullanılmış disk ezilmez (D-1767)
 KISA['guncelle'].append(('guncelle', 101, 'onbellek'))      # ESP günlüğü açıkken kesinti (D-1766)
 
 
