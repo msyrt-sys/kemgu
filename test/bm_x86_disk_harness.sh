@@ -23,6 +23,8 @@ tur() (
     if [[ "${DALGA23_GUC_KES:-1}" == 1 ]]; then
         python3 tests/qemu/surec_elf.py "$W/guckes.elf" --kaynak tests/drivers/fs/guckes_konuk.kem --derleyici "$c"
         python3 tests/drivers/fs/guckes_kahin.py "$W"
+        # Uzun koşu (1.0 kanıtı): DALGA23_ADET=3000 [DALGA23_SECENEK="--tohum T --isci N"]
+        [[ -z "${DALGA23_ADET:-}" ]] || python3 tests/drivers/fs/guckes_kahin.py "$W" --adet "$DALGA23_ADET" ${DALGA23_SECENEK:-}
     fi
     if [[ "${DALGA23_BUYUK_DISK:-1}" == 1 ]]; then
         python3 tests/qemu/surec_elf.py "$W/buyuk.elf" --kaynak tests/drivers/fs/buyuk_disk_konuk.kem --derleyici "$c"

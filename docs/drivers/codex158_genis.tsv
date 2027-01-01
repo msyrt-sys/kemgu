@@ -272,7 +272,7 @@ TEMEL	calistir_dalga29_arm_ag	Kabuk araçları · arm ag	hayır	-	110.183	575392
 TEMEL	calistir_dalga29_arm_dosya	Kabuk araçları · arm dosya	hayır	-	95.58	574184	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
 TEMEL	calistir_dalga29_bmp	Kabuk araçları · bmp	hayır	1/1	18.689	294856	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
 TEMEL	calistir_dalga29_ciz	Kabuk araçları · ciz	hayır	1/1	10.215	294360	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
-TEMEL	calistir_dalga29_dns6	Kabuk araçları · dns6	hayır	1/1	15.85	294648	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_dns6	Kabuk araçları · dns6	hayır	2/2	15.85	294648	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
 TEMEL	calistir_dalga29_durum	Kabuk araçları · durum	hayır	1/1	19.188	294420	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
 TEMEL	calistir_dalga29_ext4	Kabuk araçları · ext4	hayır	2/2	21.74	296908	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
 TEMEL	calistir_dalga29_fare	Kabuk araçları · fare	hayır	-	8.299	294248	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde

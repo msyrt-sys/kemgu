@@ -2660,7 +2660,7 @@ işlev av_yon_asama(d: &değişken KabukDisk,p: &değişken AvKabuk,args: Dizi<m
         değişken kalan: Dizi<metin> = [];
         iken j<dizi_boyut(args) { dizi_ekle(kalan,dizi_al(args,j)); j=j+1; }
         eşleş av_elf_baslat(d,p,yol,kalan,doğru,girdi) { hata(e)=>{ver hata(e);} tamam(r)=>{
-            iken değil av_kesme(p,r,0) ve değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
+            iken değil av_kesme(p,r,0) ve değil av_on_adim(d,p,r) { kbk_bekle(); }
             p.son_kod=kg_oku64(r+40);
             değişken veri: Dizi<dtam8> = ael_cikti(r);
             ael_kapat(r); ver tamam(veri);
@@ -2931,6 +2931,27 @@ işlev av_is_adim(d: &değişken KabukDisk,p: &değişken AvKabuk) -> mantıksal
         i=i+1;
     }
     ver ilerledi;
+}
+// Ön plan programıyla `&` işleri işlemciyi süreyle paylaşır (`ael_cocuk_sirasi` ile aynı kural): ön planın her hizmet
+// isteği arka plana bir dilim kazandırmaz. Ön plan bu adımda ilerlemediyse bekliyordur, arka plan hemen koşar.
+küresel değişken av_on_sure: tam64=0;
+küresel değişken av_arka_sure: tam64=0;
+işlev av_on_adim(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64) -> mantıksal {
+    güvensiz {
+        değişken once: tam64=kbk_is;
+        değişken bas: tam64=kgic_sayac();
+        eğer ael_adim(r) { ver doğru; }
+        değişken ara: tam64=kgic_sayac();
+        av_on_sure=av_on_sure+ara-bas;
+        değişken pay: tam64=kz_cntfrq()/50;
+        eğer av_on_sure>av_arka_sure+pay { av_arka_sure=av_on_sure-pay; }
+        eğer av_arka_sure>av_on_sure+pay { av_on_sure=av_arka_sure-pay; }
+        eğer kbk_is==once veya av_arka_sure<=av_on_sure {
+            av_is_adim(d,p);
+            av_arka_sure=av_arka_sure+kgic_sayac()-ara;
+        }
+    }
+    ver yanlış;
 }
 işlev av_top(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
     eğer metin_uzunluk(arg)>0 { ver hata("top arguman almaz"); }
@@ -5047,13 +5068,13 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
     // Aygıt DRIVER_OK görmeden gelen tuşu atar. İlk istekte kurulunca, istekten hemen önce basılan tuş kayboluyor,
     // program yalnız bırakılışını görüyordu. Kuyruk programın ilk komutundan önce hazır olmalı.
     eğer e.fb!=0 { av_elf_giris_kur(&değişken e); }
-    iken değil av_kesme(p,r,e.ham) ve değil ael_adim(r) {
+    iken değil av_kesme(p,r,e.ham) ve değil av_on_adim(d,p,r) {
         eşleş e.k { hiç=>{} değer(k)=>{
             değişken kl: AvTablet=k;
             avk_topla(&değişken kl);
             e.k=değer(kl);
         } }
-        av_is_adim(d,p); kbk_bekle();
+        kbk_bekle();
     }
     av_elf_imlec(e.imlec,e.gen);
     kg_yaz64(r+112,0);

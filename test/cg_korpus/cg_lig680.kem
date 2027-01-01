@@ -1,4 +1,4 @@
-// [D-1680…D-1684, D-1712…D-1716] Döngü hızı kuralları. `evet_*` işlevlerinde kuralın izi IR'da bulunmalı, `hayir_*` işlevlerinde bulunmamalıdır
+// [D-1680…D-1684, D-1712…D-1716, D-1738] Döngü hızı kuralları. `evet_*` işlevlerinde kuralın izi IR'da bulunmalı, `hayir_*` işlevlerinde bulunmamalıdır
 // (`calistir_lig680`); sonuçlar iki yolda da aynıdır.
 işlev evet_serit_sirali(a: Dizi<kesirli64>, b: Dizi<kesirli64>, n: tam32) -> kesirli64 {
     değişken top: kesirli64 = 0.0;
@@ -186,6 +186,32 @@ işlev hayir_bas(d: Dizi<tam32>, i: tam32) -> tam32 {   // gezerken yazar ve bü
     dizi_ekle(d, i);
     ver d[i] + hayir_bas(d, i * 2 + 1) - hayir_bas(d, i * 2 + 2);
 }
+// [D-1738] İki dizi de göze göze yazılır, hiçbiri büyümez: iki başlık birlikte taşınır.
+işlev evet_basiki(a: Dizi<tam32>, b: Dizi<tam32>, i: tam32, n: tam32) -> tam32 {
+    eğer i == n { ver a[0] + b[0]; }
+    değişken t = a[i] * 3 + b[i];
+    a[i] = b[i]; b[i] = t;
+    değişken r = evet_basiki(a, b, i + 1, n);
+    a[i] = a[i] + 1;
+    ver (r * 7 + a[i] - b[i]) % 100003;
+}
+// İkinci dizi özyinelemede büyür (yer değiştirebilir): başlık taşınmaz.
+işlev hayir_basiki(a: Dizi<tam32>, b: Dizi<tam32>, i: tam32, n: tam32) -> tam32 {
+    eğer i == n { ver a[0] + b[0]; }
+    a[i] = a[i] + b[i]; b[i] = a[i] - b[i];
+    dizi_ekle(b, a[i]);
+    değişken r = hayir_basiki(a, b, i + 1, n);
+    a[i] = a[i] + b[i];
+    ver (r * 7 + a[i] - b[n + i]) % 100003;
+}
+// Diziler her çağrıda yer değiştirir: parametrenin başlığı sabit değildir.
+işlev hayir_basiki_capraz(a: Dizi<tam32>, b: Dizi<tam32>, i: tam32, n: tam32) -> tam32 {
+    eğer i >= n { ver a[0] - b[0]; }
+    a[i] = a[i] + b[i]; b[i] = a[i] * 2 - b[i];
+    değişken r = hayir_basiki_capraz(b, a, i + 1, n);
+    a[i] = a[i] - b[i];
+    ver (r * 7 + a[i]) % 100003;
+}
 işlev main() -> tam32 {
     değişken a: Dizi<kesirli64> = [];
     değişken b: Dizi<kesirli64> = [];
@@ -234,5 +260,11 @@ işlev main() -> tam32 {
     yazdir_tam64(hayir_ekle(dizi_olustur(30), 30) olarak tam64);
     yazdir_tam64(evet_bas(c, 0) olarak tam64);
     yazdir_tam64((hayir_bas(c, 0) * 100 + dizi_boyut(c)) olarak tam64);
+    yazdir_tam64(evet_basiki(c, e, 0, 30) olarak tam64);
+    yazdir_tam64(evet_basiki(c, c, 0, 30) olarak tam64);
+    değişken g: Dizi<tam32> = [3, 1, 4, 1, 5];
+    değişken h: Dizi<tam32> = [2, 7, 1, 8, 2, 8, 1, 8];
+    yazdir_tam64(hayir_basiki(h, g, 0, 5) olarak tam64);
+    yazdir_tam64(hayir_basiki_capraz(h, g, 0, 8) olarak tam64);
     ver 42;
 }

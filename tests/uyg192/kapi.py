@@ -147,6 +147,7 @@ def komut(c, ad, yol, adres):
 
 def kos(w, elf, adres, boz):
     iz = w / 'iz'
+    # Boş konukta sanal saat gerçek saatle ilerler; konak diskinin FLUSH bekleyişini başlatıcı kaldırır (`onbellek`).
     ek = ('-icount', 'shift=0,sleep=on', '-no-reboot',
           '-trace', 'enable=virtio_blk_req_complete', '-trace', 'enable=pl011_write', '-D', str(iz))
     sonuc = {}

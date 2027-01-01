@@ -135,6 +135,35 @@ genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     ver sonuc;
 }
 
+// [D-1737] Eşit boylu iki komşu dilimi aynı anda baştan ve sondan birleştirir: her tur iki bağımsız seçim, yön tahmini yok.
+// Her uç `en` tur ilerler, bu yüzden hiçbir baş dilimini aşamaz. Uçlar ortada buluşmadıysa karşılaştırma tutarsızdır (NaN):
+// öğe yinelenmiş olabilir, çağıran dilimi olağan yoldan yeniden birleştirir.
+işlev sirali_cift<T>(kaynak: Dizi<T>, hedef: Dizi<T>, baştan: tam32, en: tam32) -> mantıksal {
+    değişken orta = baştan + en;
+    değişken son = orta + en;
+    değişken sol = baştan;
+    değişken sağ = orta;
+    değişken solson = orta - 1;
+    değişken sağson = son - 1;
+    değişken b = baştan;
+    değişken s = son - 1;
+    iken b < orta ve sol < orta ve sağ < son ve solson >= 0 ve sağson >= 0 {
+        değişken p = kaynak[sol];
+        değişken q = kaynak[sağ];
+        değişken seç = p;
+        eğer q < p { seç = q; sağ = sağ + 1; } değilse { sol = sol + 1; }
+        hedef[b] = seç;
+        değişken u = kaynak[solson];
+        değişken v = kaynak[sağson];
+        değişken sonseç = v;
+        eğer v < u { sonseç = u; solson = solson - 1; } değilse { sağson = sağson - 1; }
+        hedef[s] = sonseç;
+        b = b + 1;
+        s = s - 1;
+    }
+    ver b == orta ve sol == solson + 1 ve sağ == sağson + 1;
+}
+
 // Her turda hedefin tamamı yazılır. Eşi olmayan son dilim de taşınır.
 işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
     değişken baş = 0;
@@ -145,6 +174,16 @@ işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
         eğer en < n - orta { son = orta + en; }
         değişken sol = baş;
         değişken sağ = orta;
+        eğer orta < son ve kaynak[orta - 1] <= kaynak[orta] {
+            // Dilimler zaten sırada: düz kopya.
+            sağ = son;
+            iken baş < son { hedef[baş] = kaynak[baş]; baş = baş + 1; }
+            sol = orta;
+        } değilse eğer en >= 8 ve son - orta == en ve sirali_cift(kaynak, hedef, baş, en) {
+            baş = son;
+            sol = orta;
+            sağ = son;
+        }
         // Küçük girdide tüketilmeyen başı yeniden yükleme.
         eğer n < 1024 {
             // Her iki başı tut. Karşılaştırmadan sonra yalnız tüketilen
@@ -192,6 +231,7 @@ işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
 
 // Artan uzunluklu sıralı dilimleri birleştir. Geçici dizi bir kez kurulur.
 // Eşitlikte soldakini seçerek özgün sırayı ve dizinin kimliğini koru.
+// NaN içeren dizide sıra tanımsızdır; öğeler yine eksiksiz kalır.
 genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken n = dizi_boyut(xs);
     eğer n < 2 { ver xs; }

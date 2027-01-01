@@ -160,7 +160,7 @@ def yazma_toplami(w, esp, veri, hazir=None):
     return toplam
 
 
-def kes(w, esp, veri, sira, hedef, *, hazir=None):
+def kes(w, esp, veri, sira, hedef, *, hazir=None, sil=False):
     if hazir is None:
         alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
         part = usb[1]
@@ -224,6 +224,7 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
     if hazir is not None:
         assert durum(part)==(0,True,0)
         assert fat.data[65]&1==fat.data[fat.backup*512+65]&1==0
+    if hazir is not None or sil:
         shutil.rmtree(alt)
     return gunluk,kalan==SON,ayna
 
@@ -278,6 +279,33 @@ def kurulu_kesintiler(w, hedeften, esp, veri, program, adet, bas_tohum):
           f'{time.monotonic()-bas:.3f} sn',flush=True)
 
 
+def uzun(w, adet, tohum, isci):
+    """`adet` bağımsız kesinti. Hatasız n deneme, bozulma olasılığını %95 güvenle 3/n altında tutar.
+    Hatalı denemenin imajı dizinde kalır, kalanlar yine koşar."""
+    esp,veri = kaynaklar(w)
+    n = yazma_toplami(w,esp,veri)
+    asamalar = (range(1,n*3//4),range(n*3//4,n*7//8),range(n*7//8,n-1))
+    bas = time.monotonic()
+
+    def dene(i):
+        try:
+            sonuc = kes(w,esp,veri,i+1,random.Random(tohum+i).choice(asamalar[i%3]),sil=True)
+        except Exception as e:   # bir deneme ötekileri durdurmasın; sonuç aşağıda sayılır
+            print(f'GÜÇ KES HATA {i+1} tohum={tohum+i}: {type(e).__name__}: {str(e)[:300]}',flush=True)
+            return None
+        return sonuc
+
+    with ThreadPoolExecutor(max_workers=isci) as havuz:
+        sonuclar = list(havuz.map(dene,range(adet)))
+    hata = sonuclar.count(None)
+    tamam = [r for r in sonuclar if r]
+    print(f'GÜÇ KES UZUN {adet} kesinti, hata={hata}, günlük onarımı={sum(g==1 for g,_,_ in tamam)}, '
+          f'ayna ayrışması={sum(not a for _,_,a in tamam)}, yeni dosya={sum(y for _,y,_ in tamam)}, '
+          f'tohum={tohum}..{tohum+adet-1}, {time.monotonic()-bas:.0f} sn',flush=True)
+    if hata:
+        sys.exit(1)
+
+
 def kos(w, hedefler):
     esp,veri = kaynaklar(w)
     rastgele = random.Random(TOHUM)
@@ -309,9 +337,14 @@ if __name__ == '__main__':
     secim.add_argument('--hedef',type=int,action='append')
     secim.add_argument('--ayna-kes',action='store_true')
     secim.add_argument('--ilk-baslik',action='store_true')
+    secim.add_argument('--adet',type=int,help='Uzun koşu: bu kadar tohumlu kesinti')
+    parser.add_argument('--tohum',type=int,default=TOHUM)
+    parser.add_argument('--isci',type=int,default=isci_sayisi())
     a=parser.parse_args()
     w=a.dizin.resolve()
     if a.ilk_baslik:
         ilk_baslik(w,*kaynaklar(w))
+    elif a.adet:
+        uzun(w,a.adet,a.tohum,a.isci)
     else:
         kos(w,[None] if a.ayna_kes else a.hedef)
