@@ -123,7 +123,8 @@ def sirala(td, derleyici):
     for n in (0, 1, 3, 5, 255, 256, 257, 262145):
         bekle.extend(dizi(n))
     s = dene(exe, bekle)
-    if not (s["gorev"] == s["katil"] == 3 and 81 <= s["sakla"] <= 83
+    # 81 ağın her biri bir vektör yazar. [D-1737] Sırada olan dilimlerin düz kopyası da vektörlüdür: bir geçişin dörtlüleriyle sınırlı.
+    if not (s["gorev"] == s["katil"] == 3 and 81 <= s["sakla"] <= 81 + 262145//4
             and s["sec"] >= 3*81 and 14*262145 <= s["yaz"] < 15*262145):
         raise ValueError(("Ağ, taban veya paralel birleştirme", s))
 
