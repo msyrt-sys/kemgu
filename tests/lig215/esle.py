@@ -112,6 +112,7 @@ BOZ = {
     ('sirala215','xs[sağ] = t;', 'xs[sağ] = xs[sol];'),
     ('kesir215','xs[j - 1] <= xs[j]', 'değil (xs[j] < xs[j - 1])'),
     ('ist_sirala_kopya','konum, 24, 128);','konum, 24, 0);'),
+    ('kesir215','ver b == orta ve sol == solson + 1 ve sağ == sağson + 1;','ver b == orta;'),
 ], 'dizi': [
     ('tek215','dizi_ekle(kısa, x);','dizi_ekle(kısa, xs[0]);'),
     ('uye215','veya g veya h veya j','veya g veya j'),

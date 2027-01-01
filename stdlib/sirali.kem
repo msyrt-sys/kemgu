@@ -231,6 +231,7 @@ işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
 
 // Artan uzunluklu sıralı dilimleri birleştir. Geçici dizi bir kez kurulur.
 // Eşitlikte soldakini seçerek özgün sırayı ve dizinin kimliğini koru.
+// NaN içeren dizide sıra tanımsızdır; öğeler yine eksiksiz kalır.
 genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken n = dizi_boyut(xs);
     eğer n < 2 { ver xs; }
