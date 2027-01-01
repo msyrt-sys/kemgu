@@ -118,6 +118,17 @@ def slaac():
     ])
 
 
+def dhcp_s():
+    return boz('dhcp_s', birlesik('dhcp_sunucu', 'dhcp_sunucu'), [
+        ('red', ' ve tur!=4 ve', ' ve', 17),
+        ('istemci', 'eğer sid==s.adres ve yuva>=0 ve ip==s.ilk', 'eğer yuva>=0 ve ip==s.ilk', 15),
+        ('adres', ' ve ip==s.ilk+(yuva olarak tam64) {\n            dizi_yaz(s.kiralar,yuva*3,0', ' {\n            dizi_yaz(s.kiralar,yuva*3,0', 15),
+        ('sure', 'ms+DHCP_CAKISMA_MS', 'ms+1000', 18),
+        ('teklif', 'eğer dizi_al(s.kiralar,yuva*3+1)<ms+DHCP_TEKLIF_MS {', 'eğer dizi_al(s.kiralar,yuva*3+1)<=ms {', 21),
+        ('kisalt', 'eğer dizi_al(s.kiralar,yuva*3+1)<ms+DHCP_TEKLIF_MS {', 'eğer doğru {', 22),
+    ])
+
+
 def arp():
     kod = oku('drivers/ag/arp.kem')+oku('drivers/ag/l3.kem').split('\n', 3)[3]+oku(D/'arp.kem.in')
     kod = 'kullan drivers::ag::bayt::{ ag_be32, ag_kopyala };\nkullan drivers::ag::eth::{ eth_tur };\n'+kod
@@ -133,7 +144,7 @@ def arp():
     ])
 
 
-PARCALAR = [rto, sifir, yari, kapanis, arp, dns, slaac]
+PARCALAR = [rto, sifir, yari, kapanis, arp, dns, slaac, dhcp_s]
 
 if __name__ == '__main__':
     if not __debug__:
