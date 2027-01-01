@@ -14126,6 +14126,122 @@ işlev mon_govde(p: &değişken Ayr, g: tam32, s: metin, yad: Dizi<metin>, yer: 
     }
     ver 0;
 }
+// [D-1736] ÜSTTEN SINIRLI İNDİS. `iken p < K { … d[p] …; p = 2*p; … }`: ikili yığın, karar ağacı, durum tablosu. `p`nin döngüdeki her ataması
+// `p`den ve eksi olmayan sabitlerden + ve * ile kurulur (/ ve & de olur), her yolda en çok bir kez koşar. Kapıda bir kez p0 >= 0 ve K <= boy
+// sorulur. Tur başında 0 <= p < K'dir: üst uç koşuldan, alt uç atamaların eksiye inememesinden gelir. K en çok SIN_UST'tür, atanan değer de
+// derlenirken bu uçla hesaplanır: sarma olmaz. Yalnız ilk atamadan önce okunan `d[p]` sayılır.
+sabit SIN_UST: tam64 = 1048576;
+işlev sin_deger(p: &değişken Ayr, n: tam32, s: metin, ust: tam64) -> tam64 {   // 0 <= s <= ust iken `n`nin üst ucu; -1: bilinmiyor ya da sarabilir
+    eğer onl_literal(p, n) { ver lit_deger(p.a_deg[n]); }
+    eğer dz_ad(p, n, s) { ver ust; }
+    eğer (p.a_tk[n] != TK_IKILI) veya (p.a_cs[n] != 2) { ver -1; }
+    değişken op = p.a_deg[n];
+    değişken sag = son_cocuk(p, n);
+    değişken a = sin_deger(p, p.cocuk[p.a_cb[n]], s, ust);
+    değişken b = sin_deger(p, sag, s, ust);
+    eğer (a < 0) veya (b < 0) { ver -1; }
+    değişken r: tam64 = -1;
+    eğer metin_esit(op, "+") { r = a + b; }
+    eğer metin_esit(op, "*") { r = a * b; }
+    eğer metin_esit(op, "/") ve onl_literal(p, sag) ve (b > 0) { r = a / b; }
+    eğer metin_esit(op, "&") ve onl_literal(p, sag) { r = b; }
+    eğer r > 2147483647 { ver -1; }
+    ver r;
+}
+işlev sin_ata(p: &değişken Ayr, n: tam32, s: metin, ust: tam64) -> tam32 {   // 0: atama yok; 1: her yolda en çok bir uygun atama; -1: uygun değil
+    değişken t = p.a_tk[n];
+    değişken cb = p.a_cb[n];
+    eğer ((t == TK_DEGISKEN) veya (t == TK_ICIN)) ve metin_esit(p.a_deg[n], s) { ver -1; }
+    eğer t == TK_ATAMA {
+        eğer dz_ad(p, p.cocuk[cb], s) {
+            eğer (p.a_cs[n] != 2) veya (sin_deger(p, son_cocuk(p, n), s, ust) < 0) { ver -1; }
+            ver 1;
+        }
+    }
+    değişken say = 0;
+    değişken i = 0;
+    iken i < p.a_cs[n] {
+        değişken x = sin_ata(p, p.cocuk[cb + i], s, ust);
+        eğer x < 0 { ver -1; }
+        eğer x > 0 {
+            eğer (t != TK_BLOK) ve ((t != TK_EGER) veya (i == 0)) { ver -1; }
+            eğer (t == TK_BLOK) ve (say > 0) { ver -1; }
+            say = 1;
+        }
+        i = i + 1;
+    }
+    ver say;
+}
+işlev sin_govde(p: &değişken Ayr, g: tam32, s: metin, ust: tam64, yad: Dizi<metin>, yer: Dizi<tam32>) -> tam32 {   // ilk atamaya kadar okunanlar
+    değişken i = 0;
+    iken i < p.a_cs[g] {
+        değişken n = p.cocuk[p.a_cb[g] + i];
+        eğer sin_ata(p, n, s, ust) != 0 {
+            eğer p.a_tk[n] == TK_BLOK { sin_govde(p, n, s, ust, yad, yer); }
+            eğer p.a_tk[n] == TK_EGER {
+                mon_topla(p, p.cocuk[p.a_cb[n]], s, yad, yer);
+                değişken j = 1;
+                iken j < p.a_cs[n] {
+                    değişken kol = p.cocuk[p.a_cb[n] + j];
+                    eğer p.a_tk[kol] == TK_BLOK { sin_govde(p, kol, s, ust, yad, yer); }
+                    j = j + 1;
+                }
+            }
+            ver 0;
+        }
+        mon_topla(p, n, s, yad, yer);
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev sin_kapi(p: &değişken Ayr, idx: tam32, bild: Dizi<metin>, once: metin) -> metin {
+    değişken c = p.cocuk[p.a_cb[idx]];
+    değişken x = c;
+    iken (p.a_tk[x] == TK_IKILI) ve metin_esit(p.a_deg[x], "ve") { x = p.cocuk[p.a_cb[x]]; }
+    eğer (p.a_tk[x] != TK_IKILI) veya (metin_esit(p.a_deg[x], "<") == yanlış) { ver once; }
+    değişken l = p.cocuk[p.a_cb[x]];
+    değişken r = son_cocuk(p, x);
+    eğer p.a_tk[l] != TK_TANIMLAYICI { ver once; }
+    değişken s = p.a_deg[l];
+    değişken yad: Dizi<metin> = [];
+    için b: bild { dizi_ekle(yad, b); }
+    eğer bg_sira(yad, s) >= 0 { ver once; }
+    mon_adlar(p, son_cocuk(p, idx), yad);
+    eğer (mon_kat(p, l, s, yad) != 1) veya (mon_kat(p, r, "", yad) != 0) veya kal_adresli(p, p.cg_fn, s) { ver once; }
+    değişken ust = SIN_UST;
+    eğer onl_literal(p, r) { ust = lit_deger(p.a_deg[r]); }
+    eğer (ust < 1) veya (ust > SIN_UST) { ver once; }
+    değişken g = son_cocuk(p, idx);
+    eğer sin_ata(p, g, s, ust - 1) != 1 { ver once; }
+    değişken yer: Dizi<tam32> = [];
+    mon_sonra(p, c, x, s, yad, yer);
+    sin_govde(p, g, s, ust - 1, yad, yer);
+    değişken k = once;
+    değişken l0 = "";
+    değişken bn: Dizi<metin> = [];
+    için og: yer {
+        değişken f = onl_ilk(p, og);
+        eğer dz_ad(p, p.cocuk[f + 1], s) {
+            eğer metin_uzunluk(l0) == 0 {
+                l0 = mon_ilk(p, r);
+                k = onl_ve(p, k, "icmp sge i64", onl_sayac(p, s, 0), "0");
+                eğer onl_literal(p, r) == yanlış {
+                    k = onl_ve(p, k, "icmp ule i64", l0, tam64_str(SIN_UST));
+                }
+            }
+            değişken tb = p.cocuk[f];
+            değişken y = gk_sira(p, tb);
+            eğer gk_var(bn, p.gk_n[y]) == yanlış {
+                k = onl_ve(p, k, "icmp sle i64", l0, onl_genis(p, p.gk_n[y], 1));
+                dizi_ekle(bn, p.gk_n[y]);
+            }
+            dizi_ekle(p.onl_n, og); dizi_ekle(p.onl_v, p.gk_v[y]); dizi_ekle(p.onl_b, "");
+            dizi_ekle(p.onl_k, 1); dizi_ekle(p.onl_t, ll_eleman_tip(p, alici_soy(p, alici_tn(p, tb))));
+            dizi_ekle(p.onl_sy, s); dizi_ekle(p.onl_isz, 0);
+        }
+    }
+    ver k;
+}
 // [D-1684] KISA KOPYA. `iken i < n { d[i+a] = s[i+b]; i = i + 1; }` LLVM'de `memcpy`/`memmove` çağrısıdır; birkaç öğede çağrı ve boy seçimi kopyadan
 // pahalıdır. Kapıdan geçmiş kopyada boy 64 baytı aşmıyorsa baştan ve sondan birer parça okunur, sonra ikisi yazılır (ortada örtüşebilirler).
 // Öğe öğe ileri kopyayla aynıdır, yeter ki hedef kaynağın içinde ilerisinde başlamasın; başlıyorsa döngü olduğu gibi koşar.
@@ -19671,6 +19787,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             }
             eğer metin_esit(k, k0) { k = iki_kapi(p, idx, dq.yad, k); }
             eğer metin_esit(k, k0) { k = mon_kapi(p, idx, dq.yad, k); }
+            eğer metin_esit(k, k0) { k = sin_kapi(p, idx, dq.yad, k); }
         }
         eğer (dq.ekler == yanlış) ve acik_konak_mi(p) ve (dizi_boyut(dq.yad) > 0) {
             k = maske_kapi(p, son_cocuk(p, idx), dq.yad, k);

@@ -685,6 +685,27 @@ onu uzun         4           "9 9 9 9"     1 'değişken k: tam64 = 0; iken k < 
 onu uzun_buyuk   -           "9 9 3 4"     1 'değişken k: tam64 = 4294967296; değişken m = k + 2; iken k < m { a[k olarak tam32] = 9; k = k + 1; }'
 # [D-1605] Alan sınırı kapıda okunur; dış döngünün eski kopyasında okunan değer geçerli değildir.
 onu sinir_ic     -           "3 4 3 4"     1 'değişken q = 0; iken q < 2 { i = 0; iken i < s.n { a[i] = a[i] + 1; i = i + 1; } q = q + 1; }'
+# [D-1736] Üstten sınırlı indis: `p`nin atamaları eksiye inemez, K <= boy kapıda sorulur; ilk atamadan sonraki okuma denetimli kalır.
+onu sin_agac     -           "1 9 9 4"     1 'i = 1; iken i < 4 { a[i] = 9; i = 2 * i; }'
+onu sin_kollar   -           "1 7 3 7"     1 'i = 1; iken i < 4 { eğer a[i] > 2 { a[i] = 7; i = 2 * i; } değilse { a[i] = 7; i = 2 * i + 1; } }'
+onu sin_asan     4           "1 9 9 4"     1 'i = 1; iken i < 8 { a[i] = 9; i = 2 * i; }'
+onu sin_ilk_eksi -1          "1 2 3 4"     1 'i = 0 - 1; iken i < 4 { a[i] = 9; i = 2 * i + 3; }'
+onu sin_kosul    -           "1 9 9 4"     1 'i = 1; iken i < 4 ve a[i] > 0 { a[i] = 9; i = i * 2; }'
+onu sin_degisken -           "1 9 9 4"     1 'değişken m = n; i = 1; iken i < m { a[i] = 9; i = i * 2; }'
+onu sin_deg_asan 4           "1 9 9 4"     1 'değişken m = n + 1; i = 1; iken i < m { a[i] = 9; i = i * 2; }'
+onu sin_buyuk    4           "1 9 9 4"     1 'değişken m = 2000000; i = 1; iken i < m { a[i] = 9; i = i * 2; }'
+onu sin_lit_buyuk 4          "1 9 9 4"     0 'i = 1; iken i < 2000000 { a[i] = 9; i = i * 2; }'
+onu sin_sarar    -2147483648 "1 2 9 4"     0 'i = 2; iken i < 4 { a[i] = 9; i = i * 1073741824; }'
+onu sin_sarar_top -2147483648 "1 9 3 4"    0 'i = 1; iken i < 4 { a[i] = 9; i = i * 1 + 2147483647; }'
+onu sin_ust_sarar -2146435072 "1 2 3 4"    1 'değişken m = 2000000; değişken z: Dizi<tam32> = dizi_olustur(m); iken i < m { dizi_ekle(z, 0); i = i + 1; } i = 1572864; iken i < m { z[i] = 9; i = i * 1366; }'
+onu sin_eksilen  -1          "1 2 9 4"     0 'i = 2; iken i < 4 { a[i] = 9; i = i * 2 - 5; }'
+onu sin_okunan   -1          "-1 2 3 4"    0 'a[0] = 0 - 1; iken i < 4 { i = a[i]; }'
+onu sin_sonra    5           "1 2 3 4"     0 'i = 1; iken i < 4 { i = i * 5; a[i] = 9; }'
+onu sin_kol_sonra 5          "1 9 3 4"     1 'i = 1; iken i < 4 { a[i] = 9; eğer t == 0 { i = i * 5; } a[i] = 8; }'
+onu sin_iki_ata  -           "1 9 3 4"     0 'i = 1; iken i < 4 { a[i] = 9; i = i * 3; i = i + 1; }'
+onu sin_ic_dongu -           "1 9 3 4"     0 'i = 1; iken i < 4 { a[i] = 9; değişken q = 0; iken q < 2 { i = i * 2; q = q + 1; } }'
+onu sin_sinir_deg 4          "1 9 9 4"     0 'değişken m = 4; i = 1; iken i < m { a[i] = 9; i = i * 2; m = m + 1; }'
+onu sin_esit     4           "1 9 9 4"     0 'i = 1; iken i <= 4 { a[i] = 9; i = i * 2; }'
 # Yardımcı çağrısı ile tanımı aynı sayıda bağımsız değişken taşır (opak göstergede LLVM uyuşmazlığı söylemez).
 if python3 - "$TMP"/onu_*.ll <<'PY'
 import re, sys
