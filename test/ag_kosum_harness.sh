@@ -7,7 +7,7 @@
 # onu surekli kosan kapiya koymak ortamdan oturu ARALIKLI kirmizi uretirdi ve
 # "aralikli kapi" en kotu kapi turudur (insanlar gormezden gelmeyi ogrenir).
 #
-# QEMU kapisi gibi: dinleyici kurulamazsa ZARIFCE ATLAR (kirmizi vermez).
+# Dinleyici kurulamazsa KIRMIZI: kaynak ya da gcc hatasi "soket yok" diye gecistirilemez.
 # ============================================================================
 set -u
 # [D-469] EXE uzantisi: Makefile `export EXE` ile gelir. Dogrudan cagrimda
@@ -39,8 +39,8 @@ fi
 
 DINLE="$TMP/dinleyici.exe"
 if ! $CC_HOST -O2 test/ag/dinleyici.c -o "$DINLE" -lws2_32 2>/dev/null; then
-    if ! $CC_HOST -O2 test/ag/dinleyici.c -o "$DINLE" 2>/dev/null; then
-        echo "ATLANDI (soket dinleyicisi derlenemedi): ag_kosum"; exit 0
+    if ! $CC_HOST -O2 test/ag/dinleyici.c -o "$DINLE"; then
+        echo "🔴 soket dinleyicisi derlenemedi"; exit 1
     fi
 fi
 
