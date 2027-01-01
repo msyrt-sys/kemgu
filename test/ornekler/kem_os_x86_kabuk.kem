@@ -4663,9 +4663,9 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                 değişken bar: tam64 = kem_mmio_oku64(p+24);
                 eğer bar==0 veya (kem_mmio_oku64(p+16)&1)!=0 veya kem_mmio_oku64(p+32)<21512 { ver hata("e1000 BAR0"); }
                 değişken eski: tam32 = kem_pci_oku16(bdf,4);
-                değişken pch: mantıksal=pci_i219_deneysel(kimlik);
+                değişken pch: mantıksal=pci_i219_kusak(kimlik)!=0;
                 eğer pch {
-                    kgun_ilet("I219-LM (deneysel)",1);
+                    kgun_ilet("I219 (deneysel)",1);
                     eğer kem_mmio_oku64(p+32)<I219_FWSM+4 { ver hata("I219 BAR0 dar"); }
                     kem_pci_yaz16(bdf,4,(eski|2)&65531);
                     eşleş ag_i219_hazirla(bar,pci_i219_kusak(kimlik)) {
