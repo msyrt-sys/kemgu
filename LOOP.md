@@ -7825,3 +7825,7 @@
   program doğru.
 - [ ] **G752 [S] (YANLIŞ RET, eski):** tip parametresi generic bir çeşidin adını taşıyınca T048: `çeşit Q<T> { V(T), B }` varken `işlev kim<Q>(x: Q) -> Q`. Yapı
   (`yapı G<T>`, `kim<G>`) ve generic olmayan çeşit kabul ediliyor.
+- [ ] **G753 [M] (SESSİZ yanlış sonuç, eski; D-1749'un kalanı):** X'i bağlayan tip çağıranın parametresini içeriyorsa (`f(&y)`, y: `Y<W>`) bağlama kaydı
+  tutulmuyor (`esit_belirsiz`): `g<W>(w: W) { değişken y = Y { u: w }; ver f(&y); }`, `uygula<U> Z için Y<U>`nun `c`si `kendin.u + t` (t: tam64) iken
+  `g(5 olarak tam32)` 2^33'ü kırpar; `f(&Y<tam32>)` T001 alır. Yol: gömülü bağlama "f|X" → "Y<%W>" ayrı yazılır, `zincir_ac` W'yi çağıranın
+  bağlamasından yerine koyar; derinleşen özyineleme (`f(Y<W>)`) için sınır gerekir.
