@@ -7697,3 +7697,28 @@
 - 2027-01-01 D-1737 (H0, hız): `hizli_sirala` eşit boylu dilimleri iki uçtan birleştirir (`sirali_cift`), sırada olan dilimleri düz kopyalar. Spark, 10^6 rastgele öğe, eski → yeni / `std::sort` (ms): tam32 40 → 25 / 37, tam64 37 → 25 / 36, kesirli64 56 → 43 / 49; sıralıya yakın tam32 22 → 10. 1000 öğe rastgele tam32 24,5 → 14 µs / 21,8. Makine başka işlerle yüklüydü, sayılar 3 koşumun en iyisi. Kararlılık (±0) ve NaN'da öğe korunumu `test/stdlib/test_sirali.kem` 29–32; beş bozma da kırmızı.
 - 2027-01-01 (H1, araç): `guckes_kahin.py --adet N --tohum T --isci K` (harness: `DALGA23_ADET`) N tohumlu güç kesintisini art arda sınar, hatalı denemenin imajını saklar. Ölçüt: hatasız N deneme, bozulma olasılığını %95 güvenle 3/N altında tutar; 1.0 kanıtı için en az 2.995. Sınırı: QEMU öldürülür, yazmalar sırasını korur; gerçek diskin önbelleğindeki yeniden sıralama ve yarım sektör bu sınamada yoktur.
 - 2027-01-01 D-1738 (H0, hız): özyinelemede İKİNCİ dizinin başlığı da taşınır (D-1716'nın göze yazan kolu; `f$bas(…, %bv, %bn, %bv2, %bn2)`). Dayanak aynı: gövdede yalnız `Dizi<tam32>` gözesine yazma ve dizileri aynı yerde geçiren kendi kendini çağırma var. 34 işte yalnız `ekle_kara` ve `doldur` değişti: `kara` 0,89×, `sudoku` 0,91×. Sınama `calistir_lig680` (`evet_basiki`, `hayir_basiki*`).
+
+### D-1739 (01.01.2027) Disk aygıtlarına kapanış bildirimi
+- **Kusur:** Çekirdek kapanırken veri FLUSH ile kalıcıydı, ama aygıta gücün kesileceği hiç söylenmiyordu. NVMe'de
+  `CC.SHN` yazılmıyordu (`nvme_kapanma` vardı, yalnız testte çağrılıyordu), SATA'da STANDBY IMMEDIATE yoktu. Gerçek
+  SSD'de her kapanış "güvensiz kapanış" sayılır ve açılışta eşleme tablosu kurtarması koşar.
+- **Çözüm:** `nvme_kapat` (SHN=01b, CSTS.SHST=10b için en çok 5 sn), `ahci_kapat` (E0h, en çok 30 sn), `blok_kapat`,
+  `bd_kapat`, `kd_aygit_kapat`. Kapanışta ve yeniden başlatmada son disk yazmasından sonra çalışır. Hata yalnız uyarı
+  yazar, kapanışı durdurmaz. Bildirim yazmaç yazmasıdır, diske veri yazmaz.
+- **Kanıt:** sahte aygıt testleri (9/9 bozma yakalandı); `dalga47-guc` QEMU izinde son NVMe olayının kapanış, son ATA
+  komutunun E0h olduğunu denetler.
+- ARM64'te NVMe yalnız sınama konuğunda sürülüyor; kabuk bağlanınca aynı `nvme_kapat` çağrılmalıdır.
+- **G743 (açık):** AHCI BIOS devri (`CAP2.BOH`, `BOHC`) yapılmıyor. QEMU'da `CAP2=0` olduğu için ölçülemez.
+- **G744 (açık):** NVMe'de `CC.EN` sonrası `CSTS=0xFFFFFFFF` okunursa hemen `cfs` hatası verilir. Linux bazı
+  denetleyicilerde okumadan önce bekler (`NVME_QUIRK_DELAY_BEFORE_CHK_RDY`).
+
+### D-1740 (01.01.2027) Ölçütlü ve metin sıralaması (`stdlib/siralama.kem`)
+- **Boşluk:** `metin`de `<` bilerek yok (T003), `hizli_sirala` yalnız `<` ister. Kitaplıkta metin ya da yapı dizisi
+  sıralamanın yolu yoktu; `masaustu`, `sort`, `tablo`, `metin_arac` kendi sıralamasını yazmış.
+- **Çözüm:** `olcutle_sirala(xs, once)` kararlı birleştirmeli sıralama. `metin_sirala(xs)` sonraki 4–7 baytı ve öğenin
+  sırasını bir `tam64` anahtara paketler, `hizli_sirala`ya verir, yalnız öneki eşit dilimlere iner (en çok 64 bayt,
+  sonrası karşılaştırmalı).
+- **Ölçüm** (Spark, 300.000 metin, kopya dâhil): rastgele 9 hane 36 ms, `std::sort` 33, `std::stable_sort` 38. 100 farklı
+  değer 12 ms, C++ 26. `olcutle_sirala` ile aynı işler 129 ve 76 ms (dolaylı çağrı ve metin karşılaştırma).
+- **Kanıt:** basit sıralamayla karşılaştırma, ASan temiz, 14 bozmanın 12'si yakalandı, ikisi eşdeğer.
+- **G745 (açık):** masaüstü dosya listesi ve `sort` programı kitaplık sıralamasına geçirilebilir.

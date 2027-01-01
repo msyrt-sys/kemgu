@@ -36,7 +36,7 @@ işlev bekle(s: &değişken AhciDurum, adim: tam32) -> GcIstek {
     // FLUSH CACHE EXT, ortam bütün önbelleğini kalıcı yazınca biter. Bir saniyeyi aşması arıza
     // değildir (D-1077). Yalnız onun tamamlanması uzun beklenir, öbür adımların sınırı değişmez.
     değişken sinir: tam32 = s.sinir;
-    eğer adim == 43 ve s.hazir ve s.islem == 3 { sinir=30000; }
+    eğer adim == 43 ve s.hazir ve s.islem >= 3 { sinir=30000; }
     eğer s.beklenen_us >= sinir*1000 { ver hata_ver(s,"ahci zaman asimi"); }
     // Yalnız komut tamamlanmasını hızlandır. Hazır ve sıfırlama evreleri değişmez.
     değişken us: tam32=1000;
@@ -56,7 +56,7 @@ işlev tablo_yaz(s: &değişken AhciDurum) -> GcIstek { s.adim=36; ver GcIstek::
 işlev emir_hazirla(s: &değişken AhciDurum) -> GcIstek {
     değişken op: tam32 = 236; değişken sayi: tam32 = 0; değişken lba: tam64 = 0; s.parca=0;
     eğer s.hazir {
-        eğer s.islem == 3 { op=234; }
+        eğer s.islem == 3 { op=234; } değilse eğer s.islem == 4 { op=224; }
         değilse { s.parca=s.kalan; eğer s.parca > 65536/s.blok_bayt { s.parca=65536/s.blok_bayt; } sayi=s.parca; lba=s.lba; op=37; eğer s.islem == 2 { op=53; } }
     }
     değişken tampon: tam64 = s.taban+8192;
@@ -256,7 +256,7 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
 işlev istek_kur(s: &değişken AhciDurum, lba: tam64, sayi: tam32, islem: tam32, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer değil s.hazir veya s.adim != 100 { ver hata("ahci hazir degil"); }
     eğer s.atapi ve islem!=1 { ver hata("ATAPI salt okunur"); }
-    eğer islem != 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
+    eğer islem < 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
     değişken b: Dizi<dtam8> = []; s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
 }
 genel işlev ahci_oku(s: &değişken AhciDurum, lba: tam64, sayi: tam32) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,lba,sayi,1,b); }
@@ -265,4 +265,6 @@ genel işlev ahci_yaz(s: &değişken AhciDurum, lba: tam64, veri: Dizi<dtam8>) -
     eğer değil s.hazir veya s.blok_bayt < 1 veya dizi_boyut(veri)%s.blok_bayt != 0 { ver hata("ahci yazma boyu"); }
     ver istek_kur(s,lba,dizi_boyut(veri)/s.blok_bayt,2,veri);
 }
+// STANDBY IMMEDIATE: önbellek yazılır, disk kafası park edilir, SSD olağan kapanır.
+genel işlev ahci_kapat(s: &değişken AhciDurum) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,0,0,4,b); }
 genel işlev ahci_flush(s: &değişken AhciDurum) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,0,0,3,b); }

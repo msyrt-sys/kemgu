@@ -12,7 +12,7 @@ kullan drivers::kripto::rastgele_x86::{ rastgele_x86_donanim_baytlari };
 kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, bayt_ustune } olarak bd_bayt;
 kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_adim, nvme_yeni_kuyruklu } olarak bn;
 kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_adim, ahci_yeni, ahci_atapi_yeni } olarak ba;
-kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_sektor, blok_kapasite, blok_sonuc, blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari };
+kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_kapat, blok_sektor, blok_kapasite, blok_sonuc, blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari };
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_depo_hazir, xhci_depo_ekle, xhci_giris, xhci_arayuz_giris, xhci_kontrol, xhci_alt_baslat, xhci_alt_birak, xhci_kok_baslat, xhci_yeni, xhci_kontrol_yaz, xhci_depo_giris, xhci_uc_halkasi } olarak bx;
 kullan drivers::blok::yazma::{ YazmaAlani, yazma_kapali, yazma_uygun };
 // Yalnız kurucunun yerel aygıt kopyasında yaşar. Bölüm izni MBR'yi açamaz.
@@ -791,6 +791,11 @@ işlev bd_flush(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
   güvensiz { eşleş r { hata(e)=>{bd_ic_son=-1;} tamam(v)=>{bd_ic_son=bd_ic_yazma;} } }
  }
  ver r;
+}
+// Bütün yazmalar bittikten sonra, güç kesilmeden hemen önce çağrılır.
+işlev bd_kapat(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
+ eşleş blok_kapat(&değişken d.aygit) { hata(e)=>{ver hata(e);} tamam(v)=>{eğer değil v { ver tamam(yanlış); }} }
+ ver bd_sur(d);
 }
 işlev bd_bosalt(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }

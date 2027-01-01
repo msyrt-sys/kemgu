@@ -5,7 +5,7 @@
 kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::ortak::bayt::{ yaz_le32, bayt_sifir, bayt_ekle, oku_u8, oku_le16 };
-kullan drivers::nvme::kayit::{ NvmeCap, nvme_cap_coz, nvme_hazir, nvme_fatal };
+kullan drivers::nvme::kayit::{ NvmeCap, nvme_cap_coz, nvme_hazir, nvme_fatal, nvme_kapanma };
 kullan drivers::nvme::komut::{ NvmePrp, PrpSayfa, NvmeTamamlanma, nvme_identify, nvme_kuyruk_olustur, nvme_kuyruk_sayisi_iste, nvme_io_kur, nvme_flush_kur, nvme_saglik_komutu, nvme_prp_listesi, nvme_cq_coz };
 kullan drivers::nvme::kimlik::{ NvmeDenetleyici, NvmeAdAlani, nvme_denetleyici_coz, nvme_ad_alani_coz };
 genel yapı NvmeSaglik {
@@ -135,7 +135,7 @@ işlev bekle(s: &değişken NvmeDurum, adim: tam32) -> GcIstek {
 genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 0-1 { ver GcIstek::Hata(s.mesaj); }
     eğer değil y.basarili { ver nvme_hata(s,"nvme tasiyici"); }
-    eğer s.adim == 2 veya s.adim == 4 veya s.adim == 13 veya s.adim == 25 veya s.adim == 37 { eğer y.deger < 0 veya y.deger > 4294967295 { ver nvme_hata(s,"nvme yazmac boyu"); } }
+    eğer s.adim == 2 veya s.adim == 4 veya s.adim == 13 veya s.adim == 25 veya s.adim == 37 veya s.adim == 41 veya s.adim == 43 { eğer y.deger < 0 veya y.deger > 4294967295 { ver nvme_hata(s,"nvme yazmac boyu"); } }
     eğer s.adim == 100 { ver GcIstek::Bitti; }
     eğer s.adim == 0 { s.adim=1; ver GcIstek::Oku64(0); }
     eğer s.adim == 1 {
@@ -282,6 +282,15 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
         bayt_ekle(s.sonuc,y.baytlar,0,dizi_boyut(y.baytlar));
         ver tamamlandi(s);
     }
+    // Olağan kapanış: CC.SHN=01b, sonra CSTS.SHST=10b beklenir (NVMe Base 3.6.1).
+    eğer s.adim == 40 { s.adim=41; ver GcIstek::Oku32(20); }
+    eğer s.adim == 41 { s.adim=42; ver GcIstek::Yaz32(20,(y.deger&4294918143)|16384); }
+    eğer s.adim == 42 veya s.adim == 44 { s.adim=43; ver GcIstek::Oku32(28); }
+    eğer s.adim == 43 {
+        eğer nvme_fatal(y.deger) { ver nvme_hata(s,"nvme cfs"); }
+        eğer nvme_kapanma(y.deger) != 2 { ver bekle(s,44); }
+        s.hazir=yanlış; s.adim=100; ver GcIstek::Bitti;
+    }
     ver nvme_hata(s,"nvme gecersiz adim");
 }
 işlev istek_kur(s: &değişken NvmeDurum, lba: tam64, sayi: tam32, islem: tam32, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
@@ -301,5 +310,11 @@ genel işlev nvme_oku(s: &değişken NvmeDurum, lba: tam64, sayi: tam32) -> sonu
 genel işlev nvme_yaz(s: &değişken NvmeDurum, lba: tam64, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer değil s.hazir veya s.blok_bayt < 1 veya dizi_boyut(veri)%s.blok_bayt != 0 { ver hata("nvme yazma boyu"); }
     ver istek_kur(s,lba,dizi_boyut(veri)/s.blok_bayt,2,veri);
+}
+// Güç kesilmeden önceki son iş. Denetleyici kendi eşleme tablosunu yazar ve SMART
+// "güvensiz kapanış" sayacı artmaz. Bittikten sonra aygıt yeniden kurulmadan istek almaz.
+genel işlev nvme_kapat(s: &değişken NvmeDurum) -> sonuç<mantıksal,metin> {
+    eğer değil s.hazir veya s.adim != 100 { ver hata("nvme hazir degil"); }
+    s.sinir=5000; s.beklenen_us=0; s.adim=40; ver tamam(doğru);
 }
 genel işlev nvme_flush(s: &değişken NvmeDurum) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,0,0,3,b); }

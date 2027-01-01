@@ -5,15 +5,15 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64,
 kullan tests::drivers::nvme::kimlik_fikstur::{ denetleyici_ornek, ad_alani_ornek };
 genel yapı SahteNvme {
     taban: tam64; bellek: Dizi<dtam8>; genel disk: Dizi<dtam8>; genel ek_disk: Dizi<dtam8>; genel ek_lba: tam64; genel kapasite: tam64;
-    cc: tam64; aqa: tam64; asq: tam64; acq: tam64; isq: tam64; icq: tam64;
+    genel cc: tam64; aqa: tam64; asq: tam64; acq: tam64; isq: tam64; icq: tam64;
     aqboy: tam32; iqboy: tam32; aqbas: tam32; iqbas: tam32; aqson: tam32; iqson: tam32;
     aqfaz: mantıksal; iqfaz: mantıksal; aqbekleyen: tam32; iqbekleyen: tam32;
     genel yirtik: mantıksal; yirtik_adres: tam64; eski_cid: tam32; genel yirtik_sayisi: tam32;
-    genel ariza: tam32; genel bekleme_us: tam32; genel yonetim: tam32; genel gc_sayisi: tam32; genel flush_sayisi: tam32;
+    genel ariza: tam32; genel bekleme_us: tam32; genel yonetim: tam32; genel gc_sayisi: tam32; genel flush_sayisi: tam32; genel kapanis_okuma: tam32;
 }
 genel işlev sahte_nvme_yeni() -> SahteNvme {
     değişken bellek: Dizi<dtam8> = bayt_sifir(86016); değişken disk: Dizi<dtam8> = [];
-    ver SahteNvme { taban: 65536, bellek: bellek, disk: disk, ek_disk: [], ek_lba: 0, kapasite: 80000, cc: 1, aqa: 0, asq: 0, acq: 0, isq: 0, icq: 0, aqboy: 0, iqboy: 0, aqbas: 0, iqbas: 0, aqson: 0, iqson: 0, aqfaz: doğru, iqfaz: doğru, aqbekleyen: 0, iqbekleyen: 0, yirtik: yanlış, yirtik_adres: 0, eski_cid: 0, yirtik_sayisi: 0, ariza: 0, bekleme_us: 0, yonetim: 0, gc_sayisi: 0, flush_sayisi: 0 };
+    ver SahteNvme { taban: 65536, bellek: bellek, disk: disk, ek_disk: [], ek_lba: 0, kapasite: 80000, cc: 1, aqa: 0, asq: 0, acq: 0, isq: 0, icq: 0, aqboy: 0, iqboy: 0, aqbas: 0, iqbas: 0, aqson: 0, iqson: 0, aqfaz: doğru, iqfaz: doğru, aqbekleyen: 0, iqbekleyen: 0, yirtik: yanlış, yirtik_adres: 0, eski_cid: 0, yirtik_sayisi: 0, ariza: 0, bekleme_us: 0, yonetim: 0, gc_sayisi: 0, flush_sayisi: 0, kapanis_okuma: 0 };
 }
 işlev dma_var(s: &değişken SahteNvme, adres: tam64, boy: tam64) -> mantıksal {
     ver adres >= s.taban ve adres-s.taban <= (dizi_boyut(s.bellek) olarak tam64) ve boy >= 0 ve boy <= (dizi_boyut(s.bellek) olarak tam64)-(adres-s.taban);
@@ -106,7 +106,10 @@ genel işlev sahte_nvme_yanit(s: &değişken SahteNvme, i: GcIstek) -> GcYanit {
         GcIstek::Oku64(a) => { eğer a == 0 { y.deger=137455796231; } değilse { y.basarili=yanlış; } }
         GcIstek::Oku32(a) => {
             eğer a == 20 { y.deger=s.cc; }
-            değilse eğer a == 28 { y.deger=s.cc&1; eğer s.ariza == 1 { y.deger=2; } eğer s.ariza == 2 { y.deger=0; } }
+            değilse eğer a == 28 { y.deger=s.cc&1; 
+                // SHN=01b: ilk iki okuma "sürüyor" (01b), sonra "bitti" (10b). Arıza 7 hiç bitirmez.
+                eğer (s.cc&49152) == 16384 { s.kapanis_okuma=s.kapanis_okuma+1; eğer s.kapanis_okuma < 3 veya s.ariza == 7 { y.deger=y.deger|4; } değilse { y.deger=y.deger|8; } }
+                eğer s.ariza == 1 { y.deger=2; } eğer s.ariza == 2 { y.deger=0; } }
             değilse { y.basarili=yanlış; }
         }
         GcIstek::Yaz64(a,v) => { eğer a == 40 { s.asq=v; } değilse eğer a == 48 { s.acq=v; } değilse { y.basarili=yanlış; } }

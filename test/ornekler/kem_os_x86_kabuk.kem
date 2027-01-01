@@ -14030,6 +14030,19 @@ işlev ks_oturum_yaz(d: &değişken KabukDisk,yerler: Dizi<KsSanalKonsol>,panel:
     } }
 }
 
+// Hata kapanışı durdurmaz: veri kd_sync ile zaten kalıcıdır.
+işlev kd_aygit_kapat(d: &değişken KabukDisk) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d.aygitlar) {
+        değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+        eşleş bd_kapat(&değişken a) {
+            hata(e)=>{bm_yaz(metin_birlestir("UYARI aygit kapanisi ",metin_birlestir(a.ad,metin_birlestir(" ",e))));}
+            tamam(v)=>{}
+        }
+        dizi_yaz(d.aygitlar,i,a);i=i+1;
+    }
+}
+
 işlev ks_guc_tamamla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,
     sanal: Dizi<KsSanalKonsol>,panel: mantıksal,ke: &değişken KabukEkran,yeniden: mantıksal,uyku: mantıksal) -> sonuç<mantıksal,metin> {
     eşleş ks_kapanis(p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
@@ -14044,6 +14057,7 @@ işlev ks_guc_tamamla(d: &değişken KabukDisk,p: &değişken KsKabukSureci,
                 hata(e)=>{kgun_ilet(metin_birlestir("ESP KAPANIS ",e),2);}
                 tamam(v)=>{}
             }
+            kd_aygit_kapat(d);
             eğer yeniden { guc_yeniden_asama(0); }
             ekran_cift_yaz("Sistem kapatılıyor."); ke_ciz(ke); guc_kapat();
             ver tamam(doğru);
