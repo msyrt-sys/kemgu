@@ -39,10 +39,13 @@ fi
 
 pass=0; fail=0
 for f in test/parse_korpus/*.kem; do
-    [ -f "$f" ] || continue
-    "$KEMGU" --ast "$f" 2>/dev/null | tr -d '\r' > "$TMP/oracle.txt"
-    "$TMP/kemparse.exe" "$f" 2>/dev/null | tr -d '\r' > "$TMP/aday.txt"
-    if diff -q "$TMP/oracle.txt" "$TMP/aday.txt" >/dev/null 2>&1; then
+    # İki taraf da düşerse ya da boş kalırsa fark yine sıfırdır: çıkış kodu ve doluluk ayrıca istenir.
+    "$KEMGU" --ast "$f" 2>/dev/null > "$TMP/oracle.ham"; o=$?
+    "$TMP/kemparse.exe" "$f" 2>/dev/null > "$TMP/aday.ham"; a=$?
+    tr -d '\r' < "$TMP/oracle.ham" > "$TMP/oracle.txt"; tr -d '\r' < "$TMP/aday.ham" > "$TMP/aday.txt"
+    if [ "$o" -gt 1 ] || [ "$a" -gt 1 ] || [ ! -s "$TMP/oracle.txt" ]; then
+        echo "  🔴 $(basename "$f") — ölçülemedi: çıkış $o / $a, $(wc -c < "$TMP/oracle.txt") bayt"; fail=$((fail+1))
+    elif diff -q "$TMP/oracle.txt" "$TMP/aday.txt" >/dev/null 2>&1; then
         echo "  ✅ $(basename "$f")"; pass=$((pass+1))
     else
         echo "  🔴 $(basename "$f") — C parser (oracle) vs KEMGU parser farkı:"
@@ -51,4 +54,4 @@ for f in test/parse_korpus/*.kem; do
     fi
 done
 echo "=== parser --ast sıfır-diff: $pass/$((pass+fail)) korpus ==="
-[ "$fail" -eq 0 ]
+[ "$fail" -eq 0 ] && [ "$pass" -gt 0 ]
