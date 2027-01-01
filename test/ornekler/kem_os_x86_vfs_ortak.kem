@@ -1212,7 +1212,7 @@ işlev sk_yari_kapat(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
     güvensiz {
         değişken k: tam64 = sk_fd_adresi(b,fd); eğer k==0 { ver -9; }
         değişken p: *SkKayit = k olarak *SkKayit; eğer (*p).tur!=1 veya (*p).tcp==0 { ver -107; }
-        değişken t: *TcpBag = (*p).tcp olarak *TcpBag; (*t).kapat=doğru; ag_tcp_uyandir((*p).tcp); ver 0;
+        değişken t: *TcpBag = (*p).tcp olarak *TcpBag; (*t).kapat=doğru; (*t).yari=doğru; ag_tcp_uyandir((*p).tcp); ver 0;
     }
 }
 işlev sk_hazir(b: &değişken KsvBaglam,fd: tam64) -> tam64 {

@@ -5460,7 +5460,7 @@ işlev sk_birak(k: tam64) {
         eğer s.tcp!=0 {
             değişken t: *TcpBag = s.tcp olarak *TcpBag;
             değişken bag: &TcpBag = &(*t);
-            eğer bag.durum<TCP_BAGLI { (*t).durum=TCP_KAPALI; } değilse { (*t).kapat=doğru; }
+            eğer bag.durum<TCP_BAGLI { (*t).durum=TCP_KAPALI; } değilse { (*t).kapat=doğru; (*t).yari=yanlış; }
             kem_mmio_yaz32(s.tcp+576,5); kxm_y64(s.tcp+608,0); ag_tcp_uyandir(s.tcp);
         }
     }

@@ -32,7 +32,7 @@ def rto():
     kod = oku('drivers/ag/tcp.kem')+oku(D/'hat.kem.in')+oku(D/'rto.kem.in')
     return boz('rto', kod, [
         ('eski', 's.geri=s.durum>=TCP_BAGLI;', 's.geri=yanlış;', 22),
-        ('vade', '    eğer tcp_geri_hazir(s) { ver 0; }\n', '', 22),
+        ('vade', 'eğer tcp_geri_hazir(s) veya ', 'eğer ', 22),
         ('ayrik', '        (s.geri ve tcp_once(s.geri_sira,s.kurtar_son)) veya\n', '', 34),
         ('cwnd', 'yolda<(s.cwnd olarak tam64) ve', '', 21),
         ('pencere', ' ve yolda<(s.pencere olarak tam64)', '', 30),
@@ -52,10 +52,21 @@ def sifir():
         ('ustel', '(1000 olarak tam64)<<s.yokla_adet', '(1000 olarak tam64)', 51),
         ('yanit', 's.yokla_adet=0; eğer s.yokla_ms>', 'eğer s.yokla_ms>', 52),
         ('aralik', ' eğer s.yokla_ms>ms+1000 { s.yokla_ms=ms+1000; }', '', 57),
-        ('uygulama', 'eğer değil s.kapat { ver yanlış; }', '', 52),
+        ('uygulama', 'eğer değil s.kapat veya s.yari { ver yanlış; }', '', 52),
         ('sure', 'ver ms>=s.sifir_son;', 'ver yanlış;', 54),
         ('ilerleme', '            s.sifir_son=0;\n', '', 55),
         ('daralma', 'eğer s.pencere==0 { s.deneme=0; }', '', 60),
+    ])
+
+
+def yari():
+    kod = oku('drivers/ag/tcp.kem')+oku(D/'yari.kem.in')
+    return boz('yari', kod, [
+        ('eski', 's.son_ms==0 ve değil s.yari { s', 's.son_ms==0 { s', 2),
+        ('birak', 's.kapat=doğru; s.yari=yanlış; }', 's.kapat=doğru; }', 6),
+        ('vade', ' veya (s.durum==TCP_FIN_2 ve s.son_ms==0 ve değil s.yari)', '', 6),
+        ('sure', 's.son_ms==0 ve değil s.yari { s.son_ms=ms+15000; }', 's.son_ms==0 ve değil s.yari { }', 7),
+        ('pencere', 'değil s.kapat veya s.yari', 'değil s.kapat', 11),
     ])
 
 
@@ -79,7 +90,7 @@ def kapanis():
     ])
 
 
-PARCALAR = [rto, sifir, kapanis]
+PARCALAR = [rto, sifir, yari, kapanis]
 
 if __name__ == '__main__':
     if not __debug__:

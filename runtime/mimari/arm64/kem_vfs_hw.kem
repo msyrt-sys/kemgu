@@ -6263,7 +6263,7 @@ işlev av_elf_tcp(v: &değişken AvElfAg,t: tam64,s: tam64,num: tam64,c: tam64,d
             kayit=*q; kayit.durum=2; *q=kayit;
             ver 0;
         }
-        eğer num==87 { tcp_kapat_iste(&değişken b); *p=b; av_ag_pompa(v); ver 0; }
+        eğer num==87 { tcp_yari_kapat(&değişken b); *p=b; av_ag_pompa(v); ver 0; }
         eğer num==78 ve v.ag.ar.model==7 ve d>0 {
             eğer d>16384 { ver -22; }
             eğer değil afd_aralik(c,d,yanlış) { ver -14; }
