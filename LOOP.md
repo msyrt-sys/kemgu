@@ -7786,7 +7786,7 @@
   belliyse değişmez. İkinci kök: `|| bir()` ve `|| değer(..)` boş döndürüyor sayılıyordu (`bos_cagri_mi`). Bu yüzden `uy(|| bir(), y)`de T boş
   oluyor ve y 32 bite kırpılıyordu; `cg_birim_baglama`nın IR'ı bu nedenle değişti. 5.773 dosyada başka tanı ya da IR farkı yok. Beş ayrı bozmanın
   beşinde de `cg_tc1746_yerinde_kapanis` kırmızı.
-- [ ] **G748 [S] (GEÇERSİZ IR, eski):** bağlamsız kapanış tam32'ye kapanır ama denetleyici tipini açık bırakır: `f = || G { v: bir() }` sonrasında
+- [x] (✓ D-1748) **G748 [S] (GEÇERSİZ IR, eski):** bağlamsız kapanış tam32'ye kapanır ama denetleyici tipini açık bırakır: `f = || G { v: bir() }` sonrasında
   `m: G<tam64> = f()` ve `f = || değer(bir()); m: seçimlik<tam64> = f()` kabul edilir, clang reddeder. Yol: bildirimsiz bağlamada T001
   (`f = || bir()` için D-1287 bunu yapıyor).
 - **D-1747 (varsayılan metot zinciri; G358):** `s.v(x)` → varsayılan `v` → `uygula`nın yazdığı `e<P>` zincirinde `e`nin P'den istediği hiçbir
@@ -7799,9 +7799,29 @@
   { ver k + kendin.c(); }` (c: T), `uygula Cv<tam64> için S` iken `s.v(5 olarak tam32)` 12 verir (2^33 + 12 kırpılır). Generic `uygula<U>`da
   soruluyor. Kural olduğu gibi sorulursa bugün doğru çalışan `top<K>(k: K) -> T { ver kendin.c() + k; }` ile `s.top(1)` de T001 alır: önce karar
   gerekir (serbest `f<T, U>`da kural bu ikisini de reddediyor).
-- [ ] **G750 [M] (SESSİZ yanlış sonuç, eski):** sınırlı parametreden çağrı: `f<X: O>(x: &X) { ver x.e(5 olarak tam32, 8589934592); }`, `uygula O için S`
+- [x] (✓ D-1749) **G750 [M] (SESSİZ yanlış sonuç, eski):** sınırlı parametreden çağrı: `f<X: O>(x: &X) { ver x.e(5 olarak tam32, 8589934592); }`, `uygula O için S`
   içindeki `e<P>(a: P, b: tam64) -> P { ver a + b; }`; `f(&s)` 5 verir, `s.e(..)` T001 alır. `zincir_ac`a `f|X` bağlamasından başlayan kenar gerekir.
 - **G396 ölçümü (01.01):** `kullan a::m; kullan b::m olarak n;` metinleri aynı iki dosyada `n::oku(m::yap())` hâlâ kabul (5). Küreseller ayrı kalıyor
   (tekleşmiyor). Önerilen yol kuralı onarım olamaz: `c/m.kem -> ../a/m.kem` sembolik bağıyla aynı program bugün doğru çalışıyor ve T001 alırdı;
   derleyici bağı kopyadan ayıramıyor. Gereken: çalışma zamanına dosya kimliği yerleşiği (aygıt + dosya numarası; Windows'ta karşılığı), onu tanıyan
   tohum, sonra `cakisan_tipler`de `mo_ic` eşitliği yerine kimlik. `bekleyen.tsv`deki C129-002 bu yüzden duruyor.
+- **D-1748 (bağlamsız kapanışın tipi; G748):** `f = || G { v: bir() }` artık `x = G { v: bir() }` gibi davranır: yalnız `bir()`e kalan terim tam32'dir, başka
+  tipte kullanım T001 alır. Kayıtta geçersiz IR yazıyordu; iki biçim sessiz yanlıştı: `d = || [bir(), bir()]; m: Dizi<tam64> = d()` ilk öğeyi yanlış okuyordu,
+  `ku(f)` (`g: işlev() -> G<tam64>`) kabul ediliyordu. Tip her `ver`de hesaplanır (`lam_dogal_yaz`), yalnız bildirimsiz bağlamada kullanılır (`lam_kapat`,
+  `kapanis_kapat`): dizi, `değer`, varyant, generic çağrı, iç içe ve hemen çağrılan kapanış da kapsanır. Tipi sonraki `ver`den ya da bağlamdan çıkan kapanış
+  değişmez. Yalın tamsayı (`|| kim(bir())`, `|| bir() + bir()`) D-1331'deki gibi her tamsayı yerine girer. `tc1748_01`, `cg_tc1749_sinirli_cagri`.
+- **D-1749 (sınırlı parametreden çağrı; G750, G751):** `f<X: O>(x: &X) { x.e(a) }` içinde `e`nin istekleri X'i somutlayan çağrıda sorulur. `x.e(a)` bir kenar
+  yazar ("$O.e|"); `zincir_ac` her kenarı X'i bağlayan çağrılarla eşler: X somutsa onun `uygula`sındaki metot o çağrının tipleriyle gezilir, çağıranın sınırlı
+  parametresiyse kenar çağırana geçer (özyinelemede bir kez). Eşitlik, işleç, gizli değer (CT003 yoktu) ve şerit kapsanır. **G751 (D-1747 incelemesi, eski):**
+  somut `uygula Cv<tam32> için S`te T zincire girmiyordu: `v(x: T) { ver kendin.e(x, 2^33); }` ile `s.v(5)` 5 veriyordu. T artık yazılan metoda ulaşır;
+  varsayılanın T'yle karşılaşmasına G749 kararına dek sorulmaz. `tc1749_01`, `cg_tc1749_sinirli_cagri`, `ana_d1749`, `ana_d1749_red`.
+- **D-1750 (D-1747'nin maliyeti):** derleyicinin kendi kaynağında yavaşlama ölçülemedi: aynı kaynakta (`--llvm --tahliye`, tek çekirdek, 15 tekrar, yüklü
+  makine) D-1745 / D-1747 / bu sürüm ortancası 491,7 / 492,2 / 490,6 ms, en iyisi 458 / 454 / 474 ms; ikinci çekirdekte en iyisi 486 / 472 / 473. Kaynakta
+  özellik yok, yeni yol hiç çalışmıyor; %2-4'lük fark ölçüm gürültüsü içinde. Gerçek maliyet özellik yöntemi çağıran programdaydı: her çağrı `uygula`nın bütün
+  yöntemlerini yeniden yazıyordu. Tablo artık uygulama ve alıcı tipi başına bir kez kuruluyor (`zincir_tablosu`). 40 yöntem, 2.000 çağrı: 80 → 30 ms, 112 → 42 MB
+  (D-1745: 29 ms, 28 MB); 8.000 çağrı: 329 → 137 ms (119). `esit_karsilik` önce çağrının kendi kayıtlarına bakar. Kalan: sınırlı parametreden 16.000 çağrıda
+  denetim 146 → 168 ms, 147 → 196 MB.
+- **Kanıt (D-1748…D-1750):** 18 bozmanın 18'i kırmızı; 5.887 dosyada eski ve yeni derleyici yalnız yeni ret örneklerinde ayrılıyor; 1.200 rastgele geçerli
+  program doğru.
+- [ ] **G752 [S] (YANLIŞ RET, eski):** tip parametresi generic bir çeşidin adını taşıyınca T048: `çeşit Q<T> { V(T), B }` varken `işlev kim<Q>(x: Q) -> Q`. Yapı
+  (`yapı G<T>`, `kim<G>`) ve generic olmayan çeşit kabul ediliyor.

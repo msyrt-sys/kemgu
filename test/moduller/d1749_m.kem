@@ -1,0 +1,9 @@
+// [D-1749] Sınırlı parametreden çağrının parçaları başka modülde.
+özellik O { işlev e<P>(&kendin, a: P, b: tam64) -> P; işlev v<P>(&kendin, a: P) -> P { ver kendin.e(a, 8589934592); } }
+genel yapı S { genel n: tam32; }
+uygula O için S { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } }
+genel işlev f<X: O>(x: &X) -> tam32 { ver x.e(5 olarak tam32, 8589934592); }
+genel işlev g<X: O, Q>(x: &X, q: Q) -> Q { ver x.v(q); }
+genel işlev ic(s: &S) -> tam64 { ver g(s, 5 olarak tam64); }
+işlev yerel<X: O>(x: &X) -> tam32 { ver x.e(5 olarak tam32, 1); }
+genel işlev sar<Q>(s: &S, q: Q) -> Q { ver g(s, q); }
