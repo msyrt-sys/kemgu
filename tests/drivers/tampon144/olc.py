@@ -89,6 +89,8 @@ def kos(w, arm, adet, izli, taban):
         def satir(son):
             nonlocal konum
             def dene(b):
+                if b'HATA144' in b and b'\n' not in b[b.index(b'HATA144'):]:
+                    return False   # kodun kalanı yolda
                 if any(x in b for x in (b'HATA144', b'PANIK', b'cikis=', b'FAULT ')):
                     raise AssertionError(b[-320:])
                 return son in b

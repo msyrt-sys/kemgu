@@ -13,6 +13,7 @@ from time import monotonic, sleep
 
 from yuk.kabul_egilim import egilim
 from ag104 import yerel, VERI, IP
+from bekle import bekle
 from dalga42_saglam_kahin import anlik_bellek, masa_bellek, semboller
 from dalga35_arm_omur_kahin import canli
 from masa100 import klavye, TR, KAYNAK, PNG, jpeg, BOZUK
@@ -216,6 +217,9 @@ küresel değişken omur105_fd: tam64=0;
             with boot(w, nvme, nvme, sata, **ayar,
                       gop_coz=(1280, 800), seri_stdio=seri) as (q, p, ser):
                 c = acilis_konsolu(w, q, p, ser)
+                # Adres açılıştan bir saniye kadar sonra gelir. Hemen indiren program -101 alır.
+                bekle('DHCP adresi', lambda: int.from_bytes(c.mem(int.from_bytes(c.mem(c.symbols['ag_l3_alan'], 8), 'little')+8, 8), 'little'),
+                      bool, sure=30, surec=p)
                 if seri:
                     with ser.open('rb') as akis:
                         akis.seek(0, 2)

@@ -930,8 +930,8 @@ tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayı
 tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayıt planlanamadıysa	    güvensiz {\n        eğer adim==12 ve kd_esp_onceki_kapanis==0 {\n            bm_yaz(\"D93 KES\");\n            iken doğru { dma_soluklan(); }\n        }\n    }\n    // Son kayıt planlanamadıysa	1	kesinti93	tam	evet	-
 tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayıt planlanamadıysa	    güvensiz {\n        eğer adim==13 ve kd_esp_onceki_kapanis==0 {\n            bm_yaz(\"D93 KES\");\n            iken doğru { dma_soluklan(); }\n        }\n    }\n    // Son kayıt planlanamadıysa	1	kesinti93	tam	evet	-
 tests/qemu/masa117.py	253	test/kullanici/masaustu.kem	-	eğer y>=bas ve y<bas+16 {	eğer y>=bas ve y<bas+16 {\n        eğer p.kimlik==2 { ver 0; }	1	calistir_masa_eslik117	tam	evet	-
-tests/qemu/omur105.py	171	test/ornekler/kem_os_x86_kabuk.kem	-	ks_sanal_etkin=0; }	kem_tahliye_esik_ayarla(0); ks_sanal_etkin=0; }	1	calistir_omur105	dayanıklılık	evet	-
-tests/qemu/omur105.py	186	test/ornekler/kem_os_x86_kabuk.kem	-	kxs_cikis_eslendi=dizi_al(b.fds,1).acik;	kxs_cikis_eslendi=dizi_al(b.fds,1).acik; omur105_yaz(ksv_fd_deposu(b.fds));	1	calistir_omur105	dayanıklılık	evet	-
+tests/qemu/omur105.py	172	test/ornekler/kem_os_x86_kabuk.kem	-	ks_sanal_etkin=0; }	kem_tahliye_esik_ayarla(0); ks_sanal_etkin=0; }	1	calistir_omur105	dayanıklılık	evet	-
+tests/qemu/omur105.py	187	test/ornekler/kem_os_x86_kabuk.kem	-	kxs_cikis_eslendi=dizi_al(b.fds,1).acik;	kxs_cikis_eslendi=dizi_al(b.fds,1).acik; omur105_yaz(ksv_fd_deposu(b.fds));	1	calistir_omur105	dayanıklılık	evet	-
 tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(41,	dosya117=dosya117+1; ver sis_cagir(41,	1	calistir_dosya_parca117	tam	evet	-
 tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(42,	dosya117=dosya117+1; ver sis_cagir(42,	1	calistir_dosya_parca117	tam	evet	-
 tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(43,	dosya117=dosya117+1; ver sis_cagir(43,	1	calistir_dosya_parca117	tam	evet	-

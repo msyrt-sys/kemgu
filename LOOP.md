@@ -7766,3 +7766,6 @@
 - **Güç kesintisi ölçümü (01.01, HP, `84cafeb41`):** `DALGA23_ADET=3000 calistir_bm_x86_disk` rc=0. 3000 kesinti, hata 0; 2.116 kez
   günlük onarımı, 388 kez ayna ayrışması onarıldı, her birinden sonra fsck temiz. Tohum 23015..26014, 6.017 sn. Kurulum, güncelleme
   ve kurtarma sırasındaki kesintiler bu ölçümde yok.
+- **`tampon144` (sınama yarışı):** HP'de her koşuda, Spark'ta ara sıra kırmızıydı (`HATA144 12`). Masaüstü oturum açılır açılmaz
+  indirmeye başlıyor, DHCP adresi yaklaşık bir saniye sonra geliyor; çekirdek bağlanmaya doğru olarak -101 veriyor. Eskiden tuş
+  yazımı yeterince yavaştı, D-1743'ün tek istekte basma ve bırakması bu payı kaldırdı. `omur105` artık önce adresi bekler.
