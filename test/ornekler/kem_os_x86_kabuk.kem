@@ -4134,10 +4134,70 @@ işlev ag_ecm_suzgec(x: &değişken XhciDurum,bar: tam64,i: tam32,denetim: tam32
     x.devredildi=devir;
     eşleş r { hata(e) => { bm_yaz(metin_birlestir("UYARI CDC ECM coklu yayin suzgeci: ",e)); } tamam(v) => {} }
 }
+// Aktarım hatası (STALL, Transaction Error…) ucu denetleyicide ve aygıtta durdurur, uç kendiliğinden
+// dönmez (xHCI §4.10.2). Aygıt port sıfırlamasıyla yeniden kurulur; adres ve TCP bağları korunur.
+sabit AG_ECM_DENEME: tam32=5;
+küresel değişken ag_ecm_deneme: tam32=0;
+küresel değişken ag_ecm_duran: tam64=0;
+küresel değişken ag_ecm_onarim_ms: tam64=0;
+işlev ag_ecm_duran_uc() -> tam64 {
+    güvensiz {
+        değişken i: tam64=0;
+        iken be_kayit!=0 ve i<3 { eğer kem_mmio_oku64(be_kayit+i*64)<0 { ver i; } i=i+1; }
+    }
+    ver -1;
+}
+// USB yönetimi yalnız hub döngüsünde yapılır. Burada iş istenir; duran uç veri taşıdıysa sayaç silinir.
+işlev ag_ecm_bak() {
+    güvensiz {
+        eğer be_kayit==0 { ver; }
+        eğer ag_ecm_deneme>0 ve kem_mmio_oku64(be_kayit+ag_ecm_duran*64)==2 { ag_ecm_deneme=0; }
+        eğer ag_ecm_duran_uc()>=0 ve ag_us()/1000>=ag_ecm_onarim_ms { bh_hub_bekliyor=1; }
+    }
+}
+işlev ag_ecm_yeniden(x: &değişken XhciDurum,bar: tam64,a: XhciAygit,kur: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer a.derinlik==0 {
+        eşleş bh_yolu_kaldir(x,bar,a.port,0,0,0) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eğer değil kur { ver tamam(doğru); }
+        bh_yonet_bas(x);
+        eşleş xhci_kok_baslat(x,a.port) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        ver bd_xsur(bar,x);
+    }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(x.aygitlar) {
+        değişken h: XhciAygit=dizi_al(x.aygitlar,i);
+        eğer h.yuva!=0 ve h.yuva==a.ust {
+            eşleş bh_alt_kaldir(x,bar,h,a.alt) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eğer değil kur { ver tamam(doğru); }
+            ver bh_port_dene(x,bar,i,a.alt,doğru);
+        }
+        i=i+1;
+    }
+    ver hata("USB hub yok");
+}
+// Dönüş, aynı aygıtın adresi korunarak yeniden başlatılacağını bildirir.
+işlev ag_ecm_onar(x: &değişken XhciDurum,bar: tam64) -> mantıksal {
+    güvensiz {
+        değişken uc: tam64=ag_ecm_duran_uc();
+        değişken ms: tam64=ag_us()/1000;
+        eğer uc<0 veya ms<ag_ecm_onarim_ms { ver yanlış; }
+        için a: x.aygitlar {
+            eğer a.yuva>0 ve a.ecm.denetim>=0 ve a.dma+12288==be_kayit {
+                değişken kur: mantıksal=ag_ecm_deneme<AG_ECM_DENEME;
+                ag_ecm_duran=uc; ag_ecm_deneme=ag_ecm_deneme+1; ag_ecm_onarim_ms=ms+((50 olarak tam64)<<ag_ecm_deneme);
+                eğer değil kur { ag_ecm_deneme=0; bm_yaz("KABUK HATA USB Ethernet aktarimi duruyor, aygit birakildi"); }
+                eşleş ag_ecm_yeniden(x,bar,a,kur) { hata(e)=>{ bm_yaz(metin_birlestir("KABUK HATA USB Ethernet onarimi: ",e)); ver yanlış; } tamam(v)=>{ ver kur; } }
+            }
+        }
+    }
+    ver yanlış;
+}
 işlev ag_ecm_sec(x: &değişken XhciDurum,bar: tam64) {
     eğer uefi_acilis_kipi()==1 veya uefi_surucu_kapali(128) { ver; }
     güvensiz {
         eğer bar==0 veya (ag_model!=0 ve ag_model!=6) { ver; }
+        değişken bagli: tam64=be_bagli; değişken mac: tam64=ag_mac;
+        değişken suren: mantıksal=ag_ecm_onar(x,bar);
         değişken i: tam32=-1;
         için a: x.aygitlar {
             i=i+1;
@@ -4147,9 +4207,11 @@ işlev ag_ecm_sec(x: &değişken XhciDurum,bar: tam64) {
                 eğer ag_parca_alan==0 ve değil ag_parca_kur() { bm_yaz("KABUK HATA CDC ECM ag bellegi"); ver; }
                 eğer değil a.ecm.rndis { ag_ecm_suzgec(x,bar,i,a.ecm.denetim); }
                 be_baslat(a,bar+x.c.dboff+(a.yuva olarak tam64)*4);
+                eğer suren ve a.ecm.mac==mac { be_bagli=bagli; ver; }
                 ag_ecm_adres(doğru); ver;
             }
         }
+        eğer ag_model==6 ve be_kayit==0 { be_bagli=0; }
         eğer ag_model==6 ve be_kayit==0 ve ag_l5!=0 {
             değişken p: *DhcpKirasi=ag_l5 olarak *DhcpKirasi;
             eğer (*p).durum!=0 { ag_ecm_adres(yanlış); }
@@ -4182,7 +4244,7 @@ işlev kd_kok_olayi(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,me
 işlev ag_ecm_al() {
     güvensiz {
         eğer be_kayit==0 { ver; }
-        bh_olaylar(); değişken r: tam64=be_kayit+128;
+        bh_olaylar(); ag_ecm_bak(); değişken r: tam64=be_kayit+128;
         eğer kem_mmio_oku64(r)==2 {
             değişken p: tam64=kem_mmio_oku64(r+32);
             eğer değil be_rndis ve kem_mmio_oku64(r+40)>=8 {

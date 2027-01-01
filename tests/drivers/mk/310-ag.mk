@@ -9,7 +9,7 @@ calistir_ag310: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime
 	@timeout 600 python3 -IB -X utf8 tests/ag310/kapi.py
 calistir_nic310: private export KEMGU_ELF_ONBELLEK := 1
 calistir_nic310: $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE) calistir_kem_os_arm
-	@bash tests/ag310/nic.sh $(or $(NIC310),e1000 igb rtl8139 ecm)
+	@bash tests/ag310/nic.sh $(or $(NIC310),e1000 igb rtl8139 usb hub)
 	@bash tests/ag310/nic.sh arm
 else
 calistir_ag310 calistir_nic310:

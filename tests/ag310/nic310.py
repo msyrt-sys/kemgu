@@ -123,7 +123,7 @@ def usb(w, hub=False, ariza=True):
     port = '1.4' if hub else '4'
     ag = ('-nic', 'none', '-chardev', f'socket,id=ur,path={yol}', '-device', f'usb-redir,chardev=ur,id=ecm,bus=x.0,port={port}')
     with boot(w, usb_[0], nvme, sata, hub_derinligi=int(hub), acilis='nvme' if hub else 'usb', ag_aygitlari=ag) as (q, p, seri):
-        c = SurecConsole(w, q, p, seri)
+        c = SurecConsole(w, q, p, seri, disk='NVMe' if hub else 'USB')
 
         def saglam():
             assert a.hata is None and not a.bitti, a.hata
