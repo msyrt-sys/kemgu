@@ -73,7 +73,7 @@ genel işlev hid_klavye_rapor(h: &değişken HidKlavye,d: &değişken KlavyeDuru
     eğer k == 75 { ver 329; } eğer k == 78 { ver 337; }
     eğer k == 79 { ver 333; } eğer k == 80 { ver 331; }
     eğer k == 81 { ver 336; } eğer k == 82 { ver 328; }
-    eğer k == 76 { ver 339; }
+    eğer k == 76 { ver 339; } eğer k == 101 { ver 349; }
     ver 0;
 }
 çıplak işlev hid_mod_kodu(i: tam32) -> tam32 {

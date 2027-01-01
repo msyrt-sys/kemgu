@@ -1,0 +1,103 @@
+// Aynı fiziksel tuş PS/2, USB ve virtio (evdev) yollarında aynı olayı üretir.
+// Kâhin: Linux hid-input.c (0x32 → KEY_BACKSLASH), atkbd set 1 tablosu, XKB tr(basic) ve tr(f).
+kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, klavye_yeni, klavye_ham_bayt, klavye_duzen_ayarla, klavye_evdev };
+kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
+
+// Python: kod*1_000_000_000 + unicode*100 + bas*10.
+işlev ozet(o: TusHamOlay) -> tam64 { ver (o.kod olarak tam64)*1000000000+(o.unicode olarak tam64)*100+(o.bas olarak tam64)*10; }
+işlev ps2(d: &değişken KlavyeDurumu,b: tam32) -> tam64 {
+    eğer b >= 256 { klavye_ham_bayt(d,224); }
+    eşleş klavye_ham_bayt(d,b&255) { hiç => { ver -1; } değer(o) => { ver ozet(o); } }
+}
+işlev usb(h: &değişken HidKlavye,d: &değişken KlavyeDurumu,rapor: tam64) -> tam64 {
+    değişken xs: Dizi<TusHamOlay> = hid_ham_tampon();
+    değişken n: tam32 = hid_klavye_ham_doldur(h,d,rapor,xs);
+    eğer n != 1 { ver -1; }
+    ver ozet(dizi_al(xs,0));
+}
+işlev bek(kod: tam32,un: tam32,bas: tam32) -> tam64 { ver ozet(TusHamOlay { kod:kod,unicode:un,bas:bas,degistirici:0 }); }
+
+// Tek HID kullanımı: düz, Shift ve AltGr katmanı, sonra bırakma.
+işlev hid_tus(f: mantıksal,hid: tam64,kod: tam32,duz: tam32,ust: tam32,altgr: tam32) -> mantıksal {
+    değişken modlar: Dizi<tam64> = [0,2,64]; değişken un: Dizi<tam32> = [duz,ust,altgr];
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        değişken d: KlavyeDurumu = klavye_yeni(); değişken h: HidKlavye = hid_klavye_yeni();
+        klavye_duzen_ayarla(&değişken d,yanlış,f);
+        eğer modlar[i] != 0 { usb(&değişken h,&değişken d,modlar[i]); }
+        değişken g: tam64 = usb(&değişken h,&değişken d,modlar[i]|(hid<<16));
+        eğer g != bek(kod,un[i],1) { yazdir_metin(metin_birlestir("  hid olayi ",tam_metin(g))); ver yanlış; }
+        eğer usb(&değişken h,&değişken d,modlar[i])/1000000000 != kod olarak tam64 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+// U2: sayısal takımın / tuşu. Ölü tuş bekliyorsa bekleyen aksan tüketilir.
+işlev test_bolu() -> mantıksal {
+    değişken d: KlavyeDurumu = klavye_yeni(); değişken u: KlavyeDurumu = klavye_yeni(); değişken h: HidKlavye = hid_klavye_yeni();
+    eğer ps2(&değişken d,256+53) != bek(309,47,1) veya ps2(&değişken d,256+181) != bek(309,47,0) { ver yanlış; }
+    eğer usb(&değişken h,&değişken u,84<<16) != bek(309,47,1) veya usb(&değişken h,&değişken u,0) != bek(309,47,0) { ver yanlış; }
+    // Ana bölümün 53 kodu E0'sız geldiğinde nokta olarak kalır.
+    ver ps2(&değişken d,53) == bek(53,46,1);
+}
+// U4: basışta hangi kod yayımlandıysa bırakış da odur, NumLock arada değişse bile.
+işlev test_num() -> mantıksal {
+    değişken taramalar: Dizi<tam32> = [71,72,73,75,76,77,79,80,81,82,83];
+    değişken un: Dizi<tam32> = [55,56,57,52,53,54,49,50,51,48,46];
+    değişken acik: tam32 = 0;
+    iken acik < 2 {
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(taramalar) {
+            değişken d: KlavyeDurumu = klavye_yeni(); değişken k: tam32 = taramalar[i];
+            eğer acik == 1 { ps2(&değişken d,69); ps2(&değişken d,197); }
+            değişken bas: tam64 = bek(k|256,0,1); değişken birak: tam64 = bek(k|256,0,0);
+            eğer acik == 1 { bas=bek(k,un[i],1); birak=bek(k,un[i],0); }
+            eğer ps2(&değişken d,k) != bas { ver yanlış; }
+            ps2(&değişken d,69); ps2(&değişken d,197);
+            eğer ps2(&değişken d,k|128) != birak veya d.num != (acik == 0) { ver yanlış; }
+            // Yeni basış yeni NumLock durumunu kullanır.
+            değişken yeni: tam64 = bek(k,un[i],1); eğer acik == 1 { yeni=bek(k|256,0,1); }
+            eğer ps2(&değişken d,k) != yeni { ver yanlış; }
+            i=i+1;
+        }
+        acik=acik+1;
+    }
+    ver doğru;
+}
+// Ayrı gezinme tuşu (E0 47) ile sayısal takımın 7'si birbirinin kaydını bozmaz.
+işlev test_num_ayri() -> mantıksal {
+    değişken d: KlavyeDurumu = klavye_yeni(); ps2(&değişken d,69); ps2(&değişken d,197);
+    eğer ps2(&değişken d,71) != bek(71,55,1) veya ps2(&değişken d,256+71) != bek(327,0,1) { ver yanlış; }
+    eğer ps2(&değişken d,256+199) != bek(327,0,0) { ver yanlış; }
+    ver ps2(&değişken d,199) == bek(71,55,0);
+}
+// ARM sanal klavyesi: evdev kodu, aynı tuşun USB kullanımıyla aynı ham kodu vermelidir.
+// Python: input-event-codes.h ve hid-input.c hid_keyboard[] eşlemesi.
+işlev test_evdev() -> mantıksal {
+    değişken ev: Dizi<tam32> = [96,97,98,99,100,102,103,104,105,106,107,108,109,110,111,117,125,126,127,30,43,55,69,86,87,88];
+    değişken hid: Dizi<tam32> = [88,-4,84,70,-6,74,82,75,80,79,77,81,78,73,76,103,-3,-7,101,4,50,85,83,100,68,69];
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(ev) {
+        değişken d: KlavyeDurumu = klavye_yeni(); değişken u: KlavyeDurumu = klavye_yeni(); değişken h: HidKlavye = hid_klavye_yeni();
+        değişken r: tam64 = (hid[i] olarak tam64)<<16; eğer hid[i] < 0 { r=(1 olarak tam64)<<(-hid[i]); }
+        değişken a: tam64 = ps2(&değişken d,klavye_evdev(ev[i])); değişken b: tam64 = usb(&değişken h,&değişken u,r);
+        eğer a != b veya a == -1 { yazdir_metin(metin_birlestir("  evdev ",tam_metin(ev[i] olarak tam64))); ver yanlış; }
+        i=i+1;
+    }
+    ver klavye_evdev(0) == 0 ve klavye_evdev(84) == 0 ve klavye_evdev(89) == 0 ve klavye_evdev(95) == 0 ve klavye_evdev(101) == 0 ve klavye_evdev(119) == 0 ve klavye_evdev(272) == 0;
+}
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+    eğer değil hid_tus(yanlış,50,43,44,59,96) { yazdir_metin("Q 0x32"); h=h+1; }
+    eğer değil hid_tus(yanlış,100,86,60,62,124) { yazdir_metin("Q 0x64"); h=h+1; }
+    eğer değil hid_tus(doğru,50,43,120,88,96) { yazdir_metin("F 0x32"); h=h+1; }
+    eğer değil hid_tus(doğru,100,86,60,62,124) { yazdir_metin("F 0x64"); h=h+1; }
+    eğer değil hid_tus(yanlış,49,43,44,59,96) { yazdir_metin("Q 0x31"); h=h+1; }
+    eğer değil hid_tus(yanlış,101,349,0,0,0) { yazdir_metin("Menü"); h=h+1; }
+    eğer değil hid_tus(yanlış,103,89,61,61,61) { yazdir_metin("KP ="); h=h+1; }
+    eğer değil test_bolu() { yazdir_metin("bolu"); h=h+1; }
+    eğer değil test_num() { yazdir_metin("num"); h=h+1; }
+    eğer değil test_num_ayri() { yazdir_metin("num ayri"); h=h+1; }
+    eğer değil test_evdev() { yazdir_metin("evdev"); h=h+1; }
+    ver h;
+}

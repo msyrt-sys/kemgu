@@ -24,12 +24,14 @@ genel işlev fare_bayt(d: &değişken FareDurumu, b: tam32) -> seçimlik<FareOla
         eğer d.paket_boyu == 4 { d.n = 3; ver hiç; }
     }
     d.n = 0;
-    eğer (d.b0 & 192) != 0 { ver hiç; }
     değişken x: tam32 = d.b1;
     değişken y: tam32 = d.b2;
     değişken z: tam32 = 0;
     eğer (d.b0 & 16) != 0 { x = x - 256; }
     eğer (d.b0 & 32) != 0 { y = y - 256; }
+    // Taşan eksen kendi yönünde sınıra dayanır. Düğmeler geçerlidir: paketi atmak bırakmayı kaybettirirdi.
+    eğer (d.b0 & 64) != 0 { x = 255; eğer (d.b0 & 16) != 0 { x = -256; } }
+    eğer (d.b0 & 128) != 0 { y = 255; eğer (d.b0 & 32) != 0 { y = -256; } }
     eğer d.paket_boyu == 4 {
         z = b & 15;
         eğer z >= 8 { z = z - 16; }

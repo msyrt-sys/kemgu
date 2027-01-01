@@ -96,7 +96,7 @@ işlev test_tasma_3_64() -> mantıksal {
     değişken d: FareDurumu = fare_yeni(yanlış);
     eğer değil yok(fare_bayt(&değişken d, 72)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
-    eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
+    eğer değil esit(fare_bayt(&değişken d, 1), 255, 1, 0, 0) { ver yanlış; }
     eğer d.n != 0 { ver yanlış; }
     fare_bayt(&değişken d, 8);
     fare_bayt(&değişken d, 5);
@@ -107,7 +107,7 @@ işlev test_tasma_3_128() -> mantıksal {
     değişken d: FareDurumu = fare_yeni(yanlış);
     eğer değil yok(fare_bayt(&değişken d, 136)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
-    eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
+    eğer değil esit(fare_bayt(&değişken d, 1), 1, 255, 0, 0) { ver yanlış; }
     eğer d.n != 0 { ver yanlış; }
     fare_bayt(&değişken d, 8);
     fare_bayt(&değişken d, 5);
@@ -118,7 +118,7 @@ işlev test_tasma_3_192() -> mantıksal {
     değişken d: FareDurumu = fare_yeni(yanlış);
     eğer değil yok(fare_bayt(&değişken d, 200)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
-    eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
+    eğer değil esit(fare_bayt(&değişken d, 1), 255, 255, 0, 0) { ver yanlış; }
     eğer d.n != 0 { ver yanlış; }
     fare_bayt(&değişken d, 8);
     fare_bayt(&değişken d, 5);
@@ -130,7 +130,7 @@ işlev test_tasma_4_64() -> mantıksal {
     eğer değil yok(fare_bayt(&değişken d, 72)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
-    eğer değil yok(fare_bayt(&değişken d, 0)) { ver yanlış; }
+    eğer değil esit(fare_bayt(&değişken d, 0), 255, 1, 0, 0) { ver yanlış; }
     eğer d.n != 0 { ver yanlış; }
     fare_bayt(&değişken d, 8);
     fare_bayt(&değişken d, 5);
@@ -143,7 +143,7 @@ işlev test_tasma_4_128() -> mantıksal {
     eğer değil yok(fare_bayt(&değişken d, 136)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
-    eğer değil yok(fare_bayt(&değişken d, 0)) { ver yanlış; }
+    eğer değil esit(fare_bayt(&değişken d, 0), 1, 255, 0, 0) { ver yanlış; }
     eğer d.n != 0 { ver yanlış; }
     fare_bayt(&değişken d, 8);
     fare_bayt(&değişken d, 5);
@@ -156,7 +156,7 @@ işlev test_tasma_4_192() -> mantıksal {
     eğer değil yok(fare_bayt(&değişken d, 200)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
     eğer değil yok(fare_bayt(&değişken d, 1)) { ver yanlış; }
-    eğer değil yok(fare_bayt(&değişken d, 0)) { ver yanlış; }
+    eğer değil esit(fare_bayt(&değişken d, 0), 255, 255, 0, 0) { ver yanlış; }
     eğer d.n != 0 { ver yanlış; }
     fare_bayt(&değişken d, 8);
     fare_bayt(&değişken d, 5);
@@ -182,6 +182,17 @@ işlev test_bozuk_girdi() -> mantıksal {
     ver yok(fare_bayt(&değişken d, 8)) ve d.n == 0;
 }
 
+// U5: 09 01 00 ile basılan sol düğme, X'i taşan 58 FF 00 paketiyle bırakılır.
+işlev test_tasma_dugme() -> mantıksal {
+    değişken d: FareDurumu = fare_yeni(yanlış);
+    fare_bayt(&değişken d, 9); fare_bayt(&değişken d, 1);
+    eğer değil esit(fare_bayt(&değişken d, 0), 1, 0, 0, 1) { ver yanlış; }
+    fare_bayt(&değişken d, 88); fare_bayt(&değişken d, 255);
+    eğer değil esit(fare_bayt(&değişken d, 0), -256, 0, 0, 0) { ver yanlış; }
+    fare_bayt(&değişken d, 170); fare_bayt(&değişken d, 3);
+    ver esit(fare_bayt(&değişken d, 7), 3, -256, 0, 2);
+}
+
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
     eğer değil test_paket_0() { yazdir_metin("BASARISIZ paket_0"); h = h + 1; }
@@ -203,5 +214,6 @@ işlev main() -> tam32 {
     eğer değil test_tasma_4_192() { yazdir_metin("BASARISIZ tasma_4_192"); h = h + 1; }
     eğer değil test_senkron() { yazdir_metin("BASARISIZ senkron"); h = h + 1; }
     eğer değil test_bozuk_girdi() { yazdir_metin("BASARISIZ bozuk_girdi"); h = h + 1; }
+    eğer değil test_tasma_dugme() { yazdir_metin("BASARISIZ tasma_dugme"); h = h + 1; }
     ver h;
 }

@@ -51,7 +51,7 @@ kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_akis_pla
 kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, bayt_ekle, yaz_u8, imza_esit } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
-kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, TusOlayi, klavye_yeni, klavye_duzen_ayarla, klavye_ham_bayt, OZEL_ENTER, OZEL_GERI };
+kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, TusOlayi, klavye_yeni, klavye_duzen_ayarla, klavye_evdev, klavye_ham_bayt, OZEL_ENTER, OZEL_GERI };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf, BulAkis, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi };
 kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_iptal, satir_yapistir, satir_ariyor };
@@ -3759,17 +3759,10 @@ işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik
     iken oku!=kg_oku64(b+AVK_GELEN) {
         değişken ham: tam32=vblk_o32(b+4096+(oku%AVK_ADET)*4);
         oku=oku+1; kg_yaz64(b+AVK_GIDEN,oku);
-        değişken kod: tam32=ham&65535;
+        değişken kod: tam32=klavye_evdev(ham&65535);
         değişken bas: tam32=ham>>16;
-        eğer kod>=102 ve kod<=111 {
-            değişken e0: Dizi<tam32> = [71,72,73,75,77,79,80,81,82,83];
-            kod=dizi_al(e0,kod-102); klavye_ham_bayt(k,224);
-        } değilse eğer kod==100 { kod=56; klavye_ham_bayt(k,224); }
-        değilse eğer kod==125 veya kod==126 {
-            // Linux KEY_LEFTMETA ve KEY_RIGHTMETA, Set 1 E0 5B ve E0 5C.
-            kod=kod-34; klavye_ham_bayt(k,224);
-        }
-        eğer kod>0 ve kod<=92 {
+        eğer kod!=0 {
+            eğer kod>=256 { kod=kod-256; klavye_ham_bayt(k,224); }
             eğer bas==0 { kod=kod|128; }
             eşleş klavye_ham_bayt(k,kod) { hiç=>{} değer(tus)=>{ver değer(tus);} }
         } değilse { kg_yaz64(b+AVK_KAYIP,kg_oku64(b+AVK_KAYIP)+1); }

@@ -7791,3 +7791,6 @@
   Reset Endpoint, Set TR Dequeue); eskiden bütün denetleyici kapanıyordu. Komutun yanıtsız kalması hâlâ ölümcüldür.
 - **D-1823 (kısa denetim okuması ve hız kimliği):** Data TRB ISP taşır, sonuç gerçek boydadır; eskiden önceki aktarımın baytları ekleniyordu. Kayıtlı QEMU izinde yalnız
   sekiz Data TRB özeti değişti. Hız kimliği 5–7 SuperSpeed yolundan kurulur, 8 ve üstü reddedilir. Kanıt: `xhci_hata_test`, 11 bozma kırmızı.
+- **D-1824 (girdi, üç yol eş):** USB HID 0x32 (ISO klavyede Enter yanı) artık yazar: Q'da `,`/`;`, F'de `x`/`X`. Sayısal takımın `/` tuşu PS/2 ve ARM'da da `/` verir. ARM sanal
+  klavyesi takım Enter'ı, sağ Ctrl, Yazdır ve Menü'yü de tanır (`klavye_evdev`). Bırakma, basıştaki NumLock kodunu taşır. Fare: 4 bayttan uzun boot raporu kabul edilir,
+  PS/2 taşmasında eksen sınıra dayanır ve düğme bırakması kaybolmaz. Kanıt: `tus_gecis_test`, `fare_test`, `hid_fare_test`; 14 bozma kırmızı.
