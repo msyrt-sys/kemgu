@@ -14,6 +14,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     iken i<8193 { sis_bayt_koy(p+i,coklu_bayt(no,i)); i=i+1; }
     eğer kag_hepsini_yaz(fd,p,8193)!=8193 veya sis_yazmayi_kapat(fd)!=0 { ver 4; }
     eğer sis_soket_secenek(fd,4,45000)!=0 { ver 5; }
+    // 7: yarı kapanan bağda eşin verisi ve FIN'i, TIME_WAIT (4 sn) bittikten sonra okunur.
+    eğer no==7 { sis_uyu(6000); }
     i=0;
     iken i<8193 {
         değişken n: tam64=sis_al(fd,p+i,8193-i);

@@ -59,7 +59,27 @@ def sifir():
     ])
 
 
-PARCALAR = [rto, sifir]
+def govde(s, ad):
+    i = s.index('işlev '+ad+'(')
+    i = s.rindex('\n', 0, i)+1
+    return s[i:s.index('\n}', i)+2]+'\n'
+
+
+def kapanis():
+    k = oku('test/ornekler/kem_os_x86_kabuk.kem')
+    kod = oku(D/'kapanis.kem.in')
+    for ad in ('ag_tcp_uyandir', 'ag_tcp_plan', 'ag_tcp_sil', 'ag_tcp_indis', 'ag_tcp_vade', 'ag_tcp_adim', 'sk_tcp_sonlandi'):
+        kod += govde(k, ad)
+    kod += govde(oku('test/ornekler/kem_os_vfs_ortak.kem'), 'sk_tcp_bagli')
+    kod += govde(oku('test/ornekler/kem_os_x86_vfs_ortak.kem'), 'sk_veri')
+    return boz('kapanis', kod, [
+        ('eski', 'eğer uyg!=4 veya sahip==0 veya s.rx_boy==0 {', 'eğer doğru {', 73),
+        ('birakma', 'uyg!=4 veya sahip==0 veya s.rx_boy==0', 's.rx_boy==0', 105),
+        ('dortlu', '                    ag_tcp_sil(k);\n', '', 74),
+    ])
+
+
+PARCALAR = [rto, sifir, kapanis]
 
 if __name__ == '__main__':
     if not __debug__:

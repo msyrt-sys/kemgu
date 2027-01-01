@@ -6044,12 +6044,16 @@ işlev ag_tcp_adim() {
                 }
                 eğer s.durum==TCP_KAPALI {
                     değişken sahip: tam64 = kxm_o64(k+608);
-                    eğer uyg==4 ve sahip!=0 {
-                        sk_tcp_sonlandi(sahip,s.hata_kodu); kxm_y64(k+608,0);
-                    }
-                    eğer s.hata_kodu!=0 { ag_tcp_rst=ag_tcp_rst+1; } değilse { ag_tcp_bitti=ag_tcp_bitti+1; }
                     ag_tcp_sil(k);
-                    kem_mmio_yaz32(k+576,0); ag_tcp_etkin=ag_tcp_etkin-1;
+                    // Okunmamış veri sokette kalır, dosya sonu ve hata ondan sonra görünür. Okuma
+                    // ya da bırakma yuvayı yeniden buraya uyandırır. Dörtlü artık eşleşmez.
+                    eğer uyg!=4 veya sahip==0 veya s.rx_boy==0 {
+                        eğer uyg==4 ve sahip!=0 {
+                            sk_tcp_sonlandi(sahip,s.hata_kodu); kxm_y64(k+608,0);
+                        }
+                        eğer s.hata_kodu!=0 { ag_tcp_rst=ag_tcp_rst+1; } değilse { ag_tcp_bitti=ag_tcp_bitti+1; }
+                        kem_mmio_yaz32(k+576,0); ag_tcp_etkin=ag_tcp_etkin-1;
+                    }
                 } değilse { ag_tcp_plan(k,ag_tcp_vade(&(*p),uyg,k)); }
             } değilse { ag_tcp_plan(k,vade); }
         }
