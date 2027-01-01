@@ -4,8 +4,22 @@ kullan drivers::ag::bayt::{ ag_y8, ag_y32 };
 kullan drivers::ag::slaac::{ Ip6Onek, slaac_ra_oku };
 kullan drivers::ortak::bayt::{ bayt_sifir } olarak ortak_bayt;
 
+// Ardışık ön ek seçenekleri. Dönüş seçilen ön ekin son 16 biti, 0 seçim yok.
+işlev secim(ra: Dizi<dtam8>,kaynak: Ip6Adres,yerel: Ip6Adres,a_gecerli: tam64,a_tercih: tam64,b_gecerli: tam64,b_tercih: tam64) -> dtam64 {
+    değişken i: tam32=0;
+    ip6_yaz(ra,0x010017595102,0x010000003333,kaynak,ip6_herkes(),58,255,80);
+    iken i<2 {
+        değişken o: tam32=70+i*32; değişken g: tam64=a_gecerli; değişken t: tam64=a_tercih;
+        eğer i==1 { g=b_gecerli; t=b_tercih; }
+        ag_y8(ra,o,3); ag_y8(ra,o+1,4); ag_y8(ra,o+2,64); ag_y8(ra,o+3,64); ag_y32(ra,o+4,g); ag_y32(ra,o+8,t);
+        ip6_adres_yaz(ra,o+16,Ip6Adres {ust:0x20010db812340001+(i olarak dtam64),alt:0}); i=i+1;
+    }
+    icmp6_imzala(ra,134,80);
+    eşleş slaac_ra_oku(ra,134,yerel) { hiç => { ver 0; } değer(k) => { ver k.ust&65535; } }
+}
+
 işlev main() -> tam32 {
-    değişken ra: Dizi<dtam8> = bayt_sifir(110);
+    değişken ra: Dizi<dtam8> = bayt_sifir(140);
     değişken yerel: Ip6Adres=ip6_yerel(0x110017005452);
     değişken kaynak: Ip6Adres=ip6_yerel(0x010017595102);
     // int(IPv6Address("2001:db8:1234:56::")) >> 64
@@ -27,5 +41,12 @@ işlev main() -> tam32 {
     eşleş slaac_ra_oku(ra,102,yerel) { değer(k) => { ver 5; } hiç => { } }
     ag_y32(ra,78,900); ag_y8(ra,71,0); icmp6_imzala(ra,134,48);
     eşleş slaac_ra_oku(ra,102,yerel) { değer(k) => { ver 6; } hiç => { } }
+    // RFC 4861 §6.3.4, RFC 4862 §5.5.3: ömrü biten ön ek, ardından gelen geçerliyi gölgelemez.
+    eğer secim(ra,kaynak,yerel,0,0,3600,900)!=2 { ver 7; }
+    eğer secim(ra,kaynak,yerel,3600,0,3600,900)!=2 { ver 8; }
+    eğer secim(ra,kaynak,yerel,0,0,3600,0)!=2 { ver 9; }
+    eğer secim(ra,kaynak,yerel,3600,900,7200,7200)!=1 veya secim(ra,kaynak,yerel,3600,0,3600,0)!=1 { ver 10; }
+    // Tek başına sıfır ömür, tutulan ön eki düşürmek için çağırana ulaşır.
+    eğer secim(ra,kaynak,yerel,0,0,0,0)!=1 { ver 11; }
     ver 0;
 }

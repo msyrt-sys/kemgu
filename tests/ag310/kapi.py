@@ -108,6 +108,16 @@ def dns():
     ])
 
 
+def slaac():
+    return boz('slaac', birlesik('slaac', 'slaac'), [
+        ('ilk', 'slaac_sira(gecerli,tercih)>sira ve', 'sira==0 ve', 7),
+        ('tercih', 'eğer tercih>0 { ver 3; } ', '', 8),
+        ('gecerli', 'eğer gecerli>0 { ver 2; } ', '', 9),
+        ('son', '(gecerli,tercih)>sira', '(gecerli,tercih)>=sira', 10),
+        ('sifir', '} ver 1;', '} ver 0;', 11),
+    ])
+
+
 def arp():
     kod = oku('drivers/ag/arp.kem')+oku('drivers/ag/l3.kem').split('\n', 3)[3]+oku(D/'arp.kem.in')
     kod = 'kullan drivers::ag::bayt::{ ag_be32, ag_kopyala };\nkullan drivers::ag::eth::{ eth_tur };\n'+kod
@@ -123,7 +133,7 @@ def arp():
     ])
 
 
-PARCALAR = [rto, sifir, yari, kapanis, arp, dns]
+PARCALAR = [rto, sifir, yari, kapanis, arp, dns, slaac]
 
 if __name__ == '__main__':
     if not __debug__:
