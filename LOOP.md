@@ -7836,3 +7836,27 @@
   bozuk UTF-8, ~%11 geçersiz desen): `ara`, `ara_gruplar`, `tum_bul`, `degistir`, `tam_eslesir`, `degistir_ilk`, `yer_degistir`, `bol_metin` ve hata iletisi aynı; ASan'da 4.000 temiz.
   Python `re` ile 11.967 çift aynı (üyelik Python'dan, en soldaki/en uzun seçimi sınamada), 520'sinde yakalama sınırları da aynı. Kitaplığa konan beş bozmanın beşi 440-4841
   çiftte göründü. Python iki koşuda üstel geri izlemeye takıldı; o koşuların Python sonucu sayılmadı.
+
+### D-1780 (01.01.2027) `kütüphane/dizi.kem`: `al` ve `kapasiteAyır` tampon dışına çıkmaz
+- [x] G785 [K] (bellek): `dizi::al` eksi indiste diziden önceki belleği okuyordu (`al(-1)` malloc başlığını, 81'i verdi). `dizi::kapasiteAyır` dolu listede kapasiteyi
+  boyun altına indirip öğeleri bırakıyordu; `büyü` yalnız `boy == kapasite` iken büyüttüğü için sonraki `ekle`ler tampon dışına yazdı (1995 ekleme, rc=0). İki işlev de
+  `güvensiz` istemez.
+- **Anlam:** `kapasiteAyır(n)` en az n öğelik yer ayırır. Öğeler, sıra ve boy korunur, kapasite azalmaz, yer yetiyorsa bir şey değişmez. Eksi n paniktir. Kural tek yerde:
+  tamponu yalnız `taşı` değiştirir ve çağıran `kapasite >= boy` sağlar. Eski "içerik korunmaz" sözüne dayanan çağıran yoktu. Öğe boyu × sayı sarmasını `bölge_al` paniğe çevirir (D-1324).
+- **Tarama:** `kütüphane/` tek dosyadır; `stdlib/`de `güvensiz` ya da ham gösterici kullanan işlev yoktur. `serbest` işlemsizdir, tampon hiç bırakılmaz (v1 sınırı): bırakma
+  sonrası kullanım ve çift bırakma oluşamaz, bedeli sızıntıdır. Yapı kopyası tamponu paylaşır ama iki kopya da kendi sınırında kalır.
+- **Kanıt:** 750 üretilmiş işlem dizisi (beş öğe tipi, Python listesi model) ve 200 tohumluk kalıcı `dizi_rastgele` ASan'da temiz; `dizi_sinir`, `dizi_eksi_kapasite`; 8 bozmanın 8'i kırmızı.
+- **Kilit, semafor, bariyer:** TSan (üretilen IR de araçlı), ASan ve düz koşumda temiz: 7 iş parçacığı × 5000 kilit, 1 ve 3 izinli semafor, 4 katılımcı × 2000 tur bariyer, `bekle`den çıkarken
+  `yok_et` × 3000. Eşzamanlama kaldırılınca TSan üçünde de yarış bildirdi. Bırakılmış tutamaç, çift `yok_et`, tutulan kilidi yeniden alma ve silme paniktir. Kusur yok.
+
+### D-1781 (01.01.2027) Satır okumada yalnız CRLF'nin CR'si atılır
+- [x] G786 [K]: `satir_oku` ve `oku_satirlar` LF ile bitmeyen son satırın sonundaki CR'yi siliyordu (`"d\r"` → `"d"`): veri kaybı. Artık LF'ye bitişik olmayan CR veridir.
+  D-1117 bu atmayı bilinçli kural saymış, D-1323 de
+  kusur bildirimini o yüzden reddetmişti; **o kural bu kararla kalktı** (02.01 denetimi). Eski davranış `test/inceleme/11` örneğinde, `dosya119`da, `kit232` ve lig modellerinde beklenen diye yazılıydı; hepsi yeni kurala geçti. Küçük, 256 KB üstü ve açık dosya yolları aynı örneklerle sınanır; 4 bozma kırmızı.
+
+### D-1782 (01.01.2027) `stdlib::kripto::blake3` tek başına içe alınır
+- [x] G787 [K]: modül yalnız `karma.kem` ile birleştirilince derleniyordu (T002) ve `blake3_bayt` `genel` değildi (T041). İlkeller `karma.kem`den `blake3.kem`e taşındı; dışa yalnız `blake3_bayt`
+  açıldı. Sabit süre bariyerleri bölündü, toplam aynı (38 = 24 + 14). `check_kapisi` muafiyeti kalktı; `stdlib_ithal` artık `kripto/` altındaki 11 modülün ithalini de denetler.
+  `test/moduller/blake3_kullan.kem`: 11 resmi desen boyu (0-4097).
+- [ ] G788 [S]: `stdlib/kripto.kem`, `kripto/rastgele.kem` ve `kripto/anahtar.kem`de hiç `genel` ad yok: ithal edilir ama hiçbir işlevi çağrılamaz (T041). Hangilerinin dışa açılacağı karar ister
+  (`xorshift64` kripto için güvensizdir).

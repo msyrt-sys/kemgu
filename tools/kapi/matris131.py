@@ -88,9 +88,6 @@ def moduller(hedef, dizin):
     def olc(p):
         kaynak = oku(p)
         notlar = []
-        if p == "stdlib/kripto/blake3.kem":
-            kaynak = oku("stdlib/kripto/karma.kem") + "\n" + kaynak
-            notlar.append("karma.kem ile")
         if p in ornek:
             notlar.append("tam32 örneği")
             kaynak += "\nişlev deneme(x: Dizi<tam32>) { " + ornek[p] + " }"

@@ -279,6 +279,12 @@ hesaba katılmaz. Bir görevi birkaç işçiye dağıtmak toplam işi azaltmayab
 `kilitle` | İşlevi kilit altında çağırır. | O(1) | Yok edilmiş tutamaç | [`kilitle(k, sabit_kirkiki)`](../../test/stdlib/test_kilit.kem) · satır 24
 `yok_et` | Kilidi yok eder. | O(1) | Yok edilmiş tutamaç | [`yok_et(k)`](../../test/stdlib/test_kilit.kem) · satır 73
 
+## [stdlib/kripto/blake3.kem](../../stdlib/kripto/blake3.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`blake3_bayt` | BLAKE3 özetini hesaplar. | O(n) | Blok veya indis dizi dışına çıkarsa | [`blake3_bayt(kt_desen(1025), 1025)`](../../test/stdlib/test_kripto_kosum.kem) · satır 217
+
 ## [stdlib/kripto/cekirdek/sifre_cekirdek.kem](../../stdlib/kripto/cekirdek/sifre_cekirdek.kem)
 
 Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.

@@ -4,7 +4,8 @@
 # kullanılamıyordu; kapılar bunu GÖREMİYORDU çünkü stdlib_check modül + testi `cat` ile
 # birleştirir (birleşik dosyada gizlilik yoktur). Bu kapı her modülün KENDİ testini modül
 # sistemi üzerinden derler: başlık = `kullan stdlib::<yol>::{ <modülün genel adları> };`
-# (adlar MODÜL dosyasından okunur), gövde = test dosyası. Her örnek temiz geçmeli. kripto/* hariç (birleştirme ile bağlı).
+# (adlar MODÜL dosyasından okunur), gövde = test dosyası. Her örnek temiz geçmeli.
+# [D-1782] kripto/* testleri birleştirme ile bağlıdır: orada modülün kendisi ve genel adlarının ithali denetlenir.
 set -u
 cd "$(dirname "$0")/.."
 CODEGEN="${CODEGEN:-build/codegen}"
@@ -32,6 +33,18 @@ for f in stdlib/*.kem stdlib/temel/*.kem; do
     muaf=$((muaf+1)); continue
   fi
   # --checkdump tanı bassa da 0 döner → "OK" satırı ŞART.
+  if [ $rc -ne 0 ] || ! grep -qx "OK" "$W/$m.c"; then
+    echo "  🔴 $m: modül olarak içe alınamıyor (rc=$rc)"; head -3 "$W/$m.c" | sed 's/^/       codegen: /'
+    kirmizi=$((kirmizi+1))
+  else gecti=$((gecti+1)); fi
+done
+for f in $(find stdlib/kripto -name '*.kem' | LC_ALL=C sort); do
+  m=kripto_$(basename "$f" .kem)
+  yol=$(echo "${f%.kem}" | sed 's#/#::#g')
+  adlar=$(grep -oE '^genel (işlev|yapı( tekkez)?|çeşit|sabit) [^ (<:{]+' "$f" | awk '{print $NF}' | paste -sd, | sed 's/,/, /g')
+  if [ -n "$adlar" ]; then echo "kullan $yol::{ $adlar };"; else echo "kullan $yol;"; fi > "$W/$m.kem"
+  echo "işlev main() -> tam32 { ver 0; }" >> "$W/$m.kem"
+  "$CODEGEN" --checkdump "$W/$m.kem" > "$W/$m.c" 2>&1; rc=$?
   if [ $rc -ne 0 ] || ! grep -qx "OK" "$W/$m.c"; then
     echo "  🔴 $m: modül olarak içe alınamıyor (rc=$rc)"; head -3 "$W/$m.c" | sed 's/^/       codegen: /'
     kirmizi=$((kirmizi+1))
