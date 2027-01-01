@@ -52,7 +52,7 @@ kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_ye
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
 kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat, takvim_ay, tarih_bicim, takvim_an_coz } olarak damga;
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru, fat32_fsinfo_imzali };
-kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_BAS, FAT_GUNLUK_ADET, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ETKIN, FAT_GUNLUK_DIS, FAT_GUNLUK_ACIK, fat_gunluk_var, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_imzala, fat_gunluk_hedef, fat_gunluk_durum, fat_gunluk_dogrula };
+kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_BAS, FAT_GUNLUK_ADET, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ETKIN, FAT_GUNLUK_DIS, FAT_GUNLUK_ACIK, fat_gunluk_var, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_eski, fat_gunluk_eski_var, fat_gunluk_uygun, fat_gunluk_imzala, fat_gunluk_hedef, fat_gunluk_durum, fat_gunluk_dogrula };
 kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
 kullan drivers::ag::parca::{ ParcaYuvasi, PARCA_SINIR, parca_es, parca_yaslandir, parca_al, parca_giden };
 kullan drivers::ag::ntp::{ NtpOlcum, ntp_iste, ntp_cevap, ntp_takvim, ntp_unix };
@@ -1345,6 +1345,8 @@ işlev kd_gunluk_hazirla(a: &değişken BlokDonanim,k: &değişken KabukBag,p: D
             j=j+1;
             eğer s.asama==asama ve değil s.yeni_veri {
                 fat_gunluk_kayit(h,i,s.lba,s.veri);
+                // Plan bu sektörü az önce okudu. Önbellekteki içerik diskteki eski hâlidir.
+                eşleş bd_oku(a,k.bolum.bas+s.lba) { hata(e) => { ver hata(e); } tamam(eski) => { fat_gunluk_eski(h,k.bpb,i,eski); } }
                 eğer tani {
                     eğer dizi_boyut(s.veri)!=512 { ver hata("ESP gunluk sektor boyu"); }
                     bd_bayt::bayt_ekle(kayitlar,s.veri,0,512);
@@ -7950,6 +7952,24 @@ işlev kd_gunluk_donus(a: &değişken BlokDonanim,k: &değişken KabukBag,h: Diz
         } }
         i=i+1;
     }
+    // Kesintiden sonra başka bir sistem diske yazdıysa günlük onun yazdığını
+    // geri alır. Tek bir hedef bile tanınmıyorsa hiçbiri yazılmaz.
+    // Önceki çekirdeğin günlüğü kanıt taşımaz ve eskisi gibi işlenir. Yoksa onun
+    // her kesintisi yeni çekirdekte diski kirli ve salt okunur bırakırdı.
+    i=0;
+    eğer değil fat_gunluk_eski_var(h) { i=adet; }
+    değişken yeniler: Dizi<Dizi<dtam8>> = [];
+    için s: p { dizi_ekle(yeniler,s.veri); }
+    iken i<adet {
+        eşleş bd_oku(a,k.bolum.bas+dizi_al(p,i).lba) { hata(e) => { ver hata(e); } tamam(b) => {
+            eğer değil fat_gunluk_uygun(h,k.bpb,i,b,yeniler) {
+                bm_yaz("FAT32 GUNLUK UYGULANMADI: disk kesintiden sonra degismis");
+                // Kirli bit kalır. Sonraki denetim olağan kirli disk yoludur.
+                eşleş kd_gunluk_isaret_izinli(a,k,FAT_GUNLUK_DIS,tani) { hata(e) => { ver hata(e); } tamam(v) => { ver tamam(yanlış); } }
+            }
+        } }
+        i=i+1;
+    }
     eşleş kd_yaz_adimlari(a,k,p,0,yanlış,doğru,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
     ver kd_gunluk_isaret_izinli(a,k,FAT_GUNLUK_ACIK,tani);
 }
@@ -7979,7 +7999,9 @@ işlev kd_esp_gunluk_kur(a: &değişken BlokDonanim,k: &değişken KabukBag) -> 
                         eğer durum==FAT_GUNLUK_TEMIZ ve değil kirli { ver tamam(doğru); }
                         eğer durum==FAT_GUNLUK_DIS { ver hata("ESP gunluk disi kesinti"); }
                         eğer durum==FAT_GUNLUK_ETKIN {
-                            eşleş kd_gunluk_donus(a,k,h,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                            eşleş kd_gunluk_donus(a,k,h,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                                eğer değil v { ver hata("ESP gunluk uygulanmadi; salt okunur"); }
+                            } }
                         }
                         eşleş kd_durum_izinli(a,k,yanlış,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                         eşleş kd_gunluk_isaret_izinli(a,k,FAT_GUNLUK_TEMIZ,doğru) {
@@ -8044,7 +8066,9 @@ işlev kd_gunluk_ac(a: &değişken BlokDonanim,k: &değişken KabukBag) -> sonu�
                         ver kd_gunluk_isaret(a,k,FAT_GUNLUK_TEMIZ);
                     }
                     eğer durum==FAT_GUNLUK_ETKIN {
-                        eşleş kd_gunluk_donus(a,k,h,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                        eşleş kd_gunluk_donus(a,k,h,yanlış) { hata(e) => { ver hata(e); } tamam(v) => {
+                            eğer değil v { ver kd_ev_denetle(a,ksa_bag(k)); }
+                        } }
                     }
                     // Yalnız bu sürücünün açık işlemi, kirli bitlerini temizleyebilir.
                     eşleş kd_durum_aygit(a,k,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }

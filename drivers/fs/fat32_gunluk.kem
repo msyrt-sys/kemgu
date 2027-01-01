@@ -2,7 +2,7 @@
 // önyükleme ve FSInfo'ya, 8 başlığa, 9..31 sektör görüntülerine ayrılır.
 kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32, bayt_ekle, oku_u8, yaz_u8, yaz_le16 };
 
 genel sabit FAT_GUNLUK_BAS: tam64 = 8;
 genel sabit FAT_GUNLUK_ADET: tam32 = 23;
@@ -12,6 +12,12 @@ genel sabit FAT_GUNLUK_DIS: tam32 = 2;
 genel sabit FAT_GUNLUK_ACIK: tam32 = 3;
 // python3 -c "print(int.from_bytes(b'KGJ1', 'little'))"
 sabit FAT_GUNLUK_IMZA: tam64 = 826951499;
+// Hedefin günlükten önceki içeriğinin sağlaması: 200 + 4*i. Eski çekirdek bu
+// boş alanı okumaz. İşaret yoksa başlığı eski çekirdek yazmıştır.
+sabit FAT_GUNLUK_ESKI: tam32 = 200;
+sabit FAT_GUNLUK_ESKI_VAR: tam32 = 292;
+// python3 -c "print(int.from_bytes(b'ESK1', 'little'))"
+sabit FAT_GUNLUK_ESKI_IMZA: tam64 = 827020101;
 
 genel işlev fat_gunluk_var(b: Dizi<dtam8>) -> mantıksal {
     ver dizi_boyut(b)==512 ve oku_le32(b,0)==FAT_GUNLUK_IMZA;
@@ -25,6 +31,10 @@ genel işlev fat_gunluk_baslik(seri: tam64,durum: tam32,adet: tam32) -> Dizi<dta
 genel işlev fat_gunluk_kayit(b: Dizi<dtam8>,i: tam32,lba: tam64,veri: Dizi<dtam8>) {
     değişken p: tam32 = 16+i*8;
     yaz_le32(b,p,lba); yaz_le32(b,p+4,crc32(veri,0,512));
+}
+genel işlev fat_gunluk_eski(b: Dizi<dtam8>,bp: Fat32Bpb,i: tam32,veri: Dizi<dtam8>) {
+    yaz_le32(b,FAT_GUNLUK_ESKI+i*4,fat_gunluk_ozet(bp,oku_le32(b,16+i*8),veri));
+    yaz_le32(b,FAT_GUNLUK_ESKI_VAR,FAT_GUNLUK_ESKI_IMZA);
 }
 genel işlev fat_gunluk_imzala(b: Dizi<dtam8>) {
     yaz_le32(b,508,crc32(b,0,508));
@@ -50,4 +60,47 @@ genel işlev fat_gunluk_dogrula(b: Dizi<dtam8>,i: tam32,girdi: Dizi<dtam8>,bp: F
         ver hata("FAT32 gunluk sektor saglamasi");
     }
     ver tamam(lba);
+}
+// Yanlışsa başlığı, hedeflerin eski içeriğini yazmayan önceki çekirdek bırakmıştır.
+genel işlev fat_gunluk_eski_var(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(b)==512 ve oku_le32(b,FAT_GUNLUK_ESKI_VAR)==FAT_GUNLUK_ESKI_IMZA;
+}
+// Açılış yükleyicisi deneme hakkını firmware'in FAT sürücüsüyle düşürür. O yazım
+// FAT[1] kapanış bitlerini, FSInfo ipucunu ve girdinin tarihini değiştirir.
+// Geri alınmaları veri kaybettirmez, sağlamaya bu yüzden girmezler.
+işlev fat_gunluk_ozet(bp: Fat32Bpb,lba: tam64,veri: Dizi<dtam8>) -> tam64 {
+    değişken b: Dizi<dtam8> = dizi_olustur(512);
+    bayt_ekle(b,veri,0,512);
+    değişken fat: tam64=bp.ayrilmis olarak tam64;
+    eğer lba==1 veya lba==7 { yaz_le32(b,488,0); yaz_le32(b,492,0); }
+    değilse eğer lba==fat veya lba==fat+bp.fat_sektor { yaz_le32(b,4,0); }
+    değilse eğer lba>=bp.ilk_veri_sektoru {
+        değişken i: tam32=0;
+        iken i<512 {
+            değişken tur: tam32=oku_u8(b,i+11);
+            // Uzun ad parçasında bu alanlar addır.
+            eğer (tur&63)!=15 {
+                yaz_u8(b,i+11,(tur&223) olarak tam64);
+                yaz_le16(b,i+18,0); yaz_le32(b,i+22,0);
+            }
+            i=i+32;
+        }
+    }
+    ver crc32(b,0,512);
+}
+// Hedefte yalnız bu işlemin bırakabileceği bir içerik varsa doğru: işlemden
+// önceki sektör ya da aynı sektörün günlükteki görüntülerinden biri. Başka bir
+// içerik, diski arada başka bir sistemin değiştirdiğini gösterir.
+genel işlev fat_gunluk_uygun(b: Dizi<dtam8>,bp: Fat32Bpb,i: tam32,guncel: Dizi<dtam8>,yeniler: Dizi<Dizi<dtam8>>) -> mantıksal {
+    değişken adet: tam32 = oku_le32(b,12) olarak tam32;
+    eğer i<0 veya i>=adet veya adet>FAT_GUNLUK_ADET veya dizi_boyut(guncel)!=512 veya dizi_boyut(yeniler)!=adet { ver yanlış; }
+    değişken lba: tam64 = oku_le32(b,16+i*8);
+    değişken ozet: tam64 = fat_gunluk_ozet(bp,lba,guncel);
+    eğer fat_gunluk_eski_var(b) ve oku_le32(b,FAT_GUNLUK_ESKI+i*4)==ozet { ver doğru; }
+    değişken j: tam32 = 0;
+    için y: yeniler {
+        eğer oku_le32(b,16+j*8)==lba ve dizi_boyut(y)==512 ve fat_gunluk_ozet(bp,lba,y)==ozet { ver doğru; }
+        j=j+1;
+    }
+    ver yanlış;
 }
