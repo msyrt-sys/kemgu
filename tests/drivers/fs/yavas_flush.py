@@ -20,6 +20,7 @@ from surec_imaj import usb_hazirla
 from surec_kahin import SurecConsole
 
 MS = 4000
+os.environ['KEMGU_KONUK_FLUSH'] = 'gercek'   # başlatıcı FLUSH'ı konaktan kesmesin
 IMAJ = 'yavas-hedef.img'
 HAZIR = b'KABUK_HAZIR\n'
 
