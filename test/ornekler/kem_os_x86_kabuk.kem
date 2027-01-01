@@ -4125,15 +4125,27 @@ işlev ag_ecm_tanit(a: XhciAygit,bar: tam64) {
     güvensiz { ag_model=6; ag_mac=a.ecm.mac; ag_dma=vnet_dma; ag_bar=bar; ag_vektor= -1;
         ag_ecm_denetim=a.ecm.denetim; ag_ecm_veri=a.ecm.veri; }
 }
+// CDC 1.2 §6.2.4: ALL_MULTICAST | DIRECTED | BROADCAST. Kurulum 12 yazar; çoklu yayın olmadan IPv6
+// komşu sorgusu gelmez. Bu değeri tanımayan aygıt tekil ve genel yayınla sürer.
+işlev ag_ecm_suzgec(x: &değişken XhciDurum,bar: tam64,i: tam32,denetim: tam32) {
+    değişken devir: mantıksal=x.devredildi; x.devredildi=yanlış;
+    değişken bos: Dizi<dtam8> = [];
+    değişken r: sonuç<mantıksal,metin> = kd_seri_denetim(x,bar,i,usb_setup(33,67,14,denetim,0),bos);
+    x.devredildi=devir;
+    eşleş r { hata(e) => { bm_yaz(metin_birlestir("UYARI CDC ECM coklu yayin suzgeci: ",e)); } tamam(v) => {} }
+}
 işlev ag_ecm_sec(x: &değişken XhciDurum,bar: tam64) {
     eğer uefi_acilis_kipi()==1 veya uefi_surucu_kapali(128) { ver; }
     güvensiz {
         eğer bar==0 veya (ag_model!=0 ve ag_model!=6) { ver; }
+        değişken i: tam32=-1;
         için a: x.aygitlar {
+            i=i+1;
             eğer a.yuva>0 ve a.ecm.denetim>=0 {
                 eğer be_kayit!=0 { ver; }
                 ag_ecm_tanit(a,bar);
                 eğer ag_parca_alan==0 ve değil ag_parca_kur() { bm_yaz("KABUK HATA CDC ECM ag bellegi"); ver; }
+                eğer değil a.ecm.rndis { ag_ecm_suzgec(x,bar,i,a.ecm.denetim); }
                 be_baslat(a,bar+x.c.dboff+(a.yuva olarak tam64)*4);
                 ag_ecm_adres(doğru); ver;
             }
@@ -4401,6 +4413,8 @@ işlev ag_rtl_kur(bdf: tam32) -> sonuç<mantıksal,metin> {
     kem_dma_bariyeri();
     kem_fiz_yaz8(bar+55,12);
     kem_mmio_yaz32(bar+64,RTL_TCR);
+    // MAR0-7: bütün gruplar. IPv6 katmanı 33:33 çerçevelerinden kendi grubunu seçer.
+    kem_mmio_yaz32(bar+8,4294967295); kem_mmio_yaz32(bar+12,4294967295);
     kem_mmio_yaz32(bar+68,RTL_RCR);
     kem_mmio_yaz16(bar+56,65520);
     // RTL8139 kurulumdan sonra alma ve gönderme sayfalarının tek sahibidir.

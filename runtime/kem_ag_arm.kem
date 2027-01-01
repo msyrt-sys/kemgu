@@ -78,7 +78,10 @@ işlev ae_baslat() -> tam64 {
         iken i<256 {
             değişken r: GcIstek=e1k_adim(&değişken s,y);
             eşleş r {
-                GcIstek::Bitti=>{ ver s.mac; }
+                GcIstek::Bitti=>{
+                    // RCTL.MPE: IPv6, 33:33 çerçevelerinden kendi grubunu yazılımda seçer.
+                    arm_gc_yaz32(AE_BAR+256,arm_gc_oku32(AE_BAR+256)|16); ver s.mac;
+                }
                 GcIstek::Hata(e)=>{ ver 0; }
                 GcIstek::Oku32(a)=>{ eğer a<0 veya a>131068 { ver 0; } y.deger=arm_gc_oku32(AE_BAR+a); }
                 GcIstek::Yaz32(a,v)=>{ eğer a<0 veya a>131068 { ver 0; } arm_gc_yaz32(AE_BAR+a,v); }
