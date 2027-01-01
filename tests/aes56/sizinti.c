@@ -13,7 +13,7 @@
 
 typedef struct { void *v; int32_t n, kap, en; void *b; } D;
 typedef D *(*F)(void *, D *, D *, D *, D *, int32_t);
-enum { YIGIN = 1 << 18, IGNE = 64 };
+enum { YIGIN = 1 << 18, IGNE = 96 };
 static F f;
 static D a[4], *volatile son;
 static void *bolge;

@@ -19,7 +19,10 @@ genel işlev s_tls(k: Dizi<sabitsüre<dtam8>>,iv: Dizi<sabitsüre<dtam8>>,a: Diz
     ver d;
 }
 genel işlev s_ssh(k: Dizi<sabitsüre<dtam8>>,iv: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,coz: tam32) -> Dizi<sabitsüre<dtam8>> {
-    değişken s: SshSifre=ssh_sifre_kur(2,k,iv,kripto_sifir(32));
+    değişken h: Dizi<sabitsüre<dtam8>> =kripto_sifir(32);
+    değişken i: tam32=0;
+    iken i<32 { h[i]=sabitsüre_olustur((i+1) olarak dtam8); i=i+1; }
+    değişken s: SshSifre=ssh_sifre_kur(2,k,iv,h);
     değişken d: Dizi<sabitsüre<dtam8>> =[];
     // Paket başlığı yalnız akıştır, ardından HMAC gelmez.
     değişken c: Dizi<dtam8> =[];

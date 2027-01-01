@@ -1,3 +1,4 @@
+kullan drivers::kripto::chacha20_poly1305::{ kripto_sifir };
 // Python: ((2**128-2)+5) % 2**128 == 3. Son blok ayrı çağrıda da aynı olmalı.
 işlev main() -> tam32 {
     değişken iv: Dizi<sabitsüre<dtam8>> =kripto_sifir(16);

@@ -68,9 +68,10 @@ test/yigin_geri_harness.sh	65	test/cg_korpus/cg_kosul_yigin.kem	-	= 1_000_000;	=
 test/yukleyici138/sinama.py	29	selfhost/codegen.kem	-	    bag_cakismalari(p);	    eğer p.alt_modul == 0 {\n        yazdir_hata(metin_birlestir(\"K138 \", tam64_str(dizi_kapasite(p.arsiv.imza) olarak tam64)));\n    }\n    bag_cakismalari(p);	1	calistir_yukleyici138	tam	evet	-
 test/yukleyici138/sinama.py	92	m0.kem	üretilen	ver 0	ver doğru	1	calistir_yukleyici138	tam	hayır	Çalışma anında üretilen yükleyici grafiği
 tests/acilis279/piksel.py	23	?	aday	s = kaynak(x) + (kod.replace(hedef, '') if boz else kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/aes56/kapi.py	86	?	aday	return '\\n'.join(oku(p) for p in (modul, D/'ref.kem.in', D/ek)).replace(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/aes56/kapi.py	87	?	aday	'    // VEKTOREKLE', v).replace('ADET', str(adet))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/aes56/kapi.py	123	?	aday	dene(w, k, kod.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aes56/kapi.py	87	?	aday	return '\\n'.join(oku(p) for p in (modul, D/'ref.kem.in', D/ek)).replace(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aes56/kapi.py	88	?	aday	'    // VEKTOREKLE', v).replace('ADET', str(adet))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aes56/kapi.py	124	?	aday	dene(w, k, kod.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aes56/sizinti.py	33	?	aday	p.write_text(kod.replace(bozma[1], ''), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/boz.py	21	?	aday	dene(w, k, kod.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/boz.py	64	?	aday	kod = kod.replace(nokta, ek)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/iz.py	34	?	aday	s = s.replace('kullan drivers::ag::tcp::{', 'kullan build::'+w.name+'::tcp::{')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
@@ -530,8 +531,8 @@ tests/konuk_hiz/kapi.py	28	?	aday	metin = degis(metin, *kaynak_boz)	?	?	?	?	?	Do
 tests/konuk_hiz/kapi.py	44	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kopya175/kapi.py	16	?	aday	s = s.replace(f\"işlev {ad}(\", f\"işlev yeni_{ad}(\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kopya175/kapi.py	47	?	aday	if dene(d, s.replace(a, b)):	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kripto_hiz/kapi.py	48	?	aday	ir = re.sub(r'\"(target-cpu|target-features|tune-cpu)\"=\"[^\"]*\"', '', ir).replace('\"lfence\"', '\"csdb\"')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kripto_hiz/kapi.py	69	?	aday	sarma = (KOK / 'sarma.kem.in').read_text(encoding='utf-8').replace('genel işlev s_', 'dışa işlev s_')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kripto_hiz/kapi.py	51	?	aday	ir = re.sub(r'\"(target-cpu|target-features|tune-cpu)\"=\"[^\"]*\"', '', ir).replace('\"lfence\"', '\"csdb\"')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kripto_hiz/kapi.py	72	?	aday	sarma = (KOK / 'sarma.kem.in').read_text(encoding='utf-8').replace('genel işlev s_', 'dışa işlev s_')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kural/boz.py	34	tools/kural/olc.py	-	if iz - noktalar.keys():	f'iz.discard({n})\\n        {hedef}'	1	calistir_kural_sabotaj	geniş	evet	Yakalanan iz numarası korpus koşumunda belirleniyor
 tests/kural169/bozma.py	32	?	aday	ders.replace(\"| E004 |\", \"| E002 |\"), notlar, dizin)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kural169/bozma.py	34	?	aday	notlar.replace(f\"E004 `{g.eski}` → `{g.yeni}`\", \"\"), dizin)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
@@ -1033,6 +1034,7 @@ tests/qemu/yigin102.py	18	build/kem_os_comb.kem	-	kap_sifir(pa,4096);	memset(pa 
 tests/qemu/yigin102.py	19	build/kem_os_comb.kem	-	değişken sp: tam64 = y+16384-816;	memset(y olarak *tam8,165,16384);\n    değişken sp: tam64 = y+16384-816;	1	calistir_arm_yigin102	tam	evet	-
 tests/qemu/yol166.py	205	?	aday	p.write_text(s.replace(satir, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/yuk170.py	43	?	aday	metin = metin.replace(yer, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/sha56/kapi.py	107	?	aday	kod = kod.replace(*bozma)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/stdlib/ornek.py	150	test/ornekler/arama90.kem	-	yaz_tam(sutun + 1);	yaz_tam(sutun);	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	151	test/ornekler/json90.kem	-	tut = değil sil;	tut = doğru;	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	152	test/ornekler/csv90.kem	-	toplam + (x olarak tam64)	toplam - (x olarak tam64)	1	ornek90	dışarıda	evet	-

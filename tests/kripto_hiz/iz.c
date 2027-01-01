@@ -18,8 +18,10 @@
 
 typedef struct { void *v; int32_t n, kap, en; void *b; } D;
 static const char *AD[] = { "x25519", "açık anahtar", "imza", "akış 2100 B", "Poly1305 300 B", "AEAD 700 B", "SHA-512 300 B",
+    "SHA-256 300 B", "HMAC-SHA-256 300 B", "AES-GCM kapama", "AES-GCM açma", "AES-GCM ret", "TLS GCM kapama", "TLS GCM açma", "TLS GCM ret",
+    "SSH kapama", "SSH açma", "SSH ret",
     "kontrol: gizli indis", "kontrol: gizli dal", "kontrol: gizli seçim", "kontrol: gizli bölen" };
-enum { IS = 11, KONTROL = 7 };
+enum { GCM = 9, KONTROL = 18, IS = KONTROL + 4 };
 static volatile uint8_t tablo[4096]; static volatile int son;
 
 static void cocuk(const char *yol, int is, int tohum) {
@@ -35,11 +37,31 @@ static void cocuk(const char *yol, int is, int tohum) {
     void *b = ((void *(*)(void))dlsym(h, "kdl_bolge_olustur"))();
     static uint8_t u8[32] = { 9 };
     D T = { t, 32, 32, 1, 0 }, U = { u8, 32, 32, 1, 0 }, K = { t, 8, 8, 4, 0 }, N = { iv, 3, 3, 4, 0 }, E = { e, 4, 4, 4, 0 }, M = { m, 300, 300, 1, 0 }, C = { c, 300, 300, 1, 0 };
-    const char *simge[] = { "s_x25519", "s_acik", "s_imzala", "s_akis", "s_poly", "s_kapat", "s_ozet" };
+    const char *simge[] = { "s_x25519", "s_acik", "s_imzala", "s_akis", "s_poly", "s_kapat", "s_ozet", "s_sha", "s_hmac",
+        "s_gcm", "s_gcm", "s_gcm", "s_tls", "s_tls", "s_tls", "s_ssh", "s_ssh", "s_ssh" };
     void *f = is < KONTROL ? dlsym(h, simge[is]) : NULL;
     if (is < KONTROL && !f) _exit(9);
     if (is == 3) M.n = C.n = 2100;
     if (is == 5) M.n = C.n = 700;
+    // Mühürlü paketler: kapama izlenir, açma ile ret aynı gizlinin önceden mühürlenmiş paketini alır.
+    typedef D *(*Muhur)(void *, D *, D *, D *, D *, int32_t);
+    static uint8_t v12[16] = { 7 }; static uint8_t ek[13] = { 3 };
+    D V = { v12, 12, 12, 1, 0 }, A = { ek, 13, 13, 1, 0 }, G = M, *paket = NULL;
+    int kip = (is - GCM) % 3, ssh = is >= GCM + 6;
+    if (is >= GCM && is < KONTROL) {
+        if (ssh) {      // SSH'ta boy alanları ve ileti türü açıktır, yük gizlidir
+            static const uint8_t bas[6] = { 0, 0, 1, 28, 6, 94 };
+            G.n = 288; memcpy(m, bas, 6); T.n = 16; V.n = 16; A = (D){ t, 32, 32, 1, 0 };
+        }
+        if (is >= GCM + 3 && !ssh) { T.n = 16; A.n = 5; }
+        paket = ((Muhur)f)(b, &T, &V, &A, &G, 0);
+        if (paket->n != G.n + (ssh ? 32 : 16)) _exit(9);
+        if (kip) {
+            if (kip == 2) ((uint8_t *)paket->v)[paket->n - 1] ^= 1;
+            D *acik = ((Muhur)f)(b, &T, &V, &A, paket, 1);      // beklenen yol gerçekten koşuyor mu?
+            if ((acik->n > 0) != (kip == 1)) _exit(9);
+        }
+    }
     ptrace(PTRACE_TRACEME, 0, 0, 0);
     raise(SIGUSR1);
     switch (is) {
@@ -50,10 +72,13 @@ static void cocuk(const char *yol, int is, int tohum) {
     case 4: ((D *(*)(void *, D *, D *))f)(b, &K, &M); break;
     case 5: ((int (*)(void *, D *, D *, D *, D *, D *, D *))f)(b, &K, &N, &U, &M, &C, &E); break;
     case 6: ((D *(*)(void *, D *))f)(b, &M); break;
-    case 7: son = tablo[t[3]]; break;
-    case 8: if (t[3] & 1) son = 1; else tablo[5] = 2; break;
-    case 9: __asm__ volatile("cmp %w1, #1\n csel %w0, %w1, wzr, eq" : "=r"(e[0]) : "r"(t[3] & 1) : "cc"); break;
-    case 10: son = 1000 / (t[3] | 1); break;
+    case 7: ((D *(*)(void *, D *))f)(b, &M); break;
+    case 8: ((D *(*)(void *, D *, D *))f)(b, &T, &M); break;
+    case KONTROL: son = tablo[t[3]]; break;
+    case KONTROL + 1: if (t[3] & 1) son = 1; else tablo[5] = 2; break;
+    case KONTROL + 2: __asm__ volatile("cmp %w1, #1\n csel %w0, %w1, wzr, eq" : "=r"(e[0]) : "r"(t[3] & 1) : "cc"); break;
+    case KONTROL + 3: son = 1000 / (t[3] | 1); break;
+    default: ((Muhur)f)(b, &T, &V, &A, kip ? paket : &G, kip != 0); break;
     }
     raise(SIGUSR2);
     _exit(0);

@@ -7801,7 +7801,7 @@
   Makine yüklüydü (yük 24), tek sürümün turları arası saçılım %10-20. Kapı `calistir_aes56`: FIPS-197, SP 800-38A, GCM belirtimi ve IEEE 1619
   vektörleri, S-kutusunun iki yönde 256 girdisi, eski bit bit kodla rastgele karşılaştırma, 14 bozma. `calistir_ag227`nin tavanları indirildi
   (konukta komut/bayt, ARM64 / x86_64: genel GCM 498 → 121 / 685 → 179, SSH gönder 295 → 257 / 359 → 322, TLS gönder 207 → 174 / 261 → 227).
-- [ ] **G760 [M] (hız):** SSH paketinde süre artık HMAC'te: konukta komutların %44'ü `stdlib.kripto.karma.sha256_bayt` (bayt başına ~113 komut), %9'u
+- [x] **G760 [M] (hız, kapandı D-1757):** SSH paketinde süre artık HMAC'te: konukta komutların %44'ü `stdlib.kripto.karma.sha256_bayt` (bayt başına ~113 komut), %9'u
   `ssh_hmac`in bayt bayt kopyası; listelenen AES işlevleri %8. SHA-256 sözcük okuması ve kopyasız HMAC girdisi denenmeli.
 - [ ] **G761 [S] (bayat sınama):** `dalga33_sifreli_kahin.py` ve `dalga33_sifreli_fat_kahin.py` NVMe'ye yazmayı bekliyor; 22.12'deki iç disk salt okunur kuralından
   beri `HATA ic disk salt okunur` alır. Takımda değiller. Parola ve okuma yolu çalışıyor; yazma adımı kurulum akışına ya da USB diske taşınmalı.
@@ -7809,3 +7809,13 @@
   yapılara geçmiş, silme kalkmıştı. Ölçüldü (AArch64, -O2): iş bitince maskenin iki yarısı, son GHASH değeri ve akış blokları yığında duruyordu, ret yolunda da.
   Artık hepsi ileti başına tek dizide (`gcm_alan`, 20 sözcük) ve çıkışta siliniyor. AES çıktısını diziye yazan `aes_dort_yerinde` eklendi; SSH CTR de onu kullanır.
   Retle dönen çözmede hesaplanan doğru etiket de silinir. Yeni sınama `tests/aes56/sizinti.py` sürecin yazılabilir belleğinin tümünü tarar: 19 işlem, 4 bozma.
+- **D-1757 · SHA-256 açık turlarla, HMAC anahtar başına bir kez (G760):** `stdlib/kripto/karma.kem`de 64 tur açıldı, çizelge yuvarlanan 16 sözcük, zincir değeri
+  dizi değil yapı. Girdi kopyalanmaz; tam sözcükler tek denetimle okunur, sınır denetimleri yerinde. Yeni genel yüz: `Sha256` (`sha256_yeni/ekle/ekle_acik/bitir`) ve
+  `HmacSha256` (`hmac_sha256_kur/basla/bitir/sil/bos`). `sha256_bayt` ve `hmac_sha256`nın imzası aynı. SSH, HMAC durumunu anahtar değişiminde bir kez kurar.
+  MB/s, AArch64, en iyi, eski / yeni / düz C / turları açılmış C (`clang -O2`, donanım komutu yok): özet 64 B 84/209/164/255, 1 KiB 265/472/322/521,
+  16 KiB 307/513/343/559, 1 MiB 289/510/334/553; HMAC 64 B 28/86/66/106, 16 KiB 200/506/338/553. Konukta SSH komut/bayt (ARM64) gönder 257 → 118, al → 124.
+  Eski kod ileti boyunu 32 bitte sekizle çarpıyordu; 2^29 bayttan uzun iletide özet yanlış olurdu. Boy artık 64 bit, sınanıyor.
+  Kapı `calistir_sha56`: FIPS 180-4, RFC 4231, `hashlib` ile rastgele ve 0-300 baytın her kesiminde eşlik, 8 bozma.
+  Bellek taramasına HMAC anahtarı ve durumu eklendi. `tests/kripto_hiz` tek adım izi artık SHA-256, HMAC, GCM, TLS GCM ve SSH'ı da kapsar: yerel, konuk ve
+  x86_64 için eniyilenmiş IR'da komut ve bellek adresleri gizliden bağımsız. x86_64 makine kodu ayrıca izlenmedi.
+- [ ] **G762 [S] (hız):** HKDF sağlayıcı işlevini her blokta ham anahtarla çağırır, `HmacSha256` durumunu kullanmaz; blok başına iki sıkıştırma fazla.

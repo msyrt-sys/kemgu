@@ -334,7 +334,18 @@ Dışa açık bildirim yok.
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
+`genel yapı Sha256 { zincir: Sha256Zincir; blok: Dizi<sabitsüre<dtam32>>; boy: tam64; }` | Parçalı özetin durumu | Yok | O(1) | [kripto](../../tests/stdlib/ek/kripto.kem) (tip)
+`genel işlev sha256_yeni() -> Sha256` | Boş özet durumu | Yok | O(1) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev sha256_ekle(c: &değişken Sha256, veri: Dizi<sabitsüre<dtam8>>, bas: tam32, n: tam32)` | Gizli bayt aralığını özete katar | Aralık diziye sığmalı | O(n) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev sha256_ekle_acik(c: &değişken Sha256, veri: Dizi<dtam8>, bas: tam32, n: tam32)` | Açık bayt aralığını özete katar | Aralık diziye sığmalı | O(n) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev sha256_bitir(c: &değişken Sha256) -> Dizi<sabitsüre<dtam32>>` | Dolguyu yazar, özeti verir | Bitirilen durum yeniden kullanılmaz | O(1) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
 `genel işlev sha256_bayt(veri: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>>` | SHA-256 özeti | Boylar dizilere sığmalı | O(n) | [test_kripto_kosum](../../test/stdlib/test_kripto_kosum.kem) (çağrı)
+`genel yapı HmacSha256 { durum: Dizi<sabitsüre<dtam32>>; }` | Anahtarı işlenmiş HMAC durumu | Yok | O(1) | [kripto](../../tests/stdlib/ek/kripto.kem) (tip)
+`genel işlev hmac_sha256_bos() -> HmacSha256` | Kurulmamış HMAC durumu | Kurulmadan kullanılmaz | O(1) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev hmac_sha256_kur(anahtar: Dizi<sabitsüre<dtam8>>, an: tam32) -> HmacSha256` | Anahtarı HMAC durumuna işler | Boy diziye sığmalı | O(n) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev hmac_sha256_sil(h: &HmacSha256)` | HMAC durumunu sıfırlar | Yok | O(1) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev hmac_sha256_basla(h: &HmacSha256) -> Sha256` | İletinin özet durumunu başlatır | Durum kurulmuş olmalı | O(1) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
+`genel işlev hmac_sha256_bitir(h: &HmacSha256, c: &değişken Sha256) -> Dizi<sabitsüre<dtam32>>` | İletinin etiketini verir | Durum kurulmuş olmalı | O(1) | [kripto](../../tests/stdlib/ek/kripto.kem) (çağrı)
 `genel işlev hmac_sha256( anahtar: Dizi<sabitsüre<dtam8>>, an: tam32, mesaj: Dizi<sabitsüre<dtam8>>, mn: tam32 ) -> Dizi<sabitsüre<dtam32>>` | HMAC-SHA256 etiketi | Boylar dizilere sığmalı | O(n) | [test_kripto_kosum](../../test/stdlib/test_kripto_kosum.kem) (çağrı)
 
 ## [stdlib/kripto/rastgele.kem](../../stdlib/kripto/rastgele.kem)

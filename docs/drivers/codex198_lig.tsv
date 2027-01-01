@@ -686,6 +686,15 @@ kripto/sifre.poly1305_blok_birikim	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indi
 kripto/sifre.poly1305_esit	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
 kripto/sifre.poly1305_r_clamp	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
 kripto/sifre.sifre_le32	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/karma.hmac_sha256_basla	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
+kripto/karma.hmac_sha256_bitir	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
+kripto/karma.hmac_sha256_bos	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
+kripto/karma.hmac_sha256_kur	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
+kripto/karma.hmac_sha256_sil	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
+kripto/karma.sha256_bitir	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
+kripto/karma.sha256_ekle	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
+kripto/karma.sha256_ekle_acik	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
+kripto/karma.sha256_yeni	genel	-	-	-	-	-	-	-	sha256_bayt ve hmac_sha256 satırlarında ölçülen işin parçası
 kuyruk.kuyruk_bos_mu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 kuyruk.kuyruk_boyut	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 kuyruk.kuyruk_ekle	genel	-	-	-	-	-	-	-	Tek ekleme, amorti sabit, kapasite aşımı ayırıcıya bağlı

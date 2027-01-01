@@ -1,6 +1,7 @@
 // ssh_sifre.kem ve ref.kem.in ile aynı birimde derlenir. Kayıt ve paket yolları.
 kullan drivers::ag::tls_gcm::{ TlsGcm, tls_gcm_kur, tls_gcm };
 kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
+kullan drivers::kripto::chacha20_poly1305::{ kripto_sifir };
 kullan drivers::kripto::gcm_ortak::{ gcm_alan, gcm_dort, gcm_akis };
 
 // Büyük uçlu sayacın son n baytını bir artır.
