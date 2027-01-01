@@ -7858,9 +7858,10 @@
   Kanıt: 57 biçimli dosya -O0 ve -O2'de 42 (modüller arası elle sınandı); kurala özgü 4 sabotajın 4'ü kırmızı; 5.897 dosyada fark yalnız yeni örnekte, iki çekirdeğin IR'ı aynı.
 - [ ] **G757 [S] (gürültülü, eski):** çıkmayan terimli çağrının sonucu zincirde indislenirse üretici duruyor: `dz(b)[0].h` (`dz<T, E>(e: E) -> Dizi<K<T, E>>`), "dizinin oge tipi
   bilinmiyor". `--check` kabul ediyor, derleme hatayla bitiyor; ada tiple bağlamak çalışıyor. G422 ile aynı aile (`al(K { d: hiç, h: değer(b) })`).
-- [ ] **G759 [M] (ÇÖKME 139, eski):** tahliye her turda koşunca (`KEMGU_TAHLIYE_ESIK=0`) `kdl_tahliye_dizi` (`kdl_runtime.c:3174`) geçersiz dizi başlığı okuyor. Yeniden üretim:
-  `tools/derleme/uretken.py --karma --tohum 91360 --adet 8 --demet 8 --yol O2 --sakla`; çökme `f8_4` içinde (`dizi_ekle(p15.y[0], ..)`, sonra `ver p15`). Varsayılan eşikte ve 1000'de 42.
-  D-1750 derleyicisinde de var; elle küçültülen program çökmedi, kök neden izlenmedi. Aynı koşuda tohum 91192 geçerli programa G006 veriyor (YANLIŞ RET şüphesi, incelenmedi).
+- [x] **G759 → D-1773 (KRİTİK, sessiz yanlış ve çökme, güvenli kod):** tahliye yürüyücüsü `sonuç<T,H>` için `r(<T>,<H>)` adıyla bir kez üretilir, göstericisiz yük adda yalnız `s` idi. `H`nin yeri
+  `T`nin boyuna bağlı olduğundan `sonuç<seçimlik<kesirli64>, Dizi<tam64>>` ile `sonuç<tam64, Dizi<tam64>>` aynı yürüyücüyü paylaşıyor, sonra gelen tipin dizisi yanlış adreste aranıyordu: taşınmıyor,
+  eski bölge serbest kalınca yanlış değer okunuyor ya da 139. Varsayılan eşikte de oluyor (canlı verisi 512 KB'ı aşan `iken doğru` döngüsü). Artık ad `s:<IR tipi>` taşır (`th_yuk_anahtar`).
+  Kanıt: `cg_tahliye_sonuc_yerlesim` (eski derleyicide O0 139, O2 4 ya da 6; yenide 42), tohum 91360 temiz. Aynı koşudaki tohum 91192, 95038 ve 95192 geçerli programa G006 veriyor (YANLIŞ RET şüphesi, açık, incelenmedi).
 - **D-1768 (denetim D1, gerçek zamanda metin deseni):** `gerçekzamanlı` işlevde `eşleş s { "a" => .. }` ve `değer("a")` kabul ediliyor, uzunluğa bağlı karşılaştırma üretiliyordu;
   aynı gövdede `s == "a"` zaten RT004'tü. DT-ES-003 metin karşılaştırmasını yasaklıyor, yeni kural yok: `rt_yuru` metin desenini de sorar. Kanıt: 7 ret biçimi (6'sı yeni), tamsayı,
   mantıksal ve ad bağlayan desen geçerli (42), 2 sabotaj kırmızı, 5.899 dosyada fark yalnız yeni ret örneğinde.

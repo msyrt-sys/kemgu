@@ -25404,7 +25404,25 @@ işlev th_ic(p: &değişken Ayr, d: TahDurum, t: tam32) -> mantıksal {
 }
 
 // Anahtar: metin "m", yapı "y.<ad>", çeşit "c.<ad>", Dizi<V> "d." + V, seçimlik "o(" T ")",
-// sonuç "r(" T "," H ")", iç yürüyüşsüz "s" (C tahliye_anahtar aynası).
+// sonuç "r(" T "," H ")", iç yürüyüşsüz "s".
+// [D-1773] `sonuç {i8, T, H}`de H'nin yeri T'ye, dıştaki yükün yeri de ikisine bağlıdır. Göstericisiz yük bu yüzden
+// "s:" + IR tipi yazılır; yalnız "s" iken farklı yerleşimler tek yürüyücüyü paylaşıyor, dizi yanlış adreste aranıyordu.
+işlev th_yuk_anahtar(p: &değişken Ayr, d: TahDurum, t: tam32) -> metin {
+    eğer th_ic(p, d, t) { ver th_anahtar(p, d, t); }
+    değişken tir: metin = ll_tip(p, t);
+    değişken a: metin = "s:";
+    değişken bas: tam32 = 0;
+    değişken i: tam32 = 0;
+    // Ad tırnak içinde yazılır, IR tipinin kendi tırnakları düşer.
+    iken i < metin_uzunluk(tir) {
+        eğer bayt(tir, i) == 34 {
+            eğer i > bas { a = metin_birlestir(a, metin_kes(tir, bas, i - bas)); }
+            bas = i + 1;
+        }
+        i = i + 1;
+    }
+    ver metin_birlestir(a, metin_kes(tir, bas, i - bas));
+}
 işlev th_anahtar(p: &değişken Ayr, d: TahDurum, t: tam32) -> metin {
     değişken s: tam32 = th_sinif(p, t);
     eğer s == 1 { ver "m"; }
@@ -25417,8 +25435,8 @@ işlev th_anahtar(p: &değişken Ayr, d: TahDurum, t: tam32) -> metin {
         ver metin_birlestir(metin_birlestir("o(", th_anahtar(p, d, th_cocuk(p, t, 0))), ")");
     }
     eğer s == 6 ve th_ic(p, d, t) {
-        değişken a: metin = metin_birlestir("r(", th_anahtar(p, d, th_cocuk(p, t, 0)));
-        a = metin_birlestir(metin_birlestir(a, ","), th_anahtar(p, d, th_cocuk(p, t, 1)));
+        değişken a: metin = metin_birlestir("r(", th_yuk_anahtar(p, d, th_cocuk(p, t, 0)));
+        a = metin_birlestir(metin_birlestir(a, ","), th_yuk_anahtar(p, d, th_cocuk(p, t, 1)));
         ver metin_birlestir(a, ")");
     }
     ver "s";
