@@ -318,7 +318,9 @@ işlev afd_konumla(d: &değişken KabukDisk,s: tam64,y: KabukYol,n: tam64,nerede
     eğer kg_oku64(s+32)==16 veya nereden<0 veya nereden>2 { ver -22; }
     değişken bas: tam64=0;
     eğer nereden==1 { bas=kg_oku64(s+40); }
-    eğer nereden==2 {
+    // Yazma akışının sonu bellektedir, diskteki boy bitirmeden önce eskidir.
+    eğer nereden==2 ve kg_oku64(s)!=0 { bas=kg_oku64(kg_oku64(s)+16); }
+    değilse eğer nereden==2 {
         eşleş afd_bilgi(d,y) { hata(e) => { ver ksv_hata(e); } tamam(g) => { bas=g.boyut; } }
     }
     eğer n<0-bas veya n>4294967295-bas { ver -22; }
@@ -478,7 +480,8 @@ işlev afd_boru_ac(t: tam64,p: tam64) -> tam64 {
         eğer kg_oku64(s+16)!=AFD_BORU_OKU { ver -9; }
         eğer bos==0 ve diger==0 { ver 0; }
     }
-    eğer bos==0 { ver -11; }
+    // 4096 bayta kadar yazı bölünmez, yer açılana dek bekler. Daha büyüğü sığdığı kadar gider.
+    eğer bos==0 veya (yaz ve n<=AFD_BORU_BOY ve bos<n) { ver -11; }
     eğer n<bos { bos=n; }
     değişken fd: tam64=(r-t-8)/AFD_YUVA;
     değişken buf: tam64=t+8+AFD_META+(fd+1)*AFD_BORU_BOY;

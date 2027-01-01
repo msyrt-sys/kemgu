@@ -1084,8 +1084,11 @@ sabit AEL_BEKLER: tam64=4112;
     }
     değişken d: tam64=kg_oku64(r+144);
     değişken bas: tam64=kgic_sayac();
+    değişken bekledi: tam64=kg_oku64(d+AEL_BEKLER);
     kg_yaz64(d+AEL_BEKLER,0);
     değişken bitti: mantıksal=ael_kendi_adim(r);
+    // [D-1816] Yeni başlayan bekleyiş sırayı çocuğa bırakır. Çekirdek uyumadan bir tur daha döner, yoksa hazır çocuk tıkı beklerdi.
+    eğer bekledi==0 ve kg_oku64(d+AEL_BEKLER)!=0 { kbk_is=kbk_is+1; }
     kg_yaz64(d+AEL_KENDI,kg_oku64(d+AEL_KENDI)+kgic_sayac()-bas);
     ver bitti;
 }

@@ -2326,7 +2326,9 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"ayir") {
         eğer p.arka { ver hata("ayir on plan gerektirir"); }
         eğer bm_esit(arg,"/paylasim") { ver ap9_ayir(d); }
-        av_ayir(d); ver tamam(doğru);
+        // Adsız biçim kökü de kaldırır. Kabuk biter ve makine durur.
+        eğer metin_uzunluk(arg)==0 { av_ayir(d); ver tamam(doğru); }
+        ver av_ayir_hedef(d,arg);
     }
     eğer bm_esit(cmd,"pwd") { ekran_cift_yaz(d.cwd); ver tamam(doğru); }
     eğer bm_esit(cmd,"ping6") {
@@ -4371,6 +4373,52 @@ işlev av_ayir(d: &değişken KabukDisk) {
         d.kok= -1; d.baglar=[]; d.cwd="/"; kd_bag_degisti();
         güvensiz { kv_ev_sira=0; kv_ayar_sira=0; }
     }
+}
+// Açık dosyalar bağı sırasıyla tutar. Biri i numaralı bağı kullanıyorsa yanlış döner.
+// Kaldırma kesinleşince ikinci tur, sonraki bağların açık dosyalarını bir sıra öne alır.
+çıplak işlev av_bag_dosyalari(i: tam64,kaydir: mantıksal) -> mantıksal {
+    eğer ael_isler==0 { ver doğru; }
+    değişken k: tam64=0;
+    iken k<8 {
+        değişken r: tam64=kg_oku64(ael_isler+k*8);
+        değişken fd: tam64=3;
+        iken r!=0 ve fd<16 {
+            değişken s: tam64=afd_yuva(afd_tablo(r),fd);
+            değişken yer: tam64=-1;
+            eğer s!=0 ve kg_oku64(afd_tablo(r))==kg_oku64(r+64) { yer=kg_oku64(s+16); }
+            eğer yer==i { ver yanlış; }
+            eğer kaydir ve yer>i { kg_yaz64(s+16,yer-1); }
+            fd=fd+1;
+        }
+        k=k+1;
+    }
+    ver doğru;
+}
+işlev av_altinda(yol: metin,ust: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(ust)+1;
+    ver metin_uzunluk(yol)>n ve bm_esit(metin_kes(yol,0,n),metin_birlestir(ust,"/"));
+}
+// Yalnız `bagla` ile eklenen /mnt bağı tek başına kalkar. Açılış bölümlerinin sırası değişmez.
+işlev av_ayir_hedef(d: &değişken KabukDisk,hedef: metin) -> sonuç<mantıksal,metin> {
+    değişken sec: tam32= -1;
+    değişken i: tam32=0;
+    için k: d.baglar {
+        eğer bm_esit(k.kayit.ad,hedef) ve av_altinda(hedef,"/mnt") ve
+             değil bm_esit(k.kayit.bolum.aygit,"ram") ve i!=d.kok { sec=i; }
+        i=i+1;
+    }
+    eğer sec<0 { ver hata("baglama noktasi bulunamadi"); }
+    değişken bos: mantıksal=yanlış;
+    güvensiz { bos=av_bag_dosyalari(sec olarak tam64,yanlış); }
+    eğer değil bos { ver hata("baglama noktasi mesgul"); }
+    değişken kalan: Dizi<KabukBag> = [];
+    i=0;
+    için k: d.baglar { eğer i!=sec { dizi_ekle(kalan,k); } i=i+1; }
+    d.baglar=kalan;
+    güvensiz { av_bag_dosyalari(sec olarak tam64,doğru); }
+    eğer bm_esit(d.cwd,hedef) veya av_altinda(d.cwd,hedef) { d.cwd="/"; }
+    kd_bag_degisti();
+    ver tamam(doğru);
 }
 
 // VirtIO-MMIO v2, DeviceID 25. Denetim ve çıkış kuyrukları eşzamanlı tüketilir.

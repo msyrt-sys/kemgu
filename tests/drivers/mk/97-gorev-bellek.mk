@@ -24,6 +24,15 @@ calistir_bm_arm_sinir: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_a
 
 calistir_bm_x86_sinir: $(X86_KAHIN_ON)
 	@python3 -B tools/kapi/konak.py yalniz:x86_64 tests/qemu tools -- tests/qemu/cekirdek_sinir_kahin.py x86
+
+# [D-1813..D-1815] ARM64 borusu, yazma akışı ve ayir: gerçek kabuk, kedi, bul ve ext2 bağları.
+.PHONY: calistir_arm_boru_ayir
+test_tumu: calistir_arm_boru_ayir
+kapi_sinifi_arm-qemu: calistir_arm_boru_ayir
+
+calistir_arm_boru_ayir: export KEMGU_ELF_ONBELLEK := 1
+calistir_arm_boru_ayir: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
+	@python3 -B tools/kapi/konak.py yalniz:aarch64 tests/qemu tools -- tests/qemu/arm_vfs_kahin.py
 endif
 
 include tests/drivers/mk/101-eszaman.mk

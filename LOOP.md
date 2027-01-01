@@ -7801,3 +7801,16 @@
 - Sinyal işleyicisi kurulamayan (yığını geçersiz) süreci çekirdek sonlandırır. O yolda `ks_sinyalle_sonlandir` dönüşü atılıyor, yarım kalan
   yazma konsola hiç çıkmıyordu. Başlatılamayan boru aşamasında da aynı kalıp vardı. Bütün yollar `ks_esitleme_bildir` kullanır.
 - **Kanıt:** `disk_hata_kahin.py --esitleme` (`calistir_bm_x86_disk_hata` içinde): USB'de bir dizin sektörüne kalıcı EIO, `oldur -KULLANICI1`.
+### D-1813 (02.01.2027) ARM64 borusu 4096 bayta kadar yazıyı bölmez
+- `afd_boru_bayt` boşluk kadar yazıp kısa dönüyordu. `bul` satırı ortadan kesip 2 ile çıkıyor, `kedi` 5 ile çıkabiliyordu. Artık yer
+  açılana dek bekler (x86_64 ile aynı). Daha büyük yazı sığdığı kadar gider, okuyan giderse −32 döner.
+- `kedi` ve `bul` kısa dönüşte kalanı da yazar (`kag_hepsini_yaz`).
+### D-1814 (02.01.2027) ARM64 yazma akışında son, akıştaki boydur
+- `sis_konumla(fd,0,2)` diskteki eski boyu veriyordu: 1000 bayt yazdıktan sonra 0 dönüyor, sonraki yazı dosyanın başını eziyordu.
+### D-1815 (02.01.2027) ARM64 `ayir <ad>` yalnız o bağı kaldırır
+- `/paylasim` dışındaki her ad, yazım hatası da, bütün bağları kaldırıp kabuğu bitiriyor ve makineyi durduruyordu. Artık yalnız `bagla` ile
+  eklenen `/mnt/<ad>` kalkar. Bilinmeyen ad ve açık dosyası olan bağ hata alır, hiçbir bağ değişmez. Adsız biçim eskisi gibidir.
+### D-1816 (02.01.2027) G821: ARM64'te boruyu bekleyen ebeveyn hazır çocuğu bir tık uyutuyordu (bulundu, kapandı)
+- Sıra payı ebeveyndeyken başlayan bekleyiş "iş yok" sayılıyor, çekirdek çocuk hazırken 10 ms uyuyordu. Boruda saniyede yaklaşık 100 kısa yazı
+  geçiyordu (`bul` 700 satırda 60 saniyeyi aşıyordu). Yeni başlayan bekleyiş bir tur daha döndürür, yinelenen bekleyiş yine uyutur.
+- **Kanıt (D-1813..D-1816):** `calistir_arm_boru_ayir`: gerçek kabuk, `kedi`, `bul`, ext2 bağları ve onarımları geri alan 7 bozma.

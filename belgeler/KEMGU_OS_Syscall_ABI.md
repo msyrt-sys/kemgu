@@ -23,8 +23,8 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 41 | ac | 2 | Yol, kip | Dosya tanımlayıcısı | x86_64, arm64 |
 | 42 | kapat | 1 | fd | 0 | x86_64, arm64 |
 | 43 | oku | 3 | fd, tampon, bayt kapasitesi | Okunan bayt, 0 dosya sonu | x86_64, arm64 |
-| 44 | yaz | 3 | fd, tampon, bayt sayısı | Yazılan bayt | x86_64, arm64 |
-| 45 | konumla | 3 | fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son | Yeni konum | x86_64, arm64 |
+| 44 | yaz | 3 | fd, tampon, bayt sayısı | Yazılan bayt. Boruya 4096 bayta kadar yazı bölünmez, yer açılana dek bekler. Okuyan kalmamışsa −32 | x86_64, arm64 |
+| 45 | konumla | 3 | fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son | Yeni konum. Yazma akışında son, akışa yazılan boydur | x86_64, arm64 |
 | 46 | bilgi | 2 | Yol, 32 baytlık Bilgi tamponu | 0 | x86_64, arm64 |
 | 47 | dizin_oku | 3 | Dizin fd'si, tampon, bayt kapasitesi | Yazılan bayt, 0 dizin sonu | x86_64, arm64 |
 | 48 | olustur_dizin | 1 | Yol | 0 | x86_64, arm64 |
