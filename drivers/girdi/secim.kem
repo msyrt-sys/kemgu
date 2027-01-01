@@ -14,8 +14,10 @@ genel işlev secim_tik(t: &değişken TikSecimi,yer: tam32,x: tam32,y: tam32,zam
 }
 genel işlev secim_sozcuk_mu(k: tam32) -> mantıksal {
     ver (k>=48 ve k<=57) veya (k>=65 ve k<=90) veya (k>=97 ve k<=122) veya
-        k==95 veya (k>=192 ve k<=687 ve k!=215 ve k!=247);
+        k==95 veya (k>=192 ve k<=879 ve k!=215 ve k!=247 ve (k<=687 veya secim_isaret_mi(k)));
 }
+// Birleşen işaret önündeki harfle tek harftir.
+genel işlev secim_isaret_mi(k: tam32) -> mantıksal { ver k>=768 ve k<=879; }
 genel işlev secim_sozcuk(xs: Dizi<tam32>,yer: tam32) -> MetinSecimi {
     eğer yer<0 veya yer>=dizi_boyut(xs) { ver MetinSecimi {bas:yer,son:yer}; }
     değişken bas: tam32=yer;
@@ -31,12 +33,19 @@ genel işlev secim_adim(xs: Dizi<tam32>,yer: tam32,sag: mantıksal,sozcuk: mant�
     değişken i: tam32=yer;
     eğer sag {
         eğer i>=n { ver n; }
-        eğer değil sozcuk { ver i+1; }
+        eğer değil sozcuk {
+            i=i+1;
+            iken i<n ve secim_isaret_mi(dizi_al(xs,i)) { i=i+1; }
+            ver i;
+        }
         iken i<n ve secim_sozcuk_mu(dizi_al(xs,i)) { i=i+1; }
         iken i<n ve değil secim_sozcuk_mu(dizi_al(xs,i)) { i=i+1; }
     } değilse {
         eğer i<=0 { ver 0; }
-        eğer değil sozcuk { ver i-1; }
+        eğer değil sozcuk {
+            iken i>1 ve secim_isaret_mi(dizi_al(xs,i-1)) { i=i-1; }
+            ver i-1;
+        }
         iken i>0 ve değil secim_sozcuk_mu(dizi_al(xs,i-1)) { i=i-1; }
         iken i>0 ve secim_sozcuk_mu(dizi_al(xs,i-1)) { i=i-1; }
     }

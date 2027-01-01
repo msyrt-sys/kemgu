@@ -1,6 +1,6 @@
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_etkin_yaz, du_belge_ekle, du_belge_sec,
     du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_tus, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_sonraki_eslesme, du_degistir, du_goto, DU_GECMIS_SINIRI };
-kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_indeks_kur, du_satir_bas, du_satir, du_sutun };
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_harf_ileri, du_harf_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_indeks_kur, du_satir_bas, du_satir, du_sutun };
 kullan drivers::duzenle::renk::{ DuRenkAlani, DuRenkDurumu, du_renk_durumu, du_renkler };
 kullan drivers::ortak::utf8::{ utf8_coz };
 
@@ -343,8 +343,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 değilse eğer ctrl ve (kod == 33 veya kod == 48 veya kod == 35 veya kod == 34) {
                     ileti=du_ara_komutu(&değişken t,&değişken gecmis,kod,katla,p,sat,sut,yol,numara);
                 }
-                değilse eğer kod == 331 { t.yer=du_geri(&değişken t,t.yer); }
-                değilse eğer kod == 333 { t.yer=du_ileri(&değişken t,t.yer); }
+                değilse eğer kod == 331 { t.yer=du_harf_geri(&değişken t,t.yer); }
+                değilse eğer kod == 333 { t.yer=du_harf_ileri(&değişken t,t.yer); }
                 değilse eğer kod == 327 { t.yer=du_bas(&değişken t,t.yer); }
                 değilse eğer kod == 335 { t.yer=du_son(&değişken t,t.yer); }
                 değilse eğer kod == 328 { du_dikey(&değişken t,-1); }
@@ -352,7 +352,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 değilse eğer kod == 329 { du_dikey(&değişken t,1-sat); }
                 değilse eğer kod == 337 { du_dikey(&değişken t,sat-1); }
                 değilse eğer kod == 14 veya kod == 339 { değişken bas: tam32 = t.yer; değişken son: tam32 = t.yer;
-                    eğer kod == 14 { bas=du_geri(&değişken t,bas); } değilse { son=du_ileri(&değişken t,son); }
+                    eğer kod == 14 { bas=du_geri(&değişken t,bas); } değilse { son=du_harf_ileri(&değişken t,son); }
                     du_tus(&değişken t,&değişken gecmis,bas,son,0); }
                 değilse eğer kod == 28 veya un >= 32 {
                     değişken harf: tam32=un olarak tam32; eğer kod==28 { harf=10; }

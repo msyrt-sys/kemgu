@@ -1,0 +1,32 @@
+// Birleşen işaret (U+0300–036F) önündeki harfin parçasıdır.
+kullan drivers::girdi::secim::{ MetinSecimi, secim_sozcuk, secim_adim };
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_harf_ileri, du_harf_geri, du_imlec_sozcugu, du_sozcuk_adim };
+
+küresel değişken kusur: tam32=0;
+işlev esit(ad: metin,goren: tam32,beklenen: tam32) {
+    eğer goren==beklenen { ver; }
+    güvensiz { kusur=kusur+1; }
+    yazdir(metin_birlestir(metin_birlestir(metin_birlestir(ad," beklenen ["),tam_metin(beklenen olarak tam64)),
+        metin_birlestir(metin_birlestir("] gelen [",tam_metin(goren olarak tam64)),"]")));
+}
+işlev main() -> tam32 {
+    // kafe + U+0301 + k, boşluk, a
+    değişken xs: Dizi<tam32> = [107,97,102,101,769,107,32,97];
+    değişken s: MetinSecimi=secim_sozcuk(xs,1);
+    esit("sozcuk bas",s.bas,0); esit("sozcuk son",s.son,6);
+    esit("sag",secim_adim(xs,3,doğru,yanlış),5); esit("sol",secim_adim(xs,5,yanlış,yanlış),3);
+    esit("sag duz",secim_adim(xs,0,doğru,yanlış),1); esit("sol duz",secim_adim(xs,1,yanlış,yanlış),0);
+    esit("sag uc",secim_adim(xs,8,doğru,yanlış),8); esit("sozcuk adim",secim_adim(xs,0,doğru,doğru),7);
+    değişken t: DuTampon=du_bos();
+    t.veri=[107,97,102,101,204,129,107,32,195,167,10,204,129,97]; t.boy=14;
+    değişken d: MetinSecimi=du_imlec_sozcugu(&değişken t,1);
+    esit("du bas",d.bas,0); esit("du son",d.son,7);
+    esit("du sag",du_harf_ileri(&değişken t,3),6); esit("du sol",du_harf_geri(&değişken t,6),3);
+    esit("du iki bayt",du_harf_ileri(&değişken t,8),10); esit("du iki bayt sol",du_harf_geri(&değişken t,10),8);
+    // Satır sonu harf değildir, başındaki işaret ona bağlanmaz.
+    esit("du satir",du_harf_ileri(&değişken t,10),11); esit("du satir sol",du_harf_geri(&değişken t,13),11);
+    esit("du uc",du_harf_ileri(&değişken t,14),14); esit("du sifir",du_harf_geri(&değişken t,0),0);
+    esit("du sozcuk",du_sozcuk_adim(&değişken t,0,doğru),8);
+    güvensiz { eğer kusur==0 { yazdir("BIRLESIK HARF OK"); ver 0; } }
+    ver 1;
+}
