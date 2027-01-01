@@ -13,7 +13,7 @@ genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
     eğer b < -1 { ileti = "okuma hatasi"; }
     eğer değil bitti {
         değişken n: tam32 = dizi_boyut(t);
-        eğer b == 10 ve n > 0 { eğer dizi_al(t, n - 1) == 13 { n = n - 1; } }   // [D-1781] LF'siz CR veridir
+        eğer n > 0 { eğer dizi_al(t, n - 1) == 13 { n = n - 1; } }
         satir = değer(metin_baytlardan(t, 0, n));
     }
     eşleş surdur(d, metin_uzunluk(ileti) == 0, ileti) {

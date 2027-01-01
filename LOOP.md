@@ -7849,10 +7849,9 @@
 - **Kilit, semafor, bariyer:** TSan (üretilen IR de araçlı), ASan ve düz koşumda temiz: 7 iş parçacığı × 5000 kilit, 1 ve 3 izinli semafor, 4 katılımcı × 2000 tur bariyer, `bekle`den çıkarken
   `yok_et` × 3000. Eşzamanlama kaldırılınca TSan üçünde de yarış bildirdi. Bırakılmış tutamaç, çift `yok_et`, tutulan kilidi yeniden alma ve silme paniktir. Kusur yok.
 
-### D-1781 (01.01.2027) Satır okumada yalnız CRLF'nin CR'si atılır
-- [x] G786 [K]: `satir_oku` ve `oku_satirlar` LF ile bitmeyen son satırın sonundaki CR'yi siliyordu (`"d\r"` → `"d"`): veri kaybı. Artık LF'ye bitişik olmayan CR veridir.
-  D-1117 bu atmayı bilinçli kural saymış, D-1323 de
-  kusur bildirimini o yüzden reddetmişti; **o kural bu kararla kalktı** (02.01 denetimi). Eski davranış `test/inceleme/11` örneğinde, `dosya119`da, `kit232` ve lig modellerinde beklenen diye yazılıydı; hepsi yeni kurala geçti. Küçük, 256 KB üstü ve açık dosya yolları aynı örneklerle sınanır; 4 bozma kırmızı.
+### D-1781 (02.01.2027) Satır okumada son satırın CR'si: D-1117 kuralı yerinde kaldı
+- [x] G786 [K]: 01.01 denetimi, `satir_oku` ve `oku_satirlar`ın LF ile bitmeyen son satırın sonundaki CR'yi atmasını kusur saydı ve davranış değiştirildi (fc5d32eb2). Bu, D-1117'de bilinçli konmuş,
+  D-1323'te yeniden onaylanmış bir kuraldır; kullanıcı kararı olmadan değişmez, bu yüzden değişiklik geri alındı. Kural değişecekse fc5d32eb2 yeniden uygulanabilir.
 
 ### D-1782 (01.01.2027) `stdlib::kripto::blake3` tek başına içe alınır
 - [x] G787 [K]: modül yalnız `karma.kem` ile birleştirilince derleniyordu (T002) ve `blake3_bayt` `genel` değildi (T041). İlkeller `karma.kem`den `blake3.kem`e taşındı; dışa yalnız `blake3_bayt`

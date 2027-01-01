@@ -30,27 +30,9 @@ def yaz(p, s):
     p.write_text(s, encoding='utf-8', newline='')
 
 
-def satir_kurali(s):
-    """[D-1781] Eski gövde LF'siz son satırın CR'sini de atıyordu. Kural bilerek değişti: eşlik kalan davranışı ölçer."""
-    lf = '        eğer veri[n - 1] == 10 { n = n - 1; }\n'
-    cr = '        eğer n > 0 ve veri[n - 1] == 13 { n = n - 1; }\n'
-    if s.count(lf + cr) != 1:
-        raise ValueError('eski satir_oku')
-    s = s.replace(lf + cr, lf[:-2] + cr.strip() + ' }\n')
-    bicim = [('        eğer baytlar[n - 1] == 13 { son = son - 1; }\n', ''),
-             ('eğer son > bas ve (baytlar[son - 1]', 'eğer i < n ve son > bas ve (baytlar[son - 1]')]
-    if sum(s.count(x) for x, _ in bicim) != 1:
-        raise ValueError('eski oku_satirlar')
-    for x, y in bicim:
-        s = s.replace(x, y)
-    return s
-
-
 def kaynak(ad, eski):
     p = 'stdlib/' + ad + '.kem'
     s = sp.check_output(['git', 'show', TABAN + ':' + p]).decode() if eski else oku(p)
-    if eski and ad == 'dosya':
-        s = satir_kurali(s)
     if ad == uyum.SIF:
         return s.replace('stdlib::kripto::cekirdek::sifre_cekirdek', 'sifre_cekirdek')
     return re.sub(r'^kullan stdlib::.*?;$', '', s, flags=re.M)

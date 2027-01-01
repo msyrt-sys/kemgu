@@ -549,29 +549,17 @@ işlev satirlar_dene(yol: metin, kip: metin) -> metin {
         }
     }
 }
-işlev liste_dene(yol: metin) -> metin {
-    eşleş oku_satirlar(yol) {
-        tamam(l) => { değişken s: metin = ""; için x: l { s = metin_birlestir(metin_birlestir(s, x), "|"); } ver s; }
-        hata(e) => { ver metin_birlestir("!", e); }
-    }
-}
 işlev acik_dosya() -> tam32 {
     değişken yol: metin = "build/_stdlib_dosya_acik.txt";
-    değişken cr: metin = kod_metin(13);
     değişken h: tam32 = 0;
     h = h + mesaj_bekle("yaz", "iyi", yaz_dene(yol, "yazma"));
     h = h + mesaj_bekle("yaz (ekleme)", "iyi", yaz_dene(yol, "ekleme"));
     h = h + mesaj_bekle("oku", "bir çok|bir çok|.", satirlar_dene(yol, "okuma"));
     h = h + mesaj_bekle("okuma kipinde yaz", "yaz!yazma hatasi", yaz_dene(yol, "okuma"));
     h = h + mesaj_bekle("yazma kipinde oku", "!okuma hatasi", satirlar_dene(yol, "ekleme"));
-    // a CRLF · boş · ç CR d CR (satır sonu yok). [D-1781] LF'siz CR veridir, son satırda da.
+    // a CRLF · boş · ç CR d CR (satır sonu yok)
     h = h + tamam_bekle("ikili", ikili_yaz(yol, [97, 13, 10, 10, 195, 167, 13, 100, 13]));
-    h = h + mesaj_bekle("satır uçları", metin_birlestir(metin_birlestir("a||ç", cr), metin_birlestir(metin_birlestir("d", cr), "|.")), satirlar_dene(yol, "okuma"));
-    h = h + mesaj_bekle("satır uçları (liste)", metin_birlestir(metin_birlestir("a||ç", cr), metin_birlestir(metin_birlestir("d", cr), "|")), liste_dene(yol));
-    // CR CR LF: yalnız LF'ye bitişik CR atılır; tek başına CR bir satırdır.
-    h = h + tamam_bekle("ikili cr", ikili_yaz(yol, [97, 13, 13, 10, 13]));
-    h = h + mesaj_bekle("yalnız cr", metin_birlestir(metin_birlestir("a", cr), metin_birlestir(metin_birlestir("|", cr), "|.")), satirlar_dene(yol, "okuma"));
-    h = h + mesaj_bekle("yalnız cr (liste)", metin_birlestir(metin_birlestir("a", cr), metin_birlestir(metin_birlestir("|", cr), "|")), liste_dene(yol));
+    h = h + mesaj_bekle("satır uçları", metin_birlestir(metin_birlestir("a||ç", kod_metin(13)), "d|."), satirlar_dene(yol, "okuma"));
     h = h + tamam_bekle("ikili nul", ikili_yaz(yol, [97, 10, 98, 0, 99, 10, 100, 10]));
     h = h + mesaj_bekle("nul satırı", "a|!satirda NUL bayti var", satirlar_dene(yol, "okuma"));
     h = h + tamam_bekle("boş içerik", yaz_metin(yol, ""));
@@ -609,9 +597,6 @@ işlev buyuk_dosya() -> tam32 {
     dizi_ekle(d, 10); dizi_ekle(d, 195); dizi_ekle(d, 167);
     h = h + tamam_bekle("büyük ek", ikili_yaz(yol, d));
     h = h + mesaj_bekle("büyük yarım satır", "65538:|ç", buyuk_sonu(yol));
-    dizi_ekle(d, 13);
-    h = h + tamam_bekle("büyük ek cr", ikili_yaz(yol, d));
-    h = h + mesaj_bekle("büyük yarım satır cr", metin_birlestir("65538:|ç", kod_metin(13)), buyuk_sonu(yol));
     d[200000] = 0;
     h = h + tamam_bekle("büyük nul", ikili_yaz(yol, d));
     değişken büyük = buyuk_sonu(yol);

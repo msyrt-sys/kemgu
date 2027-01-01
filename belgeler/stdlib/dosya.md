@@ -237,7 +237,6 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin>
 
 Her satırın sonundaki LF veya CRLF ayracını çıkarır. Aradaki boş
 satırları korur. Sondaki LF yeni bir boş satır oluşturmaz.
-LF'ye bitişik olmayan CR veridir ve korunur, son satırın sonunda da.
 
 **Örnek**
 
