@@ -211,6 +211,12 @@ isb"# girdi("r",hedef) bozulan("~{memory}") } }
     ver doğru;
 }
 
+// [D-1810] Sayaç farkını mikrosaniyeye çevir. Tam saniyeler ayrı çarpılır: tek çarpım 1 GHz'te 2,6 saatte
+// işaretli 64 biti aşar, MHz'e bölmek de 62,5 MHz gibi kesirli saatte yavaş yavaş kayar.
+çıplak işlev kz_mikrosaniye(tik: tam64, hz: tam64) -> tam64 {
+    eğer hz <= 0 { ver 0; }
+    ver tik/hz*1000000+(tik%hz)*1000000/hz;
+}
 çıplak işlev kz_cntfrq() -> tam64 {
     değişken x: tam64 = 0;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, cntfrq_el0"# çıktı("=r", &x) } }

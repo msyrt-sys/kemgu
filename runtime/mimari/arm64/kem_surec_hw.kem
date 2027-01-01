@@ -962,7 +962,9 @@ sabit AEL_OKSUZ: tam64= -1;
     eğer num==10 { kg_yaz64(sp,kem_tik_oku()); ver 0; }
     eğer num==14 {
         değişken bitti: tam64=1;
-        eğer ael_bul(kg_oku64(sp))!=0 { bitti=0; }
+        // Bitmiş çocuğun kaydı, ebeveyn çıkış kodunu alana dek durur (durum 4). Yaşıyor sayılmaz.
+        değişken hedef: tam64=ael_bul(kg_oku64(sp));
+        eğer hedef!=0 ve kg_oku64(hedef+24)!=4 { bitti=0; }
         kg_yaz64(sp,bitti); ver 0;
     }
     eğer num==97 {
@@ -1208,7 +1210,7 @@ işlev ael_cikti(r: tam64) -> Dizi<dtam8> {
             memcpy((p+24) olarak *tam8,(kg_oku64(r+144)+128) olarak *tam8,72);
             eğer boy==112 {
                 kg_yaz64(p+96,kg_oku64(r+136)+9);
-                kg_yaz64(p+104,kg_oku64(r+48)*1000000/kz_cntfrq());
+                kg_yaz64(p+104,kz_mikrosaniye(kg_oku64(r+48),kz_cntfrq()));
             }
             p=p+boy; adet=adet+1;
         }

@@ -1,0 +1,115 @@
+// [D-1810] Çekirdeğin sınır ve zaman denetimleri, üretim kaynağının içinde doğrudan çağrılır.
+// cekirdek_sinir_kahin.py her satırı elle yazılmış beklenen değerle karşılaştırır.
+//   DOSYA  17/18: sığmayan boy ve bozuk inode, pencerenin ardındaki bayt değişmez
+//   PENCERE 26 ve işaretçi denetimi: boş aralık, pencere sonu, sarma
+//   DURUM  14: yaşayan süreç 0, bitmiş ya da olmayan 1
+//   ELF    (ARM64) bölüm boyu, eksi dosya uzunluğu ve ofseti, okunamayan başlık
+//   ZAMAN  (ARM64) tik -> mikrosaniye çevirisi ve onu kullanan iki sistem çağrısı
+çıplak işlev cs_yaz(s: metin) {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) { kis_bayt(metin_bayt(s,i) olarak tam32); i = i + 1; }
+}
+çıplak işlev cs_sayi(n: tam64) {
+    değişken v: tam64 = n;
+    eğer v < 0 { kis_bayt(45); v = 0 - v; }
+    eğer v >= 10 { cs_sayi(v / 10); }
+    kis_bayt(((v % 10) olarak tam32) + 48);
+}
+çıplak işlev cs_de(ad: metin,v: tam64) { cs_yaz("CS "); cs_yaz(ad); cs_yaz(" "); cs_sayi(v); cs_yaz_son(); }
+çıplak işlev cs_yaz_son() { kis_bayt(10); }
+
+küresel değişken cs_disk: tam64 = 0;
+çıplak işlev cs_doldur(p: tam64,n: tam32,b: tam32) {
+    değişken i: tam32 = 0;
+    iken i < n { kis_buf_yaz8(p,i,b); i = i + 1; }
+    kis_buf_yaz8(p,n,0);
+}
+// Pencerenin hemen ardındaki 4 KiB nöbetçidir.
+çıplak işlev cs_nobet_kur() {
+    değişken i: tam32 = 0;
+    iken i < 4096 { kis_buf_yaz8(kg_kul_max(),i,90); i = i + 1; }
+}
+çıplak işlev cs_nobet_bozuk() -> tam64 {
+    değişken i: tam32 = 0; değişken n: tam64 = 0;
+    iken i < 4096 { eğer kis_buf_oku8(kg_kul_max(),i) != 90 { n = n + 1; } i = i + 1; }
+    ver n;
+}
+çıplak işlev cs_inode_boyu(boy: tam32) -> tam32 {
+    eğer vblk_oku(cs_disk,MFS_INODE_BLK) != 0 { ver -1; }
+    vblk_data_yaz(16,(boy & 255) olarak dtam8);
+    vblk_data_yaz(17,((boy >> 8) & 255) olarak dtam8);
+    vblk_data_yaz(18,((boy >> 16) & 255) olarak dtam8);
+    vblk_data_yaz(19,((boy >> 24) & 255) olarak dtam8);
+    ver vblk_yaz(cs_disk,MFS_INODE_BLK);
+}
+çıplak işlev cs_bozuk_oku(ad: metin,boy: tam32,bd: tam64,t: tam64) {
+    cs_nobet_kur();
+    kis_buf_yaz8(t,0-1,91);
+    eğer cs_inode_boyu(boy) != 0 { cs_yaz("CS DISK HATA"); cs_yaz_son(); }
+    değişken r: tam64 = kem_syscall_kul(18,bd,t);
+    değişken bozuk: tam64 = cs_nobet_bozuk();
+    eğer kis_buf_oku8(t,0-1) != 91 { bozuk = bozuk + 1; }
+    cs_de(ad,r); cs_de("nobet",bozuk);
+}
+çıplak işlev cs_dosya() {
+    değişken bd: tam64 = kg_kul_min() + 4096;
+    değişken v: tam64 = kg_kul_min() + 8192;
+    değişken t: tam64 = kg_kul_max() - 512;
+    cs_doldur(bd,4,75);
+    eğer vblk_kur(cs_disk) != 0 veya mfs_format(cs_disk) != 0 { cs_yaz("CS DISK HATA"); cs_yaz_son(); }
+    cs_doldur(v,511,98); cs_de("yaz511",kem_syscall_kul(17,bd,v));
+    cs_doldur(v,512,99); cs_de("yaz512",kem_syscall_kul(17,bd,v));
+    cs_doldur(v,4000,100); cs_de("yaz4000",kem_syscall_kul(17,bd,v));
+    // Reddedilen yazma eski dosyayı değiştirmez. Tam 512 baytlık tampon pencerenin sonuna sığar.
+    cs_nobet_kur();
+    cs_de("oku511",kem_syscall_kul(18,bd,t));
+    cs_de("ilk",kis_buf_oku8(t,0) olarak tam64);
+    cs_de("sonbayt",kis_buf_oku8(t,510) olarak tam64);
+    cs_de("bitis",kis_buf_oku8(t,511) olarak tam64);
+    cs_de("nobet",cs_nobet_bozuk());
+    cs_de("tampon511",kem_syscall_kul(18,bd,t+1));
+    değişken k: dtam8 = 75 olarak dtam8;
+    cs_de("mfs512",mfs_dosya_yaz(cs_disk,k,k,k,k,512) olarak tam64);
+    cs_de("mfs512oku",mfs_dosya_oku(cs_disk,k,k,k,k) olarak tam64);
+    cs_de("sys512",kem_syscall_kul(18,bd,t-4096));
+    cs_de("mfs513",mfs_dosya_yaz(cs_disk,k,k,k,k,513) olarak tam64);
+    cs_de("mfseksi",mfs_dosya_yaz(cs_disk,k,k,k,k,0-1) olarak tam64);
+    cs_de("mfskaldi",mfs_dosya_oku(cs_disk,k,k,k,k) olarak tam64);
+    cs_bozuk_oku("bozuk512",512,bd,t);
+    cs_bozuk_oku("bozuk4000",4000,bd,t);
+    cs_bozuk_oku("bozukeksi",0-1,bd,t);
+    cs_de("mfsbozuk",mfs_dosya_oku(cs_disk,k,k,k,k) olarak tam64);
+}
+çıplak işlev cs_pencere() {
+    değişken a: tam64 = kg_kul_min(); değişken u: tam64 = kg_kul_max();
+    değişken ust: tam64 = 9223372036854775807;
+    cs_de("tam",kg_user_yaz_ptr_gecerli(a,u-a) olarak tam64);
+    cs_de("sonbir",kg_user_yaz_ptr_gecerli(u-1,1) olarak tam64);
+    cs_de("sonbes",kg_user_yaz_ptr_gecerli(u-512,512) olarak tam64);
+    cs_de("bos",kg_user_yaz_ptr_gecerli(a,0) olarak tam64);
+    cs_de("eksi",kg_user_yaz_ptr_gecerli(a,0-1) olarak tam64);
+    cs_de("sonda",kg_user_yaz_ptr_gecerli(u,1) olarak tam64);
+    cs_de("sondabos",kg_user_yaz_ptr_gecerli(u,0) olarak tam64);
+    cs_de("asan",kg_user_yaz_ptr_gecerli(u-1,2) olarak tam64);
+    cs_de("alt",kg_user_yaz_ptr_gecerli(a-1,1) olarak tam64);
+    cs_de("sarar",kg_user_yaz_ptr_gecerli(u-1,ust) olarak tam64);
+    cs_de("uzak",kg_user_yaz_ptr_gecerli(ust,1) olarak tam64);
+    cs_nobet_kur();
+    cs_de("satirbos",kem_syscall_kul(26,u,0)); cs_de("nobet",cs_nobet_bozuk());
+    kis_buf_yaz8(u-1,0,91);
+    cs_de("satirsifir",kem_syscall_kul(26,u-1,0)); cs_de("korunan",kis_buf_oku8(u-1,0) olarak tam64);
+    // Girdi yok: EOF. Bir baytlık alana yalnız kendi sonlandırıcısı yazılabilir.
+    cs_de("satirbir",kem_syscall_kul(26,u-1,1)); cs_de("nobet",cs_nobet_bozuk());
+}
+çıplak işlev cs_kos() {
+    cs_disk = vblk_bul();
+    cs_dosya(); cs_pencere(); cs_mimari();
+}
+işlev main() -> tam32 {
+    cs_yaz("CS BASLADI"); cs_yaz_son();
+    eğer değil cs_hazirla() { cs_yaz("CS HAZIRLIK HATA"); cs_yaz_son(); ver 1; }
+    cs_kos();
+    cs_yaz("CS SON"); cs_yaz_son();
+    iken 1 == 1 { }
+    ver 0;
+}

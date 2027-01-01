@@ -12,9 +12,9 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 11 | pid | 0 | | Geçerli görev kimliği | x86_64, arm64 |
 | 12 | eski_spawn | 1 | EL0 giriş adresi | Görev kimliği | arm64 |
 | 13 | cik | 1 | Çıkış kodu, eski görev kipinde yok sayılır | C1 süreç kipinde dönmez | x86_64, arm64 |
-| 14 | durum | 1 | Görev kimliği | 0 canlı, 1 bitmiş veya yok | x86_64, arm64 |
-| 17 | eski_dosya_yaz | 2 | NUL sonlu ad ve içerik | Yazılan bayt veya eski hata | x86_64, arm64 |
-| 18 | eski_dosya_oku | 2 | NUL sonlu ad ve 512 baytlık tampon | Okunan bayt veya eski hata | x86_64, arm64 |
+| 14 | durum | 1 | Görev kimliği | 0 canlı, 1 bitmiş (çıkış kodu henüz alınmamış olsa da) veya yok | x86_64, arm64 |
+| 17 | eski_dosya_yaz | 2 | NUL sonlu ad ve içerik (en çok 511 bayt) | Yazılan bayt veya eski hata. Daha uzun içerik −1 alır ve diske yazılmaz. | x86_64, arm64 |
+| 18 | eski_dosya_oku | 2 | NUL sonlu ad ve 512 baytlık tampon | Okunan bayt veya eski hata. 511 bayttan uzun dosya −1 alır. | x86_64, arm64 |
 | 24 | eski_ag_yolla | 2 | Ethernet çerçevesi ve bayt sayısı | Yollanan bayt veya eski hata | arm64 C |
 | 25 | eski_ag_oku | 2 | Tampon, bayt kapasitesi | Alınan bayt veya eski hata | arm64 C |
 | 26 | eski_satir_oku | 2 | Tampon, bayt kapasitesi | Okunan bayt veya eski hata | x86_64, arm64 |

@@ -739,6 +739,33 @@ tests/qemu/bellek111.py	40	test/kullanici/masaustu.kem	-	işlev kullanici_main(	
 tests/qemu/bellek111.py	40	test/kullanici/nc.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111	tam	evet	-
 tests/qemu/bellek111.py	40	test/kullanici/ssh.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111	tam	evet	-
 tests/qemu/bellek111.py	42	tests/qemu/bellek111.kem.in	nc	sis_tus_bekle(p)	0	1	calistir_bellek111	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	42	build/kem_os_comb.kem	-	        eğer n > 511 { ver 0 - 1; }\n		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	42	build/kem_os_x86_comb.kem	-	        eğer n > 511 { ver 0 - 1; }\n		1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	43	build/kem_os_comb.kem	-	boyut < 0 veya boyut > 511 { ver 0 - 1; }	boyut < 0 { ver 0 - 1; }	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	43	build/kem_os_x86_comb.kem	-	boyut < 0 veya boyut > 511 { ver 0 - 1; }	boyut < 0 { ver 0 - 1; }	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	44	build/kem_os_comb.kem	-	    eğer boyut < 0 veya boyut > 512 { ver 0 - 4; }		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	44	build/kem_os_x86_comb.kem	-	    eğer boyut < 0 veya boyut > 512 { ver 0 - 4; }		1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	45	build/kem_os_comb.kem	-	    eğer boyut < 0 veya boyut > 512 { ver 0 - 7; }		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	45	build/kem_os_x86_comb.kem	-	    eğer boyut < 0 veya boyut > 512 { ver 0 - 7; }		1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	46	build/kem_os_comb.kem	-	    eğer len < 1 { ver 0; }		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	46	build/kem_os_x86_comb.kem	-	    eğer len < 1 { ver 0; }		1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	47	build/kem_os_comb.kem	-	    eğer p >= kg_kul_max() { ver 0; }           // pencere sonu	//	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	47	build/kem_os_x86_comb.kem	-	    eğer p >= kg_kul_max() { ver 0; }           // pencere sonu	//	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	48	build/kem_os_comb.kem	-	len > kg_kul_max() - p {	(p + len) > kg_kul_max() {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	48	build/kem_os_x86_comb.kem	-	len > kg_kul_max() - p {	(p + len) > kg_kul_max() {	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	49	build/kem_os_comb.kem	-	len > kg_kul_max() - p {	(p + len) > kg_kul_max() {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	49	build/kem_os_x86_comb.kem	-	len > kg_kul_max() - p {	(p + len) > kg_kul_max() {	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	50	build/kem_os_x86_comb.kem	-	        eğer hedef<0 { ver 1; }\n	        ver 1;\n	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	51	build/kem_os_x86_comb.kem	-	durum==KXS_BITTI veya durum==KXS_OLDURULDU { ver 1; }	durum==KXS_OLDURULDU { ver 1; }	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	53	build/kem_os_comb.kem	-	hedef!=0 ve kg_oku64(hedef+24)!=4 { bitti=0; }	hedef!=0 { bitti=0; }	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	54	build/kem_os_comb.kem	-	rel > KELF_2MB veya msz > KELF_2MB - rel {	(rel + msz) > KELF_2MB {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	55	build/kem_os_comb.kem	-	fsz < 0 veya fsz > msz {	fsz > msz {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	56	build/kem_os_comb.kem	-	            eğer ofs < 0 { ver 0; }		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	57	build/kem_os_comb.kem	-	 veya (phoff < 0) {	 {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	58	build/kem_os_comb.kem	-	        eğer kelf_sektor_hazirla(base, ph) != 0 { ver 0; }\n		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	59	build/kem_os_comb.kem	-	kz_mikrosaniye(kg_oku64(r+48),kz_cntfrq())	kg_oku64(r+48)*1000000/kz_cntfrq()	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	60	build/kem_os_comb.kem	-	kg_yaz64(p+64,kz_mikrosaniye(kgic_sayac(),kz_cntfrq()))	kg_yaz64(p+64,kgic_sayac()/(kz_cntfrq()/1000000))	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	62	build/kem_os_comb.kem	-	tik/hz*1000000+(tik%hz)*1000000/hz	tik*1000000/hz	1	calistir_bm_arm_sinir	tam	evet	-
 tests/qemu/cizim135.py	55	test/kullanici/masaustu.kem	hazırlanmış	değil tam_kare ve h.taban!=0 ve t.iskelet	yanlış	1	olc_masa135	dışarıda	evet	-
 tests/qemu/cizim135.py	56	test/kullanici/masaustu.kem	hazırlanmış	değişken fark: mantıksal=h.taban!=0 ve t.geri==0;	değişken fark: mantıksal=yanlış;	1	olc_masa135	dışarıda	evet	-
 tests/qemu/cizim135.py	57	test/kullanici/masaustu.kem	hazırlanmış	değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve t.geri==0	değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve (kod==329 veya kod==337) ve mod==0 ve t.belge.girdi==0 ve t.geri==0	1	olc_masa135	dışarıda	evet	-

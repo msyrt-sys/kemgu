@@ -59,10 +59,8 @@ sabit KG_STK2: tam64 = 52428800;          // 0x03200000: görev2 yığın tepesi
 // 2 MiB pencere [0x54000000, 0x54200000) (kmmu_as_olustur PD[160]; kod sayfa 0, yığın 511).
 sabit KG_USER_MIN: tam64 = 1409286144;   // 0x54000000
 sabit KG_USER_MAX: tam64 = 1411383296;   // 0x54200000
-sabit KG_USER_BOY: tam64 = 2097152;      // 2 MiB
 çıplak işlev kg_kul_min() -> tam64 { ver KG_USER_MIN; }
 çıplak işlev kg_kul_max() -> tam64 { ver KG_USER_MAX; }
-çıplak işlev kg_kul_boy() -> tam64 { ver KG_USER_BOY; }
 sabit KX_SIS_ABI_SURUMU: tam64 = 40;
 sabit KX_HATA_NOSYS: tam64 = 38;
 

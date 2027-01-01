@@ -4900,6 +4900,16 @@ işlev av_elf_cocuk(d: &değişken KabukDisk,r: tam64,yol: tam64,adresler: tam64
     güvensiz { eğer kas_adet>1 { ver kas_adet; } }
     ver 1;
 }
+çıplak işlev av_islemci_kaydi(no: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer no<0 veya no>=av_islemci_sayisi() veya n<64 { ver -22; }
+    değişken boy: tam64=64; eğer n>=80 { boy=80; }
+    eğer değil afd_aralik(p,boy,doğru) { ver -14; }
+    memset(p olarak *tam8,0,boy);
+    kg_yaz64(p,no);
+    eğer no==0 { kg_yaz64(p+16,kem_tik_oku()); }
+    eğer boy==80 { kg_yaz64(p+64,kz_mikrosaniye(kgic_sayac(),kz_cntfrq())); }
+    ver 0;
+}
 işlev av_elf_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     eğer av_elf_cocuk_mu(num) {
         eğer num==67 ve kg_oku64(r+112)==0 { ver -13; }
@@ -4961,14 +4971,7 @@ işlev av_elf_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: ta
     eğer num==92 { ver kak_sahip()-1; }
     eğer num==93 { eğer a!= -1 ve a!=kak_sahip()-1 { ver -22; } ver 0; }
     eğer num==94 {
-        eğer a<0 veya a>=av_islemci_sayisi() veya c<64 { ver -22; }
-        değişken boy: tam64=64; eğer c>=80 { boy=80; }
-        eğer değil afd_aralik(b,boy,doğru) { ver -14; }
-        güvensiz { memset(b olarak *tam8,0,boy); }
-        kg_yaz64(b,a);
-        eğer a==0 { kg_yaz64(b+16,kem_tik_oku()); }
-        eğer boy==80 { kg_yaz64(b+64,kgic_sayac()/(kz_cntfrq()/1000000)); }
-        ver 0;
+        ver av_islemci_kaydi(a,b,c);
     }
     eğer num==101 { ver kg_oku64(kg_oku64(r+144)+208); }
     eğer num==102 {

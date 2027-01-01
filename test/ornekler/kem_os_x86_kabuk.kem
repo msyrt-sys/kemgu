@@ -2559,6 +2559,10 @@ işlev ks_sinyalle_sonlandir(y: tam64,b: &değişken KsvBaglam,kod: tam64) -> ta
 işlev ks_sonlandir(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     ver ks_sinyalle_sonlandir(y,b,KSV_SONLANDIR);
 }
+// [D-1812] Ölen sürecin yazdıkları diske işlenemediyse, onu hangi yol sonlandırırsa sonlandırsın söyle.
+işlev ks_esitleme_bildir(r: tam64) {
+    eğer r<0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
+}
 işlev ks_kapanis(p: &değişken KsKabukSureci) -> sonuç<mantıksal,metin> {
     değişken y: tam64=0;
     iken y<KXS_YUVA_ADEDI {
@@ -2742,7 +2746,7 @@ işlev ks_olay(p: &değişken KsKabukSureci,y: tam64,cok: mantıksal,
             eğer girdi == 2 {
                 ekran_cift_yaz("^C");
                 p.tuzak_kesildi=doğru;
-                eğer ks_sonlandir(y,&değişken b) < 0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
+                ks_esitleme_bildir(ks_sonlandir(y,&değişken b));
                 dizi_yaz(p.baglamlar,i,b); ver doğru;
             }
             eğer girdi==3 ve p.beklenen==y { dizi_yaz(p.duraklar,i,-1); }
@@ -2752,7 +2756,7 @@ işlev ks_olay(p: &değişken KsKabukSureci,y: tam64,cok: mantıksal,
         eğer b.sinyal.bekleyen!=0 veya b.sinyal.donuyor {
             değişken sinyal: tam64=ks_sinyal_hazirla(y,&değişken b,cok);
             eğer sinyal!=0 {
-                ks_sinyalle_sonlandir(y,&değişken b,sinyal); ks_arka_bitti(p,y);
+                ks_esitleme_bildir(ks_sinyalle_sonlandir(y,&değişken b,sinyal)); ks_arka_bitti(p,y);
                 dizi_yaz(p.baglamlar,i,b); ver doğru;
             }
         }
@@ -2793,7 +2797,7 @@ işlev ks_aday(p: &değişken KsKabukSureci,b: &KsvBaglam,y: tam64,cok: mantıks
                 değişken son: KsvBaglam=dizi_al(p.baglamlar,i);
                 eğer ks_ses_is!=0 { ks_ses_kuyruk_adimi(&değişken son.disk); }
                 eğer ks_bitti(ks_durum(y)) {
-                    eğer ks_birak(y,&değişken son) < 0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
+                    ks_esitleme_bildir(ks_birak(y,&değişken son));
                     ks_arka_bitti(p,y);
                 }
                 dizi_yaz(p.baglamlar,i,son);
@@ -2912,7 +2916,7 @@ işlev ks_bekle(p: &değişken KsKabukSureci,y: tam64,x: &değişken XhciDurum,h
                 değişken b: KsvBaglam=dizi_al(p.baglamlar,on olarak tam32);
                 eğer (b.olay_maskesi&4)==0 ve ks_bekle_iptal(p) {
                     ekran_cift_yaz("^C");
-                    eğer ks_sonlandir(on,&değişken b)<0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
+                    ks_esitleme_bildir(ks_sonlandir(on,&değişken b));
                     dizi_yaz(p.baglamlar,on olarak tam32,b);
                     eğer on==y { seri_kesildi=doğru; p.tuzak_kesildi=doğru; }
                 }
@@ -8472,7 +8476,7 @@ işlev kb_calistir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
             // Planlayıcı henüz çalışmadı. Oluşturulan uç ve adres alanlarını geri ver.
             için y: ys {
                 değişken c: KsvBaglam = dizi_al(p.baglamlar,y olarak tam32);
-                kxm_y64(kxs_baglam(y)+KXS_DURUM_OFS,KXS_OLDURULDU); ks_birak(y,&değişken c);
+                kxm_y64(kxs_baglam(y)+KXS_DURUM_OFS,KXS_OLDURULDU); ks_esitleme_bildir(ks_birak(y,&değişken c));
                 güvensiz { memset(kxs_baglam(y) olarak *tam8,0,KXS_KAYIT_BOYU); }
             }
             ver hata(e);

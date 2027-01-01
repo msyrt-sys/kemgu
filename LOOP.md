@@ -7781,3 +7781,23 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+
+### D-1810 (02.01.2027) Çekirdek sınırları: eski dosya çağrıları, boş tampon, disk ELF'i, mikrosaniye
+- **17/18 (x86 ve ARM eski görevleri):** 17 sınırsız boy yazıyor, 18 o boyu dönüp sonlandırıcıyı `tampon+boy`a koyuyordu. 4000 baytlık
+  dosya kullanıcı penceresinin ardındaki 3.489 baytı değiştirdi. Artık 511 bayttan uzun içerik diske değmeden −1 alır. MiniFS yazarken ve
+  okurken boyu 0..512 ile sınırlar, böylece bozuk inode da çağırana ulaşmaz.
+- **Boş tampon:** `kg_user_yaz_ptr_gecerli` sıfır boyu ve pencere sonunu kabul ediyor, 26 orada yine bir NUL yazıyordu. Denetim artık
+  `boy > son - p` biçimindedir, boş boy ret alır.
+- **`kelf_yukle`:** `rel + msz` sarınca 2 MiB sınırı geçiliyordu, artık `msz > 2 MiB - rel`. Eksi dosya boyu da ret alır.
+- **G820 (aynı yerde bulundu, kapandı):** eksi `p_offset` ya da `e_phoff`, disk tamponunun önündeki çekirdek belleğini okuyup süreç sayfasına
+  kopyalıyordu. Okunamayan program başlığı da sessizce atlanıyor, eksik program çalışıyordu. Üçü de yüklemeyi reddeder.
+- **Zaman (ARM64):** `tik*1000000/hz` 1 GHz'te 2,6 saatlik işlemci süresinde sarıyordu, 94 numaralı çağrı 62,5 MHz'i 62'ye yuvarlayıp yüzde 0,8 hızlı
+  sayıyordu. İkisi de `kz_mikrosaniye` kullanır (tam saniye ve kalan ayrı çarpılır).
+- **Kanıt:** `calistir_bm_arm_sinir` (63 satır, 16 bozma), `calistir_bm_x86_sinir` (47 satır, 9 bozma). Konuk üretim çekirdeğine eklenir.
+### D-1811 (02.01.2027) Sistem çağrısı 14 iki mimaride aynı yanıtı verir
+- x86_64 kendisi dışındaki her sürece 1 (bitmiş) diyordu. ARM64 bitmiş ama çıkış kodu alınmamış çocuğa 0 (canlı) diyordu. Belge doğruydu:
+  yaşayan 0, bitmiş ya da olmayan 1. Aynı iki kapı her durumu ayrı sorar.
+### D-1812 (02.01.2027) Sinyalle ölen sürecin eşitleme hatası yutulmaz
+- Sinyal işleyicisi kurulamayan (yığını geçersiz) süreci çekirdek sonlandırır. O yolda `ks_sinyalle_sonlandir` dönüşü atılıyor, yarım kalan
+  yazma konsola hiç çıkmıyordu. Başlatılamayan boru aşamasında da aynı kalıp vardı. Bütün yollar `ks_esitleme_bildir` kullanır.
+- **Kanıt:** `disk_hata_kahin.py --esitleme` (`calistir_bm_x86_disk_hata` içinde): USB'de bir dizin sektörüne kalıcı EIO, `oldur -KULLANICI1`.

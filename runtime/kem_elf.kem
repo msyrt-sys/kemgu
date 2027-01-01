@@ -98,13 +98,15 @@ sabit KELF_2MB: tam64 = 2097152;
     değişken phoff: tam64 = kelf_o64(base, 32);      // e_phoff
     değişken phent: tam64 = kelf_o16(base, 54);      // e_phentsize
     değişken phnum: tam64 = kelf_o16(base, 56);      // e_phnum
-    eğer (phent < 56) veya (phnum < 1) veya (phnum > 16) { ver 0; }
+    eğer (phent < 56) veya (phnum < 1) veya (phnum > 16) veya (phoff < 0) { ver 0; }
 
     değişken sayfa_pa: tam64 = KMMU_OZEL_PA + as_i * KELF_2MB;
     değişken yuklendi: tam64 = 0;
     değişken k: tam64 = 0;
     iken k < phnum {
         değişken ph: tam64 = phoff + k * phent;
+        // [D-1810] Okunamayan başlık atlanmaz: program eksik yüklenirdi.
+        eğer kelf_sektor_hazirla(base, ph) != 0 { ver 0; }
         eğer kelf_o32(base, ph) == 1 {               // PT_LOAD
             değişken bayrak: tam64 = kelf_o32(base, ph + 4);   // p_flags: X=1 W=2 R=4
             // W^X: aynı anda YAZILABİLİR ve ÇALIŞTIRILABİLİR segment REDDEDİLİR.
@@ -119,8 +121,9 @@ sabit KELF_2MB: tam64 = 2097152;
             // Sınır denetimi — TAŞMA SESSİZCE KIRPILMAZ, yükleme REDDEDİLİR.
             eğer va < KMMU_OZEL_VA { ver 0; }
             değişken rel: tam64 = va - KMMU_OZEL_VA;
-            eğer (rel + msz) > KELF_2MB { ver 0; }
-            eğer fsz > msz { ver 0; }                 // bozuk başlık
+            eğer rel > KELF_2MB veya msz > KELF_2MB - rel { ver 0; }   // [D-1810] toplam sarmaz
+            eğer fsz < 0 veya fsz > msz { ver 0; }    // bozuk başlık
+            eğer ofs < 0 { ver 0; }                   // disk tamponunun önündeki belleği okurdu
 
             değişken hedef: tam64 = sayfa_pa + rel;
             değişken i: tam64 = 0;
