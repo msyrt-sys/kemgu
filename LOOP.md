@@ -7835,3 +7835,18 @@
 - **D-1760 · SSH anahtar silme sınaması güncel yapıda:** `dalga37_sil_qemu.py` sayaç (2×8 bayt), HMAC durumu (16×4) ve AES çizelgesini (88×8) öğe genişliğiyle birlikte bekler.
   Kapanışta sekiz AES ve altı ChaCha20 tamponu sıfır. Silmeyi kaldıran `--sabotaj` beşini dolu bulur ve kırmızıdır. Dalga37'nin kalan hedefleri (konak, kimlik, kanal, canlı,
   terminal, masaüstü, tanı, spark, yeniden, yön, p256, p256 vektör, sftp, sftp ölçüm) yeşil.
+- **D-1761 · SSH istemcisi yeniden anahtarlarken yoldaki kanal verisini kuyruğa alır:** istemcinin KEXINIT'i yoldayken gelen 80–100 türü iletiler (RFC 4253 §9) sırasıyla
+  saklanır, yeni anahtarlardan sonra işlenir. Yalnız karşı KEXINIT beklenirken ve ilk değişim dışında. İlk değişimdeki ret (Terrapin) aynı. Kuyruk 2 MiB ile sınırlı. Soketi
+  kendisi bekleyen döngüler (komut kanalı, `-L`) artık tek ileti işler (`ssh_oku_bir`): genel istek, IGNORE, DEBUG ya da yeniden anahtarlamadan sonra susan sunucu 12 sn'de
+  oturumu düşürmez. Tabanda gerçek `sshd` ile ikisi de kırmızıydı.
+- **D-1762 · known_hosts satırı alanlarına ayrılır:** ad listesi virgülle bölünür, `ad,ip` satırındaki değişmiş anahtar artık "yeni konak" değil. Yalnız aynı türün farklı anahtarı
+  "ANAHTAR DEĞİŞTİ" der. Yalnız başka tür kayıtlıysa bağlantı yine reddedilir (çıkış 3) ama ileti doğruyu söyler: onay sorusuna çevirmek kararı gevşetmek olurdu. Tür alanı anahtarın
+  içindeki türle uyuşmayan satır kusurludur, ret. Aynı türde iki farklı anahtar eskisi gibi ret.
+- **D-1763 · SSH girdi hoşgörüsü:** sürümden önceki satırlar içeriğine bakılmadan atlanır (RFC 4253 §4.2), toplam 8192 bayt sınırı ve NUL reddi var. Sürüm satırının denetimi aynı.
+  15 bayttan kısa özel anahtar kaydı panik yerine `SSH özel anahtar biçimi` der. Birim sınaması kaydın her kesiğini dener.
+- **D-1764 · `calistir_ssh56`:** üretim SSH istemcisi konakta koşar. `sis_cagir` bir C katmanıyla karşılanır, saat beş kat hızlıdır, sunucular 127.0.0.1'deki Paramiko ve `sshd`.
+  10 senaryo, 16 bozma (her onarımın geri alınması dahil). `calistir_x86_surucu_ssh` içinde. `dalga37_yon_qemu.py` gerçek konukta hostkeys bildiriminden sonra 13 sn bekler.
+- [ ] **G764 [S] (kullanılabilirlik):** istemci konak anahtarı türlerini hep ed25519 önce ister. known_hosts'ta yalnız ecdsa anahtarı olan ve ikisini de sunan sunucuya bağlantı reddedilir.
+  OpenSSH gibi kayıtlı türü öne almak gerekir: known_hosts KEXINIT'ten önce okunmalı.
+- [ ] **G765 [M] (güvenlik):** known_hosts'un karmalı (`|1|`), `@revoked`, `@cert-authority` ve joker (`*`, `?`, `!`) satırları tanınmaz: o konak "yeni" sayılır ve onay sorulur, iptal
+  edilmiş anahtar için uyarı çıkmaz. KEMGU bu satırları yazmaz, dışarıdan taşınan dosya etkilenir. Davranış D-1762'den önce de böyleydi.

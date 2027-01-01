@@ -1,0 +1,3 @@
+tests/ssh56/*	calistir_x86_surucu_ssh
++tests/drivers/mk/56-ssh.mk	calistir_x86_surucu_ssh calistir_kapi_kayit
++runtime/kullanici/ortak/kem_ssh*.kem	calistir_x86_surucu_ssh calistir_arm_surucu_ssh

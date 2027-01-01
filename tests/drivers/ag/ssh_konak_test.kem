@@ -1,13 +1,20 @@
 kullan drivers::ag::ssh_konak::{ ssh_konak_gecerli, ssh_konak_etiket, ssh_konak_parmak_izi, ssh_konak_satiri, ssh_konak_kayit };
-kullan drivers::ag::ssh::{ ssh_metin };
+kullan drivers::ag::ssh::{ ssh_metin, ssh_dize_ekle };
 kullan drivers::ortak::bayt::{ imza_esit };
+
+işlev anahtar(tur: metin,govde: metin) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[];
+    ssh_dize_ekle(b,ssh_metin(tur)); ssh_dize_ekle(b,ssh_metin(govde));
+    ver b;
+}
+işlev ekle(b: Dizi<dtam8>,m: Dizi<dtam8>) { için x: m { dizi_ekle(b,x); } }
 
 işlev main() -> tam32 {
     değişken ad: metin=ssh_konak_etiket("Spark.Local",2222);
-    değişken k: Dizi<dtam8> =ssh_metin("anahtar");
-    değişken k2: Dizi<dtam8> =ssh_metin("baska");
+    eğer değil imza_esit(ssh_konak_satiri(ad,ssh_metin("anahtar")),0,"[spark.local]:2222 ssh-ed25519 YW5haHRhcg==") { ver 1; }
+    değişken k: Dizi<dtam8> =anahtar("ssh-ed25519","bir");
+    değişken k2: Dizi<dtam8> =anahtar("ssh-ed25519","iki");
     değişken satir: Dizi<dtam8> =ssh_konak_satiri(ad,k);
-    eğer değil imza_esit(satir,0,"[spark.local]:2222 ssh-ed25519 YW5haHRhcg==") { ver 1; }
     eğer ssh_konak_kayit(satir,ad,k)!=1 veya ssh_konak_kayit(satir,ad,k2)>=0 { ver 2; }
     eğer ssh_konak_kayit(satir,"spark.local",k)!=0 { ver 3; }
     eğer ssh_konak_gecerli("spark.local/ev") veya değil ssh_konak_gecerli("10.0.2.2") { ver 4; }
@@ -15,6 +22,27 @@ işlev main() -> tam32 {
     // Python: base64.b64encode(hashlib.sha256(b"abc").digest()).rstrip(b"=").
     eğer dizi_boyut(kip)!=43 veya değil imza_esit(kip,0,"ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0") { ver 5; }
     için x: ssh_konak_satiri(ad,k2) { dizi_ekle(satir,x); }
-    eğer ssh_konak_kayit(satir,ad,k)>=0 { ver 6; }
+    eğer ssh_konak_kayit(satir,ad,k)!= -1 { ver 6; }
+    // Başka tür çelişki değildir, yalnız o kayıtlıysa da yeni uç değildir.
+    değişken ec: Dizi<dtam8> =anahtar("ecdsa-sha2-nistp256","uc");
+    satir=ssh_konak_satiri(ad,ec);
+    eğer ssh_konak_kayit(satir,ad,k)!= -2 { ver 7; }
+    ekle(satir,ssh_konak_satiri(ad,k));
+    eğer ssh_konak_kayit(satir,ad,k)!=1 veya ssh_konak_kayit(satir,ad,ec)!=1 { ver 8; }
+    eğer ssh_konak_kayit(satir,ad,k2)!= -1 { ver 9; }
+    // Ad listesi, sekme, CR ve açıklama.
+    satir=ssh_metin("# ev,10.0.0.5");
+    dizi_ekle(satir,10 olarak dtam8);
+    ekle(satir,ssh_konak_satiri("ev.yerel,ev,10.0.0.5",k));
+    eğer ssh_konak_kayit(satir,"ev",k)!=1 veya ssh_konak_kayit(satir,"10.0.0.5",k)!=1 { ver 10; }
+    eğer ssh_konak_kayit(satir,"ev",k2)!= -1 veya ssh_konak_kayit(satir,"10.0.0.5",k2)!= -1 { ver 11; }
+    eğer ssh_konak_kayit(satir,"yerel",k2)!=0 veya ssh_konak_kayit(satir,"10.0.0.50",k2)!=0 { ver 12; }
+    satir[dizi_boyut(satir)-1]=13 olarak dtam8;
+    dizi_ekle(satir,10 olarak dtam8);
+    eğer ssh_konak_kayit(satir,"ev",k)!=1 { ver 13; }
+    // Kusurlu satırlar: anahtar yok, base64 bozuk, tür alanı anahtarla uyuşmuyor.
+    için m: ["ev","ev ssh-ed25519","ev ssh-ed25519 A","ev ecdsa-sha2-nistp256 AAAAC3NzaC1lZDI1NTE5AAAAA2Jpcg=="] {
+        eğer ssh_konak_kayit(ssh_metin(m),"ev",k2)!= -1 { ver 14; }
+    }
     ver 0;
 }

@@ -43,25 +43,26 @@ işlev ssh_ag_tam_al(fd: tam64, p: tam64, n: tam32, son: tam64) -> tam64 {
     }
     ver 0;
 }
+// Sürümden önceki satırlar içeriğine bakılmadan atlanır (RFC 4253 §4.2). Sınır bu satırların toplam boyudur.
+sabit SSH_ONSOZ_SINIR: tam32=8192;
 işlev ssh_kimlik_al(fd: tam64, p: tam64, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
-    değişken say: tam32=0;
-    iken say<8 {
-        değişken b: Dizi<dtam8> = [];
-        değişken bitti: mantıksal=yanlış;
-        iken dizi_boyut(b)<254 ve değil bitti {
-            eğer değil ssh_hepsini_al(fd,p,1,son) { ver hata("SSH surum satiri eksik"); }
-            değişken c: tam32=sis_bayt_al(p);
-            eğer c==10 { bitti=doğru; }
-            değilse {
-                eğer c!=13 ve (c<32 veya c>126) { ver hata("SSH surum karakteri"); }
-                dizi_ekle(b,c olarak dtam8);
-            }
+    değişken onsoz: tam32=0;
+    değişken b: Dizi<dtam8> = [];
+    iken ssh_hepsini_al(fd,p,1,son) {
+        değişken c: tam32=sis_bayt_al(p);
+        eğer dizi_boyut(b)>=4 ve ssh_bayt::imza_esit(b,0,"SSH-") {
+            eğer c==10 { ver ssh_surumu_oku(b); }
+            eğer c!=13 ve (c<32 veya c>126) { ver hata("SSH surum karakteri"); }
+            dizi_ekle(b,c olarak dtam8);
+            eğer dizi_boyut(b)>=254 { ver hata("SSH surum satiri uzun"); }
+        } değilse {
+            onsoz=onsoz+1;
+            eğer onsoz>SSH_ONSOZ_SINIR { ver hata("SSH sürüm öncesi metin uzun"); }
+            eğer c==0 { ver hata("SSH surum karakteri"); }
+            eğer c==10 { b=[]; } değilse eğer dizi_boyut(b)<4 { dizi_ekle(b,c olarak dtam8); }
         }
-        eğer değil bitti { ver hata("SSH surum satiri uzun"); }
-        eğer ssh_bayt::imza_esit(b,0,"SSH-") { ver ssh_surumu_oku(b); }
-        say=say+1;
     }
-    ver hata("SSH surum satiri bulunamadi");
+    ver hata("SSH surum satiri eksik");
 }
 işlev ssh_hane(c: tam32) -> tam32 {
     eğer c>=48 ve c<=57 { ver c-48; }
@@ -148,14 +149,18 @@ yapı SshOturum {
     kex_nesli: tam64;
     siki: mantıksal;       // karşı taraf da sıkı değişim duyurdu
     ilk_kex: mantıksal;    // ilk alışveriş sürüyor; sıkı kipte yan ileti yasak
+    kuyruk: Dizi<Dizi<dtam8>>;   // yeniden anahtarlama başlarken yolda olan bağlantı iletileri
+    kuyruk_bas: tam32;
+    kuyruk_boy: tam64;
 }
 
 işlev ssh_oturum_bos() -> SshOturum {
     değişken b: Dizi<dtam8> =[];
     değişken g: Dizi<sabitsüre<dtam8>> =[];
+    değişken kuyruk: Dizi<Dizi<dtam8>> =[];
     ver SshOturum {fd:-1,tampon:0,gelen:ssh_sifre_bos(),giden:ssh_sifre_bos(),gs:0,ys:0,
         paket:0,bayt:0,surum:b,oturum:g,sunucu_anahtari:b,dolgu_tohumu:g,kex_nesli:0,
-        siki:yanlış,ilk_kex:yanlış};
+        siki:yanlış,ilk_kex:yanlış,kuyruk:kuyruk,kuyruk_bas:0,kuyruk_boy:0};
 }
 işlev ssh_tampon_gonder(fd: tam64, p: tam64, b: Dizi<dtam8>) -> mantıksal {
     değişken n: tam32=dizi_boyut(b);
@@ -227,6 +232,16 @@ işlev ssh_oku_ham(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,m
     }
 }
 
+// Dürüst sunucu kanal penceresini (32 KiB) aşamaz. Sınır, bir baytlık parçaların kayıt yükünü de taşır.
+sabit SSH_KUYRUK_SINIR: tam64=2097152;
+işlev ssh_bekleyen(s: &SshOturum) -> mantıksal { ver s.kuyruk_bas<dizi_boyut(s.kuyruk); }
+işlev ssh_kuyruga_al(s: &değişken SshOturum, v: Dizi<dtam8>) -> mantıksal {
+    s.kuyruk_boy=s.kuyruk_boy+((dizi_boyut(v)+32) olarak tam64);
+    eğer s.kuyruk_boy>SSH_KUYRUK_SINIR { ver yanlış; }
+    dizi_ekle(s.kuyruk,v);
+    ver doğru;
+}
+
 işlev ssh_beklenen(s: &değişken SshOturum, tur: tam32, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
     iken sis_tik()<son {
         eşleş ssh_oku_ham(s,son) {
@@ -234,7 +249,11 @@ işlev ssh_beklenen(s: &değişken SshOturum, tur: tam32, son: tam64) -> sonuç<
             tamam(v)=>{
                 değişken t: tam32=ssh_bayt::oku_u8(v,0);
                 eğer t==tur { ver tamam(v); }
-                eğer (s.siki ve s.ilk_kex) veya (t!=2 ve t!=4 ve t!=7) { ver hata("SSH beklenmeyen ileti"); }
+                // Karşı taraf KEXINIT'imizi almadan kanal iletisi yollamış olabilir (RFC 4253 §9). Sırası
+                // korunur, ssh_oku_bir yeni anahtarlardan sonra verir. Kendi KEXINIT'inden sonra yollayamaz.
+                eğer tur==20 ve değil s.ilk_kex ve t>=80 ve t<=100 {
+                    eğer değil ssh_kuyruga_al(s,v) { ver hata("SSH yeniden anahtarlama kuyruğu doldu"); }
+                } değilse eğer (s.siki ve s.ilk_kex) veya (t!=2 ve t!=4 ve t!=7) { ver hata("SSH beklenmeyen ileti"); }
             }
         }
     }
@@ -267,6 +286,7 @@ işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
         sunucu_baslatti: mantıksal) -> sonuç<mantıksal,metin> {
     // Başarısız alışveriş de bir yönde yeni bir şifre durumu bırakabilir.
     s.kex_nesli=s.kex_nesli+1;
+    eğer değil ssh_bekleyen(s) { s.kuyruk=[]; s.kuyruk_bas=0; s.kuyruk_boy=0; }
     değişken tohum: Dizi<dtam8> =[];
     eşleş kul_rastgele_tohum() { hata(e)=>{ver hata(e);} tamam(v)=>{tohum=v;} }
     değişken tohum_ct: Dizi<sabitsüre<dtam8>> =ssh_gizle(tohum);
@@ -380,29 +400,42 @@ işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
     ver tamam(doğru);
 }
 
+// Tek iletiyi işler. Yan ileti (genel istek, IGNORE, DEBUG, yeniden anahtarlama) boş dizi döndürür:
+// sokete hazır olunca gelen çağıran, sunucu susarsa burada beklemeden kendi döngüsüne döner.
+işlev ssh_oku_bir(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    değişken v: Dizi<dtam8> =[];
+    eğer ssh_bekleyen(s) {
+        // Yalnız konum ilerler: burada ayrılan dizi çağıranın bölge dönüşünde silinirdi.
+        v=s.kuyruk[s.kuyruk_bas];
+        s.kuyruk_bas=s.kuyruk_bas+1;
+    } değilse {
+        eşleş ssh_oku_ham(s,son) { hata(e)=>{ver hata(e);} tamam(b)=>{v=b;} }
+    }
+    değişken t: tam32=ssh_bayt::oku_u8(v,0);
+    eğer t==20 {
+        eşleş ssh_anahtarlas(s,"",v,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{} }
+    } değilse eğer t==1 {
+        ver hata(SSH_KOPMA_UZAK);
+    } değilse eğer t==80 {
+        // OpenSSH hostkeys bildirimi, kanal açılışından önce de gelebilir.
+        değişken r: SshOkuyucu=SshOkuyucu {b:v,konum:1};
+        değişken ad: Dizi<dtam8> =ssh_dize_al(&değişken r);
+        eğer dizi_boyut(ad)==0 veya r.konum<0 veya r.konum>=dizi_boyut(v) {
+            ver hata("SSH genel istek boyu");
+        }
+        eğer ssh_bayt::oku_u8(v,r.konum)!=0 {
+            değişken red: Dizi<dtam8> =[82 olarak dtam8];
+            eğer değil ssh_yaz_ham(s,red) { ver hata("SSH genel istek yanıtı yazılamadı"); }
+        }
+    } değilse eğer t!=2 ve t!=4 ve t!=7 { ver tamam(v); }
+    değişken bos: Dizi<dtam8> =[];
+    ver tamam(bos);
+}
 işlev ssh_oku(s: &değişken SshOturum, son: tam64) -> sonuç<Dizi<dtam8>,metin> {
     iken sis_tik()<son {
-        eşleş ssh_oku_ham(s,son) {
+        eşleş ssh_oku_bir(s,son) {
             hata(e)=>{ver hata(e);}
-            tamam(v)=>{
-                değişken t: tam32=ssh_bayt::oku_u8(v,0);
-                eğer t==20 {
-                    eşleş ssh_anahtarlas(s,"",v,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{} }
-                } değilse eğer t==1 {
-                    ver hata(SSH_KOPMA_UZAK);
-                } değilse eğer t==80 {
-                    // OpenSSH hostkeys bildirimi, kanal açılışından önce de gelebilir.
-                    değişken r: SshOkuyucu=SshOkuyucu {b:v,konum:1};
-                    değişken ad: Dizi<dtam8> =ssh_dize_al(&değişken r);
-                    eğer dizi_boyut(ad)==0 veya r.konum<0 veya r.konum>=dizi_boyut(v) {
-                        ver hata("SSH genel istek boyu");
-                    }
-                    eğer ssh_bayt::oku_u8(v,r.konum)!=0 {
-                        değişken red: Dizi<dtam8> =[82 olarak dtam8];
-                        eğer değil ssh_yaz_ham(s,red) { ver hata("SSH genel istek yanıtı yazılamadı"); }
-                    }
-                } değilse eğer t!=2 ve t!=4 ve t!=7 { ver tamam(v); }
-            }
+            tamam(v)=>{eğer dizi_boyut(v)>0 { ver tamam(v); }}
         }
     }
     ver hata("SSH zaman aşımı");

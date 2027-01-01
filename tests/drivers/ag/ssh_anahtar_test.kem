@@ -1,7 +1,29 @@
-kullan drivers::ag::ssh::{ ssh_metin };
+kullan drivers::ag::ssh::{ ssh_metin, ssh_aralik };
+kullan drivers::uygulama::ozet::{ ozet_b64_coz, ozet_b64_kodla };
 kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt };
 kullan drivers::ag::ssh_anahtar::{ ssh_ozel_anahtar_yaz, ssh_ozel_anahtar_oku, ssh_acik_anahtar_satiri };
 kullan drivers::ortak::bayt::{ imza_esit };
+
+işlev pem_kur(ikili: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =ssh_metin("-----BEGIN OPENSSH PRIVATE KEY-----");
+    dizi_ekle(b,10 olarak dtam8);
+    için x: ozet_b64_kodla(ikili) { dizi_ekle(b,x); }
+    için x: ssh_metin("-----END OPENSSH PRIVATE KEY-----") { dizi_ekle(b,x); }
+    ver b;
+}
+// Kaydın her kesiği hata olmalı, hiçbiri panik değil. Kesilmemiş kayıt okunur.
+işlev kesikler(pem: Dizi<dtam8>) -> mantıksal {
+    değişken ikili: Dizi<dtam8> =[];
+    eşleş ozet_b64_coz(ssh_aralik(pem,35,dizi_boyut(pem)-35-34)) { hata(e)=>{ver yanlış;} tamam(v)=>{ikili=v;} }
+    değişken n: tam32=0;
+    iken n<=dizi_boyut(ikili) {
+        değişken okundu: mantıksal=yanlış;
+        eşleş ssh_ozel_anahtar_oku(pem_kur(ssh_aralik(ikili,0,n))) { hata(e)=>{} tamam(v)=>{okundu=doğru;} }
+        eğer okundu!=(n==dizi_boyut(ikili)) { ver yanlış; }
+        n=n+1;
+    }
+    ver doğru;
+}
 
 işlev main() -> tam32 {
     // Bu tohum ve açık baytlar yalnız biçim sınamasına aittir.
@@ -21,6 +43,7 @@ işlev main() -> tam32 {
             iken i<dizi_boyut(b) { eğer sonuc[i]!=b[i] { ver 4; } i=i+1; }
         }
     }
+    eğer değil kesikler(pem) { ver 7; }
     pem[36]=33 olarak dtam8;
     eşleş ssh_ozel_anahtar_oku(pem) { hata(e)=>{} tamam(v)=>{ver 5;} }
     eğer değil imza_esit(ssh_acik_anahtar_satiri(a),0,"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEy") {

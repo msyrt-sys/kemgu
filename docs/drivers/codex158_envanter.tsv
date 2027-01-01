@@ -244,7 +244,7 @@ tests/drivers/ag/dalga37_tani_qemu.py	61	test/kullanici/ssh.kem	-	eğer kag_esit
 tests/drivers/ag/dalga37_yeniden_qemu.py	57	runtime/kullanici/x86_64/kem_ssh_kimlik.kem	-	işlev ssh_tohum_oku(yol: metin,p: tam64) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {	işlev ssh_tohum_oku(yol: metin,p: tam64) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {\n    ssh_tani(\"KÂHİN ANAHTAR OKUNDU\"); sis_bayt_yaz(2,10);	1	calistir_dalga37_yeniden	geniş	evet	-
 tests/drivers/ag/dalga37_yeniden_qemu.py	61	runtime/kullanici/x86_64/kem_ssh_kimlik.kem	-	eğer dizi_boyut(bellek.tohum)==0 {	eğer doğru { ssh_gizli_sifirla(bellek.tohum);	1	calistir_dalga37_yeniden	geniş	evet	-
 tests/drivers/ag/dalga37_yeniden_qemu.py	69	test/kullanici/ssh.kem	-	eğer ssh_kopma(e) {	eğer yanlış {	1	calistir_dalga37_yeniden	geniş	evet	-
-tests/drivers/ag/dalga37_yon_qemu.py	83	runtime/kullanici/x86_64/kem_ssh_yon.kem	-	ssh_kanal_dogrudan(y.ad,y.port olarak tam32,kaynak olarak tam32)	ssh_kanal_dogrudan(y.ad,(y.port+1) olarak tam32,kaynak olarak tam32)	1	calistir_dalga37_yon	geniş	evet	-
+tests/drivers/ag/dalga37_yon_qemu.py	86	runtime/kullanici/x86_64/kem_ssh_yon.kem	-	ssh_kanal_dogrudan(y.ad,y.port olarak tam32,kaynak olarak tam32)	ssh_kanal_dogrudan(y.ad,(y.port+1) olarak tam32,kaynak olarak tam32)	1	calistir_dalga37_yon	geniş	evet	-
 tests/drivers/ag/dalga39_arm_https_qemu.py	49	build/kem_os_comb.kem	-	iken yon<=5 {	iken yon<=4 {	1	dalga39-arm-https-qemu	geniş	evet	-
 tests/drivers/ag/dalga39_arm_https_qemu.py	55	build/kem_os_comb.kem	-	ktls_depolu_kapat(&değişken s,bilet);	ktls_kapat(&değişken s);	1	dalga39-arm-https-qemu	geniş	evet	-
 tests/drivers/ag/dalga39_https_olcum.py	78	drivers/ag/tls_istemci.kem	-	genel yapı KtlsTasiyici {	genel yapı KtlsTasiyici {\n    genel sayac: işlev() -> tam64;	1	dalga39-https-olcum	geniş	evet	-
@@ -1036,6 +1036,10 @@ tests/qemu/yol166.py	205	?	aday	p.write_text(s.replace(satir, yeni), encoding='u
 tests/qemu/yuk170.py	43	?	aday	metin = metin.replace(yer, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/sha56/kapi.py	136	?	aday	kod[hedef] = kod[hedef].replace(*bozma)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/sha56/kapi.py	142	?	aday	yuz = yuz.replace('_cikar(t, g)', '_cikar(hmac_sha256, t, g)').replace('_genislet(p, b, n)', '_genislet(hmac_sha256, p, b, n)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/istemci.py	38	?	aday	(agac/dosya).write_text(kod.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/kapi.py	27	?	aday	ev.bilinen(*(s.replace('{port}', str(port)) for s in satirlar or [f'{KONAK} {ev.host}']))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/kapi.py	243	?	aday	yanlis_ad = ev.baska.replace('ssh-ed25519', 'ecdsa-sha2-nistp256', 1)   # Anahtar ed25519, etiketi değil.	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/kapi.py	351	?	aday	print('bozma', ad, 'yakalandı:' if n else 'YAKALANMADI', n[:110].strip().replace('\\n', ' '))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/stdlib/ornek.py	150	test/ornekler/arama90.kem	-	yaz_tam(sutun + 1);	yaz_tam(sutun);	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	151	test/ornekler/json90.kem	-	tut = değil sil;	tut = doğru;	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	152	test/ornekler/csv90.kem	-	toplam + (x olarak tam64)	toplam - (x olarak tam64)	1	ornek90	dışarıda	evet	-
