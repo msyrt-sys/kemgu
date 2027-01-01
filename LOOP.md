@@ -7830,3 +7830,8 @@
   kopyalarını siler. Bellek taramasına HKDF eklendi (PRK, HMAC durumu, çıktının verilmeyen ucu, çıktının ikinci kopyası; 4 bozma). `calistir_sha56`: RFC 5869 A.1-3,
   Python `hmac` ile eşlik, 7 bozma. Eski kodla 5.000 rastgele girdi aynı. `kripto_hiz iz` HKDF'yi de kapsar: yerel, konuk ve x86_64 için eniyilenmiş IR'da iz gizliden bağımsız.
   `calistir_ag227`nin x86_64 bölümü koşuldu ve yeşil. SSH tavanı D-1757'den sonra bayattı, indirildi (370/375 → 200/205; ölçülen 181/186 komut/bayt).
+- [x] **G763 [S] (bayat sınama, kapandı D-1760):** `calistir_dalga37_sil` tabanda da (`eb4802353`) kırmızıydı: AES anahtar çizelgesi dalga 227'de 44 sözcük olmaktan çıkmış,
+  QEMU belleğinden tampon boyu okuyan sınama güncellenmemişti.
+- **D-1760 · SSH anahtar silme sınaması güncel yapıda:** `dalga37_sil_qemu.py` sayaç (2×8 bayt), HMAC durumu (16×4) ve AES çizelgesini (88×8) öğe genişliğiyle birlikte bekler.
+  Kapanışta sekiz AES ve altı ChaCha20 tamponu sıfır. Silmeyi kaldıran `--sabotaj` beşini dolu bulur ve kırmızıdır. Dalga37'nin kalan hedefleri (konak, kimlik, kanal, canlı,
+  terminal, masaüstü, tanı, spark, yeniden, yön, p256, p256 vektör, sftp, sftp ölçüm) yeşil.
