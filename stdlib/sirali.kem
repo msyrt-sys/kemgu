@@ -138,14 +138,14 @@ genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
 // [D-1737] Eşit boylu iki komşu dilimi aynı anda baştan ve sondan birleştirir: her tur iki bağımsız seçim, yön tahmini yok.
 // Her uç `en` tur ilerler, bu yüzden hiçbir baş dilimini aşamaz. Uçlar ortada buluşmadıysa karşılaştırma tutarsızdır (NaN):
 // öğe yinelenmiş olabilir, çağıran dilimi olağan yoldan yeniden birleştirir.
-işlev sirali_cift<T>(kaynak: Dizi<T>, hedef: Dizi<T>, ilk: tam32, en: tam32) -> mantıksal {
-    değişken orta = ilk + en;
+işlev sirali_cift<T>(kaynak: Dizi<T>, hedef: Dizi<T>, baştan: tam32, en: tam32) -> mantıksal {
+    değişken orta = baştan + en;
     değişken son = orta + en;
-    değişken sol = ilk;
+    değişken sol = baştan;
     değişken sağ = orta;
     değişken solson = orta - 1;
     değişken sağson = son - 1;
-    değişken b = ilk;
+    değişken b = baştan;
     değişken s = son - 1;
     iken b < orta ve sol < orta ve sağ < son ve solson >= 0 ve sağson >= 0 {
         değişken p = kaynak[sol];
