@@ -1332,6 +1332,51 @@ işlev kd_yonetici_gunluk(d: &değişken KabukDisk,ad: metin,uid: tam32,cmd: met
 }
 
 işlev kd_tamsayi(s: metin,v: tam64) -> metin { ver metin_birlestir(metin_birlestir(s," "),tam_metin(v)); }
+// Kopya ve taşıma var olan adı ezmez. ext2 yazıcısı dolu adı kendisi reddetmez.
+işlev kd_hedef_bos(d: &değişken KabukDisk,dst: KabukYol) -> sonuç<mantıksal,metin> {
+    eşleş kd_yol_bilgisi(d,dst) {
+        tamam(g) => { ver hata("var"); }
+        hata(e) => { eğer değil bm_esit(e,"bulunamadi") { ver hata(e); } }
+    }
+    ver tamam(doğru);
+}
+// Bağlar arasındaki taşımada kip ve sahip yeni kopyaya geçer. Kaynak silinmeden
+// önce çağrılır. Hata olursa yalnız bu taşımanın kurduğu hedef silinir.
+işlev kd_tasi_nitelik(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) -> sonuç<mantıksal,metin> {
+    değişken a: KabukBag=dizi_al(d.baglar,src.indeks);
+    değişken b: KabukBag=dizi_al(d.baglar,dst.indeks);
+    değişken hedef: mantıksal=yanlış;
+    eşleş b.ext2 { hiç=>{} değer(s)=>{hedef=değil s.ext3_meta;} }
+    eğer değil hedef { ver tamam(doğru); }
+    eşleş a.ext2 { hiç=>{ver tamam(doğru);} değer(s)=>{
+        değişken aygit: KvExt2Aygit=kv_ext2_aygit(d,a);
+        eşleş kv_ext2_inode(&değişken aygit,s,src.yol) { hata(e)=>{ver hata(e);} tamam(i)=>{
+            değişken sahip: Ext2Kimlik=Ext2Kimlik {uid:-1,gid:-1};
+            eğer d.uid==0 { sahip=Ext2Kimlik {uid:i.uid,gid:i.gid}; }
+            eşleş kd_ext2_nitelik(d,dst,sahip,i.izin&511) {
+                hata(e)=>{ kd_mutasyon(d,dst,FatYazIslem::DosyaSil); ver hata(e); }
+                tamam(v)=>{ ver tamam(v); }
+            }
+        } }
+    } }
+}
+// Aynı ext2 bölümünde taşıma yalnız dizin girdisini değiştirir. Dosya boyu sınırı yoktur.
+işlev kd_ext2_tasi(d: &değişken KabukDisk,k: KabukBag,s: Ext2Super,kaynak: KabukYol,hedef: KabukYol) -> sonuç<mantıksal,metin> {
+    eşleş kd_yazma_izni(d,kaynak) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    eşleş kd_yazma_izni(d,hedef) { hata(e) => { ver hata(e); } tamam(v) => { } }
+    değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
+    eğer d.uid!=0 {
+        eşleş kv_ext2_ebeveyn_izin(&değişken a,s,kaynak.yol,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş kv_ext2_ebeveyn_izin(&değişken a,s,hedef.yol,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
+    eşleş yol_bol(kaynak.yol) { hata(e) => { ver hata(e); } tamam(src) => {
+        eşleş yol_bol(hedef.yol) { hata(e) => { ver hata(e); } tamam(dst) => {
+            değişken r: sonuç<mantıksal,metin> = ext2_tasi(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,
+                kv_ext2_yazici,kv_ext2_esitle,s,src,dst);
+            ver kv_ext2_bitis(d,kaynak,k,r);
+        } }
+    } }
+}
 işlev kd_yazma_izni(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,metin> {
     eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);

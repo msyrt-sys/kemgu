@@ -34,21 +34,33 @@ işlev du_yukle(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
     sis_kapat(fd); ver sonuc;
 }
 
+// Özgün dosya açılışta kesilmez. Çekirdek yeni içeriği ayrı kümelere yazar ve
+// yalnız akis(3) ile dizin girdisine bağlar: hata, dolu disk ya da kesinti
+// eski sürümü olduğu gibi bırakır. Sınır, yüklenebilen en büyük belgedir.
 işlev du_kaydet(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
-    eğer t.boy > 65536 { ver -27; }
-    değişken fd: tam64 = sis_ac(yol,11);
+    değişken fd: tam64 = sis_ac(yol,1);
+    değişken yeni: mantıksal = fd == -2;
+    eğer yeni { fd=sis_ac(yol,35); }
     eğer fd < 0 { ver fd; }
+    değişken r: tam64 = du_icerik_yaz(t,fd,p);
+    değişken k: tam64 = sis_kapat(fd);
+    eğer r == 0 ve k < 0 { r=k; }
+    eğer r != 0 { eğer yeni { sis_sil(yol); } ver r; }
+    ver sis_esitle();
+}
+işlev du_icerik_yaz(t: &değişken DuTampon,fd: tam64,p: tam64) -> tam64 {
+    değişken a: tam64 = sis_dosya_akis(fd,2,t.boy olarak tam64);
+    eğer a < 0 { ver a; }
     değişken i: tam32 = 0;
     iken i < t.boy {
         değişken n: tam32 = t.boy-i; eğer n > 4096 { n=4096; }
         değişken j: tam32 = 0;
         iken j < n { sis_bayt_koy(p+(j olarak tam64),du_bayt(t,i+j)); j=j+1; }
         değişken r: tam64 = sis_yaz(fd,p,n olarak tam64);
-        eğer r != (n olarak tam64) { sis_kapat(fd); eğer r < 0 { ver r; } ver -5; }
+        eğer r != (n olarak tam64) { eğer r < 0 { ver r; } ver -5; }
         i=i+n;
     }
-    değişken k: tam64 = sis_kapat(fd); eğer k < 0 { ver k; }
-    ver sis_esitle();
+    ver sis_dosya_akis(fd,3,0);
 }
 
 // Durum satırı bir sonraki çizime kadar bile tutulmaz.
@@ -315,7 +327,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 değilse eğer ctrl ve kod == 31 {
                     r=du_kaydet(&değişken t,yol,p);
                     eğer r == 0 { gecmis.kayitli=gecmis.surum; t.kirli=yanlış; ileti="  Kaydedildi"; }
-                    değilse eğer r == -27 { ileti="  Kayıt sınırı 64 KiB"; }
+                    değilse eğer r == -28 { ileti="  Disk dolu. Eski dosya duruyor"; }
                     değilse eğer r == -30 { ileti="  Salt okunur"; }
                     değilse { ileti=metin_birlestir("  Kayıt hatası ",tam_metin(r)); }
                 }

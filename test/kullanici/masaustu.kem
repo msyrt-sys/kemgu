@@ -138,6 +138,8 @@ yapı MasaTani { tur: tam32; kod: tam32; satir: tam32; sutun: tam32; }
 yapı MasaBelge {
     dikey: mantıksal;
     onizleme: mantıksal; damga: tam64;
+    // Diskteki sürümün damgası ve üzerine yazılması onaylanan yabancı sürüm.
+    disk: tam64; ezme: tam64;
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; sec: tam32; resim: seçimlik<Tarama>;
     girdi: tam32; numara: mantıksal; katla: mantıksal; kapat_onay: mantıksal; kayit_hata: mantıksal; aranan: metin; yerine: metin;
     renk_bas: tam32; renk_sur: tam64; renk_dur: DuRenkDurumu;
@@ -5462,10 +5464,9 @@ işlev dosya_cop_kopyala(plan: Dizi<MasaCopAdim>,is: tam64) -> tam64 {
     için a: plan {
         değişken r: tam64=0;
         eğer a.dizin { r=sis_olustur_dizin(a.hedef); }
-        değilse { r=sis_kopyala(a.kaynak,a.hedef); }
+        değilse { r=dosya_kopyala(a.kaynak,a.hedef,is); }
+        // Düşen adımın hedefi başkasının olabilir: yalnız biten adımlar geri alınır.
         eğer r!=0 {
-            // Büyük dosya kopyası hata dönmeden önce bir hedef bırakabilir.
-            eğer r!= -17 ve değil a.dizin ve sis_bilgi(a.hedef,is)==0 { sis_sil(a.hedef); }
             iken i>0 {
                 i=i-1;
                 değişken b: MasaCopAdim=dizi_al(plan,i);
@@ -5616,6 +5617,7 @@ işlev dosya_cop_ileti(sonuc: tam64,basari: metin) -> metin {
     eğer sonuc==0 { ver basari; }
     eğer sonuc== -28 { ver "Disk dolu"; }
     eğer sonuc== -17 { ver "Hedef zaten var"; }
+    eğer sonuc== -27 { ver "Dosya çöpe sığmayacak kadar büyük"; }
     ver metin_birlestir("Çöp işlemi hatası ",tam_metin(sonuc));
 }
 
@@ -6565,7 +6567,8 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                             // silinemiyorsa yalnız bizim açtığımız kopyayı kaldır.
                             (*p).sonuc=dosya_kopyala(kaynak,hedef,(*p).is);
                             eğer (*p).sonuc==0 {
-                                (*p).sonuc=sis_sil(kaynak);
+                                (*p).sonuc=sis_esitle();
+                                eğer (*p).sonuc==0 { (*p).sonuc=sis_sil(kaynak); }
                                 eğer (*p).sonuc!=0 ve sis_sil(hedef)!=0 { (*p).sonuc= -5; }
                             }
                         }
@@ -7957,6 +7960,7 @@ işlev dosya_kopyala(kaynak: metin,hedef: metin,is: tam64) -> tam64 {
         // EXDEV: bağlar arasında da yalnız yeni hedefe akış aç.
         eğer k!= -18 { sis_kapat(oku); ver k; }
     }
+    eğer boy>(SIS_AKIS_SINIRI olarak tam64) { sis_kapat(oku); ver -27; }
     değişken r: tam64=sis_dosya_akis(oku,1,boy);
     eğer r!=0 { sis_kapat(oku); ver r; }
     değişken yaz: tam64=sis_ac(hedef,35);
@@ -8061,6 +8065,7 @@ işlev dosya_uygula(t: &değişken MasaTerminal,kaynak_ad: metin,ad: metin,kip: 
     değilse eğer a.sonuc== -28 { t.dosya.ileti="Disk dolu"; }
     değilse eğer a.sonuc== -30 { t.dosya.ileti="Bölüm salt okunur"; }
     değilse eğer a.sonuc== -17 { t.dosya.ileti="Hedef zaten var"; }
+    değilse eğer a.sonuc== -27 { t.dosya.ileti="Dosya taşınamayacak kadar büyük"; }
     değilse { t.dosya.ileti=metin_birlestir("İşlem hatası ",tam_metin(a.sonuc)); }
     eğer a.sonuc!=0 ve değil a.denetle ve i>ilk {
         t.dosya.ileti=metin_birlestir(tam_metin((i-ilk) olarak tam64),metin_birlestir(" bitti. ",t.dosya.ileti));
@@ -8317,8 +8322,12 @@ işlev arsiv_tus(t: &değişken MasaTerminal,kod: tam64,is: tam64) {
     belge_satirlar(t,is);
 }
 
+// Çekirdek akışı ARM64'te bir MiB ile sınırlı. Daha büyük belge okunur, ama
+// kaydedilemeyecek bir değişiklik baştan alınmaz.
+işlev belge_yazma_siniri() -> tam32 { ver masa_alt(BELGE_SINIRI,SIS_AKIS_SINIRI); }
+
 işlev belge_bos() -> MasaBelge {
-    ver MasaBelge {dikey:yanlış,onizleme:yanlış,damga:0,t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,
+    ver MasaBelge {dikey:yanlış,onizleme:yanlış,damga:0,disk:0,ezme:0,t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,
         girdi:0,numara:yanlış,katla:doğru,kapat_onay:yanlış,kayit_hata:yanlış,aranan:"",yerine:"",
         renk_bas:0,renk_sur:0,renk_dur:du_renk_durumu(),tanilar:[],tani_adet:0,cikti:[]};
 }
@@ -8364,6 +8373,7 @@ işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,meti
         b.ileti="Yükleniyor...";
         ver 0;
     }
+    eğer r==0 { b.disk=belge_damga(yol,is); }
     ver r;
 }
 işlev belge_damga(yol: metin,is: tam64) -> tam64 {
@@ -8463,7 +8473,7 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     // Büyük düzenleme tamponunun ilk eklemede iki katlık yeni bir
     // blok istemesini önle. Salt okunur yüklemede dosya boyu yeter.
     değişken kapasite: tam32=boy olarak tam32;
-    eğer once>0 ve boy>1048576 { kapasite=BELGE_SINIRI; }
+    eğer once>0 ve boy>1048576 ve boy<=(belge_yazma_siniri() olarak tam64) { kapasite=BELGE_SINIRI; }
     eğer boy>65536 ve (metinsel veya sinir==1048576) ve
         değil belge_yer_var(kapasite olarak tam64,boy,sinir==1048576) {
         sis_kapat(fd); ver -12;
@@ -8890,6 +8900,13 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
     u.konsol.y=0; u.belge=b;
 }
 işlev belge_kaydet_izinli(b: &değişken MasaBelge,is: tam64,ayri: mantıksal) -> tam64 {
+    eğer b.t.boy>belge_yazma_siniri() { ver -27; }
+    eğer değil ayri {
+        // Açılıştan sonra başka bir yazan olduysa önce bildir. Aynı sürüm
+        // için ikinci kayıt isteği onaydır, yeni bir sürüm yeniden sorulur.
+        değişken simdi: tam64=belge_damga(b.yol,is);
+        eğer simdi>0 ve simdi!=b.disk ve simdi!=b.ezme { b.ezme=simdi; ver -116; }
+    }
     // Var olan dosyayı açılışta kesme. Küçük yeni dosya akışsız da
     // yazılabilir, hata olursa yalnız bu çağrının oluşturduğu adı sil.
     değişken akis: mantıksal=değil ayri veya b.t.boy>65536;
@@ -8928,6 +8945,7 @@ işlev belge_kaydet_goster(b: &değişken MasaBelge,is: tam64,hedef: metin) {
     değişken sonuc: tam64=belge_kaydet_izinli(b,is,yeni);
     eğer sonuc!=0 { b.yol=once; }
     eğer sonuc==0 {
+        b.disk=belge_damga(b.yol,is); b.ezme=0;
         b.gecmis.kayitli=b.gecmis.surum; b.t.kirli=yanlış; b.ileti="Kaydedildi";
         masa_son_dosya_ekle(b.yol);
     }
@@ -8939,6 +8957,8 @@ işlev belge_kaydet_goster(b: &değişken MasaBelge,is: tam64,hedef: metin) {
     }
     değilse eğer sonuc== -12 { b.ileti="Bellek az. Pencere kapatın"; }
     değilse eğer sonuc== -2 { b.ileti="Dizini denetleyip kaydedin"; }
+    değilse eğer sonuc== -27 { b.ileti="Belge kayıt sınırını aşıyor"; }
+    değilse eğer sonuc== -116 { b.ileti="Dosya dışarıda değişti. Ctrl+S ezer"; }
     değilse { b.ileti=metin_birlestir("Kaydetme hatası ",tam_metin(sonuc)); }
     b.kayit_hata=sonuc!=0;
 }
@@ -9071,7 +9091,10 @@ işlev belge_duzenle_ac(t: &değişken MasaTerminal,yol: metin,is: tam64,birak: 
             ver;
         }
         b.yol=metin_kes(yol,0,metin_uzunluk(yol));
-        eğer değil b.onizleme { masa_son_dosya_ekle(b.yol); }
+        eğer değil b.onizleme {
+            masa_son_dosya_ekle(b.yol);
+            eğer b.t.boy>belge_yazma_siniri() { b.ileti="Belge büyük: yalnız okunur"; }
+        }
     }
     eğer b.t.boy<=65536 { du_indeksle(&değişken b.t); }
     // Kapanan arama veya ad isteminin taslağı sonraki kayda taşınmasın.
@@ -9154,15 +9177,21 @@ işlev belge_sec_sil(b: &değişken MasaBelge) -> mantıksal {
     değişken son: tam32=masa_ust(b.sec,b.t.yer);
     değişken bos: Dizi<dtam8> = [];
     b.sec=-1;
-    ver du_duzelt_sinir(&değişken b.t,&değişken b.gecmis,bas,son,bos,BELGE_SINIRI);
+    ver belge_cikar(b,bas,son,bos);
+}
+işlev belge_cikar(b: &değişken MasaBelge,bas: tam32,son: tam32,bos: Dizi<dtam8>) -> mantıksal {
+    b.ileti="";
+    eğer du_duzelt_sinir(&değişken b.t,&değişken b.gecmis,bas,son,bos,belge_yazma_siniri()) { ver doğru; }
+    b.ileti="Belge büyük: yalnız okunur"; ver yanlış;
 }
 işlev belge_yapistir(b: &değişken MasaBelge,m: metin) {
     eğer metin_uzunluk(m)==0 { ver; }
     değişken bas: tam32=b.t.yer;
     değişken son: tam32=b.t.yer;
     eğer b.sec>=0 { bas=masa_alt(b.sec,b.t.yer); son=masa_ust(b.sec,b.t.yer); }
-    eğer metin_uzunluk(m)>BELGE_SINIRI-b.t.boy+(son-bas) { b.ileti="Tampon dolu"; ver; }
-    eğer du_duzelt_sinir(&değişken b.t,&değişken b.gecmis,bas,son,du_metin_baytlari(m),BELGE_SINIRI) { b.sec=-1; b.ileti=""; }
+    değişken sinir: tam32=belge_yazma_siniri();
+    eğer metin_uzunluk(m)>sinir-b.t.boy+(son-bas) { b.ileti="Tampon dolu"; ver; }
+    eğer du_duzelt_sinir(&değişken b.t,&değişken b.gecmis,bas,son,du_metin_baytlari(m),sinir) { b.sec=-1; b.ileti=""; }
 }
 işlev belge_kopyala(b: &değişken MasaBelge,eski: metin,is: tam64) -> metin {
     eğer b.sec<0 veya b.sec==b.t.yer { ver eski; }
@@ -9256,7 +9285,7 @@ işlev belge_girdi_uygula(b: &değişken MasaBelge,met: metin,cwd: metin,is: tam
         eğer değil kag_esit(met,"1") ve değil kag_esit(met,"2") { b.girdi=BELGE_DEGISTIR; b.ileti="1 veya 2 girin"; ver; }
         değişken ilk: tam32=b.t.yer;
         eğer b.sec>=0 { b.t.yer=masa_alt(ilk,b.sec); }
-        değişken n: tam32=du_degistir_sinir(&değişken b.t,&değişken b.gecmis,b.aranan,b.yerine,kag_esit(met,"2"),b.katla,BELGE_SINIRI);
+        değişken n: tam32=du_degistir_sinir(&değişken b.t,&değişken b.gecmis,b.aranan,b.yerine,kag_esit(met,"2"),b.katla,belge_yazma_siniri());
         eğer n<=0 {
             b.t.yer=ilk; b.ileti="Bulunamadı";
             eğer n<0 { b.ileti="Tampon dolu"; }
@@ -9351,14 +9380,14 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
         değilse eğer kod==327 { b.t.yer=du_bas(&değişken b.t,b.t.yer); }
         değilse eğer kod==335 { b.t.yer=du_son(&değişken b.t,b.t.yer); }
         değilse eğer yaz ve (kod==14 veya kod==339) {
-            eğer değil belge_sec_sil(&değişken b) {
+            eğer b.sec<0 veya b.sec==b.t.yer {
                 değişken bas: tam32=b.t.yer; değişken son: tam32=b.t.yer;
                 eğer kod==14 { bas=du_geri(&değişken b.t,bas); }
                 değilse { son=du_ileri(&değişken b.t,son); }
                 değişken bos: Dizi<dtam8> = [];
-                du_duzelt_sinir(&değişken b.t,&değişken b.gecmis,bas,son,bos,BELGE_SINIRI);
-            }
-            b.ileti="";
+                b.sec=-1;
+                belge_cikar(&değişken b,bas,son,bos);
+            } değilse { belge_sec_sil(&değişken b); }
         } değilse eğer yaz ve (mod&14)==0 {
             eğer kod==28 { belge_yapistir(&değişken b,kod_metin(10)); }
             değilse eğer unicode>=32 ve unicode!=127 { belge_yapistir(&değişken b,kod_metin(unicode olarak tam32)); }

@@ -7781,3 +7781,13 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+- **D-1830 · Kayıt ve taşımada veri kaybı (M7, M8, M9, M16, M17, T4, T5, T9):** kayıt eski dosyaya dokunmadan akışa yazar, yayın tek adımdır; dolu diskte
+  eski sürüm aynen kalır. Geçici dosya + adlandırma seçilmedi: FAT'ta adlandırma kopyala-sil'dir, açıkta pencere bırakır. ARM64 `mv`/51/72 ext2'de gerçek
+  adlandırmadır (kip, sahip, dizin ve boy korunur); bağlar arasında kip ve sahip taşınır, kaynak eşitlemeden sonra silinir. Ortak ilke: dolu hedef `var` (-17)
+  ile reddedilir, ezilmez ve silinmez; yalnız işlemin kendi kurduğu yarım hedef silinir. Masaüstü dışarıda değişen belgede bir kez uyarır, ikinci Ctrl+S ezer.
+  x86 akış çağrısı ext2, ISO ve FAT dışı bağlarda da çalışır (kısa yolda -5 dönüyordu). Kapı `calistir_kayit365`, bozma `calistir_kayit365_sabotaj`.
+- [ ] **G840 [M]:** FAT32'de ad değiştirme ilkeli yok; ARM64 akışı `drivers/fs`te 1 MiB'ta durur. 1 MiB üstü FAT dosyası ARM64'te taşınamaz ve çöpe atılamaz
+  (-27, kaynak durur). Yol: `drivers/fs`e yalnız dizin girdisini taşıyan ilkel.
+- [ ] **G841 [K]:** ext2 yazıcısında zaman alanı ayarlayan ilkel yok; bağlar arası taşımada değişiklik zamanı yenilenir.
+- [ ] **G842 [K]:** kabuk `yaz` ext2'de var olan dosyayı uyarısız yeniler (FAT'ta `var` der). Kopya ve taşıma yolu etkilenmez; iki dosya sistemi eş değil.
+- [ ] **G843 [K]:** dışarıda değişme damgası boy + zamandır; FAT'ta 2 saniyelik dilimde aynı boyda yapılan ikinci yazma ayırt edilemez.

@@ -1,0 +1,48 @@
+// masaustu.kem'in belge, çöp ve kopya işlevleri, pencere olmadan.
+işlev m365_olay(is: tam64) -> tam64 { term_sayi_koy(is,0,0); ver 0; }
+işlev m365_yaz(s: metin) { sis_metin(s); sis_bayt_yaz(1,10); }
+işlev m365_kaydet(b: &değişken MasaBelge,is: tam64) {
+    belge_kaydet_goster(b,is,"");
+    m365_yaz(b.ileti);
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken is: tam64=kag_ayir(32768);
+    eğer argc<3 veya is==0 { ver 1; }
+    değişken kip: metin=sis_argv(argv,1);
+    değişken yol: metin=sis_argv(argv,2);
+    eğer argc==4 {
+        değişken hedef: metin=sis_argv(argv,3);
+        değişken r: tam64=0;
+        eğer kag_esit(kip,"tasi") { r=sis_tasi(yol,hedef); }
+        değilse eğer kag_esit(kip,"kop") { r=sis_kopyala(yol,hedef); }
+        değilse {
+            r=dosya_cop_kopyala([MasaCopAdim {kaynak:yol,hedef:hedef,dizin:yanlış}],is);
+            eğer r==0 { r=dosya_cop_sil(yol,yanlış); }
+        }
+        m365_yaz(tam_metin(r));
+        ver 0;
+    }
+    eğer kag_esit(kip,"geri") { m365_yaz(tam_metin(dosya_cop_geri(yol,is))); ver 0; }
+    değişken a: MasaBelge=belge_bos();
+    değişken r: tam64=belge_oku(&değişken a,yol,is,BELGE_SINIRI olarak tam64,doğru);
+    eğer r!=0 { m365_yaz(tam_metin(r)); ver 0; }
+    a.yol=yol;
+    eğer kag_esit(kip,"belge") {
+        belge_yapistir(&değişken a,"X");
+        m365_yaz(metin_birlestir("boy ",tam_metin(a.t.boy olarak tam64)));
+        m365_kaydet(&değişken a,is);
+        ver 0;
+    }
+    // İki pencere aynı belgeyi açtı. Önce a, sonra b kaydeder.
+    değişken b: MasaBelge=belge_bos();
+    belge_oku(&değişken b,yol,is,BELGE_SINIRI olarak tam64,doğru);
+    b.yol=yol;
+    belge_yapistir(&değişken a,"bir ");
+    m365_kaydet(&değişken a,is);
+    belge_yapistir(&değişken a,"iki ");
+    m365_kaydet(&değişken a,is);
+    belge_yapistir(&değişken b,"b ");
+    m365_kaydet(&değişken b,is);
+    eğer kag_esit(kip,"ez") { m365_kaydet(&değişken b,is); }
+    ver 0;
+}

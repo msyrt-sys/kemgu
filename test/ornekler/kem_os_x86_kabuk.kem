@@ -1472,21 +1472,6 @@ işlev kv_ext2_zaman() -> tam64 {
     eşleş rtc_oku() { hata(e) => { ver 0; } tamam(a) => { ver ntp_unix(a); } }
 }
 
-işlev kd_ext2_tasi(d: &değişken KabukDisk,k: KabukBag,s: Ext2Super,kaynak: KabukYol,hedef: KabukYol) -> sonuç<mantıksal,metin> {
-    eşleş kd_yazma_izni(d,kaynak) { hata(e) => { ver hata(e); } tamam(v) => { } }
-    değişken a: KvExt2Aygit = kv_ext2_aygit(d,k);
-    eğer d.uid!=0 {
-        eşleş kv_ext2_ebeveyn_izin(&değişken a,s,kaynak.yol,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-        eşleş kv_ext2_ebeveyn_izin(&değişken a,s,hedef.yol,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    }
-    eşleş yol_bol(kaynak.yol) { hata(e) => { ver hata(e); } tamam(src) => {
-        eşleş yol_bol(hedef.yol) { hata(e) => { ver hata(e); } tamam(dst) => {
-            değişken r: sonuç<mantıksal,metin> = ext2_tasi(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,
-                kv_ext2_yazici,kv_ext2_esitle,s,src,dst);
-            ver kv_ext2_bitis(d,kaynak,k,r);
-        } }
-    } }
-}
 işlev kv_ext2_ham_yaz(alan: tam64,ofs: tam64,adres: tam64,bayt: tam32) -> sonuç<mantıksal,metin> {
     güvensiz {
         değişken p: *KvExt2Aygit = alan olarak *KvExt2Aygit;
@@ -1699,6 +1684,7 @@ işlev kd_buyuk_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) ->
         hata(e)=>{ver hata(e);}
         tamam(g)=>{
             eğer g.dizin_mi veya g.boyut<=65536 veya g.boyut>KSA_DOSYA_SINIRI { ver hata("dosya siniri"); }
+
             değişken sayfa: tam32=((g.boyut+4095)/4096) olarak tam32;
             değişken adres: tam64=uefi_surec_ayir(sayfa);
             eğer adres==0 { ver hata("cerceve yok"); }
@@ -1717,6 +1703,7 @@ işlev kd_buyuk_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol) ->
 
 işlev kd_kopyala_ham(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mantıksal) -> sonuç<mantıksal,metin> {
     eğer src.indeks == dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("kaynak ve hedef ayni"); }
+    eşleş kd_hedef_bos(d,dst) { hata(e) => { ver hata(e); } tamam(v) => { } }
     eğer tasi ve src.indeks==dst.indeks {
         değişken k: KabukBag = dizi_al(d.baglar,src.indeks);
         eşleş k.ext2 { değer(s) => { ver kd_ext2_tasi(d,k,s,src,dst); } hiç => { } }
@@ -1735,12 +1722,13 @@ işlev kd_kopyala_ham(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi:
     değişken hedef: KabukBag = dizi_al(d.baglar,dst.indeks);
     eşleş yazma_izni(hedef.kayit,hedef.yazilabilir) { hata(e) => { ver hata(e); } tamam(v) => { } }
     eşleş kd_icerik(d,src) { hata(e) => {
-        eğer değil tasi ve uefi_mi() ve bm_esit(e,"dosya siniri") { ver kd_buyuk_kopyala(d,src,dst); }
-        ver hata(e);
+        eğer değil uefi_mi() veya değil bm_esit(e,"dosya siniri") { ver hata(e); }
+        eşleş kd_buyuk_kopyala(d,src,dst) { hata(h) => { ver hata(h); } tamam(v) => { eğer değil tasi { ver tamam(v); } } }
     } tamam(b) => {
         eğer değil tasi { ver kd_mutasyon(d,dst,FatYazIslem::Yaz(b)); }
         eşleş kd_mutasyon_ham(d,dst,FatYazIslem::Yaz(b)) { hata(e) => { ver hata(e); } tamam(v) => { } }
     } }
+    eşleş kd_tasi_nitelik(d,src,dst) { hata(e) => { ver hata(e); } tamam(v) => { } }
     // Önce hedef kalıcı. Silme başarısızsa kaynak ve kopya birlikte kalabilir.
     eşleş kd_mutasyon_ham(d,src,FatYazIslem::DosyaSil) {
         hata(e) => { ki_tek(d,"OLUSTUR",dst); ver hata(e); }

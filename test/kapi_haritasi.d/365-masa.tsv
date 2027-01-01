@@ -1,0 +1,3 @@
+tests/drivers/mk/365-masa.mk	calistir_kayit365 calistir_kapi_kayit
+tests/qemu/kayit365*	calistir_kayit365
+tests/qemu/sabotaj365.py	calistir_kayit365

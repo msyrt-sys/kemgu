@@ -795,19 +795,35 @@ işlev kd_bos_bayt(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin> 
 }
 işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mantıksal) -> sonuç<mantıksal,metin> {
     eğer src.indeks==dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("ayni dosya"); }
+    eşleş kd_hedef_bos(d,dst) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
     eğer tasi {
         eşleş kd_yazma_izni(d,src) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
         değişken k: KabukBag=dizi_al(d.baglar,src.indeks);
         eşleş k.ext2 { hiç=>{} değer(s)=>{
             değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+            eğer src.indeks==dst.indeks { ver kd_ext2_tasi(d,k,s,src,dst); }
             eşleş kd_ext2_islem_izni(&değişken a,s,src.yol,FatYazIslem::DosyaSil) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
         } }
     }
-    eşleş kd_icerik(d,src) { hata(e) => { ver hata(e); } tamam(v) => {
-        eşleş kd_mutasyon(d,dst,FatYazIslem::Yaz(v)) { hata(e) => { ver hata(e); } tamam(ok) => { } }
+    eşleş kv_tum(d,src,1048576) { hata(e) => { ver hata(e); } tamam(v) => {
+        eğer dizi_boyut(v)<=65536 {
+            eşleş kd_mutasyon(d,dst,FatYazIslem::Yaz(v)) { hata(e) => { ver hata(e); } tamam(ok) => { } }
+        } değilse {
+            // Yeni dosya planı 64 KiB'ta durur. Boş dosya kurulur, içerik akış
+            // planıyla tek adımda yayınlanır. Yarım kalan hedef silinir.
+            değişken bos: Dizi<dtam8> = [];
+            eşleş kd_mutasyon(d,dst,FatYazIslem::Yaz(bos)) { hata(e) => { ver hata(e); } tamam(ok) => { } }
+            eşleş av_mutasyon(d,dst,FatYazIslem::Degistir(v),doğru) {
+                hata(e) => { do_iptal(afd_havuz()); kd_mutasyon(d,dst,FatYazIslem::DosyaSil); ver hata(e); }
+                tamam(ok) => { }
+            }
+        }
     } }
-    eğer tasi { ver kd_mutasyon(d,src,FatYazIslem::DosyaSil); }
-    ver tamam(doğru);
+    eğer değil tasi { ver tamam(doğru); }
+    eşleş kd_tasi_nitelik(d,src,dst) { hata(e) => { ver hata(e); } tamam(ok) => { } }
+    // Kaynak ancak kopyanın tamamı diske indikten sonra silinir.
+    eğer d.taban!=0 { eşleş kd_sync(d) { hata(e) => { ver hata(e); } tamam(ok) => { } } }
+    ver kd_mutasyon(d,src,FatYazIslem::DosyaSil);
 }
 
 // ARM FAT yol işlemleri için mevcut çıplak metin sözleşmesi.
