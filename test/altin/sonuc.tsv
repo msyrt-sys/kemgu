@@ -516,6 +516,9 @@ test/cg_korpus/cg_dar_eleman_kapasite.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_deger_alicisi.kem	916d5003183b1223e1fa7acf734b0cc315c4805b1a135d6a9404ddd1e13c780d	bölge	-	-	-	{"dizi":"GC","ortam":""}
 test/cg_korpus/cg_deger_alicisi.kem	=	yapı	-	-	-	{"imza":["\"mantıksal.ek\":i1","\"seçimlik.e$i32\":i32","\"seçimlik.e$i64\":i64","\"seçimlik.s$i32\":i32","\"seçimlik.s$i64\":i64","Dizi.e$i64:i64","Dizi.s$i64:i64","G.e$i64:i64","G.s$i64:i64","f$i64:i64","main:i32","tam64.ek:i64"],"volatile":0}
 test/cg_korpus/cg_deger_alicisi.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_degerlendirme_sirasi.kem	99698f3cb2b1b8c639f04a08f3d35d448273d4eff5dc027ed6964cec7f942c39	bölge	-	-	-	{"dizi":"CCGGGGGG","ortam":""}
+test/cg_korpus/cg_degerlendirme_sirasi.kem	=	yapı	-	-	-	{"imza":["K.deg:i32","K.ref:i32","ba:i64","bd:i64","boz:i32","ca:i32","cd:i32","da:i32","dd:i32","degis:{i32,i32}","ga$_K:i32","ic:i32","ka:i32","kd:i32","lambda_0:i32","lambda_1:i32","ma:i32","main:i32","md:i32","nd:i32","oa:i32","od:i32","ra:i32","yeni:{i32,i32}"],"volatile":4}
+test/cg_korpus/cg_degerlendirme_sirasi.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_deref_alici.kem	d2159df17d464e74ca9dd17aa2514f7346c5627c9659cee0c72411576708f02f	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_deref_alici.kem	=	yapı	-	-	-	{"imza":["Ic.art:void","S.koy:void","S.yaz:void","f:void","main:i32","tam64.koy:i64","yz:void"],"volatile":4}
 test/cg_korpus/cg_deref_alici.kem	=	çalışma	42	boş	[]	-

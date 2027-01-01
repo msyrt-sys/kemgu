@@ -7775,3 +7775,9 @@
   `gecici_blok` pompanın 48 baytlık ilk parçasını da tanır. Kalıcı 48 bayt ya da adım adım artış hâlâ kırmızıdır.
 - **`omur112` ölçütü:** kapanış belleği testere dişi çizer (64 KiB'lık adımlar, ~19 kapanışta bir aynı dibe dönüş: 3.791.088). Ölçüt
   yalnız son on örneğe bakınca dibi kaçırıyordu. Artık iki yarının dipleri karşılaştırılır; 16 bayt/kapanış sızıntı bozması kırmızıdır.
+- [ ] **G747 [M] (sessiz yanlış, C sınırı):** `dışa` işleve C'den yapı DEĞERLE geçince ya da büyük yapı dönünce sonuç yanlış: IR yapıyı `%T` diye geçirir,
+  C çağrı kuralı uygulanmaz. Ölçüldü (AArch64, -O2): `tam32`×2/3/4 ve `tam16`×2 iki yönde, `tam64`×3 ile `kesirli64`×5 argümanda YANLIŞ; `tam64`×1/2,
+  `kesirli32`×4, `kesirli64`×2 ve sayılar doğru. KEMGU birimleri arasında sorun yok (iki yan aynı). Tanı ve belge yok. Yol: önce belgede sınırı yaz;
+  sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
+- **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
+  sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
