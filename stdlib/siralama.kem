@@ -1,0 +1,161 @@
+// ============================================================
+// KEMGU Standard Library - siralama.kem
+// ============================================================
+// Karşılaştırma işleci olmayan öğeler için kararlı sıralama:
+// ölçüt işlevi alan genel sıralama ve metin dizisi sıralaması.
+// Sayı dizisi için stdlib::sirali hizli_sirala daha hızlıdır.
+// ============================================================
+
+kullan stdlib::sirali::{ hizli_sirala };
+kullan stdlib::metin::{ sozluk_karsilastir };
+
+// kaynak içindeki [bas, orta) ve [orta, son) dilimlerini hedefe birleştirir.
+// Eşitlikte sol önce gelir: sağ yalnız `once(sağ, sol)` doğruysa alınır.
+işlev olcut_birlestir<T>(kaynak: Dizi<T>, hedef: Dizi<T>, bas: tam32, orta: tam32, son: tam32, once: işlev(T, T) -> mantıksal) {
+    değişken i = bas;
+    değişken j = orta;
+    değişken k = bas;
+    // Dilimler zaten sıradaysa tek karşılaştırma yeter.
+    eğer orta < son ve değil once(kaynak[orta], kaynak[orta - 1]) { j = son; }
+    değilse {
+        iken i < orta ve j < son {
+            eğer once(kaynak[j], kaynak[i]) { hedef[k] = kaynak[j]; j = j + 1; }
+            değilse { hedef[k] = kaynak[i]; i = i + 1; }
+            k = k + 1;
+        }
+    }
+    iken i < orta { hedef[k] = kaynak[i]; i = i + 1; k = k + 1; }
+    // Sol bitti: sağdan kalanlar hedefte de aynı yerdedir.
+    iken k < son { hedef[k] = kaynak[k]; k = k + 1; }
+}
+
+genel işlev olcutle_sirala<T>(xs: Dizi<T>, once: işlev(T, T) -> mantıksal) -> Dizi<T> {
+    değişken n = dizi_boyut(xs);
+    eğer n < 2 { ver xs; }
+    // Sekizlik dilimleri araya sokarak sırala.
+    değişken bas = 0;
+    iken bas < n {
+        değişken son = n;
+        eğer n - bas > 8 { son = bas + 8; }
+        değişken i = bas + 1;
+        iken i < son {
+            değişken x = xs[i];
+            değişken j = i;
+            iken j > bas ve once(x, xs[j - 1]) { xs[j] = xs[j - 1]; j = j - 1; }
+            xs[j] = x;
+            i = i + 1;
+        }
+        bas = son;
+    }
+    eğer n <= 8 { ver xs; }
+    değişken ara: Dizi<T> = [];
+    için x: xs { dizi_ekle(ara, x); }
+    değişken gecicide = yanlış;
+    değişken en = 8;
+    iken en < n {
+        değişken b = 0;
+        iken b < n {
+            değişken orta = n;
+            eğer n - b > en { orta = b + en; }
+            değişken son = n;
+            eğer n - orta > en { son = orta + en; }
+            eğer gecicide { olcut_birlestir(ara, xs, b, orta, son, once); }
+            değilse { olcut_birlestir(xs, ara, b, orta, son, once); }
+            b = son;
+        }
+        gecicide = değil gecicide;
+        eğer en >= n - en { en = n; } değilse { en = en * 2; }
+    }
+    eğer gecicide {
+        değişken i = 0;
+        iken i < n { xs[i] = ara[i]; i = i + 1; }
+    }
+    ver xs;
+}
+
+işlev metin_once(a: metin, b: metin) -> mantıksal { ver sozluk_karsilastir(a, b) < 0; }
+
+// [bas, son) dilimini yerinde araya sokarak sıralar.
+işlev metin_dilim_sirala(xs: Dizi<metin>, bas: tam32, son: tam32) {
+    değişken i = bas + 1;
+    iken i < son {
+        değişken x = xs[i];
+        değişken j = i;
+        iken j > bas ve sozluk_karsilastir(x, xs[j - 1]) < 0 { xs[j] = xs[j - 1]; j = j - 1; }
+        xs[j] = x;
+        i = i + 1;
+    }
+}
+
+// Bütün öğelerin ilk `derin` baytı aynıdır ve NUL içermez. Anahtar, sonraki
+// `p` bayt ile öğenin sırasıdır; sıra eşitlikte kararlılığı da sağlar.
+işlev metin_sirala_derin(xs: Dizi<metin>, derin: tam32) {
+    değişken n = dizi_boyut(xs);
+    eğer n <= 16 { metin_dilim_sirala(xs, 0, n); ver; }
+    eğer derin >= 64 { olcutle_sirala(xs, metin_once); ver; }
+    değişken bit = 1;
+    iken bit < 31 ve ((1 olarak tam64) << bit) < (n olarak tam64) { bit = bit + 1; }
+    değişken p = (63 - bit) / 8;
+    değişken anahtar: Dizi<tam64> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        değişken s = xs[i];
+        değişken a: tam64 = 0;
+        değişken j = 0;
+        iken j < p { a = (a << 8) | ((metin_bayt(s, derin + j) olarak tam64) & 255); j = j + 1; }
+        dizi_ekle(anahtar, (a << bit) | (i olarak tam64));
+        i = i + 1;
+    }
+    hizli_sirala(anahtar);
+    değişken eski: Dizi<metin> = [];
+    için s: xs { dizi_ekle(eski, s); }
+    değişken maske: tam64 = ((1 olarak tam64) << bit) - 1;
+    i = 0;
+    iken i < n { xs[i] = eski[(anahtar[i] & maske) olarak tam32]; i = i + 1; }
+    // Öneki eşit dilimleri bir sonraki baytlarla sırala. Önek NUL ile
+    // bitiyorsa metinler eşittir ve sıraları korunmuştur.
+    değişken bas = 0;
+    iken bas < n {
+        değişken on = anahtar[bas] >> bit;
+        değişken son = bas + 1;
+        iken son < n ve (anahtar[son] >> bit) == on { son = son + 1; }
+        eğer son - bas > 1 ve son - bas <= 16 ve (on & 255) != 0 { metin_dilim_sirala(xs, bas, son); }
+        değilse eğer son - bas > 16 ve (on & 255) != 0 {
+            değişken alt: Dizi<metin> = [];
+            i = bas;
+            iken i < son { dizi_ekle(alt, xs[i]); i = i + 1; }
+            metin_sirala_derin(alt, derin + p);
+            i = bas;
+            iken i < son { xs[i] = alt[i - bas]; i = i + 1; }
+        }
+        bas = son;
+    }
+}
+
+genel işlev metin_sirala(xs: Dizi<metin>) -> Dizi<metin> {
+    değişken n = dizi_boyut(xs);
+    değişken j = 1;
+    iken j < n ve sozluk_karsilastir(xs[j - 1], xs[j]) <= 0 { j = j + 1; }
+    eğer j < n { metin_sirala_derin(xs, 0); }
+    ver xs;
+}
+
+/// @başvuru
+/// @ad olcutle_sirala xs öğelerini yerinde ve kararlı sıralar. once(a, b), a kesinlikle b'den önce gelecekse doğru verir. | once tutarlı bir sıra tanımlamalı.
+/// @ad metin_sirala Metinleri yerinde ve kararlı biçimde bayt sırasına dizer. | Yerel alfabe sıralaması uygulanmaz.
+/// @örnek Uzunluğa göre ve sözlük sırasıyla
+/// işlev kisa(a: metin, b: metin) -> mantıksal { ver metin_uzunluk(a) < metin_uzunluk(b); }
+/// işlev yaz(d: Dizi<metin>) { için s: d { yazdir_metin(s); } }
+/// işlev main() -> tam32 {
+///     yaz(olcutle_sirala(["kiraz", "nar", "elma"], kisa));
+///     yaz(metin_sirala(["kiraz", "nar", "elma"]));
+///     ver 0;
+/// }
+/// @çıktı
+/// nar
+/// elma
+/// kiraz
+/// elma
+/// kiraz
+/// nar
+/// @son

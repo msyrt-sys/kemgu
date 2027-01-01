@@ -537,6 +537,13 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 `csr_carp` | CSR ile yoğun matris veya vektör çarpımı, k kayıt ve p çıktı sütunu. | O((m+n+k)p) | — | [`csr_carp([0,1,1],[1],[3.0],2,[4.0,5.0],1)`](../../test/stdlib/test_seyrek.kem) · satır 21
 `csr_iki_carp` | İki CSR matrisin yoğun çarpımını verir, k toplam kayıt ve t eşleşen çift. | O(mp+n+k+t) | — | [`csr_iki_carp([0,1],[1],[3.0],[0,0,1],[0],[5.0],1)`](../../test/stdlib/test_seyrek.kem) · satır 25
 
+## [stdlib/siralama.kem](../../stdlib/siralama.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`olcutle_sirala` | Diziyi verilen ölçüt işleviyle yerinde ve kararlı sıralar. | O(n log n) | — | [`olcutle_sirala(d, kayit_once)`](../../test/stdlib/test_siralama.kem) · satır 18
+`metin_sirala` | Metinleri bayt sırasına yerinde ve kararlı dizer. | O(n log n + toplam bayt) | — | [`metin_sirala(xs)`](../../test/stdlib/test_siralama.kem) · satır 64
+
 ## [stdlib/sirali.kem](../../stdlib/sirali.kem)
 
 İşlev | Ne yapar? | Süre | Panik | Örnek

@@ -552,6 +552,13 @@ Dışa açık bildirim yok.
 `genel işlev csr_carp(s: Dizi<tam32>, j: Dizi<tam32>, a: Dizi<kesirli64>, n: tam32, b: Dizi<kesirli64>, p: tam32) -> sonuç<Dizi<kesirli64>, tam32>` | CSR ile yoğun matris veya vektör çarpımı, k kayıt ve p çıktı sütunu | Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2 | O((m+n+k)p) | [test_seyrek](../../test/stdlib/test_seyrek.kem) (çağrı)
 `genel işlev csr_iki_carp(s: Dizi<tam32>, j: Dizi<tam32>, a: Dizi<kesirli64>, u: Dizi<tam32>, k: Dizi<tam32>, b: Dizi<kesirli64>, p: tam32) -> sonuç<Dizi<kesirli64>, tam32>` | İki CSR matrisin yoğun çarpımını verir, k toplam kayıt ve t eşleşen çift | Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2 | O(mp+n+k+t) | [test_seyrek](../../test/stdlib/test_seyrek.kem) (çağrı)
 
+## [stdlib/siralama.kem](../../stdlib/siralama.kem)
+
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel işlev olcutle_sirala<T>(xs: Dizi<T>, once: işlev(T, T) -> mantıksal) -> Dizi<T>` | Verilen ölçütle yerinde kararlı sıralama | once tutarlı bir sıra tanımlamalı | O(n log n) | [test_siralama](../../test/stdlib/test_siralama.kem) (çağrı)
+`genel işlev metin_sirala(xs: Dizi<metin>) -> Dizi<metin>` | Metinleri bayt sırasına yerinde ve kararlı dizer | Yerel alfabe sıralaması uygulanmaz | O(n log n + toplam bayt) | [test_siralama](../../test/stdlib/test_siralama.kem) (çağrı)
+
 ## [stdlib/sirali.kem](../../stdlib/sirali.kem)
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
