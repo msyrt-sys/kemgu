@@ -7781,3 +7781,17 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+- **D-1765 · Yarım GPT'li kurulum sürer:** güç, bölüm tabloları ile MBR'nin yazılması arasında kesilirse `kur` kendi yarım tablolarını yabancı veri sayıyordu
+  (`yarim kurulum baslangici dolu` ya da `son MiB dolu`) ve disk bir daha kurulamıyordu. Her GPT sektörü artık kayıttaki tohumun planıyla karşılaştırılır:
+  boş ya da birebir aynıysa kurulum sürer (`kur_yarim_tablo`). Disk biçimi değişmedi.
+- **D-1766 · Yuva kaydı ESP günlüğünden sonra okunur:** güncelleme ESP günlüğü açıkken kesilince ilk yineleme `HATA var` verebiliyor, sağlık kaydı açılışında günlük
+  işlenmeden kalabiliyordu. `kd_guncel_esp` ve `kd_esp_yuva_saglik` önce günlüğü işler.
+- **`kur-kesinti` (D-1765, D-1766):** QEMU diske giden her yazmayı kaydeder; kesik disk bu kayıttan kurulur (`sira`, `onbellek`, `kritik`) ya da gerçek akış SIGKILL
+  ile kesilir (`oldur`). Ölçüt bayt karşılaştırması ve fsck'tir. Onarımdan sonra akış içinde kurulum 192, güncelleme 145, geri yükleme 111, `--degistir` 113
+  kesinti: 0 hata (%95 üst sınır sırasıyla %1,6, %2,1, %2,7, %2,7). Kısa küme eski çekirdekte 5 kırmızı verir. Kapsam dışı: şifreli ve ortak disk kurulumu,
+  eski B bölümü güncellemesi, ARM64, gerçek disk. Uzun koşu: `KESINTI325_SECENEK='--adet 120 --tohum 1000 --isci 6'`.
+- **G770 (karar):** `kur nvme0` ile kurulan sistem iç diskten açılınca ESP ve veri bölümü salt okunur kalır (`BOLUM RET nvme0`, `HATA ic disk salt okunur`). Bu sistemde
+  A/B güncellemesi yapılamaz, ayarlar da kalıcı olmaz. Neden: şifresiz kurulum veri bölümüne Microsoft tür kimliği verir, iç diskte yalnız KEMGU türü yazılabilir. Çözüm
+  bölüm türünü ya da yazma iznini değiştirir, bu yüzden uygulanmadı. Güncelleme kesintisi USB'deki kurulu sistemde ölçüldü.
+- **G771 (karar):** geri yükleme yarıda kesilir, kullanıcı yinelemeden önce sistemi düzgün kapatırsa `/.gecmis` değişir ve `geri_yukle` `geri yukleme hedefi farkli` der.
+  `--degistir` ile yineleme tamamlanır. `/.gecmis` arşivden çıksın mı, yoksa bu dosya farkı sayılmasın mı, kullanıcı kararı.

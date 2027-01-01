@@ -107,6 +107,9 @@ def uygula(taban, hedef, istekler):
                 f.write(veri)
 
 
+SONRA = 'akış bittikten sonra'
+
+
 def kritik(istekler, ilk):
     """Etkin günlük henüz yerine yazılmamışken ve her yayımdan (GPT, MBR, kurulum kaydı, yuva kaydı) hemen sonra."""
     son_lba = HEDEF_SEKTOR-33
@@ -114,7 +117,7 @@ def kritik(istekler, ilk):
     for i, (lba, veri, *_) in enumerate(istekler):
         if veri[:4] == b'KGJ1':
             acik = struct.unpack_from('<I', veri, 8)[0] == 1
-        elif veri and (lba >= son_lba or lba <= 34 or veri[:7] == b'KEMAB41'):
+        elif veri and veri[:8] != b'KEMKUR41' and (lba >= son_lba or lba <= ISARET or veri[:7] == b'KEMAB41'):
             yayim = i
         if i >= ilk and (acik or 0 <= yayim and i < yayim+40):
             noktalar.append(i+1)
@@ -486,6 +489,8 @@ class Ortam:
         if kip == 'bozma':
             print(f'KESINTI325 HATA {ad} [{nokta}]: bozma yakalanmadı ({sonuc})', flush=True)
             return None
+        if 'akış bitmişti' in nokta:
+            sonuc = SONRA
         print(f'KESINTI325 {ad} {kip} tohum={tohum} [{nokta}] {sonuc}, {time.monotonic()-bas:.0f} sn', flush=True)
         shutil.rmtree(w)
         return sonuc
@@ -664,13 +669,15 @@ def main():
     for ad in akislar:
         hata += sum(s is None for i, s in zip(isler, sonuclar, strict=True) if i[0] == ad and i[2] == 'bozma')
         bu = [s for i, s in zip(isler, sonuclar, strict=True) if i[0] == ad and i[2] != 'bozma']
+        sonra = bu.count(SONRA)         # kesinti değil; sınıra katılmaz
+        bu = [s for s in bu if s != SONRA]
         if not bu:
             continue
         kotu = bu.count(None)
         hata += kotu
         dagilim = {s: bu.count(s) for s in sorted({s for s in bu if s})}
         sinir = f', %95 üst sınır {300/len(bu):.2f}%' if not kotu else ''
-        print(f'KESINTI325 {"OK" if not kotu else "KIRMIZI"} {ad}: {len(bu)} kesinti, hata={kotu}{sinir}, {dagilim}', flush=True)
+        print(f'KESINTI325 {"OK" if not kotu else "KIRMIZI"} {ad}: {len(bu)} kesinti, hata={kotu}{sinir}, {dagilim}, {SONRA}={sonra}', flush=True)
     print(f'KESINTI325 BITTI {len(isler)} kesinti, hata={hata}, tohum={a.tohum}, {time.monotonic()-bas:.0f} sn', flush=True)
     o.sunucu.shutdown()
     if hata:
@@ -682,6 +689,7 @@ def main():
 # Kısa küme: (akış, tohum, kip). Kayıt uzunluğu değişse de noktalar akışa yayılı kalır. `bozma` kırmızı vermelidir.
 KISA = {ad: [(ad, 325000+i, kip) for i, kip in enumerate(('sira', 'onbellek', 'kritik', 'kritik', 'oldur', 'bozma'))]
         for ad in AKISLAR}
+KISA['guncelle'].append(('guncelle', 101, 'onbellek'))      # ESP günlüğü açıkken kesinti (D-1766)
 
 
 if __name__ == '__main__':
