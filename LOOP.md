@@ -7763,6 +7763,8 @@
   Eski ve yeni derleyici 6.000 rastgele sabit programında (2.326'sı E012) ve 2.425 korpus dosyasında aynı tanıyı, korpusta aynı
   IR'ı verdi. `girdi98`e `sabit-zincir` ve `generic-yapi` eklendi. Açık: kullanımı tanımından önce gelen zincir hâlâ karesel
   (4.000 sabit 0,5 sn).
+  İlk sürüm kanıtı düğüm numarasıyla dizinlenen bir dizide tutuyordu; çekirdek derlemesi 2,2 MiB büyüdü ve `yukleyici138` CI'da
+  sınırı aştı. Kanıt artık yalnız başka sabite dayanan sabitleri tutan küçük bir karmada; bellek D-1744 düzeyinde.
 - **Güç kesintisi ölçümü (01.01, HP, `84cafeb41`):** `DALGA23_ADET=3000 calistir_bm_x86_disk` rc=0. 3000 kesinti, hata 0; 2.116 kez
   günlük onarımı, 388 kez ayna ayrışması onarıldı, her birinden sonra fsck temiz. Tohum 23015..26014, 6.017 sn. Kurulum, güncelleme
   ve kurtarma sırasındaki kesintiler bu ölçümde yok.
