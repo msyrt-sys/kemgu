@@ -1,0 +1,23 @@
+// Görevin aldığı diziye başka yoldan erişim: kabın öğesi, iç içe görev, yapı yönteminin içi. Hepsi L002.
+yapı K { d: Dizi<tam32>; }
+işlev kap() -> tam32 {
+    değişken d: Dizi<tam32> = [1]; değişken e: Dizi<Dizi<tam32>> = [];
+    dizi_ekle(e, d);
+    eşleş görev_başlat(|| { d[0] = 2; ver 1; }) {
+        tamam(g) => { için x: e { x[0] = 4; } ver görev_birleştir(g); }
+        hata(x) => { ver 0; }
+    }
+}
+işlev ic() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    eşleş görev_başlat(|| {
+        eşleş görev_başlat(|| { d[0] = 2; ver 1; }) { tamam(g) => { d[0] = 3; ver görev_birleştir(g); } hata(x) => { ver 0; } }
+    }) { tamam(g) => { ver görev_birleştir(g); } hata(x) => { ver 0; } }
+}
+uygula K {
+    işlev kos(&değişken kendin) -> tam32 {
+        değişken d = kendin.d;
+        eşleş görev_başlat(|| { d[0] = 2; ver 1; }) { tamam(g) => { kendin.d[0] = 4; ver görev_birleştir(g); } hata(x) => { ver 0; } }
+    }
+}
+işlev main() -> tam32 { değişken k = K { d: [1] }; ver kap() + ic() + k.kos(); }

@@ -7781,3 +7781,8 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+- **01.01 · Güvenlik avı (`~/av_0101.md`; yalnız bulgu, derleyici değişmedi):** dört açık, en küçük programlar ve kök nedenler belgede. Temiz şekiller `cg_av_*`, `tc_av_*`.
+- [ ] G793 [S] (GÜVENLİK, KRİTİK; yarış ve SIGSEGV): kanaldan alınan diziyi ana iş parçacığı büyütünce, gönderen görevin hâlâ kullandığı bölgeden kilitsiz ayırıyor. `kdl_gorev_basla_kapanis` bölgeyi başlatan iş parçacığında kurduğu için `sahip_ip` ters (`kdl_runtime.c:1764`, `kdl_bolge.c:290`).
+- [ ] G792 [M] (VERİ YARIŞI): `|| d` görevinin sonucu `e`, `d`nin ikinci adı sayılmıyor: `d` yeni göreve ya da `e` kanala verilince ötekine erişim L002 almıyor (`codegen.kem:40889` `py_cagri`).
+- [ ] G790 [S] (SESSİZ YANLIŞ; D-1713 ile geldi): yedek yeri olan diziye ekleyen sayılı döngüde `k = K { .. }` ataması `k.n` sınırını ve `d[k.o + i]` tabanını değiştirmiyor sayılıyor; fazla tur, yanlış öğeye yazma, kaybolan sınır paniği (`codegen.kem:13470` `onl_degismez`).
+- [ ] G791 [M] (GÜVENLİK; lineer, yetki): lineer değeri ödünç okuyan kapanış, değer `geri_al`/`delege`/`imha` edildikten sonra çağrılabiliyor (`f = || { .. bölge_al(y, 1) .. }; geri_al(y); f()`); L002 beklenir (`codegen.kem:38895` `lin_kapanis_disi`).

@@ -1,0 +1,25 @@
+// Metni kendine ekleyen döngü (yerinde ekleme) paylaşılan eski değeri DEĞİŞTİRMEZ: ad, dizi öğesi, yapı alanı, kapanış, bayt dizisi.
+// İlk tutmayan satırın numarası döner; hepsi tutarsa 0.
+yapı K { m: metin; }
+işlev main() -> tam32 {
+    değişken d: Dizi<metin> = []; değişken s = "x"; değişken i = 0;
+    iken i < 4 { s = metin_birlestir(s, tam_metin(i olarak tam64)); dizi_ekle(d, s); i = i + 1; }
+    eğer (metin_esit(d[0], "x0") == yanlış) veya (metin_esit(d[2], "x012") == yanlış) { ver 1; }
+    değişken t = metin_birlestir("a", "b"); değişken u = t;
+    t = metin_birlestir(t, "c"); değişken v = t; t = metin_birlestir(t, "d"); u = metin_birlestir(u, "");
+    değişken w = u; w = metin_birlestir(w, "x");
+    eğer (metin_esit(v, "abc") ve metin_esit(u, "ab") ve metin_esit(t, "abcd") ve metin_esit(w, "abx")) == yanlış { ver 2; }
+    değişken a = "a"; i = 0;
+    iken i < 2 { a = metin_birlestir(a, a); i = i + 1; }
+    eğer metin_esit(a, "aaaa") == yanlış { ver 3; }
+    değişken p = "a"; değişken k = K { m: p }; i = 0;
+    iken i < 2 { p = metin_birlestir(p, metin_kes("bc", i, 1)); eğer i == 0 { k.m = p; } i = i + 1; }
+    eğer (metin_esit(k.m, "ab") ve metin_esit(p, "abc")) == yanlış { ver 4; }
+    değişken r = metin_birlestir("1", "2"); değişken f = || r;
+    r = metin_birlestir(r, "zzz");
+    eğer metin_esit(f(), "12") == yanlış { ver 5; }
+    değişken y = metin_birlestir("a", "b"); değişken b = metin_baytlari(y);
+    b[0] = 120; dizi_ekle(b, 99);
+    eğer (metin_esit(y, "ab") == yanlış) veya (b[0] != 120) veya (dizi_boyut(b) != 3) { ver 6; }
+    ver 0;
+}
