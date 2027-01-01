@@ -101,6 +101,12 @@ aşamasında QEMU'yu kapatıp hedefteki ESP'yi konaktan okur. Ardından
 kurulumu yineler, koruyucu MBR'yi, GPT denetim toplamlarını ve iki FAT32
 bölümünü doğrular. Bu deney her olası güç kesintisini kapsamaz.
 
+Kurulum yarıda kesilirse disk açılmaz. Aynı ortamdan `kur nvme0 --evet`
+yeniden çalıştırılınca kurulum baştan yazılır ve tamamlanır. Kesinti bölüm
+tablosu yazılırken olsa da böyledir. `make kur-kesinti` kurulumu, güncellemeyi
+ve geri yüklemeyi tohumla seçilen noktalarda keser ve diski yeniden açar.
+Yalnız QEMU'nun sanal diskini sınar.
+
 Sınama imajında `/EFI/KEMGU/KUR.IMZ` üç imzalı KEMUPD1 başlığı içerir.
 Sırasıyla EFI yükleyicisi, `AYAR.TXT` ve temel `CEKIRDEK.ELF` için
 boy ve SHA-256 denetlenir. `BOOTX64.EFI` de ilk başlıkla eşleşmelidir.

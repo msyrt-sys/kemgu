@@ -55,7 +55,7 @@ D84_TEMEL := calistir_dalga25 calistir_dalga26_arm_acilis calistir_dalga26_arm_o
 
 # İç diske kurulum deneyleri. C84-001 yüzünden dışarıdaydılar, dalga 88 onardı (D-1121).
 D84_KUR := dalga41-ag-kur dalga41-kur dalga41-kur-saglamlik dalga41-sifreli-kur dalga41-yayinci-esp \
-	dalga44-cift-disk dalga46-kur-onay dalga54-m2
+	dalga44-cift-disk dalga46-kur-onay dalga54-m2 kur-kesinti
 D84_MASA := $(D84_KUR) calistir_dalga28_kilavuz calistir_dalga29_kilavuz \
 	dalga41-ab dalga41-ayar-duzenle dalga41-ayarlar dalga41-durum dalga41-guc-kes dalga41-guncelle \
 	dalga41-kalici dalga41-kanal dalga41-kapanis dalga41-oturum dalga41-yedek \
