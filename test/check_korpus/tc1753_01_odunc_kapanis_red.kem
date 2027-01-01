@@ -1,0 +1,148 @@
+// [D-1753] Tüketilmiş değeri okuyan kapanış çağrılamaz, onu çağıran işleve verilemez (G791).
+yapı tekkez P { n: tam32; }
+yapı tekkez Y { y: yetki<Bellek>; n: tam32; }
+uygula P { işlev bak(&kendin) -> tam32 { ver kendin.n; } }
+uygula Y { işlev bak(&kendin) -> tam32 { ver kendin.n; } }
+yapı S { f: işlev() -> tam32; n: tam32; }
+işlev yut(p: P) -> tam32 { imha(p); ver 1; }
+işlev cal(f: işlev() -> tam32) -> tam32 { ver f(); }
+işlev ikisi(p: P, f: işlev() -> tam32) -> tam32 { imha(p); ver f(); }
+işlev ikisi2(f: işlev() -> tam32, p: P) -> tam32 { ver f() + yut(p); }
+yapı G2 { f: işlev() -> tam32; g: işlev() -> tam32; n: tam32; }
+uygula G2 { işlev ikis(&kendin) -> tam32 { ver kendin.n * 2; } işlev kosf(&kendin) -> tam32 { ver (kendin.f)(); } }
+işlev oku_n(s: G2) -> tam32 { ver s.n; }
+işlev kos(s: G2) -> tam32 { ver (s.f)(); }
+işlev kosg(s: G2) -> tam32 { ver (s.g)(); }
+işlev ilet(s: G2) -> tam32 { ver kos(s); }
+işlev koss(s: S) -> tam32 { ver (s.f)(); }
+işlev okus(s: S) -> tam32 { ver s.n; }
+işlev bos_al(f: işlev() -> tam32) -> tam32 { ver 2; }
+yapı tekkez İki { a: yetki<Bellek>; b: yetki<Bellek>; }
+işlev yaz_y(y: &yetki<Bellek>) -> tam32 { ver 1; }
+işlev bir_is() -> tam32 { ver 1; }
+işlev r_metot() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken f = || p.bak(); imha(p); ver f();
+}
+işlev r_kopyaad() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken f = || p.bak(); değişken g = f; imha(p); ver g();
+}
+işlev r_icice() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken f = || p.bak(); değişken g = || f() + 1; imha(p); ver g();
+}
+işlev r_aynicagri2() -> tam32 {
+    değişken p = P { n: 4 };
+    ver ikisi2(|| p.bak(), p);
+}
+işlev r_yapida() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = S { f: || p.bak(), n: 1 }; imha(p); ver (s.f)();
+}
+işlev r_dizi0() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken a: Dizi<işlev() -> tam32> = [|| p.bak(), bir_is]; imha(p); ver a[0]();
+}
+işlev r_dizii() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken a: Dizi<işlev() -> tam32> = [|| p.bak(), bir_is]; imha(p); değişken i = 1; ver a[i]();
+}
+işlev r_icin() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken a: Dizi<işlev() -> tam32> = [|| p.bak()]; imha(p); değişken t = 0; için f: a { t = t + f(); } ver t;
+}
+işlev r_gorev() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken t = 0; eşleş görev_başlat(|| p.bak()) { tamam(g) => { imha(p); t = görev_birleştir(g); } hata(x) => { imha(p); } } ver t;
+}
+işlev r_yeniden() -> tam32 {
+    değişken p = P { n: 4 }; değişken f = || p.bak(); imha(p); p = P { n: 5 }; değişken t = f(); imha(p); ver t;
+}
+işlev r_desen() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken f = || p.bak(); eşleş p { P { n } => { ver f() + n; } }
+}
+işlev r_yetki() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3); değişken f = || { güvensiz { değişken q: *tam32 = bölge_al(y, 1); q[0] = 9; ver q[0]; } }; geri_al(y); ver f();
+}
+işlev r_yalan() -> tam32 {
+    değişken p = İki { a: yetki_olustur(3, 3), b: yetki_olustur(3, 3) }; değişken f = || { güvensiz { değişken q: *tam32 = bölge_al(p.a, 1); q[0] = 9; ver q[0]; } }; geri_al(p.a); değişken t = f(); geri_al(p.b); imha(p); ver t;
+}
+işlev r_yapi_kos() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = G2 { f: || p.bak(), g: || 3, n: 5 }; imha(p); ver kos(s);
+}
+işlev r_yapi_ilet() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = G2 { f: || p.bak(), g: || 3, n: 5 }; imha(p); ver ilet(s);
+}
+işlev r_yapi_metot() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = G2 { f: || p.bak(), g: || 3, n: 5 }; imha(p); ver s.kosf();
+}
+işlev r_ekle() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken a: Dizi<işlev() -> tam32> = [bir_is]; dizi_ekle(a, || p.bak()); imha(p); ver a[0]();
+}
+işlev r_ydesen() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = G2 { f: || p.bak(), g: || 3, n: 5 }; imha(p); eşleş s { G2 { f, g, n } => { ver f() + n; } }
+}
+işlev r_secim() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s: seçimlik<işlev() -> tam32> = değer(|| p.bak()); imha(p); eşleş s { değer(f) => { ver f(); } hiç => { ver 0; } }
+}
+işlev r_islev() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken f = || p.bak(); değişken t = yut(p); ver t + f();
+}
+işlev r_atalan() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = S { f: bir_is, n: 1 }; s.f = || p.bak(); imha(p); ver (s.f)();
+}
+işlev r_atalanic() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = S { f: bir_is, n: 1 }; değişken a = [s]; a[0].f = || p.bak(); imha(p); ver (a[0].f)();
+}
+işlev r_dolalan() -> tam32 {
+    değişken p = İki { a: yetki_olustur(3, 3), b: yetki_olustur(3, 3) }; değişken f: işlev() -> tam32 = || { güvensiz { değişken q: *tam32 = bölge_al(p.a, 1); q[0] = 9; ver q[0]; } }; geri_al(p.a); p.a = yetki_olustur(3, 3); değişken t = f(); geri_al(p.a); geri_al(p.b); imha(p); ver t;
+}
+işlev r_dalata() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = S { f: || p.bak(), n: 1 }; değişken c = p.n; imha(p); eğer c > 9 { s = S { f: bir_is, n: 2 }; } ver (s.f)();
+}
+işlev r_dongata() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = S { f: bir_is, n: 1 }; değişken i = 0; iken i < 2 { s = S { f: || p.bak(), n: 2 }; i = i + 1; } imha(p); ver (s.f)();
+}
+işlev r_dongugeri() -> tam32 {
+    değişken s = S { f: bir_is, n: 1 }; değişken i = 0; değişken t = 0; iken i < 2 { değişken q = P { n: 4 }; t = t + (s.f)(); s.f = || q.bak(); imha(q); i = i + 1; } ver t;
+}
+işlev r_dongudis() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken s = S { f: bir_is, n: 1 }; değişken i = 0; değişken t = 0; iken i < 2 { t = t + (s.f)(); s.f = || p.bak(); imha(p); p = P { n: 5 }; i = i + 1; } imha(p); ver t;
+}
+işlev r_dongukos() -> tam32 {
+    değişken s = S { f: bir_is, n: 1 }; değişken i = 0; değişken t = 0; iken i < 2 { değişken q = P { n: 4 }; t = t + koss(s); s.f = || q.bak(); imha(q); i = i + 1; } ver t;
+}
+işlev r_donguic() -> tam32 {
+    değişken s = S { f: bir_is, n: 1 }; değişken i = 0; değişken t = 0; iken i < 2 { değişken q = P { n: 4 }; değişken j = 0; iken j < 2 { t = t + (s.f)(); j = j + 1; } s.f = || q.bak(); imha(q); i = i + 1; } ver t;
+}
+işlev r_dongubelki() -> tam32 {
+    değişken s = S { f: bir_is, n: 1 }; değişken i = 0; değişken t = 0; iken i < 2 { değişken q = P { n: 4 }; eğer i > 5 { s.f = bir_is; } t = t + (s.f)(); s.f = || q.bak(); imha(q); i = i + 1; } ver t;
+}
+işlev r_icblok2() -> tam32 {
+    değişken s = S { f: bir_is, n: 1 }; değişken c = 5; eğer c > 2 { değişken q = P { n: 4 }; s.f = || q.bak(); imha(q); } değişken z = P { n: 8 }; değişken t = (s.f)(); imha(z); ver t;
+}
+işlev r_donguduz() -> tam32 {
+    değişken s = S { f: bir_is, n: 1 }; değişken i = 0; değişken t = 0; iken i < 2 { değişken q = P { n: 4 }; değişken j = 2; iken j < i { s.f = bir_is; j = j + 1; } t = t + (s.f)(); s.f = || q.bak(); imha(q); i = i + 1; } ver t;
+}
+işlev r_dongubaska() -> tam32 {
+    değişken s = G2 { f: bir_is, g: bir_is, n: 1 }; değişken i = 0; değişken t = 0; iken i < 2 { değişken q = P { n: 4 }; s.g = bir_is; t = t + (s.f)(); s.f = || q.bak(); imha(q); i = i + 1; } ver t;
+}
+işlev r_don() -> işlev() -> tam32 {
+    değişken p = P { n: 4 };
+    değişken f = || p.n; imha(p); ver f;
+}
+işlev main() -> tam32 { ver 0; }

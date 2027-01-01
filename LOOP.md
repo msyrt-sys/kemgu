@@ -7839,3 +7839,11 @@
 - [ ] **G754 [M] (veri yarışı, eski; D-1752'nin kalanı):** gövdesi bilinmeyen işlevin sonucu görevde ikinci ad sayılmıyor: `görev_başlat(|| m::al(d))` (`al` argümanını döndürür),
   özyineleme ve parametreden ya da alandan gelen işlev değeri (`görev_başlat(s.f)`). Hepsini reddetmek geçerli `görev_başlat(|| m::kop(d))`yi (yeni dizi) de reddederdi. Yol: modül
   imzasıyla taşınan "sonuç hangi parametreye ulaşabilir" özeti.
+- **D-1753 (G791, tüketilmiş değeri okuyan kapanış):** `f = || p.bak(); imha(p); f()` kabul ediliyordu (yetkide CP005 yoktu). Kapanış, tüketmeden andığı lineer bağlamalara bağlanır
+  (`ob_*`); bağ ad, yapı alanı, dizi öğesi, desen, `için`, görev ve döngünün ertesi turu boyunca izlenir. Ölü kapanışı çağırmak, çağıran işleve vermek ya da döndürmek L002. Yeni dil
+  kuralı yok: DT-BEL-002 eski adın metodunu zaten yasaklıyor. Ölü kapanışın yanındaki alan ve öğe okunabilir; `p` yeniden dolunca yeni kapanış geçerlidir. Kanıt: 34 ret biçimi, 42
+  dönen geçerli dosya, 37 sabotajın 37'si kırmızı; 5.893 dosyada fark yalnız yeni örneklerde, iki çekirdeğin IR'ı aynı. İç blokta yapılan tam atama eski bağı silmez (tutucu ret).
+- [ ] **G755 [S] (eski; D-1753'ün kalanı):** ölü kapanış taşıyan YAPI, gövdesi görünmeyen (başka modüldeki) işleve verilirse sorulmuyor: `m::kos(s)`, `kos(s) { ver (s.f)(); }`. Hepsini
+  reddetmek yalnız `s.n` okuyan `m::oku(s)`yi de reddederdi. Yol: G754'teki modül özeti.
+- [ ] **G756 [S] (yetki, eski):** kısmi taşımadan sonra metot çağrısı sorulmuyor: `geri_al(p.y); p.bak()`, `bak` `kendin.y`yi kullanıyorsa geri alınmış yetkiyle bölge alınıyor (koşar, 9).
+  Yalnız `kendin.n` okuyan metot geçerlidir; ayrım için metot gövdesinin dokunduğu lineer alanlar gerekir. Aynı şeyi yakalayan kapanış da (`|| p.bak()`) bu yüzden kabul ediliyor.
