@@ -4,7 +4,7 @@
 kullan tests::drivers::fs::sektor_fikstur::{ sektor };
 kullan drivers::fs::fat32_bpb::{ bpb_coz };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
-kullan drivers::fs::fat32_sektor::{ FatSektor, FatOkumaParcasi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_okuma_plani };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatOkumaParcasi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_yer_ac, fat_sektor_okuma_plani };
 kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
 
 yapı KabukDisk { ram: tam32; }

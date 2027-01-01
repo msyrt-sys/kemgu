@@ -12,7 +12,7 @@ genel işlev yol_esit(a: metin, b: metin, harf_duyarsiz: mantıksal) -> sonuç<m
 // FAT kabuğunun sıcak yolu: Türkçe ve temel Latin harflerini karşılaştırır.
 // Tam Unicode dönüşümü için üstteki yol_esit API'si kullanılmaya devam eder.
 // Python: [ord(c) for c in 'IİıĞğÜüŞşÖöÇç'].
-kullan drivers::ortak::utf8::{ utf8_coz };
+kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla };
 işlev fat_alt(k: tam32) -> tam32 {
     eşleş k {
         73 => { ver 305; } 304 => { ver 105; }
@@ -21,8 +21,14 @@ işlev fat_alt(k: tam32) -> tam32 {
         _ => { eğer k >= 65 ve k <= 90 { ver k+32; } ver k; }
     }
 }
+işlev ascii_kucuk(k: tam32) -> tam32 {
+    eğer k>=65 ve k<=90 { ver k+32; }
+    ver k;
+}
+// Diski başka sistemler de yazar. FAT'ta I ile i aynı harftir, Türkçede I ile ı.
+// Büyük I ikisiyle de eştir. Küçük ı ile i ayrı kalır, iki ad yan yana durabilir.
 genel işlev yol_bilesen_kod_esit(a: tam32,b: tam32) -> mantıksal {
-    ver fat_alt(a)==fat_alt(b);
+    ver fat_alt(a)==fat_alt(b) veya ascii_kucuk(a)==ascii_kucuk(b);
 }
 genel işlev yol_bilesen_esit(a: metin,b: metin) -> mantıksal {
     eğer metin_esit(a,b) { ver doğru; }
@@ -37,8 +43,24 @@ genel işlev yol_bilesen_esit(a: metin,b: metin) -> mantıksal {
     ver doğru;
 }
 
-// Önce Türkçe eşlemeyi uygula. İkinci eşleme Yunanca son sigma ve
-// Almanca ß gibi yalnız büyük harfte birleşen biçimleri de kapsar.
+işlev harf_katla(s: metin) -> metin { ver buyuk_harf(kucuk_harf(s)); }
+// Listedeki harfler ve temel Latin dışında kalan kodlar tek tek katlanır.
+işlev karma_esit(a: metin,b: metin) -> mantıksal {
+    değişken x: Dizi<tam32> = utf8_coz(a);
+    değişken y: Dizi<tam32> = utf8_coz(b);
+    eğer dizi_boyut(x)!=dizi_boyut(y) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(x) {
+        eğer değil yol_bilesen_kod_esit(x[i],y[i]) {
+            eğer x[i]<128 veya y[i]<128 veya
+                değil metin_esit(harf_katla(utf8_kodla([x[i]])),harf_katla(utf8_kodla([y[i]]))) { ver yanlış; }
+        }
+        i=i+1;
+    }
+    ver doğru;
+}
+// Önce harf harf eşle. İkinci eşleme Almanca ß gibi yalnız büyük harfte
+// birleşen ve uzunluğu değişen biçimleri de kapsar.
 genel işlev yol_uzun_ad_esit(a: metin,b: metin) -> mantıksal {
     değişken na: tam32=metin_uzunluk(a);
     değişken nb: tam32=metin_uzunluk(b);
@@ -49,8 +71,7 @@ genel işlev yol_uzun_ad_esit(a: metin,b: metin) -> mantıksal {
         eğer ((x|y)&128)!=0 {
             değişken kalan_a: metin=metin_kes(a,i,na-i);
             değişken kalan_b: metin=metin_kes(b,i,nb-i);
-            ver yol_bilesen_esit(kalan_a,kalan_b) veya
-                metin_esit(buyuk_harf(kucuk_harf(kalan_a)),buyuk_harf(kucuk_harf(kalan_b)));
+            ver karma_esit(kalan_a,kalan_b) veya metin_esit(harf_katla(kalan_a),harf_katla(kalan_b));
         }
         eğer değil yol_bilesen_kod_esit(x,y) { ver yanlış; }
         i=i+1;

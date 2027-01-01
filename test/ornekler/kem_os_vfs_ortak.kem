@@ -515,29 +515,27 @@ işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -
 işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
     eğer bm_esit(k.kayit.ad,"/ram") { ver ramfs_parcalar(&d.ram,g,ofs,n); }
     kv_bag_guncelle(f,k);
-    // Yeni imleçle uzak bir parçaya giderken FAT sektörü eksik çıkarsa
-    // son doğrulanmış kümeye dön. Ara planlar veri okumaz. 512/4=128
-    // bağlantıdan sonra yeni sektör gerekebilir. Hiza yalnız ipucudur,
-    // parçalı zincirde de her bağ ve Floyd konumu doğrulanır.
+    // Uzak konuma yürürken eksik FAT sektörü gelince plan imleçten sürer. Veri
+    // okunmaz, parçalı zincirde de her bağ ve Floyd konumu doğrulanır.
     değişken kb: tam64=(f.bpb.kume_sektor olarak tam64)*512;
-    değişken adim: tam64=kb*128;
-    değişken ara: tam64=ofs;
-    eğer f.imlec_etkin ve f.toplu ve f.imlec_adim==0 ve adim>0 ve
-        n>0 ve n<=65536 ve g.ilk_kume>=2 ve ofs<g.boyut ve ofs>adim ve ofs<=256*adim {
-        ara=(128-g.ilk_kume%128)*kb;
-    }
-    değişken i: tam32 = 0;
-    iken i < 257 {
-        değişken boy: tam32=n;
-        eğer ara<ofs { boy=1; }
-        eşleş fat_sektor_okuma_plani(f,g,ara,boy) {
-            tamam(v) => {
-                eğer ara==ofs { ver tamam(v); }
-                ara=ara+adim;
-                eğer ara>ofs { ara=ofs; }
-            }
+    değişken etkin: mantıksal=f.imlec_etkin;
+    eğer kb>0 ve ofs/kb>=128 { f.imlec_etkin=doğru; }
+    değişken r: sonuç<Dizi<FatOkumaParcasi>,metin> = kv_parca_plani(d,k,f,g,ofs,n,kb);
+    f.imlec_etkin=etkin;
+    ver r;
+}
+işlev kv_parca_plani(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32,kb: tam64) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
+    // Her tur bir FAT sektörü getirir. Hızlı ve yavaş yürüyüş en kötü hâlde
+    // her kümede ayrı sektör ister.
+    değişken sinir: tam64=257;
+    eğer kb>0 ve ofs>0 ve ofs<g.boyut { sinir=sinir+2*(ofs/kb); }
+    değişken i: tam64 = 0;
+    iken i < sinir {
+        eşleş fat_sektor_okuma_plani(f,g,ofs,n) {
+            tamam(v) => { ver tamam(v); }
             hata(e) => {
                 eğer f.gerekli == 0 { ver hata(e); }
+                fat_sektor_yer_ac(f);
                 eşleş kd_doldur(d,k,f) { hata(x) => { ver hata(x); } tamam(v) => { } }
                 i=i+1;
             }

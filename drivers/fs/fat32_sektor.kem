@@ -55,6 +55,11 @@ genel işlev fat_sektor_koy(s: &değişken FatSektor, lba: tam64, veri: Dizi<dta
     eğer dizi_boyut(s.kayitlar) >= fat_sektor_butcesi(s.bpb) { ver hata("sektor onbellegi siniri"); }
     dizi_ekle(s.kayitlar,FatSektorKaydi { lba: lba, veri: veri }); ver tamam(doğru);
 }
+// Yalnız okuma planı. Uzak konuma yürürken geride kalan FAT sektörleri bütçeyi
+// doldurur. Yürüyüş imleçten sürdüğü için hepsi bırakılabilir.
+genel işlev fat_sektor_yer_ac(s: &değişken FatSektor) {
+    eğer dizi_boyut(s.kayitlar)+64>=fat_sektor_butcesi(s.bpb) { s.kayitlar=[]; s.arama=0; }
+}
 // Planlar sektörleri çoğunlukla yüklendikleri sırada yeniden ister. Aramaya
 // son isabetin ardından başla. Her kayda bir kez bakılır, LBA'lar tektir.
 genel işlev fat_sektor_indisi(s: &değişken FatSektor,lba: tam64) -> tam32 {
@@ -334,6 +339,7 @@ işlev fat_sektor_aralik_plani(s: &değişken FatSektor, kayit: DizinGirdisi, ko
         adim=s.imlec_adim; atla=atla-adim;
         c=s.imlec_kume; yavas=s.imlec_yavas;
     }
+    değişken ilk_adim: tam64 = adim;
     iken adim < s.bpb.kume_sayisi {
         eğer c < 2 veya c-2 >= s.bpb.kume_sayisi { ver hata("fat kume araligi"); }
         eğer atla != 0 { atla=atla-1; }
@@ -363,13 +369,24 @@ işlev fat_sektor_aralik_plani(s: &değişken FatSektor, kayit: DizinGirdisi, ko
             }
             ic=0;
         }
-        eşleş sonraki(s,c,&değişken hizli_iz) { hata(e) => { ver hata(e); } tamam(n) => {
+        değişken onceki: tam64 = c;
+        değişken eksik: metin = "";
+        eşleş sonraki(s,c,&değişken hizli_iz) { hata(e) => { eksik=e; } tamam(n) => {
             eğer n >= 268435448 { ver hata("kisa zincir"); }
             c=n;
         } }
         adim=adim+1;
-        eğer adim%2 == 0 {
-            eşleş sonraki(s,yavas,&değişken yavas_iz) { hata(e) => { ver hata(e); } tamam(n) => { yavas=n; } }
+        eğer adim%2 == 0 ve metin_uzunluk(eksik)==0 {
+            eşleş sonraki(s,yavas,&değişken yavas_iz) { hata(e) => { eksik=e; } tamam(n) => { yavas=n; } }
+        }
+        eğer metin_uzunluk(eksik)>0 {
+            // Eksik sektör gelince uzak konuma baştan yürüme. Bu adımın iki
+            // işaretçisi de doğrulandı, veri kümesine henüz varılmadı.
+            eğer s.gerekli!=0 ve s.imlec_etkin ve dizi_boyut(plan)==0 ve adim-1>ilk_adim {
+                s.imlec_surumu=s.bag_surumu; s.imlec_ilk=kayit.ilk_kume;
+                s.imlec_adim=adim-1; s.imlec_kume=onceki; s.imlec_yavas=yavas;
+            }
+            ver hata(eksik);
         }
         eğer c == yavas { ver hata("fat dongu"); }
     }
