@@ -465,6 +465,8 @@ kes_arasi("yok", "[", "]");             // hiç
 ```imza
 işlev ascii_harf_mi(u: tam32) -> mantıksal
 ```
+Bu işlev modüle özeldir. Kendi programından çağırırsan T041 alırsın.
+
 Verilen byte değerinin ASCII harf (A-Z: 65..90 veya a-z: 97..122) olup olmadığını döndürür.
 
 **Örnek:**
@@ -477,6 +479,8 @@ ascii_harf_mi(48);   // yanlış ('0')
 ```imza
 işlev tr_harf_2byte(b0: tam32, b1: tam32) -> mantıksal
 ```
+Bu işlev modüle özeldir. Kendi programından çağırırsan T041 alırsın.
+
 İki baytlık UTF-8 dizisinin (öncü `b0`, devam `b1`) Türkçe'ye özgü bir harf olup olmadığını döndürür:
 - lead `195` (0xC3): ç Ç ö Ö ü Ü
 - lead `196` (0xC4): ğ Ğ ı İ

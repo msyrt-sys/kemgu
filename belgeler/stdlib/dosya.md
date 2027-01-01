@@ -53,7 +53,7 @@ Tutamacın açık bir dosyayı gösterip göstermediğini döndürür.
 **Örnek:**
 ```kemgu-govde
 değişken h = dosya_ac("not.txt", "okuma");
-handle_gecerli_mi(h);         // dosya açıldıysa doğru
+handle_gecerli_mi(h);         // doğru (not.txt açılabildiyse)
 dosya_kapat(h);
 handle_gecerli_mi(h);         // yanlış
 ```
@@ -267,7 +267,7 @@ Dosyayı **üzerine yazar** (truncate + write): yolu `"yazma"` modunda açar, i�
 
 **Örnek:**
 ```kemgu-govde
-yaz_metin("cikti.txt", "Merhaba");   // tamam(yazılan_byte_sayısı)
+yaz_metin("cikti.txt", "Merhaba");   // tamam(7) (yazılan bayt sayısı)
 ```
 
 **Kenar durumlar:**
@@ -286,7 +286,7 @@ Dosyaya içerik **ekler** (append): yolu `"ekleme"` modunda açar, içeriği yaz
 
 **Örnek:**
 ```kemgu-govde
-ekle("log.txt", "yeni kayıt");   // tamam(n)
+ekle("log.txt", "yeni kayıt");   // tamam(11) (ı harfi iki bayttır)
 ```
 
 **Kenar durumlar:**
@@ -305,7 +305,7 @@ Dosyaya bir satır ekler: satırı `"ekleme"` modunda yazar, ardından bir satı
 
 **Örnek:**
 ```kemgu-govde
-ekle_satir("log.txt", "olay olustu");   // tamam(n + 1)
+ekle_satir("log.txt", "olay olustu");   // tamam(12) (11 bayt ve satır sonu)
 ```
 
 **Kenar durumlar:**
@@ -344,7 +344,7 @@ Dosyayı siler (runtime `dosya_sil`). Başarılıysa `tamam(0)` döner.
 
 **Örnek:**
 ```kemgu-govde
-sil("gecici.txt");   // tamam(0) ya da hata("silinemedi")
+sil("gecici.txt");   // tamam(0) (dosya yoksa hata("silinemedi"))
 ```
 
 **Kenar durumlar:**
@@ -406,7 +406,7 @@ Bir dosyayı kopyalar: kaynağı `dosya_oku` ile okur, hedefi `"yazma"` modunda 
 
 **Örnek:**
 ```kemgu-govde
-kopyala("kaynak.txt", "yedek.txt");   // tamam(n)
+kopyala("kaynak.txt", "yedek.txt");   // tamam(4) (kaynak.txt içinde elma yazıyorsa)
 ```
 
 **Kenar durumlar:**
