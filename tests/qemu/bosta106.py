@@ -188,7 +188,7 @@ def kos(w, img, derleyici, cekirdek, hiz, gic):
 
 if __name__ == '__main__':
     if not shutil.which('qemu-system-aarch64'):
-        print('ATLANDI (qemu-system-aarch64 yok)')
+        print('ATLANDI (qemu-system-aarch64 yok): bosta106')
     else:
         kosular = [(1, 'tcg', 2), (2, 'tcg', 3)]
         if hizlandirici() == 'kvm':

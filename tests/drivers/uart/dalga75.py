@@ -254,7 +254,7 @@ if __name__ == '__main__':
     if args.sure < KISA:
         ap.error('süre kısa kapıdan az olamaz')
     if not shutil.which('qemu-system-x86_64') or not Path('/usr/share/OVMF/OVMF_CODE_4M.fd').exists():
-        print('ATLANDI (QEMU veya OVMF yok)')
+        print('ATLANDI (QEMU veya OVMF yok): dalga75')
     else:
         with TemporaryDirectory(dir='build', prefix='dayanim-') as tmp:
             c = 'codegen'

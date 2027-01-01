@@ -3,6 +3,7 @@ from collections import Counter
 from contextlib import redirect_stdout
 from io import StringIO
 import os
+import re
 from copy import deepcopy
 import hashlib
 import subprocess
@@ -165,6 +166,79 @@ class Dil(unittest.TestCase):
             self.assertFalse(dil.hiz(kaynak.replace(once, "XXX")))
 
 
+# Atlama bildirimi sanılabilecek, ama başka bir şeyi anlatan çıktı satırları ve nedenleri.
+ATLAMA_DEGIL = {
+    ("otomasyon/bringup/gate_linux.sh", "x86 hedefi yok"): "çağıranın bilerek verdiği '-' seçeneği",
+    ("otomasyon/evren/kalibrasyon2.py", "değerlendirilecek kod yok"): "boş model yanıtı, kapı değil",
+    ("test/artimli_harness.sh", "ATLANDI $atl"): "önbellekten alınan birim sayısı",
+    ("test/lean_sorry_harness.sh", "lake yoksa açıkça"): "başka kapının davranışını anlatan açıklama",
+    ("tests/drivers/tarayici/teslim.py", 's.count("ATLANDI")'): "atlama sayacının kendisi",
+    ("tests/qemu/masa141.py", "Normal kullanıcıda tarih satırı"): "sınanan arayüz davranışı",
+    ("tools/kemgu_artimli.py", "ATLANDI {ad}"): "önbellekten alınan birim",
+}
+
+
+def bicimsiz_atlama(yol, metin):
+    """Atlamadan söz eden ama tek biçime uymayan çıktı satırları."""
+    for no, s in enumerate(metin.splitlines(), 1):
+        if (s.lstrip().startswith(("#", "//")) or not re.search(r"\b(?:echo|print|printf|puts|SystemExit)\b", s)
+                or not re.search(r"atland[ıi]|ATLANDI|atlanıyor|ATLANIYOR|skipped", s)
+                or any(yol == y and parca in s for y, parca in ATLAMA_DEGIL)):
+            continue
+        # f-dizgisinin süslü parçası koşunca düz metin olur.
+        duz = re.sub(r"\{[^{}]*\}", "x", s)
+        if not re.search(r"""["']\s*ATLANDI \([^()\n]+\): \S""", duz):
+            yield f"{yol}:{no}"
+
+
+class Gunluk(unittest.TestCase):
+    """Kırmızı; çıkış kodundan, make'in hata satırından ve 🔴 işaretinden okunur. Sözcükten okunmaz."""
+
+    def hukum(self, *satirlar, kod=0):
+        return kanit.hata(kanit.Kanit("2026-12-31", "a"*40, "g", "\n".join(satirlar), kod))
+
+    def test_yesil_sozcukler(self):
+        # Hepsi yeşil biten takımın (5680990ec) kendi günlüğünden.
+        for s in ("MODUL CIFTI OK: 1027 program (atlandi 235, bolundu 531, bolunmez 261), 1 olcum, 0 hata",
+                  "  ✅ değişiklik yok: DERLENDI [] · ATLANDI 4 · çıkış 0", "kirmizi yok 0/1 rc=7 atlama=False 0.1s",
+                  "[24] UST BELLEK ATLANDI (RAM <= 3 GiB)", "Normal kullanıcıda tarih satırı atlandı",
+                  "test_hata (__main__.Deney.test_hata) ... ok", "ABI hata: 24 satır", "hata[T001]: beklenen ret",
+                  "Kesinti, kırmızı, bağımsız iş, atlama ve tekrar OK", "*** kapanış ***", "OK"):
+            with self.subTest(s=s):
+                self.assertEqual(self.hukum(s), "")
+
+    def test_gercek_kirmizi(self):
+        for s in ("make: *** [Makefile:2431: calistir_arm_smp] Error 1",
+                  "make[1]: *** [tests/drivers/mk/300-adil.mk:10: calistir_adil300] Error 1",
+                  "mingw32-make[2]: *** [x.mk:1: y] Hata 127", "make: *** No rule to make target 'x'.  Stop.",
+                  "  🔴 calistir_arm_smp rc=2"):
+            with self.subTest(s=s):
+                self.assertIn("kırmızı", self.hukum("önce", s, "sonra"))
+        self.assertIn("çıkış kodu 2", self.hukum("OK", kod=2))
+        self.assertTrue(self.hukum(""))
+
+    def test_atlama(self):
+        for s in ("ATLANDI (QEMU yok): ARM SMP matrisi", "  ATLANDI (lake yok): lean_tam", "OK (skipped=1)",
+                  "OK (expected failures=2, skipped=3)"):
+            with self.subTest(s=s):
+                self.assertIn("atlama", self.hukum("önce", s, "sonra"))
+
+    def test_kaynaktaki_bicim(self):
+        for kotu in ('echo "QEMU yok — SMP testi atlandi.";', "print('ATLANDI (nc yok)')", "print('ATLANDI: opt yok')",
+                     'echo "  ⚠ qtest: $QEMU YOK — kapı ATLANDI (CI)"'):
+            self.assertEqual(list(bicimsiz_atlama("a.sh", kotu)), ["a.sh:1"], kotu)
+        self.assertFalse(list(bicimsiz_atlama("a.py", """print(f"ATLANDI ({', '.join(eksik)} yok): Pi 4")""")))
+        sorun, kullanilan = [], set()
+        for yol in dis.git("ls-files", "Makefile", "*.mk", "*.sh", "*.py", "*.c").splitlines():
+            if yol.startswith(("tests/kabul15", "tests/kabul161/")):
+                continue    # ölçerin kendi bozuk örnekleri
+            metin = (KOK / yol).read_text(encoding="utf-8")
+            kullanilan.update(k for k in ATLAMA_DEGIL if k[0] == yol and k[1] in metin)
+            sorun += bicimsiz_atlama(yol, metin)
+        self.assertEqual(sorun, [])
+        self.assertEqual(kullanilan, set(ATLAMA_DEGIL), "bayat ATLAMA_DEGIL satırı")
+
+
 class Dis(unittest.TestCase):
     def setUp(self):
         self.w = dict(id="H1.14", tarih=str(date.today()), commit="a"*40,
@@ -248,7 +322,7 @@ class Takim(unittest.TestCase):
                 "\nkabuk --llvm rss_kib 156250 (tohum 111222)"),
             calistir_tohum_prova="Sabit nokta GEÇTİ: src yok, örnek\nDepo tohumları GEÇTİ: örnek",
             calistir_codegen_bootstrap="=== kendini derleme sabit noktası: 9999 IR satırı birebir, örnek ===",
-            calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
+            calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 15\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
             calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 46 sözcüğün tamamı gramerde geçiyor ===")
         return gunluk
 
@@ -256,12 +330,7 @@ class Takim(unittest.TestCase):
         s = self.ornek()["calistir_kabul155"]
         m = {"kapi": "calistir_kabul155"}
         self.assertTrue(kanit.dogrula(m, s))
-        self.assertFalse(kanit.dogrula(m, s.replace("SABOTAJ156 OK 12", "SABOTAJ156 OK 1")))
-
-    def test_abi_sayaci(self):
-        s = "ABI hata: 24 satır\nSabotaj hata reddedildi (ABI hata satırı)"
-        self.assertFalse(kanit.hata(replace(self.g6, gunluk=s)))
-        self.assertTrue(kanit.hata(replace(self.g6, gunluk=s+"\n1 hata")))
+        self.assertFalse(kanit.dogrula(m, s.replace("SABOTAJ156 OK 15", "SABOTAJ156 OK 1")))
 
     def test_cli(self):
         gunluk = self.ornek()
@@ -285,11 +354,11 @@ class Takim(unittest.TestCase):
         ad = next(k for k in kayit if k.startswith("dalga"))
         once = kayit.pop(ad)
         self.assertIn("eksik", kanit.tum_takim(self.gerekli, kayit, self.g6))
-        for kotu in (replace(once, kod=1), replace(once, gunluk="ATLANDI"), replace(once, gunluk="")):
+        for kotu in (replace(once, kod=1), replace(once, gunluk="ATLANDI (QEMU yok): x"), replace(once, gunluk="")):
             kayit[ad] = kotu
             self.assertIn(ad, kanit.tum_takim(self.gerekli, kayit, self.g6))
         kayit[ad] = once
-        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK")
+        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL156 OK\nSABOTAJ156 OK 15\nKABUL155 OK")
         self.assertIn("derleyici", kanit.tum_takim(self.gerekli, kayit, self.g6))
 
     def test_dil_ortak_kanit(self):
@@ -305,7 +374,7 @@ class Takim(unittest.TestCase):
             "calistir_garanti": f"GARANTI OK: {a+b+c} program ({a} ihlal, {b} modul, {c} gecerli), "
                                 "25531 sargili, 0 bilinen acik, 0 hata",
             "calistir_dilkural129": f"{veri['kural']} DT, {veri['cumle']} cümle, 1 taban boşluğu\n1 örnek, 1.00 sn",
-            "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK",
+            "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 15\nKABUL155 OK",
         }
         kayit = {k: replace(self.g6, gunluk=s) for k, s in metinler.items()}
         for ad in ("H2.3", "H3.2", "H3.3"):

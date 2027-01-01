@@ -136,4 +136,4 @@ if __name__ == '__main__':
             os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
             dene(w/'bos', w, w/'masaustu.elf', 60, 'ps2', 1, None, kesme=True)
         else:
-            print('ATLANDI vCPU ölçümü için Linux /proc gerekli')
+            print('ATLANDI (/proc yok): akicilik89 vCPU ölçümü')

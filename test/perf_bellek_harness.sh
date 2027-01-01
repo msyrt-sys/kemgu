@@ -33,7 +33,7 @@ RT=build/kdl_runtime.o
 # atla (calistir_qemu_cekirdek'in QEMU icin yaptigi gibi, D-453). D-486'nin
 # yasakladigi sey SESSIZ atlamadir, bildirilmis atlama degil.
 if [ ! -x /usr/bin/time ]; then
-    echo "⚠ /usr/bin/time YOK — zirve RSS ölçülemiyor, kapı ATLANDI (ortam yeteneği)"
+    echo "ATLANDI (/usr/bin/time yok): perf_bellek"
     exit 0
 fi
 

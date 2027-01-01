@@ -60,7 +60,7 @@ def main():
     if eksik:
         if a.paket:
             p.error(str(eksik))
-        print('ATLANDI Pi 4', *eksik)
+        print(f"ATLANDI ({', '.join(eksik)} yok): Pi 4")
         return
     with TemporaryDirectory(dir='build', prefix='pi109-') as td:
         w = Path(td).resolve()
@@ -88,7 +88,8 @@ def main():
                          ek=('-drive', f'if=sd,file={disk},format=raw,snapshot=on'))
                 print((d/'seri').read_text(encoding='utf-8'))
         if not a.paket and not kart:
-            print('Pi 4 FAT32 ürün ve deney OK. ATLANDI raspi4b modeli yok')
+            print('Pi 4 FAT32 ürün ve deney OK')
+            print('ATLANDI (raspi4b modeli yok): Pi 4 sanal açılışı')
 
 
 if __name__ == '__main__':

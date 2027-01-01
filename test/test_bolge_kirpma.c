@@ -17,7 +17,7 @@
 
 int main(void) {
 #if !defined(__GLIBC__)
-    printf("bolge_kirpma: glibc degil — kirpma esigi yalniz glibc'de ayarlanir, ATLANDI\n");
+    printf("ATLANDI (glibc degil): bolge_kirpma, kirpma esigi yalniz glibc'de ayarlanir\n");
     return 0;
 #else
     /* Isınma: ilk açılış ayarı kurar, yığın bir kez büyür. */

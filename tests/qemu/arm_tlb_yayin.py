@@ -43,4 +43,4 @@ if __name__ == '__main__':
             with calisma_dizini(prefix='tlb-yayin-') as td:
                 olc(Path(td), yerel)
     else:
-        print('TCG fiziksel çekirdek TLB davranışını ölçmez. KVM ölçümü atlandı.')
+        print('ATLANDI (KVM yok): arm_tlb_yayin, TCG fiziksel çekirdek TLB davranışını ölçmez')

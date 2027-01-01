@@ -13,7 +13,7 @@ from ext2_meta_kahin import debugfs, derle, imaj_yap, kos
 
 def main():
     if not all(shutil.which(x) for x in ('mke2fs', 'debugfs')):
-        print('ATLANDI: ext2 kâhini için mke2fs ve debugfs gerekiyor')
+        print('ATLANDI (mke2fs veya debugfs yok): ext2_buyuk kâhini')
         return
     with TemporaryDirectory(prefix='ext2-buyuk-', dir='build') as tmp:
         w = Path(tmp)

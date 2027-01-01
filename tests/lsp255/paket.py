@@ -22,7 +22,7 @@ def kur(dizin):
     if shutil.which("node"):
         subprocess.run(["node", "tests/lsp255/editor.js", istemci, giris], check=True, timeout=10)
     else:
-        print("ATLANDI: VSIX için Node.js gerekli")
+        print("ATLANDI (Node.js yok): LSP255 VSIX")
     return giris
 
 

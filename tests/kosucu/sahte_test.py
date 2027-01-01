@@ -27,7 +27,7 @@ class SahteTest(unittest.TestCase):
                 (kaynak / d).mkdir(parents=True)
             for d, adlar in (
                 ("tools/kosucu", ("paket.py", "takim.py", "isci.py", "tasima.py", "bellek.py", "bellek.tsv", "olcum.py", "kabul.py", "kaynak.py", "sureler.py")),
-                ("tools/kapi", ("make_tarifleri.py", "siniflar.py", "kilitli.py")),
+                ("tools/kapi", ("atlama.py", "make_tarifleri.py", "siniflar.py", "kilitli.py")),
                 ("test", ("zaman_kabuk.sh", "disk_denetimi.py")),
             ):
                 for ad in adlar:

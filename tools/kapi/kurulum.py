@@ -151,7 +151,7 @@ def sinama():
             # Yalnız işçi sayısını aktar. Temiz klonun HOME ve PATH düzeni korunur.
             sanal.imaj(depo, dict(temel, KEMGU_208_IS=os.environ.get("KEMGU_208_IS", "1")))
         else:
-            print("ATLANDI: iki QEMU ve OVMF gerektiren grafik oturumları")
+            print("ATLANDI (iki QEMU veya OVMF yok): kurulum grafik oturumları")
 
 
 if __name__ == "__main__":

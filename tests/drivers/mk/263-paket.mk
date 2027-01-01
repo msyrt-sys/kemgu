@@ -21,11 +21,11 @@ calistir_paket263: $(BUILD)/kemgu$(EXE)
 	@timeout 240 python3 -IB -X utf8 tests/paket263/kapi.py
 else
 calistir_paket263:
-	@echo "ATLANDI: paket263 QEMU x86_64, aarch64 ve OVMF gerektirir"
+	@echo "ATLANDI (QEMU x86_64, aarch64 veya OVMF yok): paket263"
 endif
 else
 calistir_paket263:
-	@echo "ATLANDI: paket263 Linux gerektirir"
+	@echo "ATLANDI (Linux degil): paket263"
 paket263 yinele263 denetle263:
 	@echo "Linux gerekli"; exit 1
 endif

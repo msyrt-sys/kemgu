@@ -58,7 +58,7 @@ if [ -z "$EXE" ] && printf 'int main(void){return 0;}\n' > "$TMP/p.c" \
     tsan_var=1
 fi
 if [ "$tsan_var" -eq 0 ]; then
-    echo "  ⚠ ThreadSanitizer YOK bu ortamda (Windows/MinGW ya da derleyici desteksiz)"
+    echo "ATLANDI (ThreadSanitizer yok): bolge_sayac yarış denetimi"
     echo "     -> yarış yalnız SAYIMLA ölçüldü (şansa bağlı). Bkz. D-665."
 else
     if ! $CC -std=c11 -g -O1 -fsanitize=thread -Iruntime -o "$TMP/tsan" $SRC $LIBS 2>"$TMP/tsan.err"; then

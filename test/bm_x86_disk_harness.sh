@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if ! command -v qemu-system-x86_64 >/dev/null || ! command -v fsck.fat >/dev/null || [ ! -f /usr/share/OVMF/OVMF_CODE_4M.fd ]; then
- echo "ATLANDI (QEMU, OVMF veya fsck.fat yok)"
+ echo "ATLANDI (QEMU, OVMF veya fsck.fat yok): bm_x86_disk"
  exit 0
 fi
 source test/calisma_dizini.sh

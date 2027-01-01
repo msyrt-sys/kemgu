@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if ! command -v qemu-system-x86_64 >/dev/null; then
-    echo 'ATLANDI (QEMU yok)'
+    echo 'ATLANDI (QEMU yok): bm_x86_surec_abi'
     exit 0
 fi
 W=$(mktemp -d build/surec_abi.XXXXXX) || exit 1

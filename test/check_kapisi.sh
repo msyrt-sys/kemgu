@@ -158,7 +158,7 @@ if [ "$kemos_eksik" -eq 0 ]; then
     echo "       (--tip-atla EKLEMEYİN — kök nedeni düzeltin.)"
   fi
 else
-  echo "  ⏭  kem_os parçaları eksik — birleşik kontrol atlandı"
+  echo "ATLANDI (kem_os parçaları eksik): check_kapisi birleşik kontrol"
 fi
 
 # [D-671] x86 kanıt çekirdeği birleşik birimi — Makefile `calistir_kem_os_x86`

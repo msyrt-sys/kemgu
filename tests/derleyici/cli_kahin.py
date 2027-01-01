@@ -62,7 +62,7 @@ def main():
     hatalar = 0
     for ad, sonuc in olculen.items():
         if os.name == "nt" and ad in {"dizin", "yol"}:
-            print(f"ATLANDI: {ad} için Windows dosya açma davranışı dondurulmadı")
+            print(f"ATLANDI (Windows dosya açma davranışı dondurulmadı): cli_kahin {ad}")
             continue
         for alan, b, g in zip(("rc", "stdout", "stderr"), sabit[ad], sonuc):
             if b != g:

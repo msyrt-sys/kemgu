@@ -71,7 +71,7 @@ def ornek(w, exe, boy, secenek):
 
 def main():
     if not all(shutil.which(x) for x in ('mke2fs', 'debugfs')):
-        print('ATLANDI: ext2 kâhini için mke2fs ve debugfs gerekiyor')
+        print('ATLANDI (mke2fs veya debugfs yok): ext2_meta kâhini')
         return
     with TemporaryDirectory(prefix='ext2-meta-', dir='build') as tmp:
         w = Path(tmp)

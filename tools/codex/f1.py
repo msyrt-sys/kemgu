@@ -102,7 +102,7 @@ def denetle():
  assert len(set(shorts))==111 and any(b'~100' in s for s in shorts)
  free=sum(x==0 for x in fat[2:]);assert u32(data,512+488)==free and u32(data,3584+488)==free
  for tool in ('mdir','mcopy'):
-  if not shutil.which(tool):print('ATLANDI:',tool,'yok; bağımsız Python FAT/LFN/içerik denetimi çalıştı')
+  if not shutil.which(tool):print(f'ATLANDI ({tool} yok): f1; bağımsız Python FAT/LFN/içerik denetimi çalıştı')
  print('F1_KAHIN OK',len(actual),'dosya; 2 alt dizin; ~100+ çakışmaları; boş küme',free)
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('islem',choices=['hazirla','denetle']);a=p.parse_args();(hazirla if a.islem=='hazirla' else denetle)()

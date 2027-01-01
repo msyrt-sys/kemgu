@@ -42,6 +42,13 @@ sayılmaz. Aynı kapı farklı eşikleri ayrı sonuçlarla ölçebilir.
   `KAPI calistir_AD rc=0` satırı ve ardından o kapının birleştirilmiş
   standart çıktı ve hata günlüğü gelir. Kod gerçek make çıkışıdır.
   Aynı kapıyı iki kez yazma. Eksik, bozuk veya çelişen kaydı düzelt.
+- Kırmızı üç işaretten okunur: sıfırdan farklı çıkış kodu, make'in
+  `make: *** … Error` satırı ve raporların 🔴 işareti. Günlükte geçen
+  "hata", "kırmızı", "atlandı" sözcükleri karar vermez, yeşil kapılar da
+  bunları yazar. Atlamanın tek biçimi satır başında
+  `ATLANDI (neden): ne ölçülmedi` bildirimidir
+  ([atlama.py](../kapi/atlama.py)). Bir atlama olumlu sonucu engeller.
+  Kaynaklardaki bütün bildirimler bu biçime karşı taranır.
 - [Fiziksel kayıtlar](fiziksel.tsv) ayrıca okunur. Yeni ölçüm aynı
   kimlik için daha ileri bir tarihle eklenir. `geçti` veya `kaldı`
   yalnız imaj commit'i, kaynak ve ölçüm özetiyle yazılır. Bu bir

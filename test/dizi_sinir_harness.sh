@@ -465,7 +465,7 @@ case "$(uname -s)-$(uname -m)" in
     Linux-x86_64)  cm=x86_64-none; cu=x86_64-unknown-none;;
     *) cm=;;
 esac
-if [ -z "$cm" ]; then echo "  ⚠ çıplak satır içi: ELF konağı değil, ATLANDI (Linux koşar)"
+if [ -z "$cm" ]; then echo "ATLANDI (ELF konağı değil): dizi_sinir çıplak satır içi"
 else
     h_cip=$fail; n_cip=0
     cat > "$TMP/cip.c" <<'CEOF'

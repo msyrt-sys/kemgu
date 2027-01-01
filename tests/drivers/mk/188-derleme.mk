@@ -10,6 +10,6 @@ else
 calistir_derleme188: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@if [ "$$(uname -s)" = Linux ]; then \
 	    python3 -IB -X utf8 tests/derleme188/kapi.py; \
-	else echo "ATLANDI: derleme188 Linux ve LLVM gerektirir"; fi
+	else echo "ATLANDI (Linux veya LLVM yok): derleme188"; fi
 endif
 endif

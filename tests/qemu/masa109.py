@@ -199,7 +199,7 @@ def calistir(w):
 
 if __name__ == '__main__':
     if not shutil.which('qemu-system-aarch64'):
-        print('ATLANDI (ARM64 QEMU yok)')
+        print('ATLANDI (ARM64 QEMU yok): masa109')
     else:
         with TemporaryDirectory(dir='build', prefix='m109-') as td:
             calistir(Path(td).resolve())

@@ -15,6 +15,7 @@ import time
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kapi"))
+from atlama import atlamalar
 from make_tarifleri import onkosul_agaci, tarifleri_oku
 
 
@@ -98,7 +99,7 @@ def olc(cikti, kapi, tur, sinir, isciler, dur, derleyici=""):
                 if kosum.poll() is None:
                     os.killpg(kosum.pid, signal.SIGTERM)
     metin = gunluk.read_text(encoding="utf-8", errors="replace")
-    atlama = sum("ATLANDI" in satir for satir in metin.splitlines())
+    atlama = len(atlamalar(metin))
     print(f"{kapi}\t{tur}\t{derleyici}\t{kod}\t{time.monotonic() - bas:.2f}\t"
           f"{atlama}\t{isci_sayisi}\t{int(sakin_tekrar)}", flush=True)
     return kod

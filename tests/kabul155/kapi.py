@@ -152,7 +152,7 @@ class Kabul(unittest.TestCase):
             self.assertEqual(self.sonuc(ad, replace(self.ornek, gunluk=s.replace(eski, yeni))), "açık")
 
     def test_gunluk(self):
-        for son in ("KIRMIZI", "🔴", "ATLANDI", "FAIL", "rc=2", "1 hata", self.ornek.gunluk):
+        for son in ("🔴 kapı", "make: *** [Makefile:1: calistir_x] Error 1", "ATLANDI (QEMU yok): x", self.ornek.gunluk):
             with self.subTest(son=son):
                 k = replace(self.ornek, gunluk=self.ornek.gunluk+"\n"+son)
                 self.assertEqual(self.sonuc(k=k), "açık")
@@ -186,7 +186,7 @@ class Kabul(unittest.TestCase):
             metin = f"commit={self.head} tarih={now.date()}\n{self.ornek.gunluk}"
             log.write_text(metin, encoding="utf-8", newline="")
             self.assertEqual(oku(), "karşılandı")
-            log.write_text(metin+"\nKIRMIZI", encoding="utf-8", newline="")
+            log.write_text(metin+"\n🔴 x", encoding="utf-8", newline="")
             self.assertEqual(oku(), "açık")
             log.write_text(metin, encoding="utf-8", newline="")
             iz.write_text(satir[:-1]+"7\n"+satir+"\tderleyici\n", encoding="utf-8", newline="")
@@ -234,7 +234,7 @@ class Kabul(unittest.TestCase):
             yol.write_text(s, encoding="utf-8", newline="")
             for girdi in (yol, iz):
                 self.assertEqual(self.sonuc(k=kanit.otomatik(girdi, {self.cli})[self.cli]), "karşılandı")
-            yol.write_text(s+"\nATLANDI", encoding="utf-8", newline="")
+            yol.write_text(s+"\nATLANDI (QEMU yok): x", encoding="utf-8", newline="")
             self.assertEqual(self.sonuc(k=kanit.otomatik(yol, {self.cli})[self.cli]), "açık")
 
     def test_takim_cift(self):

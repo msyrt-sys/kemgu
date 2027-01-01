@@ -143,7 +143,7 @@ class Aktar(unittest.TestCase):
         s = ozet(self.tam)
         for bozuk in (s[:-1], s*2, s.replace(b"rc=0", b"rc=2"), s.replace(b"14:17", b"24:00"),
                       s.replace(b"(G6)", b"(QEMU)"), b"make: *** [hedef] Error 2\n"+s,
-                      s+b"*** [x] Error 1\n", b"calistir_x ATLANDI\n"+s, b"SKIPPED\n"+s,
+                      s+b"*** [x] Error 1\n", b"ATLANDI (QEMU yok): calistir_x\n"+s, b"OK (skipped=1)\n"+s,
                       b"calistir_y rc=1\n"+s, s.replace(self.tam[:12].encode(), b"")):
             with self.subTest(bozuk=bozuk), self.assertRaises(ValueError):
                 ekle.takim(bozuk)
@@ -231,7 +231,7 @@ class Kilavuz(unittest.TestCase):
             girdi = kok / "build/kabul"
             girdi.mkdir(parents=True)
             for yol in ("tools/kabul/ekle.py", "tools/kabul/kayit.py", "tools/kabul/kanit.py",
-                        "tools/g6/kanit157.py", "tools/yuk/kabul_egilim.py", "tools/kosucu/masa120.py",
+                        "tools/kapi/atlama.py", "tools/g6/kanit157.py", "tools/yuk/kabul_egilim.py", "tools/kosucu/masa120.py",
                         "tests/qemu/psf_kahin.py"):
                 (kok / yol).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(KOK / yol, kok / yol)

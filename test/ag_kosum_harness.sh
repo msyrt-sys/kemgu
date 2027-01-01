@@ -40,7 +40,7 @@ fi
 DINLE="$TMP/dinleyici.exe"
 if ! $CC_HOST -O2 test/ag/dinleyici.c -o "$DINLE" -lws2_32 2>/dev/null; then
     if ! $CC_HOST -O2 test/ag/dinleyici.c -o "$DINLE" 2>/dev/null; then
-        echo "ℹ dinleyici derlenemedi — kapı atlandı (soket yok?)."; exit 0
+        echo "ATLANDI (soket dinleyicisi derlenemedi): ag_kosum"; exit 0
     fi
 fi
 

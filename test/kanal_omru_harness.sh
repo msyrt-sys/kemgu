@@ -78,7 +78,7 @@ olc() {   # $1 = etiket, $2 = derleyici
             hata=1
         else echo "  ✅ $et saglik: ASan 0 hata"; fi
     else
-        echo "  ⚠ $et: ASan derlemesi yok — SAGLIK olcumu ATLANDI (sessiz degil, bildirildi)"
+        echo "ATLANDI (ASan derlemesi yok): kanal_omru $et saglik olcumu"
     fi
 
     # NEGATIF: kacan uc -> serbest YASAK

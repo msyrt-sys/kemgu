@@ -80,13 +80,13 @@ def dene(d, surumler):
             finally:
                 g.chmod(0o600)
         else:
-            print("ATLANDI: root izin 000 dosyasını okuyabilir")
+            print("ATLANDI (root izin 000 dosyasını okuyabilir): dosya119")
         for n in (1, 65536):
             g.write_bytes(b"x"*n)
             kontrol("ikili", g, f"{n}\nyazma hatasi\n".encode(), dolu=True)
             kontrol("kopya", g, b"yazma hatasi\n", dolu=True)
     else:
-        print("ATLANDI: Linux dizin, izin 000 ve /dev/full uçları")
+        print("ATLANDI (Linux değil): dosya119 dizin, izin 000 ve /dev/full uçları")
     print(say, "dosya örneği × iki sürüm OK")
 
 
