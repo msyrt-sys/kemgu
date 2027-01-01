@@ -46,7 +46,15 @@ static void dene(KdlBolge *b, char *s) {
 #ifdef JSON
 extern const char *cevir187(KdlBolge *, const char *);
 extern double sayi187(KdlBolge *, const char *);
+extern int bellek187(KdlBolge *, const char *, int);
+static int bellek;
 static void dene(KdlBolge *b, char *s) {
+    if (bellek) {
+        uint64_t once = kdl_bolge_kullanim(b);
+        int n = bellek187(b, s, 100);
+        printf("%d %llu\n", n / 100, (unsigned long long)(kdl_bolge_kullanim(b) - once) / 100);
+        return;
+    }
     puts(cevir187(b, s));
     if (*s == '-' || (*s >= '0' && *s <= '9'))
         printf("%a\n", sayi187(b, s));
@@ -73,6 +81,9 @@ static void dene(KdlBolge *b, char *s) {
 
 int main(int argc, char **argv) {
     tum = argc > 1 && !strcmp(argv[1], "tum");
+#ifdef JSON
+    bellek = argc > 1 && !strcmp(argv[1], "bellek");
+#endif
     char s[65536];
     while (fgets(s, sizeof s, stdin)) {
         char *son = strchr(s, '\n');

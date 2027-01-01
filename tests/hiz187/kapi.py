@@ -45,7 +45,8 @@ def json(d, boz=None):
     print("JSON yük 16", a[0], b[0], "yük 64", a[14], b[14],
           "metin", a[1], b[1], "tampona ekleme", a[3], "genel sayı", b[13], "bak", b[15])
     # [D-1775] 513 sayıda ayraç bakışı sayı başına üçü aşmaz. Girdi kopyalanmaz, kap başına bölge açılmaz.
-    if not 0 < b[15] <= 3 * 513 + 1 or b[16] or b[17]:
+    # [D-1779] Kökün ilk baytı ve 64. öğeden sonra öğe başına bir bakış daha: iç kap gelirse kök yığından ayrılır.
+    if not 0 < b[15] <= 3 * 513 + 2 + (513 - 64) or b[16] or b[17]:
         raise ValueError(("JSON bakış, girdi kopyası veya kap bölgesi", b[15:18]))
     uzun = b'x' * 400
     c = olc(exe, b'[["' + uzun + b'"],{"k":"' + uzun + b'"}]', b'+[["' + uzun + b'"],{"k":"' + uzun + b'"}]')
@@ -77,6 +78,33 @@ def json(d, boz=None):
     olc(exe, b" " * 64 + b'[true,false,null]', b'+[true,false,null]')
     olc(exe, b'[1.23e-3,1e999]', b'-gecersiz ondalik sayi')
     olc(exe, b'[' * 129, "-JSON derinlik sınırı".encode())
+    # Kök kap yığını paylaşır: iç kabın artığı köke karışmamalı, 64 eşiğinde ayrılma sırayı bozmamalı.
+    for n in (0, 1, 2, 3, 63, 64, 65, 66, 130):
+        for ic in (b'[]', b'[1,2,3]', b'{"k":[7,8],"m":9}', b'[' + b'5,' * 70 + b'5]'):
+            for m in (0, 1, 2, 70):
+                u = [b'%d' % i for i in range(n)] + [ic] + [b'%d' % i for i in range(m)]
+                t = b'[' + b','.join(u) + b']'
+                olc(exe, t, b'+' + t)
+                t = b'{' + b','.join(b'"a%d":' % i + x for i, x in enumerate(u)) + b'}'
+                olc(exe, t, b'+' + t)
+    json_bellek(exe)
+
+
+# [D-1779] Sınırlı döngüde bir ayrıştırmanın çağıran bölgesinde bıraktığı bayt (64 bit konak).
+# Sütunlar: girdi, öğe sayısı, tavan. Tavan ölçümün %2 üstüdür.
+def json_bellek(exe):
+    duz = lambda n: ",".join(map(str, range(n)))
+    for ad, s, n, tavan in (
+            ("düz 40", f"[{duz(40)}]", 40, 3845), ("düz 1000", f"[{duz(1000)}]", 1000, 65851),
+            ("düz 1000 + iç kap", f"[{duz(1000)},[1,2]]", 1001, 66259),
+            ("nesne 40", "{" + ",".join(f'"a{i}":{i}' for i in range(40)) + "}", 40, 8846),
+            ("nesne 200 + iç kap", "{" + ",".join(f'"a{i}":{i}' for i in range(200)) + ',"z":[1]}', 201, 36956),
+            ("iç dizi 40", "[" + ",".join([f"[{duz(40)}]"] * 20) + "]", 20, 51411), ("kaçış", r'"a\nb"', 0, 163)):
+        p = sp.run([exe, "bellek"], input=s.encode() + b"\n", capture_output=True, timeout=8, check=True)
+        adet, bayt = map(int, p.stdout.split())
+        print("JSON bellek", ad, bayt)
+        if adet != n or not 0 < bayt <= tavan:
+            raise ValueError(("JSON ayrıştırma belleği", ad, adet, bayt, tavan))
 
 
 def arama(d, boz=None):

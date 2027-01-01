@@ -629,7 +629,8 @@ yapı JsonAyristirici {
     dizgi: metin;            // `ja_metin`in sonucu
     kaynak: metin;
     tampon: Dizi<tam8>;      // kaçış çözme; dizgiler arasında yeniden kullanılır
-    // Açık kapların öğeleri. Kap kapanınca tam boyunda diziye taşınır; `tepe` üstündeki gözeler boştur.
+    kok: JsonDeger;          // en dıştaki kap ya da dizgi
+    // Açık kapların öğeleri. İç kap kapanınca tam boyunda diziye taşınır; `tepe` üstündeki gözeler boştur.
     yigin: Dizi<JsonDeger>;
     tepe: tam32;
     adlar: Dizi<metin>;
@@ -637,7 +638,7 @@ yapı JsonAyristirici {
 }
 
 // Yığında en çok bu kadar öğe beklet: uzun kapta ikinci bir tam kopya tutulmaz.
-sabit JA_YIGIN: tam32 = 32;
+sabit JA_YIGIN: tam32 = 64;
 
 işlev ja_hata(a: &değişken JsonAyristirici, m: metin) -> tam32 {
     a.ileti = m;
@@ -1077,6 +1078,117 @@ işlev ja_nesne(a: &değişken JsonAyristirici, b: Dizi<tam8>, ilk: tam32) -> ta
     ver i;
 }
 
+// [D-1779] KÖK KAP yığının kendisidir (`ortak`): düz girdide ikinci dizi açılmaz. İç kaplar tepenin üstünde artık
+// bıraktıysa kök kendi dizisine taşınır. Dönen dizi kökündür, yığın ondan sonra kullanılmaz.
+işlev ja_kok(a: &değişken JsonAyristirici, d: Dizi<JsonDeger>, ortak: mantıksal) -> Dizi<JsonDeger> {
+    eğer ortak {
+        eğer dizi_boyut(d) == a.tepe { ver d; }
+        değişken yeni: Dizi<JsonDeger> = [];
+        ja_tasi(a, yeni, 0);
+        ver yeni;
+    }
+    ja_tasi(a, d, 0);
+    ver d;
+}
+
+işlev ja_kok_ad(a: &değişken JsonAyristirici, d: Dizi<metin>, ortak: mantıksal) -> Dizi<metin> {
+    eğer ortak {
+        eğer dizi_boyut(d) == a.ad_tepe { ver d; }
+        değişken yeni: Dizi<metin> = [];
+        ja_ad_tasi(a, yeni, 0);
+        ver yeni;
+    }
+    ja_ad_tasi(a, d, 0);
+    ver d;
+}
+
+// Uzamış kökte sıradaki değer iç kap mı? Öyleyse kök yığından ondan ÖNCE ayrılır: artık kalınca tam kopya gerekirdi.
+işlev ja_kap_mi(b: Dizi<tam8>, i: tam32) -> mantıksal {
+    değişken c = ja_bak(b, i);
+    ver c == 91 veya c == 123;
+}
+
+işlev ja_kok_dizi(a: &değişken JsonAyristirici, b: Dizi<tam8>, ilk: tam32) -> tam32 {
+    değişken ortak = doğru;
+    değişken ogeler: Dizi<JsonDeger> = a.yigin;
+    değişken i = ja_gec(b, ilk + 1);           // '['
+    eğer ja_bak(b, i) == 93 {
+        a.kok = JsonDeger::Dizi(ogeler);
+        ver i + 1;
+    }
+    iken i >= 0 {
+        i = ja_deger(a, b, i);
+        eğer i >= 0 {
+            i = ja_gec(b, i);
+            değişken c = ja_bak(b, i);
+            eğer c == 93 {
+                a.kok = JsonDeger::Dizi(ja_kok(a, ogeler, ortak));
+                ver i + 1;
+            }
+            eğer c != 44 { ver ja_hata(a, "dizide , veya ] bekleniyordu"); }
+            i = i + 1;
+            eğer a.tepe >= JA_YIGIN {
+                i = ja_gec(b, i);
+                eğer değil ortak { ja_tasi(a, ogeler, 0); }
+                değilse eğer ja_kap_mi(b, i) {
+                    ogeler = ja_kok(a, ogeler, doğru);
+                    eğer a.tepe != 0 { a.yigin = []; a.tepe = 0; }
+                    ortak = yanlış;
+                }
+            }
+        }
+    }
+    ver i;
+}
+
+işlev ja_kok_nesne(a: &değişken JsonAyristirici, b: Dizi<tam8>, ilk: tam32) -> tam32 {
+    değişken ortak = doğru;
+    değişken anahtarlar: Dizi<metin> = a.adlar;
+    değişken degerler: Dizi<JsonDeger> = a.yigin;
+    değişken i = ja_gec(b, ilk + 1);           // '{'
+    eğer ja_bak(b, i) == 125 {
+        a.kok = JsonDeger::Nesne(anahtarlar, degerler);
+        ver i + 1;
+    }
+    iken i >= 0 {
+        i = ja_gec(b, i);
+        eğer ja_bak(b, i) != 34 { ver ja_hata(a, "nesne anahtari dizgi olmali"); }
+        i = ja_metin(a, b, i);
+        eğer i < 0 { ver i; }
+        eğer a.ad_tepe < dizi_boyut(a.adlar) { a.adlar[a.ad_tepe] = a.dizgi; }
+        değilse { dizi_ekle(a.adlar, a.dizgi); }
+        a.ad_tepe = a.ad_tepe + 1;
+        i = ja_gec(b, i);
+        eğer ja_bak(b, i) != 58 { ver ja_hata(a, "anahtardan sonra : bekleniyordu"); }
+        i = ja_gec(b, i + 1);
+        eğer ortak ve a.tepe >= JA_YIGIN ve ja_kap_mi(b, i) {
+            // Son anahtar da taşınır. Değeri sonradan yine aynı sırayla gelir.
+            anahtarlar = ja_kok_ad(a, anahtarlar, doğru);
+            eğer a.ad_tepe != 0 { a.adlar = []; a.ad_tepe = 0; }
+            degerler = ja_kok(a, degerler, doğru);
+            eğer a.tepe != 0 { a.yigin = []; a.tepe = 0; }
+            ortak = yanlış;
+        }
+        i = ja_deger(a, b, i);
+        eğer i >= 0 {
+            i = ja_gec(b, i);
+            değişken c = ja_bak(b, i);
+            eğer c == 125 {
+                anahtarlar = ja_kok_ad(a, anahtarlar, ortak);
+                a.kok = JsonDeger::Nesne(anahtarlar, ja_kok(a, degerler, ortak));
+                ver i + 1;
+            }
+            eğer c != 44 { ver ja_hata(a, "nesnede , veya } bekleniyordu"); }
+            eğer a.tepe >= JA_YIGIN ve değil ortak {
+                ja_ad_tasi(a, anahtarlar, 0);
+                ja_tasi(a, degerler, 0);
+            }
+            i = i + 1;
+        }
+    }
+    ver i;
+}
+
 // Tek başına ve boşluksuz sayıda yapısal dizin gerekmez. Başarısız
 // denemede tanıyı ve üs kurallarını yine genel ayrıştırıcı belirler.
 işlev ja_yalin_kesir(b: Dizi<tam8>, n: tam32, ilk: tam32, nokta: tam32, tam: tam64) -> seçimlik<JsonDeger> {
@@ -1199,11 +1311,25 @@ genel işlev json_ayristir(girdi: metin) -> sonuç<JsonDeger, metin> {
 işlev ja_genel(girdi: metin) -> sonuç<JsonDeger, metin> {
     değişken b = metin_baytlari(girdi);
     değişken a: JsonAyristirici = JsonAyristirici {
-        derinlik: 0, ileti: "", dizgi: "", kaynak: girdi, tampon: [], yigin: [], tepe: 0, adlar: [], ad_tepe: 0
+        derinlik: 1, ileti: "", dizgi: "", kaynak: girdi, tampon: [], kok: JsonDeger::Bos, yigin: [], tepe: 0,
+        adlar: [], ad_tepe: 0
     };
-    değişken i = ja_deger(&değişken a, b, 0);
+    değişken i = ja_gec(b, 0);
+    değişken c = ja_bak(b, i);
+    değişken kokte = doğru;
+    eğer c == 91 { i = ja_kok_dizi(&değişken a, b, i); }
+    değilse eğer c == 123 { i = ja_kok_nesne(&değişken a, b, i); }
+    değilse eğer c == 34 {
+        i = ja_metin(&değişken a, b, i);
+        a.kok = JsonDeger::Metin(a.dizgi);
+    } değilse {
+        kokte = yanlış;
+        dizi_kapasite_ayarla(a.yigin, 1);
+        i = ja_deger(&değişken a, b, i);
+    }
     eğer i < 0 { ver hata(a.ileti); }
     eğer ja_bosluk_atla(b, i) < dizi_boyut(b) { ver hata("girdi sonunda artik var"); }
+    eğer kokte { ver tamam(a.kok); }
     ver tamam(a.yigin[0]);
 }
 

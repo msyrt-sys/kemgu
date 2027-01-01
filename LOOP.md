@@ -7817,3 +7817,22 @@
   yinelenen anahtar); ikinci ayrıştırma ilk ağacı ve girdiyi değiştirmez. `oku_satirlar` 472 dosyada (256 KB ve 1 MB eşiklerinin iki yanı) eski sürümle aynı.
 - **Bellek:** 100.000 ayrıştırma + yazmada, çağrı başına bölgede ve `iken doğru`da RSS düz (hata yolu dahil). Sınırlı döngü (`iken i < n`) iki sürümde de çağıranın
   bölgesinde biriktirir; çağrı başına pay biçime göre değişti: 40 öğeli düz dizi 6,5 → 9,9 KB, 128 derinlik 33 → 13 KB. Yığını baştan açmak denendi, kazandırmadı.
+
+### D-1779 (01.01.2027) `json_ayristir` belleği: kök kap yığının kendisidir
+- [x] G784 [K]: D-1775'in öğe yığını sınırlı döngüde (`iken i < n`) çağıranın bölgesinde kalıyordu: her çağrıda katlanarak büyüyen yığın ve öğelerin kopyası
+  (40 öğede yığın 1792, dizi 3584 bayt; eskiden yalnız dizi). Ayrıca kök değer için dört gözlük (224 bayt) yığın açılıyordu.
+- **Çözüm:** en dıştaki kap yığını kendi dizisi olarak kullanır, kapanınca taşınmaz. 64. öğeden sonra iç kap gelirse kök yığından ondan önce ayrılır (yoksa kapanışta
+  tam kopya gerekirdi). Kök dizgi yığına girmez. `JA_YIGIN` 32 → 64: 33-64 öğeli iç kap tam boyda ayrılır. İç kap işlevleri değişmedi; kökün ayrı işlevi
+  vardır, çünkü tek işlevde dallanmak iç içe girdiyi %2-7 yavaşlattı.
+- **Ölçüm** (bayt/çağrı, yalnız ayrıştırma; D-1775 öncesi / D-1778 / şimdi): 40 öğe 3878 / 5621 / 3786 · 5 öğe 560 / 866 / 546 · 40 alanlı nesne 9169 / 10785 / 8673 ·
+  40×40 dizi 162564 / 157183 / 104079 · 20 kaçışlı dizgi 5873 / 5425 / 4273 · 128 derinlik 32884 / 12546 / 12450. 1 MB girdide tepe aynı.
+  Süre (X925, ns, en iyi 11 koşum): 40 öğe 911 / 611 / 523 · 1000 öğe 20056 / 14285 / 13263 · 200 nesne 57709 / 34883 / 35053 · 1 MB 27,0 / 4,02 / 4,03 ms.
+- **Eskinin üstünde kalan:** kökte boşluklu ya da üslü tek sayı ve sözcük 80-96 → 160-176 bayt (D-1778'de 320-336); 1000 öğeli düz dizi 62680 → 64628 (%3: bölge
+  bloğunun sonuna sığmayan büyüme; D-1778'de 62870). Tam boy kapanış denendi: 70 öğeli iç dizide daha çok bayt tuttu, geri alındı.
+- **Kanıt:** 60.000 JSON girdisi (eşikler çevresi, bozuk girdi) D-1775 öncesiyle aynı sonuç ve ileti, 7.500'ü ASan'da temiz; 200.000 turluk `iken doğru`da tepe 2,6 MB.
+  Kalıcı: `tests/hiz187` `json_bellek` (7 tavan), iç kap × 0-130 öğe biçimleri, anahtar/değer boyu eşliği; 5 yeni bozma kırmızı. Bakış tavanı kökte 64. öğeden sonra
+  öğe başına bir, kökün ilk baytı için bir artırıldı (1540 → 1990; ölçülen 1990).
+- **Regex ve `degistir_ilk` (D-1777) eski/yeni: kusur yok.** 100.000 rastgele desen × girdi × yeni metin (sınıf, niceleyici, seçenek, yakalama, çıpa, boş eşleşme, UTF-8, NUL,
+  bozuk UTF-8, ~%11 geçersiz desen): `ara`, `ara_gruplar`, `tum_bul`, `degistir`, `tam_eslesir`, `degistir_ilk`, `yer_degistir`, `bol_metin` ve hata iletisi aynı; ASan'da 4.000 temiz.
+  Python `re` ile 11.967 çift aynı (üyelik Python'dan, en soldaki/en uzun seçimi sınamada), 520'sinde yakalama sınırları da aynı. Kitaplığa konan beş bozmanın beşi 440-4841
+  çiftte göründü. Python iki koşuda üstel geri izlemeye takıldı; o koşuların Python sonucu sayılmadı.
