@@ -1,5 +1,6 @@
 """Gerçek C karşılıkları, taban eşliği ve her gövde için tek taraflı bozma."""
 from pathlib import Path
+import argparse
 import math
 import tempfile
 import time
@@ -26,6 +27,11 @@ def denetle(s):
 
 
 if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--olcum', nargs='+', help='Eşlik gruplarını make ayrı çalıştırır')
+    gruplar = p.parse_args().olcum
+    if gruplar is not None and (len(gruplar) != len(KOD) or set(gruplar) != KOD.keys()):
+        raise ValueError('Lig215 eşlik grupları farklı')
     bas = time.monotonic()
     lig.sinirla()
     for dalga in (215, 226):
@@ -42,6 +48,9 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir='build',prefix='kapi215-') as td:
         d = Path(td)
         olc(d,'.')
+        if gruplar is not None:
+            print(n, 'ölçüm')
+            raise SystemExit(0)
         for grup in KOD:
             dene(d,grup,2048,True)
     print('LIG215 OK',n,'ölçüm,',sum(map(len,BOZ.values())),'bozma,',round(time.monotonic()-bas,1),'sn')

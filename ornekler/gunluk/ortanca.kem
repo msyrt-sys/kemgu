@@ -1,0 +1,14 @@
+kullan ortak::*;
+kullan stdlib::istatistik::{ist_medyan};
+
+işlev main() -> tam32 {
+    eşleş sayilar(girdi()) {
+        hiç => { ver reddet(); }
+        değer(d) => {
+            eşleş ist_medyan(d) {
+                değer(x) => { yazdir_tam(x); ver 0; }
+                hiç => { ver reddet(); }
+            }
+        }
+    }
+}

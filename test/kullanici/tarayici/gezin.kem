@@ -1,9 +1,11 @@
-kullan test::kullanici::tarayici::dom::{ Belge };
-kullan test::kullanici::tarayici::html::{ nitelik };
+kullan drivers::uygulama::html_metin::{ HtmlBelge, HtmlHarf, html_belge_bos, HTML_BASLIK, HTML_KOD, HTML_KALIN, HTML_EGIK };
+kullan test::kullanici::tarayici::kaynak::{ ara, kodlar_sinirli, kes };
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+kullan test::kullanici::tarayici::html::{ nitelik, bul, metin_tara };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
 kullan drivers::uygulama::bul::{ bul_harf };
 kullan drivers::ortak::utf8::{ utf8_coz };
-kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT };
+kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT, BUYUK_BAYT };
 
 genel işlev parca(s: metin) -> metin {
     değişken i: tam32 = 0;
@@ -68,4 +70,131 @@ genel işlev ara_plan(p: Plan, s: metin, bas: tam32) -> Eslesme {
         i = i+1;
     }
     ver yok;
+}
+
+// Metin tarayıcısında çapa satıra değil harfe bağlıdır. Pencere
+// daralsa da aynı yer yeni satır tablosunda bulunabilir.
+genel yapı Capa { genel ad: metin; genel yer: tam32; }
+
+işlev son_kod(d: HtmlBelge) -> tam32 {
+    değişken n: tam32=dizi_boyut(d.harfler);
+    eğer n==0 { ver 10; }
+    ver d.harfler[n-1].kod;
+}
+
+işlev ekle(d: HtmlBelge, kod: tam32, bicim: tam32, bag: tam32) {
+    dizi_ekle(d.harfler,HtmlHarf {kod:kod,bicim:bicim,bag:bag});
+}
+
+işlev sayac(n: tam32, kapat: mantıksal) -> tam32 {
+    eğer değil kapat { ver n+1; }
+    eğer n>0 { ver n-1; }
+    ver 0;
+}
+
+// Aynı HTML belirteçlerini grafik okuyucunun DOM ve stil tablolarını
+// kurmadan hücrelere çevir. 64 biti satır kırıcıda ön biçimi korur.
+genel işlev metin_sayfa(b: Dizi<dtam8>, capalar: Dizi<Capa>) -> HtmlBelge {
+    değişken d: HtmlBelge=html_belge_bos();
+    d.harfler=dizi_olustur(dizi_boyut(b));
+    değişken h: tam32=0;
+    değişken kalin: tam32=0;
+    değişken egik: tam32=0;
+    değişken kod: tam32=0;
+    değişken pre: tam32=0;
+    değişken bag: tam32= -1;
+    değişken bos: mantıksal=yanlış;
+    değişken baslik: mantıksal=yanlış;
+    değişken gizli: metin="";
+    değişken derinlik: tam32=0;
+    değişken hucre: mantıksal=yanlış;
+    değişken liste: Dizi<tam32> = [];
+    değişken kat: tam32=0;
+    değişken k: Dizi<tam32> =kodlar_sinirli(b,BUYUK_BAYT);
+    için t: metin_tara(k).liste {
+        değişken a: metin=t.ad;
+        değişken kapat: mantıksal=t.kapat;
+        değişken bicim: tam32=h*HTML_BASLIK;
+        eğer kalin>0 { bicim=bicim|HTML_KALIN; }
+        eğer egik>0 { bicim=bicim|HTML_EGIK; }
+        eğer kod>0 veya pre>0 { bicim=bicim|HTML_KOD; }
+        eğer pre>0 { bicim=bicim|64; }
+        eğer derinlik>0 {
+            eğer a==gizli { derinlik=sayac(derinlik,kapat); }
+        } değilse eğer a=="" {
+            eğer baslik { d.baslik=kes(k,t.bas,t.son,yanlış); }
+            değilse {
+                değişken p: tam32=t.bas;
+                iken p<t.son {
+                    değişken c: tam32=k[p];
+                    p=p+1;
+                    eğer pre==0 ve ara(c) { bos=doğru; }
+                    değilse {
+                        eğer bos ve son_kod(d)!=10 { ekle(d,32,bicim,bag); }
+                        bos=yanlış;
+                        eğer c==9 {
+                            değişken j: tam32=0;
+                            iken j<4 { ekle(d,32,bicim,bag); j=j+1; }
+                        } değilse eğer c==10 veya (c>=32 ve (c<127 veya c>=160)) {
+                            ekle(d,c,bicim,bag);
+                        }
+                    }
+                }
+            }
+        } değilse eğer değil kapat ve bul(t,"hidden")>=0 {
+            // Kapanış etiketi olmayan bir öğe kardeşlerini gizlemez.
+            eğer değil biri(a,"area base br col embed hr img input link meta param source track wbr") {
+                gizli=a; derinlik=1;
+            }
+        } değilse {
+            değişken bas: mantıksal=biri(a,"h1 h2 h3 h4 h5 h6");
+            eğer bas veya biri(a,"p li ul ol pre table tr div header nav main footer article section") veya a=="br" {
+                bos=yanlış;
+                eğer son_kod(d)!=10 veya a=="br" { ekle(d,10,bicim,bag); }
+            }
+            eğer değil kapat {
+                değişken id: metin=nitelik(t,"id");
+                eğer id!="" { dizi_ekle(capalar,Capa {ad:id,yer:dizi_boyut(d.harfler)}); }
+            }
+            eğer bas {
+                h=0;
+                eğer değil kapat { h=(metin_bayt(a,1) olarak tam32)-48; }
+            } değilse eğer a=="title" { baslik=değil kapat; }
+            değilse eğer a=="pre" { pre=sayac(pre,kapat); }
+            değilse eğer a=="code" { kod=sayac(kod,kapat); }
+            değilse eğer a=="i" veya a=="em" { egik=sayac(egik,kapat); }
+            değilse eğer a=="a" {
+                bag= -1;
+                değişken hedef: metin=nitelik(t,"href");
+                eğer değil kapat ve hedef!="" {
+                    bag=dizi_boyut(d.baglar);
+                    dizi_ekle(d.baglar,hedef);
+                }
+            } değilse eğer a=="tr" { hucre=yanlış; }
+            değilse eğer (a=="td" veya a=="th") ve değil kapat {
+                bos=yanlış;
+                eğer hucre { ekle(d,32,bicim,bag); ekle(d,124,bicim,bag); ekle(d,32,bicim,bag); }
+                hucre=doğru;
+            } değilse eğer a=="ul" veya a=="ol" {
+                eğer kapat { kat=sayac(kat,doğru); }
+                değilse eğer kat<16 {
+                    değişken n: tam32=0;
+                    eğer a=="ol" { n=1; }
+                    eğer kat==dizi_boyut(liste) { dizi_ekle(liste,n); } değilse { dizi_yaz(liste,kat,n); }
+                    kat=kat+1;
+                }
+            } değilse eğer a=="li" ve değil kapat {
+                değişken j: tam32=1;
+                iken j<kat { ekle(d,32,bicim,bag); ekle(d,32,bicim,bag); j=j+1; }
+                eğer kat>0 ve liste[kat-1]>0 {
+                    için c: utf8_coz(tam_metin(liste[kat-1] olarak tam64)) { ekle(d,c,bicim,bag); }
+                    ekle(d,46,bicim,bag);
+                    dizi_yaz(liste,kat-1,liste[kat-1]+1);
+                } değilse { ekle(d,8226,bicim,bag); }
+                ekle(d,32,bicim,bag);
+            }
+            eğer a=="b" veya a=="strong" veya a=="th" { kalin=sayac(kalin,kapat); }
+        }
+    }
+    ver d;
 }

@@ -17,7 +17,7 @@ işlev olcu_dur(n: tam64,p: tam64) {
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64=kag_ayir(16384);
     eğer p==0 { ver 1; }
-    eşleş term_yeni("/ev",doğru) {
+    eşleş term_yeni("/ev",doğru,TERM_SUTUN,TERM_SATIR) {
         hata(e)=>{ ver 2; }
         tamam(x)=>{
             değişken t: MasaTerminal=x;

@@ -399,7 +399,7 @@ T050	Tip kendi içinde sınırsız büyüyor. Araya Dizi<T> veya başvuru koyun.
 T051	İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın.
 T052	Çeşitte 256'dan fazla varyant var. Varyantları birden çok çeşide ayırın.
 T053	Bu tipte eşitlik karşılaştırması yapılamıyor. Karşılaştırılabilir bir öğe seçin.
-T054	Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin.
+T054	Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.
 V001	Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin.
 V001	vektor_doldur için şerit tipi geçersiz. Sayısal veya mantıksal bir değer verin.
 V002	Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin.

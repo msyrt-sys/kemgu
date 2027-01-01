@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken yük: Dizi<tam32> = [4, 3, 6, 2];
+    yazdir_tam(yük[0] + 1);
+    ver 0;
+}

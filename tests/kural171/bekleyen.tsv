@@ -4,6 +4,8 @@ karar	program
 6	sabit A: tam32 = 1; işlev main() -> tam32 { değişken n = 2; eşleş n { A => {} _ => {} } ver 0; }
 7	işlev yaz(a: &değişken tam32, b: &değişken tam32) {} işlev main() -> tam32 { değişken x = 1; değişken y = 2; yaz(&değişken x, &değişken x); ver 0; }
 7-alan	yapı K { a: tam32; b: tam32; } işlev yaz(a: &değişken tam32, b: &değişken tam32) {} işlev main() -> tam32 { değişken k = K { a: 1, b: 2 }; yaz(&değişken k.a, &değişken k.a); ver 0; }
+7-oku	yapı S { n: tam32; } işlev ekle(a: &S, b: &değişken S) { b.n = b.n + a.n; } işlev main() -> tam32 { değişken s = S { n: 1 }; ekle(&s, &değişken s); ver 0; }
+7-bag	işlev f(a: &değişken tam32, b: &değişken tam32) {} işlev g(r: &değişken tam32) { değişken t = 0; f(r, r); } işlev main() -> tam32 { değişken x = 1; g(&değişken x); ver 0; }
 7-indis	işlev yaz(a: &değişken tam32, b: &değişken tam32) {} işlev main() -> tam32 { değişken x = 1; değişken y = 2; değişken d: Dizi<&değişken tam32> = [&değişken x, &değişken y]; değişken i = 0; değişken j = 1; yaz(d[i], d[j]); ver 0; }
 9	// Alan yalnız bir defa okunur, taşıyıcı ayrıca tüketilir.\nyapı tekkez K { r: tekkez<tam32>; } işlev main() -> tam32 { değişken paket = K { r: tekkez_olustur(5) }; kullan(paket.r); ver 0; }
 11	işlev f<>() {} işlev main() -> tam32 { f(); ver 0; }

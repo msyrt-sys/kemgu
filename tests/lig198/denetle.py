@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess as sp
 import tempfile
+import sys
 
 from eslik import dene
 from lig import GRUP, IS, kur, sec, sinirla
@@ -83,7 +84,10 @@ def kapi(d):
     if olcu.keys()!=TAVAN.keys():
         raise ValueError(olcu)
     print('LLVM',olcu,flush=True)
-    for ad,boz in BOZ.items():
+
+
+def bozmalari_sina(d, liste):
+    for ad, boz in liste:
         grup,=[g for g in GRUP if ad in sec(g,'.')]
         exe=kur(d,grup,[ad],boz=boz)
         p=sp.run([exe,'prova'],capture_output=True,encoding='utf-8',timeout=10)
@@ -94,8 +98,14 @@ def kapi(d):
 
 if __name__=='__main__':
     sinirla()
+    if sys.argv[1:]:
+        from ortak import bozma_parcasi
+        if bozma_parcasi(bozmalari_sina, BOZ, sys.argv[1:]):
+            raise SystemExit(0)
     with tempfile.TemporaryDirectory(dir='build',prefix='kapi198-') as td:
         dene(Path(td),4096)
         kapi(Path(td))
+        if not sys.argv[1:]:
+            bozmalari_sina(Path(td), BOZ.items())
     kayit()
     print('LIG198 OK')

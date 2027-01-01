@@ -161,6 +161,23 @@ AG AYAR OK
 bak. `indir` ile alacağın dosya için yazılabilir bir dizin seç.
 `ag baglantilar` açık uçları, `ag sayac` protokol sayaçlarını gösterir.
 
+İki mimaride de kullanıcı programını çalıştırmak için `baslat` kullan.
+Örneğin /ev/bin altında indir.elf kuruluysa ve /ev/veri yazılabiliyorsa
+`baslat indir --ilerleme http://192.0.2.1:8016/veri.bin /ev/veri/veri.bin`
+yaz. Adresi kendi sanal sunucuna göre değiştir.
+
+- `--ilerleme` her istek çifti için önce hedef dosyayı gösterir. Doğrudan
+  dosyaya yazılan gövdede her MiB eşiği geçilince `indir bayt` ile o ana
+  kadar alınan bayt sayısı görünür. `indir tamam` dosyanın son boyunu verir.
+- Ctrl+C ön plandaki aktarımı durdurur. Hemen ardından `echo $?` ile
+  durumu oku. Çalışan program kesildiyse 143, komut satırı iptal edildiyse
+  130 görürsün. Başarı 0, aktarım hatası 1, eksik argüman veya hatalı
+  başlangıç adresi 2 döndürür.
+- Bağlantı kesilirse ağı ve sunucuyu denetle. Eski dosyanın aynı içeriğin
+  başlangıcı olduğundan eminsen `--devam` ile yeniden dene. Bu seçenek
+  mevcut baytları karşılaştırmaz. Sunucu aralığı desteklemiyorsa başka
+  bir dosyaya baştan indir.
+
 ### HTTPS ve sertifikalar
 
 Sertifika hatasında saati, sunucu adını ve güvenilen kökü denetle.
@@ -256,6 +273,7 @@ masaüstü içindir. Kabuktaki tam ekran `dosyalar` ayrı bir uygulamadır.
 | Görüntüleyici'de +, -, 0 | Yaklaşır, uzaklaşır veya resmi sığdırır. Sol ve Sağ aynı klasörde gezinir. | Tuş |
 | Görev yöneticisinde Delete | Seçilen süreci durdurmak için onay ister. Enter onaylar, Esc vazgeçer. | Tuş |
 | Ayarlar'da F4 | Gölge ve animasyonu değiştirir. | Tuş |
+| Ayarlar'da Del | Genel sekmesinde varsayılanlara dönmek için onay ister. Enter onaylar, Esc vazgeçer. | İşlem |
 | Ayarlar'da F7, F8, F9, F10 | Tekrar gecikmesi, hızı, gri tonlu yazı ve arayüz ölçeğini değiştirir. | Tuş |
 | Okuyucu ve Metin tarayıcıda Ctrl+L, Alt+Sol, Alt+Sağ | Adresi düzenler, geri veya ileri gider. | Tuş |
 | Okuyucu ve Metin tarayıcıda Ctrl+F, Ctrl+S, Ctrl+D, Ctrl+B, Ctrl+H | Arar, kaydeder, yer imi ekler, yer imlerini veya geçmişi açar. | Tuş |
@@ -777,7 +795,7 @@ başlıklarına bak.
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. cozumle --aaaa &lt;ad&gt; ve cozumle --ters &lt;IP&gt; seçilen TCP çözümleyicisinden AAAA ve PTR kaydı alır. |
 | `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. -u UDP seçer, -z milisaniye beklemeyi sınırlar. |
-| `indir` | Masaüstünün kullandığı --sayfa, --okuyucu, --okuyucu-etiket ve --okuyucu-post kipleri sayfa verisi döndürür. --bildirim boyutu sınırlar. indir [--devam] [-k] &lt;url&gt; &lt;dosya&gt; HTTP gövdesini dosyaya yazar. x86_64 ve ARM64 HTTPS ile sertifika doğrulaması yapar. x86_64 aynı kökende kalıcı bağlantı kullanır. -k sertifika doğrulamasını kapatır ve uyarı verir. |
+| `indir` | Masaüstünün kullandığı --sayfa, --okuyucu, --okuyucu-etiket ve --okuyucu-post kipleri sayfa verisi döndürür. --bildirim boyutu sınırlar. indir [--ilerleme] [--devam] [-k] &lt;url&gt; &lt;dosya&gt; HTTP gövdesini dosyaya yazar. x86_64 ve ARM64 HTTPS ile sertifika doğrulaması yapar. x86_64 aynı kökende kalıcı bağlantı kullanır. -k sertifika doğrulamasını kapatır ve uyarı verir. |
 | `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP/1.1 bağlantısı sonraki isteğe açık kalabilir. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |
 | `guven` | guven ekle &lt;ca.pem&gt; kullanıcı güven deposuna CA sertifikası ekler. guven listele güvenilen CA kayıtlarının SHA-256 parmak izlerini yazar. |
 | `tls` | tls dene &lt;ana_makine[:port]&gt; Doğrulanmış TLS sürümünü, şifre takımını, ALPN'yi ve sunucunun sunduğu sertifikaların ayrıntılarını gösterir. |

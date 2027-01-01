@@ -1,0 +1,15 @@
+kullan ortak::*;
+kullan stdlib::metin::{bol_metin, kirp, birlestir_liste};
+
+işlev main() -> tam32 {
+    değişken s = girdi();
+    eğer metin_uzunluk(s) == 0 { ver reddet(); }
+    değişken sonuc: Dizi<metin> = dizi_olustur(0);
+    için alan: bol_metin(s, ",") {
+        değişken t = kirp(alan);
+        eğer t == "" { ver reddet(); }
+        dizi_ekle(sonuc, t);
+    }
+    yazdir_metin(birlestir_liste(sonuc, " · "));
+    ver 0;
+}

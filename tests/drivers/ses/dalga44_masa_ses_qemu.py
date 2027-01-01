@@ -48,7 +48,7 @@ def gosterge(c, duzey, sessiz=False, bildirim=True):
 def qemu_ses(yol):
     return ("-nic", "none", "-audiodev",
             f"wav,id=ses,path={yol},out.frequency=48000,out.channels=2,out.format=s16",
-            "-device", "ich9-intel-hda,msi=on", "-device", "hda-output,audiodev=ses")
+            "-device", "ich9-intel-hda,msi=on", "-device", "hda-output,audiodev=ses,use-timer=off")
 
 
 def deney(w, elf, ornek):

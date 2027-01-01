@@ -41,9 +41,9 @@ def kaynak(s):
     say('h176glif', 'eşleş glif_indeksi(f,kod) {')
     say('h176kopya', '(*ptr).gorunen=dizi_al(' if '(*ptr).gorunen=' in s else
         'değişken tr: MasaTerminal=dizi_al(ic.oturumlar,p.kimlik-1);')
-    say('h176satir', 'eğer masa_oran==100 { ver sis_piksel_satiri')
-    say('h176alan', 'eğer masa_oran==100 { ver sis_piksel_dikdortgeni')
-    say('h176hucre', 'eğer masa_oran==100 veya masa_font_baglam==0')
+    say('h176satir', 'eğer masa_oran==0 { ver sis_piksel_satiri')
+    say('h176alan', 'eğer masa_oran==0 { ver sis_piksel_dikdortgeni')
+    say('h176hucre', 'eğer masa_oran==0 veya masa_font_baglam==0')
     yer = 'işlev term_fare_pencere('
     i = s.index('{', s.index(yer))+1
     s = 'küresel değişken h176fare: tam64=0;\n'+s[:i]+' güvensiz { h176fare=h176fare+1; }'+s[i:]

@@ -201,6 +201,8 @@ def ag(c, seri, say, hat, pcap, kaydet):
             ('.tcp_cikar', '/ag_donanim_gonder') if giden else ('.tcp_al', '/ag_tcp_girdi'))),
             veri_cercevesi=cerceve, bayt=len(veri), ucus_B=tepe, doluluk=round(doluluk, 5),
             dma_kopya_B=kopya, yanki_bekleme=es.adet)
+    # Pencereye düşen çizim önceki komutun son satırıdır; pencere açılmadan bittiyse sıfırdır.
+    assert 'k/ekran_kod' in say.ad
     kaydet('tcp_tur', sum(fark.values()), yanki_B=yanki, paket=len(paket), bekleme_ms=round(es.toplam/1e6, 3),
            konsol=fark.get('k/ekran_kod', 0), sicak=Counter(fark).most_common(6))
 

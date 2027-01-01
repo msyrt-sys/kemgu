@@ -37,6 +37,10 @@ SEKILLER = {
     "kuresel": lambda n: tekrar(n, "küresel değişken g#: tam32 = 0;\n") + ana("güvensiz {\n" + tekrar(n, "g# = g# + 1;\n") + "}\n"),
     "islev-cagri": lambda n: tekrar(n, "işlev f#() -> tam32 { ver #; }\n") + ana("değişken t: tam32 = 0;\n" + tekrar(n, "t = t + f#();\n")),
     "ortak-sonek": lambda n: tekrar(n, "işlev is_#_sonuc_degeri() -> tam32 { ver #; }\n") + ana("değişken t: tam32 = 0;\n" + tekrar(n, "t = t + is_#_sonuc_degeri();\n")),
+    # G600: yazan yolun yanında n argüman; çakışma ve `noalias` tablosu argüman başına baştan aranmamalı.
+    "yazan-yol": lambda n: "yapı S { a: tam32; }\nişlev f(s: &değişken S, " + ", ".join(f"a{i}: &S" for i in range(n))
+        + ") -> tam32 { ver a0.a; }\nişlev main() -> tam32 {\ndeğişken s = S { a: 1 }; değişken r = S { a: 2 };\nver f(&değişken s, "
+        + ", ".join(["&r"] * n) + ");\n}\n",
     "parametre": lambda n: "işlev f(" + ", ".join(f"a{i}: tam32" for i in range(n)) + ") -> tam32 {\nver " + "a0;\n}\n"
         + ana("f(" + ", ".join(str(i) for i in range(n)) + ");\n"),
     "metin": lambda n: ana(tekrar(n, "yazdir_metin(\"m#\");\n")),

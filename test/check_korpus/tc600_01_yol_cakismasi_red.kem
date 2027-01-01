@@ -1,0 +1,18 @@
+// [G600] Bir çağrıda aynı veriye iki yoldan gidilemez, yollardan biri yazabiliyorsa (T054).
+yapı I { c: tam32; }
+yapı S { a: tam32; b: tam32; i: I; d: Dizi<tam32>; }
+uygula S {
+    işlev kat(&değişken kendin, o: &S) { kendin.a = o.a; }
+    işlev bak(&kendin, o: &değişken S) { o.a = kendin.a; }
+}
+işlev f(o: &S, y: &değişken S) { y.a = o.a; }
+işlev g(y: &değişken S, o: &S) { y.a = o.a; }
+işlev iki(x: &değişken S, y: &değişken S) { x.a = y.a; }
+işlev alan(o: &tam32, y: &değişken S) { y.a = *o; }
+işlev diz(d: Dizi<tam32>, y: &değişken Dizi<tam32>) { dizi_ekle(y, dizi_boyut(d)); }
+işlev a(s: S) { f(&s, &değişken s); g(&değişken s, &s); alan(&s.a, &değişken s); }
+işlev b(r: &değişken S) { iki(r, r); f(r, r); f(&*r, r); alan(&r.a, r); }
+işlev c(d: Dizi<tam32>) { diz(d, &değişken d); }
+işlev e(s: S) { s.kat(&s); s.bak(&değişken s); }
+işlev h(r: &değişken S) { r.kat(r); }
+işlev main() -> tam32 { ver 0; }

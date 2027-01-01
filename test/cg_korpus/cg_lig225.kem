@@ -1,0 +1,101 @@
+// Dalga 225. Beklenen sonuçlar tests/lig225/denetle.py içinde ayrıca hesaplanır.
+işlev satir(z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken j = 1;
+    iken j <= n { z[j] = z[j-1]+1; j = j+1; }
+    ver j;
+}
+işlev toplu(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken j = x[i]; değişken t = 0;
+        iken j < x[i+1] { t = t+a[j]+b[y[j]]; j = j+1; }
+        z[i] = t; i = i+1;
+    }
+    ver i;
+}
+işlev cift(a: Dizi<kesirli64>, b: Dizi<kesirli64>, n: tam32, m: tam32, k: tam32) -> tam32 {
+    değişken j = 0;
+    iken j < n {
+        değişken p = 2*j+k;
+        değişken q = p+m;
+        b[q] = a[j*m]+a[j*m+1]; b[q+1] = b[p]+1.0;
+        j = j+1;
+    }
+    ver j;
+}
+işlev indirgeme(x: Dizi<tam32>, n: tam32, u: tam32, v: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n { u = (u+x[i])%17; v = (v+u)%23; i = i+1; }
+    ver v*100+u;
+}
+işlev agac(a: Dizi<tam32>, b: Dizi<tam32>, i: tam32) -> tam32 {
+    eğer i == 0 { ver b[0]; }
+    b[i] = a[i]+agac(a,b,i-1);
+    ver b[i]+b[0];
+}
+işlev paket(a: Dizi<tam32>, i: tam32, n: tam32) -> tam32 {
+    iken i != n { a[i] = 7; a[i+1] = 5; a[i+2] = 9; i = i+3; }
+    ver i;
+}
+işlev doldur(a: Dizi<tam32>, n: tam32) {
+    değişken i = 0;
+    iken i < n { a[i] = i; i = i+1; }
+}
+işlev gom(a: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n { doldur(a,3); i = i+1; }
+    ver i;
+}
+işlev kirp(a: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken v = a[i]/4;
+        eğer v > 7 { v = 7; }
+        eğer v < -5 { v = -5; }
+        a[i] = v; i = i+1;
+    }
+    ver i;
+}
+işlev azalan(x: Dizi<tam32>, z: Dizi<tam32>, i: tam32, j: tam32) -> tam32 {
+    iken j >= x[i] { z[j] = z[j-x[i]]+1; j = j-1; }
+    ver j;
+}
+işlev ofset(x: Dizi<tam32>, z: Dizi<tam32>, n: tam32, m: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken j = 0;
+        iken j < 2 { z[i] = x[i]+j; j = j+1; }
+        z[i+m] = i; i = i+1;
+    }
+    ver i;
+}
+işlev maske(x: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken v = x[i];
+        değişken d = (v >> 1) & 3;
+        z[d] = v; i = i+1;
+    }
+    ver i;
+}
+işlev main() -> tam32 {
+    değişken x: Dizi<tam32> = [0,1,3];
+    değişken y: Dizi<tam32> = [1,2,0];
+    değişken a: Dizi<tam32> = [2,4,8];
+    değişken z: Dizi<tam32> = [1,0,0];
+    değişken f: Dizi<kesirli64> = [2.0,3.0,4.0,5.0];
+    yazdir_tam64(satir(z,2) olarak tam64);
+    yazdir_tam64(toplu(x,y,a,a,z,2) olarak tam64);
+    yazdir_tam64(z[1] olarak tam64);
+    yazdir_tam64(cift(f,f,1,2,0) olarak tam64);
+    yazdir_tam64(f[2] olarak tam64);
+    yazdir_tam64(indirgeme(a,3,1,0) olarak tam64);
+    yazdir_tam64(agac(a,z,2) olarak tam64);
+    yazdir_tam64(paket(z,0,3) olarak tam64);
+    yazdir_tam64(gom(z,1) olarak tam64);
+    yazdir_tam64(kirp(a,3) olarak tam64);
+    yazdir_tam64(azalan(y,z,0,2) olarak tam64);
+    yazdir_tam64(ofset(a,z,2,1) olarak tam64);
+    yazdir_tam64(maske(a,z,2) olarak tam64);
+    ver 42;
+}

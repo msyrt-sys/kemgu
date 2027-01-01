@@ -1,0 +1,41 @@
+örnek	sorun	öneri	eski	yeni
+B32	'x'	atama	değişken x = 4	x = 4
+DT-MOD-001#2	'x'	atama	değişken x = 2	x = 2
+DT-TIP-010#2	'boy'	yöntem	işlev boy(&kendin) -> tam32 { ver 8	işlev boy64(&kendin) -> tam32 { ver 8
+S26	'f'	yöntem	uygula B için S { işlev f(&kendin) -> tam32 { ver 2; } }	∅
+DT-TIP-011#5	'x'	bir kez	x: 1, x: 2	x: 2
+DT-YER-001#2	'dizi_al'	yerleşik	işlev dizi_al	işlev oku
+DT-YER-003#4	DosyaTutamacı	yerleşik	yapı DosyaTutamacı	yapı DosyaKaydı
+k1768129008-ret	'ikiz'	takma ad	olarak ikiz	olarak yeni
+S23	içe aktarma	::	kullan m::*	kullan m
+B56	salt okunur	değiştirilebilir	r: &Dizi	r: Dizi
+K1-okunur	salt okunur	değiştirilebilir	d: &Dizi	d: Dizi
+hedef-ret	salt okunur	değiştirilebilir	= &k	= &değişken k
+DT-BEL-001#3	'*'	güvensiz	*r = 9;	güvensiz { *r = 9; }
+adım-ret	'*'	güvensiz	{ *y	güvensiz { *y
+DT-SOZDIZIM-001#2	soluna	değişken	3 = 4	değişken n = 4
+DT-SOZDIZIM-003#4	BOY	değişken	BOY = 3;	∅
+S16c	dizi_ekle	yazılabilir	dizi_ekle(D, 3);	∅
+dizi-yaz-ret	dizi_yaz	yazılabilir	: &Dizi	: &değişken Dizi
+oge-ret	başvuru	dizi_yaz	&değişken d[0]	&d[0]
+DT-TIP-006#7	'oku'	bir kat	rr.oku	(*rr).oku
+DT-TIP-006#8	'oku'	bir kat	rr.oku	(*rr).oku
+K15-yalın	'oku'	bir kat	rr.oku	(*rr).oku
+vektör-alanı-ret	'alan'	vektor_eleman	v.alan	vektor_eleman(v,0)
+DT-TIP-002#2	tam8	aralığ	128	127
+tam8-ust-ret	tam8	aralığ	128	127
+kısaltma-ret	tam8	aralığ	128	127
+dtam8-alt-ret	dtam8	aralığ	-1	0
+kesirli32-ret	kesirli32	aralığ	1e39	1e38
+kesirli64-ret	kesirli64	aralığ	1e309	1e308
+yalin-kaydirma-ret	tam8	aralığ	256	1
+adas-ret	m::T	üye	m::T	m::S
+tekrar-ret	ic::x	üye	modül ic { kullan m::{x}; }	modül ic { genel işlev x() -> tam32 { ver 3; } }
+uye-ret	m::Y	üye	m::Y	m::V
+iç-yol-ret	m::oku	kullan	işlev main	kullan m; işlev main
+yok-ret	u::V	kullan	u::V	m::V
+DT-MOD-003#2	s::dizi_uzunluk	genel	s::dizi_uzunluk	dizi_boyut
+ic-ret	m::k	genel	m::k::x	m::x
+k410139525-ret	den::Sakli	genel	den::Sakli	den::K
+kuresel-ret	m::x	genel	m::x	m::oku()
+özel-çeşit-ret	m::V	genel	m::V::A	_

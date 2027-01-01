@@ -1,0 +1,62 @@
+            eğer sira270<0 {
+                term_sayi_koy(olay,0,0);
+                eğer sira270== -7 {
+                    eğer değil pnc_dose_yon(&değişken m,1,-1,0) veya
+                        değil masa_uygulama_ac(&değişken m,oturumlar,MENU_AYARLAR,"/ev/is","",is,erisim) { ver 86; }
+                    masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 87; }
+                } değilse eğer sira270== -6 {
+                    term_sayi_koy(olay,0,2); term_sayi_koy(olay,3,399);
+                    term_sayi_koy(olay,4,235); term_sayi_koy(olay,5,0);
+                } değilse {
+                    değişken s270: tam32=sira270+5;
+                    değişken o270: tam32=dizi_al(gecis270,s270);
+                    değişken p270: Pencere=dizi_al(m.pencereler,1);
+                    değişken q270: Pencere=dizi_al(m.pencereler,0);
+                    eğer erisim.sistem.arayuz_olcegi!=o270 { kag_satir("RET270 oran"); }
+                    eğer m.fare_x!=39900/o270 veya m.fare_y!=23500/o270 { kag_satir("RET270 imlec"); }
+                    eğer m.odak!=2 veya değil p270.acik veya değil q270.acik veya
+                        p270.x<0 veya p270.y<0 veya p270.x+p270.gen>m.gen veya p270.y+p270.yuk>m.yuk veya
+                        q270.x!=0 veya q270.gen!=m.gen/2 veya q270.y!=0 veya q270.yuk!=m.yuk veya
+                        dizi_al(oturumlar,0).konsol.sutunlar!=(q270.gen-16)/8 veya
+                        dizi_al(oturumlar,1).konsol.sutunlar!=(p270.gen-16)/8 { kag_satir("RET270 pencere"); }
+                    eğer o270==125 {
+                        masa_ayar_sistem(&değişken erisim,["saat_dilimi=+03:00"],is);
+                        değişken kayit270: MasaErisim=masa_erisim_oku(is,yanlış);
+                        eğer erisim.sistem.arayuz_olcegi!=125 veya kayit270.sistem.arayuz_olcegi!=200 veya
+                            kayit270.sistem.saat_dakika!=180 { kag_satir("RET270 kayit"); }
+                    }
+                    eğer o270>100 ve erisim.sistem.arayuz_olcegi==o270 {
+                        // Alt kenarda kırpma, 32 satır sınırı ve tek adım.
+                        değişken a270: Yuzey=yuzey_bagla(h.taban,h.kapasite,m.gen,32,m.gen|1);
+                        değişken j270: tam32=0;
+                        iken j270<32 {
+                            değişken i270: tam32=0;
+                            iken i270<m.gen {
+                                yuzey_yaz(a270,i270,j270,j270*65536+i270);
+                                i270=i270+1;
+                            }
+                            j270=j270+1;
+                        }
+                        değişken y270: tam32=79900/o270-30;
+                        için dx270: [0,1,2,3] {
+                            değişken x270: tam32=dx270*101;
+                            değişken en270: tam32=97;
+                            eğer dx270==0 { en270=96; }
+                            eğer dx270==3 { en270=m.gen-x270; }
+                            eğer masa_olcek_sun(x270,y270,en270,32,h.taban,(m.gen|1) olarak tam64)!=0 { ver 89; }
+                        }
+                    }
+                    sis_metin("KARE270 "); sis_metin(tam_metin(s270 olarak tam64)); sis_metin(" ");
+                    sis_metin(tam_metin(p270.x olarak tam64)); sis_metin(" ");
+                    kag_satir(tam_metin(p270.y olarak tam64));
+                    değişken bekle270: mantıksal=doğru;
+                    iken bekle270 {
+                        eğer sis_terminal_olay(olay,500)<0 { ver 88; }
+                        eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 ve sis_alan(olay,1)==28 { bekle270=yanlış; }
+                    }
+                    eğer s270<4 { masa_tus_yolla(olay,68,0,0); }
+                    değilse { masa_tus_yolla(olay,62,4,0); }
+                }
+                sira270=sira270+1;
+            } değilse {

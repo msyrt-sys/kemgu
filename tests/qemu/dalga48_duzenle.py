@@ -37,9 +37,11 @@ def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
     assert 'belge_hucreleri_al(' in s[i:j] and 'belge_hucre_farki(' in s[i:j]
     if tum_tuslar:
         # Menü de aynı kodu okur. Ölçüm, kopyalama bayrağının bulunduğu dalda kalmalı.
-        yer = '\n            değişken kod: tam64=sis_alan(olay,1);\n            değişken mod: tam64=sis_alan(olay,4)&15;\n            değişken kopyalandi:'
+        yer = '\n            değişken kopyalandi: mantıksal=yanlış;\n'
         assert s.count(yer) == 1
-        i = s.index(yer) + 1
+        kod = '\n            değişken kod: tam64=sis_alan(olay,1);\n'
+        i = s.rindex(kod, 0, s.index(yer)) + 1
+        assert s[i:s.index(yer)].count('\n') <= 6
         j = s.index('            eğer kopyalandi {', i)
         assert 'dosya_tus(' in s[i:j] and 'belge_tus(' in s[i:j]
     s = (s[:i] + '                değişken dalga48_bas: tam64=masa_profil_saat();\n'

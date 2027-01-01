@@ -1,0 +1,19 @@
+// Argüman: konaktaki dinleyicinin kapısı. Altı bağlantı aynı anda açık tutulur, üç tur yinelenir.
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    değişken port: tam64=kag_sayi(sis_argv(argv,1),65535);
+    değişken fd: tam64=kag_ayir(48);
+    değişken tur: tam64=0;
+    iken tur<3 {
+        değişken i: tam64=0;
+        iken i<6 {
+            değişken s: tam64=kag_bagla_sureli("10.0.2.2",port,1,10000);
+            eğer s<0 { kag_satir("KAPI301 hata"); ver 1; }
+            kag_koy(fd,i,s); i=i+1;
+        }
+        i=0;
+        güvensiz { iken i<6 { değişken p: *tam64=(fd+i*8) olarak *tam64; sis_kapat(*p); i=i+1; } }
+        tur=tur+1;
+    }
+    kag_satir("KAPI301 tamam");
+    ver 0;
+}

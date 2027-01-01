@@ -247,8 +247,9 @@ def hazirla(d):
 def dene(d, ad, kod, tur=256, boz=False):
     ll = lig.derle(d, ad, kod)
     so = ll.with_suffix(".so")
-    sp.run(["clang", "-O1" if boz else "-O3", "-fPIC", "-shared", "-Wno-override-module",
-            ll, d/"rt.o", "-lm", "-o", so], check=True, timeout=25)
+    import nesne267
+    nesne267.bagla(["-O1" if boz else "-O3", "-fPIC", "-shared", "-Wno-override-module",
+                     ll, d/"rt.o", "-lm"], so, 25)
     SINAMA[ad.split("_")[0]](c.CDLL(str(so.resolve())), random.Random(232), tur, d/"satırlar")
     print(ad, tur, "tur geçti", flush=True)
     return ll

@@ -21,8 +21,8 @@ ikinci komut 42 yazmalı.
    `kemgu.serverPath` değerine kurulu başlatıcının tam yolunu yaz ve
    pencereyi yeniden yükle. Bu alana seçenek veya kabuk komutu ekleme.
 3. Örnekte bir değişkenin kullanıldığı yerde adını boz. Sorunlar panelinde
-   tanıyı görüp geri al. Bir üst düzey işlev çağrısında F12 bildirime gider,
-   F2 aynı belgedeki adı değiştirir. Biçimlendirme desteği yoktur.
+   tanıyı görüp geri al. Tanının altında bir bildirim bağlantısı varsa
+   beklenen tipin yazıldığı yere gitmek için bağlantıya tıkla.
 4. Komut paletinden **KEMGU: Bu dosyayı denetle** veya **KEMGU: Bu dosyayı
    çalıştır** seç. Komut dosyayı kaydeder ve görev terminalinde çalışır.
    Çalıştırma için clang ve lld gerekir. Yalnızca güvendiğin kodu çalıştır.
@@ -44,6 +44,27 @@ kaldırır. Dosyayı yeniden kaydeder veya açarsan izlemeye devam eder.
 Dışarıdan değiştirilen kapalı dosyaları izlemez. Yalnız artımlı değişiklik
 desteği bildiren eski sunucularda düzenlemeye devam edebilirsin. Sunucu
 komşu tanılarını yayımlamıyorsa tüketici dosyayı yeniden açarak denetle.
+
+### Hızlı düzeltme ve gezinme
+
+1. Bir işlev gövdesine `yazdir_tma(42);` yaz. Altı çizili adın üzerinde
+   **Ctrl+.** tuşlarına bas ve `yazdir_tam` önerisini seç. Derleyici tek
+   bir ad önermiyorsa uzantı yazım düzeltmesi sunmaz.
+2. Aynı gövdede henüz tanımlamadığın bir adla `sayı = 42;` yaz.
+   **Ctrl+.** ile değişkeni bildir. Sonuç `değişken sayı = 42;` olur.
+   Bu işlem, tek satırdaki yalın atamanın ilk değerini korur.
+3. Kurulum paketindeki sunucu ve VSIX ile komşu modülü ve onu kullanan
+   dosyaları aç. Çağrı üzerinde **F12** ile tanıma git, **Shift+F12** ile
+   başvuruları listele. **F2** ile adı değiştirirken düzenlemeleri önizle.
+   Sorgu sürerken başka bir belgeyi değiştirirsen sorguyu yinele.
+
+Örneğin yan.kem içinde `genel işlev ölç() -> tam32 { ver 7; }` olsun.
+Ana dosyada `kullan yan;` ile `yan::ölç()` çağrısını veya tek satırda
+`kullan yan::{ölç};` ile `ölç()` çağrısını dene. Seçmeli aktarım desteği
+aynı dizindeki açık dosyalarda, aynı satırda bildirilen genel işlevleri
+kapsar. Takma adları, çok satırlı aktarımları ve kapalı dosyaları ayrıca
+kontrol et. Yeni ad tüketici dosyada zaten geçiyorsa uzantı çakışma
+olasılığı nedeniyle işlemi durdurabilir.
 
 ## Başka düzenleyiciler
 

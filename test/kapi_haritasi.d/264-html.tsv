@@ -1,0 +1,7 @@
+tests/html264/*	calistir_arm_surucu_ssh
++tests/drivers/mk/264-html.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++belgeler/kitaplik/*.html	calistir_arm_surucu_ssh
++test/kullanici/tarayici/gezin.kem	calistir_arm_surucu_ssh
++test/kullanici/tarayici/html.kem	calistir_arm_surucu_ssh
+docs/drivers/codex264*	calistir_belge_baglari
+otomasyon/chatgpt/codex264*	calistir_belge_baglari

@@ -58,6 +58,9 @@ genel işlev obe<T>(a: T, b: T) -> T {
 
 // İki tamsayinin EKOK'u (LCM). [D-1089] Önce bölünür: `a * b` sonuç sığarken de taşıyordu.
 genel işlev ekok<T>(a: T, b: T) -> T {
+    // İki sıfırda bölen de sıfırdır. Çarpımın sıfır olduğu biliniyor.
+    değişken sifir_t: T = sıfır();
+    eğer a == sifir_t veya b == sifir_t { ver sifir_t; }
     ver denetli_carp(a / obe(a, b), b, "PANIK: sonuc donus tipine sigmiyor (ekok)");
 }
 
@@ -212,8 +215,8 @@ genel işlev dizi_aralik(xs: Dizi<tam32>) -> tam32 {
 /// @başvuru
 /// @ad ortalama a ile b’nin aritmetik ortalamasını verir. | Tamsayıda sıfıra doğru keser.
 /// @ad us x’in n’inci kuvvetini hesaplar. | Eksi üs ve sığmayan sonuç panik.
-/// @ad obe a ve b’nin en büyük ortak bölenini bulur. | Pozitif tamsayı kullan.
-/// @ad ekok a ve b’nin en küçük ortak katını hesaplar. | İki sıfırda sıfıra bölme, taşmada çarpma paniği.
+/// @ad obe a ve b’nin en büyük ortak bölenini bulur. | Negatif olmayan tamsayılarda matematik::ikili_obeb ile aynı, iki sıfırda 0.
+/// @ad ekok a ve b’nin en küçük ortak katını hesaplar. | Girdilerden biri sıfırsa 0, taşarsa panik. Negatif olmayan tamsayı kullan.
 /// @ad dizi_toplam xs öğelerini geniş bir sayaçta toplar. | Sonuç sığmıyorsa panik.
 /// @ad dizi_say xs öğelerinin sayısını verir. | Boşsa 0.
 /// @ad dizi_ortalama xs ortalamasını sıfıra doğru keser. | Boşsa 0.

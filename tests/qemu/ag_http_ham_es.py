@@ -34,6 +34,7 @@ class HttpOturum:
         self.yanit = None
         self.onay = self.bas
         self.son = self.bas
+        self.tavan = self.bas  # Gönderilmiş en ileri sıra. Yeniden iletim `son`u geri sarar, bunu sarmaz.
         self.zaman = time.monotonic()
         self.bitti = False
         self.yolla(self.bas-1,18,sec=bytes.fromhex('020405b4'))
@@ -63,8 +64,11 @@ class HttpOturum:
         if p.bayrak&2:
             self.yolla(self.bas-1,18,sec=bytes.fromhex('020405b4'))
             return
-        if self.onay<=p.onay<=self.son:
+        self.tavan=max(self.tavan,self.son)
+        if self.onay<=p.onay<=self.tavan:
+            # Sıfır pencerede parça ortasından onay gelir. Yeniden iletilenler onun gerisinde bitebilir.
             self.onay=p.onay
+            self.son=max(self.son,self.onay)
         if veri and p.sira==(self.ack&0xffffffff):
             self.istek.extend(veri)
             assert len(self.istek)<=4096
@@ -88,6 +92,7 @@ class HttpOturum:
 
     def tekrar(self):
         if self.yanit is not None and not self.bitti and self.son>self.onay and time.monotonic()-self.zaman>.20:
+            self.tavan=max(self.tavan,self.son)
             self.son=self.onay
             self.pencere()
             return True

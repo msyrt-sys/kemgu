@@ -690,7 +690,8 @@ def dosyalar_kos(c, ornek=None):
     git(c, 292, 200)
     cift_tikla(c)
     git(c, 600, 400)
-    uygulama_hucre(c, *r.baslik(3), 'Görüntüleyici', arka=r.ODAK)
+    # HTML dosyası Görüntüleyici'de değil, daha dar olan Metin tarayıcı'da açılır.
+    uygulama_hucre(c, *r.yalin(3, baslik=True), 'Metin tarayıcı', arka=r.PNC_ODAK)
     uygulamayi_kapat(c, konum, komut_satiri)
     liste = komut(c, 'ls /ram')
     assert b'alpha.txt' in liste and b'beta.html' in liste and b'tasinan.txt' not in liste, liste
@@ -772,10 +773,11 @@ def belgeler_kos(c, ornek=None):
         ornek.write_bytes(yol.read_bytes())
 
     ac(208, 'sayfa.html')
-    uygulama_hucre(c, 168, 256, 'Ağaç İş')
-    uygulama_hucre(c, 168, 272, 'İkinci satır')
+    uygulama_hucre(c, *r.yalin(5, satir=3), 'Ağaç İş')
+    uygulama_hucre(c, *r.yalin(5, satir=4), 'İkinci satır')
     # Üç belge, dosya yöneticisinin giriş sütununun önünü kapatır.
-    tasi(200, 202, 460, 100)
+    x, y = r.yalin(5, baslik=True)
+    tasi(x+64, y+8, x+364, y+8)
     ac(224, 'resim.png')
     _, _, rgb = duvar_ornekleri()[0]
 

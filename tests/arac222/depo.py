@@ -1,4 +1,5 @@
 """İzlenen her .kem için aynı göreli yolda iki biçimleme ve iki LLVM üretimi."""
+import argparse
 from collections import Counter
 from pathlib import Path
 import subprocess
@@ -17,7 +18,14 @@ def derle(kok, yol):
     return p.returncode, p.stdout if not p.returncode else None
 
 
-def tara(kok):
+PARCALAR = range(4)
+
+
+def bol(yollar, parca):
+    return yollar if parca is None else yollar[parca::len(PARCALAR)]
+
+
+def tara(kok, parca=None):
     liste = subprocess.check_output(["git", "ls-files", "-z", "--", "*.kem"]).decode()
     yollar = [Path(x) for x in liste.split("\0") if x]
     for yol in yollar:
@@ -28,8 +36,10 @@ def tara(kok):
     uretici = Path("tools/arac222/arac222-uret.kem")
     (kok / uretici).parent.mkdir(parents=True, exist_ok=True)
     (kok / uretici).write_bytes(kosucu_kaynagi())
-    print(len(yollar), "izlenen kaynak ve bir üretilmiş sınama aracı", flush=True)
     yollar.append(uretici)
+    toplam = len(yollar)
+    yollar = bol(yollar, parca)
+    print("Depo222", parca, len(yollar), "/", toplam, flush=True)
     say = Counter()
     hatalar = []
     for i, yol in enumerate(yollar, 1):
@@ -53,5 +63,8 @@ def tara(kok):
 
 
 if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--parca", choices=PARCALAR, type=int)
+    args = p.parse_args()
     with tempfile.TemporaryDirectory(dir="build", prefix="bicim222-") as td:
-        tara(Path(td))
+        tara(Path(td), args.parca)

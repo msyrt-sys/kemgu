@@ -63,7 +63,9 @@ def olumsuz(d):
 
 if __name__ == "__main__":
     bas = monotonic()
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    # panik182.sh: Linux borusunda 0 da döküm yardımcısını başlatır.
+    _, ust = resource.getrlimit(resource.RLIMIT_CORE)
+    resource.setrlimit(resource.RLIMIT_CORE, (1 if ust else 0, ust))
     sinirla()
     with tempfile.TemporaryDirectory(dir="build", prefix="dongu204-") as td:
         d = Path(td)

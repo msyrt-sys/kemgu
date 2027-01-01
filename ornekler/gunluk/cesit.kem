@@ -1,0 +1,12 @@
+kullan ortak::*;
+kullan stdlib::dizi::{benzersiz};
+
+işlev main() -> tam32 {
+    eşleş sayilar(girdi()) {
+        hiç => { ver reddet(); }
+        değer(d) => {
+            yazdir_tam(dizi_boyut(benzersiz(d)));
+            ver 0;
+        }
+    }
+}

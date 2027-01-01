@@ -33,13 +33,28 @@ class BozukImza(paramiko.Ed25519Key):
 
 class SayimliAktarim(paramiko.Transport):
     yeni_anahtarlar = 0
+    araya = None  # Terrapin: 'once' KEXINIT'ten önce, 'sonra' ondan sonra IGNORE sokar.
 
     def _parse_newkeys(self, mesaj):
         super()._parse_newkeys(mesaj)
         self.yeni_anahtarlar += 1
 
 
-def sunucu(dinleyici, yol, bozuk, yenile):
+    def _send_kex_init(self):
+        def sok():
+            m = paramiko.Message()
+            m.add_byte(b'\x02')
+            m.add_string(b'x')
+            self._send_message(m)
+        ilk = not self.initial_kex_done
+        if ilk and self.araya == 'once':
+            sok()
+        super()._send_kex_init()
+        if ilk and self.araya == 'sonra':
+            sok()
+
+
+def sunucu(dinleyici, yol, bozuk, yenile, araya=None):
     baglanti, adres = dinleyici.accept()
     assert adres[0] == '127.0.0.1'
     with baglanti, SayimliAktarim(baglanti, server_sig_algs=False) as t:
@@ -50,8 +65,13 @@ def sunucu(dinleyici, yol, bozuk, yenile):
         secenek.digests = ('hmac-sha2-256',)
         t.add_server_key((BozukImza if bozuk else paramiko.Ed25519Key)(filename=str(yol)))
         hazir = threading.Event()
+        t.araya = araya
         t.start_server(event=hazir, server=paramiko.ServerInterface())
         assert hazir.wait(25), 'Paramiko el sıkışması zaman aşımı'
+        assert t.agreed_on_strict_kex, 'konuk sıkı değişimi duyurmadı'
+        if araya:
+            assert not t.initial_kex_done, araya
+            return
         assert t.initial_kex_done != bozuk, (bozuk, t.initial_kex_done, t.get_exception())
         if not bozuk:
             assert t.session_id and len(t.session_id) == 32
@@ -88,15 +108,18 @@ def kos(w, derleyici, yenile=False):
         with boot(w, usb[0], nvme, sata, ag_aygitlari=net, cpu_modeli='max,+rdrand') as (q, p, seri):
             c = SurecConsole(w, q, p, seri)
             wait_for(p, lambda: int.from_bytes(c.mem(c.sayi('ag_l5'), 4), 'little') == 3, seconds=15)
-            for bozuk in (False, True):
+            for bozuk, araya in ((False, None), (True, None), (False, 'once'), (False, 'sonra')):
                 with socket.socket() as s:
                     s.bind(('127.0.0.1', 0))
                     s.listen(1)
                     s.settimeout(30)
-                    es = havuz.submit(sunucu, s, anahtar, bozuk, yenile)
+                    es = havuz.submit(sunucu, s, anahtar, bozuk, yenile, araya)
                     sonuc = komut(c, f'ssh_kex 10.0.2.2 {s.getsockname()[1]} {pin}', sure=40)
                     es.result(timeout=30)
-                if bozuk:
+                if araya:
+                    assert b'SSH beklenmeyen ileti' in sonuc, (araya, sonuc)
+                    rc = 1
+                elif bozuk:
                     assert b'SSH degisim imzasi gecersiz' in sonuc, sonuc
                     rc = 1
                 else:
@@ -105,7 +128,7 @@ def kos(w, derleyici, yenile=False):
                 assert re.search(rb'\[ssh_kex\.elf pid=\d+ cikis=' + str(rc).encode() + rb'\]', sonuc), sonuc
             c.expected = c.output()
             c.shutdown()
-    print('SSH QEMU OK Paramiko NEWKEYS, X25519, Ed25519 ve bozuk imza reddi')
+    print('SSH QEMU OK Paramiko NEWKEYS, X25519, Ed25519, sıkı değişim, araya sokulan paket ve bozuk imza reddi')
 
 
 if __name__ == '__main__':

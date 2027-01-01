@@ -9,7 +9,7 @@ yapı Kart { model: tam32; mac: tam64; }
 yapı ArmAg { ar: Kart; l3: L3; rx: Dizi<dtam8>; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
 yapı AvElfAg { ag: ArmAg; }
 yapı KabukDisk { elf_ag: Dizi<AvElfAg>; }
-yapı AtlsTcp { ag: ArmAg; tcp: TcpBag; mac: tam64; kimlik: tam32; }
+yapı AtlsTcp { ag: &değişken ArmAg; tcp: TcpBag; mac: tam64; kimlik: tam32; }
 işlev arm_ag_tcp_girdi(a: &değişken ArmAg,s: &değişken TcpBag,n: tam32) {}
 sabit AFD_TCP: tam64= -6;
 işlev yanit181(b: &değişken TcpBag,p: Dizi<dtam8>,f: tam32,ms: tam64) {
@@ -115,7 +115,7 @@ işlev main() -> tam32 {
         eğer (*t).tx_ucus!=0 veya (*t).sonraki!=1 veya (*t).alarm!=0 { ver 22; }
         // Kabuk da aynı dolu aygıta denk gelebilir. TCP taşıyıcısı
         // tekrar denemeli, sıra numarası yalnız teslimde ilerlemeli.
-        değişken tas: AtlsTcp=AtlsTcp {ag:v.ag,tcp:*t,mac:4,kimlik:1};
+        değişken tas: AtlsTcp=AtlsTcp {ag:&değişken v.ag,tcp:*t,mac:4,kimlik:1};
         eğer değil atls_tcp_adim(&değişken tas) veya tas.tcp.tx_ucus!=0 veya tas.kimlik!=1 veya atilan!=0 { ver 25; }
         giden=0;
         eğer değil atls_tcp_adim(&değişken tas) veya tas.tcp.tx_ucus!=536 veya tas.kimlik!=2 { ver 26; }

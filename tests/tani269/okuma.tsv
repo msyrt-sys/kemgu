@@ -1,0 +1,201 @@
+örnek	ne	incelenen ilk ileti
+B37	2	Küresel değişkenin ilk değeri sabit değil. Değeri doğrudan yazın.
+B46	2	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın.
+B47	2	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın.
+B60	2	Küresel değişkenin ilk değeri sabit değil. Değeri doğrudan yazın.
+DT-BEL-001#4	2	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
+DT-BEL-001#6	2	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
+DT-BEL-001#8	2	Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.
+DT-BEL-002#2	2	Taşınmış değer yeniden tüketilemez. Bu 'imha' çağrısını kaldırın.
+DT-BEL-002#4	2	'paket' yapısı tüketilmedi, alanını tüketmek yetmez. Yapıyı desenle açın ya da 'imha' edin.
+DT-BEL-003#2	2	Devir eldeki izinleri aşıyor. Yalnız sahip olduğunuz izinleri devredin.
+DT-BEL-003#3	2	Yetki kapsam sonunda tüketilmedi. Yetkiyi devredin veya bırakın.
+DT-BEL-004#2	2	Küresel değişkenin tipi uygun değil. Basit bir değer veya ham işaretçi kullanın.
+DT-BEL-004#3	2	Küresel değişkene doğrudan erişilemez. Erişimi denetlenmiş bir güvensiz blokla sınırlayın.
+DT-BEL-005#2	2	Yığındaki dizi Dizi<T> olarak geçirilemez. Diziyi açık bir Dizi<T> tip belirtimiyle tanımlayın.
+DT-BEL-007#2	2	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın.
+DT-CAL-001#2	2	<< işleci tamsayı bekliyor. İki tarafta da tamsayı kullanın.
+DT-CAL-002#2	2	Dizi indisi tamsayı değil. İndis olarak bir tamsayı kullanın.
+DT-ES-001#2	2	Bu öğe tipi kanalla taşınamaz. Kanal için tam32 gibi bir tip seçin.
+DT-ES-002#2	2	Gizli değerle bölme veya kalan işlemi süreyi değiştirebilir. Sabit süreli bir işlem seçin.
+DT-ES-003#2	2	Gerçek zamanlı döngünün sınırı belirsiz. Yineleme sayısına sabit bir üst sınır koyun.
+DT-ES-004#2	2	Alan ucundan gönderim yapılamaz. Gönderen ucunu veya kanalı kullanın.
+DT-ES-004#3	2	Alan ucundan gönderim yapılamaz. Gönderen ucunu veya kanalı kullanın.
+DT-ES-005#2	2	Koşul gizli bir değere bağlı. Dallanmayı açık bir değere dayandırın.
+DT-ES-006#2	2	Çağrılan işlev gerçek zamanlı değil. Süresi sınırlı bir gerçek zamanlı işlev çağırın.
+DT-MOD-002#3	2	Modül yüklenemedi: tanimsiz_dil_modulu.kem bulunamadı. Modül yolunu denetleyin.
+DT-MOD-002#5	2	en_buyuk_uc bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.
+DT-SOZ-001#2	2	'için' sözcüğü ayrılmıştır. Başka bir ad seçin.
+DT-SOZ-001#3	2	Blok yorumu kapanmadı. Yorumun sonuna '*/' koyun.
+DT-SOZ-001#4	2	Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: @
+DT-SOZ-002#2	2	Yerel değişken bildirimi bitmedi. Sonuna ';' koyun.
+DT-SOZ-002#3	2	0x önekinden sonra onaltılık rakam bekleniyor. Örneğin 0x2A yazın.
+DT-SOZ-003#2	2	Tipler uyuşmuyor: beklenen karakter, bulunan metin. Değerin tipini düzeltin.
+DT-SOZ-003#4	2	Tek tırnak içinde birden çok karakter var. Metin için çift tırnak kullanın.
+DT-SOZ-003#5	2	Metin kapanmadı. Satır bitmeden çift tırnak koyun.
+DT-SOZ-003#6	2	Metin kapanmadı. Satır bitmeden çift tırnak koyun.
+DT-SOZ-003#7	2	Ham metin kapanmadı. Çift tırnaktan sonra baştaki kadar # koyun.
+DT-SOZDIZIM-002#2	2	Koşul mantıksal değil. Doğru ya da yanlış üreten bir karşılaştırma yazın.
+DT-SOZDIZIM-003#2	2	Sabitin tipi ayrılmamış. Ad ile tip arasına ':' koyun.
+DT-SOZDIZIM-003#3	2	Sabit kendi değerine bağlı. Tanımlar arasındaki döngüyü kaldırın.
+DT-TIP-001#2	2	Tipler uyuşmuyor: beklenen tam32, bulunan metin. Değerin tipini düzeltin.
+DT-TIP-003#3	2	Dönüşüm bu tipler arasında tanımsız. 'olarak' ile sayı veya karakter tipleri kullanın.
+DT-TIP-003#4	2	Dönüşüm bu tipler arasında tanımsız. 'olarak' ile sayı veya karakter tipleri kullanın.
+DT-TIP-004#2	2	Tip belirlenemedi. Değişken adından sonra iki nokta ve tip yazın.
+DT-TIP-005#2	2	İşlev veya kapanış değişkenine yeniden değer atanamaz. Yeni değer için ayrı bir değişken tanımlayın.
+DT-TIP-005#4	2	'd' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
+DT-TIP-006#10	2	Tip parametre listesi boş. '<>' işaretini kaldırın ya da içine T gibi bir ad yazın.
+DT-TIP-006#2	2	Çağrıdaki tip sayısı yanlış. '::<T>' içindeki tipleri işlevin tip parametreleriyle eşleştirin.
+DT-TIP-006#4	2	Çağrıdaki tip sayısı yanlış. '::<T>' içindeki tipleri işlevin tip parametreleriyle eşleştirin.
+DT-TIP-006#5	2	'kendin' burada kullanılamaz. Yalnız özellik ve uygula yönteminin ilk parametresi olarak yazın.
+DT-TIP-007#10	2	'hiç' yerleşik bir kurucudur, ardından '::' gelemez. '::' ile sonrasını kaldırın.
+DT-TIP-007#2	1	Eşleşmede eksik varyant var. Kalan varyantlar için kol ekleyin.
+DT-TIP-007#4	2	Eşleşme her sayıyı karşılamıyor. Sona '_' kolu ekleyin.
+DT-TIP-007#7	2	'A' bir sabitin adı, desende sınanmaz. Değerini yazın ya da adı değiştirin.
+DT-TIP-008#11	2	Gizli değer açık tipe geçemez. Hedefin tipinde sabitsüre etiketini koruyun.
+DT-TIP-008#13	2	Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin.
+DT-TIP-008#14	2	Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin.
+DT-TIP-008#2	2	Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin.
+DT-TIP-008#3	2	Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin.
+DT-TIP-008#4	2	Bu değerin indisi yok. Köşeli parantezin soluna bir dizi yazın.
+DT-TIP-008#6	2	Yüklenecek şerit sayısı belirsiz. Hedef değişkenin tipini vektör<T, N> biçiminde yazın.
+DT-TIP-008#9	2	Şerit dizini geçersiz. Sıfırdan başlayarak şerit sayısından küçük bir tamsayı yazın.
+DT-TIP-009#2	2	Tipler uyuşmuyor: beklenen dtam32, bulunan tam32. Değerin tipini düzeltin.
+DT-TIP-010#4	2	Tip gereken özelliği sağlamıyor. Tip için özelliği 'uygula' ile tanımlayın.
+DT-TIP-010#5	1	Yöntem özelliğin imzasına uymuyor. Alıcıyı, parametreleri ve dönüş tipini denetleyin.
+DT-TIP-011#3	2	Varyant yükündeki değer sayısı yanlış. Her yük tipi için bir değer yazın.
+DT-TIP-011#4	2	Yapıcı deseni tek bir öğe bekliyor. Paranteze bir desen yazın.
+DT-TIP-011#7	2	Varyantlar ayrılmamış. İki varyantın arasına ',' koyun.
+DT-TIP-012#2	2	Tip kendi içinde sınırsız büyüyor. Araya Dizi<T> veya başvuru koyun.
+DT-TIP-013#2	2	Eşitlik tanımsız: K. Alanları tek tek karşılaştırın.
+DT-TIP-013#3	2	Eşitlik tanımsız: 'ilk_mi' karşılaştırıyor, T = Olay. 'eşleş' ile ayırın.
+DT-TIP-013#4	2	'yarisi' sayı işlemi yapıyor, T = metin. Sayısal bir tip kullanın.
+DT-YER-002#2	2	metin_uzunluk için argüman sayısı yanlış. 1 değer verin.
+DT-YER-003#2	2	Tipler uyuşmuyor: beklenen KilitTutamacı, bulunan metin. Değerin tipini düzeltin.
+DT-YER-003#3	2	Tipler uyuşmuyor: beklenen DosyaTutamacı, bulunan KilitTutamacı. Değerin tipini düzeltin.
+K10-tip	2	Tipler uyuşmuyor: beklenen metin, bulunan tam32. Değerin tipini düzeltin.
+K11-yapı	2	Tip parametre listesi boş. '<>' işaretini kaldırın ya da içine T gibi bir ad yazın.
+K12-satır	2	Varyantlar ayrılmamış. İki varyantın arasına ',' koyun.
+K13-değer	2	'değer' yerleşik bir kurucudur, ardından '::' gelemez. '::' ile sonrasını kaldırın.
+K13-hata	2	'hata' yerleşik bir kurucudur, ardından '::' gelemez. '::' ile sonrasını kaldırın.
+K13-tamam	2	'tamam' yerleşik bir kurucudur, ardından '::' gelemez. '::' ile sonrasını kaldırın.
+K14-ayrılmış	2	'genel' sözcüğü ayrılmıştır. Başka bir ad seçin.
+K16-temkin-eski	2	Çağrılan işlev kendi yerelinin adresini 'S' kabına koyabilir. Başvuru saklamayan bir tip kullanın.
+K17-agac-eski	2	Tip her adımda yeni bir tip gerektiriyor. Yinelenen tanımda tip argümanlarını büyütmeyin.
+K18-belirsiz-eski	2	Tip belirlenemedi. Değişken adından sonra iki nokta ve tip yazın.
+K18-ic_yuk-eski	2	Desendeki yükün tipi belirlenemedi. Sınanan değeri tipi yazılı bir değişkene koyun.
+K18-yuk-eski	2	Desendeki yükün tipi belirlenemedi. Sınanan değeri tipi yazılı bir değişkene koyun.
+K19-65536	2	İzin değeri 16 bite sığmıyor. En çok 65535 olan bir değer verin.
+K19-izin-eski	2	İzin değeri 16 bite sığmıyor. En çok 65535 olan bir değer verin.
+K2-oku-<T>(x:T)	2	T için 'n' bulunamadı. Alıcının özellik sınırını denetleyin.
+K2-yapı	2	'f' sayı işlemi yapıyor, T = K. Sayısal bir tip kullanın.
+K20-gizli-eski	2	Gizli değer sabit bir desenle sınanamaz. Gizli değerden bağımsız bir desen kullanın.
+K20-sabit-eski	2	Gizli değer bir işlemin çalışıp çalışmayacağını belirliyor. Yan etkili işlemi koşuldan çıkarın.
+K4-alan	2	'k' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
+K4-dizi	2	'd' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
+K4-metin	2	'm' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
+K4-önce	2	'n' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
+K5-işaretsiz	2	Eşleşme her sayıyı karşılamıyor. Sona '_' kolu ekleyin.
+K6-yük	2	'A' bir sabitin adı, desende sınanmaz. Değerini yazın ya da adı değiştirin.
+K7-alan-önce	2	Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.
+K7-önek	2	Aynı yere iki başvuru veriliyor ve biri değiştirilebilir. Birini kaldırın ya da ayrı bir değer verin.
+K8-dış	2	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın.
+K9-önce	2	'paket' yapısı tüketilmedi, alanını tüketmek yetmez. Yapıyı desenle açın ya da 'imha' edin.
+S11	2	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın.
+S12	2	f değer döndürmeden bitebiliyor. Her yola 'ver' ekleyin.
+S31	2	T için 'boy' bulunamadı. Alıcının özellik sınırını denetleyin.
+S32	2	Lineer değer her dalda aynı biçimde tüketilmiyor. Her çıkış yolunda tam bir kez tüketin.
+S42	2	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
+alan-ret	1	Yapıda eksik alan var. Her alana bir değer verin.
+alan-yaz-ret	2	'k' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
+anahtar-ret	2	Tip parametre listesi boş. '<>' işaretini kaldırın ya da içine T gibi bir ad yazın.
+aralık-ret	2	Çağrı kapanmadı. Argüman listesinden sonra ')' koyun.
+atama-ret	2	'+=' ile atama yapılamaz. Örneğin 'x = x + 1;' yazın.
+basvuru-ret	2	Göreve veya kanala başvuru aktarılamaz. Başvuru yerine değeri taşıyın.
+bayt-ret	2	Tipler uyuşmuyor: beklenen tam32, bulunan mantıksal. Değerin tipini düzeltin.
+belirsiz-ret	2	Aynı ad birden çok modülden geliyor. Modülü modül::ad biçiminde belirtin.
+cevrim-ret	2	Satır içi komutun süresi eksik. 'çevrim:' ile üst sınırı belirtin.
+ciplak-ret	2	Çıplak işlev bu işlevi çağıramaz. Yalnız çıplak veya dışarıda tanımlı işlevleri çağırın.
+dal-ret	2	Koşul mantıksal değil. Doğru ya da yanlış üreten bir karşılaştırma yazın.
+desen-islem-ret	2	Desende literalden sonra işlem yazılamaz. Tek literal yazın ya da koşulu 'eğer' ile sınayın.
+dongu-ret	2	Lineer değer her dalda aynı biçimde tüketilmiyor. Her çıkış yolunda tam bir kez tüketin.
+donus-ret	2	Dönüş tipi uyuşmuyor: beklenen boş, bulunan tam32. Döndürülen değeri düzeltin.
+doğruluk-ret	2	Eşleşme her sayıyı karşılamıyor. Sona '_' kolu ekleyin.
+eksi-literal-ret	2	Tipler uyuşmuyor: beklenen tam32, bulunan tam64. Değerin tipini düzeltin.
+genislik-ret	2	Tipler uyuşmuyor: beklenen tam32, bulunan tam8. Değerin tipini düzeltin.
+geniş-ret	2	Tipler uyuşmuyor: beklenen tam32, bulunan tam64. Değerin tipini düzeltin.
+gercek-ret	2	Çağrılan işlev gerçek zamanlı değil. Süresi sınırlı bir gerçek zamanlı işlev çağırın.
+geçersiz-dosya-ret	2	Tipler uyuşmuyor: beklenen DosyaTutamacı, bulunan tam32. Değerin tipini düzeltin.
+giris-ret	2	İçe aktarma giriş dosyasına dönüyor: ana.kem. Ortak kodu ayırın.
+gizli-ret	2	Gizli değerle bölme veya kalan işlemi süreyi değiştirebilir. Sabit süreli bir işlem seçin.
+gorev-ret	2	Değer görev veya kanala taşındı. Aktardıktan sonra aynı veriye erişmeyin.
+görünürlük-ret	2	K.a dışarıya kapalı. Genel bir alan kullanın.
+ham-ret	2	Dönüşüm bu tipler arasında tanımsız. 'olarak' ile sayı veya karakter tipleri kullanın.
+ic-desen-ret	1	Eşleşmede eksik varyant var. Kalan varyantlar için kol ekleyin.
+ickat-ret	2	İç içe yazım sınırı aşıldı. Blok, tip, desen ve modülleri en çok 128 kat iç içe yazın.
+ifade-kati-ret	2	İfade ya da 'değilse eğer' zinciri çok derin. En çok 1000 kat olacak biçimde bölün.
+iki-sinir-ret	2	Tip gereken özelliği sağlamıyor. Tip için özelliği 'uygula' ile tanımlayın.
+ileti-ret	2	f için argüman sayısı yanlış. 1 değer verin.
+imza-ret	2	Tipler uyuşmuyor: beklenen işlev<tam64, tam32, tam32>, bulunan işlev<tam32, tam64, tam32>. Değerin tipini düzeltin.
+işlem-ret	2	Kapanış lineer bir değer tüketiyor. Kapanışı yalnız bir kez çağrılacağı yerde kullanın.
+k1108206344-ret	2	Kanalın öğe tipi belirsiz. Değişkeni kanal<tam32> gibi bir tiple bildirin.
+k1280831390-ret	2	Aynı modül yolu iki dosyayı gösteriyor. Dosyalardan birinin adını değiştirin.
+k1281929192-ret	2	Tip belirlenemedi. Değişken adından sonra iki nokta ve tip yazın.
+k1397558988-ret	2	Bu alana lineer değer yerleştirilemez. Değeri ayrı bir değişkende tutun.
+k1651312622-ret	1	Özelliğin zorunlu bir yöntemi eksik. Uygulamaya eksik yöntemi ekleyin.
+k1691285128-ret	2	Görevin sonucu bu tipte taşınamaz. Tamsayı gibi taşınabilir bir değer döndürün.
+k1873155205-ret	2	Lineer değer burada saklanamaz. Değeri ayrı bir ada bağlayıp bir kez tüketin.
+k292656682-ret	2	Gizli değer açık tipe geçemez. Hedefin tipinde sabitsüre etiketini koruyun.
+k338552682-ret	2	K.x dışarıya kapalı. Genel bir alan kullanın.
+k37395567-ret	2	Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin.
+k984313877-ret	2	Sabitin değerinde işlev çağrısı var. Çağrı yerine sabit bir ifade yazın.
+kacis-ret	2	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
+kapanış-ömrü-ret	2	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
+kaynak-Bellek-ret	2	Tipler uyuşmuyor: beklenen yetki<Bellek>, bulunan yetki<Donanim>. Değerin tipini düzeltin.
+kaynak-Donanim-ret	2	Tipler uyuşmuyor: beklenen yetki<Donanim>, bulunan yetki<OTP_Anahtar>. Değerin tipini düzeltin.
+kaynak-Dosya-ret	2	Tipler uyuşmuyor: beklenen yetki<Dosya>, bulunan yetki<Soket>. Değerin tipini düzeltin.
+kaynak-MMIO-ret	2	Tipler uyuşmuyor: beklenen yetki<MMIO>, bulunan yetki<Dosya>. Değerin tipini düzeltin.
+kaynak-OTP_Anahtar-ret	2	Tipler uyuşmuyor: beklenen yetki<OTP_Anahtar>, bulunan yetki<MMIO>. Değerin tipini düzeltin.
+kaynak-Soket-ret	2	Tipler uyuşmuyor: beklenen yetki<Soket>, bulunan yetki<Bellek>. Değerin tipini düzeltin.
+kaynak-ret	2	Kaynak türü sabit bir sayı değil. Tür numarasını doğrudan yazın.
+kaynak-tipi-ret	2	Bölgedeki öğe sayısı tamsayı değil. İkinci argümana tamsayı verin.
+kesir-sınırı-ret	2	Tipler uyuşmuyor: 'f' kesirli sabitle işlem yapıyor, T = tam32. Değerin tipini düzeltin.
+kilit-ret	2	Tipler uyuşmuyor: beklenen SemaforTutamacı, bulunan KilitTutamacı. Değerin tipini düzeltin.
+kopyalanan-ret	2	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
+koşul-ret	2	Koşul mantıksal değil. Doğru ya da yanlış üreten bir karşılaştırma yazın.
+küresel-üye-ret	2	'genel' sonrası geçersiz. İşlev, yapı, çeşit, sabit veya seçili ya da yıldızlı 'kullan' yazın.
+lineer-ret	2	Lineer değer burada saklanamaz. Değeri ayrı bir ada bağlayıp bir kez tüketin.
+liste-ret	2	'genel' sonrası geçersiz. İşlev, yapı, çeşit, sabit veya seçili ya da yıldızlı 'kullan' yazın.
+miras-ret	2	Y bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.
+nominal-ret	2	Tipler uyuşmuyor: beklenen K<tam64>, bulunan K<tam32>. Değerin tipini düzeltin.
+nul-ret	2	Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: NUL veya geçersiz UTF-8
+odunc-ret	2	Ödünç yetki burada saklanabilir veya tüketilebilir. Yetkiyi yalnız ödünç alan bir işleme verin.
+okuma-ret	2	Dizi indisi tamsayı değil. İndis olarak bir tamsayı kullanın.
+ortak-ret	2	Değer görev veya kanala taşındı. Aktardıktan sonra aynı veriye erişmeyin.
+ozel-yontem-ret	2	Alan bulunamadı. Alan adını ve yapının tanımını denetleyin.  Yardım: K.al tanımlı değil.
+ozyineleme-ret	2	Tip kendi içinde sınırsız büyüyor. Araya Dizi<T> veya başvuru koyun.
+sakla-ret	2	Çağrılan işlev kapanış parametresini dışarıdaki kaba koyuyor, '&tam32' ise başvuru taşıyor. Başvuru yerine değeri verin.
+sarici-ret	2	Tipler uyuşmuyor: beklenen seçimlik<tam64>, bulunan seçimlik<tam32>. Değerin tipini düzeltin.
+serit-ret	2	İndis gizli bir değere bağlı. Belleğe erişirken gizli veriden bağımsız bir indis kullanın.
+sonuç-ret	2	Dönüş tipi uyuşmuyor: beklenen tam32, bulunan metin. Döndürülen değeri düzeltin.
+sınırlı-ret	2	Çağrının süresi hesaplanamıyor. Çağrı hedefini ve süre sınırlarını denetleyin.
+sıradan-tip-ret	2	Lineer değer burada saklanamaz. Değeri ayrı bir ada bağlayıp bir kez tüketin.
+tani-ret	2	'yarisi' sayı işlemi yapıyor, T = metin. Sayısal bir tip kullanın.
+tutamaç-dönüşüm-ret	2	Dönüşüm bu tipler arasında tanımsız. 'olarak' ile sayı veya karakter tipleri kullanın.
+tutamaç-eşit-ret	2	Eşitlik tanımsız: DosyaTutamacı. Tutamaçlar yerine kaynak kimliklerini karşılaştırın.
+uc-ret	2	Tipler uyuşmuyor: beklenen gönderen<tam32>, bulunan kanal<tam32>. Değerin tipini düzeltin.
+varsayılan-ret	2	Devralınan yöntem lineer 'kendin' değerini bir kez tüketmiyor. Yöntemi bu uygulamada yazın.
+varyant-sinir-ret	2	Çeşitte 256'dan fazla varyant var. Varyantları birden çok çeşide ayırın.
+vektör-döngü-ret	2	Döngünün kaynağı dizi değil. 'için' döngüsüne Dizi<T> tipinde bir değer verin.
+vektör-ret	2	Tek bir değer vektörle birlikte kullanılamaz. Değeri vektor_doldur ile şeritlere yayın.
+yakala-ret	2	İşaretçi yakalayan kapanış kapsam dışına çıkamaz. İşaret edilen değeri parametre olarak verin.
+yakalanan-dizi-ret	2	'd' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
+yeni-ret	2	Değer görev veya kanala taşındı. Aktardıktan sonra aynı veriye erişmeyin.
+yerlesik-ret	2	dizi_al bir değer değil. Değer üreten bir ifade yazın.
+yorum-ret	2	Blok yorumu kapanmadı. Yorumun sonuna '*/' koyun.
+yük-boş-ret	2	Desendeki yükün tipi belirlenemedi. Sınanan değeri tipi yazılı bir değişkene koyun.
+zaman-ret	2	Çağrılan işlev gerçek zamanlı değil. Süresi sınırlı bir gerçek zamanlı işlev çağırın.
+zincir-ret	2	İfade ya da 'değilse eğer' zinciri çok derin. En çok 1000 kat olacak biçimde bölün.
+özellik-adı-ret	2	Yok özelliği bulunamadı. Adı ve kapsamı denetleyin.
+üst-ret	2	'bölge' sözcüğü ayrılmıştır. Başka bir ad seçin.
+şerit-ret	2	Vektör indisi tamsayı değil. İndis için tam32 kullanın.

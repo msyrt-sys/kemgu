@@ -1173,7 +1173,17 @@ işlev afd_elf_bilgi(d: &değişken KabukDisk,y: KabukYol) -> sonuç<DizinGirdis
         ver kv_bilgi(d,y,&değişken f);
     } }
 }
+// ELF parçalarının geçici bölgeleri birbirinden bağımsız. Yalnız doğrulanmış
+// FAT konumunu taşı, eski bölgeden dizi veya sektör adresi saklama.
+yapı AfdElfIz { surum: tam64; ilk: tam64; adim: tam64; kume: tam64; yavas: tam64; }
+işlev afd_elf_bos_iz() -> AfdElfIz {
+    ver AfdElfIz {surum: -1,ilk:0,adim:0,kume:0,yavas:0};
+}
 işlev afd_elf_parca(d: &değişken KabukDisk,y: KabukYol,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken iz=afd_elf_bos_iz();
+    ver afd_elf_izli(d,y,g,ofs,n,&değişken iz,yanlış);
+}
+işlev afd_elf_izli(d: &değişken KabukDisk,y: KabukYol,g: DizinGirdisi,ofs: tam64,n: tam32,iz: &değişken AfdElfIz,eksik: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
     değişken boy: tam64=n olarak tam64;
     eğer n<0 veya ofs<0 veya ofs>g.boyut-boy { ver hata("dosya kisa okuma"); }
     değişken h: tam64=afd_havuz();
@@ -1183,7 +1193,8 @@ işlev afd_elf_parca(d: &değişken KabukDisk,y: KabukYol,g: DizinGirdisi,ofs: t
     değişken bas: tam64=ofs;
     değişken istek: tam64=boy;
     eğer a!=0 {
-        eğer kg_oku64(a+16)==1 ve kg_oku64(a+24)==g.boyut {
+        // ael_parca bu aralıkta eksik sayfa gördüyse ikinci tam tamponu kurma.
+        eğer değil eksik ve kg_oku64(a+16)==1 ve kg_oku64(a+24)==g.boyut {
             değişken b: Dizi<dtam8> =bayt_sifir(n);
             eğer do_oku(h,a,ofs,afd_veri(b),boy)==boy { ver tamam(b); }
         }
@@ -1200,8 +1211,13 @@ işlev afd_elf_parca(d: &değişken KabukDisk,y: KabukYol,g: DizinGirdisi,ofs: t
         }
         f.imlec_etkin=doğru;
         f.toplu=a!=0 ve q.boyut>=65536;
+        // Sürüm, ilk küme ve ileri yön denetimini FAT planlayıcısı yapar.
+        f.imlec_surumu=iz.surum; f.imlec_ilk=iz.ilk;
+        f.imlec_adim=iz.adim; f.imlec_kume=iz.kume; f.imlec_yavas=iz.yavas;
         eşleş kv_aralik_izinle(d,y,&değişken f,q,bas,istek olarak tam32,1) { hata(e)=>{ver hata(e);} tamam(v)=>{
             eğer (dizi_boyut(v) olarak tam64)!=istek { ver hata("dosya kisa okuma"); }
+            iz.surum=f.imlec_surumu; iz.ilk=f.imlec_ilk;
+            iz.adim=f.imlec_adim; iz.kume=f.imlec_kume; iz.yavas=f.imlec_yavas;
             eğer a!=0 {
                 // Küçük programın sayfaları ayrı bölmede: büyük bir akış onları düşürmez.
                 eğer q.boyut<=65536 { kg_yaz64(a+48,1); }

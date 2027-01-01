@@ -537,3 +537,105 @@ def program(tohum, tur, adet):
 def tablo(adet):
     return ('#include <stdint.h>\n' + ''.join(f'extern int64_t is{i}();\n' for i in range(adet)) +
             'int64_t (*isler[])() = {' + ', '.join(f'is{i}' for i in range(adet)) + f'}};\nconst int is_sayisi = {adet};\n')
+
+
+def bicim225(kod):
+    """Aynı erişimin kanıtsız ikizleri. İşlev adları dışında bağımsız."""
+    import re
+    islev = dict(re.findall(r'^işlev (\w+)(\(.*?^})', kod, re.M | re.S))
+    olumsuz = {}
+    def ekle(ad, tur, eski, yeni):
+        s = islev[ad]
+        if s.count(eski) != 1:
+            raise ValueError((ad, eski))
+        ad2 = ad+'_'+tur
+        olumsuz[ad2] = 'işlev '+ad2+s.replace(eski, yeni).replace(ad+'(', ad2+'(')
+
+    # Önceki yöntem çağrısı, kapanış ve ödünç verme de gözden kaçmamalı.
+    for ad, deg in [('ofset', 'm'), ('maske', 'n'), ('satir', 'n'), ('toplu', 'n'), ('cift', 'm'),
+                    ('indirgeme', 'u'), ('azalan', 'j'), ('kirp', 'n'), ('paket', 'i')]:
+        for tur, on in [('alici', f'{deg}.artir();'), ('adres', f'ek32(&değişken {deg});'),
+                        ('odunc', f'değişken r = &{deg};'),
+                        ('kapanis', f'değişken oku = |v: tam32| v+{deg};')]:
+            ekle(ad, tur, '-> tam32 {', '-> tam32 { '+on)
+    ekle('satir', 'guvensiz', 'değişken j =', 'güvensiz { n = n+1; } değişken j =')
+    ekle('satir', 'kuresel', 'değişken j =', 'güvensiz { n = dis225; } değişken j =')
+    kod = 'küresel değişken dis225: tam32 = 1;\n'+kod
+    # Tarama payı tur sayısına bakar: erken dönen ya da atlayan döngüde pay tutmaz.
+    ekle('toplu', 'erken', 'z[i] = t;', 'eğer t == 7 { ver i; } z[i] = t;')
+    ekle('toplu', 'atla', 'i = i+1;', 'i = i+2;')
+    ekle('indirgeme', 'guvensiz', 'değişken i =', 'güvensiz { u = u+1; } değişken i =')
+    ekle('indirgeme', 'atla', 'i = i+1;', 'i = i+2;')
+    ekle('satir', 'kosullu', 'z[j] = z[j-1]+1;', 'eğer j < n { z[j] = z[j-1]+1; }')
+    ekle('toplu', 'genis', 'a: Dizi<tam32>', 'a: Dizi<tam64>')
+    olumsuz['toplu_genis'] = olumsuz['toplu_genis'].replace('a[j]', '(a[j] olarak tam32)')
+    ekle('toplu', 'sayac', 'i = i+1;', 'i = i+1; i = i+1;')
+    ekle('toplu', 'dolaysiz', 'b[y[j]]', 'b[j]')
+    ekle('indirgeme', 'yan', 'u+x[i]', 'v+x[i]')
+    ekle('indirgeme', 'girdi', 'u+x[i]', 'u+n')
+    ekle('indirgeme', 'bolme', '(v+u)%23', '(v+u)/23')
+    ekle('indirgeme', 'ikiz', 'v = (v+u)%23', 'u = (u+u)%23')
+    ekle('paket', 'ilk', 'a[i] = 7;', 'a[i] = n;')
+    ekle('paket', 'indis', 'a[i+1]', 'a[n+1]')
+    ekle('kirp', 'ust', 'v = 7;', 'v = 6;')
+    ekle('kirp', 'eksi', 'v = -5;', 'v = 5;')
+    ekle('kirp', 'kosul', 'v < -5', 'n < -5')
+    ekle('kirp', 'diger', 'v = -5; }', 'v = 1; } değilse { v = -5; }')
+    ekle('azalan', 'oz', 'j-x[i]', 'j-x[j]')
+    ekle('azalan', 'yonet', 'j >= x[i]', 'j > x[i]')
+    ekle('azalan', 'tekrar', 'j = j-1;', 'j = j-1; j = j-1;')
+    ekle('azalan', 'guncelle', 'j-x[i]', 'i-x[i]')
+    ekle('maske', 'kaynak2', 'v >> 1', 'v >> 32')
+    ekle('maske', 'sifir', ' & 3', ' & 0')
+    ekle('cift', 'yon', 'j < n', 'j > n')
+    olumsuz['cift_yon'] = olumsuz['cift_yon'].replace('j = j+1;', 'j = j-1;')
+    ekle('cift', 'tek', 'b[q] = a[j*m]+a[j*m+1]; b[q+1] = b[p]+1.0;', 'b[q] = 1.0;')
+    ekle('ofset', 'yaz', 'j = j+1;', 'm = m-1; j = j+1;')
+    ekle('ofset', 'sayac', 'j = j+1;', 'i = i+1; j = j+1;')
+    ekle('ofset', 'buyu', 'j = j+1;', 'dizi_ekle(x,3); j = j+1;')
+    ekle('ofset', 'olcek', 'z[i+m]', 'z[2*i+m]')
+    ekle('ofset', 'sabit', 'z[i+m]', 'z[i+1]')
+    ekle('maske', 'ad', 'z[d] = v;', 'd = d & 3; z[d] = v;')
+    ekle('maske', 'kaynak', 'z[d] = v;', 'v = v+1; z[d] = v;')
+    ekle('maske', 'kaydir', 'v >> 1', 'v << 1')
+    ekle('maske', 'degisken', 'v >> 1', 'v >> i')
+    ekle('maske', 'yerel', 'v = x[i]', 'v = i')
+    ekle('maske', 'uzun', 'x: Dizi<tam32>', 'x: Dizi<tam64>')
+    olumsuz['maske_uzun'] = olumsuz['maske_uzun'].replace('z[d] = v;', 'z[d] = v olarak tam32;')
+    ekle('satir', 'iki', 'j = j+1;', 'j = j+1; j = j+1;')
+    ekle('satir', 'adim', 'j = j+1;', 'j = j+2;')
+    ekle('satir', 'kisa', 'j <= n', 'j < n')
+    ekle('satir', 'sinir', 'j = j+1;', 'n = n-1; j = j+1;')
+    ekle('satir', 'uzun', 'j = 1;', 'j: tam64 = 1;')
+    olumsuz['satir_uzun'] = olumsuz['satir_uzun'].replace('j <= n', 'j <= (n olarak tam64)').replace('ver j;', 'ver j olarak tam32;')
+    ekle('toplu', 'ikinci', 'j = j+1;', 'j = j+1; j = j+1;')
+    ekle('toplu', 'adim', 'j = j+1;', 'j = j+2;')
+    ekle('toplu', 'ust', 'j < x', 'j <= x')
+    ekle('toplu', 'ilk', 'j = x[i]', 'j = y[i]')
+    ekle('toplu', 'buyu', 'z[i] = t;', 'dizi_ekle(y,1); z[i] = t;')
+    ekle('cift', 'yerel', 'b[q] =', 'p = p+1; b[q] =')
+    ekle('cift', 'dis', 'j = j+1;', 'm = m+1; j = j+1;')
+    ekle('cift', 'buyu', 'j = j+1;', 'dizi_ekle(b,1.0); j = j+1;')
+    ekle('indirgeme', 'tas', '%23', '%2147483647')
+    ekle('indirgeme', 'sifir', '%23', '%1')
+    ekle('indirgeme', 'terim', 'v+u', 'v+n')
+    ekle('indirgeme', 'isaret', 'u+x[i]', 'u-x[i]')
+    ekle('agac', 'diger', 'agac(a,b,i-1)', 'agac(a,a,i-1)')
+    ekle('agac', 'buyu', 'ver b[0];', 'dizi_ekle(b,7); ver b[0];')
+    ekle('agac', 'ata', 'ver b[0];', 'b = a; ver b[0];')
+    ekle('agac', 'alici', 'ver b[0];', 'i.artir(); ver b[0];')
+    ekle('paket', 'atla', 'a[i+1]', 'a[i+3]')
+    ekle('paket', 'eksi', 'a[i+1]', 'a[i-1]')
+    ekle('paket', 'deger', ' = 5;', ' = a[i];')
+    ekle('gom', 'bilinmez', 'doldur(a,3)', 'doldur(a,n)')
+    ekle('gom', 'sifir', 'doldur(a,3)', 'doldur(a,0)')
+    ekle('kirp', 'isaret', 'v < -5', 'v > -5')
+    ekle('kirp', 'deger', 'v = -5', 'v = -6')
+    ekle('kirp', 'hedef', 'v = -5', 'n = -5')
+    ekle('kirp', 'ara', 'v = 7;', 'a[i] = v; v = 7;')
+    ekle('azalan', 'adim', 'j = j-1;', 'j = j-2;')
+    ekle('azalan', 'yon', 'j = j-1;', 'j = j+1;')
+    ekle('azalan', 'indis', 'j = j-1;', 'i = i+1; j = j-1;')
+    ekle('azalan', 'taban', 'j-x[i]', 'j-z[i]')
+    ekle('azalan', 'isaret', 'j-x[i]', 'j+x[i]')
+    return EK+kod+'\n'+'\n'.join(olumsuz.values())+'\n', list(olumsuz)

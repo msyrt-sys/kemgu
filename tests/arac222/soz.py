@@ -1,6 +1,7 @@
 """Derleyici tablosu, --token, TextMate ve gerçek sağlayıcının parçaları."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -64,4 +65,7 @@ def ana():
 
 
 if __name__ == "__main__":
+    if not shutil.which("node"):
+        print("ATLANDI (node yok): arac222 soz")
+        raise SystemExit(0)
     ana()

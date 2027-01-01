@@ -2,6 +2,7 @@
 
 Linux için ilk saat arşivin varsa [paket kılavuzuyla](../tools/kurulum/Kurulum.md) başla.
 Kurulumdan sonra aynı terminalde iki dosyalı projeyi çalıştırabilirsin.
+Kendi aracını yazmak için [ilk projeni kur, sına ve paylaş](Ilk_Proje.md).
 
 Sabah [ilk programı](../README.md#ilk-program) çalıştır. Sonucu 42'den 21'e
 indiren satırı bul. Sonra [akış dersinde](kitap/02-akis.md) döngüyle
@@ -31,6 +32,7 @@ Kitapta 22 bölüm ve 66 alıştırma var. [Sözcük listesinde](dil/anahtar.md)
 - **LF** satır sonu için kullanılan 10 numaralı bayttır. **JSON** adlar ve değerlerle veri taşır.
 - **CPU** komutları çalıştıran işlemcidir. **ARM64** ve **x86_64** iki farklı işlemci mimarisidir.
 - **USB** çevre aygıtları için bir bağlantı standardıdır. **UEFI** bilgisayar açılırken sistemi başlatan yazılıma arayüz sağlar.
+- **OK** görev çubuğunda klavye oklarıyla yürütülen işaretçiyi gösterir.
 - **DHCP** ağ ayarlarını otomatik dağıtır. **UTC** saat dilimlerinin esas aldığı ortak zamandır.
 - **HTML** web sayfasının yapısını belirtir. **HTTP** tarayıcı ile sunucu arasındaki istek ve yanıtları tanımlar.
 - **GET** içeriği ister. **HEAD** yalnız başlıkları ister. **PORT** bağlantı noktası numarasını temsil eder.
@@ -50,7 +52,7 @@ Her bağlantı 29 Aralık'ta onaylanan kararın dil tanımındaki açıklamasın
 4. [Kapanış](dil/KEMGU_Dil_Tanimi_1.0.md#kapanis-atama) · Yakalanan ada atama yapmak yerine yeni değeri döndür.
 5. [Tamsayı deseni](dil/KEMGU_Dil_Tanimi_1.0.md#tamsayi-kolu) · Kalan değerleri bir adla veya alt çizgiyle karşıla.
 6. [Sabit deseni](dil/KEMGU_Dil_Tanimi_1.0.md#desen-sabiti) · Sabitin yalın adı yerine desenin içine değerini yaz.
-7. [İki yazıcı](dil/KEMGU_Dil_Tanimi_1.0.md#cift-basvuru) · Aynı yeri tek çağrıya iki değiştirilebilir başvuruyla verme.
+7. [İki yazıcı](dil/KEMGU_Dil_Tanimi_1.0.md#cift-basvuru) · Değiştirilebilir verdiğin yeri aynı çağrıda ikinci kez verme.
 8. [Taşınan bellek](dil/KEMGU_Dil_Tanimi_1.0.md#tahliye-adresi) · Tahliye sonrasında eski ham adresi kullanma.
 9. [Tek kullanımlık yapı](dil/KEMGU_Dil_Tanimi_1.0.md#yapi-tuketimi) · Bir alanı tükettikten sonra yapının kendisini de tüket.
 10. [Dosya tamponu](dil/KEMGU_Dil_Tanimi_1.0.md#panik-dosya) · Panikten önce başarılı bir boşaltma yap. Fiziksel kalıcılığı ayrıca doğrula.

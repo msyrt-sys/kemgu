@@ -101,9 +101,9 @@ def kaynak(s, rgb):
     eğer say218==0 veya yazi218==0 { ver 78; }
     ''' + yer.replace('=kare_profili;', '=say218;'))
     for ad, n in [('satiri', 'gen'), ('dikdortgeni', 'sis_alan(alan,2)*sis_alan(alan,3)')]:
-        yer = 'eğer masa_oran==100 { ver sis_piksel_' + ad
+        yer = 'eğer masa_oran==0 { ver sis_piksel_' + ad
         s = degis(s, yer, f'sayac218(0,{n}); '+yer)
-    yer = 'eğer masa_oran==100 veya masa_font_baglam==0'
+    yer = 'eğer masa_oran==0 veya masa_font_baglam==0'
     s = degis(s, yer, '''değişken j218: tam32=0;
         iken j218<metin_uzunluk(s) {
             eğer ((metin_bayt(s,j218) olarak tam32)&192)!=128 { sayac218(0,128); }

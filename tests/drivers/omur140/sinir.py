@@ -30,8 +30,12 @@ def sinirla(ad, kip, seri, dizin=False, *, arm=False):
         if kip != 'tahliye' or seri[-1][-2]-seri[0][-2] < 2 or seri[-1][-1] <= 0:
             raise ValueError(ad+' tahliye devri ölçülemedi')
     if ad in ('dosyalar', 'sunucu') and kip == 'tahliye':
+        # ARM'de ölçüm ağ pompasının tek geçici bloğu açıkken başlayabilir (ssh-L ile aynı blok).
+        # Yalnız bu blok, yalnız geri verilmiş olarak kabul edilir.
+        ilk = seri[0][3]
+        geri = arm and ad == 'sunucu' and all(v[3] in (ilk, ilk-blok-48) for v in seri) and seri[-1][3] < ilk
         for alan, deger in sonuc.items():
-            if deger != (0, 0, 0):
+            if deger != (0, 0, 0) and not (geri and alan == 'cekirdek'):
                 raise ValueError(f'{ad} {alan} sabit kalmadı {deger}')
         return
     if ad == 'dosyalar':

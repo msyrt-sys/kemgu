@@ -127,7 +127,7 @@
 <div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="ikili_obeb"><h3><a href="#ikili_obeb">ikili_obeb</a></h3>
 <p>a ve b’nin en büyük ortak bölenini Öklid yöntemiyle bulur.</p><pre>genel işlev ikili_obeb(a: tam32, b: tam32) -&gt; tam32</pre>
-<p class="kosul"><b>Koşul ve hata</b> · Pozitif girdiler kullan, iki sıfır için 0.</p>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif olmayan tamsayılarda sayisal::obe ile aynı, iki sıfırda 0.</p>
 <div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="ikili_ekok"><h3><a href="#ikili_ekok">ikili_ekok</a></h3>
 <p>a ve b’nin en küçük ortak katını hesaplar.</p><pre>genel işlev ikili_ekok(a: tam32, b: tam32) -&gt; tam32</pre>
@@ -135,11 +135,11 @@
 <div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="obeb_dizi"><h3><a href="#obeb_dizi">obeb_dizi</a></h3>
 <p>xs öğelerinin en büyük ortak bölenini verir.</p><pre>genel işlev obeb_dizi(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
-<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0, sonuç sığmıyorsa panik.</p>
 <div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="ekok_dizi"><h3><a href="#ekok_dizi">ekok_dizi</a></h3>
 <p>xs öğelerinin en küçük ortak katını verir.</p><pre>genel işlev ekok_dizi(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
-<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 1, sıfır içeriyorsa 0, sonuç sığmıyorsa panik.</p>
 <div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="us_mod"><h3><a href="#us_mod">us_mod</a></h3>
 <p>taban değerinin us kuvvetini m modülünde verir.</p><pre>genel işlev us_mod(taban: tam32, us: tam32, m: tam32) -&gt; tam32</pre>

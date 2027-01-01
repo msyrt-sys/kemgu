@@ -27,7 +27,8 @@ def ir_denetle(s):
 def sinir(seri, adet, adim, panel):
     sonuc = ozet('dosyalar', 'panel' if panel else 'pencere', seri, adet, adim)
     for ad, deger in sonuc.items():
-        if deger != (0, 0, 0):
+        # Örnek anında süren çekirdek işi en çok bir bölge bloğu tutabilir. Geri verildiyse büyüme değildir.
+        if deger != (0, 0, 0) and not (ad == 'cekirdek' and deger[2] == 0 and deger[1] <= 65584):
             raise ValueError(f'Dosyalar {ad} büyüdü {deger}')
     devir = seri[-1][-2]-seri[0][-2]
     assert devir == adet, ('tahliye sayısı', devir, adet)

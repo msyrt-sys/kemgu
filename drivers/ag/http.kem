@@ -84,6 +84,9 @@ genel işlev http_ilk(h: &değişken HttpBaslik,s: metin,yanit: mantıksal) -> m
     değişken n: tam32=metin_uzunluk(s);
     eğer n>2048 veya n<12 { ver yanlış; }
     değişken i: tam32=0;
+    // Eşleşen sürüm önekinin tüm baytları yazdırılabilir ASCII.
+    değişken bir: mantıksal=yanit ve http_es_aralik(s,0,9,"HTTP/1.1 ",yanlış);
+    eğer bir { i=9; }
     değişken ara: mantıksal=yanlış;
     iken i<n {
         değişken c: tam32=http_bayt(s,i);
@@ -93,8 +96,8 @@ genel işlev http_ilk(h: &değişken HttpBaslik,s: metin,yanit: mantıksal) -> m
     }
     h.bayt=n+2;
     eğer yanit {
-        eğer değil http_es(s,0,9,"HTTP/1.1 ",yanlış) {
-            eğer değil http_es(s,0,9,"HTTP/1.0 ",yanlış) { ver yanlış; }
+        eğer değil bir {
+            eğer değil http_es_aralik(s,0,9,"HTTP/1.0 ",yanlış) { ver yanlış; }
             h.kapat=doğru;
         }
         h.kod=http_sayi(s,9,12,10,599) olarak tam32;
@@ -153,9 +156,19 @@ işlev http_deger(s: metin,bas: tam32,son: tam32,sade: mantıksal) -> metin {
 genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
     değişken n: tam32=metin_uzunluk(s);
     eğer n<2 veya n>2048 veya h.bayt>8192-n-2 veya h.sayi>=64 { ver yanlış; }
-    değişken i: tam32=0; iken i<n ve http_sozcuk(http_bayt(s,i)) { i=i+1; }
-    eğer i==0 veya i==n veya http_bayt(s,i)!=58 { ver yanlış; }
-    eğer i==10 ve http_es_aralik(s,0,i,"connection",doğru) { ver http_baglanti(h,s,i+1,n); }
+    // Sabit bir ad ve hemen ardındaki ayraç eşleşince adın her baytı
+    // zaten geçerli bir sözcük karakteridir. Diğer adları bütünüyle tara.
+    eğer n>=11 ve http_bayt(s,10)==58 ve http_es_aralik(s,0,10,"connection",doğru) {
+        ver http_baglanti(h,s,11,n);
+    }
+    değişken i: tam32=0;
+    eğer n>=15 ve http_bayt(s,14)==58 { i=14; }
+    değişken uzunluk: mantıksal=i==14 ve http_es_aralik(s,0,i,"content-length",doğru);
+    eğer değil uzunluk {
+        i=0;
+        iken i<n ve http_sozcuk(http_bayt(s,i)) { i=i+1; }
+        eğer i==0 veya i==n veya http_bayt(s,i)!=58 { ver yanlış; }
+    }
     // Boşluk kırpma, denetim baytları ve ASCII ayrımı aynı geçişte.
     değişken bas: tam32=n; değişken son: tam32=n;
     değişken sade: mantıksal=doğru;
@@ -171,7 +184,7 @@ genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
         j=j+1;
     }
     h.bayt=h.bayt+n+2; h.sayi=h.sayi+1;
-    eğer i==14 ve http_es_aralik(s,0,i,"content-length",doğru) {
+    eğer uzunluk {
         değişken boy: tam64=http_sayi(s,bas,son,10,2147483647);
         eğer h.parcali veya boy<0 veya (h.boy>=0 ve boy!=h.boy) { ver yanlış; }
         h.boy=boy;
@@ -453,10 +466,13 @@ işlev http_kodlu_yol(hedef: metin,n: tam32) -> sonuç<metin,metin> {
 genel yapı HttpUrl { genel yetkili: metin; genel ad: metin; genel port: tam64; genel yol: metin; genel tls: mantıksal; }
 işlev http_url_kip(s: metin, tls_izin: mantıksal) -> sonuç<HttpUrl,metin> {
     değişken n: tam32=metin_uzunluk(s);
-    değişken tls: mantıksal = tls_izin ve http_es(s,0,8,"https://",doğru);
+    // Şema ayrımını önce beşinci baytla yap. Uzunluk denetlendiğinde
+    // sabit önek karşılaştırmasının metin boyunu yeniden bulması gerekmez.
+    değişken tls: mantıksal = tls_izin ve n>=8 ve http_harf(http_bayt(s,4))==115 ve
+        http_es_aralik(s,0,8,"https://",doğru);
     değişken baslik: tam32 = 7;
     eğer tls { baslik=8; }
-    eğer n<=baslik veya n>2048 veya (değil tls ve değil http_es(s,0,7,"http://",yanlış)) {
+    eğer n<=baslik veya n>2048 veya (değil tls ve değil http_es_aralik(s,0,7,"http://",yanlış)) {
         ver hata("HTTP URL biçimi");
     }
     değişken i: tam32=baslik;

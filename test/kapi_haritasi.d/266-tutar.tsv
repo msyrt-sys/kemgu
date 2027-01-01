@@ -1,0 +1,5 @@
+ornekler/gunluk/*	calistir_chatgpt_kopru calistir_surucu_konak
+tests/tutar266/*	calistir_chatgpt_kopru calistir_surucu_konak
++tests/drivers/mk/266-tutar.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex266*	calistir_belge_baglari
+otomasyon/chatgpt/codex266*	calistir_belge_baglari

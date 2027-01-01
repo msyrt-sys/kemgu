@@ -26,7 +26,7 @@ def konak(s):
     parcalar = [x for x in s.splitlines() if x.startswith((
         'kullan drivers::duzenle::', 'kullan drivers::uygulama::masa_menu::',
         'kullan drivers::uygulama::gezgin::', 'kullan drivers::ortak::utf8::',
-        'kullan drivers::girdi::satir::', 'sabit BELGE_'))]
+        'kullan drivers::girdi::satir::', 'kullan drivers::uygulama::bul::', 'sabit BELGE_'))]
     parcalar.append('kullan drivers::ekran::pencere::{ PencereMasa, Pencere, pnc_masa, pnc_ac, '
                     'pnc_kimlik_kucult, pnc_masa_sec, pnc_adim, pnc_fare_zaman, pnc_dose_yon };')
     parcalar.extend(govde(s, ad, 'yapı') for ad in ['MasaBelge', 'MasaEylem'])
@@ -36,7 +36,7 @@ def konak(s):
     islevler = """
         masa_alt masa_ust masa_arac masa_eylem dosya_yol
         belge_bos belge_yeni belge_sablon belge_yenilenebilir belge_girdi_uygula
-        belge_bul belge_birak_icerik belge_duzenle_ac belge_acma_hatasi belge_yukle
+        belge_ara belge_bul belge_birak_icerik belge_duzenle_ac belge_acma_hatasi belge_yukle
         belge_uzanti masa_belge_tur belge_yapistir belge_kisayol
         belge_kaydet_goster belge_kaydet_izinli masa_kirli_bul masa_belge_kirli masa_belge_onay
     """.split()
@@ -54,7 +54,7 @@ YOLLAR = {
     'belge_yenilenebilir': 'belge_sablon belge_duzenle_ac',
     'belge_duzenle_ac': 'belge_ac_icerik belge_birak_icerik',
     'belge_sablon': 'belge_tus_icerik',
-    'belge_acma_hatasi': 'belge_duzenle_ac belge_ac_icerik masa_yurut',
+    'belge_acma_hatasi': 'belge_duzenle_ac belge_ac_icerik masa_yurut web_sayfa_oku',
     'belge_ac_icerik': 'masa_uygulama_bolge resim_tus',
     'belge_birak_icerik': 'masa_uygulama_bolge',
     'belge_kisayol': 'belge_tus_icerik:2',

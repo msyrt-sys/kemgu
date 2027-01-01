@@ -1,6 +1,6 @@
 // Girdi sektörleri salt okunur. Plan tamamen doğrulanmadan hiçbir yazma yayımlanmaz.
 // Oluşturma: veri -> FAT -> dizin -> FSInfo. Silme: dizin -> FAT -> FSInfo.
-kullan drivers::fs::fat32_sektor::{ FatSektor, FatTarama, fat_tarama_yeni, fat_sektor_al, fat_sektor_iste, fat_dizin_parcalari };
+kullan drivers::fs::fat32_sektor::{ FAT_DIZIN_SEKTOR, fat_dizin_kume_siniri, FatSektor, FatTarama, fat_tarama_yeni, fat_sektor_al, fat_sektor_iste, fat_dizin_parcalari };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
 kullan drivers::fs::fat32_kayit::{ kayit_verisi, uzun_ad_gecerli, FatZaman, fat_zaman_koy, fat_zaman_varsayilan };
 kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret, lfn_gerekli_mi };
@@ -126,28 +126,21 @@ işlev fsy_zincir(s: &değişken FatSektor,ilk: tam64,sinir: tam32) -> sonuç<Di
     ver hata("FAT zincir siniri");
 }
 işlev fsy_dizin(s: &değişken FatSektor,k: tam64) -> sonuç<DizinParcasi,metin> {
-    eşleş fsy_zincir(s,k,128) { hata(e) => { ver hata(e); } tamam(xs) => {
+    eşleş fsy_zincir(s,k,fat_dizin_kume_siniri(s.bpb)) { hata(e) => { ver hata(e); } tamam(xs) => {
         // Eksik sektör için plan yeniden başlar. Bütün eksikleri birlikte iste.
         değişken bloklar: Dizi<Dizi<dtam8>> = [];
-        değişken ls: Dizi<tam64> = [];
-        değişken hepsi: Dizi<tam64> = [];
+        değişken hepsi: Dizi<tam64> = dizi_olustur(dizi_boyut(xs)*s.bpb.kume_sektor);
         için c: xs {
             değişken j: tam32 = 0;
-            iken j<s.bpb.kume_sektor ve dizi_boyut(hepsi)<128 { dizi_ekle(hepsi,kume_sektoru(s.bpb,c)+(j olarak tam64)); j=j+1; }
+            iken j<s.bpb.kume_sektor { dizi_ekle(hepsi,kume_sektoru(s.bpb,c)+(j olarak tam64)); j=j+1; }
         }
         eşleş fat_sektor_iste(s,hepsi) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-        için c: xs {
-            değişken l: tam64 = kume_sektoru(s.bpb,c);
-            değişken j: tam32 = 0;
-            iken j < s.bpb.kume_sektor {
-                eğer dizi_boyut(ls) >= 128 { ver hata("dizin sektor siniri"); }
-                eşleş fat_sektor_al(s,l) { hata(e) => { ver hata(e); } tamam(b) => {
-                    dizi_ekle(bloklar,b);
-                } }
-                dizi_ekle(ls,l); j=j+1; l=l+1;
-            }
+        için l: hepsi {
+            eşleş fat_sektor_al(s,l) { hata(e) => { ver hata(e); } tamam(b) => {
+                dizi_ekle(bloklar,b);
+            } }
         }
-        ver tamam(DizinParcasi { ilk_kume:k,bloklar:bloklar,sektorler:ls,son_kume:dizi_al(xs,dizi_boyut(xs)-1) });
+        ver tamam(DizinParcasi { ilk_kume:k,bloklar:bloklar,sektorler:hepsi,son_kume:dizi_al(xs,dizi_boyut(xs)-1) });
     } }
 }
 işlev fsy_kayitlar(s: &değişken FatSektor, d: DizinParcasi) -> sonuç<Dizi<FatKayit>,metin> {
@@ -344,6 +337,8 @@ işlev fsy_olustur(s: &değişken FatSektor,ust: tam64,ad: metin,veri: Dizi<dtam
         eğer lfn_gerekli_mi(ad) veya değil metin_esit(kisa,dogrudan) { lfn=(dizi_boyut(birim)/2+12)/13; }
         değişken kb: tam32 = s.bpb.kume_sektor*512;
         değişken yer: BosYer = fsy_bos_yer(d,lfn+1,kb);
+        // Uzatınca yeniden açılamayacak bir dizini yayımlama.
+        eğer dizi_boyut(d.sektorler)+yer.ek*s.bpb.kume_sektor>FAT_DIZIN_SEKTOR { ver hata("dizin sektor siniri"); }
         değişken n: tam32 = (dizi_boyut(veri)+kb-1)/kb;
         eğer klasor { n=1; }
         eşleş fsy_tahsis(s,ipucu,yer.ek+n) { hata(e) => { ver hata(e); } tamam(t) => {

@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken adet: tam32 = 23;
+    yazdir_tam(adet / 6);
+    ver 0;
+}

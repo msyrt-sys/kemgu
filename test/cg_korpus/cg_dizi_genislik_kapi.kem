@@ -58,7 +58,7 @@ işlev basvuru_ic(r: &değişken K, u: &K, s: Dizi<dtam8>) -> tam32 {   // aynı
     iken i < 16 { t = t + (u.a[i] olarak tam32); r.a = s; i = i + 1; }
     ver t;
 }
-işlev basvuru(s: Dizi<dtam8>) -> tam32 { değişken k = K { a: duz(), n: 0 }; ver basvuru_ic(&değişken k, &k, s); }
+işlev basvuru(s: Dizi<dtam8>) -> tam32 { değişken k = K { a: duz(), n: 0 }; değişken u: &K = &k; ver basvuru_ic(&değişken k, u, s); }
 işlev ham(s: Dizi<dtam8>, yildiz: mantıksal) -> tam32 {   // başlık döngüde ham işaretçiyle değişir: ilk turda 1, sonra 4 bayt
     değişken t: tam32 = 0 - 199; değişken i: tam32 = 0;
     güvensiz {

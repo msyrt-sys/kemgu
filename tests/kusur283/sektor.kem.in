@@ -1,0 +1,66 @@
+// 2, 8 ve 128 sektörlük kümelerle tam dolu kök. Sınıra kadar bir
+// küme eklemek serbest, sonrasında hiçbir plan üretilmemeli.
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy, fat_dizin_kume_siniri };
+kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, fat_yaz_plan };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32, yaz_u8 };
+
+işlev koy(s: &değişken FatSektor,l: tam64,b: Dizi<dtam8>) -> mantıksal {
+    eşleş fat_sektor_koy(s,l,b) { hata(e)=>{ver yanlış;} tamam(v)=>{ver v;} }
+}
+işlev dene(ks: tam32,n: tam32) -> tam32 {
+    değişken b: Fat32Bpb=Fat32Bpb {sektor_bayt:512,kume_sektor:ks,ayrilmis:32,fat_sayisi:2,
+        toplam_sektor:1056+65534*(ks olarak tam64),fat_sektor:512,kok_kume:2,fsinfo:1,
+        ilk_veri_sektoru:1056,kume_sayisi:65534};
+    eğer fat_dizin_kume_siniri(b)*ks!=256 { ver 11; }
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver 12;} tamam(v)=>{
+        değişken s: FatSektor=v;
+        değişken bilgi: Dizi<dtam8> = bayt_sifir(512);
+        // Python: [int(x,16) for x in ('41615252','61417272','aa550000')].
+        yaz_le32(bilgi,0,1096897106); yaz_le32(bilgi,484,1631679090); yaz_le32(bilgi,508,2857697280);
+        yaz_le32(bilgi,488,65534-(n olarak tam64)); yaz_le32(bilgi,492,(n+2) olarak tam64);
+        eğer değil koy(&değişken s,0,bayt_sifir(512)) veya değil koy(&değişken s,1,bilgi) { ver 13; }
+        değişken i: tam32=0;
+        iken i<2 {
+            değişken f: Dizi<dtam8> = bayt_sifir(512);
+            değişken j: tam32=0;
+            iken j<128 {
+                değişken k: tam32=i*128+j;
+                eğer k<2 veya k==n+1 { yaz_le32(f,j*4,268435455); }
+                değilse eğer k<=n { yaz_le32(f,j*4,(k+1) olarak tam64); }
+                j=j+1;
+            }
+            eğer değil koy(&değişken s,32+(i olarak tam64),f) veya
+                değil koy(&değişken s,544+(i olarak tam64),f) { ver 14; }
+            i=i+1;
+        }
+        değişken dolu: Dizi<dtam8> = bayt_sifir(512);
+        i=0;
+        iken i<512 { yaz_u8(dolu,i,65); i=i+1; }
+        i=0;
+        iken i<n*ks {
+            eğer değil koy(&değişken s,1056+(i olarak tam64),dolu) { ver 15; }
+            i=i+1;
+        }
+        değişken bos: Dizi<dtam8> = [];
+        eşleş fat_yaz_plan(&değişken s,"/B.TXT",FatYazIslem::Yaz(bos)) {
+            hata(e)=>{
+                eğer n*ks==256 ve e=="dizin sektor siniri" { ver 0; }
+                yazdir_metin(e); ver 16;
+            }
+            tamam(p)=>{
+                eğer n*ks==256 { ver 17; }
+                eğer dizi_boyut(p)<ks { ver 18; }
+                ver 0;
+            }
+        }
+    } }
+}
+işlev main() -> tam32 {
+    için ks: [2,8,128] {
+        değişken n: tam32=256/ks;
+        değişken r: tam32=dene(ks,n-1); eğer r!=0 { ver r; }
+        r=dene(ks,n); eğer r!=0 { ver r; }
+    }
+    ver 0;
+}

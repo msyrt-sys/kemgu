@@ -207,7 +207,7 @@ def main():
             yon = f"guestfwd=tcp:10.0.2.100:80-cmd:nc -N 127.0.0.1 {sunucu.server_port}"
             ek = ("-netdev", f"user,id=lan,restrict=on,{yon}", "-device", "e1000e,netdev=lan",
                   "-audiodev", f"wav,id=ses,path={kayit},out.frequency=48000,out.channels=2,out.format=s16",
-                  "-device", "intel-hda", "-device", "hda-output,audiodev=ses")
+                  "-device", "intel-hda", "-device", "hda-output,audiodev=ses,use-timer=off")
             with boot(w, usb[0], nvme, sata, klavye="ps2", fare="ps2", gop_coz=(1280, 800),
                       pci_topolojisi="kok", ag_aygitlari=ek) as (q, p, seri):
                 c = acilis_konsolu(w, q, p, seri)

@@ -117,5 +117,10 @@ def kos(w, kaydet):
         for _ in range(32):
             tus_vur(c, 'ret')
             bos_masa_bellek(c, sim)
+        # Sürüklemenin böldüğü kareler ilk tam çizimde bir kez yeniden gönderilir.
+        # Enter artık tüm pencereyi çizmediği için bu işi ölçümden önce bitir.
+        for ad in ('pgup', 'pgdn'):
+            tus_vur(c, ad)
+            bos_masa_bellek(c, sim)
         kare('kaydir', lambda: tus_vur(c, 'pgup'))
         assert b'PANIK' not in c.output()

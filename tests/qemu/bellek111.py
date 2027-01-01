@@ -111,9 +111,9 @@ def olc(w, q, seri, p, say, komut, baslat, bitir, adet, adlar, *, c=None, sim=No
         bitir()
         assert say()[1] == bos, (ad, bos, say())
 
-    # x86 kabuğu 512 KiB eşikli tahliyeyle çalışır. İlk devri de
-    # görmeden alınan tepe farkı, serbest listeyi sızıntı sayar.
-    isinma = 1024 if not arm and adet >= 1000 else min(adet, ISINMA)
+    # Kabuk eşikli tahliyeyle çalışır. İlk devri de görmeden alınan
+    # tepe farkı, serbest listeyi sızıntı sayar.
+    isinma = 1024 if adet >= 1000 else min(adet, ISINMA)
     for i in range(isinma+adet):
         if i == isinma:
             ilk = say()
@@ -173,6 +173,8 @@ if __name__ == '__main__':
     a = ap.parse_args()
     assert a.adet > 0 and a.adet % 2 == 0
     with TemporaryDirectory(dir='build', prefix='b111-') as tmp:
+        # Kısa kapının koşmadığı kolu yine de derle: uzun koşuda bayat kaynak ortaya çıkıyordu.
+        hazirla(Path(tmp).resolve(), a.mimari == 'aarch64', a.adet, [x for x in ADLAR if x not in a.ad])
         son = kos(Path(tmp).resolve(), a.mimari == 'aarch64', a.adet, a.ad)
         for ad, (cekirdek, cerceve, elf, bolge) in son.items():
             assert cekirdek <= 128*1024 and (cerceve, elf, bolge) == (0, 0, 0), (ad, son)

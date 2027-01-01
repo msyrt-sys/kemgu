@@ -26,7 +26,7 @@ işlev karma151(m: &değişken PencereMasa,ts: Dizi<MasaTerminal>,is: tam64,eris
         dosya_ac(&değişken d.dosya,"/ev/veri",is);
         eğer metin_uzunluk(d.dosya.ileti)!=0 veya dizi_boyut(d.dosya.girdiler)!=1 veya
             değil kag_esit(dizi_al(d.dosya.girdiler,0).ad,"a.txt") { ver 19; }
-        dosya_ciz(&değişken d);
+        dosya_ciz(&değişken d,yanlış);
         değişken baslik: metin="Deniz";
         değişken html: metin="<html><title>Deniz</title><p>Merhaba</p></html>";
         eğer n%2==1 { baslik="Orman"; html="<html><title>Orman</title><p>Merhaba</p></html>"; }

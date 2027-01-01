@@ -1,0 +1,4 @@
+tests/seri262/*	calistir_arm_surucu_ssh
++tests/drivers/mk/262-seri.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
+docs/drivers/codex262*	calistir_belge_baglari
+otomasyon/chatgpt/codex262*	calistir_belge_baglari

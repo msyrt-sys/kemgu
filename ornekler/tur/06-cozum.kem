@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken paket: tam32 = 5;
+    yazdir_tam(paket * 6 + 2);
+    ver 0;
+}

@@ -1,0 +1,6 @@
+docs/drivers/codex279*	calistir_belge_baglari
+otomasyon/chatgpt/codex279*	calistir_belge_baglari
+tests/acilis279/*	calistir_arm_surucu_ssh
++tests/drivers/mk/279-acilis.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++runtime/kem_ag_arm*.kem	calistir_arm_surucu_ssh
++runtime/mimari/x86_64/kem_ekran_bga*.kem	calistir_arm_surucu_ssh

@@ -1,0 +1,50 @@
+// Ağda görünen ama öngörülmemesi gereken sayılar: TCP ilk sırası, DNS kimliği ve kapısı.
+// Donanım erişimi yok. Çağıran 128 bitlik gizli tohumu açılışta bir kez verir.
+işlev gs_don(x: dtam64,n: tam32) -> dtam64 { ver (x<<n)|(x>>(64-n)); }
+
+// SipHash-2-4, iki tam sözcüklük (16 bayt) girdi.
+genel işlev gs_ozet(k0: dtam64,k1: dtam64,a: dtam64,b: dtam64) -> dtam64 {
+    değişken v0: dtam64=k0^0x736f6d6570736575;
+    değişken v1: dtam64=k1^0x646f72616e646f6d;
+    değişken v2: dtam64=k0^0x6c7967656e657261;
+    değişken v3: dtam64=k1^0x7465646279746573;
+    değişken blok: tam32=0;
+    iken blok<4 {
+        değişken m: dtam64=a; değişken tur: tam32=2;
+        eğer blok==1 { m=b; }
+        eğer blok==2 { m=16<<56; }
+        eğer blok==3 { v2=v2^255; tur=4; } değilse { v3=v3^m; }
+        iken tur>0 {
+            v0=v0+v1; v1=gs_don(v1,13)^v0; v0=gs_don(v0,32);
+            v2=v2+v3; v3=gs_don(v3,16)^v2;
+            v0=v0+v3; v3=gs_don(v3,21)^v0;
+            v2=v2+v1; v1=gs_don(v1,17)^v2; v2=gs_don(v2,32);
+            tur=tur-1;
+        }
+        eğer blok<3 { v0=v0^m; }
+        blok=blok+1;
+    }
+    ver v0^v1^v2^v3;
+}
+
+// RFC 6528: gizli özet(dörtlü) + 4 µs saat. Aynı dörtlüde sıra ilerler,
+// başka dörtlüden bakan biri özeti bilmeden sırayı kestiremez.
+genel işlev gs_tcp_sira(k0: dtam64,k1: dtam64,ip: tam64,es: tam64,port: tam32,ep: tam32,us: tam64) -> tam64 {
+    değişken uclar: dtam64=(((port olarak tam64)&65535)*65536+((ep olarak tam64)&65535)) olarak dtam64;
+    değişken adres: dtam64=((ip&4294967295) olarak dtam64)<<32|((es&4294967295) olarak dtam64);
+    ver ((gs_ozet(k0,k1,adres,uclar) olarak tam64)+us/4)&4294967295;
+}
+
+// Sayaç yinelenmediği sürece her istek yeni değer alır. Alt 16 bit kimlik,
+// sonraki 14 bit kapıdır. İkisi birbirinden türetilemez.
+genel işlev gs_istek(k0: dtam64,k1: dtam64,sayac: tam64,us: tam64) -> tam64 {
+    ver (gs_ozet(k0^0x444e53,k1,sayac olarak dtam64,us olarak dtam64)&0x3fffffff) olarak tam64;
+}
+genel işlev gs_kimlik(x: tam64) -> tam32 { ver (x&65535) olarak tam32; }
+genel işlev gs_kapi(x: tam64) -> tam32 { ver 49152+((x/65536)&16383) olarak tam32; }
+
+genel işlev gs_sozcuk(b: Dizi<dtam8>,ofs: tam32) -> dtam64 {
+    değişken v: dtam64=0; değişken i: tam32=0;
+    iken i<8 { v=(v<<8)|(b[ofs+i] olarak dtam64); i=i+1; }
+    ver v;
+}

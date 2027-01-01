@@ -1,0 +1,8 @@
+işlev main() -> tam32 {
+    değişken sıra: seçimlik<tam32> = hiç;
+    eşleş sıra {
+        değer(n) => { yazdir_tam(n); }
+        hiç => { yazdir_metin("Boş"); }
+    }
+    ver 0;
+}

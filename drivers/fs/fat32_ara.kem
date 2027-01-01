@@ -1,11 +1,14 @@
 // Dizinde tek ad ara, ad dizgisi kurma. Kural fat32_dizin ve fat32_imaj ile
-// aynıdır: önce ilk tam eş, yoksa harf katlamalı ilk eş. ASCII dışı, boş veya
+// aynıdır: önce ilk tam eş, yoksa harf katlamalı ilk eş. belirsiz, boş veya
 // bozuk adda karar ortak ayrıştırıcıya bırakılır (dizin_kaydi).
 // Her parça 512 bayttır. Yuva numaraları bütün dizindedir.
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, bayt_ekle, bayt_adres };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_parcalari };
 kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_parca_kayitlari, imaj_ad_esit, imaj_ad_sec };
 kullan drivers::fs::fat32_kisa_ad::{ KisaAday, kisa_ad_aday, kisa_ad_dogrudan, kisa_ad_numarali, kisa_ad_duz };
+
+kullan drivers::ortak::utf8::{ utf8_coz };
+kullan drivers::fs::yol_harf::{ yol_bilesen_kod_esit };
 
 genel yapı DizinYeri { genel bas: tam32; genel son: tam32; }
 genel yapı DizinBulgu { genel girdi: DizinGirdisi; genel kayit: FatKayit; }
@@ -42,11 +45,12 @@ yapı AraDurum {
     eğer k>=97 ve k<=122 { ver k-32; }
     ver k;
 }
-// yol_bilesen_kod_esit'in ASCII kesiti. I ile i ayrı harftir.
-çıplak işlev ara_alt(k: tam32) -> tam32 {
-    eğer k==73 { ver 305; }
-    eğer k>=65 ve k<=90 { ver k+32; }
-    ver k;
+// Tek UTF-16 birimli, iki katlamada da bire bir eşlenen harfler.
+// Python: [ord(c) for c in 'ÇçĞğİıÖöŞşÜü']. Diğerleri ortak çözücüye gider.
+işlev ara_tek(k: tam32) -> mantıksal {
+    ver k<128 veya k==199 veya k==231 veya k==286 veya k==287 veya
+        k==304 veya k==305 veya k==214 veya k==246 veya k==350 veya
+        k==351 veya k==220 veya k==252;
 }
 // Aranan adın ASCII öneki. Tamamı ASCII değilse önekin ardı belirsizdir.
 yapı AraHedef { kod: Dizi<tam32>; n: tam32; ascii: mantıksal; }
@@ -168,6 +172,11 @@ genel işlev dizin_kaydi(bloklar: Dizi<Dizi<dtam8>>,y: DizinYeri) -> sonuç<Dizi
 genel işlev dizin_ara(bloklar: Dizi<Dizi<dtam8>>,ad: metin) -> sonuç<DizinYeri,metin> {
     için b: bloklar { eğer dizi_boyut(b)!=512 { ver hata("kisa dizin"); } }
     değişken h: AraHedef=ara_hedef(ad);
+    // Kısa adın ASCII süzgecini koru. Uzun ad için yalnız hedefi bir
+    // kez çöz. Her Türkçe kayıt için ayrı ad ve katlama dizileri kurma.
+    değişken kod: Dizi<tam32> = h.kod;
+    eğer değil h.ascii { kod=utf8_coz(ad); }
+    değişken n: tam32=dizi_boyut(kod);
     değişken d: AraDurum=AraDurum {beklenen:0,parca:0,saglama:0,gecerli:yanlış,bas:0};
     değişken es: DizinYeri=DizinYeri {bas:0,son:-1};
     // Uzun adda en küçük kesin fark ve en küçük belirsiz konum.
@@ -194,21 +203,21 @@ genel işlev dizin_ara(bloklar: Dizi<Dizi<dtam8>>,ad: metin) -> sonuç<DizinYeri
                 eğer sira>0 {
                     değişken p: tam32=(sira-1)*13;
                     değişken j: tam32=0;
-                    iken j<13 ve p<=h.n {
+                    iken j<13 ve p<=n {
                         değişken c: tam32=ara_birim(b,o,j);
                         değişken bitti: mantıksal=c==0 veya c==65535;
                         // Boş uzun ad kısa ada düşer.
                         eğer bitti ve p==0 { belirsiz=0; }
-                        değilse eğer p==h.n {
-                            eğer değil bitti ve değil h.ascii { eğer p<belirsiz { belirsiz=p; } }
-                            değilse eğer değil bitti veya değil h.ascii { eğer p<fark { fark=p; } }
+                        değilse eğer p==n {
+                            eğer değil bitti ve p<fark { fark=p; }
                         } değilse eğer bitti { eğer p<fark { fark=p; } }
-                        değilse eğer c>127 { eğer p<belirsiz { belirsiz=p; } }
                         değilse {
-                            değişken t: tam32=h.kod[p];
-                            eğer c!=t {
+                            değişken t: tam32=kod[p];
+                            eğer değil ara_tek(c) veya değil ara_tek(t) {
+                                eğer p<belirsiz { belirsiz=p; }
+                            } değilse eğer c!=t {
                                 tam=yanlış;
-                                eğer ara_alt(c)!=ara_alt(t) ve p<fark { fark=p; }
+                                eğer değil yol_bilesen_kod_esit(c,t) ve p<fark { fark=p; }
                             }
                         }
                         j=j+1; p=p+1;
@@ -219,7 +228,7 @@ genel işlev dizin_ara(bloklar: Dizi<Dizi<dtam8>>,ad: metin) -> sonuç<DizinYeri
                 değişken r: tam32=3;
                 eğer ara_lfn_tamam(&d,b,o) {
                     // Son parça dolu ve ad hedeften kısa.
-                    eğer d.parca*13<h.n veya (d.parca*13==h.n ve değil h.ascii) {
+                    eğer d.parca*13<n {
                         eğer d.parca*13<fark { fark=d.parca*13; }
                     }
                     eğer fark<belirsiz { r=0; }

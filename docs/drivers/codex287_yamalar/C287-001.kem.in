@@ -1,0 +1,12 @@
+işlev ayir(m: metin, i: tam32) -> tam32 {
+    değişken n = metin_uzunluk(m);
+    değişken s = 0;
+    değişken x = 0;
+    iken i < n {
+        değişken b = metin_bayt(m, i) olarak tam32;
+        eğer b == 58 { s = s + x; x = 0; }
+        değilse { x = x * 7 + b; }
+        i = i + 1;
+    }
+    ver s + x;
+}

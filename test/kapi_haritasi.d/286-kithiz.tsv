@@ -1,0 +1,4 @@
+tests/kithiz286/*	calistir_surucu_konak calistir_stdlib_check
++tests/drivers/mk/286-kithiz.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex286*	calistir_belge_baglari
+otomasyon/chatgpt/codex286*	calistir_belge_baglari

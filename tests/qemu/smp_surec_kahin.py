@@ -70,8 +70,9 @@ def dilim_adaleti(q, w, c, kuyruk, cpu_adedi):
             sayilar = {}
             for ofset in range(160, len(ham), 272):
                 durum, pid, dilim = struct.unpack_from("<QQ8xQ", ham, ofset)
+                sure, = struct.unpack_from("<Q", ham, ofset + 104)
                 if pid in cocuklar and durum in (1, 2):
-                    sayilar[pid] = dilim
+                    sayilar[pid] = dilim, sure
             return sayilar if sayilar.keys() == cocuklar else None
         finally:
             q.call("cont")
@@ -82,15 +83,18 @@ def dilim_adaleti(q, w, c, kuyruk, cpu_adedi):
         sonra = ornekle()
         if sonra is None:
             return None
-        fark = {pid: sonra[pid] - once[pid] for pid in sorted(cocuklar)}
-        assert min(fark.values()) >= 0, (once, sonra)
-        return fark if sum(fark.values()) >= 64 else None
+        fark = {pid: tuple(b - a for a, b in zip(once[pid], sonra[pid], strict=True)) for pid in sorted(cocuklar)}
+        assert all(min(x) >= 0 for x in fark.values()), (once, sonra)
+        return fark if sum(x[0] for x in fark.values()) >= 64 else None
 
     fark = bekle("64 canlı zaman dilimi", yeterli_dilim, sure=10, aralik=.04, surec=c.p)
-    paylar = fark.values()
-    jain = sum(paylar)**2 / (len(fark) * sum(dilim**2 for dilim in paylar))
-    assert min(paylar) > 0 and jain >= .95, (cpu_adedi, fark, jain)
-    print(f"SMP {cpu_adedi} vCPU canlı dilim/PID {fark}, Jain={jain:.4f}", flush=True)
+    # Çok çekirdekte BSP'nin dilimi başka kesmelerle de bölünür: aynı sürede daha çok ama daha kısa dilim sayar.
+    # Orada ölçüt dilimin sayısı değil süresidir.
+    dilimler, sureler = ([x[i] for x in fark.values()] for i in (0, 1))
+    jain = [sum(x)**2 / (len(x) * sum(v**2 for v in x)) if any(x) else 0 for x in (dilimler, sureler)]
+    print(f"SMP {cpu_adedi} vCPU canlı dilim/PID {dict(zip(fark, dilimler))}, Jain={jain[0]:.4f};"
+          f" süre payı {[round(x / (sum(sureler) or 1), 3) for x in sureler]}, Jain={jain[1]:.4f}", flush=True)
+    assert min(dilimler) > 0 and jain[cpu_adedi > 1] >= .95, (cpu_adedi, fark, jain)
 
 
 def vcpu_isi(p, tid):

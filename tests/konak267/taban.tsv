@@ -1,0 +1,78 @@
+# h0/k121 — hedef ve çalıştırdığı betikler veya konak programları
+belge220	tests/belge220/kitap.py tests/belge220/tani.py tests/belge220/kitaplik.py tests/belge220/ilk.py tests/belge220/sade.py
+calistir_arac222	tests/arac222/kapi.py tests/arac222/bicim_test.py tests/arac222/depo.py tests/arac222/dene_test.py tests/arac222/paket_test.py tests/arac222/soz.py tests/arac222/kilavuz.py tests/arac222/bagla_test.py
+calistir_basvuru260	tests/basvuru260/kapi.py
+calistir_blk_oku_test	tests/drivers/virtio/virtio_blk_oku_test.kem ./build/_d_blkoku
+calistir_buyume124	test/buyume124/kapi.py
+calistir_ct_bariyer	tests/hiz180/bariyer.py
+calistir_dalga28_qmp_akisi	tests/qemu/qmp_akisi_test.py
+calistir_dalga36_vt	$(MAKE) tests/drivers/ekran/vt_test.kem tests/drivers/sinir/ekran_vt_test.kem tests/drivers/bulanik/vt_test.kem tests/drivers/ekran/dalga36_vt_kahin.py
+calistir_derhiz245	tests/derhiz245/kapi.py
+calistir_derhiz250	tests/derhiz250/kapi.py
+calistir_derleme188	tests/derleme188/kapi.py
+calistir_derleme214	tests/derleme214/kapi.py
+calistir_dilkural129	tools/belge/dilkural129.py
+calistir_dilsinama110	tools/derleme/dilsinama110.py
+calistir_dongu204	tests/dongu204/denetle.py
+calistir_duzenle_pano	tests/drivers/uygulama/duzenle_pano_harness.sh
+calistir_eslik219	tests/eslik219/kapi.py
+calistir_ext2_buyuk	$(MAKE) tests/drivers/fs/ext2_buyuk_kahin.py
+calistir_ext2_meta	$(MAKE) tests/drivers/fs/ext2_meta_kahin.py
+calistir_g6_157	tests/g6_157/test_kosu.py
+calistir_gramer150	tests/belge/gramer150.py
+calistir_gunluk122	tools/derleme/gunluk122.py
+calistir_hedef131	tools/kapi/hedef131.py
+calistir_hesap228	tests/hesap228/kapi.py
+calistir_hiz172	tools/hiz/test_kapi.py tools/hiz/kapi.py
+calistir_hiz175	tests/hiz175/kapi.py
+calistir_hiz180	tests/hiz180/kapi.py
+calistir_hiz185	tests/hiz185/kapi.py
+calistir_hiz187	tests/hiz187/kapi.py
+calistir_hiz195	tests/hiz195/kapi.py
+calistir_kabul155	tests/kabul156/kapi.py tests/kabul156/boz.py tests/kabul155/kapi.py
+calistir_kapanis201	tests/kapanis201/denetle201.py
+calistir_kapi178	tests/kapi178/kapi.py tests/kapi178/boz.py
+calistir_kesirli132	test/kesirli132/eslik.py test/kesirli132/eslik.py
+calistir_kilavuz252	tests/kilavuz252/kapi.py
+calistir_kit232	tests/kit232/kapi.py
+calistir_kit237	tests/kit237/denetle237.py
+calistir_kit246	tests/kit246/denetle246.py
+calistir_kitap110	tools/derleme/dilsinama110_kitap.py
+calistir_kucuk142	test/kucuk142/sinama.py
+calistir_kural171	tests/kural171/kapi.py
+calistir_kurulum244	tests/kurulum244/kapi.py
+calistir_kusur235	tests/kusur235/kapi.py
+calistir_kusur256	tests/kusur256/tumu.py
+calistir_lig198	tests/lig198/denetle.py
+calistir_lig202	tests/lig202/denetle.py
+calistir_lig206	tests/lig206/denetle.py
+calistir_lig211	tests/lig211/denetle.py
+calistir_lig215	tests/lig215/denetle.py
+calistir_lig217	tests/lig217/denetle.py
+calistir_lig265	tests/lig265/denetle.py
+calistir_lig680	tests/lig680/denetle.py
+calistir_lsp255	tests/lsp255/kapi.py
+calistir_mmio_mock_test	tests/drivers/virtio/virtio_mmio_mock_test.kem ./build/_d_mmiomock
+calistir_modulhiz130	test/modulhiz130/kapi.py
+calistir_onarim181	tests/drivers/onarim181/kapi.py
+calistir_onarim241	tests/onarim241/kapi.py tests/onarim241/hiz.py
+calistir_ornek234	tests/ornek234/kapi.py
+calistir_orta145	tests/orta145/kapi.py
+calistir_paket263	tests/paket263/kapi.py
+calistir_paralel216	tests/paralel216/kapi.py
+calistir_program110	tools/derleme/dilsinama110_program.py
+calistir_std110	tools/derleme/dilsinama110_std.py
+calistir_std113	tools/derleme/stdlib113.py tools/derleme/kapi113.py tools/derleme/sayi113.py tools/derleme/program113.py
+calistir_tani136	tools/belge/tani136.py
+calistir_tutar266	tests/tutar266/kapi.py
+calistir_uygunluk239	tests/uygunluk239/kapi.py
+calistir_vektor191	tests/vektor191/kapi.py
+calistir_vektor194	tests/vektor194/sinama.py
+calistir_yama221	tests/yama221/kapi.py
+calistir_yukleyici138	test/yukleyici138/sinama.py
+dilkural134_ornekleri	tools/belge/dilkural134.py
+dosya119	tools/derleme/dosya119.py
+hedef131-kanit	test/hedef131/bozma.py test/hedef131/eslik.py
+onkosul	$(MAKE)
+regex-kahin	tools/derleme/regex_kahin.py
+sinir-iki-yan	tools/derleme/sinir.py

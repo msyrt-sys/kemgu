@@ -1,0 +1,4 @@
+tests/tani269/*	calistir_surucu_konak
++tests/drivers/mk/269-tani.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex269*	calistir_belge_baglari
+otomasyon/chatgpt/codex269*	calistir_belge_baglari

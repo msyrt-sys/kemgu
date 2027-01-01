@@ -1,0 +1,5 @@
+tests/kilavuz285/*	calistir_arm_surucu_ssh
++tests/drivers/mk/285-kilavuz.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++belgeler/oturum/*	calistir_arm_surucu_ssh calistir_belge_baglari
+docs/drivers/codex285*	calistir_belge_baglari
+otomasyon/chatgpt/codex285*	calistir_belge_baglari

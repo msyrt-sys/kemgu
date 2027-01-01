@@ -86,7 +86,9 @@ def panik_sina(td):
     # Sonlandırılan alt süreçlerin çekirdek dökümlerini çalışma ağacına yazma.
     if os.name == "posix":
         import resource
-        resource.setrlimit(resource.RLIMIT_CORE, (0, resource.getrlimit(resource.RLIMIT_CORE)[1]))
+        # panik182.sh: Linux borusunda 0 da döküm yardımcısını başlatır.
+        _, ust = resource.getrlimit(resource.RLIMIT_CORE)
+        resource.setrlimit(resource.RLIMIT_CORE, (1 if ust else 0, ust))
     for ifade, ust, ileti in (("vektor_eleman(a, i)", 4, b"vektor lane indeksi"),
                               ("1 << i", 32, b"kaydirma miktari")):
         ir = derle(td, "panik", f"""

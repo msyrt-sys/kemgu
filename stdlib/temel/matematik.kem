@@ -215,14 +215,18 @@ genel işlev ikili_ekok(a: tam32, b: tam32) -> tam32 {
 genel işlev obeb_dizi(xs: Dizi<tam32>) -> tam32 {
     değişken g: tam32 = 0;
     için x: xs {
-        g = ikili_obeb(g, mutlak(x));
+        // En küçük tam32'nin mutlak değeri sığmaz. İşaretli kalanlarla
+        // ortak böleni bulup yalnız sonucun işaretini düzelt.
+        g = ikili_obeb(g, x);
     }
-    ver g;
+    ver mutlak(g);
 }
 
 // EKOK_dizi — dizideki tüm sayıların EKOK'u. Boş dizi -> 1 (çarpımsal birim);
 // herhangi bir eleman 0 ise 0; negatifler mutlak değere indirgenir.
 genel işlev ekok_dizi(xs: Dizi<tam32>) -> tam32 {
+    // Sonraki sıfır sonucu belirler. Önündeki ara kat veya mutlak değer taşabilir.
+    için x: xs { eğer x == 0 { ver 0; } }
     değişken l: tam32 = 1;
     için x: xs {
         l = ikili_ekok(l, mutlak(x));
@@ -324,10 +328,10 @@ genel işlev palindrom_mu(n: tam32) -> mantıksal {
 /// @ad sifir_mi x’in sıfıra eşitliğini sınar. | Tamsayı aralığında çalışır.
 /// @ad iki_kat x’i ikiyle çarpar. | Taşma `*` gibi sarar.
 /// @ad yarisi x’i ikiye böler. | Tamsayıda sıfıra doğru keser.
-/// @ad ikili_obeb a ve b’nin en büyük ortak bölenini Öklid yöntemiyle bulur. | Pozitif girdiler kullan, iki sıfır için 0.
+/// @ad ikili_obeb a ve b’nin en büyük ortak bölenini Öklid yöntemiyle bulur. | Negatif olmayan tamsayılarda sayisal::obe ile aynı, iki sıfırda 0.
 /// @ad ikili_ekok a ve b’nin en küçük ortak katını hesaplar. | Girdilerden biri sıfırsa 0, taşarsa panik.
-/// @ad obeb_dizi xs öğelerinin en büyük ortak bölenini verir. | Tamsayı aralığında çalışır.
-/// @ad ekok_dizi xs öğelerinin en küçük ortak katını verir. | Sonuç sığmıyorsa panik.
+/// @ad obeb_dizi xs öğelerinin en büyük ortak bölenini verir. | Boşsa 0, sonuç sığmıyorsa panik.
+/// @ad ekok_dizi xs öğelerinin en küçük ortak katını verir. | Boşsa 1, sıfır içeriyorsa 0, sonuç sığmıyorsa panik.
 /// @ad us_mod taban değerinin us kuvvetini m modülünde verir. | Eksi üs panik, m ≥ 1 olmalı.
 /// @ad kombinasyon n öğeden k öğe seçmenin kaç yolu olduğunu verir. | k aralık dışındaysa 0, taşarsa panik.
 /// @ad permutasyon n öğeden k öğeyi sıralı seçmenin kaç yolu olduğunu verir. | k aralık dışındaysa 0, taşarsa panik.

@@ -143,6 +143,41 @@ genel işlev x509_dns_es(ad: metin, desen: metin) -> mantıksal {
     ver doğru;
 }
 
+// `ad` (abas'tan sonrası) tabanın kendisi ya da alt adı mı? Boş taban her adı kapsar.
+// Başındaki nokta yalnız alt adları ister.
+işlev x509_altinda(ad: metin, abas: tam32, taban: metin) -> mantıksal {
+    değişken n: tam32 = x509_dns_uzunluk(ad);
+    değişken m: tam32 = x509_dns_uzunluk(taban);
+    eğer m==0 { ver doğru; }
+    değişken t: tam32 = 0;
+    eğer metin_bayt(taban,0)==46 { t=1; }
+    değişken boy: tam32 = m-t;
+    değişken a: tam32 = n-boy;
+    eğer a<abas veya (t==1 ve a==0) veya (a>abas ve metin_bayt(ad,a-1)!=46) { ver yanlış; }
+    iken t<m {
+        eğer x509_kucuk(metin_bayt(ad,a) olarak tam32)!=x509_kucuk(metin_bayt(taban,t) olarak tam32) { ver yanlış; }
+        a=a+1; t=t+1;
+    }
+    ver doğru;
+}
+
+// Alttaki sertifikanın bütün DNS adları CA'nın altağaçlarına uymalı.
+işlev x509_ad_uygun(s: &X509Sertifika, ca: &X509Sertifika) -> mantıksal {
+    eğer dizi_boyut(ca.izinli_ad)+dizi_boyut(ca.yasak_ad)==0 { ver doğru; }
+    için ad: s.san {
+        değişken bas: tam32 = 0;
+        eğer x509_dns_uzunluk(ad)>2 ve metin_bayt(ad,0)==42 ve metin_bayt(ad,1)==46 { bas=2; }
+        değişken izin: mantıksal = dizi_boyut(ca.izinli_ad)==0;
+        için taban: ca.izinli_ad { eğer x509_altinda(ad,bas,taban) { izin=doğru; } }
+        için taban: ca.yasak_ad {
+            // Joker, yasak altağacın içine de açılabiliyorsa yasaktır.
+            eğer x509_altinda(ad,bas,taban) veya (bas==2 ve x509_altinda(taban,0,metin_kes(ad,2,metin_uzunluk(ad)-2))) { izin=yanlış; }
+        }
+        eğer değil izin { ver yanlış; }
+    }
+    ver doğru;
+}
+
 işlev x509_zamaninda(s: &X509Sertifika, an: tam64) -> mantıksal { ver s.ilk<=an ve an<=s.son; }
 
 işlev x509_ca_gecerli(s: &X509Sertifika, altta: tam32, an: tam64) -> sonuç<mantıksal,metin> {
@@ -178,6 +213,12 @@ genel işlev x509_zincir_son(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifika>,
         eğer değil x509_aralik_es(s.der,s.yayinci,ca.der,ca.konu) { ver hata("Ara sertifika yayıncı adı eşleşmiyor"); }
         eşleş x509_ca_gecerli(&ca,i,an) { hata(e) => { ver hata(e); } tamam(v) => {} }
         eğer değil x509_sertifika_imzasi(&s,&ca) { ver hata("Sertifika imzası ara CA ile doğrulanamadı"); }
+        değişken j: tam32 = 0;
+        iken j<=i {
+            değişken alt: X509Sertifika = z[j];
+            eğer değil x509_ad_uygun(&alt,&ca) { ver hata("Sertifika adı ara CA'nın ad kısıtına uymuyor"); }
+            j=j+1;
+        }
         eğer ca.son<son { son=ca.son; }
         i=i+1;
     }
@@ -193,6 +234,9 @@ genel işlev x509_zincir_son(z: Dizi<X509Sertifika>, guven: Dizi<X509Sertifika>,
                 hata(e) => { son_hata=e; }
                 tamam(v) => {
                     eğer ayni veya x509_sertifika_imzasi(&s,&kok) {
+                        için alt: z {
+                            eğer değil x509_ad_uygun(&alt,&kok) { ver hata("Sertifika adı kök CA'nın ad kısıtına uymuyor"); }
+                        }
                         eğer kok.son<son { son=kok.son; }
                         ver tamam(son);
                     }

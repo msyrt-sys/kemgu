@@ -35,7 +35,7 @@ class Ornek:
 
 
 # Sürüm notundaki kod da bozulabilir. Beklentiyi bağımsız tut.
-TANILAR = {"4": "T022", "5": "M001", "6": "T024", "7": "T054", "7-alan": "T054",
+TANILAR = {"4": "T022", "5": "M001", "6": "T024", "7": "T054", "7-alan": "T054", "7-oku": "T054", "7-bag": "T054",
            "9": "L001", "11": "P024", "12": "P353", "13": "P212", "15": "T007"}
 
 

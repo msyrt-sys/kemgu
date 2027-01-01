@@ -159,7 +159,7 @@ genel işlev kapat(b: Baglanti) -> sonuç<tam32, metin> {
 
 /// @başvuru
 /// @ad Baglanti Açık TCP soketinin tek sahipli tutamacını taşır. | Başarılı işlemin döndürdüğü bağlantıyı kullan, sonunda kapat.
-/// @ad baglan y yetkisini tüketip host ve port ile TCP bağlantısı açar. | Boş adres, 1…65535 dışında port veya bağlantı sorunu hata.
+/// @ad baglan y yetkisini tüketip host ve port ile TCP istemci bağlantısı açar. Modülde dinleme ve kabul yoktur. | Boş adres, 1…65535 dışında port veya bağlantı sorunu hata.
 /// @ad gonder veri metnini b üzerinden yollar ve bağlantıyı geri verir. | Gönderim hatasında soket kapanır.
 /// @ad AlSonuc Okunan veri ile yeniden kullanılacak b bağlantısını birlikte taşır. | Bağlantıyı aldıktan sonra sarmalayıcıyı imha et.
 /// @ad zaman_asimi_ayarla Okuma süresini ms olarak ayarlar. | ms ≤ 0 süresiz, hatada bağlantı kapanır.

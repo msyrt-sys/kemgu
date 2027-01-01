@@ -1,4 +1,5 @@
 """Paket girdilerini ayrı bir çalışma dizininde, önbelleksiz üret."""
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ def kos(*komut, **ek):
     subprocess.run(komut, check=True, **ek)
 
 
-def derle(dizin):
+def derle(dizin, *, yalniz_imaj=False):
     # Konak derleyicisi kök yapımının ürünü. İkinci paketleyiciyle yarışma.
     with (KOK / "build/surum143.lock").open("ab") as kilit:
         fcntl.flock(kilit, fcntl.LOCK_EX)
@@ -48,18 +49,30 @@ def derle(dizin):
     ortam = {k: os.environ[k] for k in ("PATH", "HOME") if k in os.environ}
     ortam.update(LC_ALL="C.UTF-8", PYTHONDONTWRITEBYTECODE="1", SOURCE_DATE_EPOCH="0",
                  KEMGU_CEKIRDEK_ONBELLEK="0", DEBUGINFOD_URLS="")
-    kos(sys.executable, "-B", Path(__file__).resolve(), cwd=dizin, env=ortam)
+    secenek = ["--imaj"] if yalniz_imaj else []
+    kos(sys.executable, "-B", Path(__file__).resolve(), *secenek, cwd=dizin, env=ortam)
 
 
 def girdiler():
     sys.path[:0] = ["tests/qemu", "tools"]
-    from ag_arm_derle import derle as arm_derle
-    from dalga12_imaj import DATA, gpt
-    from surec_imaj import dosyali_fat, usb_hazirla
 
     kos("make", "-j2", "-f", "Makefile", "-f", "tests/drivers/mk/143-surum.mk",
         "surum143_girdiler")
-    kos("clang", "-std=c11", "-O3", "-c", "runtime/kdl_runtime.c", "-o", "build/kdl_runtime.o")
+    if sys.argv[1:] == ["--imaj"]:
+        # Ortak nesneler hazır. Ayrı çalışma dizinleri ve bağımsız çekirdekler.
+        with ThreadPoolExecutor(max_workers=1) as havuz:
+            arm = havuz.submit(arm_imaji)
+            usb_imaji()
+            arm.result()
+    else:
+        kos("clang", "-std=c11", "-O3", "-c", "runtime/kdl_runtime.c", "-o", "build/kdl_runtime.o")
+        usb_imaji()
+        arm_imaji()
+
+
+def usb_imaji():
+    from surec_imaj import usb_hazirla
+
     # UEFI başlığındaki bağlama saatini sıfırla. Yazıcı EFI'yi iki kez gömer.
     kos("bash", "test/bm_x86_uefi_harness.sh",
         env=dict(os.environ, UEFI_YALNIZ_DERLE="1", UEFI_CALISMA_DIZINI="build/usb",
@@ -67,6 +80,12 @@ def girdiler():
     kos("lld-link", "-timestamp:0", "-subsystem:efi_application", "-entry:efi_main",
         "-nodefaultlib", "-out:build/usb/esp/EFI/BOOT/BOOTX64.EFI", "build/usb/stub.obj")
     usb_hazirla(Path("build/usb"), {})
+
+
+def arm_imaji():
+    from ag_arm_derle import derle as arm_derle
+    from dalga12_imaj import DATA, gpt
+    from surec_imaj import dosyali_fat
 
     # ARM kaynak sırası kök tarifinden gelir (hazir121.py ile aynı yöntem).
     satir, = (s for s in Path("Makefile").read_text(encoding="utf-8").splitlines()

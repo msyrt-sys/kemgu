@@ -348,12 +348,15 @@ DT-BEL-001.24	Dinamik dizi atamada, yapı alanında	bfa4174827d0958053a010ee0593
 DT-BEL-001.25	Bir metin değişkenine yeni değer	568df92d74dc2dd54c0aa08fd876e5c2bf09311d474f09198e2e89db0129302a
 DT-BEL-001.26	Kapanışın döndürdüğü kaba konan başvuru,	a954859d3abf36f42905d80935d6db0e7633f579ea90a2f6592e69303f72c68d
 DT-BEL-001.27	Kapanışının `T` taşıyan parametresini dışarıdaki	64bae22aaae4abca10ec3ed2831e83031f2135698b2c72bbc0da931ab25bd2e0
-DT-BEL-001.28	Aynı çağrıda aynı yere iki	973fc62d26e62f996bc2f7bf03b796a988588d674ddba132fa5b5eb86922245d
+DT-BEL-001.28	Aynı çağrıda aynı yere iki	42d4d93e4fbc125108a53995f597fce8587cbd0186a7f20a271294e8d3ceb383
+DT-BEL-001.39	`&x`, `&değişken x`, başvuru tipindeki	2c7e37b18be9a29b86d756d06d530ac593d6e241f27b6ff326ff771100a39fbd
+DT-BEL-001.40	Bir `Dizi` değeri, aynı dizinin	e82f1041d2647eeba0a4c4ba70bef6449cf278d8cc311eb40f5cf9208f84cd86
 DT-BEL-001.29	Bu denetim aynı adı, aynı	388ea5575edb777003dc8224fc0f19201d71825f1468ad02029c14e3bda722e9
 DT-BEL-001.30	Örneğin `k` ile `k.a` çakışır.	42dca1d47415c8f93c4a6dce476280c7a2b896a3234a98e0659f4f60be9f06b2
 DT-BEL-001.31	Ayrı alanlar kullanılabilir.	c35fb9d4baa9231e72a6417e8d2bd6f1e411fad46549a299ffe2f9d333253ff7
 DT-BEL-001.32	Dizi öğesine doğrudan `&değişken d[i]`	6f218ff46bdb51bcac39be2660db397f91e10c5fb792f8eb453167e603916109
-DT-BEL-001.33	Bir salt okunur ve bir	52fc3519015a56e671dbdc33930f41dcb804f2b5f96c533a18f0e4dba33f47bb
+DT-BEL-001.41	Denetim adlara bakar.	5868ad2d48db0068cea348c7d993be8f4df408a5eb8976e89dc795c8ad2b07be
+DT-BEL-001.42	Önceden alınmış bir başvuru başka	0bf14ca7a1fd626d5f08dbb0f3f3cd8ac0f0a1c5485a0c00be2e2056724db32d
 DT-BEL-001.34	Bu çağrılarda birinden yazılan değer	7484da660077967e29f23ab06920f99caef2700d6c7ac32589e458fb3260c3f7
 DT-BEL-001.35	Başvuru dizisinde `yaz(d[i], d[j])` çağrısında	8175718b1b60b468a4a5f406b7db3b59979c5f9981dcb01fe6fd882102d3f3a3
 DT-BEL-001.36	Özellik sınırı üzerinden çağrılan yönteme	5104650167404090dcb2b31f6350e3d2e58e8feac843754591253e53f32905ac

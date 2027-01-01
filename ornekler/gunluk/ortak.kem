@@ -1,0 +1,54 @@
+kullan stdlib::metin::{bol_metin, sadece_rakam_mi, doldur_sol};
+kullan stdlib::kesir::{kesir_gecerli_mi};
+
+// Tek komut satırı girdisi. Geçersiz veri için ortak çıktı ve çıkış kodu.
+genel işlev girdi() -> metin {
+    eğer arg_sayi() != 2 { ver ""; }
+    ver arg_al(1);
+}
+
+genel işlev reddet() -> tam32 {
+    yazdir_metin("geçersiz");
+    ver 1;
+}
+
+// Ayraçlı ölçüm dizisi. Boş alan ve sessiz sayı dönüşümü kabul edilmez.
+// En fazla 9 basamak, böylece çevirinin sonucu tam32 içine sığar.
+genel işlev sayilar(s: metin) -> seçimlik<Dizi<tam32>> {
+    eğer metin_uzunluk(s) == 0 { ver hiç; }
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    için alan: bol_metin(s, ",") {
+        eğer metin_uzunluk(alan) > 9 veya değil sadece_rakam_mi(alan) { ver hiç; }
+        dizi_ekle(d, metin_tam(alan) olarak tam32);
+    }
+    ver değer(d);
+}
+
+// Yerel saati gün başından itibaren dakikaya çevir.
+işlev iki_rakam(s: metin) -> mantıksal {
+    ver metin_uzunluk(s) == 2 ve sadece_rakam_mi(s);
+}
+
+genel işlev dakika(s: metin) -> seçimlik<tam32> {
+    değişken p = bol_metin(s, ":");
+    eğer dizi_boyut(p) != 2 { ver hiç; }
+    eğer değil iki_rakam(p[0]) veya değil iki_rakam(p[1]) { ver hiç; }
+    değişken sa = metin_tam(p[0]) olarak tam32;
+    değişken dk = metin_tam(p[1]) olarak tam32;
+    eğer sa >= 24 veya dk >= 60 { ver hiç; }
+    ver değer(sa * 60 + dk);
+}
+
+// Doğrulanmış dakika sayısını aynı gün içindeki saate sar.
+genel işlev saat(n: tam32) -> metin {
+    değişken dk = ((n % 1440) + 1440) % 1440;
+    değişken sa = doldur_sol(tam_metin((dk / 60) olarak tam64), 2, "0");
+    değişken son = doldur_sol(tam_metin((dk % 60) olarak tam64), 2, "0");
+    ver metin_birlestir(sa, metin_birlestir(":", son));
+}
+
+// Geçerli ham kesirlerin sayısal eşitliği. İki tam32'nin çarpımı tam64'e sığar.
+genel işlev denk_mi(a: Dizi<tam32>, b: Dizi<tam32>) -> mantıksal {
+    eğer değil kesir_gecerli_mi(a) veya değil kesir_gecerli_mi(b) { ver yanlış; }
+    ver (a[0] olarak tam64) * (b[1] olarak tam64) == (b[0] olarak tam64) * (a[1] olarak tam64);
+}

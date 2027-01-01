@@ -1,0 +1,61 @@
+// [G600] Söz (`noalias`) yalnız kanıtlı parametrede bulunur. `ok_` ile başlayan işlevin ilk parametresi sözlü, `yok_` ile başlayanınki sözsüzdür.
+yapı S { a: tam64; b: tam64; }
+yapı D { s: S; t: S; n: tam64; }
+yapı R { r: &S; }
+yapı V { s: S; }
+uygula S {
+    işlev kat(&değişken kendin, o: &S) { kendin.a = kendin.a + o.a; }
+    işlev sakla(&kendin, k: &değişken Dizi<R>) { dizi_ekle(k, R { r: kendin }); }
+}
+
+// --- kanıtlı
+işlev ok_yerel(s: &değişken S, n: tam64) { s.a = s.a + n; s.b = s.b + s.a; }
+işlev ok_alan(s: &değişken S, t: &S) { s.a = s.a + t.a; s.b = t.b; }
+işlev ok_zincir_ic(s: &değişken S) { s.a = s.a * 2; }
+işlev ok_zincir(s: &değişken S) { ok_zincir_ic(s); ok_zincir_ic(&değişken *s); s.b = 7; }
+işlev ok_ozyine(s: &değişken S, n: tam64) { eğer n > 0 { s.a = s.a + n; ok_ozyine(s, n - 1); } }
+işlev ok_kopya(s: &değişken S, t: S) { s.a = t.a + 1; s.b = t.a; }
+işlev ok_yontem(s: &değişken S, o: &S) { s.kat(o); }
+işlev ok_param_deger(s: &değişken S) { s.a = s.a + 1; }
+işlev deger_alan(k: S) -> tam64 { ok_param_deger(&değişken k); ver k.a; }
+
+// --- kanıtsız: her birinde yazılan baytlara ikinci bir yol olabilir
+işlev yok_yerel_basvuru(s: &değişken S, t: &S) -> tam64 { s.a = 11; ver t.a; }                 // `u = &x` sonra ikisi birden
+işlev yok_saklanan(s: &değişken S, k: R) -> tam64 { s.a = 12; ver k.r.a; }                     // adres yapı alanında
+işlev yok_kapanis(s: &değişken S, f: işlev() -> tam64) -> tam64 { s.a = 13; ver f(); }        // başvuruyu kapanış yakalar
+işlev yok_deger(s: &değişken S, t: &S) -> tam64 { s.a = 15; ver t.a; }                         // işlev değer olarak da kullanılır
+işlev yok_ham(s: &değişken S, h: *S) -> tam64 { s.a = 16; güvensiz { ver h[0].a; } }          // ham işaretçi
+işlev yok_yontem_sakla(s: &değişken S, k: Dizi<R>) -> tam64 { s.a = 17; ver k[0].r.a; }       // yöntem alıcıyı saklar
+işlev yok_devir_ic(s: &değişken S, t: &S) -> tam64 { s.a = 18; ver t.a; }                      // söz veremeyen kaynaktan devir
+işlev yok_devir(s: &değişken S, t: &S) -> tam64 { ver yok_devir_ic(s, t); }
+işlev yok_tur<T>(s: &değişken S, x: T) { s.a = 19; }                                           // tip parametreli
+işlev yok_derin(s: &değişken S, t: &V) -> tam64 { s.a = 20; ver t.s.a; }                        // iki adımlı yol
+yapı W { v: V; }
+işlev koy(k: &değişken Dizi<R>, s: &S) { dizi_ekle(k, R { r: s }); }                         // parametresini saklayan işlev
+işlev yok_saklayan(s: &değişken S, k: Dizi<R>) -> tam64 { s.a = 21; ver k[0].r.a; }
+
+yapı F { al: işlev(&S) -> tam64; }
+uygula V { işlev al(&kendin, o: &S) -> tam64 { ver o.a; } }
+işlev yok_alan_kapanis(s: &değişken S) -> tam64 { s.a = 22; ver s.a; }        // alandaki kapanış yöntemle adaş
+
+işlev bir_kez(f: işlev(&değişken S, &S) -> tam64) -> tam64 { değişken x = S { a: 0, b: 0 }; değişken u = &x; ver f(&değişken x, u); }
+işlev yaz(n: tam64) { yazdir_tam(n olarak tam32); }
+işlev main() -> tam32 {
+    değişken x = S { a: 1, b: 2 };
+    değişken d = D { s: S { a: 3, b: 4 }, t: S { a: 5, b: 6 }, n: 0 };
+    ok_yerel(&değişken x, 4); ok_alan(&değişken d.s, &d.t); ok_zincir(&değişken x); ok_ozyine(&değişken x, 3); ok_kopya(&değişken x, x);
+    ok_yontem(&değişken x, &d.s);
+    yaz(x.a); yaz(x.b); yaz(d.s.a); yaz(d.s.b); yaz(deger_alan(x));
+    değişken y = S { a: 0, b: 0 }; değişken u = &y; yaz(yok_yerel_basvuru(&değişken y, u));
+    değişken z = S { a: 0, b: 0 }; değişken k = R { r: &z }; yaz(yok_saklanan(&değişken z, k));
+    değişken c = S { a: 0, b: 0 }; değişken cu = &c; değişken f = || { ver cu.a; }; yaz(yok_kapanis(&değişken c, f));
+    yaz(bir_kez(yok_deger));
+    değişken h = S { a: 0, b: 0 }; güvensiz { değişken hp: *S = (&değişken h) olarak *S; yaz(yok_ham(&değişken h, hp)); }
+    değişken q = S { a: 0, b: 0 }; değişken qk: Dizi<R> = []; q.sakla(&değişken qk); yaz(yok_yontem_sakla(&değişken q, qk));
+    yaz(yok_devir(&değişken y, u));
+    yok_tur(&değişken x, 1); yaz(x.a);
+    değişken w = W { v: V { s: S { a: 0, b: 0 } } }; değişken wu = &w.v; yaz(yok_derin(&değişken w.v.s, wu));
+    değişken e = S { a: 0, b: 0 }; değişken ek: Dizi<R> = []; koy(&değişken ek, &e); yaz(yok_saklayan(&değişken e, ek));
+    değişken m = S { a: 0, b: 0 }; değişken mf = F { al: |o: &S| { ver o.a; } }; yaz(mf.al(&m)); yaz(yok_alan_kapanis(&değişken m));
+    ver 0;
+}

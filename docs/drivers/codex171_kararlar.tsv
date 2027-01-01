@@ -5,7 +5,7 @@ karar	durum	tanım çapası	denetlenen ifade	başvuru
 4	güncel	kapanis-atama	Kapanışın dışarıdan yakaladığı bağa atama T022 verir.	belgeler/kitap/02-akis.md
 5	güncel	tamsayi-kolu	Tamsayıda `_` veya bir ad kolu zorunludur (M001).	belgeler/kitap/02-akis.md
 6	güncel	desen-sabiti	Görünür bir sabitin yalın adı desende T024 verir.	belgeler/kitap/03-veri.md
-7	güncel	cift-basvuru	Aynı çağrıda aynı yere iki açık `&değişken` argümanı vermek T054 üretir.	belgeler/kitap/04-bellek.md
+7	güncel	cift-basvuru	Aynı çağrıda aynı yere iki başvuru vermek, en az biri `&değişken` ise T054 üretir.	belgeler/kitap/04-bellek.md
 8	güncel	tahliye-adresi	Eski ham adres bu sırada geçersiz kalabilir.	belgeler/kitap/04-bellek.md
 9	güncel	yapi-tuketimi	L001 iletisi tüketilmeyen bağın adını belirtir.	belgeler/kitap/05-tekkez.md
 10	güncel	panik-dosya	Bu işlem verinin fiziksel diskte kalıcılığını garanti etmez.	belgeler/dil/panik.md
