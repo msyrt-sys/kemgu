@@ -2040,6 +2040,7 @@ test/check_korpus/tc175_01_islev_degeri_parametresi.kem	=	tanı	-	-	["DRF003:9:6
 test/check_korpus/tc1767_01_cikmayan_terim_red.kem	5f6f207305da5d348a74baf7382773ba7933617f6c077a9ec748510daaa6f419	tanı	-	-	["T014:6:22","T001:7:5"]	-
 test/check_korpus/tc1768_01_rt_metin_deseni_red.kem	16e632d995c419c5b552e9fd42fcdd3c39f3bd568d1070f8e5daffc9fdd2b390	tanı	-	-	["RT004:3:59","RT004:4:77","RT004:5:57","RT004:6:58","RT004:7:95","RT004:8:68","RT004:9:76"]	-
 test/check_korpus/tc176_01_birim_sayi_red.kem	3b43c3c1d1e041bc0ff1119aa44a6a2e4e7c9187c4ac433b7ff6b249c344131e	tanı	-	-	["T001:12:5","T003:11:16","T003:11:22","T003:11:31","T003:11:47","T003:11:56","T003:11:77"]	-
+test/check_korpus/tc1770_01_uzun_hatali_zincir_red.kem	e0d3d8b3e9c693c13237033136eaa71e9b0def3cee8e012bb11839f8d135a9d5	tanı	-	-	["T007:3:35","T002:4:25","T007:5:51","T007:6:55","T002:7:25","T002:8:25","T007:9:33"]	-
 test/check_korpus/tc177_01_odunc_atama_red.kem	f79e5b7125c2464d8543a0c6fdb40baf4711355e52909660c0e375c556da3f72	tanı	-	-	["T001:7:54","T001:7:73","T001:8:42","T001:9:48","T001:9:55","T001:10:43","T001:11:51","T001:12:43"]	-
 test/check_korpus/tc178_01_ozellik_tip_parametresi.kem	b50a0517611a564f22867059732201b864f5ea981e0644802da9c54dabb07d97	tanı	-	-	["T011:6:85","T001:10:5","T001:11:5","T001:12:5"]	-
 test/check_korpus/tc179_01_ozellik_generic_uygula.kem	b9d80e259f14d8ee0ec46db77641e2d17d2c6ed001a76e4391449a564ebeb2ff	tanı	-	-	["T001:11:5","T001:12:5","T001:13:5","T001:15:9","T001:16:9","T013:17:10","T001:18:9","T001:19:9","T020:21:41"]	-

@@ -7869,3 +7869,6 @@
   (`ortak_tipli_mi`). Kaydırma, tekli `-` ve `~`, `==` vektörde zaten reddediliyor (T028, T003, T053); skalerde doğru. Kanıt: 165 biçim 42 (O0/O2), eski derleyicide 61'i yanlış ya da
   clang reddi; 4 sabotaj kırmızı (beşinci yer ayırt edilemedi, değiştirilmedi); 5.900 dosyada 64'ünün IR'ında fark yalnız geçici yuvanın giriş bloğuna taşınması; x86 çekirdeği aynı.
 - [ ] **G773 [S] (eski, gürültülü):** `a: tam64` iken `q = değer(bir() + a)` bağlamasının tipi tam32 yüklü sayılıyor; `ilk(q, 0) == 8589934593` T043 alıyor (YANLIŞ RET). `değer(a + bir())` yolu sınanmadı.
+- **D-1770 (denetim D2, üstel denetim):** `yok.a.a.a…` 15 basamakta 12 saniye sürüyor, basamak başına 2,5 kat artıyordu: bilinmeyen alıcının tipi her basamakta birkaç yerden yeniden
+  soruluyordu. `tam_ifade` ve `alici_tam`ın yalnız bilinmeyen yanıtı saklanır (`bsz_*`; anahtar düğüm, çağ, tanı sayısı, soru kipi). 200 basamak ölçülemeyecek kadar kısa; 900
+  basamaklı okuma 0,2 sn, 900 basamaklı ATAMA hedefi birkaç saniye (üstel değil, kübiğe yakın; bırakıldı). Kanıt: eski derleyicide 20 sn'de bitmeyen 7 ret, 2 sabotaj (iki yerden biri saklamazsa 900 basamak 10 saniyeyi aşar), 5.901 dosyada başka fark yok.
