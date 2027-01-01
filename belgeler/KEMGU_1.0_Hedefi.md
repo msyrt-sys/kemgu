@@ -214,20 +214,20 @@ Aşağıdaki otomatik kayıtta görünen 41, önceki sayımın eşiğidir.
 | H2.2 | Anahtar sözcük dizini · = 46 | anahtar_kelime_kapisi | bayat · Makefile | 2026-12-29 · 766ed45494 | - |
 | H2.3 | Kaynak uyumu ve açık dil kararları · 1.x sözü kesinleşir, kapsam dışı kararlar ayrılır | dil_tanimi | açık · 1.x sözü taslak veya eksik, dil kararları kesinleşmedi, G62, G375 | 2026-12-29 · 766ed45494 | - |
 | H3.1 | Garanti korpusu · İhlal, modül ve geçerli programlar beklenen sonucu verir | garanti | açık | — | D-1023…1044 |
-| H3.2 | Garanti envanteri · Her garantiye karşı örnek, sabotaj ve olumlu örnek | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G441 (kural bağı gerekli), G443 (kural bağı gerekli), G500 (kural bağı gerekli), C129-002 | — | - |
-| H3.3 | Tüm garantilerde açık sessiz yanlış · = 0 | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G441 (kural bağı gerekli), G443 (kural bağı gerekli), G500 (kural bağı gerekli), C129-002 | — | - |
+| H3.2 | Garanti envanteri · Her garantiye karşı örnek, sabotaj ve olumlu örnek | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G412 (kural bağı gerekli), G441 (kural bağı gerekli), G428 (kural bağı gerekli), G500 (MOD-002), G550 (kural bağı gerekli), G747 (kural bağı gerekli), G810 (kitaplık), G811 (kitaplık), C129-002 | — | - |
+| H3.3 | Tüm garantilerde açık sessiz yanlış · = 0 | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G412 (kural bağı gerekli), G441 (kural bağı gerekli), G428 (kural bağı gerekli), G500 (MOD-002), G550 (kural bağı gerekli), G747 (kural bağı gerekli), G810 (kitaplık), G811 (kitaplık), C129-002 | — | - |
 | H4.1 | Konakta E4k-A · Varsayılan tahliyede büyüme sınırlı | e4k_bellek | açık | — | D-1047 |
 | H4.2 | x86_64 çekirdeğinde tahliye · Kabuk tekrarlarında tahliye etkin | bm_x86_kabuk_tahliye | açık | — | D-1070 |
 | H4.3 | ARM64 çekirdeğinde tahliye · Kabuk tekrarlarında tahliye etkin | arm_kabuk_tahliye | açık | — | D-1071 |
 | H4.4 | Bellek ilkesi · CLAUDE.md Hız metni D-780 ile uyumlu | CLAUDE.md | karşılandı | — | D-780 |
 | H4.5 | G6 hizmet belleği · 24 saatte çekirdek ve kullanıcı yığını eğimi sıfır | fiziksel · dayanim | açık · fiziksel kayıt bekleniyor | — | - |
-| H5.1 | G6 PXE açılışı · Kabuk hazır | fiziksel · g6_kapi | açık · belge izi, imaj bilinmiyor | 2026-12-28 · 4e2a0407 | - |
+| H5.1 | G6 PXE açılışı · Kabuk hazır | fiziksel · g6_kapi | bayat · Makefile | 2027-01-01 · 96c1f910ba | - |
 | H5.2 | G6 USB açılışı · Kabuk hazır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
 | H5.3 | G6 masaüstü hazır işareti · PXE ve USB üzerinden görülür | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
 | H5.4 | G6 yazılabilir alan · Ağdan RAM diski ve ayrılmış bölüm çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
 | H5.5 | G6 disk seçimi · Ayrılmış bölüm belirlenir | - | kullanıcı kararı · sahibinin kararı bekleniyor | — | - |
 | H5.6 | G6 yazma yasağı · Linux NVMe ve kullanıcı USB yazma sayıları sıfır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
-| H5.7 | G6 I219 · DHCP adresi alınır | fiziksel · g6_kapi | açık · belge izi, imaj bilinmiyor | 2026-12-20 · 676478d1 | - |
+| H5.7 | G6 I219 · DHCP adresi alınır | fiziksel · g6_kapi | bayat · Makefile | 2027-01-01 · 96c1f910ba | - |
 | H5.8 | G6 ağ hizmetleri · TCP, SSH sunucusu ve Spark ile Gizli Hat çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
 | H5.9 | G6 fiziksel giriş · Türkçe USB klavye ve fare çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
 | H5.10 | G6 dayanıklılığı · 24 saat ağ ve periyodik yük, çökme yok, bellek sınırlı | fiziksel · dayanim | açık · fiziksel kayıt bekleniyor | — | - |
