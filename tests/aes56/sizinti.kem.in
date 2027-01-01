@@ -1,0 +1,30 @@
+// C düzeneğinin çağırdığı yüz. Ret, boş dizi döner.
+kullan drivers::ag::ssh_kdf::{ ssh_ifsa_bayt };
+kullan drivers::ag::ssh_sifre::{ SshSifre, ssh_sifre_kur, ssh_sifre_sil, ssh_sifrele, ssh_sifre_bas };
+kullan drivers::ag::tls_gcm::{ TlsGcm, tls_gcm_kur, tls_gcm, tls_gcm_sil };
+kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
+kullan drivers::kripto::chacha20_poly1305::{ kripto_sifir };
+
+genel işlev s_gcm(k: Dizi<sabitsüre<dtam8>>,iv: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,coz: tam32) -> Dizi<sabitsüre<dtam8>> {
+    eğer coz!=0 {
+        eşleş aes_gcm_coz(k,iv,a,b) { tamam(z)=>{ ver z; } hata(h)=>{ ver []; } }
+    }
+    eşleş aes_gcm_sifrele(k,iv,a,b) { tamam(z)=>{ ver z; } hata(h)=>{ ver []; } }
+}
+genel işlev s_tls(k: Dizi<sabitsüre<dtam8>>,iv: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,coz: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken g: TlsGcm=tls_gcm_kur(k);
+    değişken d: Dizi<sabitsüre<dtam8>> =[];
+    eşleş tls_gcm(&g,iv,a,b,coz!=0) { tamam(z)=>{ d=z; } hata(h)=>{} }
+    tls_gcm_sil(&g);
+    ver d;
+}
+genel işlev s_ssh(k: Dizi<sabitsüre<dtam8>>,iv: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,coz: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken s: SshSifre=ssh_sifre_kur(2,k,iv,kripto_sifir(32));
+    değişken d: Dizi<sabitsüre<dtam8>> =[];
+    // Paket başlığı yalnız akıştır, ardından HMAC gelmez.
+    değişken c: Dizi<dtam8> =[];
+    eğer coz!=0 { c=ssh_sifre_bas(s,7,ssh_ifsa_bayt(b)); } değilse { c=ssh_sifrele(s,7,ssh_ifsa_bayt(b)); }
+    için x: c { dizi_ekle(d,sabitsüre_olustur(x)); }
+    ssh_sifre_sil(&değişken s);
+    ver d;
+}

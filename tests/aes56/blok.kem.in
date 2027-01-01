@@ -43,6 +43,14 @@ işlev dort_ver56(v: AesDort) -> Dizi<dtam8> {
 işlev dort56(k: Dizi<dtam8>,b: Dizi<dtam8>,c: Dizi<dtam8>) -> tam32 {
     değişken s: AesCizelge=aes_cizelge(sozcuk56(k));
     eğer değil ayni56(dort_ver56(aes_dort(&s,dort_al56(b))),c) { ver 1; }
+    değişken d: Dizi<sabitsüre<dtam64>> =[sabitsüre_olustur(1 olarak dtam64)];
+    değişken i: tam32=0;
+    iken i<8 { dizi_ekle(d,aes_oku64(b,8*i)); i=i+1; }
+    aes_dort_yerinde(&s,d,1);
+    değişken e: Dizi<dtam8> =[];
+    i=1;
+    iken i<9 { aes_yaz64(e,d[i]); i=i+1; }
+    eğer ifşa(d[0])!=1 veya değil ayni56(e,c) { ver 3; }
     eğer değil ayni56(dort_ver56(aes_dort_coz(&s,dort_al56(c))),b) { ver 2; }
     ver 0;
 }

@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives.keywrap import aes_key_wrap
 
 sys.path.insert(0, 'tests/ag196')
 from boz import dene
+import sizinti
 
 D = Path(__file__).resolve().parent
 H = bytes.fromhex
@@ -99,7 +100,7 @@ BLOK = [
     ('konum', '&0x87', '&0x86', 22),
     ('sektor', 'konum.a3=sabitsüre_olustur(no+3)', 'konum.a3=sabitsüre_olustur(no+2)', 22),
     ('sarma', 'ifşa(a^0xa6a6a6a6a6a6a6a6)==0', 'doğru', 23),
-    ('sil', 'k[i]=sabitsüre_olustur(0 olarak dtam64)', 'k[i]=k[i]', 41),
+    ('sil', 'd[i]=sabitsüre_olustur(0 olarak dtam64)', 'd[i]=d[i]', 41),
 ]
 AKIS = [
     ('tasima', 'ver u+((a&~(a+ek))>>63);', 'ver u;', 31),
@@ -121,6 +122,7 @@ def main():
             for k, eski, yeni, rc in bozma:
                 assert kod.count(eski) == 1 and eski != yeni, (k, kod.count(eski))
                 dene(w, k, kod.replace(eski, yeni), rc)
+        sizinti.kapi(w.resolve())
     print('AES56 OK', adet, 'rastgele tur', len(BLOK)+len(AKIS), 'bozma', round(monotonic()-bas, 1), 'sn')
 
 

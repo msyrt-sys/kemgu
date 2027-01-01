@@ -477,8 +477,30 @@ işlev aes_topla(p: AesDilim) -> AesDort {
     };
 }
 
+işlev aes_blok_yaz(d: Dizi<sabitsüre<dtam64>>,i: tam32,cift: sabitsüre<dtam64>,tek: sabitsüre<dtam64>) {
+    değişken c: sabitsüre<dtam64> =aes_ayir(cift);
+    değişken t: sabitsüre<dtam64> =aes_ayir(tek);
+    d[i]=aes_alt_yari(c,t);
+    d[i+1]=aes_ust_yari(c,t);
+}
+
 genel işlev aes_dort(k: &AesCizelge,v: AesDort) -> AesDort {
     ver aes_topla(aes_turlar(k,aes_yerlestir(v)));
+}
+// Aynı iş, d'nin i'den başlayan sekiz sözcüğünde yerinde. Gizli akış üreten yollar
+// bunu kullanır: çıktı yığında değil, çağıranın sileceği dizide kalır.
+genel işlev aes_dort_yerinde(k: &AesCizelge,d: Dizi<sabitsüre<dtam64>>,i: tam32) {
+    değişken p: AesDilim=aes_dilimle(aes_turlar(k,aes_yerlestir(AesDort {
+        a0:d[i],u0:d[i+1],a1:d[i+2],u1:d[i+3],a2:d[i+4],u2:d[i+5],a3:d[i+6],u3:d[i+7],
+    })));
+    aes_blok_yaz(d,i,p.b0,p.b4);
+    aes_blok_yaz(d,i+2,p.b1,p.b5);
+    aes_blok_yaz(d,i+4,p.b2,p.b6);
+    aes_blok_yaz(d,i+6,p.b3,p.b7);
+}
+genel işlev aes_sil64(d: Dizi<sabitsüre<dtam64>>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d) { d[i]=sabitsüre_olustur(0 olarak dtam64); i=i+1; }
 }
 genel işlev aes_dort_coz(k: &AesCizelge,v: AesDort) -> AesDort {
     ver aes_topla(aes_ters_turlar(k,aes_yerlestir(v)));
@@ -553,11 +575,7 @@ genel işlev aes_cizelge(b: Dizi<sabitsüre<dtam32>>) -> AesCizelge {
     ver AesCizelge {k:d};
 }
 genel işlev aes_cizelge_bos() -> AesCizelge { ver AesCizelge {k:[]}; }
-genel işlev aes_cizelge_sil(c: &AesCizelge) {
-    değişken k: Dizi<sabitsüre<dtam64>> =c.k;
-    değişken i: tam32=0;
-    iken i<dizi_boyut(k) { k[i]=sabitsüre_olustur(0 olarak dtam64); i=i+1; }
-}
+genel işlev aes_cizelge_sil(c: &AesCizelge) { aes_sil64(c.k); }
 
 genel işlev aes_uclar64(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
     değişken y: sabitsüre<dtam64> =((x&0x00ff00ff00ff00ff)<<8)|((x>>8)&0x00ff00ff00ff00ff);

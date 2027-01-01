@@ -1,8 +1,8 @@
 // TLS 1.3 yalnız AES-128, 96 bit nonce ve 128 bit etiket kullanır.
 // Genel IV ve AES-256 yolu drivers/kripto/aes_gcm.kem içinde kalır.
-kullan drivers::blok::aes_xts::{ AesCizelge, AesDort, aes_cizelge, aes_cizelge_bos, aes_cizelge_sil };
+kullan drivers::blok::aes_xts::{ AesCizelge, aes_cizelge, aes_cizelge_bos, aes_cizelge_sil, aes_sil64 };
 kullan drivers::kripto::chacha20_poly1305::{ kripto_le, kripto_sil32 };
-kullan drivers::kripto::gcm_ortak::{ GcmOzet, GcmSayac, gcm_sayac96, gcm_ozet_bos, gcm_h, gcm_h_sil, gcm_kat, gcm_boy, gcm_dort, gcm_akis, gcm_etiket };
+kullan drivers::kripto::gcm_ortak::{ gcm_alan, gcm_h, gcm_kat, gcm_boy, gcm_sayac_kur, gcm_akis, gcm_etiket };
 
 genel yapı TlsGcm { tur: AesCizelge; h: Dizi<sabitsüre<dtam64>>; }
 genel işlev tls_gcm_bos() -> TlsGcm { ver TlsGcm {tur:aes_cizelge_bos(),h:[]}; }
@@ -13,7 +13,7 @@ genel işlev tls_gcm_kur(k: Dizi<sabitsüre<dtam8>>) -> TlsGcm {
     kripto_sil32(w);
     ver TlsGcm {tur:tur,h:gcm_h(&tur)};
 }
-genel işlev tls_gcm_sil(g: &TlsGcm) { aes_cizelge_sil(&g.tur); gcm_h_sil(g.h); }
+genel işlev tls_gcm_sil(g: &TlsGcm) { aes_cizelge_sil(&g.tur); aes_sil64(g.h); }
 
 genel işlev tls_gcm(g: &TlsGcm,nonce: Dizi<sabitsüre<dtam8>>,aad: Dizi<sabitsüre<dtam8>>,
                     b: Dizi<sabitsüre<dtam8>>,coz: mantıksal) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
@@ -22,19 +22,17 @@ genel işlev tls_gcm(g: &TlsGcm,nonce: Dizi<sabitsüre<dtam8>>,aad: Dizi<sabits�
     eğer dizi_boyut(g.h)!=4 veya dizi_boyut(nonce)!=12 veya dizi_boyut(aad)!=5 veya n<0 veya n>16624 {
         ver hata("TLS GCM boyutu");
     }
-    değişken s: GcmSayac=gcm_sayac96(nonce);
-    değişken ilk: AesDort=gcm_dort(&g.tur,s,0);
+    değişken a: Dizi<sabitsüre<dtam64>> =gcm_alan();
+    gcm_sayac_kur(&g.tur,g.h,a,nonce);
     değişken c: Dizi<sabitsüre<dtam8>> =b;
-    eğer değil coz { c=gcm_akis(&g.tur,s,ilk,b,n,n+16); }
-    değişken y: GcmOzet=gcm_kat(g.h,gcm_kat(g.h,gcm_ozet_bos(),aad,5),c,n);
-    değişken fark: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);
-    değişken i: tam32=0;
-    için e: gcm_etiket(gcm_boy(g.h,y,5,n),ilk) {
-        eğer coz { fark=fark|(e^b[n+i]); } değilse { dizi_ekle(c,e); }
-        i=i+1;
-    }
+    eğer değil coz { c=gcm_akis(&g.tur,a,b,n,n+16); }
+    gcm_kat(g.h,a,aad,5);
+    gcm_kat(g.h,a,c,n);
+    gcm_boy(g.h,a,5,n);
+    değişken gecerli: mantıksal=ifşa(gcm_etiket(a,c,n,coz))==0;
     // Tüm etiket doğrulanmadan açık veri üretme.
-    eğer ifşa(fark)!=0 { ver hata("AES-GCM etiket doğrulanamadı"); }
-    eğer coz { c=gcm_akis(&g.tur,s,ilk,b,n,n); }
+    eğer coz ve gecerli { c=gcm_akis(&g.tur,a,b,n,n); }
+    aes_sil64(a);
+    eğer değil gecerli { ver hata("AES-GCM etiket doğrulanamadı"); }
     ver tamam(c);
 }

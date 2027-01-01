@@ -1,7 +1,7 @@
 // ssh_sifre.kem ve ref.kem.in ile aynı birimde derlenir. Kayıt ve paket yolları.
 kullan drivers::ag::tls_gcm::{ TlsGcm, tls_gcm_kur, tls_gcm };
 kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
-kullan drivers::kripto::gcm_ortak::{ GcmSayac, gcm_dort, gcm_akis };
+kullan drivers::kripto::gcm_ortak::{ gcm_alan, gcm_dort, gcm_akis };
 
 // Büyük uçlu sayacın son n baytını bir artır.
 işlev ref_artir(s: Dizi<dtam8>,n: tam32) {
@@ -141,8 +141,11 @@ işlev rastgele56(adet: tam32) -> tam32 {
         iken i<15 { iv[i]=255 olarak dtam8; i=i+1; }
         iv[15]=(246+ras(&değişken r,10)) olarak dtam8;
         değişken t: AesCizelge=aes_cizelge(sozcuk56(k));
-        değişken g: GcmSayac=GcmSayac {a:aes_oku64(iv,0),u:buyuk56(iv,8)};
-        değişken o: Dizi<sabitsüre<dtam8>> =gcm_akis(&t,g,gcm_dort(&t,g,0),gizli56(b),dizi_boyut(b),dizi_boyut(b));
+        değişken g: Dizi<sabitsüre<dtam64>> =gcm_alan();
+        g[16]=aes_oku64(iv,0);
+        g[17]=buyuk56(iv,8);
+        gcm_dort(&t,g,0,0);
+        değişken o: Dizi<sabitsüre<dtam8>> =gcm_akis(&t,g,gizli56(b),dizi_boyut(b),dizi_boyut(b));
         ref_artir(iv,4);
         eğer değil ayni56(acik56(o),ref_ctr(ref_anahtar(k,0,nk/4),iv,b,4)) { ver 33; }
         n=n+1;

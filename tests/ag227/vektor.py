@@ -55,7 +55,7 @@ def gcm(w):
     tls = oku('drivers/ag/tls_gcm.kem').splitlines(keepends=True)
     kod = oku('drivers/kripto/gcm_ortak.kem')+''.join(
         s for s in tls if 'gcm_ortak::{' not in s and 'aes_xts::{' not in s)
-    kod = kod.replace('AesDort, aes_dort,', 'AesDort, aes_cizelge, aes_cizelge_bos, aes_cizelge_sil, aes_dort,', 1)
+    kod = kod.replace('{ AesCizelge, aes_dort_yerinde,', '{ AesCizelge, aes_cizelge, aes_cizelge_bos, aes_cizelge_sil, aes_dort_yerinde,', 1)
     kod += '\n'+oku(D/'gcm.kem.in')
     test = oku('tests/drivers/kripto/dalga39_gcm_test.kem.in')
     kod += test[test.index('işlev hex_deger'):]
@@ -69,10 +69,10 @@ def gcm(w):
     boz(w, 'gcm', kod, [
         ('delik', 'x0*y0^x1*y3', 'x0*y0^x1*y2', 51),
         ('indir', '(z2>>7),', '(z2>>6),', 51),
-        ('boy', 'gcm_boy(g.h,y,5,n)', 'gcm_boy(g.h,y,4,n)', 51),
+        ('boy', 'gcm_boy(g.h,a,5,n)', 'gcm_boy(g.h,a,4,n)', 51),
         ('inc32', 'değişken ek: dtam64=4;', 'değişken ek: dtam64=3;', 51),
-        ('etiket', 'ifşa(fark)!=0', 'yanlış', 51),
-        ('sil', 'gcm_h_sil(g.h);', '', 52),
+        ('etiket', 'ifşa(gcm_etiket(a,c,n,coz))==0', 'ifşa(gcm_etiket(a,c,n,coz))>=0', 51),
+        ('sil', 'aes_sil64(g.h);', '', 52),
     ])
 
 

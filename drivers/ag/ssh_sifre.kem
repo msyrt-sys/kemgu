@@ -1,7 +1,7 @@
 // RFC 4253 ve OpenSSH ChaCha20-Poly1305 paket koruması.
 kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, ssh_aralik, ssh_dort_oku, ssh_paket_yuku_hizali };
 kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt, ssh_gizli_sifirla };
-kullan drivers::blok::aes_xts::{ AesCizelge, AesDort, aes_cizelge, aes_cizelge_bos, aes_cizelge_sil, aes_dort, aes_uclar64, aes_oku64, aes_yaz64 };
+kullan drivers::blok::aes_xts::{ AesCizelge, aes_cizelge, aes_cizelge_bos, aes_cizelge_sil, aes_dort_yerinde, aes_sil64, aes_uclar64, aes_oku64, aes_yaz64 };
 kullan drivers::ortak::bayt::{ oku_u8, bayt_ekle };
 kullan stdlib::kripto::karma::{ hmac_sha256 };
 kullan stdlib::kripto::sifre::{ poly1305_esit };
@@ -53,8 +53,7 @@ genel işlev ssh_sifre_kur(kip: tam32, anahtar: Dizi<sabitsüre<dtam8>>,
 genel işlev ssh_sifre_sil(s: &değişken SshSifre) {
     kripto_sil32(s.ana);
     kripto_sil32(s.bas);
-    değişken i: tam32=0;
-    iken i<dizi_boyut(s.sayac) { s.sayac[i]=sabitsüre_olustur(0 olarak dtam64); i=i+1; }
+    aes_sil64(s.sayac);
     ssh_gizli_sifirla(s.hmac);
     aes_cizelge_sil(&s.aes);
     s.kip=0;
@@ -86,7 +85,10 @@ işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
     değişken n: tam32=dizi_boyut(b);
     değişken d: Dizi<dtam8> =dizi_olustur(n+32);
     eğer n%16!=0 { ver d; }
+    değişken w: Dizi<sabitsüre<dtam64>> =dizi_olustur(8);
     değişken i: tam32=0;
+    iken i<8 { dizi_ekle(w,sabitsüre_olustur(0 olarak dtam64)); i=i+1; }
+    i=0;
     iken i<n {
         // RFC 4344: tüm 128 bit büyük uçlu sayaçtır. Son kümede yalnız
         // kullanılan bloklar sayılır, kalan akış atılır.
@@ -94,21 +96,18 @@ işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
         eğer adet>4 { adet=4; }
         değişken u: sabitsüre<dtam64> =s.sayac[0];
         değişken a: sabitsüre<dtam64> =s.sayac[1];
-        değişken v: AesDort=aes_dort(&s.aes,AesDort {
-            a0:aes_uclar64(u),                    u0:aes_uclar64(a),
-            a1:aes_uclar64(ssh_sayac_ust(u,a,1)), u1:aes_uclar64(a+1),
-            a2:aes_uclar64(ssh_sayac_ust(u,a,2)), u2:aes_uclar64(a+2),
-            a3:aes_uclar64(ssh_sayac_ust(u,a,3)), u3:aes_uclar64(a+3),
-        });
+        w[0]=aes_uclar64(u);                    w[1]=aes_uclar64(a);
+        w[2]=aes_uclar64(ssh_sayac_ust(u,a,1)); w[3]=aes_uclar64(a+1);
+        w[4]=aes_uclar64(ssh_sayac_ust(u,a,2)); w[5]=aes_uclar64(a+2);
+        w[6]=aes_uclar64(ssh_sayac_ust(u,a,3)); w[7]=aes_uclar64(a+3);
         s.sayac[0]=ssh_sayac_ust(u,a,adet olarak dtam64);
         s.sayac[1]=a+(adet olarak dtam64);
-        aes_yaz64(d,aes_oku64(b,i)^v.a0);
-        aes_yaz64(d,aes_oku64(b,i+8)^v.u0);
-        eğer adet>1 { aes_yaz64(d,aes_oku64(b,i+16)^v.a1); aes_yaz64(d,aes_oku64(b,i+24)^v.u1); }
-        eğer adet>2 { aes_yaz64(d,aes_oku64(b,i+32)^v.a2); aes_yaz64(d,aes_oku64(b,i+40)^v.u2); }
-        eğer adet>3 { aes_yaz64(d,aes_oku64(b,i+48)^v.a3); aes_yaz64(d,aes_oku64(b,i+56)^v.u3); }
+        aes_dort_yerinde(&s.aes,w,0);
+        değişken j: tam32=0;
+        iken j<2*adet { aes_yaz64(d,aes_oku64(b,i+8*j)^w[j]); j=j+1; }
         i=i+16*adet;
     }
+    aes_sil64(w);
     ver d;
 }
 

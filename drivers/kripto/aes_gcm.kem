@@ -1,17 +1,10 @@
 // SP 800-38D: tam 128 bit etiket. Aynı anahtarla IV'yi yinelememek çağıranın görevi.
-kullan drivers::blok::aes_xts::{ AesCizelge, AesDort, aes_cizelge, aes_cizelge_sil, aes_uclar64 };
+kullan drivers::blok::aes_xts::{ AesCizelge, aes_cizelge, aes_cizelge_sil, aes_sil64 };
 kullan drivers::kripto::chacha20_poly1305::{ kripto_le, kripto_sil32 };
-kullan drivers::kripto::gcm_ortak::{ GcmOzet, GcmSayac, gcm_sayac96, gcm_ozet_bos, gcm_h, gcm_h_sil, gcm_kat, gcm_boy, gcm_dort, gcm_akis, gcm_etiket };
+kullan drivers::kripto::gcm_ortak::{ gcm_alan, gcm_h, gcm_kat, gcm_boy, gcm_sayac_kur, gcm_akis, gcm_etiket };
 
 // Etiket ve dört bloklu son küme tam32 konumu taşırmasın.
 sabit GCM_AZAMI: tam32=2147483567;
-
-işlev gcm_j0(h: Dizi<sabitsüre<dtam64>>,iv: Dizi<sabitsüre<dtam8>>) -> GcmSayac {
-    değişken n: tam32=dizi_boyut(iv);
-    eğer n==12 { ver gcm_sayac96(iv); }
-    değişken y: GcmOzet=gcm_boy(h,gcm_kat(h,gcm_ozet_bos(),iv,n),0,n);
-    ver GcmSayac {a:aes_uclar64(y.a),u:y.u};
-}
 
 işlev gcm_islem(anahtar: Dizi<sabitsüre<dtam8>>, iv: Dizi<sabitsüre<dtam8>>,
                 aad: Dizi<sabitsüre<dtam8>>, girdi: Dizi<sabitsüre<dtam8>>,
@@ -27,26 +20,20 @@ işlev gcm_islem(anahtar: Dizi<sabitsüre<dtam8>>, iv: Dizi<sabitsüre<dtam8>>,
     değişken k: AesCizelge=aes_cizelge(w);
     kripto_sil32(w);
     değişken h: Dizi<sabitsüre<dtam64>> =gcm_h(&k);
-    değişken s: GcmSayac=gcm_j0(h,iv);
-    değişken ilk: AesDort=gcm_dort(&k,s,0);
+    değişken g: Dizi<sabitsüre<dtam64>> =gcm_alan();
+    gcm_sayac_kur(&k,h,g,iv);
     değişken sifreli: Dizi<sabitsüre<dtam8>> =girdi;
-    eğer coz { n=n-16; } değilse { sifreli=gcm_akis(&k,s,ilk,girdi,n,n+16); }
-    değişken y: GcmOzet=gcm_kat(h,gcm_kat(h,gcm_ozet_bos(),aad,dizi_boyut(aad)),sifreli,n);
-    y=gcm_boy(h,y,dizi_boyut(aad),n);
-    gcm_h_sil(h);
-    değişken fark: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);
-    değişken i: tam32=0;
-    için e: gcm_etiket(y,ilk) {
-        eğer coz { fark=fark|(e^girdi[n+i]); } değilse { dizi_ekle(sifreli,e); }
-        i=i+1;
-    }
-    eğer ifşa(fark)!=0 {
-        aes_cizelge_sil(&k);
-        ver hata("AES-GCM etiket doğrulanamadı");
-    }
+    eğer coz { n=n-16; } değilse { sifreli=gcm_akis(&k,g,girdi,n,n+16); }
+    gcm_kat(h,g,aad,dizi_boyut(aad));
+    gcm_kat(h,g,sifreli,n);
+    gcm_boy(h,g,dizi_boyut(aad),n);
+    aes_sil64(h);
+    değişken gecerli: mantıksal=ifşa(gcm_etiket(g,sifreli,n,coz))==0;
     // Doğrulama bitmeden çözülmüş veri üretilmez.
-    eğer coz { sifreli=gcm_akis(&k,s,ilk,girdi,n,n); }
+    eğer coz ve gecerli { sifreli=gcm_akis(&k,g,girdi,n,n); }
+    aes_sil64(g);
     aes_cizelge_sil(&k);
+    eğer değil gecerli { ver hata("AES-GCM etiket doğrulanamadı"); }
     ver tamam(sifreli);
 }
 

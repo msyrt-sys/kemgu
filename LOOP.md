@@ -7805,3 +7805,7 @@
   `ssh_hmac`in bayt bayt kopyası; listelenen AES işlevleri %8. SHA-256 sözcük okuması ve kopyasız HMAC girdisi denenmeli.
 - [ ] **G761 [S] (bayat sınama):** `dalga33_sifreli_kahin.py` ve `dalga33_sifreli_fat_kahin.py` NVMe'ye yazmayı bekliyor; 22.12'deki iç disk salt okunur kuralından
   beri `HATA ic disk salt okunur` alır. Takımda değiller. Parola ve okuma yolu çalışıyor; yazma adımı kurulum akışına ya da USB diske taşınmalı.
+- **D-1756 · GCM ve SSH akışının gizli ara değerleri yine siliniyor:** D-1755'te etiket maskesi AES(J0), GHASH durumu, H, J0 ve akış blokları değer olarak dönen
+  yapılara geçmiş, silme kalkmıştı. Ölçüldü (AArch64, -O2): iş bitince maskenin iki yarısı, son GHASH değeri ve akış blokları yığında duruyordu, ret yolunda da.
+  Artık hepsi ileti başına tek dizide (`gcm_alan`, 20 sözcük) ve çıkışta siliniyor. AES çıktısını diziye yazan `aes_dort_yerinde` eklendi; SSH CTR de onu kullanır.
+  Retle dönen çözmede hesaplanan doğru etiket de silinir. Yeni sınama `tests/aes56/sizinti.py` sürecin yazılabilir belleğinin tümünü tarar: 19 işlem, 4 bozma.

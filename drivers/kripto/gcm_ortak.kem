@@ -1,15 +1,25 @@
 // Genel GCM ile TLS kayıtlarının ortak parçası: GHASH ve 32 bit sayaçlı akış.
 // Tablo yok, gizli değere bağlı dal ve indis yok.
-kullan drivers::blok::aes_xts::{ AesCizelge, AesDort, aes_dort, aes_dort_sifir, aes_uclar64 };
+kullan drivers::blok::aes_xts::{ AesCizelge, aes_dort_yerinde, aes_sil64, aes_uclar64 };
 
 // Büyük uçlu iki sözcük. SP 800-38D ilk bitin katsayısını sabit terim sayar,
 // bu yüzden a'nın en yüksek biti x^0, u'nun en düşük biti x^127'dir.
-genel yapı GcmOzet { genel a: sabitsüre<dtam64>; genel u: sabitsüre<dtam64>; }
-// J0. a ilk sekiz bayt, küçük uçlu. u son sekiz bayt, büyük uçlu, alt yarısı sayaç.
-genel yapı GcmSayac { genel a: sabitsüre<dtam64>; genel u: sabitsüre<dtam64>; }
+yapı GcmOzet { a: sabitsüre<dtam64>; u: sabitsüre<dtam64>; }
+
+// Bir iletinin bütün gizli ara değerleri tek dizide durur, çağıran her çıkışta aes_sil64 ile siler.
+// Etiket maskesi AES(J0) açığa çıkarsa aynı nonce'la sahte etiket üretilebilir.
+//   0..7   J0'dan başlayan dört blok, ilki etiket maskesi
+//   8..15  sonraki dört blok
+//   16,17  J0: ilk sekiz bayt küçük uçlu, son sekiz bayt büyük uçlu (alt yarısı sayaç)
+//   18,19  GHASH durumu, sonda hesaplanan etiket
+genel işlev gcm_alan() -> Dizi<sabitsüre<dtam64>> {
+    değişken g: Dizi<sabitsüre<dtam64>> =dizi_olustur(20);
+    değişken i: tam32=0;
+    iken i<20 { dizi_ekle(g,gcm_sifir()); i=i+1; }
+    ver g;
+}
 
 işlev gcm_sifir() -> sabitsüre<dtam64> { ver sabitsüre_olustur(0 olarak dtam64); }
-genel işlev gcm_ozet_bos() -> GcmOzet { ver GcmOzet {a:gcm_sifir(),u:gcm_sifir()}; }
 
 // Taşımasız çarpımın alt 64 biti. Her dört bitten biri alınır. En çok 16 terim
 // toplanır. 16'ya yalnız en üst kümede ulaşılır, oradan taşan bit sözcükten düşer.
@@ -37,14 +47,13 @@ işlev gcm_cevir(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
 
 // H = AES(0). Sıra: a, u ve ikisinin ters çevrilmişi.
 genel işlev gcm_h(k: &AesCizelge) -> Dizi<sabitsüre<dtam64>> {
-    değişken v: AesDort=aes_dort(k,aes_dort_sifir());
-    değişken a: sabitsüre<dtam64> =aes_uclar64(v.a0);
-    değişken u: sabitsüre<dtam64> =aes_uclar64(v.u0);
-    ver [a,u,gcm_cevir(a),gcm_cevir(u)];
-}
-genel işlev gcm_h_sil(h: Dizi<sabitsüre<dtam64>>) {
-    değişken i: tam32=0;
-    iken i<dizi_boyut(h) { h[i]=gcm_sifir(); i=i+1; }
+    değişken v: Dizi<sabitsüre<dtam64>> =gcm_alan();
+    aes_dort_yerinde(k,v,0);
+    değişken h: Dizi<sabitsüre<dtam64>> =[gcm_sifir(),gcm_sifir(),gcm_sifir(),gcm_sifir()];
+    h[0]=aes_uclar64(v[0]); h[1]=aes_uclar64(v[1]);
+    h[2]=gcm_cevir(h[0]);   h[3]=gcm_cevir(h[1]);
+    aes_sil64(v);
+    ver h;
 }
 
 // y·H. Çarpımın dört sözcüğü z0..z3, katsayı sırasıyla. Ters çevrilmiş
@@ -82,47 +91,66 @@ işlev gcm_oku(b: Dizi<sabitsüre<dtam8>>,i: tam32,n: tam32) -> sabitsüre<dtam6
 }
 
 // b'nin ilk n baytını özete kat. Son eksik blok sıfırla doldurulur.
-genel işlev gcm_kat(h: Dizi<sabitsüre<dtam64>>,y0: GcmOzet,b: Dizi<sabitsüre<dtam8>>,n: tam32) -> GcmOzet {
-    değişken y: GcmOzet=y0;
+genel işlev gcm_kat(h: Dizi<sabitsüre<dtam64>>,g: Dizi<sabitsüre<dtam64>>,b: Dizi<sabitsüre<dtam8>>,n: tam32) {
+    değişken y: GcmOzet=GcmOzet {a:g[18],u:g[19]};
     değişken d: GcmOzet=GcmOzet {a:h[0],u:h[1]};
     değişken t: GcmOzet=GcmOzet {a:h[2],u:h[3]};
     değişken i: tam32=0;
-    iken i<n {
+    değişken surer: mantıksal=n>0;
+    iken surer {
         y.a=y.a^aes_uclar64(gcm_oku(b,i,n));
         eğer n-i>8 { y.u=y.u^aes_uclar64(gcm_oku(b,i+8,n)); }
         y=gcm_carp(y,d,t);
         // n en çok 2^31-1, toplama taşmasın.
-        eğer n-i<=16 { ver y; }
-        i=i+16;
+        surer=n-i>16;
+        eğer surer { i=i+16; }
     }
-    ver y;
+    g[18]=y.a; g[19]=y.u;
 }
-genel işlev gcm_boy(h: Dizi<sabitsüre<dtam64>>,y: GcmOzet,aad: tam32,n: tam32) -> GcmOzet {
-    ver gcm_carp(GcmOzet {
-        a:y.a^sabitsüre_olustur((aad olarak dtam64)*8),
-        u:y.u^sabitsüre_olustur((n olarak dtam64)*8),
+genel işlev gcm_boy(h: Dizi<sabitsüre<dtam64>>,g: Dizi<sabitsüre<dtam64>>,aad: tam32,n: tam32) {
+    değişken y: GcmOzet=gcm_carp(GcmOzet {
+        a:g[18]^sabitsüre_olustur((aad olarak dtam64)*8),
+        u:g[19]^sabitsüre_olustur((n olarak dtam64)*8),
     },GcmOzet {a:h[0],u:h[1]},GcmOzet {a:h[2],u:h[3]});
+    g[18]=y.a; g[19]=y.u;
 }
 
-// 96 bitlik IV: J0 = IV || 1.
-genel işlev gcm_sayac96(iv: Dizi<sabitsüre<dtam8>>) -> GcmSayac {
-    ver GcmSayac {a:gcm_oku(iv,0,12),u:aes_uclar64(gcm_oku(iv,8,12))|1};
+// J0'ı ve ilk dört bloğu kur. 96 bitlik IV'de J0 = IV || 1, başka boyda GHASH(IV).
+genel işlev gcm_sayac_kur(k: &AesCizelge,h: Dizi<sabitsüre<dtam64>>,g: Dizi<sabitsüre<dtam64>>,iv: Dizi<sabitsüre<dtam8>>) {
+    değişken n: tam32=dizi_boyut(iv);
+    eğer n==12 {
+        g[16]=gcm_oku(iv,0,12);
+        g[17]=aes_uclar64(gcm_oku(iv,8,12))|1;
+    } değilse {
+        gcm_kat(h,g,iv,n);
+        gcm_boy(h,g,0,n);
+        g[16]=aes_uclar64(g[18]);
+        g[17]=g[19];
+        g[18]=gcm_sifir();
+        g[19]=gcm_sifir();
+    }
+    gcm_dort(k,g,0,0);
 }
 // inc32: yalnız son dört bayt artar, 2^32'de sarar.
-işlev gcm_sayac_u(s: GcmSayac,ek: dtam64) -> sabitsüre<dtam64> {
-    ver aes_uclar64((s.u&0xffffffff00000000)|((s.u+ek)&0xffffffff));
+işlev gcm_sayac_u(u: sabitsüre<dtam64>,ek: dtam64) -> sabitsüre<dtam64> {
+    ver aes_uclar64((u&0xffffffff00000000)|((u+ek)&0xffffffff));
 }
-// J0+ek'ten başlayan dört blokluk akış.
-genel işlev gcm_dort(k: &AesCizelge,s: GcmSayac,ek: dtam64) -> AesDort {
-    ver aes_dort(k,AesDort {
-        a0:s.a,u0:gcm_sayac_u(s,ek),   a1:s.a,u1:gcm_sayac_u(s,ek+1),
-        a2:s.a,u2:gcm_sayac_u(s,ek+2), a3:s.a,u3:gcm_sayac_u(s,ek+3),
-    });
+// J0+ek'ten başlayan dört blokluk akış, g[yer]'den başlayarak.
+genel işlev gcm_dort(k: &AesCizelge,g: Dizi<sabitsüre<dtam64>>,yer: tam32,ek: dtam64) {
+    değişken j: tam32=0;
+    iken j<4 {
+        g[yer+2*j]=g[16];
+        g[yer+2*j+1]=gcm_sayac_u(g[17],ek+(j olarak dtam64));
+        j=j+1;
+    }
+    aes_dort_yerinde(k,g,yer);
 }
 
-işlev gcm_ekle(d: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,i: tam32,n: tam32,w: sabitsüre<dtam64>) {
+// b'nin i'den başlayan sekiz baytını g[yer] akışıyla karıştırıp ekle.
+işlev gcm_ekle(d: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,i: tam32,n: tam32,g: Dizi<sabitsüre<dtam64>>,yer: tam32) {
     eğer i>=n { ver; }
-    değişken x: sabitsüre<dtam64> =gcm_oku(b,i,n)^w;
+    değişken x: sabitsüre<dtam64> =gcm_oku(b,i,n);
+    x=x^g[yer];
     değişken a: sabitsüre<dtam32> =x olarak sabitsüre<dtam32>;
     değişken u: sabitsüre<dtam32> =(x>>32) olarak sabitsüre<dtam32>;
     eğer n-i>=8 {
@@ -140,38 +168,39 @@ işlev gcm_ekle(d: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,i: tam32,n
     }
 }
 
-// Girdinin ilk n baytı. ilk, J0'dan başlayan dört bloktur. J0'ın kendisi
-// etiket maskesidir, veri ikinci bloktan başlar. sığa çağıranın ekleyeceği kadar geniştir.
-genel işlev gcm_akis(k: &AesCizelge,s: GcmSayac,ilk: AesDort,b: Dizi<sabitsüre<dtam8>>,
+// Girdinin ilk n baytı. İlk kümenin birinci bloğu etiket maskesidir,
+// veri ikinci bloktan başlar. sığa çağıranın ekleyeceği kadar geniştir.
+genel işlev gcm_akis(k: &AesCizelge,g: Dizi<sabitsüre<dtam64>>,b: Dizi<sabitsüre<dtam8>>,
                      n: tam32,siga: tam32) -> Dizi<sabitsüre<dtam8>> {
     değişken d: Dizi<sabitsüre<dtam8>> =dizi_olustur(siga);
-    gcm_ekle(d,b,0,n,ilk.a1);  gcm_ekle(d,b,8,n,ilk.u1);
-    gcm_ekle(d,b,16,n,ilk.a2); gcm_ekle(d,b,24,n,ilk.u2);
-    gcm_ekle(d,b,32,n,ilk.a3); gcm_ekle(d,b,40,n,ilk.u3);
+    gcm_ekle(d,b,0,n,g,2);  gcm_ekle(d,b,8,n,g,3);
+    gcm_ekle(d,b,16,n,g,4); gcm_ekle(d,b,24,n,g,5);
+    gcm_ekle(d,b,32,n,g,6); gcm_ekle(d,b,40,n,g,7);
     değişken i: tam32=48;
     değişken ek: dtam64=4;
     iken i<n {
-        değişken v: AesDort=gcm_dort(k,s,ek);
-        gcm_ekle(d,b,i,n,v.a0);    gcm_ekle(d,b,i+8,n,v.u0);
-        gcm_ekle(d,b,i+16,n,v.a1); gcm_ekle(d,b,i+24,n,v.u1);
-        gcm_ekle(d,b,i+32,n,v.a2); gcm_ekle(d,b,i+40,n,v.u2);
-        gcm_ekle(d,b,i+48,n,v.a3); gcm_ekle(d,b,i+56,n,v.u3);
+        gcm_dort(k,g,8,ek);
+        gcm_ekle(d,b,i,n,g,8);     gcm_ekle(d,b,i+8,n,g,9);
+        gcm_ekle(d,b,i+16,n,g,10); gcm_ekle(d,b,i+24,n,g,11);
+        gcm_ekle(d,b,i+32,n,g,12); gcm_ekle(d,b,i+40,n,g,13);
+        gcm_ekle(d,b,i+48,n,g,14); gcm_ekle(d,b,i+56,n,g,15);
         ek=ek+4;
         i=i+64;
     }
     ver d;
 }
 
-// Etiket. Maske AES(J0), ilk kümenin birinci bloğu.
-genel işlev gcm_etiket(y: GcmOzet,ilk: AesDort) -> Dizi<sabitsüre<dtam8>> {
-    değişken d: Dizi<sabitsüre<dtam8>> =dizi_olustur(16);
-    değişken x: sabitsüre<dtam64> =aes_uclar64(y.a)^ilk.a0;
+// Etiketi g[18..19]'da kur. Şifrelerken çıktıya ekle, çözerken girdinin sonundakiyle karşılaştır.
+// Dönen değer farklı bitlerin birleşimidir, 16 bayt her zaman sonuna kadar gezilir.
+genel işlev gcm_etiket(g: Dizi<sabitsüre<dtam64>>,c: Dizi<sabitsüre<dtam8>>,n: tam32,coz: mantıksal) -> sabitsüre<dtam8> {
+    g[18]=aes_uclar64(g[18])^g[0];
+    g[19]=aes_uclar64(g[19])^g[1];
+    değişken fark: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);
     değişken i: tam32=0;
     iken i<16 {
-        eğer i==8 { x=aes_uclar64(y.u)^ilk.u0; }
-        dizi_ekle(d,(x olarak sabitsüre<dtam32>) olarak sabitsüre<dtam8>);
-        x=x>>8;
+        değişken e: sabitsüre<dtam8> =((g[18+i/8]>>(8*(i%8))) olarak sabitsüre<dtam32>) olarak sabitsüre<dtam8>;
+        eğer coz { fark=fark|(e^c[n+i]); } değilse { dizi_ekle(c,e); }
         i=i+1;
     }
-    ver d;
+    ver fark;
 }
