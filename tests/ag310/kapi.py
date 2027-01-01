@@ -90,7 +90,25 @@ def kapanis():
     ])
 
 
-PARCALAR = [rto, sifir, yari, kapanis]
+def birlesik(modul, sinama):
+    # Sınamanın modülü içe aktardığı satır düşer, böylece bozma modül metnine uygulanır.
+    satirlar = oku(f'tests/drivers/ag/{sinama}_test.kem').splitlines(True)
+    return oku(f'drivers/ag/{modul}.kem')+''.join(s for s in satirlar if f'::{modul}::' not in s)
+
+
+def dns():
+    yield from boz('dns', birlesik('dns', 'udp_dns'), [
+        ('bitti', 'sonuc== -11 ve ', '', 22),
+        ('kapi0', 'kapi!=0 ve ', '', 21),
+        ('kapi', 'dp==kapi ve ', '', 23),
+        ('sunucu', ' ve kaynak==sunucu;', ';', 23),
+    ])
+    yield from boz('udp', birlesik('udp', 'udp_dns'), [
+        ('kapi0', '    eğer ag_be16(b,ofs+2)==0 { ver -1; }\n', '', 24),
+    ])
+
+
+PARCALAR = [rto, sifir, yari, kapanis, dns]
 
 if __name__ == '__main__':
     if not __debug__:

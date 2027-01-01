@@ -70,7 +70,7 @@ kullan drivers::ag::slaac::{ slaac_ra_oku };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son, kb_iken_oku_mi, kb_iken_oku_ac, kb_iken_oku_son };
-kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit, dns_ters_ad, dns_ek_metin, dns_sunucu_sec };
+kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit, dns_ters_ad, dns_ek_metin, dns_sunucu_sec, dns_yanit_bekler };
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
@@ -5242,7 +5242,7 @@ işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
             ver doğru;
         }
         eğer ag_ntp_durum==1 ve sp==123 ve dp==ag_ntp_port ve src==ag_ntp_sunucu { ag_ntp_al(rx,h+8,u); ver doğru; }
-        eğer dp==ag_dns_port ve sp==53 ve src==ag_dns_sunucu {
+        eğer dns_yanit_bekler(ag_dns_sonuc,ag_dns_port,ag_dns_sunucu,src,sp,dp) {
             değişken r: DnsA = dns_cevap(rx,h+8,u,ag_dns_id,ag_dizi8(ag_l5+288),ag_dizi8(ag_l5+320));
             eğer r.kod!= -74 { ag_dns_sonuc=r.kod; ag_dns_ip=r.adres; ag_dns_ttl=r.ttl; } ver doğru;
         }
@@ -5358,7 +5358,7 @@ işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
         eğer ag_dns_on_son>ag_us()/1000 ve dns_ad_esit(isim,0,on,0) { ver tamam(ag_dns_ip); }
         eğer ag_dns_tcp_sunucu!=0 {
             ag_dns_on_son=0;
-            değişken id: tam32 = ((ag_us()^ag_mac)&65535) olarak tam32;
+            değişken id: tam32 = gs_kimlik(ag_giz_istek());
             eşleş ag_dns_tcp_iste((*l).ip,ag_dns_tcp_sunucu,id,isim,boy) {
                 hata(e) => { ver hata(e); }
                 tamam(r) => {
@@ -6580,11 +6580,11 @@ yapı KbDns6 {
     ad: Dizi<dtam8>; is: Dizi<dtam8>; kimlik: tam32; kod: tam32;
 }
 küresel değişken ag_dns6_baglam: tam64=0;
-sabit AG_DNS6_PORT: tam32=53021;
+küresel değişken ag_dns6_port: tam32=0;
 
 işlev ag_dns6_al(rx: Dizi<dtam8>,n: tam32,es: Ip6Adres,yerel: Ip6Adres) -> mantıksal {
     güvensiz {
-        eğer ag_dns6_baglam==0 veya ag_be16(rx,54)!=53 veya ag_be16(rx,56)!=AG_DNS6_PORT { ver yanlış; }
+        eğer ag_dns6_baglam==0 veya ag_be16(rx,54)!=53 veya ag_be16(rx,56)!=ag_dns6_port { ver yanlış; }
         değişken b: *KbDns6=ag_dns6_baglam olarak *KbDns6;
         eğer (*b).kod!= -110 veya değil ip6_esit(es,(*b).hedef) veya değil ip6_esit(yerel,(*b).yerel) { ver doğru; }
         değişken boy: tam32=udp6_oku(rx,n);
@@ -6607,11 +6607,12 @@ işlev ag_dns6(ad: metin,hedef: Ip6Adres) -> sonuç<Ip6Adres,metin> {
         değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
         değişken mac: tam64=ag_ip6_komsu_coz(tx,yerel,hedef);
         eğer mac==0 { ver hata("cozumle6 komsu zaman asimi"); }
-        değişken id: tam32=gs_kimlik(ag_giz_istek());
+        değişken giz: tam64=ag_giz_istek();
+        değişken id: tam32=gs_kimlik(giz); ag_dns6_port=gs_kapi(giz);
         değişken n: tam32=dns_sorgu_tur(tx,62,id,isim,boy,28);
         eğer n<0 { ver hata("cozumle6 sorgu boyu"); }
         ip6_yaz(tx,ag_mac,mac,yerel,hedef,17,64,n+8);
-        değişken paket: tam32=udp6_yaz(tx,n,AG_DNS6_PORT,53);
+        değişken paket: tam32=udp6_yaz(tx,n,ag_dns6_port,53);
         eğer paket<0 { ver hata("cozumle6 UDP boyu"); }
         değişken b: KbDns6=KbDns6 {hedef:hedef,yerel:yerel,yanit:Ip6Adres {ust:0,alt:0},ad:isim,is:bayt_sifir(768),kimlik:id,kod:-110};
         ag_dns6_baglam=((&b) olarak *KbDns6) olarak tam64;
