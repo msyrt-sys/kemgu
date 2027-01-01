@@ -1,15 +1,18 @@
 kullan drivers::kripto::chacha20_poly1305::{ kripto_le };
+işlev al227(b: Dizi<sabitsüre<dtam32>>,i: tam32) -> sabitsüre<dtam64> {
+    ver (b[i] olarak sabitsüre<dtam64>)|((b[i+1] olarak sabitsüre<dtam64>)<<32);
+}
 işlev dort227(k: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,c: Dizi<sabitsüre<dtam8>>) -> mantıksal {
-    değişken t: Dizi<sabitsüre<dtam32>> =[];
-    eğer dizi_boyut(k)==16 { t=aes_ctr_anahtar(kripto_le(k,0,4)); }
-    değilse { t=aes_ctr_anahtar256(kripto_le(k,0,8)); }
+    değişken t: AesCizelge=aes_cizelge(kripto_le(k,0,dizi_boyut(k)/4));
     değişken i: tam32=0;
     iken i<256 {
         değişken v: Dizi<sabitsüre<dtam32>> =kripto_le(b,i,16);
         değişken e: Dizi<sabitsüre<dtam32>> =kripto_le(c,i,16);
-        aes_ctr_dort(t,v);
-        değişken j: tam32=0;
-        iken j<16 { eğer ifşa(v[j]^e[j])!=0 { ver yanlış; } j=j+1; }
+        değişken d: AesDort=aes_dort(&t,AesDort {
+            a0:al227(v,0),u0:al227(v,2),a1:al227(v,4),u1:al227(v,6),
+            a2:al227(v,8),u2:al227(v,10),a3:al227(v,12),u3:al227(v,14)});
+        eğer ifşa((d.a0^al227(e,0))|(d.u0^al227(e,2))|(d.a1^al227(e,4))|(d.u1^al227(e,6))
+            |(d.a2^al227(e,8))|(d.u2^al227(e,10))|(d.a3^al227(e,12))|(d.u3^al227(e,14)))!=0 { ver yanlış; }
         i=i+64;
     }
     ver doğru;

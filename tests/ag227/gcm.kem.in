@@ -10,6 +10,6 @@ işlev sil227() -> mantıksal {
     değişken g: TlsGcm=tls_gcm_kur(hex("000102030405060708090a0b0c0d0e0f"));
     tls_gcm_sil(&g);
     için x: g.h { eğer ifşa(x)!=0 { ver yanlış; } }
-    için x: g.tur { eğer ifşa(x)!=0 { ver yanlış; } }
+    için x: g.tur.k { eğer ifşa(x)!=0 { ver yanlış; } }
     ver doğru;
 }

@@ -68,6 +68,9 @@ test/yigin_geri_harness.sh	65	test/cg_korpus/cg_kosul_yigin.kem	-	= 1_000_000;	=
 test/yukleyici138/sinama.py	29	selfhost/codegen.kem	-	    bag_cakismalari(p);	    eğer p.alt_modul == 0 {\n        yazdir_hata(metin_birlestir(\"K138 \", tam64_str(dizi_kapasite(p.arsiv.imza) olarak tam64)));\n    }\n    bag_cakismalari(p);	1	calistir_yukleyici138	tam	evet	-
 test/yukleyici138/sinama.py	92	m0.kem	üretilen	ver 0	ver doğru	1	calistir_yukleyici138	tam	hayır	Çalışma anında üretilen yükleyici grafiği
 tests/acilis279/piksel.py	23	?	aday	s = kaynak(x) + (kod.replace(hedef, '') if boz else kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aes56/kapi.py	86	?	aday	return '\\n'.join(oku(p) for p in (modul, D/'ref.kem.in', D/ek)).replace(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aes56/kapi.py	87	?	aday	'    // VEKTOREKLE', v).replace('ADET', str(adet))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aes56/kapi.py	123	?	aday	dene(w, k, kod.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/boz.py	21	?	aday	dene(w, k, kod.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/boz.py	64	?	aday	kod = kod.replace(nokta, ek)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/iz.py	34	?	aday	s = s.replace('kullan drivers::ag::tcp::{', 'kullan build::'+w.name+'::tcp::{')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

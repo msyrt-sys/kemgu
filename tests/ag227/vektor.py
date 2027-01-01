@@ -30,9 +30,9 @@ def aes(w):
     kod += '    ver 0;\n}\n'
     boz(w, 'dort', kod, [
         ('kutu', 't45: sabitsüre<dtam64> =t42^t41', 't45: sabitsüre<dtam64> =t42^t40', 16),
-        ('satir', '0x0000030000000300', '0x0000030000000200', 16),
-        ('sutun', 'aes_karsi(d1)^d0^d7;', 'aes_karsi(d1)^d0^d6;', 16),
-        ('ust', 'b7:aes_cift_sozcuk(v,7)', 'b7:aes_cift_sozcuk(v,6)', 16),
+        ('satir', '&0xff000000ff000000', '&0xff000000fe000000', 16),
+        ('sutun', 'k.b1^d.b0^d.b7', 'k.b1^d.b0^d.b6', 16),
+        ('ust', 'b7:aes_tek_sutun(v.a3,v.u3)', 'b7:aes_tek_sutun(v.a3,v.u2)', 16),
         ('tur256', 'sozcuk==8 ve i%8==4', 'yanlış', 32),
     ])
 
@@ -40,8 +40,8 @@ def aes(w):
 def ssh(w):
     kod = oku('drivers/ag/ssh_sifre.kem')+'\n'+oku(D/'sayac.kem.in')
     boz(w, 'sayac', kod, [
-        ('tasima', 'tasima=v>>32;', 'tasima=v>>31;', 41),
-        ('artis', 'say[j]=v olarak', 'say[j]=(v+1) olarak', 41),
+        ('tasima', 'ver u+((a&~(a+ek))>>63);', 'ver u;', 41),
+        ('artis', 's.sayac[1]=a+(adet olarak dtam64);', 's.sayac[1]=a+(adet olarak dtam64)+1;', 41),
         ('kalan', 'i=i+16*adet;', 'i=i+16*adet+16;', 41),
     ])
 
@@ -51,7 +51,12 @@ def gcm(w):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     rng = random.Random(227)
-    kod = oku('drivers/ag/tls_gcm.kem')+'\n'+oku(D/'gcm.kem.in')
+    # Ortak GHASH ve akış aynı birime alınır ki bozulabilsin.
+    tls = oku('drivers/ag/tls_gcm.kem').splitlines(keepends=True)
+    kod = oku('drivers/kripto/gcm_ortak.kem')+''.join(
+        s for s in tls if 'gcm_ortak::{' not in s and 'aes_xts::{' not in s)
+    kod = kod.replace('AesDort, aes_dort,', 'AesDort, aes_cizelge, aes_cizelge_bos, aes_cizelge_sil, aes_dort,', 1)
+    kod += '\n'+oku(D/'gcm.kem.in')
     test = oku('tests/drivers/kripto/dalga39_gcm_test.kem.in')
     kod += test[test.index('işlev hex_deger'):]
     v = ['    eğer değil sil227() { ver 52; }']
@@ -63,11 +68,11 @@ def gcm(w):
     kod = kod.replace('    // VEKTOREKLE', '\n'.join(v))
     boz(w, 'gcm', kod, [
         ('delik', 'x0*y0^x1*y3', 'x0*y0^x1*y2', 51),
-        ('indir', 'x<<7);', 'x<<6);', 51),
-        ('boy', 'gcm_boy(5)', 'gcm_boy(4)', 51),
-        ('inc32', '2+i/16+j', '1+i/16+j', 51),
+        ('indir', '(z2>>7),', '(z2>>6),', 51),
+        ('boy', 'gcm_boy(g.h,y,5,n)', 'gcm_boy(g.h,y,4,n)', 51),
+        ('inc32', 'değişken ek: dtam64=4;', 'değişken ek: dtam64=3;', 51),
         ('etiket', 'ifşa(fark)!=0', 'yanlış', 51),
-        ('sil', 'kripto_sil32(g.h);', '', 52),
+        ('sil', 'gcm_h_sil(g.h);', '', 52),
     ])
 
 
@@ -94,7 +99,7 @@ işlev bildir(ad: metin,bas: tam64) {}
 işlev main() -> tam32 { ver kullanici_main(0,0) olarak tam32; }
 '''
     boz(w, 'yanit', kod, [
-        ('blok_yanit', '2285595901', '2285595900', 9),
+        ('blok_yanit', '18145124268147174653', '18145124268147174652', 9),
         ('ctr_yanit', '4060630660', '4060630661', 18),
         ('gcm_yanit', '1517857231', '1517857230', 12),
         ('poly_yanit', '1966497278', '1966497279', 13),

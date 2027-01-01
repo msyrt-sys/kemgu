@@ -1,0 +1,155 @@
+// ssh_sifre.kem ve ref.kem.in ile aynı birimde derlenir. Kayıt ve paket yolları.
+kullan drivers::ag::tls_gcm::{ TlsGcm, tls_gcm_kur, tls_gcm };
+kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
+kullan drivers::kripto::gcm_ortak::{ GcmSayac, gcm_dort, gcm_akis };
+
+// Büyük uçlu sayacın son n baytını bir artır.
+işlev ref_artir(s: Dizi<dtam8>,n: tam32) {
+    değişken i: tam32=15;
+    iken i>=16-n {
+        s[i]=s[i]+(1 olarak dtam8);
+        eğer s[i]!=0 { ver; }
+        i=i-1;
+    }
+}
+işlev ref_ctr(w: Dizi<dtam32>,s: Dizi<dtam8>,b: Dizi<dtam8>,sayac: tam32) -> Dizi<dtam8> {
+    değişken d: Dizi<dtam8> =kopya56(b);
+    değişken a: Dizi<dtam8> =[];
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) {
+        eğer i%16==0 { a=kopya56(s); ref_yerinde(w,a,0,yanlış); ref_artir(s,sayac); }
+        d[i]=d[i]^a[i%16];
+        i=i+1;
+    }
+    ver d;
+}
+// SP 800-38D Algoritma 1, bit bit. y ve h büyük uçlu ikişer sözcük.
+işlev ref_gcm_carp(y: Dizi<dtam64>,h: Dizi<dtam64>) {
+    değişken a: dtam64=h[0];
+    değişken u: dtam64=h[1];
+    değişken za: dtam64=0;
+    değişken zu: dtam64=0;
+    değişken i: tam32=0;
+    iken i<128 {
+        eğer ((y[i/64]>>(63-i%64))&1)!=0 { za=za^a; zu=zu^u; }
+        değişken son: dtam64=u&1;
+        u=(u>>1)|(a<<63);
+        a=(a>>1)^(son*0xe100000000000000);
+        i=i+1;
+    }
+    y[0]=za; y[1]=zu;
+}
+işlev ref_kat(y: Dizi<dtam64>,h: Dizi<dtam64>,b: Dizi<dtam8>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) {
+        y[(i/8)%2]=y[(i/8)%2]^((b[i] olarak dtam64)<<(56-8*(i%8)));
+        i=i+1;
+        eğer i%16==0 veya i==dizi_boyut(b) { ref_gcm_carp(y,h); }
+    }
+}
+işlev ref_son(y: Dizi<dtam64>,h: Dizi<dtam64>,a: tam32,n: tam32) -> Dizi<dtam8> {
+    y[0]=y[0]^((a olarak dtam64)*8);
+    y[1]=y[1]^((n olarak dtam64)*8);
+    ref_gcm_carp(y,h);
+    değişken d: Dizi<dtam8> =dizi_olustur(16);
+    değişken i: tam32=0;
+    iken i<16 { dizi_ekle(d,((y[i/8]>>(56-8*(i%8))) olarak dtam32) olarak dtam8); i=i+1; }
+    ver d;
+}
+işlev ref_gcm(k: Dizi<dtam8>,iv: Dizi<dtam8>,aad: Dizi<dtam8>,b: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken w: Dizi<dtam32> =ref_anahtar(k,0,dizi_boyut(k)/4);
+    değişken s: Dizi<dtam8> =hex56("00000000000000000000000000000000");
+    ref_yerinde(w,s,0,yanlış);
+    değişken h: Dizi<dtam64> =[0,0];
+    değişken i: tam32=0;
+    iken i<16 { h[i/8]=(h[i/8]<<8)|(s[i] olarak dtam64); i=i+1; }
+    değişken y: Dizi<dtam64> =[0,0];
+    eğer dizi_boyut(iv)==12 { s=kopya56(iv); için x: hex56("00000001") { dizi_ekle(s,x); } }
+    değilse { ref_kat(y,h,iv); s=ref_son(y,h,0,dizi_boyut(iv)); }
+    değişken maske: Dizi<dtam8> =ref_ctr(w,s,hex56("00000000000000000000000000000000"),4);
+    değişken d: Dizi<dtam8> =ref_ctr(w,s,b,4);
+    y=[0,0];
+    ref_kat(y,h,aad);
+    ref_kat(y,h,d);
+    değişken t: Dizi<dtam8> =ref_son(y,h,dizi_boyut(aad),dizi_boyut(b));
+    i=0;
+    iken i<16 { dizi_ekle(d,t[i]^maske[i]); i=i+1; }
+    ver d;
+}
+
+işlev ssh56(k: Dizi<dtam8>,iv: Dizi<dtam8>) -> SshSifre {
+    ver ssh_sifre_kur(2,gizli56(k),gizli56(iv),kripto_sifir(32));
+}
+// Genel GCM iki yönde, bozuk etiket, uygun girdide TLS yolu da.
+işlev gcm56(k: Dizi<dtam8>,iv: Dizi<dtam8>,aad: Dizi<dtam8>,b: Dizi<dtam8>,c: Dizi<dtam8>,yer: tam32) -> tam32 {
+    değişken gk: Dizi<sabitsüre<dtam8>> =gizli56(k);
+    değişken gi: Dizi<sabitsüre<dtam8>> =gizli56(iv);
+    değişken ga: Dizi<sabitsüre<dtam8>> =gizli56(aad);
+    eşleş aes_gcm_sifrele(gk,gi,ga,gizli56(b)) { hata(e)=>{ ver 1; } tamam(x)=>{ eğer değil ayni56(acik56(x),c) { ver 2; } } }
+    eşleş aes_gcm_coz(gk,gi,ga,gizli56(c)) { hata(e)=>{ ver 3; } tamam(x)=>{ eğer değil ayni56(acik56(x),b) { ver 4; } } }
+    değişken z: Dizi<dtam8> =kopya56(c);
+    z[yer]=z[yer]^(128 olarak dtam8);
+    eşleş aes_gcm_coz(gk,gi,ga,gizli56(z)) { hata(e)=>{} tamam(x)=>{ ver 5; } }
+    eğer dizi_boyut(k)==16 ve dizi_boyut(iv)==12 ve dizi_boyut(aad)==5 {
+        değişken g: TlsGcm=tls_gcm_kur(gk);
+        eşleş tls_gcm(&g,gi,ga,gizli56(b),yanlış) { hata(e)=>{ ver 6; } tamam(x)=>{ eğer değil ayni56(acik56(x),c) { ver 7; } } }
+        eşleş tls_gcm(&g,gi,ga,gizli56(c),doğru) { hata(e)=>{ ver 8; } tamam(x)=>{ eğer değil ayni56(acik56(x),b) { ver 9; } } }
+        eşleş tls_gcm(&g,gi,ga,gizli56(z),doğru) { hata(e)=>{} tamam(x)=>{ ver 10; } }
+    }
+    ver 0;
+}
+işlev ctr56(k: Dizi<dtam8>,iv: Dizi<dtam8>,b: Dizi<dtam8>,c: Dizi<dtam8>) -> mantıksal {
+    ver ayni56(ssh_aes_akis(ssh56(k,iv),b),c);
+}
+işlev buyuk56(b: Dizi<dtam8>,i: tam32) -> sabitsüre<dtam64> { ver aes_uclar64(aes_oku64(b,i)); }
+
+işlev rastgele56(adet: tam32) -> tam32 {
+    değişken r: Rasgele=Rasgele {s:0x5656};
+    değişken n: tam32=0;
+    iken n<adet {
+        // SSH: 1..4 ayrı çağrı aynı sayacı sürdürür. Üç turdan birinde sayaç
+        // 64 bit, üçte birinde 128 bit sınırına birkaç blok kala başlar.
+        değişken k: Dizi<dtam8> =ras_bayt(&değişken r,16);
+        değişken iv: Dizi<dtam8> =ras_bayt(&değişken r,16);
+        değişken i: tam32=0;
+        eğer n%3==1 { i=8; }
+        iken n%3>0 ve i<16 { iv[i]=255 olarak dtam8; i=i+1; }
+        eğer n%3>0 { iv[15]=(246+ras(&değişken r,10)) olarak dtam8; }
+        değişken s: SshSifre=ssh56(k,iv);
+        değişken w: Dizi<dtam32> =ref_anahtar(k,0,4);
+        değişken sayac: Dizi<dtam8> =kopya56(iv);
+        i=ras(&değişken r,4);
+        iken i>=0 {
+            değişken p: Dizi<dtam8> =ras_bayt(&değişken r,16*ras(&değişken r,11));
+            eğer değil ayni56(ssh_aes_akis(s,p),ref_ctr(w,sayac,p,16)) { ver 31; }
+            i=i-1;
+        }
+        // GCM: blok sınırına uymayan boylar, iki turda bir TLS biçimi.
+        değişken nk: tam32=16+16*ras(&değişken r,2);
+        değişken ni: tam32=1+ras(&değişken r,40);
+        değişken na: tam32=ras(&değişken r,50);
+        eğer n%2==0 { nk=16; ni=12; na=5; }
+        k=ras_bayt(&değişken r,nk);
+        iv=ras_bayt(&değişken r,ni);
+        değişken aad: Dizi<dtam8> =ras_bayt(&değişken r,na);
+        değişken b: Dizi<dtam8> =ras_bayt(&değişken r,ras(&değişken r,300));
+        değişken c: Dizi<dtam8> =ref_gcm(k,iv,aad,b);
+        eğer gcm56(k,iv,aad,b,c,ras(&değişken r,dizi_boyut(c)))!=0 { ver 32; }
+        // inc32: sayaç 2^32'yi aşar, üstteki 96 bit değişmez.
+        iv=ras_bayt(&değişken r,16);
+        i=12;
+        iken i<15 { iv[i]=255 olarak dtam8; i=i+1; }
+        iv[15]=(246+ras(&değişken r,10)) olarak dtam8;
+        değişken t: AesCizelge=aes_cizelge(sozcuk56(k));
+        değişken g: GcmSayac=GcmSayac {a:aes_oku64(iv,0),u:buyuk56(iv,8)};
+        değişken o: Dizi<sabitsüre<dtam8>> =gcm_akis(&t,g,gcm_dort(&t,g,0),gizli56(b),dizi_boyut(b),dizi_boyut(b));
+        ref_artir(iv,4);
+        eğer değil ayni56(acik56(o),ref_ctr(ref_anahtar(k,0,nk/4),iv,b,4)) { ver 33; }
+        n=n+1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    // VEKTOREKLE
+    ver rastgele56(ADET);
+}

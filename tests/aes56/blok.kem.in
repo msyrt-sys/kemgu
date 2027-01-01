@@ -1,0 +1,132 @@
+// aes_xts.kem ve ref.kem.in ile aynı birimde derlenir, S-kutusuna doğrudan erişir.
+işlev kutu56(ters: mantıksal) -> mantıksal {
+    // Dilimin 64 konumuna 64 ayrı bayt. Dört geçişte 256 girdinin hepsi.
+    değişken g: tam32=0;
+    iken g<256 {
+        değişken d: Dizi<dtam64> =[0,0,0,0,0,0,0,0];
+        değişken j: tam32=0;
+        iken j<512 {
+            d[j%8]=d[j%8]|((((g+j/8)>>(j%8))&1) olarak dtam64)<<(j/8);
+            j=j+1;
+        }
+        değişken p: AesDilim=AesDilim {
+            b0:sabitsüre_olustur(d[0]),b1:sabitsüre_olustur(d[1]),b2:sabitsüre_olustur(d[2]),b3:sabitsüre_olustur(d[3]),
+            b4:sabitsüre_olustur(d[4]),b5:sabitsüre_olustur(d[5]),b6:sabitsüre_olustur(d[6]),b7:sabitsüre_olustur(d[7]),
+        };
+        eğer ters { p=aes_ters_kutu(p); } değilse { p=aes_kutu(p); }
+        değişken o: Dizi<dtam64> =[ifşa(p.b0),ifşa(p.b1),ifşa(p.b2),ifşa(p.b3),ifşa(p.b4),ifşa(p.b5),ifşa(p.b6),ifşa(p.b7)];
+        değişken i: tam32=0;
+        iken i<64 {
+            değişken x: dtam32=0;
+            j=0;
+            iken j<8 { x=x|(((o[j]>>i)&1) olarak dtam32)<<j; j=j+1; }
+            eğer x!=(ref_sub((g+i) olarak dtam32,ters)&255) { ver yanlış; }
+            i=i+1;
+        }
+        g=g+64;
+    }
+    ver doğru;
+}
+işlev dort_al56(b: Dizi<dtam8>) -> AesDort {
+    ver AesDort {
+        a0:aes_oku64(b,0),u0:aes_oku64(b,8),a1:aes_oku64(b,16),u1:aes_oku64(b,24),
+        a2:aes_oku64(b,32),u2:aes_oku64(b,40),a3:aes_oku64(b,48),u3:aes_oku64(b,56),
+    };
+}
+işlev dort_ver56(v: AesDort) -> Dizi<dtam8> {
+    değişken d: Dizi<dtam8> =dizi_olustur(64);
+    aes_yaz64(d,v.a0); aes_yaz64(d,v.u0); aes_yaz64(d,v.a1); aes_yaz64(d,v.u1);
+    aes_yaz64(d,v.a2); aes_yaz64(d,v.u2); aes_yaz64(d,v.a3); aes_yaz64(d,v.u3);
+    ver d;
+}
+// Dört blok iki yönde. b açık, c şifreli, 64'er bayt.
+işlev dort56(k: Dizi<dtam8>,b: Dizi<dtam8>,c: Dizi<dtam8>) -> tam32 {
+    değişken s: AesCizelge=aes_cizelge(sozcuk56(k));
+    eğer değil ayni56(dort_ver56(aes_dort(&s,dort_al56(b))),c) { ver 1; }
+    eğer değil ayni56(dort_ver56(aes_dort_coz(&s,dort_al56(c))),b) { ver 2; }
+    ver 0;
+}
+// Blok blok başvuru XTS'i.
+işlev ref_xts(k: Dizi<dtam8>,lba: tam64,b: Dizi<dtam8>,coz: mantıksal) -> Dizi<dtam8> {
+    değişken v: Dizi<dtam32> =ref_anahtar(k,0,4);
+    değişken w: Dizi<dtam32> =ref_anahtar(k,16,4);
+    değişken d: Dizi<dtam8> =kopya56(b);
+    değişken t: Dizi<dtam8> =[];
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) {
+        değişken j: tam32=0;
+        eğer i%512==0 {
+            t=hex56("00000000000000000000000000000000");
+            değişken no: tam64=lba+((i/512) olarak tam64);
+            iken j<8 { t[j]=((no>>(8*j)) olarak dtam32) olarak dtam8; j=j+1; }
+            ref_yerinde(w,t,0,yanlış);
+        } değilse {
+            değişken tasan: dtam32=0;
+            iken j<16 {
+                değişken x: dtam32=((t[j] olarak dtam32)<<1)|tasan;
+                t[j]=x olarak dtam8;
+                tasan=x>>8;
+                j=j+1;
+            }
+            eğer tasan!=0 { t[0]=t[0]^(0x87 olarak dtam8); }
+        }
+        j=0;
+        iken j<16 { d[i+j]=d[i+j]^t[j]; j=j+1; }
+        ref_yerinde(v,d,i,coz);
+        j=0;
+        iken j<16 { d[i+j]=d[i+j]^t[j]; j=j+1; }
+        i=i+16;
+    }
+    ver d;
+}
+işlev xts56(k: Dizi<dtam8>,lba: tam64,b: Dizi<dtam8>,c: Dizi<dtam8>) -> tam32 {
+    eşleş xts_anahtar(k) { hata(e)=>{ ver 1; } tamam(x)=>{
+        eşleş xts_bloklar(&x,lba,b,yanlış) { hata(e)=>{ ver 2; } tamam(y)=>{ eğer değil ayni56(y,c) { ver 3; } } }
+        eşleş xts_bloklar(&x,lba,c,doğru) { hata(e)=>{ ver 4; } tamam(y)=>{ eğer değil ayni56(y,b) { ver 5; } } }
+    } }
+    ver 0;
+}
+işlev kw56(kek: Dizi<dtam8>,b: Dizi<dtam8>,c: Dizi<dtam8>) -> tam32 {
+    eşleş aes_kw_coz(kek,c) { hata(e)=>{ ver 1; } tamam(y)=>{ eğer değil ayni56(y,b) { ver 2; } } }
+    c[39]=c[39]^(1 olarak dtam8);
+    eşleş aes_kw_coz(kek,c) { hata(e)=>{} tamam(y)=>{ ver 3; } }
+    ver 0;
+}
+işlev rastgele56(adet: tam32) -> tam32 {
+    değişken r: Rasgele=Rasgele {s:0x56};
+    değişken n: tam32=0;
+    iken n<adet {
+        değişken nk: tam32=4+4*ras(&değişken r,2);
+        değişken k: Dizi<dtam8> =ras_bayt(&değişken r,4*nk);
+        değişken b: Dizi<dtam8> =ras_bayt(&değişken r,64);
+        değişken c: Dizi<dtam8> =kopya56(b);
+        değişken w: Dizi<dtam32> =ref_anahtar(k,0,nk);
+        değişken i: tam32=0;
+        iken i<64 { ref_yerinde(w,c,i,yanlış); i=i+16; }
+        eğer dort56(k,b,c)!=0 { ver 31; }
+        // Arada bir 1..9 sektör, ikisinde bir 2^32 sınırını aşan LBA.
+        eğer n%64==0 {
+            k=ras_bayt(&değişken r,32);
+            değişken lba: tam64=ras(&değişken r,1000) olarak tam64;
+            eğer n%128==0 { lba=4294967296-lba%9; }
+            b=ras_bayt(&değişken r,512*(1+ras(&değişken r,9)));
+            eğer xts56(k,lba,b,ref_xts(k,lba,b,yanlış))!=0 { ver 32; }
+        }
+        n=n+1;
+    }
+    ver 0;
+}
+işlev sil56() -> mantıksal {
+    değişken c: AesCizelge=aes_cizelge(sozcuk56(hex56("000102030405060708090a0b0c0d0e0f")));
+    eğer dizi_boyut(c.k)!=88 { ver yanlış; }
+    aes_cizelge_sil(&c);
+    için x: c.k { eğer ifşa(x)!=0 { ver yanlış; } }
+    ver dizi_boyut(aes_cizelge(sozcuk56(hex56("000102030405060708090a0b0c0d0e0f1011121314151617"))).k)==0;
+}
+işlev main() -> tam32 {
+    eğer değil kutu56(yanlış) { ver 11; }
+    eğer değil kutu56(doğru) { ver 12; }
+    // VEKTOREKLE
+    eğer değil sil56() { ver 41; }
+    ver rastgele56(ADET);
+}

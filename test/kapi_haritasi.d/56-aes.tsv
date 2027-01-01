@@ -1,0 +1,4 @@
+tests/aes56/*	calistir_surucu_konak
++tests/drivers/mk/56-aes.mk	calistir_surucu_konak calistir_kapi_kayit
++drivers/kripto/aes_gcm.kem	calistir_surucu_konak
++drivers/kripto/gcm_ortak.kem	calistir_surucu_konak calistir_arm_surucu_ssh
