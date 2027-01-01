@@ -7751,3 +7751,6 @@
   Tipi bilinmiyorsa işaret kalır.
 - **Kanıt:** `cg_islev_adi_golge` (8 kabul biçimi, çıkış 42), `tc1742_g004_golge` (kapsam dışı adaş, işlev tipli bağlama:
   7 ret). Kapsam yığınıyla yapılan ilk sürüm gereksiz çıktı; D-1403 denetimi kapsamı zaten biliyor.
+- **D-1744 (omur bayrağı dizini):** `om_ta` tablosu her sorguda baştan taranıyordu; çok sayıda yapı tipiyle çağrılan genel
+  işlevde denetim kareseldi (`girdi98` generic `--check` CI'da 9,9 kat ile düştü, eşik 9). İki sorgu da `dz_ilk` dizinine
+  bağlandı. 32.000 tip: 3,85 → 0,39 sn, bellek aynı; 8.000 → 32.000 oranı 4,3.

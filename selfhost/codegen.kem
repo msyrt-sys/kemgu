@@ -960,7 +960,7 @@ yapı Ayr {
     om_ust: Dizi<tam32>; om_a: Dizi<tam32>; om_r: Dizi<tam32>;   // birleştirme kökü · kabın yaşadığı en dış derinlik · taşınan en iç derinlik
     om_ks: Dizi<tam32>; om_kd: Dizi<tam32>; om_kt: Dizi<tam32>;  // akış kaynak → hedef (tür 0: hepsi, 2: ortamsız, 3: ortam değerin içindekidir)
     om_cv: Dizi<tam32>; om_cl: Dizi<tam32>; om_ca: Dizi<tam32>; om_cn: Dizi<tam32>;   // denetim: değişken, sınır | kap, düğüm
-    om_ta: Dizi<metin>; om_tb: Dizi<tam32>;        // tip adı → omur bayrakları
+    om_ta: Dizi<metin>; om_tb: Dizi<tam32>; om_dz: Dzn;        // tip adı → omur bayrakları
     lin_tek: Dizi<tam32>;    // D-355: 1 = bağlamanın KESİN `yapı tekkez` olduğu biliniyor.
                              // 0 = tekkez<T> VEYA bilinmiyor (annotasyonsuz `değişken k =
                              // tekkez_olustur(..)` de 0) → L007 YALNIZ 1'de verilir.
@@ -44095,7 +44095,8 @@ işlev om_ad_bayrak(p: &değişken Ayr, ad: metin, gez: Dizi<metin>) -> tam32 {
     değişken i: tam32 = 0;
     değişken key: metin = ad;
     eğer (p.om_eski == 1) ve adas_var_mi(p) { key = metin_birlestir(ad, "~"); }   // iki görünümün sonucu ayrı saklanır
-    iken i < dizi_boyut(p.om_ta) { eğer metin_esit(dizi_al(p.om_ta, i), key) { ver dizi_al(p.om_tb, i); } i = i + 1; }
+    i = dz_ilk(&değişken p.om_dz, p.om_ta, key);   // [D-1744]
+    eğer i >= 0 { ver dizi_al(p.om_tb, i); }
     i = gez_bul(gez, ad);
     eğer i >= 0 { ver i | 128; }   // 128: bu sorguda görüldü
     eğer i == 0 - 1 { p.sa_geri = doğru; ver sa_kat(p, ad, 0) | 128; }
@@ -44162,8 +44163,8 @@ işlev sabit_nokta(p: &değişken Ayr, ad: metin, odak: metin, gorev: mantıksal
     değişken key: metin = metin_birlestir(metin_birlestir(ad, "#"), odak);
     eğer gorev { key = metin_birlestir(key, "!"); }
     eğer (p.om_eski == 1) ve adas_var_mi(p) { key = metin_birlestir(key, "~"); }
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.om_ta) { eğer metin_esit(dizi_al(p.om_ta, i), key) { ver dizi_al(p.om_tb, i); } i = i + 1; }
+    değişken i: tam32 = dz_ilk(&değişken p.om_dz, p.om_ta, key);   // [D-1744]
+    eğer i >= 0 { ver dizi_al(p.om_tb, i); }
     eğer p.sb_ic { ver sn_ara(p, key, ad, odak, gorev); }
     p.sb_ic = doğru;
     p.sb_k = []; p.sb_v = []; p.sb_g = []; p.sb_no = 0;
@@ -49631,7 +49632,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         tn_kip: 0, birim_tn: 0 - 1, at_d: 0, at_c: 0, at_n: [], at_e: [], at_k: [], at_b: [], at_r: [], do_d: 0, do_c: 0, do_n: [], do_e: [], do_k: [], do_t: [], do_r: [],
         na_hz: 0, na_p: [], na_x: Dzn { k: [], kap: 0, boy: 0, snr: [], son: [] },
         ao_saf: bel_bos(), saf_bel: bel_bos(), gec_cag: 0 - 1, ao_tc: 0 - 1, ao_kok: 0 - 1, ao_c: 0, ao_e: [], ao_n: [], ao_s: [],
-        uye_mod: [], uye_ad: [], gy_nd: [], sim_kok: 0 - 1, sim_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tah_gerek: 0, tahliye_R: "", tahliye_gyerel: "", aga_kok: 0 - 1, aga_im: [], tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tah_ki: [], cg_param_n: 0, tah_yig: [], tah_yn: 0, tur_bol: [], tur_yn: 0, tur_isr: "", tur_sahip: doğru, tur_kul: yanlış, tur_dongu: 0 - 1, tur_govde: 0 - 1, lam_agacta: yanlış, birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], py_acik: 0, py_sus: 0, py_yb: 0, py_olu: 0, py_b: [], py_k: [], py_ka: [], py_bn: [], py_ba: [], py_bb: [], py_fn: [], py_fa: [], py_fg: [], py_gor: [], py_fm: [], py_bas: [], py_ea: [], py_es: [], py_ic: [], py_gt: [], py_tur: [], py_tas: [], py_yl: [], py_don: [], py_vt: [], dg_ver: [], dg_yeni: [], dg_fn: [], dg_ft: [], dg_fa: [], dg_fo: [], py_cag: [], py_fc: [], py_fs: [], py_fr: [], dg_borc: 0, dg_tn: [], dg_tt: [], dg_mod: 0, dg_tani: [], dg_ky: [], dg_ks: [], dg_kk: [], om_d: 0, om_c: 1, om_var: yanlış, yk_b: [], yk_n: [], yk_t: [], yk_e: [], yk_l: [], yk_i: [], yk_s: [], om_e: [], om_ic: [], om_sev: [], om_id: [], om_ust: [], om_a: [], om_r: [], om_ks: [], om_kd: [], om_kt: [], om_cv: [], om_cl: [], om_ca: [], om_cn: [], om_q: [], om_y: [], om_ov: [], om_oc: [], om_ot: [], om_ct: [], om_kd_tip: "", om_sv: [], om_sk: [], om_sa: [], om_sq: [], om_ta: [], om_tb: [], cdn_i: [], cdn_t: [], snap_tuk: [], snap_maske: [], lin_siz: [], lin_lam: 0, lin_lam_sn: 0 - 1, lin_yt: [], lin_yc: [], lin_hedef: 0 - 1, lin_oku: 0 - 1, lin_lam_alir: 0 - 1, lin_ad_izin: 0 - 1, kd_kotu: yanlış, lin_lam_izin: 0 - 1, snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
+        uye_mod: [], uye_ad: [], gy_nd: [], sim_kok: 0 - 1, sim_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tah_gerek: 0, tahliye_R: "", tahliye_gyerel: "", aga_kok: 0 - 1, aga_im: [], tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tah_ki: [], cg_param_n: 0, tah_yig: [], tah_yn: 0, tur_bol: [], tur_yn: 0, tur_isr: "", tur_sahip: doğru, tur_kul: yanlış, tur_dongu: 0 - 1, tur_govde: 0 - 1, lam_agacta: yanlış, birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], py_acik: 0, py_sus: 0, py_yb: 0, py_olu: 0, py_b: [], py_k: [], py_ka: [], py_bn: [], py_ba: [], py_bb: [], py_fn: [], py_fa: [], py_fg: [], py_gor: [], py_fm: [], py_bas: [], py_ea: [], py_es: [], py_ic: [], py_gt: [], py_tur: [], py_tas: [], py_yl: [], py_don: [], py_vt: [], dg_ver: [], dg_yeni: [], dg_fn: [], dg_ft: [], dg_fa: [], dg_fo: [], py_cag: [], py_fc: [], py_fs: [], py_fr: [], dg_borc: 0, dg_tn: [], dg_tt: [], dg_mod: 0, dg_tani: [], dg_ky: [], dg_ks: [], dg_kk: [], om_d: 0, om_c: 1, om_var: yanlış, yk_b: [], yk_n: [], yk_t: [], yk_e: [], yk_l: [], yk_i: [], yk_s: [], om_e: [], om_ic: [], om_sev: [], om_id: [], om_ust: [], om_a: [], om_r: [], om_ks: [], om_kd: [], om_kt: [], om_cv: [], om_cl: [], om_ca: [], om_cn: [], om_q: [], om_y: [], om_ov: [], om_oc: [], om_ot: [], om_ct: [], om_kd_tip: "", om_sv: [], om_sk: [], om_sa: [], om_sq: [], om_ta: [], om_dz: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, om_tb: [], cdn_i: [], cdn_t: [], snap_tuk: [], snap_maske: [], lin_siz: [], lin_lam: 0, lin_lam_sn: 0 - 1, lin_yt: [], lin_yc: [], lin_hedef: 0 - 1, lin_oku: 0 - 1, lin_lam_alir: 0 - 1, lin_ad_izin: 0 - 1, kd_kotu: yanlış, lin_lam_izin: 0 - 1, snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
         th_kod: [], th_sat: [], th_sut: [], t043_node: [], tasma_node: [], neg_lit: 0,
         tf_cagri: [], tf_bas: [], tf_say: [], tf_tip: [],
         fg_ad: [], fg_gb: [], fg_gs: [], fg_dn: [], fg_nd: [], gp_bl: [], mk_ad: [], cagri_hedef: 0 - 1, ts_ad: [], ts_tip: [], ts_n: 0
