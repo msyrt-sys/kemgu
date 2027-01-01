@@ -7248,7 +7248,7 @@
 - 2026-12-29 D-1389 (ölçüm aracı): `bolge_yonlendirme`nin sayımı D-1371'in `kdl_bolge_ayir(ptr null, 1)` panik çağrılarını tahsis sayıyordu. Panik sayılmaz; hapsedilmiş tahsisin, aynı işlevde `kdl_bolge_serbest` ile bırakılan bölgede olduğu ayrıca sınanır.
 - 2026-12-29 D-1390 (dil tanımı): `sorular134` S13 artık geçerli program. Kural kaybolmadı; D-1351 (DT-TIP-002.06) işlecin altındaki literali bağlamla tipler, `tc203_03` bunu sınıyor.
 - [ ] G411 [S] (YANLIŞ RET, eski): `&G { v: -42 }` işlev değerinin argümanıyken T001 (`|p: &G<tam64>|`, `fs[0](..)`, `k.f(..)`, `h = g; h(..)`); `krg(&G { v: -42 })` ile geçer.
-- [ ] G412 [S] (GEÇERSİZ IR ve SESSİZ yanlış değer, eski; 114'te de var): hemen çağrılan kapanışın gövdesi `bir()`li kurucuysa beklenen tip gövdeye inmez. `m: G<tam64> = (|| G { v: bir(), s: 9 })()` ve `değer(bir())`, `[bir()]` geçersiz IR; `d: Dizi<&G<tam64>> = [(|| kim(&G { v: bir(), s: 9 }))()]` yanlış değer okur.
+- [x] (✓ D-1746) G412 [S] (GEÇERSİZ IR ve SESSİZ yanlış değer, eski; 114'te de var): hemen çağrılan kapanışın gövdesi `bir()`li kurucuysa beklenen tip gövdeye inmez. `m: G<tam64> = (|| G { v: bir(), s: 9 })()` ve `değer(bir())`, `[bir()]` geçersiz IR; `d: Dizi<&G<tam64>> = [(|| kim(&G { v: bir(), s: 9 }))()]` yanlış değer okur.
 - [x] (✓ D-1392) G413 [S] (YANLIŞ RET, eski): `c: seçimlik<Dizi<Kutu<dtam64>>> = değer([Kutu { v: 0 }, Kutu { v: 3277338514318600375 }])` T043; tek öğeli dizi ve `Kutu { v: [..] }` geçer (`uretken --tohum 2349`, `50096`).
 - [ ] G414 [T] (üretici kusuru): `uretken --karma --red --tohum 1667` ihlali, bütün kolları `ver` eden `eşleş`ten sonraya, ölü koda koyuyor; denetleyici orada L002 vermez, üretken bunu KABUL sayar.
 - [ ] G415 [S] (YANLIŞ RET, eski): genel sabitin kapanışında `eşleş` deseninin bağladığı `b` (yapının tam32 alanı) için `b olarak tam64` E003 alıyor; aynı modülde `b: tekkez<T>` parametreli bir işlev var, ada göre onun tipi bulunuyor olabilir (kök ölçülmedi; `uretken --karma --tohum 40131`).
@@ -7257,7 +7257,7 @@
 - 2026-12-29 D-1393 (YANLIŞ RET; D-1377 ile doğmuştu): kaçış çözümlemesi, argümanın kendisinden çıkmayan tip terimini (`hata("")`, `|a| tamam(q)`) çağrının verdiği tiple tamamlar. Bilinmeyen terim "kapanış taşıyabilir" sayıldığı için `f(hata(""), |a| tamam(q))` G006 alıyordu (`uretken --karma --tohum 5001050`, `6000637`). Kaçan ikizler G006 kalır: `tc216_04`, `tc216_05`.
 - 2026-12-29 (ölçüm aracı): `uretken_karma`nın sonsuz döngü çıkışı, bloğun kendi bildirdiği adın arkasında kalınca yanlış bağlamayı kullanıyordu; program geçersizdi (`1420259` T021, `1421126` T020), derleyici haklıydı. Çıkış artık bloğun başına konur.
 - [ ] G416 [S] (YANLIŞ RET, bilerek): `uygula<A> C<A>` (`C`nin yükünde kap var) gövdesinde `A` yakalayan kapanışla `kendin` aynı generic çağrıya verilince G006: `f6(|a: tam32| { değişken s = q; ver C::K; }, kendin)`. `al(kendin)` biçimi 114'te kabul ediliyordu, `koy(ayni(d), &n)` kaçışını kapatan D-1357 onu da kapsar (`uretken --karma --tohum 7000003`). Eskiler: `1420111`, `5000174`, `5001081`, `6000270`, `6000532`, `6000604`, `6000969`, `6001079`, `7000647`, `7001114`, `7001171`, `7001469`; kökleri tek tek ayrılmadı.
-- [ ] G417 [S] (YANLIŞ RET, eski): `e: Li<..> = kc(|| Li { d: [[]], .. })` (kc generic) T014 + T043; beklenen tip kapanışın gövdesindeki kurucuya inmiyor (G412 ile aynı kök olabilir, ölçülmedi).
+- [x] (✓ 01.01 ölçüldü: güncel derleyicide kabul, doğru değer) G417 [S] (YANLIŞ RET, eski): `e: Li<..> = kc(|| Li { d: [[]], .. })` (kc generic) T014 + T043; beklenen tip kapanışın gövdesindeki kurucuya inmiyor (G412 ile aynı kök olabilir, ölçülmedi).
 - 2026-12-29 D-1394 (güvenlik, YANLIŞ KABUL, eski): yöntemin kendi tip parametresi bileşik tipin içindeyse (`a: Dizi<U>`, `-> Dizi<U>`) hiç sorulmuyordu; `n.ek(dm, x)` metin dizisine sayı koyuyordu.
   Argüman, dönüş, gövde isteği (T053/T003), gizlilik ve lineerlik artık serbest işlevle aynı yerden sorulur (`tam_baglar`, `generic_arg_sor`). Özellik varsayılanı, modülden gelen yöntem ve `uygula Ku<tam32>` dâhil.
   Sonuncusunun yöntemi hiç bulunamıyordu (`metot_dugum_hep`); düzelince G324'ün yanlış G006'larından biri kalktı (`inceleme/6/t02`: açık → kabul 42). `tc217_01/02/07/08`, `cg_yontem_bilesik`, `ana_d1394_yontem(_hata)`.
@@ -7311,7 +7311,7 @@
 - [ ] (kısmen ✓ D-1483, D-1484; kalan G480) G442 [S] (YANLIŞ RET, eski): `için`/`eşleş` adına yerelin adresini atamak dizinin öğesine yazma sayılıyor (G006); `pp = &p; ver *pp;` ve `ver p.al();` (`al(&kendin) -> &tam32`, `p: &S`) G006; `&değişken (*r).a` ve `(*r).artir()` (`r: &değişken S`) T022.
 - [x] (✓ D-1481, D-1482) G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
 - [ ] G442 [S] (YANLIŞ RET, eski): `için`/`eşleş` adına yerelin adresini atamak dizinin öğesine yazma sayılıyor (G006); `pp = &p; ver *pp;` ve `ver p.al();` (`al(&kendin) -> &tam32`, `p: &S`) G006.
-- [ ] G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
+- [x] (✓ D-1481, D-1482; yinelenen satır, 01.01 yeniden ölçüldü: -O0 ve -O2 doğru değer) G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
 - [ ] G444 [S] (tanım sorusu): `r: &S` üzerinden alınan dizi (`q = r.b; q[0] = 9;`, `eşleş r { S { a, b } => { b[0] = 9; } }`) çağıranın öğesini değiştiriyor. Tanım dizinin paylaşıldığını söylüyor, `&T`nin bunu kapsayıp kapsamadığını söylemiyor.
 - 2026-12-29 (özellik, tip sınırı, `kendin`, işlev değeri; `build/g23`, Gemini 23'ün 56 programı) D-1412 (güvenlik, YANLIŞ KABUL, eski): `uygula<T> Dizi<T>`, `seçimlik<T>`, `K<Dizi<T>>` gövdesinde `kendin` tipsizdi, `ver kendin;` başka tipe geçiyordu.
   D-1413: varsayılan gövdede `kendin` yalnız kendisiyle aynı bilinmeyen tiptir ve yalnız kendi özelliğinin yöntemlerini taşır (T020/T007). `tc219_01…03`, `cg_ozellik_kendin`.
@@ -7781,3 +7781,11 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+- **D-1746 (hemen çağrılan kapanış; G412):** `m: G<tam64> = (|| G { v: bir() })()` geçersiz IR, `f((|| bir())())` (x: kesirli64) sessiz yanlış
+  değer veriyordu: kapanış i32 döndürüyordu. Çağrının beklenen tipi artık kapanışın dönüş tipidir (`yerinde_kapanis_bagla`); gövdenin tipi kendinden
+  belliyse değişmez. İkinci kök: `|| bir()` ve `|| değer(..)` boş döndürüyor sayılıyordu (`bos_cagri_mi`). Bu yüzden `uy(|| bir(), y)`de T boş
+  oluyor ve y 32 bite kırpılıyordu; `cg_birim_baglama`nın IR'ı bu nedenle değişti. 5.773 dosyada başka tanı ya da IR farkı yok. Beş ayrı bozmanın
+  beşinde de `cg_tc1746_yerinde_kapanis` kırmızı.
+- [ ] **G748 [S] (GEÇERSİZ IR, eski):** bağlamsız kapanış tam32'ye kapanır ama denetleyici tipini açık bırakır: `f = || G { v: bir() }` sonrasında
+  `m: G<tam64> = f()` ve `f = || değer(bir()); m: seçimlik<tam64> = f()` kabul edilir, clang reddeder. Yol: bildirimsiz bağlamada T001
+  (`f = || bir()` için D-1287 bunu yapıyor).

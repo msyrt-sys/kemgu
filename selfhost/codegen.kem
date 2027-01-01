@@ -10676,7 +10676,7 @@ işlev kapanis_tn(p: &değişken Ayr, n: tam32) -> tam32 {
 }
 // Değer döndürmeyen işlevin çağrısı mı?
 işlev bos_cagri_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
-    eğer dizi_al(p.a_tk, n) != TK_CAGRI { ver yanlış; }
+    eğer (dizi_al(p.a_tk, n) != TK_CAGRI) veya birim_deger_mi(p, n) veya cagri_adi_mi(p, n, "değer") veya cagri_adi_mi(p, n, "tamam") veya cagri_adi_mi(p, n, "hata") { ver yanlış; }   // `|| bir()` değer döndürür; `f((|| bir())())`te kesirli64 yere i32 gidiyordu
     değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
     değişken fn: tam32 = fn_dugum_bul(p, cagri_hedef_coz(p, h));
     eğer fn >= 0 { ver metin_esit(islev_donus_tip(p, fn), "void"); }
@@ -10693,9 +10693,18 @@ işlev kapanis_donus_tn(p: &değişken Ayr, lam: tam32) -> tam32 {
 işlev kapanis_govde_donus_tn(p: &değişken Ayr, lam: tam32) -> tam32 {
     değişken t: tam32 = kapanis_donus_tn(p, lam);
     eğer t >= 0 { ver t; }
-    değişken k: tam32 = kapanis_tn(p, lam);
+    değişken k: tam32 = kapanis_dogal_tn(p, lam);
     eğer k < 0 { ver 0 - 1; }
     ver son_cocuk(p, k);
+}
+işlev kapanis_dogal_tn(p: &değişken Ayr, lam: tam32) -> tam32 {   // [D-1746] bağlamsız `|| G { v: bir() }`: tipi yalnız `bir()`den çıkan gövde tam32'dir
+    değişken k: tam32 = kapanis_tn(p, lam);
+    eğer k >= 0 { ver k; }
+    değişken e: tam32 = p.tn_kip;
+    p.tn_kip = 3;
+    k = kapanis_tn(p, lam);
+    p.tn_kip = e;
+    ver k;
 }
 işlev gecici_bagla(p: &değişken Ayr, ad: metin, tn: tam32) -> tam32 {
     cg_var_ekle(p, ad, "", "", "", "");
@@ -11381,6 +11390,7 @@ işlev lit_bagla(p: &değişken Ayr, v: tam32, tip: tam32) -> tam32 {
     eğer (k == TK_CAGRI) veya (k == TK_YOL) veya ((k == TK_LAMBDA) ve (dizi_al(p.a_tk, tn) == TK_TIP_ISLEV) ve (dizi_al(p.a_cs, tn) > 0)) {
         lb_yaz(p, v, stn);
     }
+    eğer k == TK_CAGRI { yerinde_kapanis_bagla(p, dizi_al(p.cocuk, cb), tip, stn); }
     eğer (k == TK_CAGRI) ve (cs >= 2) {
         değişken h: tam32 = dizi_al(p.cocuk, cb);
         eğer dizi_al(p.a_tk, h) == TK_TANIMLAYICI {
@@ -11402,6 +11412,33 @@ işlev lit_bagla(p: &değişken Ayr, v: tam32, tip: tam32) -> tam32 {
         }
     }
     ver 0;
+}
+// [D-1746] Hemen çağrılan kapanış (`m: G<tam64> = (|| G { v: bir() })()`): çağrının beklenen tipi kapanışın dönüş tipidir. Gövdenin tipi
+// kendinden çıkmıyorsa ya da gövde kurucuysa (`hata("a")`nın öbür yanı görünmez) bağlanır; kapanış i32 döndürüyordu.
+işlev yerinde_kapanis_bagla(p: &değişken Ayr, l: tam32, tip: tam32, ham: tam32) -> tam32 {
+    eğer dizi_al(p.a_tk, l) != TK_LAMBDA { ver 0; }
+    eğer lb_bul(p, l) >= 0 { ver 0; }
+    değişken g: tam32 = son_cocuk(p, l);
+    eğer dizi_al(p.a_tk, g) == TK_BLOK { g = lam_ilk_ver(p, g); eğer g >= 0 { eğer dizi_al(p.a_cs, g) == 0 { ver 0; } g = son_cocuk(p, g); } }
+    eğer g < 0 { ver 0; }
+    değişken r: tam32 = tip;
+    eğer (dizi_al(p.a_tk, g) != TK_TEKLI) ve (kurucu_dugumu(p, g) >= 0) { r = ham; } değilse {
+        değişken e: tam32 = p.tn_kip;
+        p.tn_kip = 1;   // literale ve `bir()`e bağlı tip kanıt sayılmaz (`kim(G { v: bir() })`)
+        değişken k: tam32 = kapanis_tn(p, l);
+        p.tn_kip = e;
+        eğer k >= 0 { ver 0; }
+    }
+    değişken kl: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, l) - 1 {
+        değişken pt: tam32 = kapanis_param_tip(p, l, i);
+        eğer pt < 0 { ver 0; }
+        dizi_ekle(kl, pt);
+        i = i + 1;
+    }
+    dizi_ekle(kl, r);
+    ver lb_yaz(p, l, tn_uret(p, l, "TIP_ISLEV", "", kl));
 }
 // `at` tip düğümü `yad<..>` bildiriminin içinden gelir; `rt` (kullanım) argümanlarıyla ikame. Çözülemezse -1.
 işlev tn_sahip_ikame(p: &değişken Ayr, yad: metin, rt: tam32, at: tam32) -> tam32 {
@@ -19033,7 +19070,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         // `z: işlev() -> tam8 = f(|| 300)`da f'nin argümanı da tam8 dönüyordu.
         değişken lret: metin = "";
         eğer kapanis_donus_tn(p, idx) >= 0 { lret = ll_ic_tip(p, dizi_al(p.lb_tn, idx)); }   // [D-1023] argümandaki kapanış
-        eğer metin_esit(lret, "") { lret = ll_ic_tip(p, kapanis_tn(p, idx)); }   // bildirilen tip yok: gövdeden
+        eğer metin_esit(lret, "") { lret = ll_ic_tip(p, kapanis_dogal_tn(p, idx)); }   // bildirilen tip yok: gövdeden
         eğer metin_esit(lret, "") { lret = "i32"; }
         p.son_lam_ret = lret;   // çağrı yeri AYNI tipi görmeli (cg_aic'e yazılır)
         dizi_ekle(p.lam_node, idx);
