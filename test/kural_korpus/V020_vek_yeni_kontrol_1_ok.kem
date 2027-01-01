@@ -1,0 +1,2 @@
+// OK 1091172762
+işlev f(a: vektör<dtam8, 16>, b: vektör<tam32, 4>, m: vektör<mantıksal, 4>) { vektor_maske(m); }

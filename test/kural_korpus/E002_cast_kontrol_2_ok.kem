@@ -1,2 +1,2 @@
-// OK 1387698025
-işlev f(a: Dizi<tam32>, b: metin) { a; }
+// OK 632399871
+işlev f(x: Dizi<tam32>) { x olarak Dizi<tam32>; }

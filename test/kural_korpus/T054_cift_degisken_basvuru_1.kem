@@ -1,0 +1,2 @@
+// RET T054 2 102 574528837
+işlev f(x: tam32) { değişken q = |a: &değişken tam32, b: &değişken tam32| 1; q(&değişken x, &değişken x); }

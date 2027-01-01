@@ -182,7 +182,7 @@ def isaretle(s):
         # RT005 konumu kayıt sonrasında yeniden yazılabiliyor. Kaydırmayı
         # tekilleştirme bittikten sonra yalnız çıktı işlemlerine uygula.
         if f in ("tani_listesi_yaz", "tani_insan_listesi"):
-            bas = maske.index("eğer değil tekrar", im.end(), son)
+            bas = re.compile(r"eğer (değil tekrar|tani_tekrar\()").search(maske, im.end(), son).start()
             for m in re.compile(r"dizi_al\((sat|sut), i\)").finditer(maske, bas, son):
                 ek(m.start(), "k95konum(")
                 ek(m.end(), ', "satir")' if m[1] == "sat" else ', "sutun")')

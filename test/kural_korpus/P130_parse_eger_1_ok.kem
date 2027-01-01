@@ -1,0 +1,2 @@
+// OK 430006018
+işlev f(x: tam32) -> tam32 { değişken r: tam32 = 0; eğer x > 0 { r = 1; } değilse { değişken y: tam32 = 2; r = y; } ver r; }

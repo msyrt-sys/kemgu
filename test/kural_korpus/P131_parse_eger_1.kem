@@ -1,0 +1,2 @@
+// RET P131 2 88 409154869
+işlev f(x: tam32) -> tam32 { değişken r: tam32 = 0; eğer x > 0 { r = 1; } else { r = 2; } ver r; }

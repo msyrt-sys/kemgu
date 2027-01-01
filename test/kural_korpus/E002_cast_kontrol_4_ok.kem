@@ -1,0 +1,2 @@
+// OK 1288831690
+işlev f(a: Dizi<tam32>, b: metin) { a; }
