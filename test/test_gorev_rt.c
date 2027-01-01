@@ -368,12 +368,20 @@ static void test_birlestirme_sahibi(void) {
 }
 
 /* Biten görevin yuvasını alan yeni görev, birleştirilmemiş bölgenin sahibi olmamalı: birleştiren de onu sahiplenecek. */
+static _Atomic int bitmis_hazir;
+static int64_t isci_bitmis(void *rho) {
+    rho_a = rho;
+    atomic_store(&bitmis_hazir, 1);
+    return 0;
+}
 static int64_t isci_bitmis_sor(void *rho) { (void)rho; return kdl_bolge_bu_is_parcacigi((KdlBolge *)rho_a); }
 static void test_bitmis_gorev_sahipsiz(void) {
     int n = 0;
     for (int i = 0; i < 10; i++) {
-        KdlGorevOpak *g = kdl_gorev_basla_kapanis(isci_dizi_ver, NULL, NULL, 0);
-        kisa_bekle(5);   /* biter; yuvası boşalır */
+        atomic_store(&bitmis_hazir, 0);
+        KdlGorevOpak *g = kdl_gorev_basla_kapanis(isci_bitmis, NULL, NULL, 0);
+        bekle_en_az(&bitmis_hazir, 1);   /* önceki turun bölgesi sorulmasın */
+        kisa_bekle(5);   /* yuvası çoğu turda boşalır; boşalmadıysa da beklenen aynıdır */
         n += (int)kdl_gorev_birlestir(kdl_gorev_basla_kapanis(isci_bitmis_sor, NULL, NULL, 1));
         n += kdl_bolge_bu_is_parcacigi((KdlBolge *)rho_a);
         (void)kdl_gorev_birlestir(g);

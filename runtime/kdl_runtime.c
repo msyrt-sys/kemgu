@@ -1572,13 +1572,8 @@ uint64_t kdl_os_rastgele(void) {
 /* [D-838] E4k-A3a: --tahliye döngüsü açılınca 1 (derleyici üretir); elle kurulmuş (bolge = 0) başlık küresel bölgeden büyür.
  * [D-1786] Atomik: her görev kendi döngüsüne girerken yazar. Yalnız 0'dan 1'e döner; arkasında yayımlanan veri yok, sıra gerekmez. */
 static KDL_SAYAC_T kdl_tahliye_acik = 0;
-#if __STDC_HOSTED__ && !defined(__STDC_NO_ATOMICS__)
-#  define kdl_tahliye_etkin (atomic_load_explicit(&kdl_tahliye_acik, memory_order_relaxed) != 0)
+#define kdl_tahliye_etkin (atomic_load_explicit(&kdl_tahliye_acik, memory_order_relaxed) != 0)
 void kdl_tahliye_etkinlestir(void) { if (!kdl_tahliye_etkin) atomic_store_explicit(&kdl_tahliye_acik, 1, memory_order_relaxed); }
-#else
-#  define kdl_tahliye_etkin (kdl_tahliye_acik != 0)
-void kdl_tahliye_etkinlestir(void) { kdl_tahliye_acik = 1; }
-#endif
 #define KDL_TAHLIYE_ETKIN_VAR 1
 #include "kdl_dizi.inc"
 

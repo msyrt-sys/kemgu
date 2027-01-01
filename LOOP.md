@@ -7796,6 +7796,4 @@
   Bütün büyüme yolları (`dizi_ekle`, satır içi `@kdl.*`, kapasite, alan ve iç dizi) tek soruya iner (`kdl_dizi_buyume_bolgesi`); metin hep çağıranın bölgesinde.
   Çekirdekte kusur yok: `kem_bolge_sahiplen` D-1060'tan beri sahipliği devrediyor. Kapı `calistir_gorev_sahip` (5 program; ASan, TSan, 3 bozma).
 - 2027-01-01 D-1786 (G795; yarış): `kdl_tahliye_etkin` gevşek atomik; yalnız 0 iken yazılır.
-- [ ] G796 [S] (YARIŞ, desteklenmeyen hedef): `__STDC_NO_THREADS__` tanımlayan derleyicide (macOS, MSVC üçlüsü) `KDL_SAYAC_IP` kapalıdır, her iş parçacığı her bölgenin
-  sahibi sayılır: G793 orada sürer (`kdl_bolge.h:86`). O hedefler açılacaksa iş parçacığı değişkeni `_Thread_local`den bağımsız denetlenmeli ya da görev derleme hatası olmalı.
-- [ ] G797 [S] (YANLIŞ RET): döngüde alınan dizi olduğu gibi iletilemiyor: `d = kanal_al(a); kanal_gönder(k, d);` L002 veriyor (her turda yeni dizi). `kanal_gönder(k, [d[0]])` geçer.
+- [ ] G796 [S] (YANLIŞ RET): döngüde alınan dizi olduğu gibi iletilemiyor: `d = kanal_al(a); kanal_gönder(k, d);` L002 veriyor (her turda yeni dizi). `kanal_gönder(k, [d[0]])` geçer.
