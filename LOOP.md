@@ -7836,7 +7836,7 @@
 - **D-1752 (G792, veri yarışı):** `görev_başlat(|| d)` birleştirilince gelen dizi `d`nin kendisidir; ikinci ad olarak izlenmediği için iki görev aynı diziye yazabiliyordu. Kapanış
   nesnesi artık gövdesinin verebileceği ESKİ nesneleri taşır, `görev_birleştir` ve çağrı sonucu onlara bağlanır; gövdede kurulan dizi yenidir. Yan kazanç: `f = || kop(d); e = f()`
   artık yanlış reddedilmiyor. Kanıt: 16 ret biçimi, 42 dönen geçerli dosya, 14 sabotajın 14'ü kırmızı; 5.891 dosyada fark yalnız yeni örneklerde.
-- [ ] **G754 [M] (veri yarışı, eski; D-1752'nin kalanı):** gövdesi bilinmeyen işlevin sonucu görevde ikinci ad sayılmıyor: `görev_başlat(|| m::al(d))` (`al` argümanını döndürür),
+- [ ] **G758 [M] (veri yarışı, eski; D-1752'nin kalanı):** gövdesi bilinmeyen işlevin sonucu görevde ikinci ad sayılmıyor: `görev_başlat(|| m::al(d))` (`al` argümanını döndürür),
   özyineleme ve parametreden ya da alandan gelen işlev değeri (`görev_başlat(s.f)`). Hepsini reddetmek geçerli `görev_başlat(|| m::kop(d))`yi (yeni dizi) de reddederdi. Yol: modül
   imzasıyla taşınan "sonuç hangi parametreye ulaşabilir" özeti.
 - **D-1753 (G791, tüketilmiş değeri okuyan kapanış):** `f = || p.bak(); imha(p); f()` kabul ediliyordu (yetkide CP005 yoktu). Kapanış, tüketmeden andığı lineer bağlamalara bağlanır
@@ -7844,10 +7844,20 @@
   kuralı yok: DT-BEL-002 eski adın metodunu zaten yasaklıyor. Ölü kapanışın yanındaki alan ve öğe okunabilir; `p` yeniden dolunca yeni kapanış geçerlidir. Kanıt: 34 ret biçimi, 42
   dönen geçerli dosya, 37 sabotajın 37'si kırmızı; 5.893 dosyada fark yalnız yeni örneklerde, iki çekirdeğin IR'ı aynı. İç blokta yapılan tam atama eski bağı silmez (tutucu ret).
 - [ ] **G755 [S] (eski; D-1753'ün kalanı):** ölü kapanış taşıyan YAPI, gövdesi görünmeyen (başka modüldeki) işleve verilirse sorulmuyor: `m::kos(s)`, `kos(s) { ver (s.f)(); }`. Hepsini
-  reddetmek yalnız `s.n` okuyan `m::oku(s)`yi de reddederdi. Yol: G754'teki modül özeti.
+  reddetmek yalnız `s.n` okuyan `m::oku(s)`yi de reddederdi. Yol: G758'teki modül özeti.
 - [ ] **G756 [S] (yetki, eski):** kısmi taşımadan sonra metot çağrısı sorulmuyor: `geri_al(p.y); p.bak()`, `bak` `kendin.y`yi kullanıyorsa geri alınmış yetkiyle bölge alınıyor (koşar, 9).
   Yalnız `kendin.n` okuyan metot geçerlidir; ayrım için metot gövdesinin dokunduğu lineer alanlar gerekir. Aynı şeyi yakalayan kapanış da (`|| p.bak()`) bu yüzden kabul ediliyor.
 - **D-1754 (G794, yükü yapı literali olan kurucu):** `s = değer(P { .. })` lineer sayılmıyordu: `tam_ifade` literal yükü `?` bırakıyor, aynı yetki iki kez geri alınabiliyor, hiç
   tüketilmeyen değer L001 almıyordu. Lineerlik soran yerler artık yükün tipini literalden okur (`lin_tipi`): bağlama, `eşleş`, tek başına deyim, yapı alanı, `*x = ..` ve dizi;
   `[hiç, değer(P { .. })]`da ilk öğeyle yetinilmez (ad yükünde de sessizdi). Yeni dil kuralı yok (DT-BEL-002). Kanıt: 37 ret biçimi (generic ve kapanış dâhil; modülden gelen `P`
   elle sınandı), 42 dönen geçerli dosya, 9 sabotajın 9'u kırmızı; 5.895 dosyada fark yalnız yeni ret örneğinde, iki çekirdeğin IR'ı aynı.
+- **D-1767 (G754, çıkmayan terim bilinen terimi düşürmez):** `al(kh("x"))`de `K<T, E>`nin `T`si hiçbir yerden çıkmayınca üretici BİLİNEN `E`yi de atıp dıştaki çağrıyı `al$i32$i32`
+  olarak özelleştiriyordu: denetimden geçen program 139 ya da sessiz yanlış değer veriyordu. Argüman çağrısının tipi artık parça parça eşlenir (`K<?, metin>`, `kismi_tn`): bilinen terim
+  bağlar, `?` bağlamaz; hiçbir yerden çıkmayan terim, bu konumda bugün de geçerli olan tam32 varsayımını alır (`eksik_bagla`). Bu varsayımı T014 yapmak G481'in açık dil kararıdır,
+  dokunulmadı; `değişken r = kh("x");` T014 vermeyi sürdürür. `iki(kh("x"), kd(b))` de düzeldi (T ikinci argümandan; 2^33 kırpılıyordu).
+  Kanıt: 57 biçimli dosya -O0 ve -O2'de 42 (modüller arası elle sınandı); kurala özgü 4 sabotajın 4'ü kırmızı; 5.897 dosyada fark yalnız yeni örnekte, iki çekirdeğin IR'ı aynı.
+- [ ] **G757 [S] (gürültülü, eski):** çıkmayan terimli çağrının sonucu zincirde indislenirse üretici duruyor: `dz(b)[0].h` (`dz<T, E>(e: E) -> Dizi<K<T, E>>`), "dizinin oge tipi
+  bilinmiyor". `--check` kabul ediyor, derleme hatayla bitiyor; ada tiple bağlamak çalışıyor. G422 ile aynı aile (`al(K { d: hiç, h: değer(b) })`).
+- [ ] **G759 [M] (ÇÖKME 139, eski):** tahliye her turda koşunca (`KEMGU_TAHLIYE_ESIK=0`) `kdl_tahliye_dizi` (`kdl_runtime.c:3174`) geçersiz dizi başlığı okuyor. Yeniden üretim:
+  `tools/derleme/uretken.py --karma --tohum 91360 --adet 8 --demet 8 --yol O2 --sakla`; çökme `f8_4` içinde (`dizi_ekle(p15.y[0], ..)`, sonra `ver p15`). Varsayılan eşikte ve 1000'de 42.
+  D-1750 derleyicisinde de var; elle küçültülen program çökmedi, kök neden izlenmedi. Aynı koşuda tohum 91192 geçerli programa G006 veriyor (YANLIŞ RET şüphesi, incelenmedi).
