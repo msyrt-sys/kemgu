@@ -7833,3 +7833,9 @@
   `k.a = ..` görülmediği için eski sınır kullanılıyor, panik de kayboluyordu. Artık yolun her öneki sorulur (`onl_yol_yazilir`). Öbür kestirmeler (`mon_*`, `iki_kapi`, `maske_*`,
   `dz_*`, `glg_*`, `kal_*`, `srt_*`, döngü bölgesi) tam yapı ataması, `eşleş` bağlaması, `&değişken` çağrısı ve iç içe alanla okundu ve sınandı: kusur yalnız buradaydı.
   Kanıt: iki sabotaj kırmızı; 2.200 rastgele döngü programı Python kâhiniyle aynı (eski derleyici aynı üreteçte 20'de 4 yanlış).
+- **D-1752 (G792, veri yarışı):** `görev_başlat(|| d)` birleştirilince gelen dizi `d`nin kendisidir; ikinci ad olarak izlenmediği için iki görev aynı diziye yazabiliyordu. Kapanış
+  nesnesi artık gövdesinin verebileceği ESKİ nesneleri taşır, `görev_birleştir` ve çağrı sonucu onlara bağlanır; gövdede kurulan dizi yenidir. Yan kazanç: `f = || kop(d); e = f()`
+  artık yanlış reddedilmiyor. Kanıt: 16 ret biçimi, 42 dönen geçerli dosya, 14 sabotajın 14'ü kırmızı; 5.891 dosyada fark yalnız yeni örneklerde.
+- [ ] **G754 [M] (veri yarışı, eski; D-1752'nin kalanı):** gövdesi bilinmeyen işlevin sonucu görevde ikinci ad sayılmıyor: `görev_başlat(|| m::al(d))` (`al` argümanını döndürür),
+  özyineleme ve parametreden ya da alandan gelen işlev değeri (`görev_başlat(s.f)`). Hepsini reddetmek geçerli `görev_başlat(|| m::kop(d))`yi (yeni dizi) de reddederdi. Yol: modül
+  imzasıyla taşınan "sonuç hangi parametreye ulaşabilir" özeti.

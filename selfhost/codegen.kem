@@ -943,6 +943,7 @@ yapı Ayr {
     py_b: Dizi<tam32>; py_k: Dizi<tam32>; py_ka: Dizi<metin>; py_bn: Dizi<tam32>; py_ba: Dizi<metin>; py_bb: Dizi<tam32>;
     py_fn: Dizi<tam32>; py_fa: Dizi<metin>; py_fm: Dizi<tam32>; py_bas: Dizi<metin>; py_fg: Dizi<tam32>; py_gor: Dizi<tam32>;
     py_ea: Dizi<metin>; py_es: Dizi<Dizi<tam32>>; py_ic: Dizi<Dizi<tam32>>; py_gt: Dizi<Dizi<tam32>>; py_tur: Dizi<tam32>;
+    py_dr: Dizi<Dizi<tam32>>; py_dk: Dizi<Dizi<tam32>>; py_yk: Dizi<Dizi<tam32>>;   // [D-1752] kapanışın verebileceği eski nesneler · kesin olanları (tutamaçta da) · kapanışın yakaladıkları
     py_tas: Dizi<tam32>; py_yl: Dizi<tam32>; py_don: Dizi<tam32>; py_vt: Dizi<tam32>;
     dg_ver: Dizi<metin>; dg_yeni: Dizi<metin>; dg_fn: Dizi<metin>; dg_borc: tam32; dg_tn: Dizi<tam32>; dg_tt: Dizi<metin>; dg_mod: tam32; dg_tani: Dizi<metin>;   // [D-1280] işlev değerinden kaçış (bkz. dg_uygula)
     dg_ft: Dizi<metin>; dg_fa: Dizi<metin>; dg_fo: Dizi<tam32>; py_cag: Dizi<tam32>; py_fc: Dizi<tam32>; py_fs: Dizi<tam32>; py_fr: Dizi<Dizi<tam32>>;   // [D-1308] bkz. py_cagirir
@@ -40972,6 +40973,9 @@ işlev py_yeni(p: &değişken Ayr, tur: tam32) -> tam32 {
     değişken b: Dizi<tam32> = [];
     dizi_ekle(p.py_ic, b);
     dizi_ekle(p.py_gt, b);
+    dizi_ekle(p.py_dr, b);
+    dizi_ekle(p.py_dk, b);
+    dizi_ekle(p.py_yk, b);
     dizi_ekle(p.py_tur, tur);
     ver dizi_boyut(p.py_tur) - 1;
 }
@@ -41001,6 +41005,30 @@ işlev py_ulas(p: &değişken Ayr, s: Dizi<tam32>) -> Dizi<tam32> {   // değerd
         iken j < dizi_boyut(c) { eğer py_var(r, dizi_al(c, j)) == yanlış { dizi_ekle(r, dizi_al(c, j)); } j = j + 1; }
         i = i + 1;
     }
+    ver r;
+}
+// [D-1752] GÖREVİN SONUCU, YAKALANANIN İKİNCİ ADI OLABİLİR (G792). `görev_başlat(|| d)` birleştirilince gelen dizi `d`nin kendisidir. Kapanış nesnesi
+// gövdesinin verebileceği ESKİ nesneleri taşır; gövdede kurulup yalnız döndürülen dizi her çağrıda yenidir, başka adı yoktur. İçi görünmeyen işlev
+// değeri (parametre) ulaştığı her şeyi, gövdesi bilinmeyen işlevin sonucu (tür 9) argümanlarını verebilir. Bu ikisi görevde sayılmaz (`kesin`): yeni
+// dizi döndüren geçerli program (`görev_başlat(|| m::yap(d))`) reddedilirdi (LOOP G754).
+işlev py_verir(p: &değişken Ayr, s: Dizi<tam32>, kesin: mantıksal) -> Dizi<tam32> {   // `s`deki işlev değeri çağrılınca sonuç nereye ulaşabilir
+    değişken r: Dizi<tam32> = [];
+    değişken bilinen: Dizi<tam32> = [];
+    için o: s {
+        eğer dizi_al(p.py_tur, o) == 5 {
+            eğer kesin { r = py_kat(r, dizi_al(p.py_dk, o)); } değilse { r = py_kat(r, dizi_al(p.py_dr, o)); }
+            bilinen = py_kat(bilinen, dizi_al(p.py_yk, o));
+        }
+    }
+    için o: s {
+        eğer (kesin == yanlış) ve (o > 2) ve (dizi_al(p.py_tur, o) != 5) ve (dizi_al(p.py_tur, o) != 7) ve (py_var(bilinen, o) == yanlış) { r = py_kat(r, py_ulas(p, [o])); }
+    }
+    ver r;
+}
+işlev py_sonuclu(p: &değişken Ayr, s: Dizi<tam32>) -> Dizi<tam32> {   // `py_ulas`; tutamaçtan görevinin sonucuna da geçer
+    değişken u: Dizi<tam32> = py_ulas(p, s);
+    değişken r: Dizi<tam32> = u;
+    için o: u { eğer dizi_al(p.py_tur, o) == 4 { r = py_kat(r, dizi_al(p.py_dk, o)); } }
     ver r;
 }
 işlev py_koy(p: &değişken Ayr, s: Dizi<tam32>, v: Dizi<tam32>) -> tam32 {   // `s`deki nesnelerin içine `v`
@@ -41201,13 +41229,15 @@ işlev py_lambda(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
     değişken e_vt: Dizi<tam32> = p.py_vt;
     p.py_vt = [];
     değişken pr: Dizi<tam32> = [];
+    değişken eski: tam32 = dizi_boyut(p.py_tur);
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, n) {
         değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i);
         eğer dizi_al(p.a_tk, c) == TK_PARAMETRE { dizi_ekle(pr, py_param(p, c, doğru)); dizi_ekle(pr, c); dizi_ekle(pr, 0); }
         i = i + 1;
     }
-    py(p, son_cocuk(p, n));
+    değişken don: Dizi<tam32> = py(p, son_cocuk(p, n));   // ifade gövdesi; blok `ver`leri `py_don`da toplar
+    don = py_ulas(p, py_kat(don, p.py_don));
     p.py_tas = py_kat(p.py_tas, p.py_vt);   // erken `ver`le çıkan yolun taşıdığı
     p.py_vt = e_vt;
     değişken yl: Dizi<tam32> = p.py_yl;
@@ -41221,7 +41251,18 @@ işlev py_lambda(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
     değişken s: Dizi<tam32> = [];
     i = 0;
     iken i < dizi_boyut(yl) { s = py_kat(s, py_canli(dizi_al(p.py_es, dizi_al(yl, i)))); py_yakala(p, dizi_al(yl, i)); i = i + 1; }
-    dizi_ekle(bos, dg_kapanis(p, pr, e_tas));
+    değişken l: tam32 = dg_kapanis(p, pr, e_tas);
+    değişken dr: Dizi<tam32> = [];
+    değişken yu: Dizi<tam32> = py_ulas(p, s);   // gövdede kurulup yakalanan bir kaba da konan dizi yeni sayılmaz
+    için o: don { eğer (o > 2) ve ((o < eski) veya py_var(yu, o)) { dizi_ekle(dr, o); } }
+    dizi_yaz(p.py_dr, l, dr);
+    değişken bl: Dizi<tam32> = [];
+    için o: don { eğer dizi_al(p.py_tur, o) == 9 { bl = py_kat(bl, py_ulas(p, dizi_al(p.py_ic, o))); } }
+    değişken dk: Dizi<tam32> = [];
+    için o: dr { eğer py_var(bl, o) == yanlış { dizi_ekle(dk, o); } }
+    dizi_yaz(p.py_dk, l, dk);
+    dizi_yaz(p.py_yk, l, s);
+    dizi_ekle(bos, l);
     ver py_kat(s, bos);
 }
 işlev py_cocuklar(p: &değişken Ayr, n: tam32, bas: tam32) -> Dizi<tam32> {
@@ -41279,7 +41320,9 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
     değişken na: tam32 = dizi_boyut(ag);
     eğer metin_esit(key, "!görev_başlat") ve (na > 0) {
         eğer py_var(py_ulas(p, dizi_al(ag, 0)), 0) { py_bildir(p, dizi_al(ad, 0), "DRF008"); }
-        dizi_ekle(bos, py_tasi(p, dizi_al(ag, 0)));
+        değişken gh: tam32 = py_tasi(p, dizi_al(ag, 0));
+        dizi_yaz(p.py_dk, gh, py_verir(p, dizi_al(ag, 0), doğru));
+        dizi_ekle(bos, gh);
         ver bos;
     }
     eğer metin_esit(key, "!kanal_gönder") ve (na > 1) {
@@ -41300,6 +41343,7 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
     eğer metin_baslar(key, "!") {
         i = 0;
         iken i < na { yeni = py_kat(yeni, dizi_al(ag, i)); i = i + 1; }
+        eğer metin_esit(key, "!görev_birleştir") { yeni = py_sonuclu(p, yeni); }
         ver py_suz(bit, yeni);
     }
     // Kullanıcı işlevi, metot ya da kapanış.
@@ -41375,7 +41419,13 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
     değişken mk: tam32 = py_maske(p, key);
     eğer kapb { yeni = py_kat(yeni, py_sonuc(p, key)); }
     i = 0;
-    iken i < na { eğer (i > 29) veya (((mk >> i) & 1) != 0) { yeni = py_kat(yeni, py_ulas(p, dizi_al(ag, i))); } i = i + 1; }
+    iken i < na { eğer (i > 29) veya (((mk >> i) & 1) != 0) { yeni = py_kat(yeni, py_sonuclu(p, dizi_al(ag, i))); } i = i + 1; }
+    eğer (mk == 0 - 1) ve (kapb == yanlış) ve (na > 0) {   // gövdesi bilinmiyor: argümanı döndürdüğü kesin değil
+        değişken bn: tam32 = py_yeni(p, 9);
+        dizi_yaz(p.py_ic, bn, yeni);
+        yeni = py_kat(yeni, [bn]);
+    }
+    eğer kapb == yanlış { ver py_suz(bit, py_kat(yeni, py_verir(p, fs, yanlış))); }   // `f()`: f'nin yakaladığı değil, verebileceği
     ver py_suz(bit, py_kat(yeni, py_ulas(p, fs)));
 }
 // `f`nin sonucuna akabilen parametreler (bit i); gövdesi görünmeyen ya da özyinelemeli işlevde hepsi.
@@ -50074,7 +50124,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         tn_kip: 0, birim_tn: 0 - 1, at_d: 0, at_c: 0, at_n: [], at_e: [], at_k: [], at_b: [], at_r: [], do_d: 0, do_c: 0, do_n: [], do_e: [], do_k: [], do_t: [], do_r: [],
         na_hz: 0, na_p: [], na_x: Dzn { k: [], kap: 0, boy: 0, snr: [], son: [] },
         ao_saf: bel_bos(), saf_bel: bel_bos(), gec_cag: 0 - 1, ao_tc: 0 - 1, ao_kok: 0 - 1, ao_c: 0, ao_e: [], ao_n: [], ao_s: [],
-        uye_mod: [], uye_ad: [], gy_nd: [], sim_kok: 0 - 1, sim_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tah_gerek: 0, tahliye_R: "", tahliye_gyerel: "", aga_kok: 0 - 1, aga_im: [], tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tah_ki: [], cg_param_n: 0, tah_yig: [], tah_yn: 0, tur_bol: [], tur_yn: 0, tur_isr: "", tur_sahip: doğru, tur_kul: yanlış, tur_dongu: 0 - 1, tur_govde: 0 - 1, lam_agacta: yanlış, birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], py_acik: 0, py_sus: 0, py_yb: 0, py_olu: 0, py_b: [], py_k: [], py_ka: [], py_bn: [], py_ba: [], py_bb: [], py_fn: [], py_fa: [], py_fg: [], py_gor: [], py_fm: [], py_bas: [], py_ea: [], py_es: [], py_ic: [], py_gt: [], py_tur: [], py_tas: [], py_yl: [], py_don: [], py_vt: [], dg_ver: [], dg_yeni: [], dg_fn: [], dg_ft: [], dg_fa: [], dg_fo: [], py_cag: [], py_fc: [], py_fs: [], py_fr: [], dg_borc: 0, dg_tn: [], dg_tt: [], dg_mod: 0, dg_tani: [], dg_ky: [], dg_ks: [], dg_kk: [], om_d: 0, om_c: 1, om_var: yanlış, yk_b: [], yk_n: [], yk_t: [], yk_e: [], yk_l: [], yk_i: [], yk_s: [], om_e: [], om_ic: [], om_sev: [], om_id: [], om_ust: [], om_a: [], om_r: [], om_ks: [], om_kd: [], om_kt: [], om_cv: [], om_cl: [], om_ca: [], om_cn: [], om_q: [], om_y: [], om_ov: [], om_oc: [], om_ot: [], om_ct: [], om_kd_tip: "", om_sv: [], om_sk: [], om_sa: [], om_sq: [], om_ta: [], om_dz: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mono_dz: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, sg_im: [], sg_dol: 0, sg_no: 0, om_tb: [], cdn_i: [], cdn_t: [], snap_tuk: [], snap_maske: [], lin_siz: [], lin_lam: 0, lin_lam_sn: 0 - 1, lin_yt: [], lin_yc: [], lin_hedef: 0 - 1, lin_oku: 0 - 1, lin_lam_alir: 0 - 1, lin_ad_izin: 0 - 1, kd_kotu: yanlış, lin_lam_izin: 0 - 1, snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
+        uye_mod: [], uye_ad: [], gy_nd: [], sim_kok: 0 - 1, sim_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tah_gerek: 0, tahliye_R: "", tahliye_gyerel: "", aga_kok: 0 - 1, aga_im: [], tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tah_ki: [], cg_param_n: 0, tah_yig: [], tah_yn: 0, tur_bol: [], tur_yn: 0, tur_isr: "", tur_sahip: doğru, tur_kul: yanlış, tur_dongu: 0 - 1, tur_govde: 0 - 1, lam_agacta: yanlış, birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], py_acik: 0, py_sus: 0, py_yb: 0, py_olu: 0, py_b: [], py_k: [], py_ka: [], py_bn: [], py_ba: [], py_bb: [], py_fn: [], py_fa: [], py_fg: [], py_gor: [], py_fm: [], py_bas: [], py_ea: [], py_es: [], py_ic: [], py_gt: [], py_dr: [], py_dk: [], py_yk: [], py_tur: [], py_tas: [], py_yl: [], py_don: [], py_vt: [], dg_ver: [], dg_yeni: [], dg_fn: [], dg_ft: [], dg_fa: [], dg_fo: [], py_cag: [], py_fc: [], py_fs: [], py_fr: [], dg_borc: 0, dg_tn: [], dg_tt: [], dg_mod: 0, dg_tani: [], dg_ky: [], dg_ks: [], dg_kk: [], om_d: 0, om_c: 1, om_var: yanlış, yk_b: [], yk_n: [], yk_t: [], yk_e: [], yk_l: [], yk_i: [], yk_s: [], om_e: [], om_ic: [], om_sev: [], om_id: [], om_ust: [], om_a: [], om_r: [], om_ks: [], om_kd: [], om_kt: [], om_cv: [], om_cl: [], om_ca: [], om_cn: [], om_q: [], om_y: [], om_ov: [], om_oc: [], om_ot: [], om_ct: [], om_kd_tip: "", om_sv: [], om_sk: [], om_sa: [], om_sq: [], om_ta: [], om_dz: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, mono_dz: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, sg_im: [], sg_dol: 0, sg_no: 0, om_tb: [], cdn_i: [], cdn_t: [], snap_tuk: [], snap_maske: [], lin_siz: [], lin_lam: 0, lin_lam_sn: 0 - 1, lin_yt: [], lin_yc: [], lin_hedef: 0 - 1, lin_oku: 0 - 1, lin_lam_alir: 0 - 1, lin_ad_izin: 0 - 1, kd_kotu: yanlış, lin_lam_izin: 0 - 1, snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
         th_kod: [], th_sat: [], th_sut: [], t043_node: [], tasma_node: [], neg_lit: 0,
         tf_cagri: [], tf_bas: [], tf_say: [], tf_tip: [],
         fg_ad: [], fg_gb: [], fg_gs: [], fg_dn: [], fg_nd: [], gp_bl: [], mk_ad: [], cagri_hedef: 0 - 1, ts_ad: [], ts_tip: [], ts_n: 0
