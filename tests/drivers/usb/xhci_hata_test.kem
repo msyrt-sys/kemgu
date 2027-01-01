@@ -1,0 +1,232 @@
+// Kurulamayan aygıt atlanır, durmuş uç 0 onarılır. Sahte denetleyici TRB halkalarını
+// kendi yürütür, sürücünün TRB ve halka işlevlerini kullanmaz (xHCI 1.2: 4.6, 6.4).
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, xhci_yeni, xhci_adim, xhci_kontrol, xhci_kontrol_yaz, xhci_kok_baslat };
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, oku_le64, yaz_le32, yaz_le64 };
+
+sabit TABAN: tam64 = 1048576;
+sabit ARIZA_STALL: tam32 = 1;      // yapılandırma tanımlayıcısı STALL
+sabit ARIZA_SESSIZ: tam32 = 2;     // ilk tanımlayıcıya hiç yanıt yok
+sabit ARIZA_ADRES: tam32 = 3;      // Address Device kod 4
+sabit ARIZA_BOZUK: tam32 = 4;      // geçersiz aygıt tanımlayıcısı
+sabit ARIZA_HUB3: tam32 = 5;       // SuperSpeed hub
+sabit ARIZA_YUVA: tam32 = 6;       // Enable Slot kod 9
+
+yapı Sahte {
+    bellek: Dizi<dtam8>;
+    portlar: Dizi<tam32>;           // 0 boş, -1 sağlam, öteki değer arıza
+    run: mantıksal; kom: tam64; kom_d: tam64; olay_i: tam32; olay_d: tam64;
+    yuva_port: Dizi<tam32>; cek: Dizi<tam64>; cek_d: Dizi<tam64>; uc: Dizi<tam32>; // uç: 0 çalışır, 1 durmuş (halted), 2 durdurulmuş
+    son_port: tam32; birakilan: tam32; sifirlanan: tam32; bozuk: metin; komut_sessiz: mantıksal; sifirlandi: mantıksal; erdp: tam64; ret_istek: tam32;
+}
+işlev sahte_yeni(portlar: Dizi<tam32>) -> Sahte {
+    değişken a: Dizi<tam32> = [0,0,0,0,0,0,0,0,0,0]; değişken b: Dizi<tam64> = [0,0,0,0,0,0,0,0,0,0];
+    değişken c: Dizi<tam64> = [1,1,1,1,1,1,1,1,1,1]; değişken d: Dizi<tam32> = [0,0,0,0,0,0,0,0,0,0];
+    ver Sahte { bellek:bayt_sifir(2097152), portlar:portlar, run:yanlış, kom:TABAN+4096, kom_d:1, olay_i:0, olay_d:1,
+        yuva_port:a, cek:b, cek_d:c, uc:d, son_port:0, birakilan:0, sifirlanan:0, bozuk:"", komut_sessiz:yanlış, sifirlandi:yanlış, erdp:0, ret_istek:-1 };
+}
+işlev boz(f: &değişken Sahte, e: metin) { eğer metin_uzunluk(f.bozuk) == 0 { f.bozuk=e; } }
+işlev olay_yaz(f: &değişken Sahte, adres: tam64, dw2: tam64, dw3: tam64) {
+    değişken o: tam32 = 8192+f.olay_i*16;
+    yaz_le64(f.bellek,o,adres); yaz_le32(f.bellek,o+8,dw2); yaz_le32(f.bellek,o+12,dw3|f.olay_d);
+    f.olay_i=f.olay_i+1; eğer f.olay_i == 64 { f.olay_i=0; f.olay_d=1-f.olay_d; }
+}
+işlev komut_bitti(f: &değişken Sahte, adres: tam64, kod: tam64, yuva: tam32) { olay_yaz(f,adres,kod<<24,(33<<10)|((yuva olarak tam64)<<24)); }
+işlev komut_yurut(f: &değişken Sahte) {
+    değişken o: tam32 = (f.kom-TABAN) olarak tam32; değişken dw: tam64 = oku_le32(f.bellek,o+12);
+    eğer ((dw>>10)&63) == 6 { f.kom=TABAN+4096; f.kom_d=1-f.kom_d; o=4096; dw=oku_le32(f.bellek,o+12); }
+    eğer (dw&1) != f.kom_d { boz(f,"komut dongu biti"); ver; }
+    değişken adres: tam64 = f.kom; f.kom=f.kom+16;
+    eğer f.komut_sessiz { ver; }
+    değişken tur: tam64 = (dw>>10)&63; değişken y: tam32 = (dw>>24) olarak tam32;
+    eğer tur == 9 {
+        eğer f.portlar[f.son_port-1] == ARIZA_YUVA { komut_bitti(f,adres,9,0); ver; }
+        y=1; iken f.yuva_port[y] != 0 { y=y+1; }
+        f.yuva_port[y]=f.son_port; f.cek[y]=0; f.uc[y]=0; komut_bitti(f,adres,1,y); ver;
+    }
+    eğer f.yuva_port[y] == 0 { boz(f,"bos yuvaya komut"); ver; }
+    değişken ariza: tam32 = f.portlar[f.yuva_port[y]-1];
+    eğer tur == 10 {
+        // Geç kalan aktarım olayı, uç durdurulmadan bitmiş de olabilir.
+        olay_yaz(f,TABAN+1048576+(y olarak tam64)*131072+4096,1<<24,(32<<10)|(1<<16)|((y olarak tam64)<<24));
+        f.birakilan=f.birakilan*10+f.yuva_port[y]; f.yuva_port[y]=0; komut_bitti(f,adres,1,y); ver;
+    }
+    eğer tur == 11 {
+        eğer oku_le64(f.bellek,y*8) == 0 { boz(f,"DCBAA bos"); }
+        eğer ariza == ARIZA_ADRES { komut_bitti(f,adres,4,y); ver; }
+        değişken p: tam64 = oku_le64(f.bellek,16384+64+8); f.cek[y]=p&-16; f.cek_d[y]=p&1; komut_bitti(f,adres,1,y); ver;
+    }
+    eğer tur == 14 {
+        eğer ((dw>>16)&31) != 1 { boz(f,"sifirlanan uc"); }
+        eğer f.uc[y] != 1 { komut_bitti(f,adres,19,y); ver; }
+        f.uc[y]=2; f.sifirlanan=f.sifirlanan+1; komut_bitti(f,adres,1,y); ver;
+    }
+    eğer tur == 16 {
+        eğer f.uc[y] != 2 { komut_bitti(f,adres,19,y); ver; }
+        değişken p: tam64 = oku_le64(f.bellek,o); f.cek[y]=p&-16; f.cek_d[y]=p&1; f.uc[y]=0; komut_bitti(f,adres,1,y); ver;
+    }
+    eğer tur == 12 veya tur == 13 { komut_bitti(f,adres,1,y); ver; }
+    boz(f,"bilinmeyen komut");
+}
+// Çekme konumundaki TRB'nin bellek ofseti. Link izlenir, döngü biti denetlenir.
+işlev trb_al(f: &değişken Sahte, y: tam32, tur: tam64) -> tam32 {
+    değişken o: tam32 = (f.cek[y]-TABAN) olarak tam32; değişken dw: tam64 = oku_le32(f.bellek,o+12);
+    eğer ((dw>>10)&63) == 6 ve (dw&1) == f.cek_d[y] {
+        f.cek[y]=oku_le64(f.bellek,o)&-16; eğer (dw&2) != 0 { f.cek_d[y]=1-f.cek_d[y]; }
+        o=(f.cek[y]-TABAN) olarak tam32; dw=oku_le32(f.bellek,o+12);
+    }
+    eğer (dw&1) != f.cek_d[y] veya ((dw>>10)&63) != tur { boz(f,"uc 0 halkasi"); }
+    f.cek[y]=f.cek[y]+16; ver o;
+}
+işlev aktarim_bitti(f: &değişken Sahte, o: tam32, y: tam32, kod: tam64) {
+    eğer kod != 1 { f.uc[y]=1; }
+    olay_yaz(f,TABAN+(o olarak tam64),kod<<24,(32<<10)|(1<<16)|((y olarak tam64)<<24));
+}
+işlev tanim(f: &Sahte, y: tam32, tur: tam32) -> Dizi<dtam8> {
+    değişken ariza: tam32 = f.portlar[f.yuva_port[y]-1];
+    değişken d: Dizi<tam32> = [18,1,0,2,0,0,0,64,52,18,120,86,0,1,0,0,0,1];
+    eğer tur == 1 ve ariza == ARIZA_BOZUK { d[1]=7; }
+    eğer tur == 1 ve ariza == ARIZA_HUB3 { d[3]=3; d[4]=9; d[7]=9; }
+    eğer tur == 2 { d=[9,2,34,0,1,1,0,160,50, 9,4,0,0,1,3,1,1,0, 9,33,17,1,0,1,34,63,0, 7,5,129,3,8,0,10]; }
+    değişken b: Dizi<dtam8> = []; için x: d { dizi_ekle(b,x olarak dtam8); } ver b;
+}
+işlev aktarim_yurut(f: &değişken Sahte, y: tam32) {
+    eğer f.uc[y] != 0 { boz(f,"durmus uca zil"); ver; }
+    değişken o: tam32 = trb_al(f,y,2); değişken istek: tam32 = oku_u8(f.bellek,o+1); değişken boy: tam32 = oku_le16(f.bellek,o+6);
+    değişken giris: mantıksal = (oku_u8(f.bellek,o)&128) != 0; değişken tur: tam32 = oku_u8(f.bellek,o+3);
+    değişken ariza: tam32 = f.portlar[f.yuva_port[y]-1]; değişken d: tam32 = 0;
+    eğer boy > 0 { d=trb_al(f,y,3); }
+    eğer ariza == ARIZA_SESSIZ { ver; }
+    eğer istek == f.ret_istek veya (ariza == ARIZA_STALL ve istek == 6 ve tur == 2) {
+        // STALL veri evresinde, yoksa durum evresinde bildirilir.
+        eğer boy == 0 { d=trb_al(f,y,4); } aktarim_bitti(f,d,y,6); ver;
+    }
+    eğer giris {
+        değişken t: Dizi<dtam8> = tanim(f,y,tur); değişken h: tam32 = (oku_le64(f.bellek,d)-TABAN) olarak tam32;
+        değişken i: tam32 = 0; iken i < boy ve i < dizi_boyut(t) { f.bellek[h+i]=t[i]; i=i+1; }
+    }
+    o=trb_al(f,y,4); aktarim_bitti(f,o,y,1);
+}
+işlev yanitla(f: &değişken Sahte, q: GcIstek) -> GcYanit {
+    değişken cap: Dizi<tam64> = [16777280,134221888,15,0,552961,8192,4096,0]; değişken y: GcYanit = gc_bos();
+    eşleş q {
+        GcIstek::Bekle(n) => { eğer n >= 1000 { f.sifirlandi=yanlış; } }
+        GcIstek::Oku32(a) => {
+            eğer f.sifirlandi { boz(f,"HCRST sonrası beklemeden okuma"); }
+            eğer a < 32 { y.deger=cap[(a/4) olarak tam32]; }
+            değilse eğer a == 68 { eğer değil f.run { y.deger=1; } }
+            değilse eğer a == 72 { y.deger=1; }
+            değilse eğer a >= 1088 {
+                değişken p: tam32 = ((a-1088)/16) olarak tam32; değişken v: tam32 = 0;
+                eğer p < dizi_boyut(f.portlar) { v=f.portlar[p]; }
+                değişken hiz: tam64 = 3; eğer v == ARIZA_HUB3 { hiz=4; }
+                eğer v != 0 { y.deger=2097155|(hiz<<10); }
+            }
+        }
+        GcIstek::Yaz32(a,n) => {
+            eğer a == 64 { f.run=(n&1) != 0; eğer n == 2 { f.sifirlandi=doğru; } }
+            eğer a >= 1088 ve a < 1216 ve (n&16) != 0 { f.son_port=((a-1088)/16) olarak tam32+1; }
+            eğer a == 8192 { komut_yurut(f); }
+            eğer a > 8192 ve a < 8256 { aktarim_yurut(f,((a-8192)/4) olarak tam32); }
+        }
+        GcIstek::Yaz64(a,n) => { eğer a == 4152 { f.erdp=n&-16; } }
+        GcIstek::BellekYaz(a,b) => { değişken o: tam32 = (a-TABAN) olarak tam32; değişken i: tam32 = 0; iken i < dizi_boyut(b) ve o+i < 2097152 { f.bellek[o+i]=b[i]; i=i+1; } }
+        GcIstek::BellekOku(a,n) => {
+            değişken o: tam32 = (a-TABAN) olarak tam32; değişken b: Dizi<dtam8> = []; değişken i: tam32 = 0;
+            iken i < n { dizi_ekle(b,f.bellek[o+i]); i=i+1; } y.baytlar=b;
+        }
+        _ => { }
+    }
+    ver y;
+}
+// "" başarı, öteki değerler sürücünün hatası.
+işlev sur(s: &değişken XhciDurum, f: &değişken Sahte) -> metin {
+    değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0;
+    iken i < 60000 {
+        değişken q: GcIstek = xhci_adim(s,y);
+        eşleş q { GcIstek::Bitti => {
+            // Tüketilen her olay denetleyiciye bildirilmiş olmalı, yoksa olay halkası dolar.
+            eğer f.erdp != TABAN+8192+(f.olay_i olarak tam64)*16 { ver "erdp geride"; }
+            ver f.bozuk; } GcIstek::Hata(e) => { eğer metin_uzunluk(f.bozuk) > 0 { ver f.bozuk; } ver e; } _ => { y=yanitla(f,q); } }
+        i=i+1;
+    }
+    ver "adim siniri";
+}
+// Kurulamazsa dizi sınırı denetimi testi durdurur.
+işlev yeni() -> XhciDurum {
+    değişken l: Dizi<XhciDurum> = [];
+    eşleş xhci_yeni(TABAN,16384) { tamam(v) => { dizi_ekle(l,v); } hata(e) => { yazdir_metin(e); } }
+    ver l[0];
+}
+
+işlev test_atla(ariza: tam32, neden: metin) -> mantıksal {
+    değişken f: Sahte = sahte_yeni([-1,ariza,0,-1]); değişken s: XhciDurum = yeni();
+    değişken r: metin = sur(&değişken s,&değişken f);
+    eğer metin_uzunluk(r) != 0 veya s.evre != 100 { yazdir_metin(r); ver yanlış; }
+    // Öndeki ve arkadaki sağlam aygıtlar kurulur. Bırakılan yuva yeniden kullanılır.
+    eğer dizi_boyut(s.aygitlar) != 2 veya s.aygitlar[0].port != 1 veya s.aygitlar[1].port != 4 veya s.aygitlar[1].yuva != 2 { ver yanlış; }
+    eğer dizi_boyut(s.atlanan) != 1 veya değil metin_esit(s.atlanan[0],metin_birlestir("port 2: ",neden)) { yazdir_metin(s.atlanan[0]); ver yanlış; }
+    değişken bek: tam32 = 2; eğer ariza == ARIZA_YUVA { bek=0; }
+    ver f.birakilan == bek;
+}
+işlev test_son_aygit() -> mantıksal {
+    değişken f: Sahte = sahte_yeni([ARIZA_STALL]); değişken s: XhciDurum = yeni();
+    eğer metin_uzunluk(sur(&değişken s,&değişken f)) != 0 veya dizi_boyut(s.aygitlar) != 0 { ver yanlış; }
+    // DCBAA girdisi silinmiş olmalı: denetleyici bırakılan bağlama bir daha yazmaz.
+    ver f.birakilan == 1 ve oku_le64(f.bellek,8) == 0;
+}
+işlev istek(s: &değişken XhciDurum, f: &değişken Sahte, no: tam32, boy: tam32) -> metin {
+    değişken p: Dizi<dtam8> = bayt_sifir(8); p[1]=no olarak dtam8; p[6]=boy olarak dtam8;
+    eğer no == 6 { p[0]=128 olarak dtam8; p[3]=1 olarak dtam8; } değilse { p[0]=33 olarak dtam8; }
+    eğer no == 6 { eşleş xhci_kontrol(s,0,p) { hata(e) => { ver e; } tamam(v) => { } } }
+    değilse { eşleş xhci_kontrol_yaz(s,0,p,bayt_sifir(boy)) { hata(e) => { ver e; } tamam(v) => { } } }
+    ver sur(s,f);
+}
+// 64 girdilik halkayı birkaç kez dolaşan karışık istekler: red her konumda, verili ve verisiz.
+işlev test_red() -> mantıksal {
+    değişken f: Sahte = sahte_yeni([-1]); değişken s: XhciDurum = yeni();
+    eğer metin_uzunluk(sur(&değişken s,&değişken f)) != 0 { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < 200 {
+        f.ret_istek=10;
+        eğer değil metin_esit(istek(&değişken s,&değişken f,10,(i%2)*3),"xhci istek reddedildi") veya s.evre != 100 { yazdir_metin(f.bozuk); ver yanlış; }
+        eğer i%3 != 0 {
+            eğer metin_uzunluk(istek(&değişken s,&değişken f,11,0)) != 0 { yazdir_metin(f.bozuk); ver yanlış; }
+            eğer metin_uzunluk(istek(&değişken s,&değişken f,6,18)) != 0 veya dizi_boyut(s.sonuc) != 18 veya oku_u8(s.sonuc,0) != 18 { ver yanlış; }
+        }
+        i=i+1;
+    }
+    ver f.sifirlanan == 200 ve dizi_boyut(s.atlanan) == 0;
+}
+// Aynı porta tekrar tekrar takılan bozuk aygıt komut halkasını tüketmemeli.
+işlev test_tekrar(ariza: tam32) -> mantıksal {
+    değişken f: Sahte = sahte_yeni([ariza,-1]); değişken s: XhciDurum = yeni();
+    eğer metin_uzunluk(sur(&değişken s,&değişken f)) != 0 { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < 300 {
+        eşleş xhci_kok_baslat(&değişken s,1) { hata(e) => { yazdir_metin(e); ver yanlış; } tamam(v) => { } }
+        değişken r: metin = sur(&değişken s,&değişken f);
+        eğer metin_uzunluk(r) != 0 veya s.evre != 100 { yazdir_metin(r); ver yanlış; }
+        i=i+1;
+    }
+    ver dizi_boyut(s.atlanan) == 301 ve dizi_boyut(s.aygitlar) == 1;
+}
+işlev test_olumcul() -> mantıksal {
+    değişken f: Sahte = sahte_yeni([-1]); f.komut_sessiz=doğru; değişken s: XhciDurum = yeni();
+    eğer değil metin_esit(sur(&değişken s,&değişken f),"xhci olay zaman asimi") veya s.evre != -1 { ver yanlış; }
+    ver metin_esit(sur(&değişken s,&değişken f),"xhci durdu") ve dizi_boyut(s.atlanan) == 0;
+}
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+    eğer değil test_atla(ARIZA_STALL,"xhci tamamlanma kodu 6") { yazdir_metin("stall"); h=h+1; }
+    eğer değil test_atla(ARIZA_SESSIZ,"xhci olay zaman asimi") { yazdir_metin("sessiz"); h=h+1; }
+    eğer değil test_atla(ARIZA_ADRES,"xhci tamamlanma kodu 4") { yazdir_metin("adres"); h=h+1; }
+    eğer değil test_atla(ARIZA_BOZUK,"xhci ilk tanimlayici") { yazdir_metin("bozuk"); h=h+1; }
+    eğer değil test_atla(ARIZA_HUB3,"USB 3 hub desteklenmiyor") { yazdir_metin("hub3"); h=h+1; }
+    eğer değil test_atla(ARIZA_YUVA,"xhci tamamlanma kodu 9") { yazdir_metin("yuva"); h=h+1; }
+    eğer değil test_son_aygit() { yazdir_metin("son aygit"); h=h+1; }
+    eğer değil test_red() { yazdir_metin("red"); h=h+1; }
+    eğer değil test_tekrar(ARIZA_YUVA) veya değil test_tekrar(ARIZA_ADRES) veya değil test_tekrar(ARIZA_STALL) { yazdir_metin("tekrar"); h=h+1; }
+    eğer değil test_olumcul() { yazdir_metin("olumcul"); h=h+1; }
+    ver h;
+}

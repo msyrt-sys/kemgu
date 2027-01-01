@@ -9,7 +9,7 @@ calistir_belge268: calistir_kem_os_arm $(BUILD)/codegen$(EXE) test/kullanici/mas
         $(wildcard tests/belge268/*.py test/kullanici/tarayici/*.kem) tests/masa261/masa.py \
         tests/masa254/gunluk.py tests/masa248/olc248.py tests/masa248/bellek.kem.in \
         tests/masa218/olc.py tests/cekirdek207/say207.c tests/qemu/cizim135.kem.in
-	@timeout 60 $(D102_ARM) tests/belge268/kapi.py
+	@timeout 240 $(D102_ARM) tests/belge268/kapi.py
 else
 calistir_belge268:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $@

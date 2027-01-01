@@ -12,7 +12,7 @@ kullan drivers::kripto::rastgele_x86::{ rastgele_x86_donanim_baytlari };
 kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, bayt_ustune } olarak bd_bayt;
 kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_adim, nvme_yeni_kuyruklu } olarak bn;
 kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_adim, ahci_yeni, ahci_atapi_yeni } olarak ba;
-kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_sektor, blok_kapasite, blok_sonuc, blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari };
+kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_kapat, blok_sektor, blok_kapasite, blok_sonuc, blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari };
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_depo_hazir, xhci_depo_ekle, xhci_giris, xhci_arayuz_giris, xhci_kontrol, xhci_alt_baslat, xhci_alt_birak, xhci_kok_baslat, xhci_yeni, xhci_kontrol_yaz, xhci_depo_giris, xhci_uc_halkasi } olarak bx;
 kullan drivers::blok::yazma::{ YazmaAlani, yazma_kapali, yazma_uygun };
 // Yalnız kurucunun yerel aygıt kopyasında yaşar. Bölüm izni MBR'yi açamaz.
@@ -792,6 +792,11 @@ işlev bd_flush(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  }
  ver r;
 }
+// Bütün yazmalar bittikten sonra, güç kesilmeden hemen önce çağrılır.
+işlev bd_kapat(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
+ eşleş blok_kapat(&değişken d.aygit) { hata(e)=>{ver hata(e);} tamam(v)=>{eğer değil v { ver tamam(yanlış); }} }
+ ver bd_sur(d);
+}
 işlev bd_bosalt(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }
  değişken plan: Dizi<OnbellekKaydi> = onbellek_plan(d.onbellek);
@@ -955,6 +960,12 @@ işlev bd_portlari_uyandir(xb: tam64,cl: tam64,adet: tam32) {
     eğer bm_gc_bekle(10000) { }
     bm_yaz(metin_birlestir("USB_UYANDIR port ",tam_metin(dizi_boyut(uyanan) olarak tam64)));
 }
+işlev bh_olay_esle(x: &XhciDurum) {
+    güvensiz { eğer bh_halka != 0 ve bh_halka == x.olay.taban {
+        bh_bas=x.olay.bas olarak tam64; bh_dongu=0; eğer x.olay.dongu { bh_dongu=1; }
+        eğer bd_usb_olay == bh_halka { bd_usb_konum_koy(bh_halka,x.olay.bas,x.olay.dongu); }
+    } }
+}
 işlev bd_xsur_ortak(bar: tam64,x: &değişken XhciDurum,diskler: seçimlik<Dizi<BlokDonanim>>) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0; değişken bekledi: mantıksal = yanlış;
     değişken hazir: Dizi<mantıksal> = [];
@@ -968,13 +979,14 @@ işlev bd_xsur_ortak(bar: tam64,x: &değişken XhciDurum,diskler: seçimlik<Dizi
         }
         eşleş r {
             GcIstek::Bitti => {
-                güvensiz { eğer bh_halka != 0 ve bh_halka == x.olay.taban {
-                    bh_bas=x.olay.bas olarak tam64; bh_dongu=0; eğer x.olay.dongu { bh_dongu=1; }
-                    eğer bd_usb_olay == bh_halka { bd_usb_konum_koy(bh_halka,x.olay.bas,x.olay.dongu); }
-                } }
+                bh_olay_esle(x);
+                için a: x.atlanan { bm_yaz(metin_birlestir("UYARI USB aygit atlandi, ",a)); }
+                x.atlanan=[];
                 ver tamam(doğru);
             }
             GcIstek::Hata(e) => {
+                // evre 100: yalnız bu istek reddedildi, denetleyici ve olay sırası sağlam.
+                eğer x.evre == 100 { bh_olay_esle(x); }
                 eğer bh_kontrol_ayrildi(x,bar) { ver hata("USB denetim aktariminda aygit cikarildi"); }
                 kap_dok("XHCI_YONET_HATA",x.bek_tur olarak tam64,x.yuva olarak tam64,x.sonra olarak tam64);
                 ver hata(e);
@@ -1085,6 +1097,17 @@ işlev bh_port_tara(x: &değişken XhciDurum,bar: tam64,i: tam32,port: tam32,ilk
     }
     ver hata("USB hub port sifirlama zaman asimi");
 }
+// Tek portun hatası öteki portları ve hub'ın dinlenmesini durdurmaz. Denetleyici sağlam değilse (evre 100 dışı) hata sürer.
+işlev bh_port_dene(x: &değişken XhciDurum,bar: tam64,i: tam32,port: tam32,ilk: mantıksal) -> sonuç<mantıksal,metin> {
+    eşleş bh_port_tara(x,bar,i,port,ilk) {
+        tamam(v) => { ver tamam(v); }
+        hata(e) => {
+            eğer x.evre != 100 { ver hata(e); }
+            bm_yaz(metin_birlestir(metin_birlestir("UYARI USB hub port ",tam_metin(port olarak tam64)),metin_birlestir(" atlandi: ",e)));
+            ver tamam(yanlış);
+        }
+    }
+}
 işlev bh_hublari_kur(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,metin> {
     değişken i: tam32 = 0;
     iken i < dizi_boyut(x.aygitlar) {
@@ -1098,7 +1121,7 @@ işlev bh_hublari_kur(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,
             eğer değil bm_gc_bekle(100000+a.hub.guc_ms*1000) { ver hata("USB hub guc zaman asimi"); }
             p=1;
             iken p <= a.hub.portlar {
-                eşleş bh_port_tara(x,bar,i,p,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                eşleş bh_port_dene(x,bar,i,p,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
                 p=p+1;
             }
             a=dizi_al(x.aygitlar,i); a.hub_hazir=doğru; dizi_yaz(x.aygitlar,i,a); i=-1;
@@ -1133,7 +1156,7 @@ işlev bh_hub_isle(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,met
             değişken p: tam32 = 1;
             iken p <= a.hub.portlar {
                 eğer (oku_u8(b,p/8)&(1<<(p%8))) != 0 {
-                    eşleş bh_port_tara(x,bar,i,p,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                    eşleş bh_port_dene(x,bar,i,p,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
                     // Kilitli değişiklik sürekli IN üretir. Onaylanmamış raporu yeniden kurma.
                     eşleş bh_port_iste(x,bar,i,p,0,0) { hata(e) => { ver hata(e); } tamam(v) => {
                         eğer (v&65536) != 0 {

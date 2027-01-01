@@ -44,8 +44,10 @@ işlev dene(der: tam32, boz: tam32, ek: tam32) -> mantıksal {
     değişken m: SahteXhci = SahteXhci { iz: iz, konum: 0, bozuk: yanlış };
     eşleş xhci_yeni(1048576,16384) { hata(e) => { ver yanlış; } tamam(v) => {
         değişken s: XhciDurum = v; değişken y: GcYanit = gc_bos(); i=0;
-        iken i <= dizi_boyut(iz) {
+        iken i <= dizi_boyut(iz)+1 {
             değişken q: GcIstek = xhci_adim(&değişken s,y);
+            // Enable Slot'un başarısızlığı o portu atlatır, denetleyiciyi durdurmaz.
+            eğer dizi_boyut(s.atlanan) != 0 { ver boz == 1 ve s.evre != -1 ve değil m.bozuk; }
             eşleş q {
                 GcIstek::Bitti => {
                     eğer ek == 37 veya ek == 33 veya boz != 0 veya m.bozuk veya m.konum != dizi_boyut(iz) veya dizi_boyut(s.aygitlar) != 2 { ver yanlış; }

@@ -1,2 +1,2 @@
-// RET E002 2 30 1018754629
-işlev f(x: Dizi<tam32>) { x olarak sabitsüre<tam32>; }
+// RET E002 2 36 1018754629
+işlev f(a: vektör<tam32, 4>) { a olarak vektör<tam32, 8>; }

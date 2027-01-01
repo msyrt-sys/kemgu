@@ -347,6 +347,8 @@ stdlib::seyrek	mat_cholesky	işlev	stdlib/seyrek.kem	belge yorumu	belgeler/kitap
 stdlib::seyrek	mat_coz	işlev	stdlib/seyrek.kem	belge yorumu	belgeler/kitaplik/seyrek.html#mat_coz	belgeler/kitaplik/seyrek.html#ornek-1
 stdlib::seyrek	csr_carp	işlev	stdlib/seyrek.kem	belge yorumu	belgeler/kitaplik/seyrek.html#csr_carp	belgeler/kitaplik/seyrek.html#ornek-1
 stdlib::seyrek	csr_iki_carp	işlev	stdlib/seyrek.kem	belge yorumu	belgeler/kitaplik/seyrek.html#csr_iki_carp	belgeler/kitaplik/seyrek.html#ornek-1
+stdlib::siralama	olcutle_sirala	işlev	stdlib/siralama.kem	belge yorumu	belgeler/kitaplik/siralama.html#olcutle_sirala	belgeler/kitaplik/siralama.html#ornek-1
+stdlib::siralama	metin_sirala	işlev	stdlib/siralama.kem	belge yorumu	belgeler/kitaplik/siralama.html#metin_sirala	belgeler/kitaplik/siralama.html#ornek-1
 stdlib::sirali	sirali_boyut	işlev	stdlib/sirali.kem	belge yorumu	belgeler/kitaplik/sirali.html#sirali_boyut	belgeler/kitaplik/sirali.html#ornek-1
 stdlib::sirali	sirali_dogrula	işlev	stdlib/sirali.kem	belge yorumu	belgeler/kitaplik/sirali.html#sirali_dogrula	belgeler/kitaplik/sirali.html#ornek-1
 stdlib::sirali	sirali_konum	işlev	stdlib/sirali.kem	belge yorumu	belgeler/kitaplik/sirali.html#sirali_konum	belgeler/kitaplik/sirali.html#ornek-1

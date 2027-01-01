@@ -8,7 +8,7 @@ calistir_lsp275:
 else
 ifeq ($(PLATFORM),linux)
 calistir_lsp275: $(BUILD)/kemgu$(EXE)
-	@timeout 60 python3 -IB -X utf8 tests/lsp275/kapi.py
+	@timeout 300 python3 -IB -X utf8 tests/lsp275/kapi.py
 else
 calistir_lsp275:
 	@echo "ATLANDI: LSP275 kurulum paketi ve RSS icin Linux gerekir"

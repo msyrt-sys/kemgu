@@ -8,7 +8,7 @@ genel işlev ahci_fis_kur(op: tam32, lba: tam64, sayi: tam32) -> sonuç<Dizi<dta
     ver tamam(b);
 }
 işlev fis_denetle(op: tam32,lba: tam64,sayi: tam32) -> sonuç<mantıksal,metin> {
-    eğer op != 37 ve op != 53 ve op != 236 ve op != 234 { ver hata("ahci islem kodu"); }
+    eğer op != 37 ve op != 53 ve op != 236 ve op != 234 ve op != 224 { ver hata("ahci islem kodu"); }
     eğer op == 37 veya op == 53 {
         eğer lba < 0 veya lba >= 281474976710656 veya sayi < 1 veya sayi > 65536 veya (sayi olarak tam64) > 281474976710656-lba { ver hata("ata lba48 araligi"); }
     } değilse { eğer lba != 0 veya sayi != 0 { ver hata("ata yonetim alani"); } }
@@ -49,7 +49,7 @@ genel işlev ahci_baslik_kur(ctba: tam64, prdtl: tam32, yaz: mantıksal) -> sonu
 genel işlev ahci_komut_kur(op: tam32, lba: tam64, sayi: tam32, blok: tam32, adres: tam64, ctba: tam64) -> sonuç<AhciKomut,metin> {
     eğer blok < 512 veya blok > 65536 veya (blok&(blok-1)) != 0 { ver hata("ahci blok boyu"); }
     eşleş fis_denetle(op,lba,sayi) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    değişken boy: tam64 = (sayi olarak tam64)*(blok olarak tam64); eğer op == 236 { boy=512; } eğer op == 234 { boy=0; }
+    değişken boy: tam64 = (sayi olarak tam64)*(blok olarak tam64); eğer op == 236 { boy=512; } eğer op == 234 veya op == 224 { boy=0; }
     eşleş prdt_doldur(adres,boy,128) {
         hata(e) => { ver hata(e); }
         tamam(tablo) => {

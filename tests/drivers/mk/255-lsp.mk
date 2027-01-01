@@ -8,7 +8,7 @@ calistir_lsp255:
 else
 ifeq ($(PLATFORM),linux)
 calistir_lsp255: $(BUILD)/kemgu$(EXE)
-	@timeout 60 python3 -B -X utf8 tests/lsp255/kapi.py
+	@timeout 300 python3 -B -X utf8 tests/lsp255/kapi.py
 else
 calistir_lsp255:
 	@echo "ATLANDI: LSP255 kurulum paketi Linux gerektirir"

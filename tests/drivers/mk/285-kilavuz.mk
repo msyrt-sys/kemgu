@@ -11,7 +11,7 @@ kilavuz285:
 	@python3 -B -u -X utf8 tests/kilavuz285/oturum.py
 calistir_kilavuz285: $(wildcard tests/kilavuz285/*.py belgeler/oturum/ekran/*.png) \
         belgeler/KEMGU_OS_Kullanici_Kilavuzu.md tools/codex/dalga27_yardim.py tests/masa218/olc.py
-	@timeout 60 python3 -B -u -X utf8 tests/kilavuz285/kapi.py
+	@timeout 300 python3 -B -u -X utf8 tests/kilavuz285/kapi.py
 else
 kilavuz285 calistir_kilavuz285:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $@

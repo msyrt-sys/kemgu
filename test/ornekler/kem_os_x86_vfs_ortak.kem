@@ -483,7 +483,8 @@ küresel değişken kt_sonraki: tam64 = 0;
 çıplak işlev kt_cizim_sonrasi(kod: tam32) {
     eğer kt_kod==kod { kt_sonraki=kem_tik_oku()+kt_ilk_bekleme; }
 }
-çıplak işlev kt_hazir() -> mantıksal { ver kt_kod != 0 ve kem_tik_oku() >= kt_sonraki; }
+// Uzun bir işten dönünce bırakma baytı halkada bekliyor olabilir. Önce o okunur, yineleme sonra gelir.
+çıplak işlev kt_hazir() -> mantıksal { ver kt_kod != 0 ve kem_tik_oku() >= kt_sonraki ve değil ps2_halka_var(ps2_irq_klavye); }
 çıplak işlev kt_izle(o: TusHamOlay) -> mantıksal {
     eğer o.bas == 0 {
         eğer kt_kod == o.kod { kt_kod=0; } ver doğru;

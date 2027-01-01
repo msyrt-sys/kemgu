@@ -1,0 +1,27 @@
+// [D-1742] Görünen bir veri bağlaması aynı adlı üst düzey işlevi gölgeler: kopyası yeniden atanabilir.
+// Önceden `değişken b = ilk` işlev bağlaması sanılıyor ve geçerli program G004 alıyordu.
+işlev ilk(x: tam32) -> tam32 { ver x + 7; }
+
+işlev parametre(ilk: tam32) -> tam32 { değişken b = ilk; b = b + 1; ver b; }
+işlev yerel(x: tam32) -> tam32 { değişken ilk = x; değişken b = ilk; b = b + 2; ver b; }
+işlev blok(x: tam32) -> tam32 {
+    eğer x > 0 { değişken ilk = x; değişken b = ilk; b = b + 3; ver b; }
+    ver 0;
+}
+işlev dongu() -> tam32 {
+    değişken t = 0;
+    için ilk: [1, 2] { değişken b = ilk; b = b + 1; t = t + b; }
+    ver t;
+}
+işlev kapanis(ilk: tam32) -> tam32 {
+    değişken c = |a: tam32| { değişken b = ilk; b = b + a; ver b; };
+    değişken d = |ilk: tam32| { değişken b = ilk; b = b + 1; ver b; };
+    ver c(1) + d(1);
+}
+işlev desen(x: seçimlik<tam32>) -> tam32 {
+    eşleş x { değer(ilk) => { değişken b = ilk; b = b + 1; ver b; } hiç => { ver 0; } }
+}
+// 2 + 3 + 4 + 5 + 4 + 2 + ilk(15) = 42
+işlev main() -> tam32 {
+    ver parametre(1) + yerel(1) + blok(1) + dongu() + kapanis(1) + desen(değer(1)) + ilk(15);
+}

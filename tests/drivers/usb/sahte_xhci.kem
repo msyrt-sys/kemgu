@@ -8,7 +8,13 @@ genel yapı SahteXhci { genel iz: Dizi<XhciIz>; genel konum: tam32; genel bozuk:
 genel işlev sahte_xhci_yanit(s: &değişken SahteXhci, i: GcIstek) -> GcYanit {
     değişken y: GcYanit = gc_bos();
     eğer s.bozuk veya s.konum >= dizi_boyut(s.iz) { s.bozuk=doğru; y.basarili=yanlış; ver y; }
-    değişken r: XhciIz = dizi_al(s.iz,s.konum); s.konum=s.konum+1;
+    değişken r: XhciIz = dizi_al(s.iz,s.konum);
+    // İz, HCRST (USBCMD=2) sonrasındaki 1 ms bekleme eklenmeden önce kaydedildi.
+    eğer s.konum > 0 {
+        değişken o: XhciIz = dizi_al(s.iz,s.konum-1);
+        eğer o.tur == 2 ve o.adres == 64 ve o.deger == 2 { eşleş i { GcIstek::Bekle(n) => { eğer n == 1000 { ver y; } } _ => { } } }
+    }
+    s.konum=s.konum+1;
     değişken tur: tam32 = 0; değişken a: tam64 = 0; değişken v: tam64 = 0; değişken boy: tam32 = 0; değişken h: tam64 = 0;
     eşleş i {
         GcIstek::Oku32(x) => { tur=1; a=x; }

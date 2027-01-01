@@ -1,6 +1,6 @@
 // Kapalı blok aygıtı kümesi; MMIO/DMA yürütücüsü çağırana aittir.
-kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_adim, nvme_oku, nvme_yaz, nvme_flush, nvme_okuma_tamponlari } olarak nvme_mod;
-kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_adim, ahci_oku, ahci_yaz, ahci_flush, ahci_okuma_tamponlari } olarak ahci_mod;
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_adim, nvme_oku, nvme_yaz, nvme_flush, nvme_kapat, nvme_okuma_tamponlari } olarak nvme_mod;
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_adim, ahci_oku, ahci_yaz, ahci_flush, ahci_kapat, ahci_okuma_tamponlari } olarak ahci_mod;
 kullan drivers::usb::depo::{ UsbDepo, usb_depo_cerceve, usb_depo_adim, usb_depo_oku, usb_depo_yaz, usb_depo_flush, usb_depo_okuma_tamponlari } olarak usb_depo_mod;
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::blok::ram::{ RamBlok, ram_blok_yeni, ram_blok_iste, ram_blok_adim };
@@ -56,6 +56,14 @@ genel işlev blok_bosalt(s: &değişken BlokAygiti) -> sonuç<mantıksal,metin> 
   BlokCesidi::Ahci(v) => { değişken d: AhciDurum = v; değişken r: sonuç<mantıksal,metin> = ahci_flush(&değişken d); s.durum=BlokCesidi::Ahci(d); ver r; }
   BlokCesidi::Usb(v) => { değişken d: UsbDepo = v; değişken r: sonuç<mantıksal,metin> = usb_depo_flush(&değişken d); s.durum=BlokCesidi::Usb(d); ver r; }
   BlokCesidi::Ram(v) => { eğer v.evre != 0 { ver hata("ramdisk mesgul"); } ver tamam(doğru); }
+ }
+}
+// İç diske gücün kesileceğini bildirir. USB ve RAM diskinde yapılacak iş yoktur (yanlış döner).
+genel işlev blok_kapat(s: &değişken BlokAygiti) -> sonuç<mantıksal,metin> {
+ eşleş s.durum {
+  BlokCesidi::Nvme(v) => { değişken d: NvmeDurum = v; değişken r: sonuç<mantıksal,metin> = nvme_kapat(&değişken d); s.durum=BlokCesidi::Nvme(d); ver r; }
+  BlokCesidi::Ahci(v) => { değişken d: AhciDurum = v; değişken r: sonuç<mantıksal,metin> = ahci_kapat(&değişken d); s.durum=BlokCesidi::Ahci(d); ver r; }
+  _ => { ver tamam(yanlış); }
  }
 }
 genel işlev blok_sektor(s: BlokAygiti) -> tam32 { eşleş s.durum {

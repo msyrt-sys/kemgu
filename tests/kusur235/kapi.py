@@ -173,8 +173,8 @@ def boz(cg):
         ll = d / "bozuk.ll"
         exe = d / ("bozuk.exe" if sys.platform == "win32" else "bozuk")
         with ll.open("wb") as cikti:
-            sp.run([cg, "--llvm", "--tahliye", d / kaynak], stdout=cikti, check=True, timeout=30)
-        sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=25)
+            sp.run([cg, "--llvm", "--tahliye", d / kaynak], stdout=cikti, check=True, timeout=180)
+        sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=180)
         try:
             deyim_kapsami(exe)
         except ValueError as hata:

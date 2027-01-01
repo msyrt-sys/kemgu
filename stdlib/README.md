@@ -61,8 +61,10 @@ küçült (cek/cikar)" iki adımı; yokluk `seçimlik<T>`.
   `son_uygun`, `alt_sinir`, `ust_sinir` (bulunamama `seçimlik<tam32>`;
   sınırlar konum döner — C++ lower/upper_bound eşleniği)
 - **`sirali.kem`** — `sirali_konum`, `sirali_ekle`, `birlestir_sirali`
-  (kararlı merge), `hizli_sirala` (Lomuto quicksort — dizi.kem
-  `sirala`yı tamamlar, yerine geçmez)
+  (kararlı merge), `hizli_sirala` (yerinde, kararlı birleştirmeli
+  sıralama; `<` işleci olan öğeler için)
+- **`siralama.kem`** — `olcutle_sirala` (ölçüt işleviyle, yapı dizileri
+  için), `metin_sirala` (bayt sırası; `metin`de `<` yoktur)
 - **`eslem.kem`** — paralel-dizi anahtar->değer eşlemi:
   `eslem_bul`, `eslem_bul_ya_da`, `eslem_koy` (yerinde),
   `eslem_sil_anahtar`/`eslem_sil_deger`, `eslem_gecerli_mi`

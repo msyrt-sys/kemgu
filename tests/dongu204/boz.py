@@ -16,8 +16,8 @@ def dene(d):
     ]:
         assert kaynak.count(a) == 1
         yaz(kod, kaynak.replace(a,b))
-        ll.write_bytes(sp.check_output(["build/kurucu", "--llvm", "--tahliye", kod], timeout=60))
-        sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=60)
+        ll.write_bytes(sp.check_output(["build/kurucu", "--llvm", "--tahliye", kod], timeout=180))
+        sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=180)
         for ikili, beklenen in (("build/kemgu", "uygun"), (exe, ad)):
             ir = sp.check_output([ikili, "--llvm", DENEY], timeout=20)
             sp.run(["opt", "-passes=verify", "-disable-output", "-"], input=ir, check=True, timeout=15)

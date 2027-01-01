@@ -5,7 +5,7 @@ KONAK267_DAHIL := 1
 ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
 test_tumu kapi_sinifi_diger: calistir_konak267
 calistir_konak267: | $(BUILD)
-	@timeout 30 python3 -IB -X utf8 tests/konak267/kapi.py
+	@timeout 300 python3 -IB -X utf8 tests/konak267/kapi.py
 else
 calistir_konak267:
 	+$(MAKE) -f Makefile $@

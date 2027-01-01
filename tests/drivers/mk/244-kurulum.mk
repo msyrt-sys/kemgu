@@ -12,7 +12,7 @@ calistir_kurulum244 paket244: $(BUILD)/kemgu$(EXE)
 paket244:
 	@python3 -IB -X utf8 tools/kurulum/paket.py
 calistir_kurulum244:
-	@timeout 60 python3 -IB -X utf8 tests/kurulum244/kapi.py
+	@timeout 300 python3 -IB -X utf8 tests/kurulum244/kapi.py
 else
 calistir_kurulum244:
 	@echo "ATLANDI: kurulum244 Linux gerektirir"

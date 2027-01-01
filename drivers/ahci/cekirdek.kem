@@ -36,7 +36,7 @@ işlev bekle(s: &değişken AhciDurum, adim: tam32) -> GcIstek {
     // FLUSH CACHE EXT, ortam bütün önbelleğini kalıcı yazınca biter. Bir saniyeyi aşması arıza
     // değildir (D-1077). Yalnız onun tamamlanması uzun beklenir, öbür adımların sınırı değişmez.
     değişken sinir: tam32 = s.sinir;
-    eğer adim == 43 ve s.hazir ve s.islem == 3 { sinir=30000; }
+    eğer adim == 43 ve s.hazir ve s.islem >= 3 { sinir=30000; }
     eğer s.beklenen_us >= sinir*1000 { ver hata_ver(s,"ahci zaman asimi"); }
     // Yalnız komut tamamlanmasını hızlandır. Hazır ve sıfırlama evreleri değişmez.
     değişken us: tam32=1000;
@@ -56,7 +56,7 @@ işlev tablo_yaz(s: &değişken AhciDurum) -> GcIstek { s.adim=36; ver GcIstek::
 işlev emir_hazirla(s: &değişken AhciDurum) -> GcIstek {
     değişken op: tam32 = 236; değişken sayi: tam32 = 0; değişken lba: tam64 = 0; s.parca=0;
     eğer s.hazir {
-        eğer s.islem == 3 { op=234; }
+        eğer s.islem == 3 { op=234; } değilse eğer s.islem == 4 { op=224; }
         değilse { s.parca=s.kalan; eğer s.parca > 65536/s.blok_bayt { s.parca=65536/s.blok_bayt; } sayi=s.parca; lba=s.lba; op=37; eğer s.islem == 2 { op=53; } }
     }
     değişken tampon: tam64 = s.taban+8192;
@@ -121,6 +121,19 @@ işlev port_kurtar(s: &değişken AhciDurum,v: tam64) -> GcIstek {
     eğer değil disk_yeniden_dene(s.deneme) { s.adim=100; ver GcIstek::Hata(s.mesaj); }
     s.deneme=s.deneme+1; ver komut_baslat(s);
 }
+// BIOS HBA'yı SMI ile sürüyorsa sahiplik istenir (AHCI 1.3.1, 10.6.3: CAP2.BOH, BOHC). BIOS 25 ms içinde, meşgulse (BB)
+// 2 sn içinde bırakmazsa devralınır: bozuk firmware diski kullanılmaz kılmasın.
+işlev bios_devri(s: &değişken AhciDurum,v: tam64) -> GcIstek {
+    eğer s.adim == 80 ve (v&1) != 0 { s.adim=81; ver GcIstek::Oku32(40); }
+    // OOC (bit 3) 1 yazılınca silinir, taşınmaz.
+    eğer s.adim == 81 ve (v&1) != 0 { s.beklenen_us=0; s.adim=82; ver GcIstek::Yaz32(40,(v&4294967287)|2); }
+    eğer s.adim == 82 { s.adim=83; ver GcIstek::Oku32(40); }
+    eğer s.adim == 83 ve (v&1) != 0 {
+        değişken sinir: tam32=25000; eğer (v&16) != 0 { sinir=2000000; }
+        eğer s.beklenen_us < sinir { s.beklenen_us=s.beklenen_us+1000; s.adim=82; ver GcIstek::Bekle(1000); }
+    }
+    s.beklenen_us=0; s.adim=3; ver GcIstek::Oku32(4);
+}
 genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 0-1 { ver GcIstek::Hata(s.mesaj); }
     eğer değil y.basarili { ver hata_ver(s,"ahci tasiyici"); }
@@ -133,7 +146,8 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
         eşleş ahci_cap_coz(y.deger) { hata(e) => { ver hata_ver(s,e); } tamam(c) => { s.adres64=c.adres64; s.nport=c.port_sayisi; s.nyuva=c.yuva_sayisi; eğer değil c.adres64 ve s.taban+73728 > 4294967296 { ver hata_ver(s,"ahci 32 bit dma"); } } }
         s.adim=2; ver GcIstek::Oku32(12);
     }
-    eğer s.adim == 2 { s.pi=y.deger; eğer (s.pi>>s.nport) != 0 { ver hata_ver(s,"ahci pi araligi"); } s.adim=3; ver GcIstek::Oku32(4); }
+    eğer s.adim == 2 { s.pi=y.deger; eğer (s.pi>>s.nport) != 0 { ver hata_ver(s,"ahci pi araligi"); } s.adim=80; ver GcIstek::Oku32(36); }
+    eğer s.adim >= 80 ve s.adim <= 83 { ver bios_devri(s,y.deger); }
     eğer s.adim == 3 { eğer (y.deger&1) != 0 { ver hata_ver(s,"ahci reset suruyor"); } s.adim=4; ver GcIstek::Yaz32(4,(y.deger|2147483648)&4294967293); }
     eğer s.adim == 4 { ver tara(s); }
     eğer s.adim == 5 {
@@ -256,7 +270,7 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
 işlev istek_kur(s: &değişken AhciDurum, lba: tam64, sayi: tam32, islem: tam32, veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer değil s.hazir veya s.adim != 100 { ver hata("ahci hazir degil"); }
     eğer s.atapi ve islem!=1 { ver hata("ATAPI salt okunur"); }
-    eğer islem != 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
+    eğer islem < 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
     değişken b: Dizi<dtam8> = []; s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
 }
 genel işlev ahci_oku(s: &değişken AhciDurum, lba: tam64, sayi: tam32) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,lba,sayi,1,b); }
@@ -265,4 +279,6 @@ genel işlev ahci_yaz(s: &değişken AhciDurum, lba: tam64, veri: Dizi<dtam8>) -
     eğer değil s.hazir veya s.blok_bayt < 1 veya dizi_boyut(veri)%s.blok_bayt != 0 { ver hata("ahci yazma boyu"); }
     ver istek_kur(s,lba,dizi_boyut(veri)/s.blok_bayt,2,veri);
 }
+// STANDBY IMMEDIATE: önbellek yazılır, disk kafası park edilir, SSD olağan kapanır.
+genel işlev ahci_kapat(s: &değişken AhciDurum) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,0,0,4,b); }
 genel işlev ahci_flush(s: &değişken AhciDurum) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,0,0,3,b); }

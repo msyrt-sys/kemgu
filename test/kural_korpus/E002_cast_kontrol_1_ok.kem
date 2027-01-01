@@ -1,2 +1,2 @@
 // OK 1018754629
-işlev f(x: Dizi<tam32>) { x olarak Dizi<tam32>; }
+işlev f(a: vektör<tam32, 4>) { a olarak vektör<tam32, 4>; }

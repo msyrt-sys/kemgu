@@ -1,0 +1,136 @@
+// stdlib/siralama.kem: her sonuç araya sokmalı basit sıralamayla karşılaştırılır.
+
+yapı Kayit { anahtar: tam32; sira: tam32; }
+
+işlev kayit_once(a: Kayit, b: Kayit) -> mantıksal { ver a.anahtar < b.anahtar; }
+işlev ters_once(a: tam64, b: tam64) -> mantıksal { ver b < a; }
+
+işlev sonraki(x: tam64) -> tam64 { ver (x * 1103515245 + 12345) & 2147483647; }
+
+// Boylar 0..70: sekizlik dilim, tek kalan ve çift/tek geçiş sayısı sınırları.
+işlev test_kararli() -> tam32 {
+    değişken n = 0;
+    değişken x: tam64 = 7;
+    iken n <= 70 {
+        değişken d: Dizi<Kayit> = [];
+        değişken i = 0;
+        iken i < n { x = sonraki(x); dizi_ekle(d, Kayit { anahtar: ((x >> 8) % 9) olarak tam32, sira: i }); i = i + 1; }
+        değişken r = olcutle_sirala(d, kayit_once);
+        eğer dizi_boyut(r) != n { ver 1; }
+        değişken toplam = 0;
+        i = 0;
+        iken i < n {
+            toplam = toplam + r[i].sira;
+            eğer i > 0 {
+                değişken a = r[i - 1];
+                değişken b = r[i];
+                eğer b.anahtar < a.anahtar { ver 2; }
+                eğer b.anahtar == a.anahtar ve b.sira <= a.sira { ver 3; }
+            }
+            i = i + 1;
+        }
+        eğer toplam != n * (n - 1) / 2 { ver 4; }
+        n = n + 1;
+    }
+    ver 0;
+}
+
+işlev test_olcut_yonu() -> tam32 {
+    değişken d: Dizi<tam64> = [];
+    değişken i: tam64 = 0;
+    iken i < 1000 { dizi_ekle(d, 8589934592 + (i * 337) % 1000); i = i + 1; }
+    olcutle_sirala(d, ters_once);
+    değişken j = 0;
+    iken j < 1000 { eğer d[j] != 8589934592 + 999 - (j olarak tam64) { ver 1; } j = j + 1; }
+    ver 0;
+}
+
+// Kitaplıktan bağımsız ölçüt: işaretsiz bayt sırası, önek önce gelir.
+işlev bayt_once(a: metin, b: metin) -> mantıksal {
+    değişken x = metin_baytlari(a);
+    değişken y = metin_baytlari(b);
+    değişken i = 0;
+    iken i < dizi_boyut(x) ve i < dizi_boyut(y) {
+        değişken p = ((x[i] olarak tam32) + 256) % 256;
+        değişken q = ((y[i] olarak tam32) + 256) % 256;
+        eğer p != q { ver p < q; }
+        i = i + 1;
+    }
+    ver dizi_boyut(x) < dizi_boyut(y);
+}
+işlev basit(xs: Dizi<metin>) -> Dizi<metin> {
+    değişken d: Dizi<metin> = [];
+    için s: xs { dizi_ekle(d, s); }
+    değişken i = 1;
+    iken i < dizi_boyut(d) {
+        değişken x = d[i];
+        değişken j = i;
+        iken j > 0 ve bayt_once(x, d[j - 1]) { d[j] = d[j - 1]; j = j - 1; }
+        d[j] = x;
+        i = i + 1;
+    }
+    ver d;
+}
+
+işlev ayni(xs: Dizi<metin>) -> tam32 {
+    değişken beklenen = basit(xs);
+    değişken r = metin_sirala(xs);
+    eğer dizi_boyut(r) != dizi_boyut(beklenen) { ver 1; }
+    değişken i = 0;
+    iken i < dizi_boyut(r) { eğer değil metin_esit(r[i], beklenen[i]) { ver 2; } i = i + 1; }
+    ver 0;
+}
+
+işlev tekrar(s: metin, n: tam32) -> metin {
+    değişken r = "";
+    değişken i = 0;
+    iken i < n { r = metin_birlestir(r, s); i = i + 1; }
+    ver r;
+}
+
+// Kısa alfabe ve ortak önek: eşit önek, erken biten metin ve derin iniş birlikte görülür.
+işlev uret(n: tam32, on: metin, boy: tam32, tohum: tam64) -> Dizi<metin> {
+    değişken harfler: Dizi<metin> = ["a", "b", "z", "ş", "ğ", "1", "İ"];
+    değişken d: Dizi<metin> = [];
+    değişken x = tohum;
+    değişken i = 0;
+    iken i < n {
+        değişken s = on;
+        x = sonraki(x);
+        değişken k = ((x >> 7) % (boy olarak tam64)) olarak tam32;
+        iken k > 0 { x = sonraki(x); s = metin_birlestir(s, harfler[((x >> 9) % 7) olarak tam32]); k = k - 1; }
+        dizi_ekle(d, s);
+        i = i + 1;
+    }
+    ver d;
+}
+
+işlev test_metin() -> tam32 {
+    değişken bos: Dizi<metin> = [];
+    eğer ayni(bos) != 0 veya ayni(["tek"]) != 0 veya ayni(["b", "a"]) != 0 { ver 1; }
+    için n: [16, 17, 64, 65, 300] {
+        eğer ayni(uret(n, "", 4, 11)) != 0 { ver 2; }
+        eğer ayni(uret(n, "", 14, 12)) != 0 { ver 3; }
+        eğer ayni(uret(n, "/ev/kullanıcı/", 9, 13)) != 0 { ver 4; }
+        eğer ayni(uret(n, tekrar("uzunönek", 12), 6, 14)) != 0 { ver 5; }
+        eğer ayni(uret(n, "hep aynı", 1, 15)) != 0 { ver 6; }
+    }
+    // Ayrışan bayt her konumda: anahtar genişliğinin iki yanı ve inişin sınırı.
+    değişken k = 0;
+    iken k < 80 {
+        değişken d: Dizi<metin> = [];
+        değişken i = 0;
+        iken i < 20 { dizi_ekle(d, metin_birlestir(tekrar("x", k), tam_metin(((i * 7) % 20) olarak tam64))); i = i + 1; }
+        eğer ayni(d) != 0 { ver 7; }
+        k = k + 1;
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken h = 0;
+    eğer test_kararli() != 0 { yazdir_metin("kararlı"); h = h + 1; }
+    eğer test_olcut_yonu() != 0 { yazdir_metin("ölçüt yönü"); h = h + 1; }
+    eğer test_metin() != 0 { yazdir_metin("metin"); h = h + 1; }
+    ver h;
+}

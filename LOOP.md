@@ -7697,3 +7697,57 @@
 - 2027-01-01 D-1737 (H0, hız): `hizli_sirala` eşit boylu dilimleri iki uçtan birleştirir (`sirali_cift`), sırada olan dilimleri düz kopyalar. Spark, 10^6 rastgele öğe, eski → yeni / `std::sort` (ms): tam32 40 → 25 / 37, tam64 37 → 25 / 36, kesirli64 56 → 43 / 49; sıralıya yakın tam32 22 → 10. 1000 öğe rastgele tam32 24,5 → 14 µs / 21,8. Makine başka işlerle yüklüydü, sayılar 3 koşumun en iyisi. Kararlılık (±0) ve NaN'da öğe korunumu `test/stdlib/test_sirali.kem` 29–32; beş bozma da kırmızı.
 - 2027-01-01 (H1, araç): `guckes_kahin.py --adet N --tohum T --isci K` (harness: `DALGA23_ADET`) N tohumlu güç kesintisini art arda sınar, hatalı denemenin imajını saklar. Ölçüt: hatasız N deneme, bozulma olasılığını %95 güvenle 3/N altında tutar; 1.0 kanıtı için en az 2.995. Sınırı: QEMU öldürülür, yazmalar sırasını korur; gerçek diskin önbelleğindeki yeniden sıralama ve yarım sektör bu sınamada yoktur.
 - 2027-01-01 D-1738 (H0, hız): özyinelemede İKİNCİ dizinin başlığı da taşınır (D-1716'nın göze yazan kolu; `f$bas(…, %bv, %bn, %bv2, %bn2)`). Dayanak aynı: gövdede yalnız `Dizi<tam32>` gözesine yazma ve dizileri aynı yerde geçiren kendi kendini çağırma var. 34 işte yalnız `ekle_kara` ve `doldur` değişti: `kara` 0,89×, `sudoku` 0,91×. Sınama `calistir_lig680` (`evet_basiki`, `hayir_basiki*`).
+
+### D-1739 (01.01.2027) Disk aygıtlarına kapanış bildirimi
+- **Kusur:** Çekirdek kapanırken veri FLUSH ile kalıcıydı, ama aygıta gücün kesileceği hiç söylenmiyordu. NVMe'de
+  `CC.SHN` yazılmıyordu (`nvme_kapanma` vardı, yalnız testte çağrılıyordu), SATA'da STANDBY IMMEDIATE yoktu. Gerçek
+  SSD'de her kapanış "güvensiz kapanış" sayılır ve açılışta eşleme tablosu kurtarması koşar.
+- **Çözüm:** `nvme_kapat` (SHN=01b, CSTS.SHST=10b için en çok 5 sn), `ahci_kapat` (E0h, en çok 30 sn), `blok_kapat`,
+  `bd_kapat`, `kd_aygit_kapat`. Kapanışta ve yeniden başlatmada son disk yazmasından sonra çalışır. Hata yalnız uyarı
+  yazar, kapanışı durdurmaz. Bildirim yazmaç yazmasıdır, diske veri yazmaz.
+- **Kanıt:** sahte aygıt testleri (9/9 bozma yakalandı); `dalga47-guc` QEMU izinde son NVMe olayının kapanış, son ATA
+  komutunun E0h olduğunu denetler.
+- ARM64'te NVMe yalnız sınama konuğunda sürülüyor; kabuk bağlanınca aynı `nvme_kapat` çağrılmalıdır.
+- **G743 (kapandı):** AHCI BIOS devri (`CAP2.BOH`, `BOHC`; 25 ms, BB ise 2 sn). QEMU'da `CAP2=0`, yalnız sahte aygıtla sınandı.
+- **G744 (kapandı):** `CC.EN` değişince CSTS `0xFFFFFFFF` okunursa CFS sayılmaz, CAP.TO içinde yeniden okunur.
+
+### D-1740 (01.01.2027) Ölçütlü ve metin sıralaması (`stdlib/siralama.kem`)
+- **Boşluk:** `metin`de `<` bilerek yok (T003), `hizli_sirala` yalnız `<` ister. Kitaplıkta metin ya da yapı dizisi
+  sıralamanın yolu yoktu; `masaustu`, `sort`, `tablo`, `metin_arac` kendi sıralamasını yazmış.
+- **Çözüm:** `olcutle_sirala(xs, once)` kararlı birleştirmeli sıralama. `metin_sirala(xs)` sonraki 4–7 baytı ve öğenin
+  sırasını bir `tam64` anahtara paketler, `hizli_sirala`ya verir, yalnız öneki eşit dilimlere iner (en çok 64 bayt,
+  sonrası karşılaştırmalı).
+- **Ölçüm** (Spark, 300.000 metin, kopya dâhil): rastgele 9 hane 36 ms, `std::sort` 33, `std::stable_sort` 38. 100 farklı
+  değer 12 ms, C++ 26. `olcutle_sirala` ile aynı işler 129 ve 76 ms (dolaylı çağrı ve metin karşılaştırma).
+- **Kanıt:** basit sıralamayla karşılaştırma, ASan temiz, 14 bozmanın 12'si yakalandı, ikisi eşdeğer.
+- **Yük altındaki masaüstü kırmızısı çözüldü (D-1743):** `masa139` HP takımında sekiz turdur ara ara düşüyordu, tek başına
+  hep yeşildi. Ekran görüntüsü ve PS/2 halkası nedeni gösterdi: 66 bayt eksiksiz ve sıralı gelmiş, satırda `baslllllat` yazıyor.
+  Sınama `send-key` ile 12 ms basıyordu. Bırakmayı QEMU ana döngüsü yolladığı için yük altında 1 sn gecikti, kabuk haklı olarak
+  harfi yineledi. Artık basma ve bırakma `input-send-event` ile tek istekte kuyruğa girer.
+  Çekirdek: halkada okunmamış bayt varken yazılımsal yineleme üretilmez (uzun bir işten dönüşte fazladan harf çıkabiliyordu).
+- **G745 (daraldı):** `sort` programı zaten birleştirmeli sıralıyor ve satırları bayt dizisindeki dilimler olarak tutuyor.
+  Kitaplık sıralamasına geçmesi her satır için metin kopyası ister, kazanç vermez. Kalan soru yalnız masaüstü dosya listesi.
+
+### D-1741 (01.01.2027) xHCI: tek aygıtın hatası bütün USB'yi durdurmaz
+- **Kusur:** bir denetim aktarımı 1/13 dışında kodla biterse (ör. STALL) sürücü `evre=-1`e geçiyor, sonraki her çağrı
+  "xhci durdu" alıyordu. Klavye, fare ve USB disk birlikte gidiyordu. Birçok gerçek klavye `SET_IDLE`ı reddeder.
+  Kurulum sırasında tek bozuk aygıt da bütün taramayı, dolayısıyla açılışı durduruyordu.
+- **Çözüm:** (1) Kurulu aygıtta STALL/taşma/hat hatası (6/3/4): Reset Endpoint + Set TR Dequeue ile yalnız uç 0 onarılır,
+  istek `xhci istek reddedildi` döner, evre 100'de kalır. Olay TD'nin herhangi bir TRB'sini gösterebilir. (2) Kurulum
+  sırasında hata: yuva Disable Slot ile bırakılır, DCBAA girdisi silinir, port `atlanan`a yazılır, tarama sürer. Çekirdek
+  `UYARI USB aygit atlandi, port N: neden` yazar. (3) Olay halkası/komut/denetleyici hataları eskisi gibi ölümcüldür.
+- HID: `SET_IDLE` reddi yok sayılır. `SET_PROTOCOL` reddinde klavye kullanılır, fare atlanır. PenPartner özel durumu kalktı.
+- **Kanıt:** `xhci_hata_test` TRB halkalarını kendi yürüten sahte denetleyiciyle 6 arıza, 200 ret, 3×300 yeniden takma;
+  18 bozmanın 17'si yakalandı, biri (`kuyruk` sıfırlama) yalnız önlem. QEMU Wacom tableti `SET_PROTOCOL`ü gerçekten
+  reddeder (`calistir_x86_usb_matris`). Dokuz USB kapısı yeşil.
+- Hub portu: tek portun hatası (`bh_port_dene`) uyarıyla atlanır. Önceden çalışırken takılan bozuk aygıt hub'ın kesme
+  dinlemesini yeniden kurmadan dönüyor, hub o andan sonra sağır kalıyordu.
+- HCRST sonrası ilk okumadan önce 1 ms beklenir (Intel; Linux `XHCI_INTEL_HOST`).
+
+### D-1742 (01.01.2027) Parametre/yerel, aynı adlı işlevi gölgeler (G004 yanlış reddi)
+- **Kusur:** `işlev f(ilk: tam32) { değişken b = ilk; b = b + 1; }`, kapsamda `ilk` adlı bir işlev varsa G004 alıyordu.
+  `yerel_topla` kapsam bilmeden yalnız ada bakıyordu (D-860). #593 CI'ında kitaplığın `ilk` işleviyle ortaya çıktı.
+- **Çözüm:** bildirim denetlenirken değer adının görünen bağlaması veri ise işaret silinir (`islev_isareti_duzelt`).
+  Tipi bilinmiyorsa işaret kalır.
+- **Kanıt:** `cg_islev_adi_golge` (8 kabul biçimi, çıkış 42), `tc1742_g004_golge` (kapsam dışı adaş, işlev tipli bağlama:
+  7 ret). Kapsam yığınıyla yapılan ilk sürüm gereksiz çıktı; D-1403 denetimi kapsamı zaten biliyor.

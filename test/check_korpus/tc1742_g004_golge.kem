@@ -1,0 +1,49 @@
+// [D-1742] Adaş VERİ bağlaması görünmüyorsa `değişken b = ilk` işlev bağlamasıdır ve yeniden atanamaz (kapanış temsili).
+// Beklenen G004: 12:5 (kapsamı kapanmış blok) · 18:5 (döngü bitti) · 24:5 (kapanış parametresi) · 30:5 (adaş sonra
+// bildirildi) · 36:5 (işlev tipli parametre) · 41:5 (işlev tipli yerel)
+// · 46:5 (kendi adı).
+işlev ilk(x: tam32) -> tam32 { ver x + 7; }
+işlev iki(x: tam32) -> tam32 { ver x * 2; }
+
+işlev kardes(x: tam32) -> tam32 {
+    eğer x > 0 { değişken ilk = x; yazdir_tam(ilk); }
+
+    değişken b = ilk;
+    b = iki;
+    ver b(x);
+}
+işlev dongu(x: tam32) -> tam32 {
+    için ilk: [1, 2] { yazdir_tam(ilk); }
+    değişken b = ilk;
+    b = iki;
+    ver b(x);
+}
+işlev kapanis(x: tam32) -> tam32 {
+    değişken c = |ilk: tam32| ilk + 1;
+    değişken b = ilk;
+    b = iki;
+    ver b(x) + c(1);
+}
+
+işlev sonra(x: tam32) -> tam32 {
+    değişken b = ilk;
+    b = iki;
+    değişken ilk = x;
+    ver ilk;
+}
+işlev tipli(ilk: işlev(tam32) -> tam32) -> tam32 {
+    değişken b = ilk;
+    b = iki;
+    ver b(1);
+}
+işlev yerel(x: tam32) -> tam32 {
+    değişken ilk = |a: tam32| a + x; değişken b = ilk;
+    b = iki;
+    ver b(x);
+}
+işlev kendi(x: tam32) -> tam32 {
+    değişken ilk = ilk;
+    ilk = iki;
+    ver ilk(x);
+}
+işlev main() -> tam32 { ver kardes(1) + dongu(1) + kapanis(1) + sonra(1) + tipli(iki) + yerel(1) + kendi(1); }

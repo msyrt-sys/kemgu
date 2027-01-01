@@ -1,2 +1,2 @@
-// RET E002 2 40 1387698025
-işlev f(a: Dizi<tam32>, b: metin) { a olarak metin; }
+// RET E002 2 30 632399871
+işlev f(x: Dizi<tam32>) { x olarak sabitsüre<tam32>; }
