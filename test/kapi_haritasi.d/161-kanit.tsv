@@ -9,3 +9,4 @@ tools/kapi/atlama.py	calistir_kanit161 calistir_kapi_butcesi calistir_yuk_arac c
 tests/kabul156/*	calistir_kanit161
 tests/kabul156/kural.py	calistir_kural156
 +tests/drivers/mk/156-kural.mk	calistir_kural156
+test/asan_e2e.tsv	calistir_asan_denetim

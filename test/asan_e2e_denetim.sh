@@ -12,7 +12,11 @@
 #   PATH'te clang (Clang64) + kemgu derlenmiş (build/kemgu.exe) olmalı.
 #   build/kdl_runtime.o gerekmez — runtime kaynağı ASan ile birlikte derlenir.
 #
-# Çıkış kodu: 0 = tüm çalışabilir örnekler ASan-temiz; 1 = en az bir ihlal.
+# Beklenen sonuç: test/asan_e2e.tsv, her dosya bir satır. `N` çıkış kodu, `panik` çalışma zamanı paniği,
+# `ret` --check reddi, `mainsiz` koşacak programı yok, `muaf` ALLOWLIST; satıriçi_asm ikizlerinde `mimari=değer`. Denetleyicinin yanlış reddi, panik, asılma
+# ya da yanlış değer "atlandı" ya da "ASan temiz" sayılmasın diye tabloyla ayrışan her dosya kırmızıdır.
+#
+# Çıkış kodu: 0 = tüm çalışabilir örnekler ASan-temiz ve sonuç tablodaki gibi; 1 = en az bir ihlal.
 # ============================================================================
 set -u
 # [D-471] ZAMAN ASIMI SART. Bu kapi GERCEK programlari calistiriyor ve
@@ -130,12 +134,28 @@ ALLOWLIST="35_binary_search 40_dizi_islemler kem_mmio_ham kem_pointer"
 #     KALAN 2: kanal tamponu + gorev rho_sahip — BASKA KOKENDEN.
 SIZINTI_MUAF="kanal_mesaj gorev_temel"
 
+TABLO=test/asan_e2e.tsv
+case "$(uname -m)" in aarch64|arm64) MIMARI=arm64;; *) MIMARI=x86_64;; esac
+beklenen() { awk -F'\t' -v f="$1" -v m="$MIMARI=" '$1==f{n=split($2,a," "); for(i=1;i<=n;i++) if(n==1) print a[i]; else if(index(a[i],m)==1) print substr(a[i],length(m)+1)}' "$TABLO"; }
+# uyar <dosya> <ölçülen>: tabloyla aynıysa 0. Ayrıysa (satır yoksa da) hata sayar.
+uyar() {
+    local b; b=$(beklenen "$1")
+    [ "$b" = "$2" ] && return 0
+    fail=$((fail+1)); echo "  🔴 $1: beklenen ${b:-TABLODA YOK}, ölçülen $2"; return 1
+}
+[ -x "$KEMGU" ] || { echo "🔴 $KEMGU yok"; exit 1; }
+
 pass=0; fail=0; skip=0; allow=0; sizinti_muaf_sayi=0
+while IFS=$'\t' read -r f _; do
+    case "$f" in '#'*|'') ;; *) [ -f "$f" ] || { fail=$((fail+1)); echo "  🔴 $f: tabloda var, dosya yok"; };; esac
+done < "$TABLO"
 for f in test/ornekler/*.kem test/snapshots/*.kem; do
     base=$(basename "$f" .kem)
-    case " $ALLOWLIST " in *" $base "*) allow=$((allow+1)); continue;; esac
-    grep -qE "i\xc5\x9flev main|işlev main" "$f" 2>/dev/null || { skip=$((skip+1)); continue; }
-    "$KEMGU" --check "$f" >/dev/null 2>&1 || { skip=$((skip+1)); continue; }
+    case " $ALLOWLIST " in *" $base "*) uyar "$f" muaf && allow=$((allow+1)); continue;; esac
+    grep -qE "i\xc5\x9flev main|işlev main" "$f" 2>/dev/null || { uyar "$f" mainsiz && skip=$((skip+1)); continue; }
+    "$KEMGU" --check "$f" >/dev/null 2>&1; rc=$?
+    if [ "$rc" -eq 1 ]; then uyar "$f" ret && skip=$((skip+1)); continue; fi
+    [ "$rc" -eq 0 ] || { fail=$((fail+1)); echo "  🔴 $base: --check çıkışı $rc"; continue; }
     # --check geçen program üretimde ya da clang'da düşerse atlama değil hatadır.
     "$KEMGU" --llvm "$f" > "$TMP/a.ll" 2>/dev/null || { fail=$((fail+1)); echo "🔴 $base: --check geçti, --llvm düştü"; continue; }
     python3 tools/derleme/ir_isaretle.py address "$TMP/a.ll" || { echo "🔴 IR işaretlenemedi: $f"; exit 1; }
@@ -143,7 +163,7 @@ for f in test/ornekler/*.kem test/snapshots/*.kem; do
               -o "$TMP/a.exe" 2>/dev/null; then
         fail=$((fail+1)); echo "🔴 $base: clang reddetti"; continue
     fi
-    out=$($ASAN_RUN timeout 60 "$TMP/a.exe" 2>&1)
+    out=$($ASAN_RUN timeout 60 "$TMP/a.exe" 2>&1); rc=$?
     # [D-483] Sızıntı-muaf dosyalarda YALNIZ LeakSanitizer satırlarını süz.
     # Diğer her ASan/UBSan bulgusu (use-after-free, overflow, misalign)
     # AYNEN kırmızı yapar — muafiyet DAR tutuldu.
@@ -156,6 +176,7 @@ for f in test/ornekler/*.kem test/snapshots/*.kem; do
     if [ "$sizinti_muaf_mi" -eq 1 ]; then
             if echo "$out" | grep -qiE "LeakSanitizer|leaked in .* allocation"; then
                 sizinti_muaf_sayi=$((sizinti_muaf_sayi+1))
+                rc=$(beklenen "$f")   # LeakSanitizer çıkış kodunu kendi koduyla ezer
                 out=$(echo "$out" | grep -viE "LeakSanitizer|leaked in .* allocation|Direct leak|Indirect leak|SUMMARY: AddressSanitizer: [0-9]+ byte")
             fi
     fi
@@ -164,7 +185,9 @@ for f in test/ornekler/*.kem test/snapshots/*.kem; do
         echo "$out" | grep -iE "ERROR|overflow|misalign|use-after|SUMMARY" | head -2
         fail=$((fail+1))
     else
-        pass=$((pass+1))
+        # Panik kodu platforma göre 134 ya da 127'dir (D-565); iletisi yoksa 127 "koşamadı" demektir.
+        case "$rc" in 127|134) echo "$out" | grep -q PANIK && rc=panik;; esac
+        uyar "$f" "$rc" && pass=$((pass+1))
     fi
 done
 # [D-868] G13: özet satırı KARARLI olmalı — önceki yeşille diff'lenir. Muaf dosyaların sızıntısı iş parçacığı
@@ -173,4 +196,4 @@ done
 sizinti_liste_sayi=$(echo $SIZINTI_MUAF | wc -w)
 echo "  (sızıntı-muaf dosyalarda bu koşumda gözlenen LeakSanitizer: $sizinti_muaf_sayi/$sizinti_liste_sayi — iş parçacığı zamanlamasına bağlı, DALGALANIR; özete girmez)"
 echo "=== ASan E2E denetimi: PASS=$pass  FAIL=$fail  SKIP=$skip  ALLOW(bilinen)=$allow  SIZINTI-MUAF=$sizinti_liste_sayi ==="
-[ "$fail" -eq 0 ]
+[ "$fail" -eq 0 ] && [ "$pass" -gt 0 ]
