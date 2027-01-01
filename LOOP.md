@@ -7872,3 +7872,6 @@
 - **D-1770 (denetim D2, üstel denetim):** `yok.a.a.a…` 15 basamakta 12 saniye sürüyor, basamak başına 2,5 kat artıyordu: bilinmeyen alıcının tipi her basamakta birkaç yerden yeniden
   soruluyordu. `tam_ifade` ve `alici_tam`ın yalnız bilinmeyen yanıtı saklanır (`bsz_*`; anahtar düğüm, çağ, tanı sayısı, soru kipi). 200 basamak ölçülemeyecek kadar kısa; 900
   basamaklı okuma 0,2 sn, 900 basamaklı ATAMA hedefi birkaç saniye (üstel değil, kübiğe yakın; bırakıldı). Kanıt: eski derleyicide 20 sn'de bitmeyen 7 ret, 2 sabotaj (iki yerden biri saklamazsa 900 basamak 10 saniyeyi aşar), 5.901 dosyada başka fark yok.
+- **D-1771 (denetim D4, adaş tutamaç):** kilit, dosya ve soket kaydı ada göre İLK kaydı buluyordu: kardeş bloktaki ikinci `f` "kapatılmış" sayılıyor (YANLIŞ RET CP005, L001, L002), iç blokta
+  açık kalan ya da gölgelenen dıştaki kaynak kaçıyordu. Ad en iç kapsamdakini gösterir (DT-MOD-001), blok sonunda kayıt kapanır ve sorulur; izlenmeyen adaş da gölgeler. L001 yeri yine işlevdir.
+  Kanıt: 7 yanlış tanı gitti, kaçan 2 L001 (ve yeri yanlış 1 L002) geldi; 5 sabotaj kırmızı, altıncısı (kapanan kaydın durumu) sessiz: aynı yerdeki ikinci L001 zaten teke iner; 5.903 dosyada başka fark yok.
