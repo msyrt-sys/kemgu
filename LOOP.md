@@ -7878,3 +7878,5 @@
 - **D-1772 (denetim D3, çift yuvarlama):** `kesirli32` literali önce `kesirli64`e, sonra `kesirli32`ye yuvarlanıyordu: 1.0000000596046447754 1 oluyordu (DT-TIP-002: en yakın değer). Değer tam orta
   noktaya düşünce yön literalin ondalık metninden tam sayı basamaklarıyla bulunur; düğüm o durumda kısa biçimi değil yazılan metni taşır. Üst sınırın hemen altı artık T043 almaz.
   Kanıt: orta nokta çevresinde 6.000 rastgele literal tam oranla aynı (eski derleyicide dörtte biri yanlış), 8 sabotaj kırmızı, sessiz kalan iki ek kod silindi; 5.905 dosyada başka fark yok.
+- **D-1767 eki (G754, ikinci biçim):** `eşleş k_alternatif(k_hata("x"), k_hata("y")) { .. }` ve alanı, argümanı, iç içe biçimi, yerleşik `sonuç` karşılığı 16 biçimde 42 (`cg_cikmayan_terim_esles.kem`);
+  `stdlib::sonuc`tan alınan `k_hata_secimlik(k_hata("x"))` da elle doğrulandı. Eski derleyicide 139 ya da clang reddiydi. Derleyici değişmedi. 66'daki `tools/belge/sonuc_yorumu.py` `ISTISNA` satırı birleşince silinir.
