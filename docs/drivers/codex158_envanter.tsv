@@ -87,6 +87,7 @@ tests/ag230/eslik.py	66	?	aday	boz(w, 'tcp', tcp+'\\n'+baslik.replace('ADET', '6
 tests/ag230/eslik.py	73	?	aday	dene(w, 'paket', PAKET+test.replace('ADET', str(ADET)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag230/eslik.py	76	?	aday	kod = kaynak+'\\n'+test.replace('ADET', '128')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag230/eslik.py	89	?	aday	dene(w, ad, kod.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag310/kapi.py	28	?	aday	yield ad+'_'+k, kod.replace(eski, yeni), rc	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	20	?	aday	kod = kod.replace('ag_kopya_topla', 'kopya213')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	28	?	aday	kaynak = {'sag': kod.replace('ADET', str(adet))}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	32	?	aday	kaynak[ad] = kod.replace(eski, yeni).replace('ADET', '64')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
