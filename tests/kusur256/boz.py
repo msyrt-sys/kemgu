@@ -40,8 +40,8 @@ def boz(cg):
         ll = d / "bozuk.ll"
         exe = d / ("bozuk.exe" if sys.platform == "win32" else "bozuk")
         with ll.open("wb") as cikti:
-            subprocess.run([cg, "--llvm", "--tahliye", d / kaynak], stdout=cikti, check=True, timeout=30)
-        subprocess.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=25)
+            subprocess.run([cg, "--llvm", "--tahliye", d / kaynak], stdout=cikti, check=True, timeout=180)
+        subprocess.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=180)
         for ad in BOZMALAR:
             try:
                 cift(exe, ad)

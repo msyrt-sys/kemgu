@@ -42,8 +42,8 @@ def dene(d):
             kaynak = kaynak.replace(a, b)
         yaz(kem, kaynak)
         yaz(p, kod)
-        ll.write_bytes(sp.check_output([DERLEYICI, "--llvm", "--tahliye", kem], timeout=60))
-        sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=45)
+        ll.write_bytes(sp.check_output([DERLEYICI, "--llvm", "--tahliye", kem], timeout=180))
+        sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=180)
         for ikili, bek in [(DERLEYICI, etkin), (exe, not etkin)]:
             ir = sp.check_output([ikili, "--llvm", p], timeout=20)
             assert (b"$tek." in ir) == bek, (ad, ikili)

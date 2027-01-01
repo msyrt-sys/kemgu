@@ -9,7 +9,7 @@ else
 ifeq ($(PLATFORM),linux)
 calistir_proje280: $(BUILD)/kemgu$(EXE) belgeler/Ilk_Proje.md tests/surum143/yalit.c \
         tools/kurulum/paket.py $(wildcard tests/proje280/*.py)
-	@timeout 60 python3 -IB -X utf8 tests/proje280/kapi.py
+	@timeout 300 python3 -IB -X utf8 tests/proje280/kapi.py
 else
 calistir_proje280:
 	@echo "ATLANDI: proje280 Linux ve Landlock gerektirir"

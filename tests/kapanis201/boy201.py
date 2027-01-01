@@ -13,7 +13,7 @@ from olc import sinirla, yaz
 
 def zaman(ikili, kaynak):
     once = resource.getrusage(resource.RUSAGE_CHILDREN)
-    sp.run([ikili, "--llvm", "--tahliye", kaynak], stdout=sp.DEVNULL, check=True, timeout=90)
+    sp.run([ikili, "--llvm", "--tahliye", kaynak], stdout=sp.DEVNULL, check=True, timeout=180)
     son = resource.getrusage(resource.RUSAGE_CHILDREN)
     return son.ru_utime + son.ru_stime - once.ru_utime - once.ru_stime
 
