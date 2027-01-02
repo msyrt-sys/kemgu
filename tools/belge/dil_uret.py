@@ -51,7 +51,12 @@ def yerlesikler(kem):
     normal = imzalar(kem)
     alan = kem.split("işlev ayrilmis_yerlesik_mi(")[1].split("\n}")[0]
     ozel = set(re.findall(r'"([^"]+)"', alan))
-    baglamsal = {"gönderen", "alan"}
+    # Kullanıcı aynı adı tanımlayabilir; tanımlamazsa çağrı yerleşiktir.
+    secim = kem.split("işlev vek_yeni(")[1].split("\n}")[0]
+    yeni = set(re.findall(r'metin_esit\(ad, "([^"]+)"\)', secim))
+    if not yeni or len(yeni) != secim.count("metin_esit("):
+        raise ValueError("Vektör şerit işlemleri çözülemedi")
+    baglamsal = {"gönderen", "alan"} | yeni
     sozcuk = dict(anahtarlar())
     anlam = {}
     for satir in oku(Path(__file__).with_name("dil_anlam.tsv")).splitlines():

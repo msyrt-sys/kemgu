@@ -131,6 +131,8 @@ karsilastir_ters(5, 5);   //  0
 işlev dizi_uzunluk<T>(xs: Dizi<T>) -> tam32
 ```
 
+Bu işlev modüle özeldir. Kendi programından çağırırsan T041 alırsın. Bunun yerine `dizi_boyut` kullan.
+
 **Ne yapar:** Bir dizinin eleman sayısını `için` döngüsüyle sayarak döndürür. Modül import kullanmadığı için yerel bir helper olarak tanımlanmıştır.
 
 **Örnek:**

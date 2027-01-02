@@ -3,6 +3,7 @@ from collections import defaultdict
 from pathlib import Path
 import re
 
+import alt_komutlar
 import kullanici
 
 KILAVUZ = Path("belgeler/KEMGU_OS_Kullanici_Kilavuzu.md")
@@ -96,6 +97,7 @@ def denetle(metin=None):
             belge = {"-" + h for b in belge for h in b[1:]} if all(
                 not b.startswith("--") for b in belge) else belge
         esit(ad, sec.get(ad, set()), belge)
+    print("Alt komut: %d komutta %d sözcük kılavuzda" % alt_komutlar.denetle(dict(satirlar)))
     print(f"Başvuru: {len(adlar)} komut, {sum(map(len, sec.values()))} komut/seçenek çifti")
 
 

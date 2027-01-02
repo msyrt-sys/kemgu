@@ -8213,3 +8213,11 @@
   sürümü de sağlıklı sayılamadığı için eski sürüme dönülür. Veri kaybı yok, onarım yolu belgede yok.
 - **G774 (bulgu, kod okuması):** kesintiden sonra ESP'yi başka bir sistem onarıp değiştirirse KEMGU etkin kalan günlüğü yine yineler ve o değişikliğin FAT kayıtlarını geri alır.
   `kd_esp_gunluk_kur` etkin başlıkta kirli biti sormuyor. D-1766'dan önce de böyleydi; denenmedi.
+- **D-1850 · 02.01 · Belge denetimi kapandı (kd60 A1–A3, C1–C6):** Kütüphane belgesindeki her `deyim;  // sonuç` satırı artık koşulup karşılaştırılıyor
+  (`tools/belge/sonuc_yorumu.py`, `calistir_belge154`); okunamayan yorum da kırmızı. Tek istisna `sonuc.md` `k_hata_secimlik(k_hata("x"))` (G754); kusur
+  kapanınca kapı "bayat istisna" diye kırmızı olur ve `ISTISNA` satırı silinir. Kabuk komutlarının alt komutları kaynaktan çıkarılıp kılavuz satırıyla
+  karşılaştırılıyor (`tools/belge/alt_komutlar.py`, `calistir_belge_baglari`). Kılavuzdaki ` ```betik ` blokları QEMU'da koşar (`calistir_kilavuz`).
+  Masaüstü turunun Terminal bloğu ile ders 13'ün seçenek tablosu kaynakla karşılaştırılır (`tests/belge220/sade.py`).
+- [ ] **G860 [D] (masaüstü, F3):** Koyu veya Açık temadayken F3'e iki kez basınca önceki tema değil Normal gelir (`masaustu.kem`, `a.tema!=1`; kaynaktan okundu).
+  Otomatik tema da kapanır. Belge bugünkü davranışı anlatıyor. Yol: F3 önceki temayı saklayıp geri versin, sonra `masa_turu.md` sadeleşsin.
+- **G754 notu:** `k_alternatif(k_hata("x"), k_hata("y"))` doğrudan `eşleş` konusu olunca da aynı kökten 139 ile düşüyor; tipli bağlamada doğru. Onarım bunu da sınamalı.

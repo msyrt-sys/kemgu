@@ -182,7 +182,8 @@ def tablolar():
         ad, a, b = x.args
         if ad.id == "sis":
             continue
-        hedef = {"belge": kilavuz, "dal": ORTAK, "notlar": "belgeler/Surum_Notlari_1.0.md"}[ad.id]
+        hedef = {"belge": kilavuz, "dal": ORTAK, "notlar": "belgeler/Surum_Notlari_1.0.md",
+                 "ag": "belgeler/KEMGU_OS_Ag.md", "kabuk": "test/ornekler/kem_os_x86_kabuk.kem"}[ad.id]
         if isinstance(a, ast.Name):
             desen, = s.cagrilar("findall")
             a, = re.findall(s.hesapla(desen.args[0]), oku(hedef), re.M)
