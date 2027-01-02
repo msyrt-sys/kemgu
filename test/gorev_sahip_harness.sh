@@ -64,11 +64,11 @@ if clang -std=c11 -g -O1 -fsanitize=address -c runtime/kdl_runtime.c -o "$W/rt_a
     [ "$s" = "42 0" ] || { hata "$a ASan: (rc uyarı) = $s"; grep -m1 -A6 "ERROR: Addr" "$W/$a.asan.log"; }
   done
   echo "  ✓ ASan, eşik 0: $(echo $adlar | wc -w) program koştu"
-else echo "  ATLANDI (AddressSanitizer bağlanamadı)"; fi
+else echo "  ATLANDI (AddressSanitizer bağlanamadı): bellek denetimi"; fi
 
 # (3) (4)
 if [ -n "$EXE" ] || ! echo 'int main(void){return 0;}' | clang -fsanitize=thread -x c - -o "$W/tsan_dene" >/dev/null 2>&1 || ! $RUN "$W/tsan_dene"; then
-  echo "  ATLANDI (ThreadSanitizer yok: yarış denetimi ve körlük sınaması yapılmadı)"
+  echo "  ATLANDI (ThreadSanitizer yok): yarış denetimi ve körlük sınaması"
 else
   tsan_kur() { clang -std=c11 -g -O1 -fsanitize=thread -c "$1/kdl_runtime.c" -o "$1/rt.o" || { echo "  🔴 TSan çalışma zamanı derlenemedi"; exit 1; }; }
   mkdir "$W/t" && cp runtime/kdl_* "$W/t/" && tsan_kur "$W/t"
