@@ -1,0 +1,46 @@
+// [D-1900] Alanı taşınmış yapının, o alana dokunan metodu (dolaylı, kapanışta, iki daldan sonra): L002.
+yapı tekkez P { x: yetki<Bellek>; y: yetki<Bellek>; n: tam32; }
+işlev ham(y: &yetki<Bellek>) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(y, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; }
+uygula P { işlev bak(&kendin) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(kendin.y, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; } işlev bax(&kendin) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(kendin.x, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; } işlev say(&kendin) -> tam32 { ver kendin.n; } işlev dol(&kendin, k: tam32) -> tam64 { eğer k > 0 { ver kendin.dol(k - 1); } ver kendin.bak(); } işlev sdol(&kendin, k: tam32) -> tam32 { eğer k > 0 { ver kendin.sdol(k - 1); } ver kendin.say(); } işlev is(&kendin) -> tam64 { ver oku(kendin); } }
+işlev oku(p: &P) -> tam64 { değişken s: tam64 = 0; değişken h: *tam64 = bölge_al(p.y, 8); güvensiz { h[0] = 9; s = h[0]; } ver s; }
+işlev r1() -> tam32 {
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    geri_al(p.y); değişken r = p.bak(); imha(p);
+    ver 42;
+}
+işlev r2() -> tam32 {
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    geri_al(p.y); değişken r = p.dol(2); imha(p);
+    ver 42;
+}
+işlev r3() -> tam32 {
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    geri_al(p.y); değişken r = p.is(); imha(p);
+    ver 42;
+}
+işlev r6() -> tam32 {
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    geri_al(p.y); değişken f = || p.bak(); değişken r = f(); imha(p);
+    ver 42;
+}
+işlev r7() -> tam32 {
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    değişken f = || p.bak(); geri_al(p.y); değişken r = f(); imha(p);
+    ver 42;
+}
+işlev r8() -> tam32 {
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    değişken f = || p.dol(1); geri_al(p.y); değişken r = f(); imha(p);
+    ver 42;
+}
+işlev s1() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    eğer p.n > 1 { geri_al(p.y); } değilse { geri_al(p.y); } değişken r = p.bak(); imha(p); ver 42;
+}
+işlev s2() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    geri_al(p.x); değişken r = p.bax(); imha(p); ver 42;
+}
+işlev main() -> tam32 { ver 42; }

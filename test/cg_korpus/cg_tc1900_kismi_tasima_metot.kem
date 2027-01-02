@@ -1,0 +1,32 @@
+// [D-1900] Alanı taşınmış yapının, o alana dokunmayan metodu geçerlidir. Doğru sonuç 42.
+yapı tekkez P { x: yetki<Bellek>; y: yetki<Bellek>; n: tam32; }
+işlev ham(y: &yetki<Bellek>) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(y, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; }
+uygula P { işlev bak(&kendin) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(kendin.y, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; } işlev bax(&kendin) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(kendin.x, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; } işlev say(&kendin) -> tam32 { ver kendin.n; } işlev dol(&kendin, k: tam32) -> tam64 { eğer k > 0 { ver kendin.dol(k - 1); } ver kendin.bak(); } işlev sdol(&kendin, k: tam32) -> tam32 { eğer k > 0 { ver kendin.sdol(k - 1); } ver kendin.say(); } işlev is(&kendin) -> tam64 { ver oku(kendin); } }
+işlev oku(p: &P) -> tam64 { değişken s: tam64 = 0; değişken h: *tam64 = bölge_al(p.y, 8); güvensiz { h[0] = 9; s = h[0]; } ver s; }
+işlev g1() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    geri_al(p.y); değişken r = p.bax(); t = p.say() - p.sdol(2) + p.n; imha(p); ver t;
+}
+işlev g2() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    geri_al(p.y); p.y = yetki_olustur(3, 3); değişken r = p.bak() + p.dol(1); geri_al(p.y); geri_al(p.x); imha(p); ver r olarak tam32 + 24;
+}
+işlev g3() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    değişken f = || p.say(); değişken g = || p.bax(); geri_al(p.y); t = f(); değişken r = g(); imha(p); ver t;
+}
+işlev g4() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken p = P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 };
+    değişken f = || p.say(); değişken g = || p.bak(); t = (g() olarak tam32) - 9; geri_al(p.y); t = t + f(); imha(p); ver t;
+}
+işlev main() -> tam32 {
+    eğer g1() != 42 { ver 1; }
+    eğer g2() != 42 { ver 2; }
+    eğer g3() != 42 { ver 3; }
+    eğer g4() != 42 { ver 4; }
+    ver 42;
+}

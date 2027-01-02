@@ -39355,6 +39355,79 @@ işlev ob_oku(p: &değişken Ayr, dn: tam32, ad: metin) -> Dizi<tam32> {
     eğer p.a_tk[dn] == TK_DESEN_YAPI { ver ob_sec(p, p.ob_l[e], ad, 0 - 1); }   // `S { f, n }`: her ad kendi alanını taşır
     ver p.ob_l[e];
 }
+// [D-1900] `f`nin `j`. parametresinin lineer alanlarından gövdenin (ve çağırdığı görünen gövdelerin) dokundukları; `yt`: parametrenin yapısı.
+işlev kt_islev(p: &değişken Ayr, f: tam32, j: tam32, yt: metin, gez: Dizi<tam32>) -> tam32 {
+    eğer f < 0 { ver 0; }   // gövde görünmüyor
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(gez) { eğer (gez[i] == f) ve (gez[i + 1] == j) { ver 0; } i = i + 2; }
+    dizi_ekle(gez, f); dizi_ekle(gez, j);
+    değişken k: tam32 = 0;
+    i = 0;
+    iken i < p.a_cs[f] {
+        değişken c: tam32 = p.cocuk[p.a_cb[f] + i];
+        eğer p.a_tk[c] == TK_PARAMETRE { eğer k == j { ver kt_govde(p, son_cocuk(p, f), p.a_deg[c], yt, gez); } k = k + 1; }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev kt_govde(p: &değişken Ayr, n: tam32, ad: metin, yt: metin, gez: Dizi<tam32>) -> tam32 {
+    değişken cb: tam32 = p.a_cb[n];
+    eğer p.a_tk[n] == TK_TANIMLAYICI { eğer metin_esit(p.a_deg[n], ad) { ver 2147483647; } ver 0; }   // bütünü bir yere gidiyor
+    değişken m: tam32 = 0;
+    değişken i: tam32 = 0;
+    eğer (p.a_tk[n] == TK_ERISIM) ve (p.a_cs[n] > 0) {
+        değişken t: tam32 = p.cocuk[cb];
+        eğer (p.a_tk[t] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[t], ad) {
+            değişken sr: tam32 = lineer_alan_sirasi(p, yt, p.a_deg[n]);
+            eğer (sr >= 0) ve (sr <= 30) { ver bit_kaydir_sol(1, sr); }
+            ver 0;
+        }
+    }
+    eğer (p.a_tk[n] == TK_CAGRI) ve (p.a_cs[n] > 0) {
+        değişken h: tam32 = p.cocuk[cb];
+        değişken f: tam32 = 0 - 1;
+        değişken ofs: tam32 = 0;
+        eğer (p.a_tk[h] == TK_ERISIM) ve (p.a_cs[h] > 0) {
+            ofs = 1;
+            değişken t: tam32 = p.cocuk[p.a_cb[h]];
+            eğer (p.a_tk[t] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[t], ad) {
+                f = ob_govde(p, metin_agac_birlestir([yt, ".", p.a_deg[h]]));
+                m = kt_islev(p, f, 0, yt, gez);
+            } değilse { m = kt_govde(p, h, ad, yt, gez); }
+        } değilse eğer p.a_tk[h] == TK_TANIMLAYICI { eğer fn_kullanici_idx(p, p.a_deg[h]) >= 0 { f = ob_govde(p, secili_imza_anahtari(p, p.a_deg[h])); } }
+        i = 1;
+        iken i < p.a_cs[n] {
+            değişken a: tam32 = p.cocuk[cb + i];
+            eğer (p.a_tk[a] == TK_TEKLI) ve metin_baslar(p.a_deg[a], "&") ve (p.a_cs[a] > 0) { a = p.cocuk[p.a_cb[a]]; }
+            eğer (p.a_tk[a] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[a], ad) { m = m | kt_islev(p, f, i - 1 + ofs, yt, gez); } değilse { m = m | kt_govde(p, a, ad, yt, gez); }
+            i = i + 1;
+        }
+        ver m;
+    }
+    iken i < p.a_cs[n] { m = m | kt_govde(p, p.cocuk[cb + i], ad, yt, gez); i = i + 1; }
+    ver m;
+}
+// `p.m(..)` metodunun dokunduğu lineer alanlar; metot değilse 0.
+işlev kt_metot(p: &değişken Ayr, h: tam32, yt: metin) -> tam32 {
+    değişken bos: Dizi<tam32> = [];
+    ver kt_islev(p, ob_govde(p, metot_anahtari(p, p.cocuk[p.a_cb[h]], p.a_deg[h])), 0, yt, bos);
+}
+// Alanı taşınmış yapının metodu o alana dokunamaz: `geri_al(p.y); p.bak()` geri alınmış yetkiyle bölge alıyordu.
+işlev kt_cagri(p: &değişken Ayr, idx: tam32) -> tam32 {
+    eğer (p.tuk_kapali > 0) veya (dizi_boyut(p.lin_ad) == p.lin_basla) veya (p.a_cs[idx] < 1) { ver 0; }
+    değişken h: tam32 = p.cocuk[p.a_cb[idx]];
+    eğer (p.a_tk[h] != TK_ERISIM) veya (p.a_cs[h] < 1) { ver 0; }
+    değişken t: tam32 = p.cocuk[p.a_cb[h]];
+    eğer p.a_tk[t] != TK_TANIMLAYICI { ver 0; }
+    değişken i: tam32 = lin_idx(p, p.a_deg[t]);
+    eğer i < 0 { ver 0; }
+    eğer (p.lin_maske[i] == 0) veya (p.lin_tuk[i] >= 1) { ver 0; }
+    eğer (kt_metot(p, h, tam_ad(tam_soy(tam_ifade(p, t)))) & p.lin_maske[i]) != 0 {
+        tani_ek(p, "Çağrılan metot, tüketilmiş bir alanı kullanıyor. Metodu alan tüketilmeden önce çağırın.");
+        sekil_hata(p, t, lin_kod(p, i, "L002"));
+    }
+    ver 0;
+}
 // Kapanış gövdesinde `ad`ın lineer alanlarından hangileri okunuyor.
 işlev ob_alanlar(p: &değişken Ayr, n: tam32, ad: metin, yt: metin) -> tam32 {
     değişken cb: tam32 = p.a_cb[n];
@@ -39365,6 +39438,7 @@ işlev ob_alanlar(p: &değişken Ayr, n: tam32, ad: metin, yt: metin) -> tam32 {
             değişken sr: tam32 = lineer_alan_sirasi(p, yt, p.a_deg[n]);
             eğer (sr >= 0) ve (sr <= 30) { ver bit_kaydir_sol(1, sr); }
         }
+        eğer (p.a_tk[t] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[t], ad) { ver kt_metot(p, n, yt); }   // [D-1900] `|| p.bak()`
     }
     değişken i: tam32 = 0;
     iken i < p.a_cs[n] { m = m | ob_alanlar(p, p.cocuk[cb + i], ad, yt); i = i + 1; }
@@ -43343,6 +43417,7 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
         kontrol_dugum_ic(p, idx);
         p.dizi_bek = eski_db;
         ob_cagri(p, idx);   // [D-1753]
+        kt_cagri(p, idx);   // [D-1900]
         om_cagri(p, idx);   // [D-1024]
         ct_arg_sizinti(p, idx);
         eğer dizi_al(p.a_cs, idx) > 0 {   // yerel bağlamadan çağrı: hedef bilinmez (aynı adlı üst düzey işlev sayılmaz)
