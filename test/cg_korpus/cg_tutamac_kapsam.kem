@@ -1,0 +1,22 @@
+// [D-1771] Kilit, dosya ve soket kaydı bağlamaya aittir, ada değil (DT-MOD-001). Doğru sonuç 42.
+işlev ac() -> DosyaTutamacı { ver dosya_ac("/dev/null", "yazma"); }
+işlev kardes() {
+    { değişken f = dosya_ac("/dev/null", "yazma"); dosya_yaz(f, "a"); dosya_kapat(f); }
+    { değişken f = dosya_ac("/dev/null", "yazma"); dosya_yaz(f, "b"); dosya_kapat(f); }
+    { değişken k = kilit_olustur(); kilit_al(k); kilit_birak(k); kilit_yok(k); }
+    { değişken k = kilit_olustur(); kilit_al(k); kilit_birak(k); kilit_yok(k); }
+}
+işlev golge() {
+    değişken k = kilit_olustur(); kilit_al(k);
+    { değişken k = kilit_olustur(); kilit_al(k); kilit_birak(k); kilit_yok(k); }
+    kilit_birak(k); kilit_yok(k);
+    değişken f = dosya_ac("/dev/null", "yazma");
+    { değişken f = dosya_ac("/dev/null", "yazma"); dosya_kapat(f); }
+    dosya_yaz(f, "c"); dosya_kapat(f);
+}
+işlev yabanci() {
+    değişken f = dosya_ac("/dev/null", "yazma");
+    { değişken f = ac(); dosya_kapat(f); }
+    dosya_yaz(f, "d"); dosya_kapat(f);
+}
+işlev main() -> tam32 { kardes(); golge(); yabanci(); ver 42; }

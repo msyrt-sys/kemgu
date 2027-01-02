@@ -1,0 +1,129 @@
+// [D-1754] Yükü yapı literali olan `değer(..)` de lineerdir: iki kez tüketilemez, atılamaz, diziye giremez (G794).
+yapı tekkez P { y: yetki<Bellek>; }
+yapı tekkez Q { n: tam32; }
+yapı tekkez G<T> { v: T; }
+yapı N { n: tam32; }
+yapı K<T> { v: T; }
+yapı KK { n: tam32; }
+uygula KK { işlev tut<T>(&kendin, x: T) -> tam32 { ver 1; } işlev qal(&kendin, x: seçimlik<Q>) -> tam32 { ver alq(x); } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev gorme<T>(x: T) -> tam32 { ver 1; }
+çeşit C { V(Q), B }
+işlev al(s: seçimlik<P>) { eşleş s { değer(p) => { eşleş p { P { y } => { geri_al(y); } } } hiç => {} } }
+işlev alq(s: seçimlik<Q>) -> tam32 { eşleş s { değer(q) => { eşleş q { Q { n } => { ver n; } } } hiç => { ver 0; } } }
+işlev alg(s: seçimlik<G<tam32>>) -> tam32 { eşleş s { değer(q) => { eşleş q { G { v } => { ver v; } } } hiç => { ver 0; } } }
+işlev alqq(s: seçimlik<seçimlik<Q>>) -> tam32 { eşleş s { değer(q) => { ver alq(q); } hiç => { ver 0; } } }
+işlev aln(s: seçimlik<N>) -> tam32 { eşleş s { değer(q) => { ver q.n; } hiç => { ver 0; } } }
+işlev als(s: sonuç<Q, tam32>) -> tam32 { eşleş s { tamam(q) => { eşleş q { Q { n } => { ver n; } } } hata(h) => { ver h; } } }
+işlev r_iki() -> tam32 {
+    değişken s = değer(P { y: yetki_olustur(3, 3) }); al(s); al(s); ver 0;
+}
+işlev r_sizar() -> tam32 {
+    değişken s = değer(Q { n: 2 }); ver 0;
+}
+işlev r_ikiq() -> tam32 {
+    değişken s = değer(Q { n: 2 }); ver alq(s) + alq(s);
+}
+işlev r_gen() -> tam32 {
+    değişken s = değer(G { v: 5 }); ver alg(s) + alg(s);
+}
+işlev r_gensiz() -> tam32 {
+    değişken s = değer(G { v: 5 }); ver 0;
+}
+işlev r_icice() -> tam32 {
+    değişken s = değer(değer(Q { n: 2 })); ver alqq(s) + alqq(s);
+}
+işlev r_kapanis() -> tam32 {
+    değişken f = || { değişken s = değer(Q { n: 2 }); ver alq(s) + alq(s); }; ver f();
+}
+işlev r_deyim() -> tam32 {
+    değer(Q { n: 2 }); ver 0;
+}
+işlev r_dizi() -> tam32 {
+    değişken d = [değer(Q { n: 2 })]; ver 0;
+}
+işlev r_eslesyut() -> tam32 {
+    eşleş değer(Q { n: 2 }) { değer(_) => { ver 1; } hiç => { ver 0; } }
+}
+işlev r_eslesad() -> tam32 {
+    eşleş değer(Q { n: 2 }) { değer(q) => { ver 1; } hiç => { ver 0; } }
+}
+işlev r_eslesger() -> tam32 {
+    eşleş değer(Q { n: 2 }) { _ => { ver 1; } }
+}
+işlev r_yapi() -> tam32 {
+    değişken k = K { v: değer(Q { n: 2 }) }; ver 0;
+}
+işlev r_yapi1() -> tam32 {
+    değişken k = K { v: Q { n: 2 } }; ver 0;
+}
+işlev r_dizi1() -> tam32 {
+    değişken d = [Q { n: 2 }]; ver 0;
+}
+işlev r_cesit() -> tam32 {
+    değişken c = C::V(Q { n: 2 }); ver 0;
+}
+işlev r_tasi() -> tam32 {
+    değişken s = değer(Q { n: 2 }); değişken t = s; ver alq(s) + alq(t);
+}
+işlev r_yakala() -> tam32 {
+    değişken s = değer(Q { n: 2 }); değişken f = || alq(s); ver f() + f();
+}
+işlev r_kosul() -> tam32 {
+    değişken s = değer(Q { n: 2 }); eğer doğru { ver alq(s); } ver 0;
+}
+işlev r_atdusur() -> tam32 {
+    değişken s = değer(Q { n: 2 }); s = değer(Q { n: 3 }); ver alq(s);
+}
+işlev r_lit() -> tam32 {
+    değişken s = Q { n: 2 }; ver 0;
+}
+işlev r_parantez() -> tam32 {
+    değişken s = (değer((Q { n: 2 }))); ver alq(s) + alq(s);
+}
+işlev r_dizison() -> tam32 {
+    değişken d = [hiç, değer(Q { n: 2 })]; ver 0;
+}
+işlev r_dizison2() -> tam32 {
+    değişken d: Dizi<seçimlik<Q>> = []; dizi_ekle(d, değer(Q { n: 2 })); ver 0;
+}
+işlev r_gencagri() -> tam32 {
+    ver gorme(değer(Q { n: 2 }));
+}
+işlev r_genkimlik() -> tam32 {
+    değişken s = kimlik(değer(Q { n: 2 })); ver 0;
+}
+işlev r_metot() -> tam32 {
+    değişken k = KK { n: 1 }; ver k.tut(değer(Q { n: 2 }));
+}
+işlev r_esit() -> tam32 {
+    eğer değer(Q { n: 2 }) == hiç { ver 1; } ver 0;
+}
+işlev r_ic2() -> tam32 {
+    değişken f = || değer(Q { n: 2 }); değişken s = f(); ver 0;
+}
+işlev r_ic2iki() -> tam32 {
+    değişken f = || değer(Q { n: 2 }); değişken s = f(); ver alq(s) + alq(s);
+}
+işlev r_ic2at() -> tam32 {
+    değişken f = || değer(Q { n: 2 }); f(); ver 0;
+}
+işlev r_kirmizi() -> tam32 {
+    değişken f = || { değer(Q { n: 2 }); ver 1; }; ver f();
+}
+işlev r_hata() -> tam32 {
+    değişken s: sonuç<tam32, Q> = hata(Q { n: 2 }); ver 0;
+}
+işlev r_altcizgi() -> tam32 {
+    değişken _ = değer(Q { n: 2 }); ver 0;
+}
+işlev r_dizihata() -> tam32 {
+    değişken d: Dizi<sonuç<Q, tam32>> = [hata(1), tamam(Q { n: 2 })]; ver 0;
+}
+işlev r_diziad() -> tam32 {
+    değişken q = Q { n: 2 }; değişken d = [hiç, değer(q)]; ver 0;
+}
+işlev r_ham() -> tam32 {
+    değişken s: seçimlik<N> = hiç; güvensiz { değişken p: *seçimlik<Q> = (&değişken s) olarak *seçimlik<Q>; *p = değer(Q { n: 2 }); } ver 0;
+}
+işlev main() -> tam32 { ver 0; }

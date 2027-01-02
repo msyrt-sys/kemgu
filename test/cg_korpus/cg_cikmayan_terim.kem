@@ -1,0 +1,266 @@
+// [D-1767] Çağrıda çıkmayan terim bilinen terimi düşürmez: `al(kh("x"))`de E metindir, `iki(kh("x"), kd(b))`de T ikinci argümandan gelir (G754). Doğru sonuç 42.
+yapı Uc<A, B, C> { a: seçimlik<A>; b: seçimlik<B>; c: C; }
+yapı K<T, E> { d: seçimlik<T>; h: seçimlik<E>; }
+yapı S<T> { v: T; }
+işlev kh<T, E>(e: E) -> K<T, E> { ver K { d: hiç, h: değer(e) }; }
+işlev al<T, E>(r: K<T, E>) -> seçimlik<E> { ver r.h; }
+işlev ald<T, E>(r: K<T, E>, v: T) -> seçimlik<E> { ver r.h; }
+işlev ac<E>(r: seçimlik<E>, v: E) -> E { eşleş r { değer(q) => { ver q; } hiç => { ver v; } } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev dolu<T>(d: seçimlik<T>) -> tam32 { eşleş d { değer(_) => { ver 1; } hiç => { ver 0; } } }
+uygula<T, E> K<T, E> { işlev ver_h(&kendin) -> seçimlik<E> { ver kendin.h; } }
+işlev ald2<T, E>(r: K<T, E>, v: T) -> T { eşleş r.d { değer(q) => { ver q; } hiç => { ver v; } } }
+işlev iki<T, E>(a: K<T, E>, b: K<T, E>) -> seçimlik<T> { eşleş b.d { değer(q) => { ver değer(q); } hiç => { ver a.d; } } }
+işlev kd<T, E>(t: T) -> K<T, E> { ver K { d: değer(t), h: hiç }; }
+işlev orta<A, B, C>(b: B, c: C) -> Uc<A, B, C> { ver Uc { a: hiç, b: değer(b), c: c }; }
+işlev ob<A, B, C>(u: Uc<A, B, C>) -> seçimlik<B> { ver u.b; }
+işlev oc<A, B, C>(u: Uc<A, B, C>) -> C { ver u.c; }
+işlev cevir<A, B>(k: K<A, B>) -> K<B, A> { ver K { d: k.h, h: k.d }; }
+işlev ad_ayni<T, E>(t: T, e: E) -> seçimlik<E> { ver al(kh(e)); }
+işlev ad_ters<E>(e: E) -> tam64 { değişken b: tam64 = 8589934595; eşleş al(kh(b)) { değer(q) => { ver q; } hiç => { ver 0; } } }
+işlev ad_baska<A, T>(a: A, t: T) -> seçimlik<A> { ver al(kh(a)); }
+işlev hk<T, E>(e: E) -> sonuç<T, E> { ver hata(e); }
+işlev hs<T, E>(s: sonuç<T, E>) -> seçimlik<E> { eşleş s { tamam(_) => { ver hiç; } hata(e) => { ver değer(e); } } }
+işlev dz<T, E>(e: E) -> Dizi<K<T, E>> { ver [K { d: hiç, h: değer(e) }]; }
+işlev dal<T, E>(d: Dizi<K<T, E>>) -> seçimlik<E> { ver d[0].h; }
+işlev refal<T, E>(r: &K<T, E>) -> seçimlik<E> { ver r.h; }
+işlev ikie<T, E>(a: K<T, E>, b: K<T, E>) -> seçimlik<E> { eşleş a.h { değer(q) => { ver değer(q); } hiç => { ver b.h; } } }
+işlev tek<T>(a: K<T, T>) -> seçimlik<T> { ver a.h; }
+işlev ald3<T, E>(t: T) -> K<T, E> { ver kd(t); }
+işlev oc3<A, B, C, D>(u: Uc<A, B, C>, w: Uc<A, D, C>) -> C { ver w.c; }
+işlev ad_metot<T, E>(t: T, e: E) -> seçimlik<E> { ver kh(e).ver_h(); }
+işlev ad_ref<T, E>(t: T, e: E) -> seçimlik<E> { ver refal(&kh(e)); }
+işlev ad_dz<T, E>(t: T, e: E) -> seçimlik<E> { ver dz(e)[0].h; }
+işlev ad_bag<T, E>(t: T, e: E) -> seçimlik<E> { eşleş kh(e) { K { d, h } => { ver h; } } }
+işlev sar<X>(x: X) -> tam64 { değişken b: tam64 = 8589934595; eşleş al(kh(b)) { değer(q) => { ver q; } hiç => { ver 0; } } }
+işlev t_metin() -> tam32 {
+    eşleş al(kh("x")) { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_tam64() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(kh(b)) { değer(q) => { eğer q == 8589934595 { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_dogrudan() -> tam32 {
+    eşleş kh("x").h { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_metot() -> tam32 {
+    eşleş kh("x").ver_h() { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_kimlik() -> tam32 {
+    eşleş al(kimlik(kh("x"))) { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_ac() -> tam32 {
+    eğer ac(al(kh("x")), "y") == "x" { ver 42; } ver 1;
+}
+işlev t_bag() -> tam32 {
+    değişken s = al(kh("x")); eşleş s { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_bagt() -> tam32 {
+    değişken s: seçimlik<metin> = al(kh("x")); eşleş s { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_tb() -> tam32 {
+    değişken s = al(kh::<tam32, metin>("x")); eşleş s { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_ald() -> tam32 {
+    eşleş ald(kh("x"), 5) { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_alan() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş kh(S { v: b }).h { değer(q) => { eğer q.v == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_alans() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(kh(S { v: b })) { değer(q) => { eğer q.v == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_dizi() -> tam32 {
+    eşleş al(kh(["a", "x"])) { değer(q) => { eğer q[1] == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_dolu() -> tam32 {
+    ver dolu(al(kh("x"))) + 41;
+}
+işlev t_dolud() -> tam32 {
+    ver dolu(kh("x").d) + 42;
+}
+işlev t_govde() -> tam32 {
+    eğer sar("z") == 8589934595 { ver 42; } ver 1;
+}
+işlev t_kapanis() -> tam32 {
+    değişken f = || al(kh("x")); eşleş f() { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_kesir() -> tam32 {
+    değişken b: kesirli64 = 1.5; eşleş al(kh(b)) { değer(q) => { eğer q == 1.5 { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_deyim() -> tam32 {
+    kh("x"); ver 42;
+}
+işlev t_deyimal() -> tam32 {
+    al(kh("x")); ver 42;
+}
+işlev t_tarafv() -> tam32 {
+    değişken b: tam64 = 8589934595; eğer ald2(kh("x"), b) == b { ver 42; } ver 1;
+}
+işlev t_tarafl() -> tam32 {
+    eğer ald2(kh("x"), 8589934595) == 8589934595 { ver 42; } ver 1;
+}
+işlev t_iki1() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş iki(kh("x"), kd(b)) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_iki2() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş iki(kd(b), kh("x")) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_orta1() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ob(orta(b, "c")) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_orta2() -> tam32 {
+    değişken b: tam64 = 8589934595; eğer oc(orta(1, b)) == b { ver 42; } ver 1;
+}
+işlev t_orta3() -> tam32 {
+    değişken b: tam64 = 8589934595; eğer oc(orta("s", b)) == b { ver 42; } ver 1;
+}
+işlev t_cevir() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(cevir(cevir(kh(b)))) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_cevir2() -> tam32 {
+    eşleş cevir(kh("x")).d { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_adayni() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ad_ayni("t", b) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_adayni2() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ad_ayni(b, "t") { değer(q) => { eğer q == "t" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_adters() -> tam32 {
+    eğer ad_ters("z") == 8589934595 { ver 42; } ver 1;
+}
+işlev t_adbaska() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ad_baska("s", b) { değer(q) => { eğer q == "s" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_sonuc() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş hs(hk(b)) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_sonucm() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş hs(hk("m")) { değer(q) => { eğer q == "m" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_dz() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş dal(dz(b)) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_ref() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş refal(&kh(b)) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_lit() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(kh(5)) { değer(q) => { eğer q == 5 { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_litb() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(kh(8589934595)) { değer(q) => { eğer q == 8589934595 { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_litk() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(kh(1.5)) { değer(q) => { eğer q == 1.5 { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_isz() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(kh(200 olarak dtam8)) { değer(q) => { eğer q == 200 { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_man() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(kh(doğru)) { değer(q) => { eğer q { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_icic() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş al(kh(kh(b).h)) { değer(q) => { eşleş q { değer(z) => { eğer z == b { ver 42; } ver 1; } hiç => { ver 3; } } } hiç => { ver 2; } }
+}
+işlev t_dongu() -> tam32 {
+    değişken b: tam64 = 8589934595; değişken t = 0; için i: [1, 2] { eşleş al(kh(b)) { değer(q) => { eğer q == b { t = t + 21; } } hiç => {} } } ver t;
+}
+işlev t_dizide() -> tam32 {
+    değişken b: tam64 = 8589934595; değişken d = [al(kh(b))]; eşleş d[0] { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_yaz() -> tam32 {
+    değişken b: tam64 = 8589934595; değişken s: seçimlik<tam64> = hiç; s = al(kh(b)); eşleş s { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_ikie1() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ikie(kd(b), kh("x")) { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_ikie2() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ikie(kh("x"), kd(b)) { değer(q) => { eğer q == "x" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_tek() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş tek(kh(b)) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_derin() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş iki(cevir(cevir(kh("x"))), cevir(cevir(kd(b)))) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_dalgec() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş iki(kh("x"), ald3(b)) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_uc3() -> tam32 {
+    değişken b: tam64 = 8589934595; eğer oc3(orta(1, b), orta("s", b)) == b { ver 42; } ver 1;
+}
+işlev t_admetot() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ad_metot("t", b) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_adref() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ad_ref("t", b) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_adbag() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ad_bag("t", b) { değer(q) => { eğer q == b { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_admetot2() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ad_metot(b, "t") { değer(q) => { eğer q == "t" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_adbag2() -> tam32 {
+    değişken b: tam64 = 8589934595; eşleş ad_bag(b, "t") { değer(q) => { eğer q == "t" { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev main() -> tam32 {
+    eğer t_metin() != 42 { ver 1; }
+    eğer t_tam64() != 42 { ver 2; }
+    eğer t_dogrudan() != 42 { ver 3; }
+    eğer t_metot() != 42 { ver 4; }
+    eğer t_kimlik() != 42 { ver 5; }
+    eğer t_ac() != 42 { ver 6; }
+    eğer t_bag() != 42 { ver 7; }
+    eğer t_bagt() != 42 { ver 8; }
+    eğer t_tb() != 42 { ver 9; }
+    eğer t_ald() != 42 { ver 10; }
+    eğer t_alan() != 42 { ver 11; }
+    eğer t_alans() != 42 { ver 12; }
+    eğer t_dizi() != 42 { ver 13; }
+    eğer t_dolu() != 42 { ver 14; }
+    eğer t_dolud() != 42 { ver 15; }
+    eğer t_govde() != 42 { ver 16; }
+    eğer t_kapanis() != 42 { ver 17; }
+    eğer t_kesir() != 42 { ver 18; }
+    eğer t_deyim() != 42 { ver 19; }
+    eğer t_deyimal() != 42 { ver 20; }
+    eğer t_tarafv() != 42 { ver 21; }
+    eğer t_tarafl() != 42 { ver 22; }
+    eğer t_iki1() != 42 { ver 23; }
+    eğer t_iki2() != 42 { ver 24; }
+    eğer t_orta1() != 42 { ver 25; }
+    eğer t_orta2() != 42 { ver 26; }
+    eğer t_orta3() != 42 { ver 27; }
+    eğer t_cevir() != 42 { ver 28; }
+    eğer t_cevir2() != 42 { ver 29; }
+    eğer t_adayni() != 42 { ver 30; }
+    eğer t_adayni2() != 42 { ver 31; }
+    eğer t_adters() != 42 { ver 32; }
+    eğer t_adbaska() != 42 { ver 33; }
+    eğer t_sonuc() != 42 { ver 34; }
+    eğer t_sonucm() != 42 { ver 35; }
+    eğer t_dz() != 42 { ver 36; }
+    eğer t_ref() != 42 { ver 37; }
+    eğer t_lit() != 42 { ver 38; }
+    eğer t_litb() != 42 { ver 39; }
+    eğer t_litk() != 42 { ver 40; }
+    eğer t_isz() != 42 { ver 41; }
+    eğer t_man() != 42 { ver 43; }
+    eğer t_icic() != 42 { ver 44; }
+    eğer t_dongu() != 42 { ver 45; }
+    eğer t_dizide() != 42 { ver 46; }
+    eğer t_yaz() != 42 { ver 47; }
+    eğer t_ikie1() != 42 { ver 48; }
+    eğer t_ikie2() != 42 { ver 49; }
+    eğer t_tek() != 42 { ver 50; }
+    eğer t_derin() != 42 { ver 51; }
+    eğer t_dalgec() != 42 { ver 52; }
+    eğer t_uc3() != 42 { ver 53; }
+    eğer t_admetot() != 42 { ver 54; }
+    eğer t_adref() != 42 { ver 55; }
+    eğer t_adbag() != 42 { ver 56; }
+    eğer t_admetot2() != 42 { ver 57; }
+    eğer t_adbag2() != 42 { ver 58; }
+    ver 42;
+}

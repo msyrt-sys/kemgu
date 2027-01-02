@@ -1,0 +1,11 @@
+// [D-1771] İç bloğun kaydı blok sonunda sorulur; dıştaki adaşın kaydı değişmeden sürer.
+işlev al(f: DosyaTutamacı) { }
+işlev a() { { değişken f = dosya_ac("/dev/null", "yazma"); } { değişken f = dosya_ac("/dev/null", "yazma"); dosya_kapat(f); } }
+işlev b() { { değişken f = dosya_ac("/dev/null", "yazma"); dosya_kapat(f); } { değişken f = dosya_ac("/dev/null", "yazma"); dosya_kapat(f); dosya_kapat(f); } }
+işlev c() { değişken k = kilit_olustur(); kilit_al(k); { değişken k = kilit_olustur(); kilit_al(k); kilit_birak(k); } kilit_al(k); }
+işlev d() { değişken f = dosya_ac("/dev/null", "yazma"); { değişken f = dosya_ac("/dev/null", "yazma"); dosya_kapat(f); } }
+işlev e() { değişken f = dosya_ac("/dev/null", "yazma"); { değişken f = dosya_ac("/dev/null", "yazma"); al(f); } }
+işlev g() { değişken f = dosya_ac("/dev/null", "yazma"); { dosya_kapat(f); } dosya_yaz(f, "a"); }
+işlev h() { değişken f = dosya_ac("/dev/null", "yazma"); { değişken f = 3; yazdir_tam(f); } }
+işlev i() { { değişken k = kilit_olustur(); kilit_al(k); } }
+işlev main() -> tam32 { ver 42; }

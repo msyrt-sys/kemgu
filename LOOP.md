@@ -7096,7 +7096,7 @@
 - 2026-12-28 D-1295 (YANLIŞ RET, eski; G342, G354): tanımın parametresi adaş küresel tipi temkinli görünümde de örter (`om_tip_paramli`). `tc197_03`, `cg_adas_parametre`.
 - [x] (✓ D-1359) G356 [M] (SESSİZ KABUL, L002 kaçağı, eski; D-1287 sırasında ölçüldü): ithal güvenli `m` varken `modül dis { modül m { genel işlev f(..) {görev_başlat ..} } işlev g(y) { m::f(y, y) } }`: `dis` içindeki `m::f` ithal edilenin özetiyle yanıtlanıyor. İthal modül yokken L002 geliyor.
 - [x] (✓ D-1307) G357 [S] (YANLIŞ RET, eski): `f(&[7])` ve `p: &Dizi<tam64> = &[7]` (f(x: &Dizi<tam64>)) T001; `&değer(7)`, `&G { v: 7 }` ve büyük literalli `&[8589934599]` kabul. `&6` → `&tam64` bilinçli ret.
-- [ ] G358 [M] (SESSİZ YANLIŞ; G294/G295'in kalanı; gömülü parametre ve dönüş ✓ D-1352): istek kaydedilmeyen biçimler: özellik başka modüldeyken argümansız sınır, ithal generic yapının parametresi (`"*"`), varsayılan metodun `uygula`daki metoda zinciri (`=Cv.e|T`, `+..` hedefleri).
+- [x] (✓ D-1747; ilk iki biçim 01.01'de ölçüldü: önceki derleyici de T001 veriyor) G358 [M] (SESSİZ YANLIŞ; G294/G295'in kalanı; gömülü parametre ve dönüş ✓ D-1352): istek kaydedilmeyen biçimler: özellik başka modüldeyken argümansız sınır, ithal generic yapının parametresi (`"*"`), varsayılan metodun `uygula`daki metoda zinciri (`=Cv.e|T`, `+..` hedefleri).
 - 2026-12-28 D-1296 (DERLEME SÜRESİ, eski; C121-001): iç içe çağrı, metot zinciri, generic yapı literali ve `değer(..)` 2^derinlikti (dört kök: argümanın ön geçişi `arg_gez`, `alici_tn`, `yuk_uyumsuz` → `tam_tip_uyumsuz`, `tam_dogal`). Derinlik 40'ta 34 biçim iki kipte en çok 0,3 sn (`test/olcum/ic_ice.py`, `calistir_derleme_olcum` içinde). 4.808 kaynakta `--checkdump` ve `--llvm` birebir aynı. Asıl geçiş hiç atlanmaz; ön geçişte aynı yanıtı iki kez veren argüman üçüncü kez gezilmez.
 - 2026-12-28 D-1297 (BELLEK; C6): AST sütunlarına içe aktarılan imzalar için 1/1024 pay. Büyümüş kabukta `--check` 97,6 → 90,4 MB; `--llvm` +1,2 MB.
 - 2026-12-28 D-1303 (BELLEK HATASI, D-1281 ile açıldı, yayına girmedi; Gemini 12. inceleme): annotasyonsuz `p = &G { v: 1 }` bağlaması `&G<?>` kaydediliyor, `f(p)` (f(x: &G<metin>)) kabul ediliyordu. Bağlam yokken `&` altındaki literal doğal tipini alır; `p = G { v: &G { v: 1 } }.v` de (o eskiydi). Önceden yanlış ret olan `&G<tam32>` bekleyen yere `p` artık geçer.
@@ -7147,7 +7147,7 @@
   20.000 iç içe blok ya da tip sinyal 11 veriyordu → P072 (en çok 128 kat). Kapı `tools/derleme/sinir.py` (28 örnek, `calistir_buyume124` ile).
 - [ ] G382 [S] (kalan, C126-001): 400 dosyalık `kullan` zincirinde 8 MiB yığın taşması; Codex 130 (modül yükleyici).
 - 2026-12-28 D-1346 (SESSİZ YANLIŞ, eski; Codex 129'dan çıkan iz): `yazdir_tam64(-5)` 4294967291 yazıyordu. 64 bit isteyen yedi yerleşikte literal i32 geçiyordu (`builtin_param_ir` yalnız ikisini biliyordu). `bellek_kopyala` sonucu da i32 okunuyordu (bağlanan ad kırpık adres taşırdı). `calistir_abi_imza` artık `cg_korpus`taki 6.500 çağrıyı bildirimiyle karşılaştırır. `cg_yerlesik_literal`.
-- [ ] G396 [S] (Codex 129, C129-002; yanlış kabul): metni BİREBİR aynı iki modül dosyası tek modül sayılır (`cakisan_tipler`: `mo_ic` eşitliği aynı dosyaya giden iki yolun vekili). `m::V` değeri `n::V` ile eşleşir, küreselleri de tekleşebilir; dil tanımı kimliği dosyaya bağlar. Onarım: iki yol da göreli (ya da ikisi de mutlak) ve sadeleştirilmiş hâlleri farklıysa ayrı dosyadır; sembolik bağ için çalışma zamanı kimliği gerekir. Codex 130'un yükleyici işinden sonra.
+- [ ] G396 [S] (BEKLİYOR: çalışma zamanı dosya kimliği, sondaki 01.01 notu) (Codex 129, C129-002; yanlış kabul): metni BİREBİR aynı iki modül dosyası tek modül sayılır (`cakisan_tipler`: `mo_ic` eşitliği aynı dosyaya giden iki yolun vekili). `m::V` değeri `n::V` ile eşleşir, küreselleri de tekleşebilir; dil tanımı kimliği dosyaya bağlar. Onarım: iki yol da göreli (ya da ikisi de mutlak) ve sadeleştirilmiş hâlleri farklıysa ayrı dosyadır; sembolik bağ için çalışma zamanı kimliği gerekir. Codex 130'un yükleyici işinden sonra.
 - 2026-12-28 D-1347 (GÜVENLİK, veri yarışı, eski; Codex 129, C129-001): `yolla(k, a, a)` kabul ediliyordu: işlev bir parametresini dışarıdan gelen kanala gönderip aynı diziyi öbür adından okuyor/yazıyor. "İki argüman aynı kaba ulaşıyor" sorusu yalnız görev başlatan çağrılanda soruluyordu; özet (`py_fg`) kanala gideni zaten tutuyordu. Karar imzadan verilir (dizi taşıyan kanal alan işlev), gövdeden değil: gövdeye bakan ilk sürümde program iki modüle bölününce karar değişiyordu. Görev yolundaki eski bir YANLIŞ RET de kapandı: içine dizi konabilen argüman (`bas(t, [41])`) çağrıdan sonraki varsayımla ortak bulunuyordu; ortaklık artık çağrıdan önce ölçülür. `tc210_01/02`.
 - 2026-12-28 Codex 129 alındı: dil tanımının 316 cümlesi, 178 çalışan örnek, 48 çalışma zamanı paniği (`calistir_dilkural129`; cümle değişince `dilkural129.py --yenile`). C129-003 tanımda düzeltildi: `tam8 << 256` yazılı sayıyla T043, değişkenle panik.
 - [ ] G397 [S] (ihtiyatlı ret): kanal alan işleve verilen her dizi gönderilmiş sayılır; `yolla(k, a, b)`den sonra `b` kullanılamaz (yalnız `a` gitti). Gövde biliniyorsa `py_gorev_maske` yeter.
@@ -7248,7 +7248,7 @@
 - 2026-12-29 D-1389 (ölçüm aracı): `bolge_yonlendirme`nin sayımı D-1371'in `kdl_bolge_ayir(ptr null, 1)` panik çağrılarını tahsis sayıyordu. Panik sayılmaz; hapsedilmiş tahsisin, aynı işlevde `kdl_bolge_serbest` ile bırakılan bölgede olduğu ayrıca sınanır.
 - 2026-12-29 D-1390 (dil tanımı): `sorular134` S13 artık geçerli program. Kural kaybolmadı; D-1351 (DT-TIP-002.06) işlecin altındaki literali bağlamla tipler, `tc203_03` bunu sınıyor.
 - [ ] G411 [S] (YANLIŞ RET, eski): `&G { v: -42 }` işlev değerinin argümanıyken T001 (`|p: &G<tam64>|`, `fs[0](..)`, `k.f(..)`, `h = g; h(..)`); `krg(&G { v: -42 })` ile geçer.
-- [ ] G412 [S] (GEÇERSİZ IR ve SESSİZ yanlış değer, eski; 114'te de var): hemen çağrılan kapanışın gövdesi `bir()`li kurucuysa beklenen tip gövdeye inmez. `m: G<tam64> = (|| G { v: bir(), s: 9 })()` ve `değer(bir())`, `[bir()]` geçersiz IR; `d: Dizi<&G<tam64>> = [(|| kim(&G { v: bir(), s: 9 }))()]` yanlış değer okur.
+- [x] (✓ D-1746) G412 [S] (GEÇERSİZ IR ve SESSİZ yanlış değer, eski; 114'te de var): hemen çağrılan kapanışın gövdesi `bir()`li kurucuysa beklenen tip gövdeye inmez. `m: G<tam64> = (|| G { v: bir(), s: 9 })()` ve `değer(bir())`, `[bir()]` geçersiz IR; `d: Dizi<&G<tam64>> = [(|| kim(&G { v: bir(), s: 9 }))()]` yanlış değer okur.
 - [x] (✓ D-1392) G413 [S] (YANLIŞ RET, eski): `c: seçimlik<Dizi<Kutu<dtam64>>> = değer([Kutu { v: 0 }, Kutu { v: 3277338514318600375 }])` T043; tek öğeli dizi ve `Kutu { v: [..] }` geçer (`uretken --tohum 2349`, `50096`).
 - [ ] G414 [T] (üretici kusuru): `uretken --karma --red --tohum 1667` ihlali, bütün kolları `ver` eden `eşleş`ten sonraya, ölü koda koyuyor; denetleyici orada L002 vermez, üretken bunu KABUL sayar.
 - [ ] G415 [S] (YANLIŞ RET, eski): genel sabitin kapanışında `eşleş` deseninin bağladığı `b` (yapının tam32 alanı) için `b olarak tam64` E003 alıyor; aynı modülde `b: tekkez<T>` parametreli bir işlev var, ada göre onun tipi bulunuyor olabilir (kök ölçülmedi; `uretken --karma --tohum 40131`).
@@ -7257,7 +7257,7 @@
 - 2026-12-29 D-1393 (YANLIŞ RET; D-1377 ile doğmuştu): kaçış çözümlemesi, argümanın kendisinden çıkmayan tip terimini (`hata("")`, `|a| tamam(q)`) çağrının verdiği tiple tamamlar. Bilinmeyen terim "kapanış taşıyabilir" sayıldığı için `f(hata(""), |a| tamam(q))` G006 alıyordu (`uretken --karma --tohum 5001050`, `6000637`). Kaçan ikizler G006 kalır: `tc216_04`, `tc216_05`.
 - 2026-12-29 (ölçüm aracı): `uretken_karma`nın sonsuz döngü çıkışı, bloğun kendi bildirdiği adın arkasında kalınca yanlış bağlamayı kullanıyordu; program geçersizdi (`1420259` T021, `1421126` T020), derleyici haklıydı. Çıkış artık bloğun başına konur.
 - [ ] G416 [S] (YANLIŞ RET, bilerek): `uygula<A> C<A>` (`C`nin yükünde kap var) gövdesinde `A` yakalayan kapanışla `kendin` aynı generic çağrıya verilince G006: `f6(|a: tam32| { değişken s = q; ver C::K; }, kendin)`. `al(kendin)` biçimi 114'te kabul ediliyordu, `koy(ayni(d), &n)` kaçışını kapatan D-1357 onu da kapsar (`uretken --karma --tohum 7000003`). Eskiler: `1420111`, `5000174`, `5001081`, `6000270`, `6000532`, `6000604`, `6000969`, `6001079`, `7000647`, `7001114`, `7001171`, `7001469`; kökleri tek tek ayrılmadı.
-- [ ] G417 [S] (YANLIŞ RET, eski): `e: Li<..> = kc(|| Li { d: [[]], .. })` (kc generic) T014 + T043; beklenen tip kapanışın gövdesindeki kurucuya inmiyor (G412 ile aynı kök olabilir, ölçülmedi).
+- [x] (✓ 01.01 ölçüldü: güncel derleyicide kabul, doğru değer) G417 [S] (YANLIŞ RET, eski): `e: Li<..> = kc(|| Li { d: [[]], .. })` (kc generic) T014 + T043; beklenen tip kapanışın gövdesindeki kurucuya inmiyor (G412 ile aynı kök olabilir, ölçülmedi).
 - 2026-12-29 D-1394 (güvenlik, YANLIŞ KABUL, eski): yöntemin kendi tip parametresi bileşik tipin içindeyse (`a: Dizi<U>`, `-> Dizi<U>`) hiç sorulmuyordu; `n.ek(dm, x)` metin dizisine sayı koyuyordu.
   Argüman, dönüş, gövde isteği (T053/T003), gizlilik ve lineerlik artık serbest işlevle aynı yerden sorulur (`tam_baglar`, `generic_arg_sor`). Özellik varsayılanı, modülden gelen yöntem ve `uygula Ku<tam32>` dâhil.
   Sonuncusunun yöntemi hiç bulunamıyordu (`metot_dugum_hep`); düzelince G324'ün yanlış G006'larından biri kalktı (`inceleme/6/t02`: açık → kabul 42). `tc217_01/02/07/08`, `cg_yontem_bilesik`, `ana_d1394_yontem(_hata)`.
@@ -7312,6 +7312,7 @@
 - [x] (✓ D-1481, D-1482) G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
 - [ ] G442 [S] (YANLIŞ RET, eski): `için`/`eşleş` adına yerelin adresini atamak dizinin öğesine yazma sayılıyor (G006); `pp = &p; ver *pp;` ve `ver p.al();` (`al(&kendin) -> &tam32`, `p: &S`) G006.
 - [x] (✓ D-1481, D-1482; yinelenen satır, D-1801'de ölçüldü: 42) G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
+- [x] (✓ D-1481, D-1482; yinelenen satır, 01.01 yeniden ölçüldü: -O0 ve -O2 doğru değer) G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
 - [ ] G444 [S] (tanım sorusu): `r: &S` üzerinden alınan dizi (`q = r.b; q[0] = 9;`, `eşleş r { S { a, b } => { b[0] = 9; } }`) çağıranın öğesini değiştiriyor. Tanım dizinin paylaşıldığını söylüyor, `&T`nin bunu kapsayıp kapsamadığını söylemiyor.
 - 2026-12-29 (özellik, tip sınırı, `kendin`, işlev değeri; `build/g23`, Gemini 23'ün 56 programı) D-1412 (güvenlik, YANLIŞ KABUL, eski): `uygula<T> Dizi<T>`, `seçimlik<T>`, `K<Dizi<T>>` gövdesinde `kendin` tipsizdi, `ver kendin;` başka tipe geçiyordu.
   D-1413: varsayılan gövdede `kendin` yalnız kendisiyle aynı bilinmeyen tiptir ve yalnız kendi özelliğinin yöntemlerini taşır (T020/T007). `tc219_01…03`, `cg_ozellik_kendin`.
@@ -7825,3 +7826,103 @@
   Çekirdekte kusur yok: `kem_bolge_sahiplen` D-1060'tan beri sahipliği devrediyor. Kapı `calistir_gorev_sahip` (5 program; ASan, TSan, 3 bozma).
 - 2027-01-01 D-1786 (G795; yarış): `kdl_tahliye_etkin` gevşek atomik; yalnız 0 iken yazılır.
 - [ ] G796 [S] (YANLIŞ RET): döngüde alınan dizi olduğu gibi iletilemiyor: `d = kanal_al(a); kanal_gönder(k, d);` L002 veriyor (her turda yeni dizi). `kanal_gönder(k, [d[0]])` geçer.
+- **D-1746 (hemen çağrılan kapanış; G412):** `m: G<tam64> = (|| G { v: bir() })()` geçersiz IR, `f((|| bir())())` (x: kesirli64) sessiz yanlış
+  değer veriyordu: kapanış i32 döndürüyordu. Çağrının beklenen tipi artık kapanışın dönüş tipidir (`yerinde_kapanis_bagla`); gövdenin tipi kendinden
+  belliyse değişmez. İkinci kök: `|| bir()` ve `|| değer(..)` boş döndürüyor sayılıyordu (`bos_cagri_mi`). Bu yüzden `uy(|| bir(), y)`de T boş
+  oluyor ve y 32 bite kırpılıyordu; `cg_birim_baglama`nın IR'ı bu nedenle değişti. 5.773 dosyada başka tanı ya da IR farkı yok. Beş ayrı bozmanın
+  beşinde de `cg_tc1746_yerinde_kapanis` kırmızı.
+- [x] (✓ D-1748) **G748 [S] (GEÇERSİZ IR, eski):** bağlamsız kapanış tam32'ye kapanır ama denetleyici tipini açık bırakır: `f = || G { v: bir() }` sonrasında
+  `m: G<tam64> = f()` ve `f = || değer(bir()); m: seçimlik<tam64> = f()` kabul edilir, clang reddeder. Yol: bildirimsiz bağlamada T001
+  (`f = || bir()` için D-1287 bunu yapıyor).
+- **D-1747 (varsayılan metot zinciri; G358):** `s.v(x)` → varsayılan `v` → `uygula`nın yazdığı `e<P>` zincirinde `e`nin P'den istediği hiçbir
+  çağrıda sorulmuyordu: `a + b` (b: tam64, P = tam32) sonucu kırpıyor, metinde geçersiz IR çıkıyor, gizli değer `==`ye ulaşıyordu (CT003 yok).
+  Varsayılan gövdenin `kendin.e(..)` çağrıları ve `uygula`nın yazdığı metotlar kayda geçer; `zincir_ac` programın sonunda her `s.v(x)`ten
+  ulaşılan metotları o çağrının tipleriyle bağlar (`zincir_yaz`ın üstündeki not). Eşitlik, işleç, gizli değer ve şerit istekleri kapsanır.
+  `tc1747_01`, `tc1747_02`, `cg_tc1747_varsayilan_zinciri`, `ana_d1747`, `ana_d1747_red`. 5.779 dosyada yalnız yeni ret örnekleri değişti.
+  Altı ayrı bozma yakalanır.
+- [ ] **G749 [M] (SESSİZ yanlış sonuç, eski):** varsayılan metodun kendi parametresi özelliğin T'siyle karşılaşınca sorulmuyor: `v<K>(&kendin, k: K) -> K
+  { ver k + kendin.c(); }` (c: T), `uygula Cv<tam64> için S` iken `s.v(5 olarak tam32)` 12 verir (2^33 + 12 kırpılır). Generic `uygula<U>`da
+  soruluyor. Kural olduğu gibi sorulursa bugün doğru çalışan `top<K>(k: K) -> T { ver kendin.c() + k; }` ile `s.top(1)` de T001 alır: önce karar
+  gerekir (serbest `f<T, U>`da kural bu ikisini de reddediyor).
+- [x] (✓ D-1749) **G750 [M] (SESSİZ yanlış sonuç, eski):** sınırlı parametreden çağrı: `f<X: O>(x: &X) { ver x.e(5 olarak tam32, 8589934592); }`, `uygula O için S`
+  içindeki `e<P>(a: P, b: tam64) -> P { ver a + b; }`; `f(&s)` 5 verir, `s.e(..)` T001 alır. `zincir_ac`a `f|X` bağlamasından başlayan kenar gerekir.
+- **G396 ölçümü (01.01):** `kullan a::m; kullan b::m olarak n;` metinleri aynı iki dosyada `n::oku(m::yap())` hâlâ kabul (5). Küreseller ayrı kalıyor
+  (tekleşmiyor). Önerilen yol kuralı onarım olamaz: `c/m.kem -> ../a/m.kem` sembolik bağıyla aynı program bugün doğru çalışıyor ve T001 alırdı;
+  derleyici bağı kopyadan ayıramıyor. Gereken: çalışma zamanına dosya kimliği yerleşiği (aygıt + dosya numarası; Windows'ta karşılığı), onu tanıyan
+  tohum, sonra `cakisan_tipler`de `mo_ic` eşitliği yerine kimlik. `bekleyen.tsv`deki C129-002 bu yüzden duruyor.
+- **D-1748 (bağlamsız kapanışın tipi; G748):** `f = || G { v: bir() }` artık `x = G { v: bir() }` gibi davranır: yalnız `bir()`e kalan terim tam32'dir, başka
+  tipte kullanım T001 alır. Kayıtta geçersiz IR yazıyordu; iki biçim sessiz yanlıştı: `d = || [bir(), bir()]; m: Dizi<tam64> = d()` ilk öğeyi yanlış okuyordu,
+  `ku(f)` (`g: işlev() -> G<tam64>`) kabul ediliyordu. Tip her `ver`de hesaplanır (`lam_dogal_yaz`), yalnız bildirimsiz bağlamada kullanılır (`lam_kapat`,
+  `kapanis_kapat`): dizi, `değer`, varyant, generic çağrı, iç içe ve hemen çağrılan kapanış da kapsanır. Tipi sonraki `ver`den ya da bağlamdan çıkan kapanış
+  değişmez. Yalın tamsayı (`|| kim(bir())`, `|| bir() + bir()`) D-1331'deki gibi her tamsayı yerine girer. `tc1748_01`, `cg_tc1749_sinirli_cagri`.
+- **D-1749 (sınırlı parametreden çağrı; G750, G751):** `f<X: O>(x: &X) { x.e(a) }` içinde `e`nin istekleri X'i somutlayan çağrıda sorulur. `x.e(a)` bir kenar
+  yazar ("$O.e|"); `zincir_ac` her kenarı X'i bağlayan çağrılarla eşler: X somutsa onun `uygula`sındaki metot o çağrının tipleriyle gezilir, çağıranın sınırlı
+  parametresiyse kenar çağırana geçer (özyinelemede bir kez). Eşitlik, işleç, gizli değer (CT003 yoktu) ve şerit kapsanır. **G751 (D-1747 incelemesi, eski):**
+  somut `uygula Cv<tam32> için S`te T zincire girmiyordu: `v(x: T) { ver kendin.e(x, 2^33); }` ile `s.v(5)` 5 veriyordu. T artık yazılan metoda ulaşır;
+  varsayılanın T'yle karşılaşmasına G749 kararına dek sorulmaz. `tc1749_01`, `cg_tc1749_sinirli_cagri`, `ana_d1749`, `ana_d1749_red`.
+- **D-1750 (D-1747'nin maliyeti):** derleyicinin kendi kaynağında yavaşlama ölçülemedi: aynı kaynakta (`--llvm --tahliye`, tek çekirdek, 15 tekrar, yüklü
+  makine) D-1745 / D-1747 / bu sürüm ortancası 491,7 / 492,2 / 490,6 ms, en iyisi 458 / 454 / 474 ms; ikinci çekirdekte en iyisi 486 / 472 / 473. Kaynakta
+  özellik yok, yeni yol hiç çalışmıyor; %2-4'lük fark ölçüm gürültüsü içinde. Gerçek maliyet özellik yöntemi çağıran programdaydı: her çağrı `uygula`nın bütün
+  yöntemlerini yeniden yazıyordu. Tablo artık uygulama ve alıcı tipi başına bir kez kuruluyor (`zincir_tablosu`). 40 yöntem, 2.000 çağrı: 80 → 30 ms, 112 → 42 MB
+  (D-1745: 29 ms, 28 MB); 8.000 çağrı: 329 → 137 ms (119). `esit_karsilik` önce çağrının kendi kayıtlarına bakar. Kalan: sınırlı parametreden 16.000 çağrıda
+  denetim 146 → 168 ms, 147 → 196 MB.
+- **Kanıt (D-1748…D-1750):** 18 bozmanın 18'i kırmızı; 5.887 dosyada eski ve yeni derleyici yalnız yeni ret örneklerinde ayrılıyor; 1.200 rastgele geçerli
+  program doğru.
+- [ ] **G752 [S] (YANLIŞ RET, eski):** tip parametresi generic bir çeşidin adını taşıyınca T048: `çeşit Q<T> { V(T), B }` varken `işlev kim<Q>(x: Q) -> Q`. Yapı
+  (`yapı G<T>`, `kim<G>`) ve generic olmayan çeşit kabul ediliyor.
+- [ ] **G753 [M] (SESSİZ yanlış sonuç, eski; D-1749'un kalanı):** X'i bağlayan tip çağıranın parametresini içeriyorsa (`f(&y)`, y: `Y<W>`) bağlama kaydı
+  tutulmuyor (`esit_belirsiz`): `g<W>(w: W) { değişken y = Y { u: w }; ver f(&y); }`, `uygula<U> Z için Y<U>`nun `c`si `kendin.u + t` (t: tam64) iken
+  `g(5 olarak tam32)` 2^33'ü kırpar; `f(&Y<tam32>)` T001 alır. Yol: gömülü bağlama "f|X" → "Y<%W>" ayrı yazılır, `zincir_ac` W'yi çağıranın
+  bağlamasından yerine koyar; derinleşen özyineleme (`f(Y<W>)`) için sınır gerekir.
+- **D-1751 (G790, SESSİZ yanlış sonuç):** döngü öncesi tek kapı denetimi (`onl_degismez`) `k.a.n`yi değişmez sayarken yalnız `.n`ye yazmaya bakıyordu; `k = K { .. }` ve
+  `k.a = ..` görülmediği için eski sınır kullanılıyor, panik de kayboluyordu. Artık yolun her öneki sorulur (`onl_yol_yazilir`). Öbür kestirmeler (`mon_*`, `iki_kapi`, `maske_*`,
+  `dz_*`, `glg_*`, `kal_*`, `srt_*`, döngü bölgesi) tam yapı ataması, `eşleş` bağlaması, `&değişken` çağrısı ve iç içe alanla okundu ve sınandı: kusur yalnız buradaydı.
+  Kanıt: iki sabotaj kırmızı; 2.200 rastgele döngü programı Python kâhiniyle aynı (eski derleyici aynı üreteçte 20'de 4 yanlış).
+- **D-1752 (G792, veri yarışı):** `görev_başlat(|| d)` birleştirilince gelen dizi `d`nin kendisidir; ikinci ad olarak izlenmediği için iki görev aynı diziye yazabiliyordu. Kapanış
+  nesnesi artık gövdesinin verebileceği ESKİ nesneleri taşır, `görev_birleştir` ve çağrı sonucu onlara bağlanır; gövdede kurulan dizi yenidir. Yan kazanç: `f = || kop(d); e = f()`
+  artık yanlış reddedilmiyor. Kanıt: 16 ret biçimi, 42 dönen geçerli dosya, 14 sabotajın 14'ü kırmızı; 5.891 dosyada fark yalnız yeni örneklerde.
+- [ ] **G758 [M] (veri yarışı, eski; D-1752'nin kalanı):** gövdesi bilinmeyen işlevin sonucu görevde ikinci ad sayılmıyor: `görev_başlat(|| m::al(d))` (`al` argümanını döndürür),
+  özyineleme ve parametreden ya da alandan gelen işlev değeri (`görev_başlat(s.f)`). Hepsini reddetmek geçerli `görev_başlat(|| m::kop(d))`yi (yeni dizi) de reddederdi. Yol: modül
+  imzasıyla taşınan "sonuç hangi parametreye ulaşabilir" özeti.
+- **D-1753 (G791, tüketilmiş değeri okuyan kapanış):** `f = || p.bak(); imha(p); f()` kabul ediliyordu (yetkide CP005 yoktu). Kapanış, tüketmeden andığı lineer bağlamalara bağlanır
+  (`ob_*`); bağ ad, yapı alanı, dizi öğesi, desen, `için`, görev ve döngünün ertesi turu boyunca izlenir. Ölü kapanışı çağırmak, çağıran işleve vermek ya da döndürmek L002. Yeni dil
+  kuralı yok: DT-BEL-002 eski adın metodunu zaten yasaklıyor. Ölü kapanışın yanındaki alan ve öğe okunabilir; `p` yeniden dolunca yeni kapanış geçerlidir. Kanıt: 34 ret biçimi, 42
+  dönen geçerli dosya, 37 sabotajın 37'si kırmızı; 5.893 dosyada fark yalnız yeni örneklerde, iki çekirdeğin IR'ı aynı. İç blokta yapılan tam atama eski bağı silmez (tutucu ret).
+- [ ] **G772 [S] (eski; D-1753'ün kalanı):** ölü kapanış taşıyan YAPI, gövdesi görünmeyen (başka modüldeki) işleve verilirse sorulmuyor: `m::kos(s)`, `kos(s) { ver (s.f)(); }`. Hepsini
+  reddetmek yalnız `s.n` okuyan `m::oku(s)`yi de reddederdi. Yol: G758'teki modül özeti.
+- [ ] **G756 [S] (yetki, eski):** kısmi taşımadan sonra metot çağrısı sorulmuyor: `geri_al(p.y); p.bak()`, `bak` `kendin.y`yi kullanıyorsa geri alınmış yetkiyle bölge alınıyor (koşar, 9).
+  Yalnız `kendin.n` okuyan metot geçerlidir; ayrım için metot gövdesinin dokunduğu lineer alanlar gerekir. Aynı şeyi yakalayan kapanış da (`|| p.bak()`) bu yüzden kabul ediliyor.
+- **D-1754 (G794, yükü yapı literali olan kurucu):** `s = değer(P { .. })` lineer sayılmıyordu: `tam_ifade` literal yükü `?` bırakıyor, aynı yetki iki kez geri alınabiliyor, hiç
+  tüketilmeyen değer L001 almıyordu. Lineerlik soran yerler artık yükün tipini literalden okur (`lin_tipi`): bağlama, `eşleş`, tek başına deyim, yapı alanı, `*x = ..` ve dizi;
+  `[hiç, değer(P { .. })]`da ilk öğeyle yetinilmez (ad yükünde de sessizdi). Yeni dil kuralı yok (DT-BEL-002). Kanıt: 37 ret biçimi (generic ve kapanış dâhil; modülden gelen `P`
+  elle sınandı), 42 dönen geçerli dosya, 9 sabotajın 9'u kırmızı; 5.895 dosyada fark yalnız yeni ret örneğinde, iki çekirdeğin IR'ı aynı.
+- **D-1767 (G754, çıkmayan terim bilinen terimi düşürmez):** `al(kh("x"))`de `K<T, E>`nin `T`si hiçbir yerden çıkmayınca üretici BİLİNEN `E`yi de atıp dıştaki çağrıyı `al$i32$i32`
+  olarak özelleştiriyordu: denetimden geçen program 139 ya da sessiz yanlış değer veriyordu. Argüman çağrısının tipi artık parça parça eşlenir (`K<?, metin>`, `kismi_tn`): bilinen terim
+  bağlar, `?` bağlamaz; hiçbir yerden çıkmayan terim, bu konumda bugün de geçerli olan tam32 varsayımını alır (`eksik_bagla`). Bu varsayımı T014 yapmak G481'in açık dil kararıdır,
+  dokunulmadı; `değişken r = kh("x");` T014 vermeyi sürdürür. `iki(kh("x"), kd(b))` de düzeldi (T ikinci argümandan; 2^33 kırpılıyordu).
+  Kanıt: 57 biçimli dosya -O0 ve -O2'de 42 (modüller arası elle sınandı); kurala özgü 4 sabotajın 4'ü kırmızı; 5.897 dosyada fark yalnız yeni örnekte, iki çekirdeğin IR'ı aynı.
+- [ ] **G757 [S] (gürültülü, eski):** çıkmayan terimli çağrının sonucu zincirde indislenirse üretici duruyor: `dz(b)[0].h` (`dz<T, E>(e: E) -> Dizi<K<T, E>>`), "dizinin oge tipi
+  bilinmiyor". `--check` kabul ediyor, derleme hatayla bitiyor; ada tiple bağlamak çalışıyor. G422 ile aynı aile (`al(K { d: hiç, h: değer(b) })`).
+- [x] **G759 → D-1773 (KRİTİK, sessiz yanlış ve çökme, güvenli kod):** tahliye yürüyücüsü `sonuç<T,H>` için `r(<T>,<H>)` adıyla bir kez üretilir, göstericisiz yük adda yalnız `s` idi. `H`nin yeri
+  `T`nin boyuna bağlı olduğundan `sonuç<seçimlik<kesirli64>, Dizi<tam64>>` ile `sonuç<tam64, Dizi<tam64>>` aynı yürüyücüyü paylaşıyor, sonra gelen tipin dizisi yanlış adreste aranıyordu: taşınmıyor,
+  eski bölge serbest kalınca yanlış değer okunuyor ya da 139. Varsayılan eşikte de oluyor (canlı verisi 512 KB'ı aşan `iken doğru` döngüsü). Artık ad `s:<IR tipi>` taşır (`th_yuk_anahtar`).
+  Kanıt: `cg_tahliye_sonuc_yerlesim` (eski derleyicide O0 139, O2 4 ya da 6; yenide 42), tohum 91360 temiz. Aynı koşudaki tohum 91192, 95038 ve 95192 geçerli programa G006 veriyor (YANLIŞ RET şüphesi, açık, incelenmedi).
+- **D-1768 (denetim D1, gerçek zamanda metin deseni):** `gerçekzamanlı` işlevde `eşleş s { "a" => .. }` ve `değer("a")` kabul ediliyor, uzunluğa bağlı karşılaştırma üretiliyordu;
+  aynı gövdede `s == "a"` zaten RT004'tü. DT-ES-003 metin karşılaştırmasını yasaklıyor, yeni kural yok: `rt_yuru` metin desenini de sorar. Kanıt: 7 ret biçimi (6'sı yeni), tamsayı,
+  mantıksal ve ad bağlayan desen geçerli (42), 2 sabotaj kırmızı, 5.899 dosyada fark yalnız yeni ret örneğinde.
+- **D-1769 (G755, denetim D6 ve D7, KRİTİK):** `k(v | v)`de (`& | ^`) generic işlevin T'si sessizce tam32 oluyordu: 64 baytlık vektör 256 bayt okunuyor, `--check` OK. Aynı kökten işaretsiz
+  vektörde `vektor_max(v | v)` işaretli çalışıyor, `G { v: v | v }`, `[v | v]`, `|| v | v` clang'da düşüyordu. Kök: işlecin sonuç tipi yalnız `+ - * / %`de işlenenden alınıyordu
+  (`ortak_tipli_mi`). Kaydırma, tekli `-` ve `~`, `==` vektörde zaten reddediliyor (T028, T003, T053); skalerde doğru. Kanıt: 165 biçim 42 (O0/O2), eski derleyicide 61'i yanlış ya da
+  clang reddi; 4 sabotaj kırmızı (beşinci yer ayırt edilemedi, değiştirilmedi); 5.900 dosyada 64'ünün IR'ında fark yalnız geçici yuvanın giriş bloğuna taşınması; x86 çekirdeği aynı.
+- [ ] **G773 [S] (eski, gürültülü):** `a: tam64` iken `q = değer(bir() + a)` bağlamasının tipi tam32 yüklü sayılıyor; `ilk(q, 0) == 8589934593` T043 alıyor (YANLIŞ RET). `değer(a + bir())` yolu sınanmadı.
+- **D-1770 (denetim D2, üstel denetim):** `yok.a.a.a…` 15 basamakta 12 saniye sürüyor, basamak başına 2,5 kat artıyordu: bilinmeyen alıcının tipi her basamakta birkaç yerden yeniden
+  soruluyordu. `tam_ifade` ve `alici_tam`ın yalnız bilinmeyen yanıtı saklanır (`bsz_*`; anahtar düğüm, çağ, tanı sayısı, soru kipi). 200 basamak ölçülemeyecek kadar kısa; 900
+  basamaklı okuma 0,2 sn, 900 basamaklı ATAMA hedefi birkaç saniye (üstel değil, kübiğe yakın; bırakıldı). Kanıt: eski derleyicide 20 sn'de bitmeyen 7 ret, 2 sabotaj (iki yerden biri saklamazsa 900 basamak 10 saniyeyi aşar), 5.901 dosyada başka fark yok.
+- **D-1771 (denetim D4, adaş tutamaç):** kilit, dosya ve soket kaydı ada göre İLK kaydı buluyordu: kardeş bloktaki ikinci `f` "kapatılmış" sayılıyor (YANLIŞ RET CP005, L001, L002), iç blokta
+  açık kalan ya da gölgelenen dıştaki kaynak kaçıyordu. Ad en iç kapsamdakini gösterir (DT-MOD-001), blok sonunda kayıt kapanır ve sorulur; izlenmeyen adaş da gölgeler. L001 yeri yine işlevdir.
+  Kanıt: 7 yanlış tanı gitti, kaçan 2 L001 (ve yeri yanlış 1 L002) geldi; 5 sabotaj kırmızı, altıncısı (kapanan kaydın durumu) sessiz: aynı yerdeki ikinci L001 zaten teke iner; 5.903 dosyada başka fark yok.
+- **D-1772 (denetim D3, çift yuvarlama):** `kesirli32` literali önce `kesirli64`e, sonra `kesirli32`ye yuvarlanıyordu: 1.0000000596046447754 1 oluyordu (DT-TIP-002: en yakın değer). Değer tam orta
+  noktaya düşünce yön literalin ondalık metninden tam sayı basamaklarıyla bulunur; düğüm o durumda kısa biçimi değil yazılan metni taşır. Üst sınırın hemen altı artık T043 almaz.
+  Kanıt: orta nokta çevresinde 6.000 rastgele literal tam oranla aynı (eski derleyicide dörtte biri yanlış), 8 sabotaj kırmızı, sessiz kalan iki ek kod silindi; 5.905 dosyada başka fark yok.
+- **D-1767 eki (G754, ikinci biçim):** `eşleş k_alternatif(k_hata("x"), k_hata("y")) { .. }` ve alanı, argümanı, iç içe biçimi, yerleşik `sonuç` karşılığı 16 biçimde 42 (`cg_cikmayan_terim_esles.kem`);
+  `stdlib::sonuc`tan alınan `k_hata_secimlik(k_hata("x"))` da elle doğrulandı. Eski derleyicide 139 ya da clang reddiydi. Derleyici değişmedi. 66'daki `tools/belge/sonuc_yorumu.py` `ISTISNA` satırı birleşince silinir.

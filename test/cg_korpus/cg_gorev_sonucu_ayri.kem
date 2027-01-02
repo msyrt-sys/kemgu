@@ -1,0 +1,135 @@
+// [D-1752] Görevin sonucu yeni bir diziyse ya da öteki görev bitmişse iki ad yan yana kullanılır (G792). Doğru sonuç 42.
+yapı S { d: Dizi<tam32>; n: tam32; }
+yapı U { xs: Dizi<Dizi<tam32>>; }
+işlev al(x: Dizi<tam32>) -> Dizi<tam32> { ver x; }
+işlev sec(x: Dizi<tam32>, y: Dizi<tam32>, k: tam32) -> Dizi<tam32> { eğer k > 0 { ver x; } ver y; }
+işlev kop(x: Dizi<tam32>) -> Dizi<tam32> { değişken r: Dizi<tam32> = []; için v: x { dizi_ekle(r, v); } ver r; }
+işlev bas(d: Dizi<tam32>) -> Dizi<tam32> { eşleş görev_başlat(|| d) { tamam(g) => { ver görev_birleştir(g); } hata(x) => { ver []; } } }
+işlev bask(d: Dizi<tam32>) -> Dizi<tam32> { eşleş görev_başlat(|| kop(d)) { tamam(g) => { ver görev_birleştir(g); } hata(x) => { ver []; } } }
+işlev bitir(g: görev<Dizi<tam32>>) -> Dizi<tam32> { ver görev_birleştir(g); }
+işlev artir(x: Dizi<tam32>) -> tam32 { x[0] = x[0] + 1; ver x[0]; }
+işlev topla(x: Dizi<tam32>) -> tam32 { değişken t = 0; için v: x { t = t + v; } ver t; }
+işlev b0(x: Dizi<tam32>) { x[0] = 6; }
+işlev oz(d: Dizi<tam32>, n: tam32) -> Dizi<tam32> {
+    eğer n < 1 { ver kop(d); }
+    eşleş görev_başlat(|| oz(d, n - 1)) { tamam(g) => { değişken e = görev_birleştir(g);
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+        ver e; } hata(x) => { ver []; } }
+}
+işlev k_kopya() {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| kop(d)) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_yeni() {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| { değişken r: Dizi<tam32> = []; için v: d { dizi_ekle(r, v + 1); } ver r; }) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_literal() {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| [d[0], d[1]]) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_sirali() {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| d) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        e[0] = 7; d[1] = 8; e[0] = d[1];
+    } hata(x) => {} }
+}
+işlev k_bitince() {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| d) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { görev_birleştir(h); e[0] = e[0] + 1; } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_yeniad() {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| d) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        e = [5];
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_yeniad2() {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| d) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        d = [5];
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_yardk() {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken e = bask(d);
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+}
+işlev k_skaler() {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş görev_başlat(|| artir(d)) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        d[0] = e;
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_oteki() {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken b: Dizi<tam32> = [4];
+    eşleş görev_başlat(|| sec(d, [0], 1)) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        eşleş görev_başlat(|| artir(b)) { tamam(h) => { e[0] = 3; görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_ikiyari() {
+    değişken a: Dizi<tam32> = [1]; değişken b: Dizi<tam32> = [2];
+    eşleş görev_başlat(|| al(a)) { tamam(g) => { eşleş görev_başlat(|| al(b)) { tamam(h) => {
+        değişken x = görev_birleştir(g); b0(x);
+        değişken y = görev_birleştir(h);
+        eşleş görev_başlat(|| artir(x)) { tamam(k) => { y[0] = 3; görev_birleştir(k); } hata(z) => {} }
+    } hata(z) => { görev_birleştir(g); } } } hata(z) => {} }
+}
+işlev k_fic() {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken f = || kop(d);
+    eşleş görev_başlat(|| f()) { tamam(g) => {
+        değişken e = görev_birleştir(g);
+        eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev k_cagiki() {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken f = || kop(d); değişken a = f(); değişken e = f();
+        eşleş görev_başlat(|| artir(a)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+}
+yapı F { f: işlev() -> Dizi<tam32>; d: Dizi<tam32>; }
+işlev gorunmez(s: F) {   // çağrılmaz; denetimden geçmesi yeter
+    eşleş görev_başlat(s.f) { tamam(g) => { değişken e = görev_birleştir(g);
+        eşleş görev_başlat(|| artir(s.d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} }
+    } hata(x) => {} }
+}
+işlev main() -> tam32 {
+    k_kopya();
+    k_yeni();
+    k_literal();
+    k_sirali();
+    k_bitince();
+    k_yeniad();
+    k_yeniad2();
+    k_yardk();
+    k_skaler();
+    k_oteki();
+    k_ikiyari();
+    k_fic();
+    k_cagiki();
+    değişken z: Dizi<tam32> = [16, 23];
+    değişken r = oz(z, 2);   // her düzey kendi kopyasını alır, `z` iki kez artar
+    ver topla(r) + z[0] - 17;
+}

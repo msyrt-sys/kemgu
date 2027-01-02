@@ -1,0 +1,104 @@
+// [D-1754] Yükü yapı literali olan `değer(..)` bir kez tüketilir; lineer olmayan yük serbest kopyalanır (G794). Doğru sonuç 42.
+yapı tekkez P { y: yetki<Bellek>; }
+yapı tekkez Q { n: tam32; }
+yapı tekkez G<T> { v: T; }
+yapı N { n: tam32; }
+yapı K<T> { v: T; }
+yapı KK { n: tam32; }
+uygula KK { işlev tut<T>(&kendin, x: T) -> tam32 { ver 1; } işlev qal(&kendin, x: seçimlik<Q>) -> tam32 { ver alq(x); } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev gorme<T>(x: T) -> tam32 { ver 1; }
+çeşit C { V(Q), B }
+işlev al(s: seçimlik<P>) { eşleş s { değer(p) => { eşleş p { P { y } => { geri_al(y); } } } hiç => {} } }
+işlev alq(s: seçimlik<Q>) -> tam32 { eşleş s { değer(q) => { eşleş q { Q { n } => { ver n; } } } hiç => { ver 0; } } }
+işlev alg(s: seçimlik<G<tam32>>) -> tam32 { eşleş s { değer(q) => { eşleş q { G { v } => { ver v; } } } hiç => { ver 0; } } }
+işlev alqq(s: seçimlik<seçimlik<Q>>) -> tam32 { eşleş s { değer(q) => { ver alq(q); } hiç => { ver 0; } } }
+işlev aln(s: seçimlik<N>) -> tam32 { eşleş s { değer(q) => { ver q.n; } hiç => { ver 0; } } }
+işlev als(s: sonuç<Q, tam32>) -> tam32 { eşleş s { tamam(q) => { eşleş q { Q { n } => { ver n; } } } hata(h) => { ver h; } } }
+işlev k_bir() -> tam32 {
+    değişken s = değer(P { y: yetki_olustur(3, 3) }); al(s); ver 0;
+}
+işlev k_birq() -> tam32 {
+    değişken s = değer(Q { n: 2 }); ver alq(s);
+}
+işlev k_gen() -> tam32 {
+    değişken s = değer(G { v: 5 }); ver alg(s);
+}
+işlev k_icice() -> tam32 {
+    değişken s = değer(değer(Q { n: 2 })); ver alqq(s);
+}
+işlev k_duz() -> tam32 {
+    değişken s = değer(N { n: 2 }); ver aln(s) + aln(s);
+}
+işlev k_duzgen() -> tam32 {
+    değişken s = değer(K { v: 2 }); değişken t = s; ver 3;
+}
+işlev k_eslesad() -> tam32 {
+    eşleş değer(Q { n: 2 }) { değer(q) => { eşleş q { Q { n } => { ver n; } } } hiç => { ver 0; } }
+}
+işlev k_eslesduz() -> tam32 {
+    eşleş değer(N { n: 2 }) { değer(_) => { ver 1; } hiç => { ver 0; } }
+}
+işlev k_desen() -> tam32 {
+    değişken s = değer(Q { n: 2 }); eşleş s { değer(Q { n }) => { ver n; } hiç => { ver 0; } }
+}
+işlev k_dogru() -> tam32 {
+    ver alq(değer(Q { n: 2 }));
+}
+işlev k_kapanis() -> tam32 {
+    değişken f = || { değişken s = değer(Q { n: 2 }); ver alq(s); }; ver f();
+}
+işlev k_yeniden() -> tam32 {
+    değişken s = değer(Q { n: 2 }); değişken a = alq(s); s = değer(Q { n: 3 }); ver a + alq(s);
+}
+işlev k_ikikol() -> tam32 {
+    değişken s = değer(Q { n: 2 }); eğer doğru { ver alq(s); } değilse { ver alq(s) + 1; }
+}
+işlev k_deyimduz() -> tam32 {
+    değer(N { n: 2 }); ver 0;
+}
+işlev k_metot() -> tam32 {
+    değişken k = KK { n: 1 }; ver k.qal(değer(Q { n: 2 }));
+}
+işlev k_ic2() -> tam32 {
+    değişken f = || değer(Q { n: 2 }); değişken s = f(); değişken t = f(); ver alq(s) + alq(t);
+}
+işlev k_duzdizi() -> tam32 {
+    değişken d = [değer(N { n: 2 })]; ver aln(d[0]) + aln(d[0]);
+}
+işlev k_eslesic() -> tam32 {
+    eşleş değer(Q { n: 2 }) { değer(Q { n }) => { ver n; } hiç => { ver 0; } }
+}
+işlev k_dondur() -> tam32 {
+    değişken f = || { değişken s = değer(Q { n: 2 }); ver s; }; ver alq(f());
+}
+işlev k_gendu() -> tam32 {
+    ver gorme(değer(N { n: 2 }));
+}
+işlev k_dizihic() -> tam32 {
+    değişken d = [hiç, değer(N { n: 2 })]; ver aln(d[1]);
+}
+işlev main() -> tam32 {
+    eğer k_bir() != 0 { ver 1; }
+    eğer k_birq() != 2 { ver 2; }
+    eğer k_gen() != 5 { ver 3; }
+    eğer k_icice() != 2 { ver 4; }
+    eğer k_duz() != 4 { ver 5; }
+    eğer k_duzgen() != 3 { ver 6; }
+    eğer k_eslesad() != 2 { ver 7; }
+    eğer k_eslesduz() != 1 { ver 8; }
+    eğer k_desen() != 2 { ver 9; }
+    eğer k_dogru() != 2 { ver 10; }
+    eğer k_kapanis() != 2 { ver 11; }
+    eğer k_yeniden() != 5 { ver 12; }
+    eğer k_ikikol() != 2 { ver 13; }
+    eğer k_deyimduz() != 0 { ver 14; }
+    eğer k_metot() != 2 { ver 15; }
+    eğer k_ic2() != 4 { ver 16; }
+    eğer k_duzdizi() != 4 { ver 17; }
+    eğer k_eslesic() != 2 { ver 18; }
+    eğer k_dondur() != 2 { ver 19; }
+    eğer k_gendu() != 1 { ver 20; }
+    eğer k_dizihic() != 2 { ver 21; }
+    ver 42;
+}

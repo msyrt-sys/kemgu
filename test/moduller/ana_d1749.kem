@@ -1,0 +1,10 @@
+// [D-1749] Modül ötesinde sınırlı parametreden geçerli çağrılar. Doğru sonuç 42.
+kullan d1749_m;
+yapı R { n: tam32; }
+uygula d1749_m::O için R { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a; } }
+işlev h<X: d1749_m::O>(x: &X) -> tam64 { ver x.v(7 olarak tam64); }
+işlev main() -> tam32 {
+    değişken s = d1749_m::S { n: 1 }; değişken r = R { n: 1 };
+    eğer d1749_m::g(&r, "ab") != "ab" { ver 1; }
+    ver d1749_m::f(&r) + d1749_m::g(&r, 25 olarak tam32) + (h(&s) + d1749_m::ic(&s) + d1749_m::sar(&s, 0 olarak tam64) - 25769803776) olarak tam32;
+}

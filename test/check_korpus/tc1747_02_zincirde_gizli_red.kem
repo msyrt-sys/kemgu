@@ -1,0 +1,13 @@
+// [D-1747] Zincirde gizli değer ve şerit tipi: yazılan metodun isteği `s.v(x)`te sorulur: CT003 7, 8, 9; V001 10, 11.
+özellik O { işlev e<T>(&kendin, a: T) -> tam32; işlev v<T>(&kendin, a: T) -> tam32 { ver kendin.e(a); } işlev s<T>(&kendin, a: T) -> tam32; işlev sv<T>(&kendin, a: T) -> tam32 { ver kendin.s(a); } }
+yapı S { n: tam32; }
+uygula O için S { işlev e<P>(&kendin, a: P) -> tam32 { eğer a == a { ver 1; } ver 0; }
+  işlev s<P>(&kendin, a: P) -> tam32 { değişken x: vektör<P, 4> = vektor_doldur(a); ver 1; } }
+işlev dis<Q>(s: &S, q: Q) -> tam32 { ver s.v(q); }
+işlev g1(s: &S, g: sabitsüre<tam32>) -> tam32 { ver s.v(g); }
+işlev g2(s: &S, g: sabitsüre<tam32>) -> tam32 { ver dis(s, g); }
+işlev g3(s: &S, g: sabitsüre<tam32>) -> tam32 { ver s.e(g); }
+işlev h1(s: &S) -> tam32 { ver s.sv("ab"); }
+işlev h3(s: &S) -> tam32 { ver s.s("ab"); }
+işlev h4(s: &S) -> tam32 { ver s.sv(3) + s.v(3); }
+işlev main() -> tam32 { ver 0; }
