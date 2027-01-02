@@ -192,10 +192,10 @@ işlev kd_ext2_islem(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,s: Ext2Sup
         değişken r: sonuç<mantıksal,metin> = hata("ext2 yazma islemi desteklenmiyor");
         eşleş islem {
             FatYazIslem::Yaz(b) => { değişken veri: Ext2Veri = Ext2Veri {uzunluk:dizi_boyut(b),adres:0,baytlar:b};
-                r=ext2_dosya_akisi_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,doğru,kimlik); }
+                r=ext2_dosya_akisi_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,doğru,kv_ext2_zaman(),kimlik); }
             FatYazIslem::Degistir(b) => { değişken veri: Ext2Veri = Ext2Veri {uzunluk:dizi_boyut(b),adres:0,baytlar:b};
-                r=ext2_dosya_akisi_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,yanlış,kimlik); }
-            FatYazIslem::DizinOlustur => { r=ext2_dizin_isle_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::Olustur,0,kimlik); }
+                r=ext2_dosya_akisi_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,veri,kv_ext2_ham_yaz,yanlış,kv_ext2_zaman(),kimlik); }
+            FatYazIslem::DizinOlustur => { r=ext2_dizin_isle_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::Olustur,kv_ext2_zaman(),kimlik); }
             FatYazIslem::DizinSil => { r=ext2_dizin_isle_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::DizinSil,kv_ext2_zaman(),kimlik); }
             FatYazIslem::DosyaSil => { r=ext2_dizin_isle_sahip(alan,kv_ext2_okuyucu,kv_ext2_yazici,kv_ext2_esitle,s,xs,Ext2DizinIslem::DosyaSil,kv_ext2_zaman(),kimlik); }
         }
@@ -372,7 +372,7 @@ işlev kv_ext2_girdi(ad: metin,i: Ext2Inode) -> DizinGirdisi {
     değişken ozellik: tam32 = 0;
     eğer dizin { ozellik=16; }
     değilse eğer i.kip!=0x8000 { ozellik=KV_EXT2_OZEL; }
-    ver DizinGirdisi {ad:ad,ozellik:ozellik,ilk_kume:0,boyut:i.boyut,dizin_mi:dizin,tarih:0,saat:0};
+    ver DizinGirdisi {ad:ad,ozellik:ozellik,ilk_kume:0,boyut:i.boyut,dizin_mi:dizin,tarih:0,saat:0,yer:0};
 }
 işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
     eşleş kv_ext2_inode(a,s,yol) { hata(e) => { ver hata(e); } tamam(i) => {
@@ -386,7 +386,7 @@ işlev kv_ext2_liste(a: &değişken KvExt2Aygit,s: Ext2Super,yol: metin) -> sonu
                 j=j+1;
                 eşleş ext2_inode_oku(kv_ext2_baglami(a),kv_ext2_okuyucu,s,g.inode) { hata(e) => { ver hata(e); } tamam(k) => {
                     değişken v: DizinGirdisi=kv_ext2_girdi(g.ad,k);
-                    v.ilk_kume=g.inode;
+                    v.ilk_kume=g.inode; v.yer=g.sonraki olarak tam64;
                     dizi_ekle(xs,v);
                 } }
             }
@@ -413,7 +413,7 @@ işlev kv_iso_yol(a: &değişken KvIsoAygit,s: IsoBirim,yol: metin) -> sonuç<Is
 }
 işlev kv_iso_girdi(g: IsoGirdi) -> DizinGirdisi {
     değişken ozellik: tam32=0; eğer g.dizin { ozellik=16; }
-    ver DizinGirdisi {ad:g.ad,ozellik:ozellik,ilk_kume:g.lba,boyut:g.boy,dizin_mi:g.dizin,tarih:0,saat:0};
+    ver DizinGirdisi {ad:g.ad,ozellik:ozellik,ilk_kume:g.lba,boyut:g.boy,dizin_mi:g.dizin,tarih:0,saat:0,yer:0};
 }
 işlev kv_iso_aralik(d: &değişken KabukDisk,k: KabukBag,s: IsoBirim,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken cikti: Dizi<dtam8> = [];
@@ -515,29 +515,27 @@ işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -
 işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
     eğer bm_esit(k.kayit.ad,"/ram") { ver ramfs_parcalar(&d.ram,g,ofs,n); }
     kv_bag_guncelle(f,k);
-    // Yeni imleçle uzak bir parçaya giderken FAT sektörü eksik çıkarsa
-    // son doğrulanmış kümeye dön. Ara planlar veri okumaz. 512/4=128
-    // bağlantıdan sonra yeni sektör gerekebilir. Hiza yalnız ipucudur,
-    // parçalı zincirde de her bağ ve Floyd konumu doğrulanır.
+    // Uzak konuma yürürken eksik FAT sektörü gelince plan imleçten sürer. Veri
+    // okunmaz, parçalı zincirde de her bağ ve Floyd konumu doğrulanır.
     değişken kb: tam64=(f.bpb.kume_sektor olarak tam64)*512;
-    değişken adim: tam64=kb*128;
-    değişken ara: tam64=ofs;
-    eğer f.imlec_etkin ve f.toplu ve f.imlec_adim==0 ve adim>0 ve
-        n>0 ve n<=65536 ve g.ilk_kume>=2 ve ofs<g.boyut ve ofs>adim ve ofs<=256*adim {
-        ara=(128-g.ilk_kume%128)*kb;
-    }
-    değişken i: tam32 = 0;
-    iken i < 257 {
-        değişken boy: tam32=n;
-        eğer ara<ofs { boy=1; }
-        eşleş fat_sektor_okuma_plani(f,g,ara,boy) {
-            tamam(v) => {
-                eğer ara==ofs { ver tamam(v); }
-                ara=ara+adim;
-                eğer ara>ofs { ara=ofs; }
-            }
+    değişken etkin: mantıksal=f.imlec_etkin;
+    eğer kb>0 ve ofs/kb>=128 { f.imlec_etkin=doğru; }
+    değişken r: sonuç<Dizi<FatOkumaParcasi>,metin> = kv_parca_plani(d,k,f,g,ofs,n,kb);
+    f.imlec_etkin=etkin;
+    ver r;
+}
+işlev kv_parca_plani(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor,g: DizinGirdisi,ofs: tam64,n: tam32,kb: tam64) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
+    // Her tur bir FAT sektörü getirir. Hızlı ve yavaş yürüyüş en kötü hâlde
+    // her kümede ayrı sektör ister.
+    değişken sinir: tam64=257;
+    eğer kb>0 ve ofs>0 ve ofs<g.boyut { sinir=sinir+2*(ofs/kb); }
+    değişken i: tam64 = 0;
+    iken i < sinir {
+        eşleş fat_sektor_okuma_plani(f,g,ofs,n) {
+            tamam(v) => { ver tamam(v); }
             hata(e) => {
                 eğer f.gerekli == 0 { ver hata(e); }
+                fat_sektor_yer_ac(f);
                 eşleş kd_doldur(d,k,f) { hata(x) => { ver hata(x); } tamam(v) => { } }
                 i=i+1;
             }
@@ -662,7 +660,7 @@ işlev kd_liste(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -
         eşleş kv_iso_yol(&değişken a,s,y.yol) { hata(e)=>{ver hata(e);} tamam(g)=>{
             eşleş iso_liste(kv_iso_baglam(&değişken a),kv_iso_okuyucu,s,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
                 değişken ys: Dizi<DizinGirdisi> = [];
-                için x: xs { dizi_ekle(ys,kv_iso_girdi(x)); }
+                için x: xs { değişken g: DizinGirdisi=kv_iso_girdi(x); g.yer=dizi_boyut(ys) olarak tam64; dizi_ekle(ys,g); }
                 ver tamam(ys);
             } }
         } }
@@ -1086,6 +1084,37 @@ işlev kd_kayit_var(d: &değişken KabukDisk,y: KabukYol) -> sonuç<mantıksal,m
             hata(e) => { eğer bm_esit(e,"bulunamadi") { ver tamam(yanlış); } ver hata(e); }
         }
     } }
+}
+// Kök listesine eklenen sanal adlar diskteki bütün girdilerden sonra gelir.
+sabit KV_SANAL_YER: tam64 = 1099511627776;
+küresel değişken kv_silme_alani: tam64=0;
+çıplak işlev kv_silme_sayaci() -> tam64 {
+    güvensiz {
+        eğer kv_silme_alani==0 { ver 0; }
+        değişken p: *tam64=kv_silme_alani olarak *tam64;
+        ver *p;
+    }
+}
+işlev kv_harf_duyarli(d: &değişken KabukDisk,y: KabukYol) -> mantıksal {
+    eğer y.indeks<0 veya y.indeks>=dizi_boyut(d.baglar) { ver yanlış; }
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 { değer(s)=>{ver doğru;} hiç=>{} }
+    ver yanlış;
+}
+işlev kv_silindi(d: &değişken KabukDisk,y: KabukYol) {
+    güvensiz {
+        eğer kv_silme_alani==0 {
+            değişken p: *tam8=malloc(si_boy());
+            eğer (p olarak tam64)==0 { ver; }
+            memset(p,0,si_boy());
+            kv_silme_alani=p olarak tam64;
+        }
+        si_ekle(kv_silme_alani,y.indeks,y.yol,kv_harf_duyarli(d,y));
+    }
+}
+işlev kv_silinmis(d: &değişken KabukDisk,y: KabukYol,dogum: tam64) -> mantıksal {
+    eğer y.indeks<0 veya kv_silme_sayaci()==dogum { ver yanlış; }
+    güvensiz { ver si_bayat(kv_silme_alani,y.indeks,y.yol,kv_harf_duyarli(d,y),dogum); }
 }
 
 işlev kd_kayit_yaz(d: &değişken KabukDisk,y: KabukYol,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {

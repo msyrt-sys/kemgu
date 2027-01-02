@@ -103,7 +103,7 @@ işlev dene(b: Fat32Bpb) -> mantıksal {
 işlev sektor_gecisi(b: Fat32Bpb) -> mantıksal {
     eşleş fat_sektor_yeni(b) { hata(e)=>{ver yanlış;} tamam(v)=>{
         değişken s: FatSektor=v;
-        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:126,boyut:2048,dizin_mi:yanlış,tarih:0,saat:0};
+        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:126,boyut:2048,dizin_mi:yanlış,tarih:0,saat:0,yer:0};
         değişken ilk: Dizi<dtam8> = bayt_sifir(512);
         değişken son: Dizi<dtam8> = bayt_sifir(512);
         yaz_le32(ilk,504,127); yaz_le32(ilk,508,128); yaz_le32(son,0,131);

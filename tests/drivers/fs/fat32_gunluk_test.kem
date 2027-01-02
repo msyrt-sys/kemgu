@@ -1,5 +1,5 @@
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb };
-kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_ETKIN, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ACIK, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_imzala, fat_gunluk_durum, fat_gunluk_dogrula };
+kullan drivers::fs::fat32_gunluk::{ FAT_GUNLUK_ETKIN, FAT_GUNLUK_TEMIZ, FAT_GUNLUK_ACIK, fat_gunluk_baslik, fat_gunluk_kayit, fat_gunluk_eski, fat_gunluk_uygun, fat_gunluk_imzala, fat_gunluk_durum, fat_gunluk_dogrula };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32, yaz_u8 };
 
 işlev durum(b: Dizi<dtam8>,seri: tam64) -> tam32 {
@@ -36,5 +36,87 @@ işlev main() -> tam32 {
     değişken acik: Dizi<dtam8> = fat_gunluk_baslik(23015,FAT_GUNLUK_ACIK,0);
     fat_gunluk_imzala(acik);
     eğer durum(acik,23015)!=FAT_GUNLUK_ACIK { ver 8; }
+    değişken r: tam32=firmware_izi();
+    eğer r!=0 { ver r; }
+    ver eski_icerik();
+}
+
+işlev dolu(v: tam64) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    yaz_u8(b,7,v);
+    ver b;
+}
+işlev olcu() -> Fat32Bpb {
+    ver Fat32Bpb {sektor_bayt:512,kume_sektor:1,ayrilmis:32,fat_sayisi:2,
+        toplam_sektor:70000,fat_sektor:547,kok_kume:2,fsinfo:1,ilk_veri_sektoru:1126,kume_sayisi:68874};
+}
+işlev tek(lba: tam64,eski: Dizi<dtam8>,guncel: Dizi<dtam8>,yeni: Dizi<dtam8>) -> mantıksal {
+    değişken b: Dizi<dtam8> = fat_gunluk_baslik(23015,FAT_GUNLUK_ETKIN,1);
+    fat_gunluk_kayit(b,0,lba,yeni);
+    fat_gunluk_eski(b,olcu(),0,eski);
+    ver fat_gunluk_uygun(b,olcu(),0,guncel,[yeni]);
+}
+işlev bayt(ofs: tam32,v: tam64) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    yaz_u8(b,ofs,v);
+    ver b;
+}
+// Firmware'in aynı dosyaya yazması yalnız bu alanları değiştirir. Komşu bayt yabancıdır.
+işlev firmware_izi() -> tam32 {
+    değişken sifir: Dizi<dtam8> = bayt_sifir(512);
+    değişken yeni: Dizi<dtam8> = bayt(100,9);
+    için l: [32,579] {
+        için o: [4,7] { eğer değil tek(l olarak tam64,sifir,bayt(o,8),yeni) { ver 30; } }
+        için o: [0,3,8] { eğer tek(l olarak tam64,sifir,bayt(o,8),yeni) { ver 31; } }
+    }
+    eğer tek(33,sifir,bayt(4,8),yeni) { ver 32; }
+    için o: [488,495] { eğer değil tek(1,sifir,bayt(o,8),yeni) { ver 33; } }
+    eğer tek(1,sifir,bayt(487,8),yeni) veya tek(1,sifir,bayt(496,8),yeni) { ver 34; }
+    // Girdi: öznitelik arşiv biti, erişim günü, yazma saati ve günü.
+    için o: [18,19,22,25] { eğer değil tek(1126,sifir,bayt(64+o,8),yeni) { ver 35; } }
+    eğer değil tek(1126,sifir,bayt(64+11,32),yeni) { ver 36; }
+    eğer tek(1126,sifir,bayt(64+11,16),yeni) { ver 37; }
+    için o: [0,10,17,20,21,26,31] { eğer tek(1126,sifir,bayt(64+o,8),yeni) { ver 38; } }
+    // Uzun ad parçasında aynı baytlar addır.
+    değişken uzun: Dizi<dtam8> = bayt(11,15);
+    değişken baska: Dizi<dtam8> = bayt(11,15);
+    yaz_u8(baska,18,65);
+    eğer tek(1126,uzun,baska,yeni) { ver 39; }
+    // Yarım işlenmiş günlükten sonra da firmware yazabilir.
+    yaz_u8(yeni,22,3);
+    eğer değil tek(1126,sifir,bayt(100,9),yeni) { ver 40; }
+    ver 0;
+}
+// 40. sektör günlükte iki kez var (1 -> 2 -> 3), 41. sektör bir kez (4 -> 5).
+işlev eski_icerik() -> tam32 {
+    değişken b: Dizi<dtam8> = fat_gunluk_baslik(23015,FAT_GUNLUK_ETKIN,3);
+    fat_gunluk_kayit(b,0,40,dolu(2)); fat_gunluk_kayit(b,1,41,dolu(5)); fat_gunluk_kayit(b,2,40,dolu(3));
+    değişken yeniler: Dizi<Dizi<dtam8>> = [dolu(2),dolu(5),dolu(3)];
+    // Eski çekirdeğin başlığında işaret yok. Yalnız tamamlanmış yazım tanınır.
+    eğer fat_gunluk_uygun(b,olcu(),0,dolu(1),yeniler) veya fat_gunluk_uygun(b,olcu(),1,bayt_sifir(512),yeniler) { ver 20; }
+    eğer değil fat_gunluk_uygun(b,olcu(),0,dolu(2),yeniler) veya değil fat_gunluk_uygun(b,olcu(),2,dolu(2),yeniler) veya değil fat_gunluk_uygun(b,olcu(),1,dolu(5),yeniler) { ver 21; }
+    fat_gunluk_eski(b,olcu(),0,dolu(1)); fat_gunluk_eski(b,olcu(),1,dolu(4)); fat_gunluk_eski(b,olcu(),2,dolu(1));
+    fat_gunluk_imzala(b);
+    eğer durum(b,23015)!=FAT_GUNLUK_ETKIN { ver 22; }
+    // İşlemin her kesinti noktası: hiç, yarım ve tamamlanmış.
+    için v: [1,2,3] {
+        eğer değil fat_gunluk_uygun(b,olcu(),0,dolu(v olarak tam64),yeniler) veya değil fat_gunluk_uygun(b,olcu(),2,dolu(v olarak tam64),yeniler) { ver 23; }
+    }
+    eğer değil fat_gunluk_uygun(b,olcu(),1,dolu(4),yeniler) veya değil fat_gunluk_uygun(b,olcu(),1,dolu(5),yeniler) { ver 24; }
+    // Başka sistemin yazdığı içerik ve başka hedefin eski ya da yeni görüntüsü.
+    eğer fat_gunluk_uygun(b,olcu(),0,dolu(9),yeniler) veya fat_gunluk_uygun(b,olcu(),2,dolu(4),yeniler) veya fat_gunluk_uygun(b,olcu(),2,dolu(5),yeniler) { ver 25; }
+    eğer fat_gunluk_uygun(b,olcu(),1,dolu(1),yeniler) veya fat_gunluk_uygun(b,olcu(),1,dolu(2),yeniler) { ver 26; }
+    eğer fat_gunluk_uygun(b,olcu(),3,dolu(1),yeniler) veya fat_gunluk_uygun(b,olcu(),-1,dolu(1),yeniler) veya fat_gunluk_uygun(b,olcu(),0,bayt_sifir(511),yeniler) { ver 27; }
+    // Son kaydın özeti işaretin altında biter: 23 kayıt birbirini ezmez.
+    değişken t: Dizi<dtam8> = fat_gunluk_baslik(23015,FAT_GUNLUK_ETKIN,23);
+    değişken cok: Dizi<Dizi<dtam8>> = [];
+    değişken i: tam32 = 0;
+    iken i<23 { dizi_ekle(cok,dolu((100+i) olarak tam64)); fat_gunluk_kayit(t,i,(100+i) olarak tam64,dolu((100+i) olarak tam64)); fat_gunluk_eski(t,olcu(),i,dolu((50+i) olarak tam64)); i=i+1; }
+    i=0;
+    iken i<23 {
+        eğer hedef(t,i,dolu((100+i) olarak tam64),olcu())!=(100+i) olarak tam64 { ver 28; }
+        eğer değil fat_gunluk_uygun(t,olcu(),i,dolu((50+i) olarak tam64),cok) veya fat_gunluk_uygun(t,olcu(),i,dolu((49+i) olarak tam64),cok) { ver 29; }
+        i=i+1;
+    }
     ver 0;
 }

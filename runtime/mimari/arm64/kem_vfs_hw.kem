@@ -46,7 +46,7 @@ kullan drivers::fs::ram::{ RamDosyalar, ramfs_yeni, ramfs_bilgi, ramfs_parcalar,
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru, fat32_fsinfo_imzali };
 kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
-kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_indisi, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatSektorKaydi, fat_tarama_yeni, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_indisi, fat_sektor_yer_ac, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatSektorKaydi, fat_tarama_yeni, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_akis_plan, fat_dosya_yeri, fat_aynalari_grupla, fat_yaz_grubu };
 kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, bayt_ekle, yaz_u8, imza_esit } olarak av_bayt;
@@ -59,6 +59,7 @@ kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::yazi_gri::{ yazi_gri_kapsam, yazi_gri_renk };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
+kullan drivers::fs::silme_izi::{ si_boy, si_ekle, si_bayat };
 kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_wc, ma_uc, ma_liste, ma_grep, ma_diff };
 kullan drivers::duzenle::tampon::{ DuTampon, du_ekle, du_sil, du_bos, du_bayt, du_geri, du_ileri, du_bas, du_son, du_satir };
 kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
@@ -626,10 +627,8 @@ işlev kv_ext2_esitle(alan: tam64) -> sonuç<mantıksal,metin> {
     }
 }
 işlev kv_ext2_zaman() -> tam64 {
-    // PL011 kabuğunun günlüğü ARM genel sayacında saniye cinsindendir.
-    değişken hz: tam64=kz_cntfrq();
-    eğer hz<=0 { ver 0; }
-    ver arm_ag_sayac()/hz;
+    // Genel sayaç açılıştan beri geçen süredir, dosya tarihi olamaz.
+    ver (vblk_o32(arm_rtc_pl031) olarak tam64)&0xffffffff;
 }
 işlev kd_sync(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     eğer vblk_flush(d.taban)!=0 { ver hata("VirtIO flush"); }
@@ -645,7 +644,10 @@ işlev kv_ext2_ham_yaz(alan: tam64,ofs: tam64,adres: tam64,boy: tam32) -> sonuç
 işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     eşleş av_mutasyon(d,y,islem,yanlış) {
         hata(e)=>{ do_iptal(afd_havuz()); ver hata(e); }
-        tamam(v)=>{ ver tamam(v); }
+        tamam(v)=>{
+            eşleş islem { FatYazIslem::DosyaSil=>{kv_silindi(d,y);} FatYazIslem::DizinSil=>{kv_silindi(d,y);} _=>{} }
+            ver tamam(v);
+        }
     }
 }
 işlev av_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem,akis: mantıksal) -> sonuç<mantıksal,metin> {

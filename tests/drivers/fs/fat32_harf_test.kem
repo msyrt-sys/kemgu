@@ -8,9 +8,11 @@ işlev main() -> tam32 {
     eğer değil imaj_ad_esit(uzun("Москва.txt"),"мОСКВА.TXT") { ver 1; }
     eğer değil imaj_ad_esit(uzun("Κόσμος.txt"),"ΚΌΣΜΟΣ.TXT") { ver 2; }
     eğer değil imaj_ad_esit(uzun("Straße.txt"),"STRASSE.txt") { ver 3; }
-    eğer değil imaj_ad_esit(uzun("Işık.txt"),"ışık.TXT") veya imaj_ad_esit(uzun("Işık.txt"),"işık.TXT") { ver 4; }
+    eğer değil imaj_ad_esit(uzun("Işık.txt"),"ışık.TXT") veya değil imaj_ad_esit(uzun("Işık.txt"),"işık.TXT") veya
+        imaj_ad_esit(uzun("ışık.txt"),"işık.TXT") { ver 4; }
     eğer değil imaj_ad_esit(uzun("İş.txt"),"iş.TXT") veya imaj_ad_esit(uzun("İş.txt"),"ış.TXT") { ver 5; }
-    eğer imaj_ad_esit(uzun("AGIR.txt"),"agir.TXT") { ver 6; }
+    // Büyük I iki küçük harfle de eştir (D-1856). Küçük ı ile i ayrı kalır.
+    eğer değil imaj_ad_esit(uzun("AGIR.txt"),"agir.TXT") veya değil imaj_ad_esit(uzun("AGIR.txt"),"agır.TXT") { ver 6; }
     değişken kisa: FatKayit=uzun("IS.TXT"); kisa.bas=kisa.son;
     eğer değil imaj_ad_esit(kisa,"is.txt") { ver 7; }
     değişken ks: Dizi<FatKayit> = [uzun("Straße.txt"),uzun("STRASSE.txt")];

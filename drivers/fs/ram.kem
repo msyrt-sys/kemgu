@@ -51,7 +51,7 @@ genel işlev ramfs_yer(s: &RamDosyalar,yol: metin) -> sonuç<RamYer,metin> {
 }
 işlev ramfs_kayit(n: RamDugum,i: tam32) -> DizinGirdisi {
     değişken kip: tam32 = 32; eğer n.dizin { kip=16; }
-    ver DizinGirdisi { ad:ramfs_ad(n),ozellik:kip,ilk_kume:i olarak tam64,boyut:n.boy olarak tam64,dizin_mi:n.dizin,tarih:0,saat:0 };
+    ver DizinGirdisi { ad:ramfs_ad(n),ozellik:kip,ilk_kume:i olarak tam64,boyut:n.boy olarak tam64,dizin_mi:n.dizin,tarih:0,saat:0,yer:i olarak tam64 };
 }
 genel işlev ramfs_bilgi(s: &RamDosyalar,yol: metin) -> sonuç<DizinGirdisi,metin> {
     eşleş ramfs_yer(s,yol) { hata(e) => { ver hata(e); } tamam(y) => {

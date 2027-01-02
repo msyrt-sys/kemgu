@@ -63,6 +63,60 @@ işlev ag283(u: tam64,hata_adedi: tam64,kod: tam64,uyku: tam64,butce: tam32,son:
     kag_koy(u,3,0); kag_koy(u,4,uyku);
     ver kh_bagla_bekle(u,butce)==son ve sis_alan(u,0)==sayi ve sis_alan(u,3)==ms;
 }
+// Açık tanıtıcının adı silinir ya da taşınırsa o adla sonradan oluşan dosyaya dokunmaz.
+işlev bayat330(p: tam64) -> tam64 {
+    değişken a: metin="/ev/is/bayat330.txt";
+    değişken b: metin="/ev/is/baska330.txt";
+    eğer değil yaz283(a) veya değil yaz283(b) { ver 1; }
+    değişken yazan: tam64=sis_ac(a,1);
+    değişken okuyan: tam64=sis_ac("/ev/is/BAYAT330.TXT",0);
+    değişken ilgisiz: tam64=sis_ac(b,0);
+    eğer yazan<0 veya okuyan<0 veya ilgisiz<0 { ver 2; }
+    eğer sis_oku(okuyan,p,1)!=1 { ver 3; }
+    eğer sis_sil(a)!=0 veya değil yaz283(a) { ver 4; }
+    eğer sis_yaz(yazan,sis_metin_adres("ESK"),3)!= -2 { ver 5; }
+    eğer sis_oku(okuyan,p,3)!= -2 { ver 6; }
+    eğer sis_oku(ilgisiz,p,3)!=3 veya sis_bayt_al(p)!=115 { ver 7; }
+    eğer sis_kapat(yazan)!=0 veya sis_kapat(okuyan)!=0 veya sis_kapat(ilgisiz)!=0 { ver 8; }
+    okuyan=sis_ac(a,0);
+    eğer sis_oku(okuyan,p,3)!=3 veya sis_bayt_al(p)!=115 veya sis_kapat(okuyan)!=0 { ver 9; }
+    okuyan=sis_ac(a,0);
+    eğer sis_sil(b)!=0 veya sis_tasi(a,b)!=0 veya değil yaz283(a) { ver 10; }
+    eğer sis_oku(okuyan,p,3)!= -2 veya sis_kapat(okuyan)!=0 { ver 11; }
+    eğer sis_sil(a)!=0 veya sis_sil(b)!=0 { ver 12; }
+    ver 0;
+}
+// Her parçadan sonra okunan adları sil. Hiçbir ad atlanmazsa dizin boşalır.
+işlev okurken330(p: tam64) -> tam64 {
+    değişken d: metin="/ev/is/d330";
+    eğer sis_cagir(48,sis_metin_adres(d),0,0)!=0 { ver 1; }
+    değişken i: tam64=0;
+    iken i<24 {
+        değişken fd: tam64=sis_ac(metin_birlestir("/ev/is/d330/uzun adlı dosya ",tam_metin(i)),3);
+        eğer fd<0 veya sis_kapat(fd)!=0 { ver 2; }
+        i=i+1;
+    }
+    değişken dz: tam64=sis_ac(d,16);
+    değişken silinen: tam64=0;
+    değişken n: tam64=sis_dizin_oku(dz,p,100);
+    iken n>0 {
+        değişken bas: tam64=0;
+        i=0;
+        iken i<n {
+            eğer sis_bayt_al(p+i)==10 {
+                sis_bayt_koy(p+i,0); kag_koy(p+8192,0,p+bas);
+                eğer sis_sil(metin_birlestir("/ev/is/d330/",sis_argv(p+8192,0)))!=0 { ver 3; }
+                silinen=silinen+1; bas=i+1;
+            }
+            i=i+1;
+        }
+        n=sis_dizin_oku(dz,p,100);
+    }
+    eğer n!=0 veya sis_kapat(dz)!=0 { ver 4; }
+    eğer silinen!=24 { ver 100+silinen; }
+    eğer sis_cagir(50,sis_metin_adres(d),0,0)!=0 { ver 5; }
+    ver 0;
+}
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64=kag_ayir(16384);
     eğer p==0 { ver 90; }
@@ -114,6 +168,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     yeni.veri=eski.veri;
     eğer belge_veri_oku(&değişken yeni,"/ev/is/es.txt",p,4194304,doğru,yanlış,onceki)!= -116 { ver 94; }
     eğer damga283(p)!= -116 { ver 97; }
+    değişken bayat: tam64=bayat330(p);
+    eğer bayat!=0 { kag_satir(tam_metin(bayat)); ver 98; }
+    değişken okurken: tam64=okurken330(p);
+    eğer okurken!=0 { kag_satir(tam_metin(okurken)); ver 99; }
+    kag_satir("FD330");
     kag_satir("SON283");
     ver 0;
 }

@@ -2,6 +2,7 @@ kullan drivers::blok::raid1::{ Raid1, raid1_kur, raid1_oku, raid1_yaz, raid1_ayi
 kullan drivers::ortak::bayt::{ bayt_sifir };
 
 işlev dene_oku(alan: tam64,i: tam32,lba: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    // Yazma başarılı görünse de geri okunamayan üye güncel sayılmaz.
     eğer i==0 ve alan==1 { ver hata("uye yok"); }
     değişken b: Dizi<dtam8> = bayt_sifir(512);
     dizi_yaz(b,0,(7+i) olarak dtam8);
@@ -21,7 +22,7 @@ işlev main() -> tam32 {
         eşleş raid1_ayir(&değişken s,0) { hata(e)=>{} tamam(y)=>{ver 3;} }
         eşleş raid1_esitle(&değişken s,3,1,dene_oku,dene_yaz) { hata(e)=>{ver 4;} tamam(y)=>{} }
         eğer s.etkin!=3 { ver 5; }
-        eşleş raid1_oku(&değişken s,1,0,dene_oku) { hata(e)=>{ver 6;} tamam(b)=>{
+        eşleş raid1_oku(&değişken s,1,0,dene_oku,dene_yaz) { hata(e)=>{ver 6;} tamam(b)=>{
             eğer dizi_al(b,0)!=8 veya s.etkin!=2 { ver 7; }
             eşleş raid1_yaz(&değişken s,0,1,b,dene_yaz) { hata(e)=>{} tamam(y)=>{ver 8;} }
         } }

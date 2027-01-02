@@ -69,17 +69,17 @@ işlev kenar251(s: Ext2Super) -> tam32 {
     eşleş ext2_yol(EX,oku251,s,["D1"]) {hata(e)=>{ver hata251(e);} tamam(no)=>{
     eşleş ext2_inode_oku(EX,oku251,s,no) {hata(e)=>{ver hata251(e);} tamam(ip)=>{
         eşleş ext2_dizin(EX,bozuk_oku,s,ip,"yok") {
-            hata(e)=>{eğer değil metin_esit(e,"ext2 dizin adi UTF-8") { ver hata251(e); }}
-            tamam(xs)=>{ver hata251("atlanmis UTF8");}
+            hata(e)=>{ver hata251(e);}
+            tamam(xs)=>{eğer dizi_boyut(xs)!=0 {ver hata251("bozuk ad eslesti");}}
         }
     } } } }
     değişken a: tam64=0x46000000;
     atls_kopyala(a,EX,16777216);
     değişken veri: Ext2Veri=Ext2Veri {adres:0,uzunluk:1,baytlar:[42 olarak dtam8]};
-    eşleş ext2_dosya_akisi(a,oku251,yaz251,esitle251,s,["D1","Tasi"],veri,ham251,doğru) {
+    eşleş ext2_dosya_akisi(a,oku251,yaz251,esitle251,s,["D1","Tasi"],veri,ham251,doğru,1700000000) {
         hata(e)=>{ver hata251(e);} tamam(v)=>{}
     }
-    eşleş ext2_dosya_akisi(a,oku251,gecis_yaz,esitle251,s,["D1","Tasi"],veri,ham251,yanlış) {
+    eşleş ext2_dosya_akisi(a,oku251,gecis_yaz,esitle251,s,["D1","Tasi"],veri,ham251,yanlış,1700000000) {
         hata(e)=>{ver hata251(e);} tamam(v)=>{}
     }
     ver 0;

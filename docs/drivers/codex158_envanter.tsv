@@ -463,6 +463,7 @@ tests/drivers/uygulama/duzenle_pano_harness.sh	15	tests/drivers/uygulama/duzenle
 tests/drivers/uygulama/duzenle_pano_harness.sh	15	tests/drivers/uygulama/duzenle_pano_test.kem.in	-	@ILK@	196	1	calistir_duzenle_pano	tam	hayır	-
 tests/eslik219/boz.py	78	?	aday	kisa, sonuc = kucult(d, p, 'uc', lambda ir: ir.replace('add i32 ', 'sub i32 '))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/eslik219/uretec.py	141	?	aday	sat.append(degistir(yol, t, s, f'{s} + fark'))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/fsonarim330/kapi.py	43	?	aday	p.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/gercek162/bozma.py	17	?	aday	yol.write_text(metin.replace(eski, yeni), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/gercek162/bozma.py	31	?	aday	degistir(test / \"ornekler.tsv\", \"\\t3 -3 2\\n\", \"\\t3 -3 7\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/gercek162/bozma.py	38	?	aday	degistir(kaynak / \"defter_model.kem\", \"i = i + 1;\", \"i = i + 0;\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

@@ -1,0 +1,86 @@
+// ext2: imaj dosyası üzerinde tek işlem. Yazımlar ve FLUSH sırasıyla izlenir.
+// Argüman: imaj, işlem, yol, ek (ikinci yol ya da yazılacak dosya), iz dosyası.
+kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Girdi, ext2_super };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku };
+kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol };
+kullan drivers::fs::ext2_yaz::{ ext2_tasi, Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi, ext2_dizin_isle };
+kullan drivers::fs::yol::{ yol_bol };
+kullan drivers::ortak::bayt::{ bayt_ekle, bayt_sinirda, bayt_sifir, yaz_le32 };
+kullan stdlib::dosya::{ ikili_oku, ikili_yaz };
+
+sabit SAAT: tam64 = 1800000000;
+yapı Im { b: Dizi<dtam8>; iz: Dizi<dtam8>; okuma: tam32; }
+işlev im(alan: tam64) -> Im { güvensiz { değişken p: *Im=alan olarak *Im; ver *p; } }
+işlev im_oku(alan: tam64,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken m: Im=im(alan);
+    m.okuma=m.okuma+1;
+    güvensiz { değişken p: *Im=alan olarak *Im; *p=m; }
+    değişken bas: tam32=ofs olarak tam32;
+    eğer (bas olarak tam64)!=ofs veya değil bayt_sinirda(m.b,bas,n) { ver hata("imaj disi"); }
+    değişken v: Dizi<dtam8> = dizi_olustur(n);
+    bayt_ekle(v,m.b,bas,n);
+    ver tamam(v);
+}
+// İz kaydı: konum, boy (ikisi de le32), veri. FLUSH kaydının boyu sıfırdır.
+işlev iz_ekle(alan: tam64,ofs: tam64,v: Dizi<dtam8>) {
+    değişken m: Im=im(alan);
+    değişken h: Dizi<dtam8> = bayt_sifir(8);
+    yaz_le32(h,0,ofs); yaz_le32(h,4,dizi_boyut(v) olarak tam64);
+    bayt_ekle(m.iz,h,0,8);
+    bayt_ekle(m.iz,v,0,dizi_boyut(v));
+    güvensiz { değişken p: *Im=alan olarak *Im; *p=m; }
+}
+işlev im_yaz(alan: tam64,ofs: tam64,v: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken m: Im=im(alan);
+    değişken bas: tam32=ofs olarak tam32;
+    eğer değil bayt_sinirda(m.b,bas,dizi_boyut(v)) { ver hata("imaj disi"); }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(v) { dizi_yaz(m.b,bas+i,dizi_al(v,i)); i=i+1; }
+    iz_ekle(alan,ofs,v);
+    ver tamam(doğru);
+}
+işlev im_ham(alan: tam64,a: tam64,o: tam64,n: tam32) -> sonuç<mantıksal,metin> { ver hata("ham"); }
+işlev im_esit(alan: tam64) -> sonuç<mantıksal,metin> { iz_ekle(alan,0,[]); ver tamam(doğru); }
+
+işlev liste(alan: tam64,s: Ext2Super,p: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    eşleş ext2_yol(alan,im_oku,s,p) { hata(e)=>{ver hata(e);} tamam(no)=>{
+    eşleş ext2_inode_oku(alan,im_oku,s,no) { hata(e)=>{ver hata(e);} tamam(i)=>{
+    eşleş ext2_dizin(alan,im_oku,s,i,"") { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        değişken n: tam32=0;
+        eğer metin_esit(arg_al(2),"yer") { için g: xs { yazdir_metin(metin_birlestir(g.ad,metin_birlestir(" ",tam_metin(g.sonraki olarak tam64)))); } ver tamam(doğru); }
+        için g: xs { eğer n<50 { yazdir_metin(g.ad); } n=n+1; }
+        ver tamam(doğru);
+    } } } } } }
+}
+işlev islet(alan: tam64,s: Ext2Super,op: metin,p: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    eğer metin_esit(op,"ls") veya metin_esit(op,"yer") { ver liste(alan,s,p); }
+    eğer metin_esit(op,"bul") { eşleş ext2_yol(alan,im_oku,s,p) { hata(e)=>{ver hata(e);} tamam(no)=>{ver tamam(doğru);} } }
+    eğer metin_esit(op,"md") { ver ext2_dizin_isle(alan,im_oku,im_yaz,im_esit,s,p,Ext2DizinIslem::Olustur,SAAT); }
+    eğer metin_esit(op,"rd") { ver ext2_dizin_isle(alan,im_oku,im_yaz,im_esit,s,p,Ext2DizinIslem::DizinSil,SAAT); }
+    eğer metin_esit(op,"rm") { ver ext2_dizin_isle(alan,im_oku,im_yaz,im_esit,s,p,Ext2DizinIslem::DosyaSil,SAAT); }
+    eğer metin_esit(op,"ln") { ver ext2_dizin_isle(alan,im_oku,im_yaz,im_esit,s,p,Ext2DizinIslem::SembolikBag(arg_al(4)),SAAT); }
+    eğer metin_esit(op,"mv") { eşleş yol_bol(arg_al(4)) { hata(e)=>{ver hata("yol");} tamam(q)=>{ ver ext2_tasi(alan,im_oku,im_yaz,im_esit,s,p,q,SAAT); } } }
+    eğer metin_esit(op,"wr") { eşleş ikili_oku(arg_al(4)) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        ver ext2_dosya_akisi(alan,im_oku,im_yaz,im_esit,s,p,Ext2Veri {uzunluk:dizi_boyut(v),adres:0,baytlar:v},im_ham,doğru,SAAT); } } }
+    ver hata("op");
+}
+işlev main() -> tam32 {
+    eşleş ikili_oku(arg_al(1)) { hata(e)=>{yazdir_metin(e); ver 2;} tamam(x)=>{
+        değişken b: Im=Im {b:x,iz:[],okuma:0};
+        değişken alan: tam64=0;
+        güvensiz { alan=((&değişken b) olarak *Im) olarak tam64; }
+        değişken r: sonuç<mantıksal,metin> = hata("ext2");
+        eşleş im_oku(alan,1024,1024) { hata(e)=>{r=hata(e);} tamam(sb)=>{
+        eşleş ext2_super(sb,dizi_boyut(x) olarak tam64) { hata(e)=>{r=hata(e);} tamam(s)=>{
+        eşleş yol_bol(arg_al(3)) { hata(e)=>{r=hata("yol");} tamam(p)=>{ r=islet(alan,s,arg_al(2),p); } }
+        } } } }
+        değişken kod: tam32=0;
+        eşleş r { hata(e)=>{yazdir_metin(metin_birlestir("HATA ",e)); kod=1;} tamam(v)=>{} }
+        değişken m: Im=im(alan);
+        eğer dizi_boyut(m.iz)>0 {
+            eşleş ikili_yaz(arg_al(1),m.b) { hata(e)=>{ver 3;} tamam(t)=>{} }
+            eğer arg_sayi()>5 { eşleş ikili_yaz(arg_al(5),m.iz) { hata(e)=>{ver 4;} tamam(t)=>{} } }
+        }
+        ver kod;
+    } }
+}

@@ -7,7 +7,7 @@ işlev main() -> tam32 {
     eşleş bpb_coz(sektor(0)) { hata(e)=>{ver 1;} tamam(b)=>{
     eşleş fat_sektor_yeni(b) { hata(e)=>{ver 2;} tamam(v)=>{
         değişken s: FatSektor=v;
-        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:3,boyut:524288,dizin_mi:yanlış,tarih:0,saat:0};
+        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:3,boyut:524288,dizin_mi:yanlış,tarih:0,saat:0,yer:0};
         değişken i: tam32=0;
         iken i<9 {
             değişken f: Dizi<dtam8> = bayt_sifir(512);

@@ -22,7 +22,7 @@ işlev adim258(s: Ext2Super,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     }
     eğer is==2 {
         değişken q: Dizi<metin> = [tam_metin(oku_le32(b,24)),ad258(b,288,m)];
-        ver ext2_tasi(EX,oku251,iz_yaz,iz_esitle,s,p,q);
+        ver ext2_tasi(EX,oku251,iz_yaz,iz_esitle,s,p,q,1700000000);
     }
     eğer is==4 { ver ext2_dizin_isle(EX,oku251,iz_yaz,iz_esitle,s,p,Ext2DizinIslem::Olustur,1700000000); }
     eğer is==5 { ver ext2_dizin_isle(EX,oku251,iz_yaz,iz_esitle,s,p,Ext2DizinIslem::DizinSil,1700000000); }
@@ -39,7 +39,7 @@ işlev adim258(s: Ext2Super,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
         } } } } } }
     }
     değişken veri: Ext2Veri=Ext2Veri {adres:0,uzunluk:boy,baytlar:v};
-    ver ext2_dosya_akisi(EX,oku251,iz_yaz,iz_esitle,s,p,veri,ham251,is==0);
+    ver ext2_dosya_akisi(EX,oku251,iz_yaz,iz_esitle,s,p,veri,ham251,is==0,1700000000);
 }
 
 işlev calistir258(s: Ext2Super,adet: tam32) -> tam32 {

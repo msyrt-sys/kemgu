@@ -76,13 +76,18 @@ işlev fsy_baglar(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,xs: Dizi<tam64
     }
     ver tamam(doğru);
 }
+// Dosya zinciri bölümdeki küme sayısından uzun olamaz. Dizin sınırı ayrıdır.
+işlev fsy_dosya_siniri(b: Fat32Bpb) -> tam32 {
+    eğer b.kume_sayisi<2048 { ver 2048; }
+    ver b.kume_sayisi olarak tam32;
+}
 işlev fsy_zincir(s: &değişken FatSektor,ilk: tam64,sinir: tam32) -> sonuç<Dizi<tam64>,metin> {
     değişken sonuc: Dizi<tam64> = [];
     değişken k: tam64 = ilk;
     değişken en_buyuk: tam64 = -1;
     // Ortaya yazmada da eski zincirin tümü son aşamada serbest kalır.
     // Bir sonraki sektör geldiyse doğrulanmış öneki yeniden yürüme.
-    değişken tut: mantıksal=sinir==2048 ve s.bag_surumu>=0;
+    değişken tut: mantıksal=sinir>=2048 ve s.bag_surumu>=0;
     eğer tut ve s.yaz_surumu==s.bag_surumu ve dizi_boyut(s.yaz_zinciri)>0 ve s.yaz_zinciri[0]==ilk {
         sonuc=s.yaz_zinciri;
         k=s.yaz_sonraki;
@@ -98,6 +103,13 @@ işlev fsy_zincir(s: &değişken FatSektor,ilk: tam64,sinir: tam32) -> sonuç<Di
         değişken onceki_en_buyuk: tam64=en_buyuk;
         // Yeni en büyük küme daha önce görülmüş olamaz.
         eğer k > en_buyuk { en_buyuk=k; }
+        değilse eğer dizi_boyut(sonuc)>2048 {
+            // Uzun ve parçalı zincirde her kümeyi hepsiyle karşılaştırma. Brent:
+            // ikinin kuvvetindeki konuma dönen zincir döngüdür.
+            değişken durak: tam32=2048;
+            iken durak<=dizi_boyut(sonuc)/2 { durak=durak*2; }
+            eğer sonuc[durak-1]==k { ver hata("FAT dongu"); }
+        }
         değilse { için eski: sonuc { eğer eski == k { ver hata("FAT dongu"); } } }
         eğer k < 2 veya k-2 >= s.bpb.kume_sayisi veya k/128 >= s.bpb.fat_sektor { ver hata("FAT kume siniri"); }
         eğer k/128 != fat_no {
@@ -255,16 +267,24 @@ işlev fsy_bos_yer(d: DizinParcasi,n: tam32,kb: tam32) -> BosYer {
 // Büyük kopyadan önce yeni ve eski zincirin ikinci FAT sektörlerini iste.
 // İlk kopya tahsis veya zincir doğrulamasında zaten okundu.
 işlev fsy_aynalari_iste(s: &değişken FatSektor,xs: Dizi<tam64>) -> sonuç<mantıksal,metin> {
-    değişken son: tam64= -1;
+    değişken istek: Dizi<tam64> = [];
+    eğer dizi_boyut(xs)==0 { ver tamam(doğru); }
+    değişken ilk: tam64=xs[0]/128;
+    değişken son: tam64=ilk;
     için c: xs {
-        eğer c/128!=son {
-            son=c/128;
-            eşleş fat_sektor_al(s,(s.bpb.ayrilmis olarak tam64)+s.bpb.fat_sektor+son) {
-                hata(e)=>{ver hata(e);} tamam(b)=>{}
-            }
+        eğer c/128<ilk { ilk=c/128; }
+        eğer c/128>son { son=c/128; }
+    }
+    // Parçalı zincir aynı sektöre geri döner. Her sektör bir kez istenir.
+    değişken var: Dizi<dtam8> = bayt_sifir((son-ilk+1) olarak tam32);
+    için c: xs {
+        değişken i: tam32=(c/128-ilk) olarak tam32;
+        eğer oku_u8(var,i)==0 {
+            yaz_u8(var,i,1);
+            dizi_ekle(istek,(s.bpb.ayrilmis olarak tam64)+s.bpb.fat_sektor+c/128);
         }
     }
-    ver tamam(doğru);
+    ver fat_sektor_iste(s,istek);
 }
 
 işlev fsy_veri_kur(b: Fat32Bpb,p: Dizi<FatDegisiklik>,d: DizinParcasi,ts: Tahsis,ek: tam32,veri: Dizi<dtam8>,klasor: mantıksal,ust: tam64) {
@@ -377,7 +397,8 @@ işlev fsy_kayit_sil(s: &değişken FatSektor,d: DizinParcasi,k: FatKayit,klasor
     }
     değişken serbest: Dizi<tam64> = [];
     eğer k.ilk != 0 {
-        eşleş fsy_zincir(s,k.ilk,2048) { hata(e) => { ver hata(e); } tamam(xs) => { serbest=xs; } }
+        eşleş fsy_zincir(s,k.ilk,fsy_dosya_siniri(s.bpb)) { hata(e) => { ver hata(e); } tamam(xs) => { serbest=xs; } }
+        eşleş fsy_aynalari_iste(s,serbest) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     } değilse eğer k.boyut != 0 { ver hata("FAT bozuk zincir"); }
     değişken p: Dizi<FatDegisiklik> = [];
     değişken i: tam32 = k.bas;
@@ -415,7 +436,7 @@ işlev fsy_kayit_degistir(s: &değişken FatSektor,d: DizinParcasi,k: FatKayit,v
     eğer (k.ozellik&16) != 0 { ver hata("dosya degil"); }
     değişken eski: Dizi<tam64> = [];
     eğer k.ilk != 0 {
-        eşleş fsy_zincir(s,k.ilk,2048) { hata(e) => { ver hata(e); } tamam(xs) => { eski=xs; } }
+        eşleş fsy_zincir(s,k.ilk,fsy_dosya_siniri(s.bpb)) { hata(e) => { ver hata(e); } tamam(xs) => { eski=xs; } }
     } değilse eğer k.boyut != 0 { ver hata("FAT bozuk zincir"); }
     değişken kb: tam32 = s.bpb.kume_sektor*512;
     değişken n: tam32 = (dizi_boyut(veri)+kb-1)/kb;

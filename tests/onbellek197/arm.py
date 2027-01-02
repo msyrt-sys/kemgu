@@ -49,6 +49,7 @@ def dene(w, elf):
             assert kod==b'0\n'
             return fark
         tutarli(kos, lambda: anlik(lambda a,n: bellek(q,w,a,n), h))
+        kos('bayat')
 
 
 if __name__ == '__main__':

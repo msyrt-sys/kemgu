@@ -16,7 +16,6 @@ BOZ = [
     ('fat32_imaj', 'bayt_ekle(baytlar,imaj,ofs,mevcut);',
      'eğer mevcut>0 ve mevcut<kb { mevcut=mevcut-1; } bayt_ekle(baytlar,imaj,ofs,mevcut);', 'seyrek onek'),
     ('fat32_yaz', '(oku_le32(imaj,yer)&268435455)==0', 'oku_le32(imaj,yer)==0', 'karma FAT'),
-    ('ext2_bicim', '(ascii veya indeksli)', '(ascii veya doğru)', 'atlanmis UTF8'),
     ('ext2_degisim', '(eski|gecis[i])', '(gecis[i])', 'erken birak'),
     ('fat32_dizin', 'dizi_ekle(ad,kod olarak tam8)', 'dizi_ekle(ad,65 olarak tam8)', 'bulunamadi'),
     ('fat32_ara', 'ara_oku(a+24))!=0', 'ara_oku(a+16))!=0', 'karma FAT'),

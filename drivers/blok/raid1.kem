@@ -7,18 +7,39 @@ genel işlev raid1_kur(a: tam64,b: tam64) -> sonuç<Raid1,metin> {
     ver tamam(Raid1 {sektor:a,etkin:1});
 }
 
+// Okunamayan sektör sağlam kopyadan yeniden yazılır. Disk onu yedek alana taşıyınca
+// üye eşit kalır. Yazılamıyor ya da geri okunmuyorsa kopya artık güncel sayılmaz.
+işlev raid1_sektor_onar(alan: tam64,i: tam32,lba: tam64,b: Dizi<dtam8>,
+    oku: işlev(tam64,tam32,tam64) -> sonuç<Dizi<dtam8>,metin>,
+    yaz: işlev(tam64,tam32,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>) -> mantıksal {
+    eşleş yaz(alan,i,lba,b) { hata(e)=>{ver yanlış;} tamam(v)=>{} }
+    eşleş oku(alan,i,lba) { hata(e)=>{ver yanlış;} tamam(g)=>{
+        eğer dizi_boyut(g)!=512 { ver yanlış; }
+        değişken j: tam32=0;
+        iken j<512 { eğer dizi_al(g,j)!=dizi_al(b,j) { ver yanlış; } j=j+1; }
+        ver doğru;
+    } }
+}
+
+// Tek sektörün hatası bütün üyeyi düşürmez. Sağlam kopya yoksa üyeler etkin
+// kalır: öbür sektörler hâlâ okunur, hata yalnız bu isteğe döner.
 genel işlev raid1_oku(s: &değişken Raid1,alan: tam64,lba: tam64,
-    oku: işlev(tam64,tam32,tam64) -> sonuç<Dizi<dtam8>,metin>) -> sonuç<Dizi<dtam8>,metin> {
+    oku: işlev(tam64,tam32,tam64) -> sonuç<Dizi<dtam8>,metin>,
+    yaz: işlev(tam64,tam32,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>) -> sonuç<Dizi<dtam8>,metin> {
     eğer lba<0 veya lba>=s.sektor { ver hata("ayna sektor siniri"); }
+    değişken hatali: tam32=-1;
     değişken i: tam32=0;
     iken i<2 {
         değişken bit: tam32=1<<i;
         eğer (s.etkin&bit)!=0 {
             eşleş oku(alan,i,lba) {
                 hata(e)=>{}
-                tamam(b)=>{eğer dizi_boyut(b)==512 { ver tamam(b); }}
+                tamam(b)=>{eğer dizi_boyut(b)==512 {
+                    eğer hatali>=0 ve değil raid1_sektor_onar(alan,hatali,lba,b,oku,yaz) { s.etkin=bit; }
+                    ver tamam(b);
+                }}
             }
-            s.etkin=s.etkin^bit;
+            hatali=i;
         }
         i=i+1;
     }
@@ -28,15 +49,18 @@ genel işlev raid1_oku(s: &değişken Raid1,alan: tam64,lba: tam64,
 genel işlev raid1_yaz(s: &değişken Raid1,alan: tam64,lba: tam64,b: Dizi<dtam8>,
     yaz: işlev(tam64,tam32,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
     eğer lba<0 veya lba>=s.sektor veya dizi_boyut(b)!=512 { ver hata("ayna sektor siniri"); }
+    değişken yazilan: tam32=0;
     değişken i: tam32=0;
     iken i<2 {
         değişken bit: tam32=1<<i;
         eğer (s.etkin&bit)!=0 {
-            eşleş yaz(alan,i,lba,b) { hata(e)=>{s.etkin=s.etkin^bit;} tamam(v)=>{} }
+            eşleş yaz(alan,i,lba,b) { hata(e)=>{} tamam(v)=>{yazilan=yazilan|bit;} }
         }
         i=i+1;
     }
-    eğer s.etkin==0 { ver hata("ayna yazilabilir uye yok"); }
+    // Hiçbiri yazmadıysa eski kopyalar birbirinden geri kalmadı, üye düşmez.
+    eğer yazilan==0 { ver hata("ayna yazilabilir uye yok"); }
+    s.etkin=yazilan;
     ver tamam(doğru);
 }
 
@@ -58,7 +82,7 @@ genel işlev raid1_esitle_adim(s: &değişken Raid1,alan: tam64,hedef: tam32,bas
     eğer adet<son-bas { son=bas+adet; }
     değişken i: tam64=bas;
     iken i<son {
-        eşleş raid1_oku(s,alan,i,oku) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş raid1_oku(s,alan,i,oku,yaz) { hata(e)=>{ver hata(e);} tamam(b)=>{
             eşleş yaz(alan,hedef,i,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         } }
         i=i+1;

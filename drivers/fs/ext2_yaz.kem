@@ -1,6 +1,6 @@
 // DOSYA ve dizin meta verisi yalnız hazırlık başarılı olduktan sonra yayımlanır.
 kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, ext2_hedef, ext2_girdi_sec, ext2_inode };
-kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin };
+kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin, ext2_dizin_boyu };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_blok_no };
 kullan drivers::fs::ext3_gunluk::{ ext3_nitelik_yayinla };
 kullan drivers::fs::ext2_degisim::{ Ext2Degisim, ext2_degisim, ext2_yama, ext2_yama_inode,
@@ -47,6 +47,20 @@ işlev ext2_yaz_inode(b: Dizi<dtam8>,ofs: tam32,ip: Ext2Inode) {
     eğer ip.kip==0x8000 { yaz_le32(b,ofs+108,ip.boyut>>32); }
 }
 
+// i_ctime, içerik de değiştiyse i_mtime. Saat yoksa eski değer kalır.
+// Ek alandaki çağ bitleri yeni saniyeye ait değildir, temizlenir.
+işlev ext2_zaman_yaz(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32,zaman: tam64,icerik: mantıksal) {
+    eğer zaman<=0 veya zaman>4294967295 { ver; }
+    değişken ek: tam32=0;
+    eğer s.inode_boyu>=160 { ek=oku_le16(b,ofs+128); }
+    yaz_le32(b,ofs+12,zaman);
+    eğer ek>=8 { yaz_le32(b,ofs+132,0); }
+    eğer icerik {
+        yaz_le32(b,ofs+16,zaman);
+        eğer ek>=12 { yaz_le32(b,ofs+136,0); }
+    }
+}
+
 işlev ext2_bos_inode(kip: tam32) -> Ext2Inode {
     ver Ext2Inode {kip:kip,izin:0,uid:0,gid:0,boyut:0,veri:bayt_sifir(60),sektor_sayisi:0,xattr_bloku:0,degisim:0,bayraklar:0};
 }
@@ -83,10 +97,9 @@ genel işlev ext2_nitelik_yaz(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonu
 
 işlev ext2_yer(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,ebeveyn: Ext2Inode,ad: metin) -> sonuç<Ext2DizinYer,metin> {
     değişken boy: tam32 = t.s.blok_boyu;
-    eğer ebeveyn.kip!=0x4000 { ver hata("dizin degil"); }
-    eğer ebeveyn.boyut<=0 veya ebeveyn.boyut%(boy olarak tam64)!=0 { ver hata("ext2 dizin boyu"); }
+    değişken adet: tam64 = 0;
+    eşleş ext2_dizin_boyu(t.s,ebeveyn) { hata(e)=>{ ver hata(e); } tamam(v)=>{ adet=v; } }
     değişken k: tam64 = (boy/4) olarak tam64;
-    değişken adet: tam64 = ebeveyn.boyut/(boy olarak tam64);
     eğer adet>12+k+k*k { ver hata("ext2 uclu dolayli blok desteklenmiyor"); }
     değişken hedef: Dizi<dtam8> = ext2_hedef(ad);
     değişken gereken: tam32 = ext2_ad_kayit(ad);
@@ -105,7 +118,7 @@ işlev ext2_yer(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> son
         eşleş gor { hata(e) => { ver hata(e); } tamam(b) => {
             değişken i: tam32 = 0;
             iken i<boy {
-                eşleş ext2_girdi_sec(t.s,b,i,hedef,yanlış) { hata(e) => { ver hata(e); } tamam(g) => {
+                eşleş ext2_girdi_sec(t.s,b,i,hedef) { hata(e) => { ver hata(e); } tamam(g) => {
                     eğer g.inode!=0 ve metin_esit(g.ad,ad) {
                         ver tamam(Ext2DizinYer {inode:g.inode,blok:blok,ofs:i,ayir:0});
                     }
@@ -333,7 +346,7 @@ işlev ext2_veri_yaz(t: &değişken Ext2Degisim,yaz: işlev(tam64,tam64,Dizi<dta
 
 işlev ext2_dosya_hazirla(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,esitle: işlev(tam64) -> sonuç<mantıksal,metin>,
     yer: Ext2DizinYer,ad: metin,ebeveyn: &değişken Ext2Inode,
-                          veri: Ext2Veri,ham_yaz: işlev(tam64,tam64,tam64,tam32) -> sonuç<mantıksal,metin>,olustur: mantıksal,sahip: Ext2Kimlik) -> sonuç<mantıksal,metin> {
+                          veri: Ext2Veri,ham_yaz: işlev(tam64,tam64,tam64,tam32) -> sonuç<mantıksal,metin>,olustur: mantıksal,zaman: tam64,sahip: Ext2Kimlik) -> sonuç<mantıksal,metin> {
     değişken no: tam64 = yer.inode;
     eğer no==0 {
         eğer değil olustur { ver hata("bulunamadi"); }
@@ -354,7 +367,9 @@ işlev ext2_dosya_hazirla(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam
                 yaz_le16(b,ofs,0x81a4);
                 ext2_sahip_yaz(b,ofs,sahip);
                 yaz_le16(b,ofs+26,1);
+                yaz_le32(b,ofs+8,zaman);
             }
+            ext2_zaman_yaz(t.s,b,ofs,zaman,doğru);
             değişken yeni: Ext2Inode = ext2_bos_inode(0x8000);
             eşleş ext2_yeni_veri(t,oku,&değişken yeni,veri.uzunluk) { hata(e) => { ver hata(e); } tamam(bloklar) => {
                 eşleş ext2_birak_veri(t,oku,eski) { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -366,13 +381,13 @@ işlev ext2_dosya_hazirla(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam
 }
 
 genel işlev ext2_dosya_akisi(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
-    yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,esitle: işlev(tam64) -> sonuç<mantıksal,metin>,s: Ext2Super,yol: Dizi<metin>,veri: Ext2Veri,ham_yaz: işlev(tam64,tam64,tam64,tam32) -> sonuç<mantıksal,metin>,olustur: mantıksal) -> sonuç<mantıksal,metin> {
+    yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,esitle: işlev(tam64) -> sonuç<mantıksal,metin>,s: Ext2Super,yol: Dizi<metin>,veri: Ext2Veri,ham_yaz: işlev(tam64,tam64,tam64,tam32) -> sonuç<mantıksal,metin>,olustur: mantıksal,zaman: tam64) -> sonuç<mantıksal,metin> {
     değişken kok: Ext2Kimlik=Ext2Kimlik {uid:0,gid:0};
-    ver ext2_dosya_akisi_sahip(alan,oku,yaz,esitle,s,yol,veri,ham_yaz,olustur,kok);
+    ver ext2_dosya_akisi_sahip(alan,oku,yaz,esitle,s,yol,veri,ham_yaz,olustur,zaman,kok);
 }
 
 genel işlev ext2_dosya_akisi_sahip(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
-    yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,esitle: işlev(tam64) -> sonuç<mantıksal,metin>,s: Ext2Super,yol: Dizi<metin>,veri: Ext2Veri,ham_yaz: işlev(tam64,tam64,tam64,tam32) -> sonuç<mantıksal,metin>,olustur: mantıksal,sahip: Ext2Kimlik) -> sonuç<mantıksal,metin> {
+    yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,esitle: işlev(tam64) -> sonuç<mantıksal,metin>,s: Ext2Super,yol: Dizi<metin>,veri: Ext2Veri,ham_yaz: işlev(tam64,tam64,tam64,tam32) -> sonuç<mantıksal,metin>,olustur: mantıksal,zaman: tam64,sahip: Ext2Kimlik) -> sonuç<mantıksal,metin> {
     eğer veri.adres==0 ve veri.uzunluk!=dizi_boyut(veri.baytlar) { ver hata("ext2 kaynak boyu"); }
     eşleş ext2_ebeveyn(alan,oku,s,yol) { hata(e) => { ver hata(e); } tamam(no) => {
         değişken t: Ext2Degisim = ext2_degisim(alan,s);
@@ -385,10 +400,11 @@ genel işlev ext2_dosya_akisi_sahip(alan: tam64,oku: işlev(tam64,tam64,tam32) -
                 eşleş ext2_inode(b,ofs) { hata(e) => { ver hata(e); } tamam(dugum) => {
                     değişken ebeveyn: Ext2Inode = dugum;
                     eşleş ext2_yer(&değişken t,oku,ebeveyn,ad) { hata(e) => { ver hata(e); } tamam(yer) => {
-                        eşleş ext2_dosya_hazirla(&değişken t,oku,yaz,esitle,yer,ad,&değişken ebeveyn,veri,ham_yaz,olustur,sahip) {
+                        eşleş ext2_dosya_hazirla(&değişken t,oku,yaz,esitle,yer,ad,&değişken ebeveyn,veri,ham_yaz,olustur,zaman,sahip) {
                             hata(e) => { ver hata(e); } tamam(v) => { }
                         }
                         ext2_yaz_inode(b,ofs,ebeveyn);
+                        eğer yer.inode==0 { ext2_zaman_yaz(s,b,ofs,zaman,doğru); }
                         eğer yer.blok==0 { ext2_yama_asama(&değişken t,adres/boy,EXT2_YAMA_DIZIN); }
                         ver ext2_dosya_yayinla(&değişken t,yaz,esitle);
                     } }
@@ -427,7 +443,7 @@ işlev ext2_bag_say(d: Ext2DugumYaz,fark: tam32) -> sonuç<mantıksal,metin> {
 }
 
 işlev ext2_yeni_dizin(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
-                       ebeveyn: tam64,no: tam64,sahip: Ext2Kimlik) -> sonuç<mantıksal,metin> {
+                       ebeveyn: tam64,no: tam64,zaman: tam64,sahip: Ext2Kimlik) -> sonuç<mantıksal,metin> {
     değişken boy: tam32 = t.s.blok_boyu;
     eşleş ext2_yama_inode(t,oku,no) { hata(e) => { ver hata(e); } tamam(adres) => {
         değişken ofs: tam32 = (adres%(boy olarak tam64)) olarak tam32;
@@ -443,6 +459,8 @@ işlev ext2_yeni_dizin(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32)
                     yaz_le16(ib,ofs,0x41ed);
                     ext2_sahip_yaz(ib,ofs,sahip);
                     yaz_le16(ib,ofs+26,2);
+                    yaz_le32(ib,ofs+8,zaman);
+                    ext2_zaman_yaz(t.s,ib,ofs,zaman,doğru);
                     yaz_le32(ib,ofs+4,boy olarak tam64);
                     yaz_le32(ib,ofs+28,(boy/512) olarak tam64);
                     yaz_le32(ib,ofs+40,blok);
@@ -478,6 +496,7 @@ işlev ext2_sil_dugum(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) 
             eşleş ext2_dizin_say(t,oku,yer.inode,-1) { hata(e) => { ver hata(e); } tamam(v) => { } }
         } değilse eğer oku_le16(d.b,d.ofs+26)>1 {
             eşleş ext2_bag_say(d,-1) { hata(e) => { ver hata(e); } tamam(v) => { } }
+            ext2_zaman_yaz(t.s,d.b,d.ofs,zaman,yanlış);
             ver ext2_sil_girdi(t,oku,yer);
         }
         eşleş ext2_birak_veri(t,oku,d.i) { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -561,7 +580,7 @@ genel işlev ext2_dizin_isle_sahip(alan: tam64,oku: işlev(tam64,tam64,tam32) ->
                     Ext2DizinIslem::Olustur => {
                         eğer yer.inode!=0 { ver hata("var"); }
                         eşleş ext2_ayir(&değişken t,oku,doğru) { hata(e) => { ver hata(e); } tamam(yeni) => {
-                            eşleş ext2_yeni_dizin(&değişken t,oku,no,yeni,sahip) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                            eşleş ext2_yeni_dizin(&değişken t,oku,no,yeni,zaman,sahip) { hata(e) => { ver hata(e); } tamam(v) => { } }
                             eşleş ext2_ekle(&değişken t,oku,&değişken ebeveyn,yer,ad,yeni,2) {
                                 hata(e) => { ver hata(e); } tamam(v) => { }
                             }
@@ -588,13 +607,12 @@ genel işlev ext2_dizin_isle_sahip(alan: tam64,oku: işlev(tam64,tam64,tam32) ->
                         ext2_yaz_inode(d.b,d.ofs,ebeveyn);
                     }
                 }
+                ext2_zaman_yaz(s,d.b,d.ofs,zaman,doğru);
                 // Büyümede hazır veri ve tablolar boydan önce, silmede boş
                 // kayıt serbest bırakılan inode ve bitlerden önce kalıcı olur.
+                // Tek bloklu dizinde de ad, hedefi kalıcı olmadan görünmez.
                 eğer yer.blok==0 { ext2_yama_asama(&değişken t,d.blok,EXT2_YAMA_DIZIN); }
-                eğer ebeveyn.boyut>(s.blok_boyu olarak tam64) {
-                    ver ext2_dosya_yayinla(&değişken t,yaz,esitle);
-                }
-                ver ext2_yayinla(&değişken t,yaz,esitle);
+                ver ext2_dosya_yayinla(&değişken t,yaz,esitle);
             } }
         } }
     } }
@@ -626,7 +644,7 @@ işlev ext2_tasi_dizin(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32)
 }
 
 işlev ext2_tasi_plan(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
-                       kaynak: tam64,ad: metin,hedef: tam64,yeni_ad: metin) -> sonuç<mantıksal,metin> {
+                       kaynak: tam64,ad: metin,hedef: tam64,yeni_ad: metin,zaman: tam64) -> sonuç<mantıksal,metin> {
     eşleş ext2_dugum_yaz(t,oku,kaynak) { hata(e) => { ver hata(e); } tamam(a) => {
         eşleş ext2_yer(t,oku,a.i,ad) { hata(e) => { ver hata(e); } tamam(eski) => {
             eğer eski.inode==0 { ver hata("bulunamadi"); }
@@ -656,6 +674,9 @@ işlev ext2_tasi_plan(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) 
                         eğer yer.blok==0 { ext2_yama_asama(t,b.blok,EXT2_YAMA_DIZIN); }
                         eğer yer.blok!=eski.blok { ext2_yama_asama(t,eski.blok,EXT2_YAMA_KAYNAK); }
                         ext2_yaz_inode(b.b,b.ofs,dizin);
+                        ext2_zaman_yaz(t.s,a.b,a.ofs,zaman,doğru);
+                        ext2_zaman_yaz(t.s,b.b,b.ofs,zaman,doğru);
+                        ext2_zaman_yaz(t.s,i.b,i.ofs,zaman,yanlış);
                         ver tamam(doğru);
                     } }
                 } }
@@ -666,14 +687,14 @@ işlev ext2_tasi_plan(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) 
 
 genel işlev ext2_tasi(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
     yaz: işlev(tam64,tam64,Dizi<dtam8>) -> sonuç<mantıksal,metin>,esitle: işlev(tam64) -> sonuç<mantıksal,metin>,
-    s: Ext2Super,kaynak: Dizi<metin>,hedef: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    s: Ext2Super,kaynak: Dizi<metin>,hedef: Dizi<metin>,zaman: tam64) -> sonuç<mantıksal,metin> {
     eşleş ext2_ebeveyn(alan,oku,s,kaynak) { hata(e) => { ver hata(e); } tamam(a) => {
         eşleş ext2_ebeveyn(alan,oku,s,hedef) { hata(e) => { ver hata(e); } tamam(b) => {
             değişken ad: metin = dizi_al(kaynak,dizi_boyut(kaynak)-1);
             değişken yeni: metin = dizi_al(hedef,dizi_boyut(hedef)-1);
             eğer a==b ve metin_esit(ad,yeni) { ver hata("kaynak ve hedef ayni"); }
             değişken t: Ext2Degisim = ext2_degisim(alan,s);
-            eşleş ext2_tasi_plan(&değişken t,oku,a,ad,b,yeni) { hata(e) => { ver hata(e); } tamam(v) => {
+            eşleş ext2_tasi_plan(&değişken t,oku,a,ad,b,yeni,zaman) { hata(e) => { ver hata(e); } tamam(v) => {
                 ver ext2_dosya_yayinla(&değişken t,yaz,esitle);
             } }
         } }
