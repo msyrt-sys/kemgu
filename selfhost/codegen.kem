@@ -32596,7 +32596,8 @@ işlev cagri_eksik_mi(p: &değişken Ayr, v: tam32, donuste: mantıksal) -> mant
                 değişken a: tam32 = i - ofs + 1;
                 değişken bos: mantıksal = yanlış;
                 eğer a < dizi_al(p.a_cs, v) { bos = tip_eksik_mi(p, dizi_al(p.cocuk, cb + a)); }
-                eğer bos ve (dizi_al(p.a_tk, pt) == TK_TIP_BASIT) { eksik = doğru; }
+                // [D-1951] `al(hiç)`, `al(S::Y)`, `al(|| hiç)` yerleşim istemez; `al((|| hiç)())`, `al(değer(hiç))` değeri üretir.
+                eğer bos ve ((dizi_al(p.a_tk, pt) == TK_TIP_BASIT) veya ((hic_mi(p, dizi_al(p.cocuk, cb + a)) veya (dizi_al(p.a_tk, dizi_al(p.cocuk, cb + a)) == TK_LAMBDA)) == yanlış ve hic_baglamsiz_mi(p, dizi_al(p.cocuk, cb + a)))) { eksik = doğru; }
                 eğer bos == yanlış { var = doğru; }
                 değilse eğer dizi_al(p.a_tk, pt) != TK_TIP_BASIT { yarim = doğru; }
             }
@@ -32645,6 +32646,7 @@ işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
     }
     eğer k == TK_YAPI_OLUSTUR { ver (tip_param_say(p, dizi_al(p.a_deg, v)) > 0) ve yapi_arg_eksik_mi(p, v, yanlış); }
     eğer k == TK_CAGRI {
+        eğer (cs > 0) ve (dizi_al(p.a_tk, dizi_al(p.cocuk, cb)) == TK_LAMBDA) { ver hic_baglamsiz_mi(p, dizi_al(p.cocuk, cb)); }   // [D-1951] `(|| hiç)()`
         eğer cagri_eksik_mi(p, v, doğru) { ver doğru; }
         eğer cs < 2 { ver yanlış; }
         eğer yol_generic_cesit_mi(p, dizi_al(p.cocuk, cb)) {   // `S::V(S::Y)`: yükün kendisi eksikse
@@ -32661,12 +32663,13 @@ işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
             // [D-1947] G523: her ver ayrı ayrı eksik olsa da lam_ver_birik iki kolu tamamlayabilir.
             değişken i: tam32 = dzt_ilk(&değişken p.lmd_x, p.lamd_n, v);
             eğer i >= 0 {
-                eğer metin_icerir(dizi_al(p.lamd_tam, i), "?") == yanlış { ver yanlış; }
+                eğer (metin_icerir(dizi_al(p.lamd_tam, i), "?") veya metin_icerir(dizi_al(p.lamd_tam, i), "<#")) == yanlış { ver yanlış; }   // [D-1951] `Q<#`: argümanları bilinmiyor
             }
             ver ver_eksik_say(p, son_cocuk(p, v), doğru) == 1;
         }
         ver tip_eksik_mi(p, dizi_al(p.cocuk, cb + cs - 1));
     }
+    eğer (k == TK_INDEKS) ve (cs > 0) { ver hic_baglamsiz_mi(p, dizi_al(p.cocuk, cb)); }   // `[hiç][0]`
     eğer (k == TK_DIZI_OLUSTUR) ve (cs > 0) {
         değişken i: tam32 = 0;
         iken i < cs { eğer tip_eksik_mi(p, dizi_al(p.cocuk, cb + i)) == yanlış { ver yanlış; } i = i + 1; }
@@ -32674,12 +32677,25 @@ işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
     }
     ver yanlış;
 }
+// [D-1951] `deger`: `n` değerin kendisidir; değilse bloktaki `ver`ler aranır. Kapanıştan dönen yüksüz generic varyantın da yerleşimi yoktur.
+işlev govde_baglamsiz_mi(p: &değişken Ayr, n: tam32, deger: mantıksal) -> mantıksal {
+    eğer deger { ver yol_generic_cesit_mi(p, n) veya hic_baglamsiz_mi(p, n) veya ((dizi_al(p.a_tk, n) == TK_YAPI_OLUSTUR) ve tip_eksik_mi(p, n)); }
+    eğer dizi_al(p.a_tk, n) == TK_LAMBDA { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, n) {
+        eğer govde_baglamsiz_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i), dizi_al(p.a_tk, n) == TK_VER) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
 // Bağlamı olmayan yerde (`eşleş`, ifade deyimi) yükünün tipi hiçbir yerden gelmeyen `hiç`: yalın, `değer(..)`de, dizide ya da `x: T`de.
 işlev hic_baglamsiz_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
     eğer hic_mi(p, v) { ver doğru; }
     değişken k: tam32 = dizi_al(p.a_tk, v);
-    eğer (k != TK_CAGRI) ve (k != TK_DIZI_OLUSTUR) ve (k != TK_LAMBDA) { ver yanlış; }
+    eğer (k != TK_CAGRI) ve (k != TK_DIZI_OLUSTUR) ve (k != TK_LAMBDA) ve (k != TK_INDEKS) { ver yanlış; }
     eğer tip_eksik_mi(p, v) == yanlış { ver yanlış; }
+    eğer k == TK_LAMBDA { ver govde_baglamsiz_mi(p, son_cocuk(p, v), dizi_al(p.a_tk, son_cocuk(p, v)) != TK_BLOK); }
+    eğer cagri_adi_mi(p, v, "değer") { ver govde_baglamsiz_mi(p, son_cocuk(p, v), doğru); }
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, v) {
         eğer hic_baglamsiz_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i)) { ver doğru; }

@@ -8278,3 +8278,5 @@
   `tc129_01`deki T014 beklentisi bu biçim için değişti; satırlar `[hata("x"), hata("y")]` oldu, o T014 kalır. Yükünün tipi belirsiz kol (`tamam(K { v: S::Y })`) kanıt sayılmaz.
 - **D-1950 (D-1772'nin kaçırdığı yol):** `dizi_deger_uyarla` `double` literali `fptrunc` ile daraltıyordu: kapanış ve işlev değeri argümanında, `dizi_ekle`de, `d[i] = ..`de
   `kesirli32` literali iki kez yuvarlanıyordu. Artık `kes_uydur`dan geçer. `cg_kesirli32_yuvarlama` bu yolları da ölçer.
+- **D-1951 · tipi belirlenemeyen yerinde değer:** `(|| hiç)()`, `(|| Q::B)()`, `[hiç][0]`, `al((|| hiç)())`, `al(değer(hiç))` ve bunların `eşleş`/deyim hâli denetimden geçip geçersiz IR
+  veriyordu; T014 alır. Bağlam tipi veriyorsa geçerli kalır (`cg_yerinde_kapanis_bagli`). `al(hiç)`, `al(|| hiç)` değeri üretmediği için geçerlidir.
