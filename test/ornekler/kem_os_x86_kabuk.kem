@@ -41,7 +41,7 @@ kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dug
 kullan drivers::ses::wav::{ wav_coz, wav_pcm_stereo16 };
 kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
 kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
-kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_kaydet };
+kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_beklet, arp_bekleme_adimi, arp_ogren, arp_mac };
 kullan drivers::usb::seri::{ usb_seri_uclari, usb_acm_satir };
 kullan drivers::uygulama::durum::{ durum_sec };
 kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_coz, ayar_coz_baslangic, ayar_varsayilan, ayar_degistir, ayar_satirlar, ayar_ag_profili, ayar_ag_metin, ayar_esp_ag, AYAR_GUC_SOR, AYAR_GUC_KAPAT };
@@ -70,7 +70,7 @@ kullan drivers::ag::slaac::{ slaac_ra_oku };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_onek, dhcp_istek, dhcp_al };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_ikame_mi, kb_ikame_son, kb_parca_son, kb_ayrac_bul, kb_pisir, kb_coz, kb_duz, kb_deger, kb_koru, kb_desen, kb_yazi, kb_hat_mi, kb_yazi_kirp, KbZincirUcu, kb_zincir, kb_grup_son, kb_iken_oku_mi, kb_iken_oku_ac, kb_iken_oku_son };
-kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit, dns_ters_ad, dns_ek_metin, dns_sunucu_sec };
+kullan drivers::ag::dns::{ DnsA, DnsKayit, dns_sorgu, dns_sorgu_tur, dns_kayit_cevap, dns_cevap, dns_ad_yaz, dns_ad_esit, dns_ters_ad, dns_ek_metin, dns_sunucu_sec, dns_yanit_bekler };
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle, dns_s_cevap };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::fs::iso9660::{ IsoGirdi, IsoBirim, ISO_BLOK, iso_birim, iso_liste, iso_yol };
@@ -4130,19 +4130,93 @@ işlev ag_ecm_tanit(a: XhciAygit,bar: tam64) {
     güvensiz { ag_model=6; ag_mac=a.ecm.mac; ag_dma=vnet_dma; ag_bar=bar; ag_vektor= -1;
         ag_ecm_denetim=a.ecm.denetim; ag_ecm_veri=a.ecm.veri; }
 }
+// CDC 1.2 §6.2.4: ALL_MULTICAST | DIRECTED | BROADCAST. Kurulum 12 yazar; çoklu yayın olmadan IPv6
+// komşu sorgusu gelmez. Bu değeri tanımayan aygıt tekil ve genel yayınla sürer.
+işlev ag_ecm_suzgec(x: &değişken XhciDurum,bar: tam64,i: tam32,denetim: tam32) {
+    değişken devir: mantıksal=x.devredildi; x.devredildi=yanlış;
+    değişken bos: Dizi<dtam8> = [];
+    değişken r: sonuç<mantıksal,metin> = kd_seri_denetim(x,bar,i,usb_setup(33,67,14,denetim,0),bos);
+    x.devredildi=devir;
+    eşleş r { hata(e) => { bm_yaz(metin_birlestir("UYARI CDC ECM coklu yayin suzgeci: ",e)); } tamam(v) => {} }
+}
+// Aktarım hatası (STALL, Transaction Error…) ucu denetleyicide ve aygıtta durdurur, uç kendiliğinden
+// dönmez (xHCI §4.10.2). Aygıt port sıfırlamasıyla yeniden kurulur; adres ve TCP bağları korunur.
+sabit AG_ECM_DENEME: tam32=5;
+küresel değişken ag_ecm_deneme: tam32=0;
+küresel değişken ag_ecm_duran: tam64=0;
+küresel değişken ag_ecm_onarim_ms: tam64=0;
+işlev ag_ecm_duran_uc() -> tam64 {
+    güvensiz {
+        değişken i: tam64=0;
+        iken be_kayit!=0 ve i<3 { eğer kem_mmio_oku64(be_kayit+i*64)<0 { ver i; } i=i+1; }
+    }
+    ver -1;
+}
+// USB yönetimi yalnız hub döngüsünde yapılır. Burada iş istenir; duran uç veri taşıdıysa sayaç silinir.
+işlev ag_ecm_bak() {
+    güvensiz {
+        eğer be_kayit==0 { ver; }
+        eğer ag_ecm_deneme>0 ve kem_mmio_oku64(be_kayit+ag_ecm_duran*64)==2 { ag_ecm_deneme=0; }
+        eğer ag_ecm_duran_uc()>=0 ve ag_us()/1000>=ag_ecm_onarim_ms { bh_hub_bekliyor=1; }
+    }
+}
+işlev ag_ecm_yeniden(x: &değişken XhciDurum,bar: tam64,a: XhciAygit,kur: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer a.derinlik==0 {
+        eşleş bh_yolu_kaldir(x,bar,a.port,0,0,0) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eğer değil kur { ver tamam(doğru); }
+        bh_yonet_bas(x);
+        eşleş xhci_kok_baslat(x,a.port) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        ver bd_xsur(bar,x);
+    }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(x.aygitlar) {
+        değişken h: XhciAygit=dizi_al(x.aygitlar,i);
+        eğer h.yuva!=0 ve h.yuva==a.ust {
+            eşleş bh_alt_kaldir(x,bar,h,a.alt) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eğer değil kur { ver tamam(doğru); }
+            ver bh_port_dene(x,bar,i,a.alt,doğru);
+        }
+        i=i+1;
+    }
+    ver hata("USB hub yok");
+}
+// Dönüş, aynı aygıtın adresi korunarak yeniden başlatılacağını bildirir.
+işlev ag_ecm_onar(x: &değişken XhciDurum,bar: tam64) -> mantıksal {
+    güvensiz {
+        değişken uc: tam64=ag_ecm_duran_uc();
+        değişken ms: tam64=ag_us()/1000;
+        eğer uc<0 veya ms<ag_ecm_onarim_ms { ver yanlış; }
+        için a: x.aygitlar {
+            eğer a.yuva>0 ve a.ecm.denetim>=0 ve a.dma+12288==be_kayit {
+                değişken kur: mantıksal=ag_ecm_deneme<AG_ECM_DENEME;
+                ag_ecm_duran=uc; ag_ecm_deneme=ag_ecm_deneme+1; ag_ecm_onarim_ms=ms+((50 olarak tam64)<<ag_ecm_deneme);
+                eğer değil kur { ag_ecm_deneme=0; bm_yaz("KABUK HATA USB Ethernet aktarimi duruyor, aygit birakildi"); }
+                eşleş ag_ecm_yeniden(x,bar,a,kur) { hata(e)=>{ bm_yaz(metin_birlestir("KABUK HATA USB Ethernet onarimi: ",e)); ver yanlış; } tamam(v)=>{ ver kur; } }
+            }
+        }
+    }
+    ver yanlış;
+}
 işlev ag_ecm_sec(x: &değişken XhciDurum,bar: tam64) {
     eğer uefi_acilis_kipi()==1 veya uefi_surucu_kapali(128) { ver; }
     güvensiz {
         eğer bar==0 veya (ag_model!=0 ve ag_model!=6) { ver; }
+        değişken bagli: tam64=be_bagli; değişken mac: tam64=ag_mac;
+        değişken suren: mantıksal=ag_ecm_onar(x,bar);
+        değişken i: tam32=-1;
         için a: x.aygitlar {
+            i=i+1;
             eğer a.yuva>0 ve a.ecm.denetim>=0 {
                 eğer be_kayit!=0 { ver; }
                 ag_ecm_tanit(a,bar);
                 eğer ag_parca_alan==0 ve değil ag_parca_kur() { bm_yaz("KABUK HATA CDC ECM ag bellegi"); ver; }
+                eğer değil a.ecm.rndis { ag_ecm_suzgec(x,bar,i,a.ecm.denetim); }
                 be_baslat(a,bar+x.c.dboff+(a.yuva olarak tam64)*4);
+                eğer suren ve a.ecm.mac==mac { be_bagli=bagli; ver; }
                 ag_ecm_adres(doğru); ver;
             }
         }
+        eğer ag_model==6 ve be_kayit==0 { be_bagli=0; }
         eğer ag_model==6 ve be_kayit==0 ve ag_l5!=0 {
             değişken p: *DhcpKirasi=ag_l5 olarak *DhcpKirasi;
             eğer (*p).durum!=0 { ag_ecm_adres(yanlış); }
@@ -4175,7 +4249,7 @@ işlev kd_kok_olayi(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,me
 işlev ag_ecm_al() {
     güvensiz {
         eğer be_kayit==0 { ver; }
-        bh_olaylar(); değişken r: tam64=be_kayit+128;
+        bh_olaylar(); ag_ecm_bak(); değişken r: tam64=be_kayit+128;
         eğer kem_mmio_oku64(r)==2 {
             değişken p: tam64=kem_mmio_oku64(r+32);
             eğer değil be_rndis ve kem_mmio_oku64(r+40)>=8 {
@@ -4406,6 +4480,8 @@ işlev ag_rtl_kur(bdf: tam32) -> sonuç<mantıksal,metin> {
     kem_dma_bariyeri();
     kem_fiz_yaz8(bar+55,12);
     kem_mmio_yaz32(bar+64,RTL_TCR);
+    // MAR0-7: bütün gruplar. IPv6 katmanı 33:33 çerçevelerinden kendi grubunu seçer.
+    kem_mmio_yaz32(bar+8,4294967295); kem_mmio_yaz32(bar+12,4294967295);
     kem_mmio_yaz32(bar+68,RTL_RCR);
     kem_mmio_yaz16(bar+56,65520);
     // RTL8139 kurulumdan sonra alma ve gönderme sayfalarının tek sahibidir.
@@ -4592,9 +4668,9 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                 değişken bar: tam64 = kem_mmio_oku64(p+24);
                 eğer bar==0 veya (kem_mmio_oku64(p+16)&1)!=0 veya kem_mmio_oku64(p+32)<21512 { ver hata("e1000 BAR0"); }
                 değişken eski: tam32 = kem_pci_oku16(bdf,4);
-                değişken pch: mantıksal=pci_i219_deneysel(kimlik);
+                değişken pch: mantıksal=pci_i219_kusak(kimlik)!=0;
                 eğer pch {
-                    kgun_ilet("I219-LM (deneysel)",1);
+                    kgun_ilet("I219 (deneysel)",1);
                     eğer kem_mmio_oku64(p+32)<I219_FWSM+4 { ver hata("I219 BAR0 dar"); }
                     kem_pci_yaz16(bdf,4,(eski|2)&65531);
                     eşleş ag_i219_hazirla(bar,pci_i219_kusak(kimlik)) {
@@ -5152,7 +5228,7 @@ işlev ag_dhcp_girdi(b: Dizi<dtam8>,ofs: tam32,boy: tam32,smac: tam64) {
         eğer olay==5 {
             değişken lp: *AgL3 = ag_l3_alan olarak *AgL3;
             eğer (*lp).ip!=s.adres veya (*lp).onek!=dhcp_onek(s.maske) veya (*lp).gecit!=s.gecit { ag_ip_ayarla(s.adres,dhcp_onek(s.maske),s.gecit); }
-            arp_kaydet((*lp).arp,s.sunucu,smac,ms,30000);
+            arp_ogren((*lp).arp,s.sunucu,smac,ms,30000,doğru,s.gecit);
         }
         eğer olay==6 { ag_ip_sil(); ag_dis_tcp_kapat(); }
     }
@@ -5247,7 +5323,7 @@ işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
             ver doğru;
         }
         eğer ag_ntp_durum==1 ve sp==123 ve dp==ag_ntp_port ve src==ag_ntp_sunucu { ag_ntp_al(rx,h+8,u); ver doğru; }
-        eğer dp==ag_dns_port ve sp==53 ve src==ag_dns_sunucu {
+        eğer dns_yanit_bekler(ag_dns_sonuc,ag_dns_port,ag_dns_sunucu,src,sp,dp) {
             değişken r: DnsA = dns_cevap(rx,h+8,u,ag_dns_id,ag_dizi8(ag_l5+288),ag_dizi8(ag_l5+320));
             eğer r.kod!= -74 { ag_dns_sonuc=r.kod; ag_dns_ip=r.adres; ag_dns_ttl=r.ttl; } ver doğru;
         }
@@ -5363,7 +5439,7 @@ işlev ag_dns_bul(ad: metin) -> sonuç<tam64,metin> {
         eğer ag_dns_on_son>ag_us()/1000 ve dns_ad_esit(isim,0,on,0) { ver tamam(ag_dns_ip); }
         eğer ag_dns_tcp_sunucu!=0 {
             ag_dns_on_son=0;
-            değişken id: tam32 = ((ag_us()^ag_mac)&65535) olarak tam32;
+            değişken id: tam32 = gs_kimlik(ag_giz_istek());
             eşleş ag_dns_tcp_iste((*l).ip,ag_dns_tcp_sunucu,id,isim,boy) {
                 hata(e) => { ver hata(e); }
                 tamam(r) => {
@@ -5465,7 +5541,7 @@ işlev sk_birak(k: tam64) {
         eğer s.tcp!=0 {
             değişken t: *TcpBag = s.tcp olarak *TcpBag;
             değişken bag: &TcpBag = &(*t);
-            eğer bag.durum<TCP_BAGLI { (*t).durum=TCP_KAPALI; } değilse { (*t).kapat=doğru; }
+            eğer bag.durum<TCP_BAGLI { (*t).durum=TCP_KAPALI; } değilse { (*t).kapat=doğru; (*t).yari=yanlış; }
             kem_mmio_yaz32(s.tcp+576,5); kxm_y64(s.tcp+608,0); ag_tcp_uyandir(s.tcp);
         }
     }
@@ -6049,12 +6125,16 @@ işlev ag_tcp_adim() {
                 }
                 eğer s.durum==TCP_KAPALI {
                     değişken sahip: tam64 = kxm_o64(k+608);
-                    eğer uyg==4 ve sahip!=0 {
-                        sk_tcp_sonlandi(sahip,s.hata_kodu); kxm_y64(k+608,0);
-                    }
-                    eğer s.hata_kodu!=0 { ag_tcp_rst=ag_tcp_rst+1; } değilse { ag_tcp_bitti=ag_tcp_bitti+1; }
                     ag_tcp_sil(k);
-                    kem_mmio_yaz32(k+576,0); ag_tcp_etkin=ag_tcp_etkin-1;
+                    // Okunmamış veri sokette kalır, dosya sonu ve hata ondan sonra görünür. Okuma
+                    // ya da bırakma yuvayı yeniden buraya uyandırır. Dörtlü artık eşleşmez.
+                    eğer uyg!=4 veya sahip==0 veya s.rx_boy==0 {
+                        eğer uyg==4 ve sahip!=0 {
+                            sk_tcp_sonlandi(sahip,s.hata_kodu); kxm_y64(k+608,0);
+                        }
+                        eğer s.hata_kodu!=0 { ag_tcp_rst=ag_tcp_rst+1; } değilse { ag_tcp_bitti=ag_tcp_bitti+1; }
+                        kem_mmio_yaz32(k+576,0); ag_tcp_etkin=ag_tcp_etkin-1;
+                    }
                 } değilse { ag_tcp_plan(k,ag_tcp_vade(&(*p),uyg,k)); }
             } değilse { ag_tcp_plan(k,vade); }
         }
@@ -6581,11 +6661,11 @@ yapı KbDns6 {
     ad: Dizi<dtam8>; is: Dizi<dtam8>; kimlik: tam32; kod: tam32;
 }
 küresel değişken ag_dns6_baglam: tam64=0;
-sabit AG_DNS6_PORT: tam32=53021;
+küresel değişken ag_dns6_port: tam32=0;
 
 işlev ag_dns6_al(rx: Dizi<dtam8>,n: tam32,es: Ip6Adres,yerel: Ip6Adres) -> mantıksal {
     güvensiz {
-        eğer ag_dns6_baglam==0 veya ag_be16(rx,54)!=53 veya ag_be16(rx,56)!=AG_DNS6_PORT { ver yanlış; }
+        eğer ag_dns6_baglam==0 veya ag_be16(rx,54)!=53 veya ag_be16(rx,56)!=ag_dns6_port { ver yanlış; }
         değişken b: *KbDns6=ag_dns6_baglam olarak *KbDns6;
         eğer (*b).kod!= -110 veya değil ip6_esit(es,(*b).hedef) veya değil ip6_esit(yerel,(*b).yerel) { ver doğru; }
         değişken boy: tam32=udp6_oku(rx,n);
@@ -6608,11 +6688,12 @@ işlev ag_dns6(ad: metin,hedef: Ip6Adres) -> sonuç<Ip6Adres,metin> {
         değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
         değişken mac: tam64=ag_ip6_komsu_coz(tx,yerel,hedef);
         eğer mac==0 { ver hata("cozumle6 komsu zaman asimi"); }
-        değişken id: tam32=gs_kimlik(ag_giz_istek());
+        değişken giz: tam64=ag_giz_istek();
+        değişken id: tam32=gs_kimlik(giz); ag_dns6_port=gs_kapi(giz);
         değişken n: tam32=dns_sorgu_tur(tx,62,id,isim,boy,28);
         eğer n<0 { ver hata("cozumle6 sorgu boyu"); }
         ip6_yaz(tx,ag_mac,mac,yerel,hedef,17,64,n+8);
-        değişken paket: tam32=udp6_yaz(tx,n,AG_DNS6_PORT,53);
+        değişken paket: tam32=udp6_yaz(tx,n,ag_dns6_port,53);
         eğer paket<0 { ver hata("cozumle6 UDP boyu"); }
         değişken b: KbDns6=KbDns6 {hedef:hedef,yerel:yerel,yanit:Ip6Adres {ust:0,alt:0},ad:isim,is:bayt_sifir(768),kimlik:id,kod:-110};
         ag_dns6_baglam=((&b) olarak *KbDns6) olarak tam64;

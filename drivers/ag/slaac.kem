@@ -12,6 +12,11 @@ genel yapı Ip6Onek {
     genel tercih: tam64;
 }
 
+// Birden çok ön ekte tercih süresi olan ilk, yoksa geçerli ilk, yoksa ilk ön ek seçilir.
+// Sıfır ömürlü ön ek yalnız tek başınaysa döner. Çağıran onunla tuttuğu adresi günceller.
+işlev slaac_sira(gecerli: tam64,tercih: tam64) -> tam32 {
+    eğer tercih>0 { ver 3; } eğer gecerli>0 { ver 2; } ver 1;
+}
 genel işlev slaac_ra_oku(b: Dizi<dtam8>, n: tam32, yerel: Ip6Adres) -> seçimlik<Ip6Onek> {
     değişken boy: tam32=ip6_baslik(b,n);
     eğer boy<16 veya ag_b8(b,21)!=255 veya ag_b8(b,55)!=0 veya icmp6_tur(b,boy)!=134 { ver hiç; }
@@ -21,18 +26,20 @@ genel işlev slaac_ra_oku(b: Dizi<dtam8>, n: tam32, yerel: Ip6Adres) -> seçimli
     değişken i: tam32=70;
     değişken son: tam32=54+boy;
     değişken bulunan: Ip6Onek=Ip6Onek {ust:0,gecerli:0,tercih:0};
+    değişken sira: tam32=0;
     iken i<son {
         eğer son-i<2 { ver hiç; }
         değişken uzunluk: tam32=8*ag_b8(b,i+1);
         eğer uzunluk==0 veya uzunluk>son-i { ver hiç; }
         eğer ag_b8(b,i)==3 {
             eğer uzunluk!=32 { ver hiç; }
-            eğer bulunan.ust==0 ve ag_b8(b,i+2)==64 ve (ag_b8(b,i+3)&64)!=0 {
+            eğer ag_b8(b,i+2)==64 ve (ag_b8(b,i+3)&64)!=0 {
                 değişken adres: Ip6Adres=ip6_adres_oku(b,i+16);
                 değişken gecerli: tam64=ag_be32(b,i+4);
                 değişken tercih: tam64=ag_be32(b,i+8);
-                eğer tercih<=gecerli ve adres.ust!=0 ve değil ip6_belirsiz(adres) ve değil ip6_coklu(adres) ve değil ip6_baglanti_yerel(adres) {
+                eğer tercih<=gecerli ve slaac_sira(gecerli,tercih)>sira ve adres.ust!=0 ve değil ip6_belirsiz(adres) ve değil ip6_coklu(adres) ve değil ip6_baglanti_yerel(adres) {
                     bulunan=Ip6Onek {ust:adres.ust,gecerli:gecerli,tercih:tercih};
+                    sira=slaac_sira(gecerli,tercih);
                 }
             }
         }

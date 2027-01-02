@@ -1,0 +1,77 @@
+// Sıfır pencere yoklaması (RFC 9293 §3.8.6.1): ölü eş bırakılır, yanıt veren eş kesilmez.
+kullan drivers::ortak::bayt::{ bayt_sifir };
+işlev onay310(s: &değişken TcpBag,b: Dizi<dtam8>,win: tam32,t: tam64) {
+    değişken n: tam32=tcp_bas_yaz(b,0,0,2,1,20,10,50,s.una,16,win);
+    değişken v: TcpBaslik=tcp_baslik(b,0,n,2,1); tcp_al(s,&v,b,0,t);
+}
+işlev kur310(b: Dizi<dtam8>,kapat: mantıksal) -> TcpBag {
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,500,bayt_sifir(64),bayt_sifir(4096));
+    s.durum=TCP_BAGLI; s.beklenen=50; s.mss=100;
+    tcp_yaz(&değişken s,b,0,100); eğer kapat { tcp_kapat_iste(&değişken s); } ver s;
+}
+// Saat yalnız motorun bildirdiği vadeyle ilerler; yanit doğruysa eş her çerçeveyi 1 ms sonra
+// sıfır pencereyle onaylar. Dönüş kapanış anı, adet çıkan çerçeve sayısı.
+işlev sur310(s: &değişken TcpBag,b: Dizi<dtam8>,t: tam64,son: tam64,yanit: mantıksal,adet: Dizi<tam32>) -> tam64 {
+    iken t<son ve s.durum!=TCP_KAPALI {
+        değişken z: tam64=tcp_cikis_zamani(&(*s));
+        eğer z<0 { ver -1; }
+        eğer z>t { t=z; }
+        eğer tcp_cikar(s,b,0,t)>0 { dizi_yaz(adet,0,dizi_al(adet,0)+1); eğer yanit { t=t+1; onay310(s,b,0,t); } }
+        değilse eğer z<=t ve s.durum!=TCP_KAPALI { t=t+1; }
+    }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    için kapat: [yanlış,doğru] {
+        // Ölü eş. Python: 1+2+4+8+16+32+60+60 = 183 sn, sekiz yoklama.
+        değişken s: TcpBag=kur310(b,kapat); değişken n: Dizi<tam32> = [0];
+        değişken t: tam64=sur310(&değişken s,b,1000,864000000,yanlış,n);
+        eğer s.durum!=TCP_KAPALI veya s.hata_kodu!= -110 { ver 50; }
+        eğer n[0]!=8 veya t!=184000 { yazdir_tam(n[0]); yazdir_tam(t olarak tam32); ver 51; }
+    }
+    // Yavaş ama yaşayan eş: bir gün sıfır pencere, uygulama açık.
+    değişken s: TcpBag=kur310(b,yanlış); değişken n: Dizi<tam32> = [0];
+    sur310(&değişken s,b,1000,86400000,doğru,n);
+    eğer s.durum!=TCP_BAGLI veya s.tx_boy!=100 veya n[0]<80000 { ver 52; }
+    onay310(&değişken s,b,100,86400001);
+    eğer tcp_cikar(&değişken s,b,0,86400001)!=120 { ver 53; }
+    // Uygulama bırakmış, eş sıfır pencereyle yanıt verip hiç ilerlemiyor: 8 dakika.
+    s=kur310(b,doğru); n=[0];
+    değişken t: tam64=sur310(&değişken s,b,1000,86400000,doğru,n);
+    eğer s.durum!=TCP_KAPALI veya s.hata_kodu!= -110 veya t<481000 veya t>483000 { yazdir_tam(t olarak tam32); ver 54; }
+    // Bırakılmış bağda ilerleyen yavaş okuyucu kesilmez: 7 dakikada bir 10 bayt.
+    s=kur310(b,doğru); t=1000;
+    değişken i: tam32=0;
+    iken i<10 {
+        t=sur310(&değişken s,b,t,t+420000,doğru,n);
+        onay310(&değişken s,b,10,t);
+        eğer s.durum!=TCP_BAGLI veya tcp_cikar(&değişken s,b,0,t)!=30 { ver 55; }
+        değişken m: tam32=tcp_bas_yaz(b,0,0,2,1,20,10,50,s.sonraki,16,0);
+        değişken v: TcpBaslik=tcp_baslik(b,0,m,2,1); tcp_al(&değişken s,&v,b,0,t+1);
+        t=t+1; i=i+1;
+    }
+    eğer s.tx_boy!=0 veya tcp_cikar(&değişken s,b,0,t)!=20 veya s.durum!=TCP_FIN_1 { ver 56; }
+    // Beş yanıtsız yoklamadan sonra gelen yanıt sayacı ve aralığı sıfırlar.
+    s=kur310(b,yanlış); i=0; t=1000;
+    iken i<5 { tcp_cikar(&değişken s,b,0,t); t=tcp_cikis_zamani(&s); i=i+1; }
+    onay310(&değişken s,b,0,18000);
+    eğer tcp_cikis_zamani(&s)!=19000 { ver 57; }
+    n=[0]; t=sur310(&değişken s,b,19000,864000000,yanlış,n);
+    eğer n[0]!=8 { ver 58; }
+    // Uçuştaki veri varken pencere sıfıra küçüldü: yanıt veren eş 8 yinelemede kesilmez.
+    s=kur310(b,yanlış); onay310(&değişken s,b,200,1000);
+    eğer tcp_cikar(&değişken s,b,0,1000)!=120 { ver 59; }
+    onay310(&değişken s,b,0,1001); n=[0];
+    sur310(&değişken s,b,1002,86400000,doğru,n);
+    eğer s.durum!=TCP_BAGLI { ver 60; }
+    // Aynı durumda susan eş bırakılır.
+    t=sur310(&değişken s,b,86400000,864000000,yanlış,n);
+    eğer s.durum!=TCP_KAPALI veya s.hata_kodu!= -110 veya t>86400000+600000 { ver 61; }
+    // Aynı daralmada uygulama da bıraktıysa 8 dakika geçerli.
+    s=kur310(b,doğru); onay310(&değişken s,b,200,1000);
+    tcp_cikar(&değişken s,b,0,1000); onay310(&değişken s,b,0,1001); n=[0];
+    t=sur310(&değişken s,b,1002,86400000,doğru,n);
+    eğer s.durum!=TCP_KAPALI veya t>545000 { yazdir_tam(t olarak tam32); ver 62; }
+    ver 0;
+}

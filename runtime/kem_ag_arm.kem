@@ -7,7 +7,7 @@ kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_tx_so
 kullan drivers::ag::arayuz::{ AgArayuz };
 kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_y32, ag_ip_oku };
 kullan drivers::ag::eth::{ eth_tur, eth_yaz, eth_mac, eth_mac_yaz };
-kullan drivers::ag::arp::{ arp_yaz, arp_bul };
+kullan drivers::ag::arp::{ arp_yaz, arp_bul, arp_mac };
 kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik, ip4_sonraki };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku };
@@ -78,7 +78,10 @@ işlev ae_baslat() -> tam64 {
         iken i<256 {
             değişken r: GcIstek=e1k_adim(&değişken s,y);
             eşleş r {
-                GcIstek::Bitti=>{ ver s.mac; }
+                GcIstek::Bitti=>{
+                    // RCTL.MPE: IPv6, 33:33 çerçevelerinden kendi grubunu yazılımda seçer.
+                    arm_gc_yaz32(AE_BAR+256,arm_gc_oku32(AE_BAR+256)|16); ver s.mac;
+                }
                 GcIstek::Hata(e)=>{ ver 0; }
                 GcIstek::Oku32(a)=>{ eğer a<0 veya a>131068 { ver 0; } y.deger=arm_gc_oku32(AE_BAR+a); }
                 GcIstek::Yaz32(a,v)=>{ eğer a<0 veya a>131068 { ver 0; } arm_gc_yaz32(AE_BAR+a,v); }
@@ -566,7 +569,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
 kullan drivers::ag::gizli_sayi::{ gs_tcp_sira, gs_istek, gs_kimlik, gs_kapi, gs_ozet };
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_sure, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPANIYOR, TCP_KAPALI, TCP_SURE_BEKLE };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_sure, tcp_cikar, tcp_kapat_iste, tcp_yari_kapat, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPANIYOR, TCP_KAPALI, TCP_SURE_BEKLE };
 kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_son_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon,
     http_indirme_istegi, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER, http_crlf, http_goreli, http_gzip_kabul,
     http_aralik_oku, http_aralik_sinirla, http_icerik_araligi_yaz };

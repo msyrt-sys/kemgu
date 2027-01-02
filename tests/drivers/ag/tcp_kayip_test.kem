@@ -17,7 +17,11 @@ işlev geciken_birikimli_onay() -> tam32 {
     eğer tcp_cikar(&değişken s,b,0,100)!=148 veya tcp_cikar(&değişken s,b,0,110)!=148 { ver 16; }
     eğer tcp_cikar(&değişken s,b,0,1100)!=148 veya s.rto!=2000 { ver 17; }
     birikimli_onay(&değişken s,b,756,1110);
-    eğer tcp_cikar(&değişken s,b,0,1120)!=148 veya tcp_cikar(&değişken s,b,0,3110)!=148 { ver 18; }
+    // Kalan kayıp kesit (756) yeni veriden (884) önce, ikinci süre aşımı beklenmeden çıkar.
+    değişken n: tam32=tcp_cikar(&değişken s,b,0,1120); değişken v: TcpBaslik=tcp_baslik(b,0,n,1,2);
+    eğer n!=148 veya v.seq!=756 { ver 18; }
+    n=tcp_cikar(&değişken s,b,0,1121); v=tcp_baslik(b,0,n,1,2);
+    eğer n!=148 veya v.seq!=884 veya tcp_cikar(&değişken s,b,0,3110)!=148 { ver 18; }
     // Yeni kesitin birikimli onayı önceki deliğin kapanmasını bekledi.
     birikimli_onay(&değişken s,b,1012,3120);
     eğer s.srtt!=40 veya s.rto!=4000 { ver 19; }

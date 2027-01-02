@@ -1,7 +1,9 @@
 kullan drivers::ag::bayt::{ ag_b8, ag_be32, ag_y8, ag_y32, ag_kopyala };
 kullan drivers::ag::eth::{ eth_mac };
 
-// Havuzdaki her adres için MAC, bitiş ve durum (1 teklif, 2 kira).
+// Havuzdaki her adres için MAC, bitiş ve durum (1 teklif, 2 kira, 3 çakışan).
+sabit DHCP_TEKLIF_MS: tam64 = 5000;
+sabit DHCP_CAKISMA_MS: tam64 = 600000;
 genel sabit DHCP_HAVUZ: tam32 = 16;
 genel yapı DhcpSunucu {
     genel adres: tam64;
@@ -49,7 +51,7 @@ genel işlev dhcp_s_cevap(s: &değişken DhcpSunucu,b: Dizi<dtam8>,o: tam32,n: t
     eğer p<0 veya p>dizi_boyut(out)-300 veya dizi_boyut(s.kiralar)<DHCP_HAVUZ*3 { ver 0; }
     değişken r: DhcpSunucuIstek = dhcp_s_istek(b,o,n,mac);
     değişken tur: tam64 = r.tur;
-    eğer tur!=1 ve tur!=3 ve tur!=7 { ver 0; }
+    eğer tur!=1 ve tur!=3 ve tur!=4 ve tur!=7 { ver 0; }
     değişken sid: tam64 = r.sunucu;
     eğer sid!=0 ve sid!=s.adres { ver 0; }
     değişken ci: tam64 = ag_be32(b,o+12);
@@ -69,10 +71,20 @@ genel işlev dhcp_s_cevap(s: &değişken DhcpSunucu,b: Dizi<dtam8>,o: tam32,n: t
         eğer yuva<0 {
             yuva=bos; eğer yuva<0 { ver 0; }
             dizi_yaz(s.kiralar,yuva*3,mac);
-            dizi_yaz(s.kiralar,yuva*3+1,ms+5000);
+            dizi_yaz(s.kiralar,yuva*3+1,0 olarak tam64);
             dizi_yaz(s.kiralar,yuva*3+2,1 olarak tam64);
         }
+        // Yinelenen teklif de tam süreyle geçerlidir, süren kira kısalmaz.
+        eğer dizi_al(s.kiralar,yuva*3+1)<ms+DHCP_TEKLIF_MS { dizi_yaz(s.kiralar,yuva*3+1,ms+DHCP_TEKLIF_MS); }
         cevap=2;
+    } değilse eğer tur==4 {
+        // RFC 2131 §4.3.3: istemci adresi telde başka birinde gördü. Adres bir süre dağıtılmaz.
+        eğer sid==s.adres ve yuva>=0 ve ip==s.ilk+(yuva olarak tam64) {
+            dizi_yaz(s.kiralar,yuva*3,0 olarak tam64);
+            dizi_yaz(s.kiralar,yuva*3+1,ms+DHCP_CAKISMA_MS);
+            dizi_yaz(s.kiralar,yuva*3+2,3 olarak tam64);
+        }
+        ver 0;
     } değilse eğer tur==7 {
         eğer sid==s.adres ve yuva>=0 ve ci==s.ilk+(yuva olarak tam64) ve dizi_al(s.kiralar,yuva*3+2)==2 {
             dizi_yaz(s.kiralar,yuva*3+1,0 olarak tam64);

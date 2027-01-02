@@ -1,0 +1,119 @@
+// Gerçek ag_tcp_adim, sk_tcp_sonlandi ve sk_veri: kapanan bağın okunmamış verisi sokette kalır.
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_KAPALI, TCP_KAPAT_BEKLE, TCP_SURE_BEKLE, tcp_yeni, tcp_cikar, tcp_cikis_zamani, tcp_kapat_iste, tcp_oku, tcp_yaz, tcp_al, tcp_baslik, tcp_bas_yaz };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::ag::bayt::{ ag_b8, ag_y8 };
+yapı KsvBaglam { k: tam64; }
+yapı SkKayit {
+    tur: tam32; tcp: tam64; durum: tam32; hata_kodu: tam64; oku_ms: tam64; blok_yok: mantıksal;
+    uzak: tam64; uzak_port: tam32; dolu: tam32; ilk: tam32; dinleyen: tam64; ref: tam64;
+}
+sabit AG_TCP_TEMEL: tam32=8;
+sabit ag_bar: tam64=1;
+sabit ag_parca_alan: tam64=0;
+sabit ag_tcp_yuva_sayisi: tam32=1;
+sabit ag_tcp_tek_yon: mantıksal=yanlış;
+sabit ag_tcp_hedef_boy: tam64=0;
+sabit ag_tcp_yazilan: tam64=0;
+küresel değişken ag_tcp_etkin: tam32=1;
+küresel değişken ag_tcp_sira: tam32=0;
+küresel değişken ag_tcp_alan: tam64=0;
+küresel değişken ag_tcp_yeniden_yokla: mantıksal=yanlış;
+küresel değişken ag_tx_toplu: mantıksal=yanlış;
+küresel değişken ag_tx_bagli: mantıksal=yanlış;
+küresel değişken ag_tx_sayi: tam64=0;
+küresel değişken ag_tcp_tekrar: tam64=0;
+küresel değişken ag_tcp_yoklama: tam64=0;
+küresel değişken ag_tcp_bitti: tam64=0;
+küresel değişken ag_tcp_rst: tam64=0;
+küresel değişken an: tam64=1000;
+küresel değişken hazir: tam64=1;
+küresel değişken saat: tam64=0;
+küresel değişken uyg: tam64=4;
+küresel değişken sahip: tam64=0;
+küresel değişken kova: tam64=1;
+küresel değişken okunan: tam64=0;
+çıplak işlev ag_tcp_yuva(i: tam32) -> tam64 { ver ag_tcp_alan; }
+çıplak işlev kxm_o64(k: tam64) -> tam64 {
+    eğer k==ag_tcp_alan+608 { ver sahip; }
+    eğer k==ag_tcp_alan+672 { ver 1; }
+    eğer k==ag_tcp_alan+680 { ver 1; }
+    eğer k==1 { ver kova; }
+    eğer k==ag_tcp_alan+688 { ver hazir; }
+    eğer k==ag_tcp_alan+696 { ver saat; }
+    ver 0;
+}
+çıplak işlev kxm_y64(k: tam64,v: tam64) {
+    eğer k==ag_tcp_alan+608 { sahip=v; }
+    eğer k==1 { kova=v; }
+    eğer k==ag_tcp_alan+688 { hazir=v; }
+    eğer k==ag_tcp_alan+696 { saat=v; }
+}
+çıplak işlev kem_mmio_oku32(k: tam64) -> tam64 { eğer k==ag_tcp_alan+576 { ver uyg; } ver 0; }
+çıplak işlev kem_mmio_yaz32(k: tam64,v: tam64) { eğer k==ag_tcp_alan+576 { uyg=v; } }
+işlev ag_dizi8(k: tam64) -> Dizi<dtam8> { ver bayt_sifir(1536); }
+işlev ag_link() -> tam64 { ver 1; }
+işlev ag_us() -> tam64 { güvensiz { ver an*1000; } }
+işlev ag_tx_yayim() {}
+işlev ag_tcp6_cik(k: tam64,b: &değişken TcpBag,t: Dizi<dtam8>,ms: tam64) -> tam32 { ver 0; }
+işlev ag_dizi_gonder(t: Dizi<dtam8>,n: tam32) -> tam32 { ver -1; }
+işlev ag_tcp_yeni_veri(b: &değişken TcpBag,t: Dizi<dtam8>,ms: tam64) -> tam32 { ver 0; }
+işlev ag_tcp_uygulama(b: &değişken TcpBag,u: tam32,t: Dizi<dtam8>) {}
+işlev ag_tcp_paket(t: Dizi<dtam8>,n: tam32,ip: tam64,es: tam64) -> tam32 { güvensiz { ag_tx_sayi=ag_tx_sayi+1; } ver 0; }
+işlev sk_fd_adresi(b: &değişken KsvBaglam,fd: tam64) -> tam64 { ver b.k; }
+işlev sk_beklet(b: &değişken KsvBaglam,r: tam64,ms: tam64,num: tam64) -> tam64 { ver r; }
+işlev kxs_aralik(a: tam64,n: tam64,yaz: mantıksal) -> mantıksal { ver doğru; }
+işlev kis_buf_oku8(k: tam64,i: tam32) -> tam32 { ver 0; }
+işlev kis_buf_yaz8(k: tam64,i: tam32,v: tam32) { güvensiz { eğer v==((okunan%251) olarak tam32) { okunan=okunan+1; } } }
+işlev sk_udp_cik(k: tam64,b: Dizi<dtam8>,n: tam32,ip: tam64,port: tam32) -> tam64 { ver -1; }
+
+işlev al310(b: &değişken TcpBag,tel: Dizi<dtam8>,n: tam32,fl: tam32) {
+    değişken i: tam32=0; iken i<n { ag_y8(tel,20+i,(i%251) olarak tam64); i=i+1; }
+    değişken m: tam32=tcp_bas_yaz(tel,0,n,2,1,4,3,b.beklenen,b.sonraki,fl,4096);
+    değişken v: TcpBaslik=tcp_baslik(tel,0,m,2,1); tcp_al(b,&v,tel,0,1000);
+    güvensiz { hazir=1; }
+}
+// kip 0: biz kapattık, eş veri+FIN (SURE_BEKLE). kip 1: eş kapattı, FIN'imizin ACK'i geldi.
+// kip 2: veri sonrası RST. kip 3: kip 0, uygulama okumadan bıraktı.
+işlev dene310(kip: tam32) -> tam32 {
+    değişken b: TcpBag=tcp_yeni(1,2,3,4,5,bayt_sifir(4096),bayt_sifir(16));
+    değişken tel: Dizi<dtam8> = bayt_sifir(1536);
+    b.durum=TCP_BAGLI; b.beklenen=50; b.pencere=4096;
+    güvensiz {
+        ag_tcp_alan=((&değişken b) olarak *TcpBag) olarak tam64;
+        an=1000; hazir=1; saat=0; uyg=4; kova=1; okunan=0; ag_tcp_etkin=1;
+        değişken s: SkKayit=SkKayit {tur:1,tcp:ag_tcp_alan,durum:2,hata_kodu:0,oku_ms:1,blok_yok:doğru,uzak:2,uzak_port:4,dolu:0,ilk:0,dinleyen:0,ref:1};
+        sahip=((&değişken s) olarak *SkKayit) olarak tam64;
+        değişken c: KsvBaglam=KsvBaglam {k:sahip};
+        eğer kip==1 { al310(&değişken b,tel,1000,25); ag_tcp_adim(); tcp_kapat_iste(&değişken b); hazir=1; ag_tcp_adim(); al310(&değişken b,tel,0,16); }
+        değilse eğer kip==2 { al310(&değişken b,tel,1000,24); al310(&değişken b,tel,0,4); }
+        değilse {
+            tcp_kapat_iste(&değişken b); ag_tcp_adim(); al310(&değişken b,tel,1000,25); ag_tcp_adim();
+            eğer b.durum!=TCP_SURE_BEKLE { ver 1; }
+        }
+        an=6000; hazir=1; ag_tcp_adim();
+        eğer b.durum!=TCP_KAPALI { ver 2; }
+        eğer uyg!=4 veya s.durum!=2 veya s.tcp==0 { ver 3; }
+        // Dörtlü serbest: aynı uçtan yeni bağ gelebilir. Boş dönüş de istemez.
+        eğer kova!=0 veya hazir!=0 veya saat!=0 { ver 4; }
+        eğer kip==3 {
+            kem_mmio_yaz32(ag_tcp_alan+576,5); sahip=0; hazir=1; ag_tcp_adim();
+            eğer uyg!=0 veya ag_tcp_etkin!=0 { ver 5; }
+            ver 0;
+        }
+        eğer sk_veri(&değişken c,3,32,600,0,yanlış,43)!=600 { ver 6; }
+        ag_tcp_adim();
+        eğer uyg!=4 { ver 7; }
+        eğer sk_veri(&değişken c,3,32,600,0,doğru,44)!= -32 { ver 8; }
+        eğer sk_veri(&değişken c,3,32,600,0,yanlış,43)!=400 veya okunan!=1000 { ver 9; }
+        ag_tcp_adim();
+        // Veri bitti: yuva hemen döner, okuma sonu ya da hata şimdi görünür.
+        eğer uyg!=0 veya ag_tcp_etkin!=0 veya s.durum!=4 veya s.tcp!=0 { ver 10; }
+        değişken son: tam64=0; eğer kip==2 { son= -104; }
+        eğer sk_veri(&değişken c,3,32,600,0,yanlış,43)!=son { ver 11; }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    için kip: [0,1,2,3] { değişken r: tam32=dene310(kip); eğer r!=0 { ver 70+10*kip+r; } }
+    ver 0;
+}

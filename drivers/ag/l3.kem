@@ -1,6 +1,6 @@
 kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_kopyala };
 kullan drivers::ag::eth::{ eth_tur, eth_mac, eth_yaz };
-kullan drivers::ag::arp::{ arp_islem, arp_yaz, arp_bul, arp_kaydet };
+kullan drivers::ag::arp::{ arp_islem, arp_yaz, arp_ogren };
 kullan drivers::ag::ipv4::{ ip4_baslik, ip4_yaz, ip4_sonraki };
 kullan drivers::ag::icmp::{ icmp_tur, icmp_yanki };
 genel yapı AgL3 {
@@ -23,7 +23,7 @@ genel işlev l3_al(s: &değişken AgL3,b: Dizi<dtam8>,n: tam32,out: Dizi<dtam8>,
         eğer s.ip!=0 ve kaynak==s.ip ve m!=s.mac { s.cakisma=s.cakisma+1; ver 0; }
         eğer s.ip==0 veya ag_be32(b,38)!=s.ip { ver 0; }
         eğer islem==2 ve eth_mac(b,32)!=s.mac { ver 0; }
-        eğer kaynak!=0 ve değil arp_kaydet(s.arp,kaynak,m,simdi,30000) { s.arp_dolu=s.arp_dolu+1; }
+        eğer kaynak!=0 ve değil arp_ogren(s.arp,kaynak,m,simdi,30000,islem==2,s.gecit) { s.arp_dolu=s.arp_dolu+1; }
         eğer islem==1 ve dizi_boyut(out)>=42 { ver arp_yaz(out,2,s.mac,s.ip,m,kaynak); }
         ver 0;
     }
