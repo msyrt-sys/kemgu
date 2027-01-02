@@ -1,0 +1,46 @@
+// Dolu komşu tablosu (16 satır): geçit ve kullanılan komşular korunur, eskiler yer açar.
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak ortak310;
+sabit BEN: tam64=3221225986;
+sabit GECIT: tam64=3221225985;
+işlev komsu310(s: &değişken AgL3,a: Dizi<dtam8>,b: Dizi<dtam8>,tur: tam32,ip: tam64,mac: tam64,t: tam64) -> tam32 {
+    değişken hm: tam64=0; eğer tur==2 { hm=s.mac; }
+    değişken n: tam32=arp_yaz(a,tur,mac,ip,hm,s.ip);
+    eğer tur==1 { eth_yaz(a,s.mac,mac,2054); }
+    ver l3_al(s,a,n,b,t,yanlış);
+}
+işlev kur310() -> AgL3 {
+    değişken t: Dizi<tam64> = []; değişken i: tam32=0;
+    iken i<48 { dizi_ekle(t,0 olarak tam64); i=i+1; }
+    değişken s: AgL3=l3_yeni(2,t); s.ip=BEN; s.onek=24; s.gecit=GECIT; ver s;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<dtam8> = bayt_sifir(128); değişken b: Dizi<dtam8> = bayt_sifir(128);
+    // Uydurma kaynaklı 40 istek tabloyu doldurur, sonra geçit yanıt verir.
+    değişken s: AgL3=kur310(); değişken i: tam64=0;
+    iken i<40 { eğer komsu310(&değişken s,a,b,1,GECIT+100+i,256+i*4,i)!=42 { ver 1; } i=i+1; }
+    komsu310(&değişken s,a,b,2,GECIT,1024,50);
+    eğer arp_bul(s.arp,GECIT,60)!=1024 { ver 2; }
+    // En eski uydurma girdi düşmüştür, yenisi durur.
+    eğer arp_bul(s.arp,GECIT+139,60)!=412 veya arp_bul(s.arp,GECIT+124,60)!=0 { ver 3; }
+    // Yanıt veren ve kullanılan komşular istek seliyle düşmez.
+    s=kur310(); komsu310(&değişken s,a,b,2,GECIT,1024,0);
+    komsu310(&değişken s,a,b,1,GECIT+2,1028,1); eğer arp_bul(s.arp,GECIT+2,2)!=1028 { ver 4; }
+    komsu310(&değişken s,a,b,2,GECIT+3,1032,2);
+    i=0; iken i<200 { komsu310(&değişken s,a,b,1,GECIT+10+i,256+i*4,10+i); i=i+1; }
+    eğer arp_bul(s.arp,GECIT,300)!=1024 veya arp_bul(s.arp,GECIT+2,300)!=1028 veya arp_bul(s.arp,GECIT+3,300)!=1032 { ver 5; }
+    // Süresi yenilenen kullanılan komşu işaretini yitirmez.
+    komsu310(&değişken s,a,b,1,GECIT+2,1028,301);
+    i=0; iken i<200 { komsu310(&değişken s,a,b,1,GECIT+10+i,256+i*4,302+i); i=i+1; }
+    eğer arp_bul(s.arp,GECIT+2,600)!=1028 { ver 6; }
+    // Hepsi kullanılıyorsa istek yer alamaz, yanıt geçit dışındaki en eskiyi düşürür.
+    s=kur310(); komsu310(&değişken s,a,b,2,GECIT,1024,0);
+    i=0; iken i<15 { komsu310(&değişken s,a,b,2,GECIT+10+i,256+i*4,1+i); i=i+1; }
+    eğer komsu310(&değişken s,a,b,1,GECIT+50,2048,20)!=42 veya arp_bul(s.arp,GECIT+50,21)!=0 veya s.arp_dolu!=1 { ver 7; }
+    komsu310(&değişken s,a,b,2,GECIT+51,2052,22);
+    eğer arp_bul(s.arp,GECIT+51,23)!=2052 veya arp_bul(s.arp,GECIT,23)!=1024 { ver 8; }
+    eğer arp_bul(s.arp,GECIT+10,23)!=0 veya arp_bul(s.arp,GECIT+11,23)!=260 { ver 9; }
+    // Süre yine işler, tablo satırı MAC dışında bit göstermez.
+    eğer arp_bul(s.arp,GECIT,30001)!=0 veya arp_mac(s.arp,0)!=1024 { ver 10; }
+    eğer arp_ogren(s.arp,GECIT+60,1,24,30000,doğru,GECIT) veya arp_bul(s.arp,GECIT+11,25)!=260 { ver 11; }
+    ver 0;
+}

@@ -1,9 +1,9 @@
 --- a/selfhost/codegen.kem
 +++ b/selfhost/codegen.kem
-@@ -7506,6 +7506,23 @@
+@@ -7664,6 +7664,23 @@ işlev tip_esle_ifade(p: &değişken Ayr, pt: tam32, an: tam32, tp: metin, lit:
+         at = tn_bellekli(p, an, 2);
+         eğer at >= 0 { ver tip_esle_kismi(p, pt, at, tp); }
      }
-     değişken at: tam32 = alici_tn(p, an);
-     eğer (at < 0) ve (lit veya (dizi_al(p.a_tk, an) == TK_TANIMLAYICI) veya (dizi_al(p.a_tk, an) == TK_YOL)) { at = deger_tn(p, an); }   // işlev adı; `[1]`
 +    // Eksik bir alan tüm yapının tipini bilinmez kılabilir. Yalnız aranan
 +    // parametrenin geçtiği alanları eşleştir, ötekini diğer argümana bırak.
 +    eğer (at < 0) ve (dizi_al(p.a_tk, an) == TK_YAPI_OLUSTUR) ve (dizi_al(p.a_tk, pt) == TK_TIP_KULLANICI) {
@@ -23,8 +23,8 @@
 +    }
      ver tip_esle_tp(p, pt, at, tp);
  }
- // `an`, `pt` (seçimlik/sonuç) değerini kuran yapıcı çağrısı mı? Yükün tip düğümü; değilse -1.
-@@ -25692,8 +25709,7 @@
+ // [D-1767] `iki(kh("x"), kd(b))`: ilk argüman `K<?, metin>`, ikincisi `K<tam64, ?>`. Bilinen terim bağlar, `?` bağlamaz; tür bütünüyle
+@@ -28062,8 +28079,7 @@ işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v:
      t = tam_birlik(p, g, t);
      eğer metin_icerir(t, "?") ve (metin_baslar(t, "?") == yanlış) ve (dizi_al(p.a_tk, v) != TK_LAMBDA) {
          değişken oz: metin = tam_dogal(p, v);

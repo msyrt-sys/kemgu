@@ -174,6 +174,11 @@ def duzenle(c):
     c.bekle(b'DUZENLE 1 TEK 2 TUMU\n')
     c.yaz(b'2\n')
     c.bekle(b'DUZENLE DEGISEN 1\n')
+    # Sığmayan metin boş sayılsaydı eşleşen her yer silinirdi. Backspace çok baytlı harfi bütün siler.
+    c.yaz('\x17İş\n'.encode()+b'k'*257+b'\n')
+    assert b'DUZENLE DEGISEN' not in c.bekle(b'DUZENLE METIN UZUN\n')
+    c.yaz('\x06İşç\x7f\n'.encode())
+    assert b'DUZENLE BULUNAMADI' not in c.bekle(b'DUZENLE SATIR ')
     c.yaz(b'\x13')
     c.bekle(b'DUZENLE KAYDEDILDI\n')
     c.yaz(b'\x14')

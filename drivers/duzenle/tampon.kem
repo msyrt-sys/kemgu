@@ -1,5 +1,5 @@
 // Konumlar UTF-8 bayt sınırlarıdır. Görünümün satır ve sütunları karakter sayar.
-kullan drivers::girdi::secim::{ MetinSecimi, secim_sozcuk_mu };
+kullan drivers::girdi::secim::{ MetinSecimi, secim_sozcuk_mu, secim_isaret_mi };
 genel yapı DuTampon {
     genel veri: Dizi<dtam8>; genel boy: tam32; genel yer: tam32; genel ust: tam32; genel sol: tam32; genel kirli: mantıksal;
     satirlar: Dizi<tam32>; satir_adet: tam32;
@@ -19,15 +19,29 @@ genel işlev du_geri(t: &değişken DuTampon,i: tam32) -> tam32 {
     değişken j: tam32 = i-1;
     iken j > 0 ve (du_bayt(t,j)&192) == 128 { j=j-1; } ver j;
 }
-işlev du_sozcuk_mu(t: &değişken DuTampon,i: tam32) -> mantıksal {
+// Sınıflandırılan Latin harfleri ve birleşen işaretler en çok iki UTF-8 baytı taşır.
+işlev du_kisa_kod(t: &değişken DuTampon,i: tam32) -> tam32 {
+    eğer i>=t.boy { ver -1; }
     değişken k: tam32=du_bayt(t,i);
-    // Sınıflandırılan Latin harfleri en çok iki UTF-8 baytı taşır.
-    eğer k>=194 ve k<=223 ve i+1<t.boy {
-        değişken b: tam32=du_bayt(t,i+1);
-        eğer (b&192)!=128 { ver yanlış; }
-        k=((k&31)<<6)|(b&63);
-    } değilse eğer k>=128 { ver yanlış; }
-    ver secim_sozcuk_mu(k);
+    eğer k<128 { ver k; }
+    eğer k<194 veya k>223 veya i+1>=t.boy { ver -1; }
+    değişken b: tam32=du_bayt(t,i+1);
+    eğer (b&192)!=128 { ver -1; }
+    ver ((k&31)<<6)|(b&63);
+}
+işlev du_sozcuk_mu(t: &değişken DuTampon,i: tam32) -> mantıksal { ver secim_sozcuk_mu(du_kisa_kod(t,i)); }
+işlev du_isaret_mi(t: &değişken DuTampon,i: tam32) -> mantıksal { ver secim_isaret_mi(du_kisa_kod(t,i)); }
+// İmleç adımı: harf, ardındaki birleşen işaretlerle birlikte. Satır sonu işaret almaz.
+genel işlev du_harf_ileri(t: &değişken DuTampon,i: tam32) -> tam32 {
+    değişken j: tam32=du_ileri(t,i);
+    eğer i<t.boy ve du_bayt(t,i)==10 { ver j; }
+    iken du_isaret_mi(t,j) { j=du_ileri(t,j); }
+    ver j;
+}
+genel işlev du_harf_geri(t: &değişken DuTampon,i: tam32) -> tam32 {
+    değişken j: tam32=du_geri(t,i);
+    iken j>0 ve du_isaret_mi(t,j) ve du_bayt(t,j-1)!=10 { j=du_geri(t,j); }
+    ver j;
 }
 genel işlev du_imlec_sozcugu(t: &değişken DuTampon,i: tam32) -> MetinSecimi {
     eğer i<0 veya i>=t.boy veya du_bayt(t,i)==10 { ver MetinSecimi {bas:i,son:i}; }

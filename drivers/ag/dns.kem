@@ -3,6 +3,11 @@ kullan drivers::ag::ipv6::{ ip6_adres_oku };
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
 genel yapı DnsKayit { genel kod: tam32; genel bas: tam32; genel ttl: tam64; }
 genel yapı DnsA { genel kod: tam32; genel adres: tam64; genel ttl: tam64; }
+// Yanıt yalnız süren sorguya (sonuc -11) ve onun rastgele kapısına aittir. Sorgu bitince
+// kapı 0 olur; kapı 0'a gelen datagram hiçbir sorguyla eşleşmez.
+genel işlev dns_yanit_bekler(sonuc: tam32,kapi: tam32,sunucu: tam64,kaynak: tam64,sp: tam32,dp: tam32) -> mantıksal {
+    ver sonuc== -11 ve kapi!=0 ve dp==kapi ve sp==53 ve kaynak==sunucu;
+}
 genel işlev dns_sunucu_sec(kira_ilk: tam64,kira_ikinci: tam64,elle_ilk: tam64,elle_ikinci: tam64,deneme: tam32) -> tam64 {
     değişken ilk: tam64=kira_ilk;
     değişken ikinci: tam64=kira_ikinci;

@@ -36,19 +36,25 @@ PrintScreen iletmeyen klavyede **Super+F12** ekranı,
 ## 1. Terminal ve kabuk
 
 [Terminal](ilk_gun.md#terminal) yazdıklarını ve yanıtları gösteren penceredir.
-Kabuk komutu yorumlar. Her satırı yazdıktan sonra **Enter** tuşuna bas.
-`>` işaretini yazma. Altındaki satır beklenen yanıttır.
+Her satırı yazdıktan sonra **Enter** tuşuna bas. `>` işaretini yazma.
+Altındaki satırlar beklenen yanıttır.
 
-```oturum
-> yardim pwd
-pwd çalışma dizinini gösterir.
+```terminal
 > echo merhaba
 merhaba
+> yardim
+Komutlar: pwd cd echo ls calistir ssh indir
+Pano: Ctrl+C ve Ctrl+V
+Seri kabukta yardım için yardim pwd yaz.
+Super+F1 genel yardımı açar. Esc kapatır.
 ```
+
+Bu pencere yalnız `Komutlar:` satırındaki komutları tanır.
 
 Şimdi `pwd` yaz. Sonuç açık klasöre göre değişir. **PgUp** ile
 geçmişi gör, **PgDn** ile geri dön. [Komut dizini](komutlar.md)
-ile tek tek komutların yazımına bakabilirsin.
+bu pencerenin değil, ondan büyük olan seri kabuğun komutlarını anlatır.
+Seri kabuk, bilgisayara seri hattan bağlanınca gelen ekrandır.
 
 ## 2. Dosyalar
 
@@ -76,7 +82,8 @@ Resim yoksa sonraki adımla devam edebilirsin.
 
 [Ayarlar](ilk_gun.md#ayarlar) içinde **F2** ile yazı boyutunu değiştir.
 **F3** ile karşıtlığı artır. Açık renklerin ve harflerin görünümünü
-karşılaştır. Başlangıçtaki temaya dönmek için aynı tuşa yeniden bas.
+karşılaştır. Aynı tuşa yeniden basınca Normal tema gelir.
+Daha önce Koyu veya Açık tema kullanıyorsan onu Tema satırından yeniden seç.
 
 **F10** ile arayüzü %100, %150, %200 ve %125 arasında değiştir.
 Kurulu sistemde “Ayar kaydedildi” mesajından sonra yeniden başlat.

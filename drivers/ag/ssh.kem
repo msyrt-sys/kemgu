@@ -135,11 +135,13 @@ genel işlev ssh_kexinit_kip(cerez: Dizi<dtam8>,sifre: metin,mac: metin) -> Dizi
     ver ssh_kexinit_liste(cerez,sifre,mac,"curve25519-sha256,curve25519-sha256@libssh.org","ssh-ed25519");
 }
 // OpenSSH PROTOCOL 1.10. İstemci sıkı değişimi yalnız ilk KEXINIT'te duyurur (Terrapin, CVE-2023-48795).
-genel işlev ssh_kexinit_genis(cerez: Dizi<dtam8>,sifre: metin,mac: metin,ilk: mantıksal) -> Dizi<dtam8> {
+// `ecdsa_once`: known_hosts'ta uçun yalnız ecdsa anahtarı var, konak anahtarı türlerinde o öne alınır.
+genel işlev ssh_kexinit_genis(cerez: Dizi<dtam8>,sifre: metin,mac: metin,ilk: mantıksal,ecdsa_once: mantıksal) -> Dizi<dtam8> {
     değişken kex: metin="curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256";
     eğer ilk { kex="curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,kex-strict-c-v00@openssh.com"; }
-    ver ssh_kexinit_liste(cerez,sifre,mac,kex,
-        "ssh-ed25519,ecdsa-sha2-nistp256");
+    değişken konak: metin="ssh-ed25519,ecdsa-sha2-nistp256";
+    eğer ecdsa_once { konak="ecdsa-sha2-nistp256,ssh-ed25519"; }
+    ver ssh_kexinit_liste(cerez,sifre,mac,kex,konak);
 }
 genel işlev ssh_kexinit(cerez: Dizi<dtam8>) -> Dizi<dtam8> {
     ver ssh_kexinit_kip(cerez,"aes128-ctr","hmac-sha2-256");
@@ -170,7 +172,8 @@ işlev ssh_liste_gecerli(b: Dizi<dtam8>, bos_olabilir: mantıksal) -> mantıksal
     ver onceki!=44;
 }
 
-genel işlev ssh_kex_sec_genis(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal, p256: mantıksal) -> sonuç<SshAnlasma,metin> {
+// `ecdsa_once` duyurulan KEXINIT'tekiyle aynı olmalı: seçim istemcinin sırasına göredir.
+genel işlev ssh_kex_sec_genis(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıksal, p256: mantıksal, ecdsa_once: mantıksal) -> sonuç<SshAnlasma,metin> {
     eğer dizi_boyut(b)<62 veya oku_u8(b,0)!=20 { ver hata("SSH KEXINIT eksik veya hatalı"); }
     değişken s: SshOkuyucu=SshOkuyucu {b:b,konum:17};
     değişken listeler: Dizi<Dizi<dtam8>> =dizi_olustur(10);
@@ -191,7 +194,8 @@ genel işlev ssh_kex_sec_genis(b: Dizi<dtam8>, chacha: mantıksal, aes: mantıks
     değişken konak: metin="ssh-ed25519";
     değişken kex_p256: mantıksal=p256 ve değil ssh_liste(listeler[0],kex);
     eğer kex_p256 { kex="ecdh-sha2-nistp256"; }
-    değişken konak_p256: mantıksal=p256 ve değil ssh_liste(listeler[1],konak);
+    değişken konak_p256: mantıksal=p256 ve ssh_liste(listeler[1],"ecdsa-sha2-nistp256")
+        ve (ecdsa_once veya değil ssh_liste(listeler[1],konak));
     eğer konak_p256 { konak="ecdsa-sha2-nistp256"; }
     eğer değil ssh_liste(listeler[0],kex) veya değil ssh_liste(listeler[1],konak)
         veya değil ssh_liste(listeler[6],"none") veya değil ssh_liste(listeler[7],"none") {
@@ -214,7 +218,7 @@ genel işlev ssh_kex_siki(b: Dizi<dtam8>) -> mantıksal {
 }
 
 genel işlev ssh_kex_sec(b: Dizi<dtam8>,chacha: mantıksal,aes: mantıksal) -> sonuç<SshKip,metin> {
-    eşleş ssh_kex_sec_genis(b,chacha,aes,yanlış) { hata(e)=>{ver hata(e);} tamam(a)=>{ver tamam(a.kip);} }
+    eşleş ssh_kex_sec_genis(b,chacha,aes,yanlış,yanlış) { hata(e)=>{ver hata(e);} tamam(a)=>{ver tamam(a.kip);} }
 }
 
 genel işlev ssh_kex_uyumlu(b: Dizi<dtam8>) -> mantıksal {

@@ -24,13 +24,14 @@ VERILER = {
     'dongu.ks': 'için x içinde bir iki { echo $x }\neğer koşul -f son\necho dosya\nson\n'.encode(),
     'eksik.ks': 'echo calismamali\neğer cd /\n'.encode(),
     'dur.ks': b'echo bas\ncd /bulunmaz\necho son\n',
+    'sozcuk.ks': 'echo "1 << 2"\niçin f içinde "a b" c { echo $f }\necho \'$1\' "$1"\n'.encode(),
 }
 HAZIR = b'KABUK_HAZIR\n'
 
 
 def paket(w, d, arm):
     dosya = {'surec108.elf': zincir_elf(w, d, arm=arm)}
-    for ad in ('sunucu', 'echo', 'wc', 'hesap', 'kedi'):
+    for ad in ('sunucu', 'echo', 'wc', 'hesap', 'kedi', 'grep'):
         elf = w/f'{ad}.elf'
         derle(d, Path(f'test/kullanici/{ad}.kem'), elf, arm=arm)
         dosya[elf.name] = elf.read_bytes()
@@ -106,6 +107,8 @@ def dene(w, n, s, q, c=None):
     assert komut('ag ayarla 10.0.2.15/24 10.0.2.2') == b'AG AYAR OK\n'
     ilk = None if arm else c.bos_cerceve()
     sonuc = liste(komut) if n == 4 else []
+    for k, hedef in IKAME if n == 4 and not arm else ():
+        assert komut(k) == (hedef+'\n').encode(), (k, komut(k))
     if not arm and n == 4:
         # ag_dns_s_kur, ilk başarılı yüklemede bir kez beş çerçeve ayırır.
         # İkinci açılışta yeni çerçeve alınmamalı. Süreçlere kayıp payı verme.
@@ -193,8 +196,31 @@ KOMUTLAR = OTURUM + [
     ('wc -l < son', '2'), ('wc -c < son', '8'), ('echo son | wc -c', '4'),
     ('cd /eksik || echo toparla', 'toparla'), ('echo sol && echo sag', 'sol\nsag'),
     ('echo ilk &&', 'HATA eksik zincir komutu'), ('echo son ;', 'son'),
+    # Ortak sözcük kuralı: tırnak, kaçış, genişletme, joker ve yollar.
+    (r'echo "a\" ; sil son"', 'a" ; sil son'), (r'echo a\;b ; echo iki', 'a;b\niki'),
+    (r'''echo '$SAY' \$SAY "$SAY"''', '$SAY $SAY uc'), ('echo a   b "c   d"', 'a b c   d'),
+    ('ayarla AD="bir  iki"', ''), ('echo $AD', 'bir iki'), ('echo "$AD"', 'bir  iki'), ('echo "$AD" | cat', 'bir  iki'),
+    ('mkdir "yeni klasor"', ''), ('yaz "yeni klasor/a b.txt" icerik', ''), ('cat "yeni klasor/a b.txt"', 'icerik'),
+    (r"cp 'yeni klasor/a b.txt' yeni\ klasor/c.txt", ''), ('mv "yeni klasor/c.txt" "yeni klasor/d e.txt"', ''),
+    ('echo "yeni klasor"/*.txt', 'yeni klasor/a b.txt yeni klasor/d e.txt'), ('cat < "yeni klasor/d e.txt" | wc -c', '6'),
+    ('echo a > "bos luk"', ''), ('cat "bos luk"', 'a'), ('cat ""', 'HATA bulunamadi'),
+    ('echo "dizin/*.txt"', 'dizin/*.txt'), ("echo 'dizin/*.txt' | cat", 'dizin/*.txt'), ('echo dizin/"a".*', 'dizin/a.txt'),
+    ('yaz desen.txt x*y', ''), ('yaz xabc bos', ''), ('grep "x*" desen.txt | cat', 'x*y'),
+    ('kosul "a b" = "a b" && echo esit', 'esit'), ('kosul "$YOK" = "" && echo bos', 'bos'),
+    ('''takma sel='echo "merhaba $1"' ''', ''), ('sel "iki  kelime"', 'merhaba iki  kelime'),
+    ('echo "a & b" "c &"', 'a & b c &'), ('durum "{" { "{") echo ac; *) echo yok; }', 'ac'),
+    ('echo "kapanmadi', 'HATA tirnak kapanisi eksik'),
+    ('calistir veri/sozcuk.ks "bir iki"', '1 << 2\na b\nc\n$1 bir iki'),
     ('cd yeni', ''), ('pwd', '/ev/yeni'), ('cat iki', 'ilk\nson'),
     ('cd ..', ''), ('pwd', '/ev'), ('ps', ''), ('isler', ''),
+]
+
+
+# ARM64 kabuğunda komut ikamesi yoktur.
+IKAME = [
+    ('echo $(echo ")") ; echo son', ')\nson'), ('echo $(echo "(")', '('), ("echo '$(pwd)'", '$(pwd)'), (r'echo \$(pwd', '$(pwd'),
+    ('echo "$(echo "a  b")"', 'a  b'), ('echo $(echo "a  b")', 'a b'), ('echo "$(echo "a;b")"', 'a;b'), ('echo "$((2+3))"', '5'),
+    ("echo $(echo '$SAY')", '$SAY'), ('kosul "$(echo a b)" = "a b" && echo esit', 'esit'),
 ]
 
 

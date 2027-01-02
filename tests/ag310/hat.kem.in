@@ -1,0 +1,20 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+// Sanal tel: her yönde en çok 512 çerçeve, sabit gecikme. Zaman yalnız döngüyle ilerler.
+sabit HAT_ADET: tam32=512;
+yapı Hat { veri: Dizi<dtam8>; boy: Dizi<tam32>; an: Dizi<tam64>; bas: tam32; son: tam32; }
+işlev hat_yeni() -> Hat {
+    değişken boy: Dizi<tam32> = []; değişken an: Dizi<tam64> = [];
+    iken dizi_boyut(boy)<HAT_ADET { dizi_ekle(boy,0); dizi_ekle(an,0 olarak tam64); }
+    ver Hat {veri:bayt_sifir(HAT_ADET*1600),boy:boy,an:an,bas:0,son:0};
+}
+işlev hat_koy(h: &değişken Hat,b: Dizi<dtam8>,n: tam32,t: tam64) {
+    eğer h.son-h.bas>=HAT_ADET { ver; }
+    değişken i: tam32=h.son%HAT_ADET;
+    ag_kopyala(h.veri,i*1600,b,0,n); dizi_yaz(h.boy,i,n); dizi_yaz(h.an,i,t); h.son=h.son+1;
+}
+işlev hat_al(h: &değişken Hat,b: Dizi<dtam8>,t: tam64) -> tam32 {
+    eğer h.bas==h.son veya dizi_al(h.an,h.bas%HAT_ADET)>t { ver 0; }
+    değişken i: tam32=h.bas%HAT_ADET; h.bas=h.bas+1;
+    ag_kopyala(b,0,h.veri,i*1600,dizi_al(h.boy,i)); ver dizi_al(h.boy,i);
+}

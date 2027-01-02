@@ -62,7 +62,7 @@ genel işlev e1k_adim(s: &değişken E1kKurulum,y: GcYanit) -> GcIstek {
         25 => { ver GcIstek::Yaz32(1040,6297610); }
         26 => { ver GcIstek::Yaz32(1024,262394); }
         27 => { ver GcIstek::Yaz32(256,67141634); }
-        28 => { ver GcIstek::Oku32(192); }
+        28 => { eğer s.model==3 { s.bekleme=0; s.sira=33; } ver GcIstek::Oku32(192); }
         29 => {
             eğer s.model!=3 { ver GcIstek::Bitti; }
             // 82576 sıfırlamasından sonra PHY 1'de otomatik görüşmeyi yeniden başlat.
@@ -77,6 +77,13 @@ genel işlev e1k_adim(s: &değişken E1kKurulum,y: GcYanit) -> GcIstek {
             s.sira=30; ver GcIstek::Bekle(100);
         }
         32 => { s.sira=23; ver GcIstek::Yaz32(10252,33554434); }
+        // 82576 ve I210 kılavuzu, alma başlatma: kuyruk göstergesi RXDCTL.ENABLE 1 okunmadan
+        // artırılmaz. Adım 15'in yazısı kaybolabilir; kuyruk açılınca yinelenir.
+        33 => { ver GcIstek::Oku32(10280); }
+        34 => {
+            eğer (y.deger&33554432)==0 ve s.bekleme<100 { s.bekleme=s.bekleme+1; s.sira=33; ver GcIstek::Bekle(100); }
+            s.sira=29; ver GcIstek::Yaz32(10264,(E1K_ADET-1) olarak tam64);
+        }
         _ => { ver GcIstek::Bitti; }
     }
 }

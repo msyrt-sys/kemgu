@@ -204,7 +204,7 @@ Ne yapar: Sol-fold uygular. `baslangic` değerinden başlayıp her elemana `op(b
 
 Örnek:
 ```kemgu-govde
-indirgeme_tam([1, 2, 3], 0, |a: tam32, b: tam32| a + b);  // ((0+1)+2)+3 = 6
+indirgeme_tam([1, 2, 3], 0, |a: tam32, b: tam32| a + b);  // 6 (((0+1)+2)+3)
 ```
 
 Kenar durum: Boş dizide `baslangic` doğrudan döner.
@@ -373,7 +373,7 @@ Ne yapar: Her elemana `f` uygular ve yeni bir `Dizi<U>` döner. `T` ve `U`, `f`'
 
 Örnek:
 ```kemgu-govde
-harita([1, 2, 3], |x: tam32| x * 10);  // yeni Dizi<tam32>: [10, 20, 30]
+harita([1, 2, 3], |x: tam32| x * 10);  // [10, 20, 30] (yeni dizi)
 ```
 
 Kenar durum: Boş dizide boş `Dizi<U>` döner.
@@ -388,7 +388,7 @@ Ne yapar: Predicate'i karşılayan elemanları yeni bir `Dizi<T>`'de toplar.
 
 Örnek:
 ```kemgu-govde
-filtre([1, 2, 3, 4], |x: tam32| x > 2);  // yeni Dizi<tam32>: [3, 4]
+filtre([1, 2, 3, 4], |x: tam32| x > 2);  // [3, 4] (yeni dizi)
 ```
 
 Kenar durum: Hiçbir eleman karşılamazsa veya girdi boşsa boş `Dizi<T>` döner.
@@ -403,7 +403,7 @@ Ne yapar: Sol-fold (birikim). `baslangic`'tan başlayıp her elemana `op(birikim
 
 Örnek:
 ```kemgu-govde
-indirgeme([1, 2, 3], 0, |a: tam32, b: tam32| a + b);  // toplam
+indirgeme([1, 2, 3], 0, |a: tam32, b: tam32| a + b);  // 6 (toplam)
 ```
 
 Kenar durum: Boş dizide `baslangic` doğrudan döner.

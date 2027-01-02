@@ -65,7 +65,7 @@ def konuk(w, ad, kaynak):
     bas = s.index('işlev av_tek_komut(')
     son = s.index('\nişlev ', bas + 1)
     komut = s[bas:son]
-    yer = 'değişken cmd: metin=kd_bas('
+    yer = 'değişken cmd: metin=kb_coz(kd_bas('
     satir = next(a for a in komut.splitlines() if yer in a)
     komut = yama(komut, satir, satir + '''
     eğer bm_esit(cmd,"d49yaz") {

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import socket
 import sys
+from time import monotonic, sleep
 
 from ag_arac_kahin import komut
 from bekle import bekle
@@ -74,7 +75,12 @@ def kos(w):
                     assert (veri := al(es)) == yuk(i), (i, len(veri))
                 for i, es in enumerate(esler):
                     es.sendall(yuk(i)[::-1][:4096])
-                for i, es in enumerate(esler):
+                # Altıncı bağda eş 17 sn susar: yarı kapatma, okuma ucunu FIN_WAIT_2
+                # süresine (15 sn) bağlamamalı.
+                gec = monotonic()+17
+                for i, es in sorted(enumerate(esler), key=lambda x: x[0] == 6):
+                    if i == 6:
+                        sleep(max(0, gec-monotonic()))
                     es.sendall(yuk(i)[::-1][4096:])
                     es.shutdown(socket.SHUT_WR)
 

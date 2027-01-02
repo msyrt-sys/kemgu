@@ -106,20 +106,27 @@ sıfır() -> T	ayrılmış	kurucular
 tam_metin(tam64) -> metin	normal	metinler
 tamam(T) -> sonuç<T,H>	anahtar	kurucular esleme
 tekkez_olustur(T) -> tekkez<T>	ayrılmış	kurucular
-vektor_buyuk(V, V) -> M	ayrılmış	dizi
-vektor_doldur(T) -> V	ayrılmış	dizi
-vektor_eleman(V, tam32) -> T	ayrılmış	dizi
-vektor_eleman_yerlestir(V, tam32, T) -> V	ayrılmış	dizi
+vektor_alt(vektör<T,N>) -> vektör<T,N/2>	bağlamsal	vektor-serit
+vektor_birlestir(V, V) -> vektör<T,2N>	bağlamsal	vektor-serit
+vektor_bit_say(M) -> tam32	bağlamsal	vektor-serit
+vektor_buyuk(V, V) -> M	ayrılmış	dizi vektor-serit
+vektor_doldur(T) -> V	ayrılmış	dizi vektor-serit
+vektor_eleman(V, tam32) -> T	ayrılmış	dizi vektor-serit
+vektor_eleman_yerlestir(V, tam32, T) -> V	ayrılmış	dizi vektor-serit
 vektor_esit(V, V) -> M	ayrılmış	dizi
+vektor_karistir(V, i0, …) -> V	bağlamsal	vektor-serit
 vektor_kucuk(V, V) -> M	ayrılmış	dizi
+vektor_maske(M) -> dtam64	bağlamsal	vektor-serit
 vektor_max(V) -> T	ayrılmış	dizi
 vektor_min(V) -> T	ayrılmış	dizi
 vektor_sakla(&değişken Dizi<T>, tam32, V) -> boş	ayrılmış	dizi
 vektor_sec(M, V, V) -> V	ayrılmış	dizi
+vektor_tablo(vektör<dtam8,16>, vektör<dtam8,16>) -> vektör<dtam8,16>	bağlamsal	vektor-serit
 vektor_topla(V) -> T	ayrılmış	dizi
+vektor_ust(vektör<T,N>) -> vektör<T,N/2>	bağlamsal	vektor-serit
 vektor_ve_azalt(M) -> mantıksal	ayrılmış	dizi
 vektor_veya_azalt(M) -> mantıksal	ayrılmış	dizi
-vektor_yukle(Dizi<T>, tam32) -> V	ayrılmış	dizi
+vektor_yukle(Dizi<T>, tam32) -> V	ayrılmış	dizi vektor-serit
 yaz_bayt(tam32) -> boş	normal	girdi-cikti
 yaz_karakter(karakter) -> boş	normal	girdi-cikti
 yaz_onaltilik(dtam64) -> boş	normal	girdi-cikti
@@ -133,6 +140,6 @@ yazdir_karakter(karakter) -> boş	normal	girdi-cikti
 yazdir_metin(metin) -> boş	normal	girdi-cikti metinler ham-bellek dosya donusum kurucular kopya-sonucu soket
 yazdir_onaltilik(dtam64) -> boş	normal	girdi-cikti
 yazdir_satir() -> boş	normal	girdi-cikti
-yazdir_tam(tam32) -> boş	normal	girdi-cikti ayristir dosya dizi kurucular esleme soket
-yazdir_tam64(tam64) -> boş	normal	girdi-cikti ayristir dosya
+yazdir_tam(tam32) -> boş	normal	girdi-cikti ayristir dosya dizi vektor-serit kurucular esleme soket
+yazdir_tam64(tam64) -> boş	normal	girdi-cikti ayristir dosya vektor-serit
 yetki_olustur(tam16, tam16) -> yetki<R>	ayrılmış	kurucular soket

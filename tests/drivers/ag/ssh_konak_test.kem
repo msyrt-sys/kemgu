@@ -1,4 +1,7 @@
-kullan drivers::ag::ssh_konak::{ ssh_konak_gecerli, ssh_konak_etiket, ssh_konak_parmak_izi, ssh_konak_satiri, ssh_konak_kayit };
+kullan drivers::ag::ssh_konak::{ ssh_konak_gecerli, ssh_konak_etiket, ssh_konak_parmak_izi, ssh_konak_satiri, ssh_konak_kayit,
+    ssh_konak_ecdsa_once };
+kullan drivers::ag::ssh_konak_ozet::{ ssh_konak_hmac };
+kullan drivers::uygulama::ozet::{ ozet_b64_kodla };
 kullan drivers::ag::ssh::{ ssh_metin, ssh_dize_ekle };
 kullan drivers::ortak::bayt::{ imza_esit };
 
@@ -8,6 +11,25 @@ işlev anahtar(tur: metin,govde: metin) -> Dizi<dtam8> {
     ver b;
 }
 işlev ekle(b: Dizi<dtam8>,m: Dizi<dtam8>) { için x: m { dizi_ekle(b,x); } }
+
+// `adlar` alanı k anahtarını taşırken `ad` için sonuç.
+işlev satirda(adlar: metin,ad: metin,k: Dizi<dtam8>) -> tam32 { ver ssh_konak_kayit(ssh_konak_satiri(adlar,k),ad,k); }
+
+işlev hmac_sina() -> mantıksal {
+    // RFC 2202 §3, 1. ve 2. sınama.
+    değişken tuz: Dizi<dtam8> =[];
+    iken dizi_boyut(tuz)<20 { dizi_ekle(tuz,11 olarak dtam8); }
+    eğer değil imza_esit(ozet_b64_kodla(ssh_konak_hmac(tuz,"Hi There")),0,"thcxhlUFcmTii8C2+zeMjvFGvgA=") { ver yanlış; }
+    eğer değil imza_esit(ozet_b64_kodla(ssh_konak_hmac(ssh_metin("Jefe"),"what do ya want for nothing?")),0,
+        "7/zfauXrL6LSdBbV8YTfnCWafHk=") { ver yanlış; }
+    // 0..130 baytlık iletiler: her sonuç sonrakinin tuzudur. Beklenen değer Python hmac'ten.
+    değişken i: tam32=0;
+    iken i<20 { tuz[i]=i olarak dtam8; i=i+1; }
+    değişken m: metin="";
+    i=0;
+    iken i<131 { tuz=ssh_konak_hmac(tuz,m); m=metin_birlestir(m,"a"); i=i+1; }
+    ver imza_esit(ozet_b64_kodla(tuz),0,"AWreYRXrsOpa4kjunE7ZmS6VBxE=");
+}
 
 işlev main() -> tam32 {
     değişken ad: metin=ssh_konak_etiket("Spark.Local",2222);
@@ -44,5 +66,30 @@ işlev main() -> tam32 {
     için m: ["ev","ev ssh-ed25519","ev ssh-ed25519 A","ev ecdsa-sha2-nistp256 AAAAC3NzaC1lZDI1NTE5AAAAA2Jpcg=="] {
         eğer ssh_konak_kayit(ssh_metin(m),"ev",k2)!= -1 { ver 14; }
     }
+    // Desenler: beklenenler ssh-keygen -F ile aynı.
+    için m: ["*","E?","EV","e*v*","e**","!!ev,ev",",ev","!baska,*","yok,?v"] { eğer satirda(m,"ev",k)!=1 { ver 15; } }
+    için m: ["!ev,*","*,!ev","*,!E?","!baska","*.ev","???","ev?","e","#ev,ev","!!ev","","[ev]:22"] {
+        eğer satirda(m,"ev",k)!=0 { ver 16; }
+    }
+    eğer satirda("[*.EV]:22?2","[a.ev]:2222",k)!=1 veya satirda("ev,*.ev","[ev]:2222",k)!=0 { ver 17; }
+    eğer değil hmac_sina() { ver 18; }
+    // ssh-keygen -H çıktısı: "ev" ve "[ev]:2222".
+    değişken karma: metin="|1|b5DJFDL6dNVWWGl1q8EbSTfMHUc=|NvdmxsgQBJcxs3OK7MfqONi/NjA=";
+    eğer satirda(karma,"ev",k)!=1 veya satirda(karma,"[ev]:2222",k)!=0 { ver 19; }
+    eğer satirda("|1|g27o5ohQNXfuPRlLIOY8WGy3qMw=|/UlV3TJCTLyId/CD0+U+cHhwpqM=","[ev]:2222",k)!=1 { ver 20; }
+    eğer satirda("|1|AAAA|BBBB","ev",k)!= -5 veya satirda(metin_birlestir(karma,",ev"),"ev",k)!= -5 { ver 21; }
+    // İşaretler.
+    eğer satirda("@revoked e*","ev",k)!= -3 veya satirda("@revoked baska","ev",k)!=0 { ver 22; }
+    eğer satirda("@cert-authority ev","ev",k)!= -4 veya satirda("@baska ev","ev",k)!= -5 { ver 23; }
+    satir=ssh_konak_satiri("ev",k);
+    ekle(satir,ssh_konak_satiri("@revoked *",k2));
+    eğer ssh_konak_kayit(satir,"ev",k)!=1 veya ssh_konak_kayit(satir,"ev",k2)!= -3 { ver 24; }
+    // Tür tercihi yalnız işaretsiz ve uyan satırlardan.
+    satir=ssh_konak_satiri("e?",ec);
+    ekle(satir,ssh_konak_satiri("@revoked *",k));
+    ekle(satir,ssh_konak_satiri("baska",k));
+    eğer değil ssh_konak_ecdsa_once(satir,"ev") veya ssh_konak_ecdsa_once(satir,"yok") { ver 25; }
+    ekle(satir,ssh_konak_satiri("*",k));
+    eğer ssh_konak_ecdsa_once(satir,"ev") { ver 26; }
     ver 0;
 }

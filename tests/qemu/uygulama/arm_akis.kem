@@ -1,0 +1,106 @@
+// [D-1813, D-1814] Boru ve yazma akışı sözleşmesi. Beklenen sayılar arm_vfs_kahin.py içindedir.
+işlev aa_de(ad: metin,v: tam64) {
+    kag_satir(metin_birlestir(metin_birlestir(metin_birlestir("AA ",ad)," "),tam_metin(v)));
+}
+// Yazan uyuyakalınca boru dolar. Sonra küçük parçalarla boşaltılır ya da hiç okunmadan kapatılır.
+işlev aa_akit(argc: tam64,argv: tam64,kapat: mantıksal) -> tam64 { güvensiz {
+    değişken p: tam64=malloc(1024) olarak tam64;
+    eğer p==0 veya sis_boru(p)<0 { ver 1; }
+    değişken oku: tam64=sis_alan(p,0); değişken yaz: tam64=sis_alan(p,1);
+    değişken a: *tam64=(p+16) olarak *tam64; *a=-1; a=(p+24) olarak *tam64; *a=yaz;
+    değişken i: tam64=3;
+    iken i<argc ve i<10 { a=(p+32+(i-3)*8) olarak *tam64; *a=sis_alan(argv,i); i=i+1; }
+    a=(p+32+(i-3)*8) olarak *tam64; *a=0;
+    değişken pid: tam64=sis_baslat_eslemeli(sis_argv(argv,2),p+32,p+16);
+    eğer pid<1 { ver 2; }
+    sis_kapat(yaz); sis_uyu(400);
+    değişken toplam: tam64=0; değişken ozet: tam64=0; değişken n: tam64=1;
+    iken n>0 ve değil kapat {
+        n=sis_oku(oku,p+128,700); i=0;
+        iken i<n { ozet=(ozet*31+(sis_bayt_al(p+128+i) olarak tam64))%1000000007; i=i+1; }
+        // İlk okumalardan sonra yazan uyanıp dolu boruyla karşılaşsın.
+        eğer n>0 { toplam=toplam+n; eğer toplam<12000 { sis_uyu(5); } }
+    }
+    eğer kapat { sis_kapat(oku); }
+    a=(p+112) olarak *tam64; *a=-99; a=(p+120) olarak *tam64; *a=-99;
+    eğer sis_bekle(pid,p+112)<0 { ver 3; }
+    aa_de("toplam",toplam); aa_de("ozet",ozet); aa_de("durum",sis_alan(p,14)); aa_de("cikis",sis_alan(p,15));
+    ver 0;
+} }
+// Çocuk bayt bayt yazar, ebeveyn okuyup hemen yeniden bekler. Süre tıkla sayılır.
+işlev aa_hiz(ben: metin) -> tam64 { güvensiz {
+    değişken p: tam64=malloc(1024) olarak tam64;
+    eğer p==0 veya sis_boru(p)<0 { ver 1; }
+    değişken oku: tam64=sis_alan(p,0); değişken yaz: tam64=sis_alan(p,1);
+    değişken a: *tam64=(p+16) olarak *tam64; *a=-1; a=(p+24) olarak *tam64; *a=yaz;
+    a=(p+32) olarak *tam64; *a=sis_metin_adres("baytlar"); a=(p+40) olarak *tam64; *a=0;
+    değişken pid: tam64=sis_baslat_eslemeli(ben,p+32,p+16);
+    eğer pid<1 { ver 2; }
+    sis_kapat(yaz);
+    değişken toplam: tam64=0; değişken bas: tam64=sis_tik();
+    değişken n: tam64=sis_oku(oku,p+128,700);
+    iken n>0 { toplam=toplam+n; n=sis_oku(oku,p+128,700); }
+    aa_de("okunan",toplam); aa_de("tik",sis_tik()-bas);
+    ver sis_bekle(pid,p+112);
+} }
+işlev aa_parca() -> tam64 { güvensiz {
+    değişken p: tam64=malloc(8192) olarak tam64;
+    eğer p==0 veya sis_boru(p)<0 { ver 1; }
+    değişken oku: tam64=sis_alan(p,0); değişken yaz: tam64=sis_alan(p,1);
+    değişken k: tam64=0;
+    iken k<8000 { sis_bayt_koy(p+64+k,(k%251) olarak tam32); k=k+1; }
+    değişken adet: tam64=0; değişken r: tam64=30;
+    iken r==30 { r=sis_yaz(yaz,p+64,30); eğer r==30 { adet=adet+1; } }
+    aa_de("adet",adet); aa_de("dolu",r);
+    aa_de("sigan",sis_yaz(yaz,p+64,16)); aa_de("bir",sis_yaz(yaz,p+64,1));
+    aa_de("oku",sis_oku(oku,p+64,29)); aa_de("dar",sis_yaz(yaz,p+64,30)); aa_de("tam",sis_yaz(yaz,p+64,29));
+    aa_de("bosalt",sis_oku(oku,p+64,8000)); aa_de("bos",sis_oku(oku,p+64,1));
+    aa_de("sayfa",sis_yaz(yaz,p+64,4096)); aa_de("sayfaoku",sis_oku(oku,p+64,8000));
+    // Bölünmezlik 4096 bayta kadardır. Daha büyük yazı sığdığı kadar gider.
+    aa_de("buyuk",sis_yaz(yaz,p+64,5000)); aa_de("buyukoku",sis_oku(oku,p+64,8000));
+    sis_kapat(oku); aa_de("okuyansiz",sis_yaz(yaz,p+64,30));
+    ver 0;
+} }
+işlev aa_sona(yol: metin) -> tam64 { güvensiz {
+    değişken p: tam64=malloc(1024) olarak tam64;
+    değişken fd: tam64=sis_ac(yol,11);
+    eğer p==0 veya fd<3 { ver 1; }
+    değişken i: tam64=0;
+    iken i<1000 { sis_bayt_koy(p+i,65); i=i+1; }
+    aa_de("akis",sis_dosya_akis(fd,2,1024)); aa_de("ilk",sis_yaz(fd,p,1000));
+    aa_de("son",sis_konumla(fd,0,2)); sis_bayt_koy(p,66); aa_de("ek",sis_yaz(fd,p,1));
+    aa_de("geri",sis_konumla(fd,-1,2)); aa_de("simdi",sis_konumla(fd,0,1));
+    sis_bayt_koy(p,67); aa_de("ustune",sis_yaz(fd,p,1));
+    aa_de("eksi",sis_konumla(fd,-1002,2)); aa_de("bas",sis_konumla(fd,0,0));
+    aa_de("bitir",sis_dosya_akis(fd,3,0)); aa_de("diskson",sis_konumla(fd,0,2));
+    aa_de("kapat",sis_kapat(fd));
+    ver 0;
+} }
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc<2 { ver 9; }
+    değişken k: metin=sis_argv(argv,1);
+    eğer kag_esit(k,"akit") ve argc>2 { ver aa_akit(argc,argv,yanlış); }
+    eğer kag_esit(k,"kapat") ve argc>2 { ver aa_akit(argc,argv,doğru); }
+    eğer kag_esit(k,"hiz") { ver aa_hiz("/ev/bin/arm_akis.elf"); }
+    eğer kag_esit(k,"baytlar") {
+        değişken i: tam64=0;
+        // Çocuk ebeveynden çok çalışsın ki sıra payı ebeveyne geçsin.
+        iken i<500 {
+            değişken j: tam64=0; değişken x: tam64=i;
+            iken j<20000 { x=(x*31+j)%1000003; j=j+1; }
+            eğer sis_bayt_yaz(1,65+(x%2) olarak tam32)!=1 { ver 4; }
+            i=i+1;
+        }
+        ver 0;
+    }
+    eğer kag_esit(k,"parca") { ver aa_parca(); }
+    eğer kag_esit(k,"sona") ve argc==3 { ver aa_sona(sis_argv(argv,2)); }
+    // Açık dosya varken bağın kaldırılmasını sınar. Arka plan çıktısı seriye gitmez, hazır olduğunu dosya bildirir.
+    eğer kag_esit(k,"tut") ve argc==3 {
+        değişken fd: tam64=sis_ac(sis_argv(argv,2),0);
+        değişken im: tam64=sis_ac("/ev/tutuyor.txt",11);
+        kag_hepsini_yaz(im,sis_metin_adres("evet"),4); sis_kapat(im);
+        iken sis_uyu(10000)==0 { } ver fd;
+    }
+    ver 9;
+}

@@ -1,6 +1,6 @@
 --- a/selfhost/codegen.kem
 +++ b/selfhost/codegen.kem
-@@ -25629,6 +25629,15 @@
+@@ -27956,6 +27956,15 @@ işlev tam_tn(p: &değişken Ayr, kay: tam32, t: metin) -> tam32 {
  // `t` tam tip dizgisidir. Kapanışta yalnız dönüş bağlamdır.
  işlev baglam_alir_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
      eğer (dizi_al(p.a_tk, v) == TK_LAMBDA) veya ic_literal_mi(p, v) veya cagri_adi_mi(p, v, "vektor_yukle") { ver doğru; }
@@ -16,7 +16,7 @@
      ver (dizi_al(p.a_tk, v) == TK_TEKLI) ve (kurucu_dugumu(p, v) >= 0);   // [D-1387] `rd(&[300], &y)`
  }
  işlev baglam_ver(p: &değişken Ayr, v: tam32, t: metin) -> tam32 {
-@@ -25657,6 +25666,27 @@
+@@ -27984,6 +27993,27 @@ işlev generic_arg_bagla(p: &değişken Ayr, idx: tam32, fad: metin, j: tam32) -
      eğer (fg_bul(p, fad) < 0) veya (tn_generic_icerir(p, fn_ptn_bul(p, fad, j)) == yanlış) { ver 0; }
      // `krg(&C2 { a: krg(..) })`: tek argüman, açık tip yok, dizi yok; verilecek bağlam da yok
      eğer (dizi_al(p.a_tk, v) == TK_TEKLI) ve (dizi_al(p.a_cs, idx) == 2) ve (tf_bul(p, idx) < 0) { eğer dizi_literalli_mi(p, v) == yanlış { ver 0; } }
@@ -44,7 +44,7 @@
      ver baglam_ver(p, v, arg_beklenen_tam(p, idx, fad, j, v, yanlış));
  }
  // `v` argümanının (`j`. parametre; metotta `kendin` sayılır) beklenen tam tipi: tip parametrelerini öteki argümanlar bağlar.
-@@ -25670,6 +25700,12 @@
+@@ -27997,6 +28027,12 @@ işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v:
      // Tek argümana başka argümandan kanıt gelmez; kendi kanıtı da yalnız dizi öğelerini birbirine uydurur (iç içe `ca(C2 { a: ca(..) })`de iş büyüyordu).
      değişken gerek: mantıksal = metot veya (dizi_al(p.a_cs, idx) != 2);
      eğer gerek == yanlış { gerek = dizi_literalli_mi(p, v); }
@@ -57,7 +57,7 @@
      eğer (dizi_al(p.a_tk, v) != TK_LAMBDA) ve gerek {
          değişken zayif: mantıksal = metin_icerir(tam_tur(p, v, 0), "?");
          p.tb_guclu = doğru;
-@@ -34902,7 +34938,11 @@
+@@ -37500,7 +37536,11 @@ işlev m4_isaretle(p: &değişken Ayr, deger: tam32, tn: tam32) -> tam32 {
  işlev m4_isaretle_yapi(p: &değişken Ayr, deger: tam32, tn: tam32) -> tam32 {
      eğer (deger < 0) veya (tn < 0) { ver 0; }
      değişken bl: tam32 = ref_literali(p, deger, tn);
@@ -70,9 +70,9 @@
      değişken k: tam32 = dizi_al(p.a_tk, deger);
      değişken kg: tam32 = kapanis_govde_bek(p, deger, tn);
      eğer kg >= 0 {
-@@ -35152,6 +35192,11 @@
-     değişken tk0: tam32 = dizi_al(p.cocuk, cb);   // [D-994] LR-2: dizi lineer (tekkez) eleman içeremez
-     eğer cagri_adi_mi(p, tk0, "tekkez_olustur") veya tam_lin(p, tam_ifade(p, tk0)) { sekil_hata(p, idx, "LR002"); }
+@@ -37756,6 +37796,11 @@ işlev dizi_eleman_kontrol(p: &değişken Ayr, idx: tam32, dbt: tam32, th_el: Di
+         değilse eğer (yapici_mi(p, lc) veya metin_esit(dizi_al(p.a_deg, lc), "hiç")) == yanlış { lo = n; }
+     }
      değişken bek: metin = p.dizi_bek;
 +    // Öteki kol kullanıcı tipi olsa da bu öğenin tam tipi bilinebilir.
 +    eğer metin_esit(bek, "?") ve (dbt >= 0) {
@@ -82,7 +82,7 @@
      eğer metin_esit(bek, "?") == yanlış {          // (a) bağlamlı yol
          değişken i: tam32 = 0;
          iken i < n {
-@@ -40702,6 +40747,7 @@
+@@ -44246,6 +44291,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                  değişken th_alan: tam32 = dizi_boyut(p.th_kod);   // [D-793] değerde hata?
                  p.dizi_bek_tn = dizi_eleman_tn(p, ftn);
                  eğer (ftn >= 0) ve ic_literal_mi(p, val) { p.yapici_bek = tip_str(p, ftn); }   // [D-1023] `Kutu { v: değer([..]) }`

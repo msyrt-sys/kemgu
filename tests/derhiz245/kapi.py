@@ -16,6 +16,9 @@ TABAN = {
     "20": (3240686, 3370, 165842, 276, 275),
     "1000": (166878994, 44395, 3442162, 302, 26583),
 }
+# "derleyici" kendi kaynağını derler; iş kaynakla büyür. Taban, 3043b446a'daki boya oranlanır.
+ORAN = Path("selfhost/codegen.kem").stat().st_size / 2819928
+TABAN["derleyici"] = tuple(round(x * ORAN) for x in TABAN["derleyici"])
 
 
 def denetle(ad, v):

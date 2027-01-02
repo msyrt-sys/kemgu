@@ -13,7 +13,7 @@ PYTHONPATH=tests/yama221 python3 -B -c 'from ornekler import ORNEK, RED; print(O
 | C221-001 · G398 | `398` · `krg(&G { v: [-42, 8589934599] })` | T013 | [G418](G418.patch) ile iki öğe de doğru | `398` ilk öğe metin, T013 |
 | C221-002 · G400 | `400` · `(\|\| { ver kim((\|\| { ver kim(bir()); })()); })()` | 42 | Kapalı, panik yok | Açık tip olmadan da `400o` 42 |
 | C221-003 · G411 | `411` · `(\|p: &G<tam64>\| p.v)(&G { v: -42 })` | T001 | [G411](G411.patch) ile doğrudan kapanış, dizin ve alan 42 | `411`, `411f`, `411k` metin yükü T001 |
-| C221-004 · G412 | `412` · `m: G<tam64> = (\|\| G { v: bir(), s: 9 })()` | Clang reddi | [G412](G412.patch) ile yapı, dizi, seçimlik ve parametreli gövde 42 | `412`, `412d`, `412s` T001 |
+| C221-004 · G412 | `412` · `m: G<tam64> = (\|\| G { v: bir(), s: 9 })()` | Clang reddi | G412 (D-1746 ile derleyicide, yaması kaldırıldı) ile yapı, dizi, seçimlik ve parametreli gövde 42 | `412`, `412d`, `412s` T001 |
 | C221-005 · G414 | `--karma --red --tohum 1667` | Ölü ihlal KABUL | [G414](G414.patch) ile canlı ihlal T001 | İşaretli tek deyimi silince OK |
 | C221-006 · G415 | `415` · önceki işlevin parametresiyle adaş `Y { b } => { ver b olarak tam64; }` | E003 | [G415](G415.patch) ile 42, önceki adı değiştirmek de tabanda yeterli | `415` gerçek doğrusal değer E003 |
 | C221-007 · G417 | `417d` · `kc(\|\| Li { d: [[]], a: 8589934599 })` | T014 | [G418](G418.patch) ile `d: T` ve iki parametreli biçim 42 | `417d` iç metin T013 |

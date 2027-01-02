@@ -1,10 +1,12 @@
 kullan drivers::ekran::yuzey::{ yuzey_bagla, yuzey_satir_kodu, yuzey_satir_ac, yuzey_yaz };
 kullan drivers::ekran::pencere::{ Pencere, PencereMasa, PNC_ARKA, pnc_masa, pnc_ac, pnc_satir };
-kullan drivers::uygulama::hesap_tablo::{ HesapTablo, hesap_kur, hesap_hucre, hesap_sayi };
-kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
+kullan drivers::uygulama::hesap_tablo::{ HesapTablo, hesap_kur, hesap_hucre, hesap_sayi_sinir, ht_topla };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz };
 
 yapı CsvAlan { ham: metin; metin_deger: metin; sonraki: tam64; satir_sonu: mantıksal; }
-yapı CsvSatir { ham: Dizi<metin>; hucre: Dizi<metin>; son: tam64; }
+// sayi yalnız --hesapla sonrasında dolar: formül hücresinin değeri metinden geri okunmaz.
+yapı CsvSatir { ham: Dizi<metin>; hucre: Dizi<metin>; sayi: Dizi<tam64>; son: tam64; }
+yapı CsvAnahtar { sayi_mi: mantıksal; sayi: tam64; harf: Dizi<tam32>; }
 yapı CsvTablo { satirlar: Dizi<CsvSatir>; en: Dizi<tam32>; }
 
 işlev csv_goster(b: Dizi<dtam8>) -> metin {
@@ -21,6 +23,7 @@ işlev csv_goster(b: Dizi<dtam8>) -> metin {
 }
 işlev csv_alan(p: tam64,ilk: tam64,n: tam64) -> sonuç<CsvAlan,metin> {
     değişken b: Dizi<dtam8> = [];
+    değişken ham: Dizi<tam8> = [];
     değişken i: tam64 = ilk;
     değişken tirnak: mantıksal = i<n ve sis_bayt_al(p+i)==34;
     eğer tirnak { i=i+1; }
@@ -35,7 +38,7 @@ işlev csv_alan(p: tam64,ilk: tam64,n: tam64) -> sonuç<CsvAlan,metin> {
         eğer değil bitis {
             eğer (v<32 ve v!=9 ve v!=10 ve v!=13) veya v==127 { ver hata("tablo gecersiz bayt"); }
             eğer dizi_boyut(b)>=512 { ver hata("tablo alan siniri"); }
-            dizi_ekle(b,v olarak dtam8); i=i+1;
+            dizi_ekle(b,v olarak dtam8); dizi_ekle(ham,v olarak tam8); i=i+1;
         }
     }
     eğer tirnak ve değil bitis { ver hata("tablo kapanmayan tirnak"); }
@@ -52,7 +55,8 @@ işlev csv_alan(p: tam64,ilk: tam64,n: tam64) -> sonuç<CsvAlan,metin> {
             _ => { ver hata("tablo tirnaktan sonra ayrac"); }
         }
     }
-    ver tamam(CsvAlan {ham:utf8_kodla(utf8_bayt_coz(b,0,dizi_boyut(b))),metin_deger:csv_goster(b),sonraki:i,satir_sonu:satir});
+    // Çözülemeyen bayt ekranda U+FFFD olur, --kaydet onu olduğu gibi yazar.
+    ver tamam(CsvAlan {ham:metin_baytlardan(ham,0,dizi_boyut(ham)),metin_deger:csv_goster(b),sonraki:i,satir_sonu:satir});
 }
 işlev csv_satir(p: tam64,ilk: tam64,n: tam64) -> sonuç<CsvSatir,metin> {
     değişken hucre: Dizi<metin> = [];
@@ -63,7 +67,7 @@ işlev csv_satir(p: tam64,ilk: tam64,n: tam64) -> sonuç<CsvSatir,metin> {
         eşleş csv_alan(p,i,n) { hata(e) => { ver hata(e); } tamam(a) => {
             dizi_ekle(hucre,a.metin_deger); dizi_ekle(ham,a.ham);
             i=a.sonraki;
-            eğer a.satir_sonu { ver tamam(CsvSatir {ham:ham,hucre:hucre,son:i}); }
+            eğer a.satir_sonu { ver tamam(CsvSatir {ham:ham,hucre:hucre,sayi:[],son:i}); }
         } }
     }
 }
@@ -90,30 +94,59 @@ işlev csv_coz(p: tam64,n: tam64) -> sonuç<CsvTablo,metin> {
     }
     ver tamam(CsvTablo {satirlar:satirlar,en:en});
 }
-işlev csv_once(a: metin,b: metin) -> mantıksal {
-    değişken i: tam32 = 0;
-    değişken an: tam32 = metin_uzunluk(a);
-    değişken bn: tam32 = metin_uzunluk(b);
-    iken i<an ve i<bn {
-        değişken x: tam32 = (metin_bayt(a,i) olarak tam32)&255;
-        değişken y: tam32 = (metin_bayt(b,i) olarak tam32)&255;
+// Türkçe alfabedeki yer: ç, ğ, ı, ö, ş ve ü kendi sıralarında, büyük harf eşiyle aynı.
+işlev csv_harf(k: tam32) -> tam32 {
+    eşleş k {
+        73 => { ver 419; }  305 => { ver 419; }  304 => { ver 420; }
+        199 => { ver 397; } 231 => { ver 397; }  286 => { ver 413; } 287 => { ver 413; }
+        214 => { ver 445; } 246 => { ver 445; }  350 => { ver 461; } 351 => { ver 461; }
+        220 => { ver 469; } 252 => { ver 469; }
+        _ => {}
+    }
+    eğer k>=65 ve k<=90 { ver (k+32)*4; }
+    ver k*4;
+}
+işlev csv_deger(s: CsvSatir,x: tam32,sinir: tam64) -> sonuç<tam64,metin> {
+    değişken h: metin=dizi_al(s.ham,x);
+    eğer dizi_boyut(s.sayi)>0 ve metin_uzunluk(h)>0 ve metin_bayt(h,0)==61 { ver tamam(dizi_al(s.sayi,x)); }
+    ver hesap_sayi_sinir(dizi_al(s.hucre,x),sinir);
+}
+işlev csv_anahtar(s: CsvSatir,x: tam32) -> CsvAnahtar {
+    değişken a: CsvAnahtar=CsvAnahtar {sayi_mi:yanlış,sayi:0,harf:[]};
+    eğer metin_uzunluk(dizi_al(s.hucre,x))>0 {
+        eşleş csv_deger(s,x,9000000000000000) { hata(e)=>{} tamam(v)=>{ a.sayi_mi=doğru; a.sayi=v; } }
+    }
+    eğer değil a.sayi_mi { a.harf=utf8_coz(dizi_al(s.hucre,x)); }
+    ver a;
+}
+// Sayılar metinlerden önce gelir. Yalnız büyüklüğü ayrılan ad eşit sayılır ve dosyadaki sırada kalır.
+işlev csv_once(a: CsvAnahtar,b: CsvAnahtar) -> mantıksal {
+    eğer a.sayi_mi!=b.sayi_mi { ver a.sayi_mi; }
+    eğer a.sayi_mi { ver a.sayi<b.sayi; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a.harf) ve i<dizi_boyut(b.harf) {
+        değişken x: tam32=csv_harf(dizi_al(a.harf,i));
+        değişken y: tam32=csv_harf(dizi_al(b.harf,i));
         eğer x!=y { ver x<y; }
         i=i+1;
     }
-    ver an<bn;
+    ver dizi_boyut(a.harf)<dizi_boyut(b.harf);
 }
 işlev csv_sirala(t: CsvTablo,sutun: tam32) {
+    değişken anahtarlar: Dizi<CsvAnahtar> = [];
+    için s: t.satirlar { dizi_ekle(anahtarlar,csv_anahtar(s,sutun)); }
     değişken i: tam32 = 2;
     iken i<dizi_boyut(t.satirlar) {
         değişken s: CsvSatir = dizi_al(t.satirlar,i);
+        değişken a: CsvAnahtar = dizi_al(anahtarlar,i);
         değişken j: tam32 = i;
         değişken ilerle: mantıksal = doğru;
         iken j>1 ve ilerle {
             değişken once: CsvSatir = dizi_al(t.satirlar,j-1);
-            ilerle=csv_once(dizi_al(s.hucre,sutun),dizi_al(once.hucre,sutun));
-            eğer ilerle { dizi_yaz(t.satirlar,j,once); j=j-1; }
+            ilerle=csv_once(a,dizi_al(anahtarlar,j-1));
+            eğer ilerle { dizi_yaz(t.satirlar,j,once); dizi_yaz(anahtarlar,j,dizi_al(anahtarlar,j-1)); j=j-1; }
         }
-        dizi_yaz(t.satirlar,j,s);
+        dizi_yaz(t.satirlar,j,s); dizi_yaz(anahtarlar,j,a);
         i=i+1;
     }
 }
@@ -179,7 +212,9 @@ işlev csv_topla(t: CsvTablo,sutun: tam32) -> sonuç<tam64,metin> {
     değişken i: tam32=1;
     iken i<dizi_boyut(t.satirlar) {
         değişken s: CsvSatir=dizi_al(t.satirlar,i);
-        eşleş hesap_sayi(dizi_al(s.hucre,sutun)) { hata(e)=>{ver hata(e);} tamam(v)=>{toplam=toplam+v;} }
+        eşleş csv_deger(s,sutun,2147483647) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            eşleş ht_topla(toplam,v) { hata(e)=>{ver hata(e);} tamam(n)=>{toplam=n;} }
+        } }
         i=i+1;
     }
     ver tamam(toplam);
@@ -212,21 +247,23 @@ işlev csv_duz(t: CsvTablo) -> sonuç<CsvTablo,metin> {
             değişken y: tam32=0;
             için s: t.satirlar {
                 değişken hs: Dizi<metin> = [];
+                değişken ns: Dizi<tam64> = [];
                 x=0;
                 için h: s.ham {
                     değişken metin_: metin=dizi_al(s.hucre,x);
+                    değişken sayi: tam64=0;
                     eğer metin_uzunluk(h)>0 ve metin_bayt(h,0)==61 {
                         eşleş hesap_hucre(&değişken hesap,x,y) {
                             hata(e)=>{ ver hata(e); }
-                            tamam(v)=>{ metin_=csv_sayi_metin(v); }
+                            tamam(v)=>{ metin_=csv_sayi_metin(v); sayi=v; }
                         }
                     }
-                    dizi_ekle(hs,metin_);
+                    dizi_ekle(hs,metin_); dizi_ekle(ns,sayi);
                     değişken n: tam32=dizi_boyut(utf8_coz(metin_));
                     eğer n>dizi_al(en,x) { dizi_yaz(en,x,n); }
                     x=x+1;
                 }
-                dizi_ekle(yeni,CsvSatir{ham:s.ham,hucre:hs,son:s.son}); y=y+1;
+                dizi_ekle(yeni,CsvSatir{ham:s.ham,hucre:hs,sayi:ns,son:s.son}); y=y+1;
             }
             ver tamam(CsvTablo{satirlar:yeni,en:en});
         }
@@ -315,10 +352,11 @@ işlev ctg_oran(v: tam64,lo: tam64,hi: tam64) -> tam32 {
 işlev ctg_veri(t: CsvTablo,sutun: tam32) -> sonuç<CsvGrafik,metin> {
     değişken sayilar: Dizi<tam64> = [];
     değişken lo: tam64=0; değişken hi: tam64=0;
-    değişken y: tam32=0;
-    için s: t.satirlar {
-        eşleş hesap_sayi(dizi_al(s.hucre,sutun)) {
-            hata(e)=>{ eğer y>0 { ver hata(e); } }
+    // İlk satır, --toplam ve --sirala'daki gibi, başlıktır.
+    değişken y: tam32=1;
+    iken y<dizi_boyut(t.satirlar) {
+        eşleş csv_deger(dizi_al(t.satirlar,y),sutun,2147483647) {
+            hata(e)=>{ ver hata(e); }
             tamam(v)=>{
                 eğer dizi_boyut(sayilar)==12 { ver hata("tablo grafik 12 veri satiri siniri"); }
                 dizi_ekle(sayilar,v);

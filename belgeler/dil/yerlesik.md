@@ -119,17 +119,24 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `tam_metin(tam64) -> metin` | normal | Tamsayıyı ondalık metne çevirir. |
 | `tamam(T) -> sonuç<T,H>` | anahtar | Başarılı sonuç kurar. |
 | `tekkez_olustur(T) -> tekkez<T>` | ayrılmış | Değeri lineer sarıcıya alır. |
+| `vektor_alt(vektör<T,N>) -> vektör<T,N/2>` | bağlamsal | Baştaki N/2 şeridi verir. N en az 4 olmalıdır. |
+| `vektor_birlestir(V, V) -> vektör<T,2N>` | bağlamsal | Önce birinci, sonra ikinci vektörün şeritlerini sıralar. Sonuç en çok 64 şeritlidir. |
+| `vektor_bit_say(M) -> tam32` | bağlamsal | Doğru şeritleri sayar. |
 | `vektor_buyuk(V, V) -> M` | ayrılmış | Şeritlerde büyüklüğü sınar. |
 | `vektor_doldur(T) -> V` | ayrılmış | Her şeride aynı değeri yazar. Şerit sayısı ve tipi hedeften gelir; yazılı hedef yoksa 4 şerit ve değerin kendi tipidir. |
 | `vektor_eleman(V, tam32) -> T` | ayrılmış | Seçilen şeridi verir. |
 | `vektor_eleman_yerlestir(V, tam32, T) -> V` | ayrılmış | Seçilen şeridi değiştirilmiş kopyayı verir. |
 | `vektor_esit(V, V) -> M` | ayrılmış | Şeritlerde eşitliği sınar. |
+| `vektor_karistir(V, i0, …) -> V` | bağlamsal | Şeritleri verilen sırayla dizer. N tane tamsayı literali ister; her biri 0 ile N−1 arasındadır ve yinelenebilir. |
 | `vektor_kucuk(V, V) -> M` | ayrılmış | Şeritlerde küçüklüğü sınar. |
+| `vektor_maske(M) -> dtam64` | bağlamsal | Doğru şeritleri bit olarak verir; şerit i doğruysa bit i 1 olur. |
 | `vektor_max(V) -> T` | ayrılmış | En büyük şeridi verir. |
 | `vektor_min(V) -> T` | ayrılmış | En küçük şeridi verir. |
 | `vektor_sakla(&değişken Dizi<T>, tam32, V) -> boş` | ayrılmış | Şeritleri verilen indisten başlayarak diziye yazar. İlk argüman olarak yazılabilir `Dizi<T>` de geçer. |
 | `vektor_sec(M, V, V) -> V` | ayrılmış | Maskeye göre her şerit için iki seçenekten birini alır. |
+| `vektor_tablo(vektör<dtam8,16>, vektör<dtam8,16>) -> vektör<dtam8,16>` | bağlamsal | İkinci vektördeki her indisin birinci vektördeki değerini verir. 15 üstü indiste sonuç 0 olur. |
 | `vektor_topla(V) -> T` | ayrılmış | Şeritleri toplar. |
+| `vektor_ust(vektör<T,N>) -> vektör<T,N/2>` | bağlamsal | Sondaki N/2 şeridi verir. N en az 4 olmalıdır. |
 | `vektor_ve_azalt(M) -> mantıksal` | ayrılmış | Tüm şeritler doğruysa doğru verir. |
 | `vektor_veya_azalt(M) -> mantıksal` | ayrılmış | En az bir şerit doğruysa doğru verir. |
 | `vektor_yukle(Dizi<T>, tam32) -> V` | ayrılmış | Verilen indisten başlayan elemanları okur; şerit sayısı bağlamdan gelir. |

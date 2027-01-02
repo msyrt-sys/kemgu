@@ -1,0 +1,18 @@
+// duzenle.kem'in yükleme ve kayıt işlevleri, ekran ve klavye olmadan.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 ve argc!=3 { ver 1; }
+    değişken yol: metin=sis_argv(argv,1);
+    değişken p: tam64=kag_ayir(16384);
+    değişken t: DuTampon=du_bos();
+
+    değişken r: tam64=du_yukle(&değişken t,yol,p);
+    t.yer=0;
+    eğer argc==3 {
+        t.boy=0;
+        sis_metin(metin_birlestir("BOS ",tam_metin(du_kaydet(&değişken t,yol,p)))); sis_bayt_yaz(1,10);
+        ver 0;
+    }
+    eğer r>=0 ve du_ekle(&değişken t,"X") { r=du_kaydet(&değişken t,yol,p); }
+    sis_metin(metin_birlestir("KAYIT ",tam_metin(r))); sis_bayt_yaz(1,10);
+    ver 0;
+}

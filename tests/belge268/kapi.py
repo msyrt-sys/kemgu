@@ -53,7 +53,9 @@ def adimlar():
         yield ad+'_sayfa', [337], 't.belge.t.ust>0 ve t.belge.t.yer==t.konsol.satirlar*64'
         yield ad+'_ara', [ctrl('f'), SON.decode(), ENTER], f't.belge.sec=={METIN.index(SON)} ve t.belge.t.yer=={len(METIN)-1}'
         if ad == 'duzen':
-            yield 'degistir', ['x'], f't.belge.t.kirli ve t.belge.t.boy=={len(METIN)-len(SON)+1}'
+            # ARM64 akışı 1 MiB kaydeder. Kaydedilemeyecek değişiklik baştan reddedilir.
+            yield 'degistir', ['x'], (
+                f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)} ve t.belge.ileti=="Belge büyük: yalnız okunur"')
             yield 'geri_al', [ctrl('z')], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)}'
         else:
             yield 'salt', ['x'], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)}'
@@ -62,8 +64,8 @@ def adimlar():
                 'm.odak==3 ve t.belge.t.boy==0 ve kag_esit(t.belge.ileti,"Bellek az. Pencere kapatın")')
             yield 'ilkine_don', [ALT_F4], f'm.odak==2 ve t.belge.t.boy=={len(METIN)}'
         yield ad+'_kapat', [ALT_F4], 'm.odak==1'
-    yield 'ekle', [ac('ekle.txt', 'DUZENLE'), 'ş'], f't.belge.t.kirli ve t.belge.t.boy=={len(METIN)} ve t.belge.t.yer==2'
-    yield 'ekle_geri', [ctrl('z')], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)-2}'
+    yield 'ekle', [ac('ekle.txt', 'DUZENLE'), 'ş'], f't.belge.t.kirli ve t.belge.t.boy=={MIB} ve t.belge.t.yer==2'
+    yield 'ekle_geri', [ctrl('z')], f'değil t.belge.t.kirli ve t.belge.t.boy=={MIB-2}'
     yield 'ekle_kapat', [ALT_F4], 'm.odak==1'
     yield 'html', [ac('kitap.html', 'TARAYICI')], f't.web.bolge!=0 ve t.web.govde_boy=={MIB} ve web_son_satir(&t)>{ADET-50}'
     # İlk 16 KiB sınırı iki baytlık ş harfinin ortasından geçiyor.
@@ -132,7 +134,7 @@ def kos(w, s, olc=True):
     p.write_text(program(s, dizi), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
-    veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR, 'ufak.txt': SATIR, 'ekle.txt': METIN[:-2], 'sik.htm': SIK},
+    veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR, 'ufak.txt': SATIR, 'ekle.txt': METIN[:MIB-2], 'sik.htm': SIK},
             'bin': {elf.name: elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'}}
     for ad in HATALAR:
@@ -152,7 +154,7 @@ def kos(w, s, olc=True):
     fat.verify_info()
     assert fat.get('/asli.htm') == HTML
     assert fat.get('/IS/gun.log') == METIN
-    assert fat.get('/IS/ekle.txt') == METIN[:-2]
+    assert fat.get('/IS/ekle.txt') == METIN[:MIB-2]
     for ad in ('degis.log', 'oncesi.txt'):
         assert fat.get('/IS/'+ad) == b'', ad
     durum = re.findall(r'(OK|RET)261 (\w+)\n', b.decode('utf-8', errors='replace'))

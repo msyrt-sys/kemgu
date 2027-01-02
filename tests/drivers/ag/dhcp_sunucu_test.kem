@@ -42,5 +42,34 @@ işlev main() -> tam32 {
     n=istek(b,4,1,0,0,0);
     eğer dhcp_s_cevap(&değişken s,b,0,n,4,8100,c,0)!=300 veya ag_be32(c,16)!=ILK+1 { ver 7; }
     eğer dhcp_s_cevap(&değişken s,b,0,n,4,13100,c,0)!=300 veya ag_be32(c,16)!=ILK { ver 8; }
+    // DECLINE (RFC 2131 §4.3.3): yanıt yok, çakışan adres 10 dakika dağıtılmaz.
+    n=istek(b,4,3,0,ILK,SUNUCU);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,4,20000,c,0)!=300 veya ag_b8(c,242)!=6 { ver 9; }
+    n=istek(b,4,1,0,0,0); dhcp_s_cevap(&değişken s,b,0,n,4,20000,c,0);
+    n=istek(b,4,3,0,ILK,SUNUCU);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,4,20001,c,0)!=300 veya ag_b8(c,242)!=5 { ver 10; }
+    // Başka istemci, başka sunucu ya da başka adres adına DECLINE kirayı düşürmez.
+    n=istek(b,6,4,0,ILK,SUNUCU); eğer dhcp_s_cevap(&değişken s,b,0,n,6,20002,c,0)!=0 { ver 11; }
+    n=istek(b,4,4,0,ILK,SUNUCU+1); eğer dhcp_s_cevap(&değişken s,b,0,n,4,20002,c,0)!=0 { ver 12; }
+    n=istek(b,4,4,0,ILK+1,SUNUCU); eğer dhcp_s_cevap(&değişken s,b,0,n,4,20002,c,0)!=0 { ver 13; }
+    n=istek(b,4,4,0,ILK,0); eğer dhcp_s_cevap(&değişken s,b,0,n,4,20002,c,0)!=0 { ver 14; }
+    n=istek(b,4,3,ILK,0,0);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,4,20003,c,0)!=300 veya ag_b8(c,242)!=5 { ver 15; }
+    n=istek(b,4,4,0,ILK,SUNUCU);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,4,20004,c,0)!=0 { ver 16; }
+    n=istek(b,4,1,0,0,0);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,4,20005,c,0)!=300 veya ag_be32(c,16)!=ILK+1 { ver 17; }
+    n=istek(b,6,1,0,0,0);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,6,620003,c,0)!=300 veya ag_be32(c,16)==ILK { ver 18; }
+    eğer dhcp_s_cevap(&değişken s,b,0,istek(b,8,1,0,0,0),8,620004,c,0)!=300 veya ag_be32(c,16)!=ILK { ver 19; }
+    // Yinelenen DISCOVER aynı adresi ve tam teklif süresini verir.
+    n=istek(b,8,1,0,0,0);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,8,625000,c,0)!=300 veya ag_be32(c,16)!=ILK { ver 20; }
+    n=istek(b,8,3,0,ILK,SUNUCU);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,8,629000,c,0)!=300 veya ag_b8(c,242)!=5 { ver 21; }
+    // Kiralı istemcinin DISCOVER'ı kirasını kısaltmaz.
+    n=istek(b,8,1,0,0,0); dhcp_s_cevap(&değişken s,b,0,n,8,629001,c,0);
+    n=istek(b,8,3,ILK,0,0);
+    eğer dhcp_s_cevap(&değişken s,b,0,n,8,636999,c,0)!=300 veya ag_b8(c,242)!=5 { ver 22; }
     ver 0;
 }

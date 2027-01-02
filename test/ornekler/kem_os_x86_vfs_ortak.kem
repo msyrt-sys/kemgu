@@ -1231,7 +1231,7 @@ işlev sk_yari_kapat(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
     güvensiz {
         değişken k: tam64 = sk_fd_adresi(b,fd); eğer k==0 { ver -9; }
         değişken p: *SkKayit = k olarak *SkKayit; eğer (*p).tur!=1 veya (*p).tcp==0 { ver -107; }
-        değişken t: *TcpBag = (*p).tcp olarak *TcpBag; (*t).kapat=doğru; ag_tcp_uyandir((*p).tcp); ver 0;
+        değişken t: *TcpBag = (*p).tcp olarak *TcpBag; (*t).kapat=doğru; (*t).yari=doğru; ag_tcp_uyandir((*p).tcp); ver 0;
     }
 }
 işlev sk_hazir(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
@@ -1325,7 +1325,7 @@ işlev sk_ag_kayit(tur: tam64,i: tam64,out: tam64) -> tam64 {
             değişken l: *AgL3=ag_l3_alan olarak *AgL3; değişken t: Dizi<tam64> =(*l).arp;
             değişken j: tam32=(3*i) olarak tam32; değişken yas: tam64=dizi_al(t,j+2)-ag_us()/1000;
             eğer yas<=0 veya dizi_al(t,j)==0 { ver 0; }
-            kxm_y64(out,dizi_al(t,j)); kxm_y64(out+8,dizi_al(t,j+1)); kxm_y64(out+16,yas); ver 1;
+            kxm_y64(out,dizi_al(t,j)); kxm_y64(out+8,arp_mac(t,i olarak tam32)); kxm_y64(out+16,yas); ver 1;
         }
         eğer i<32 {
             eğer ag_tcp_alan==0 veya i>=(ag_tcp_yuva_sayisi olarak tam64) { ver 0; }
@@ -2314,11 +2314,45 @@ işlev ksa_ham(a: &değişken BlokDonanim,k: &değişken KabukBag,y: FatDosyaYer
     iken j<n*512 { eğer kxm_o64(tab+j)!=kxm_o64(fat+j) { ver hata("FAT kopyalari farkli"); } j=j+8; }
     ver ksa_uzun_yaz(a,k,y,adres,boy,tab,fat,n,fat+n*512);
 }
+// FAT32 dışındaki bağların akışı. Her parça kendi çağrısının bölgesinde kalır.
+işlev ksa_parca_oku(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi,adres: tam64,ofs: tam64,n: tam32) -> sonuç<mantıksal,metin> {
+    eşleş kv_aralik_izinle(d,y,f,g,ofs,n,4) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)!=n { ver hata("dosya kisa okuma"); }
+        değişken i: tam32=0;
+        iken i<n { kis_buf_yaz8(adres+ofs,i,dizi_al(b,i) olarak tam32); i=i+1; }
+        ver tamam(doğru);
+    } }
+}
+işlev ksa_bag_oku(d: &değişken KabukDisk,y: KabukYol,adres: tam64,boy: tam64) -> sonuç<mantıksal,metin> {
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eğer g.dizin_mi { ver hata("dosya degil"); }
+            eğer g.boyut!=boy { ver hata("dosya boyu degisti"); }
+            değişken ofs: tam64=0;
+            iken ofs<boy {
+                değişken n: tam64=boy-ofs;
+                eğer n>65536 { n=65536; }
+                eşleş ksa_parca_oku(d,y,&değişken f,g,adres,ofs,n olarak tam32) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                ofs=ofs+n;
+            }
+            ver tamam(doğru);
+        } }
+    } }
+}
 işlev ksa_dosya(d: &değişken KabukDisk,y: KabukYol,adres: tam64,boy: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
     eğer yaz { eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} } }
     değilse eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
     eğer y.indeks==d.ram_bag { ver ksa_ram(d,y.yol,adres,boy,yaz); }
     değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    değişken fat_mi: mantıksal=doğru;
+    eşleş k.ext2 { hiç=>{} değer(s)=>{
+        eğer yaz { ver kd_ext2_buyuk_yaz(d,y,k,s,adres,boy); }
+        fat_mi=yanlış;
+    } }
+    eşleş k.fatk { hiç=>{} değer(s)=>{fat_mi=yanlış;} }
+    eşleş k.iso { hiç=>{} değer(s)=>{fat_mi=yanlış;} }
+    eğer değil yaz ve değil fat_mi { ver ksa_bag_oku(d,y,adres,boy); }
     eğer k.kesik veya k.bpb.sektor_bayt!=512 veya k.bpb.fat_sayisi!=2 { ver hata("FAT32 akis geometrisi"); }
     değişken n: tam64=(k.bpb.kume_sayisi+129)/128;
     eğer n<1 veya n>k.bpb.fat_sektor veya n>32768 { ver hata("FAT32 akis tablosu siniri"); }

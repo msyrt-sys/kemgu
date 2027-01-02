@@ -7782,9 +7782,9 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
-- [ ] G810 [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `al` eksi indisi denetlemez. `dizi::al(&l, -1, 99)` 99 yerine dizinin önündeki
+- [x] G810 (✓ D-1780) [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `al` eksi indisi denetlemez. `dizi::al(&l, -1, 99)` 99 yerine dizinin önündeki
   belleği döndürür, çağıran `güvensiz` yazmaz. ASan (IR'a `sanitize_address` eklenince): `dizi.al$i64` içinde heap-buffer-overflow READ 8. Koşul `i < 0 veya i >= l.boy` olmalı.
-- [ ] G811 [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `kapasiteAyır` dolu listede `boy`u korur, kapasiteyi küçültür; `büyü` yalnız
+- [x] G811 (✓ D-1780) [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `kapasiteAyır` dolu listede `boy`u korur, kapasiteyi küçültür; `büyü` yalnız
   `boy == kapasite` iken büyütür. 5 `ekle`, `kapasiteAyır(…, 1)`, `ekle`: `dizi.ekle$i64` içinde heap-buffer-overflow WRITE 8, program 42 ile biter.
 - **D-1800 (H1.6, kabul ölçeri):** `kanit.py` günlükteki sözcüklere bakıyordu; HP takımının (5680990ec) yeşil kapılarında 917 yanlış eşleşme vardı. Kırmızı artık
   yalnız çıkış kodundan, `make: *** …` satırından ve 🔴 işaretinden okunur; aynı günlükte kalan beş eşleşme gerçek kırmızıdır. Atlamanın tek biçimi
@@ -7812,10 +7812,10 @@
   Derleyicide yeni bir kusur çıkmadı.
 - **01.01 · Güvenlik avı (`~/av_0101.md`; yalnız bulgu, derleyici değişmedi):** altı açık, en küçük programlar ve kök nedenler belgede. Temiz şekiller `cg_av_*`, `tc_av_*`.
 - [x] G793 (✓ D-1785) [S] (GÜVENLİK, KRİTİK; yarış ve SIGSEGV): kanaldan alınan diziyi ana iş parçacığı büyütünce, gönderen görevin hâlâ kullandığı bölgeden kilitsiz ayırıyor. `kdl_gorev_basla_kapanis` bölgeyi başlatan iş parçacığında kurduğu için `sahip_ip` ters (`kdl_runtime.c:1764`, `kdl_bolge.c:290`).
-- [ ] G792 [M] (VERİ YARIŞI): `|| d` görevinin sonucu `e`, `d`nin ikinci adı sayılmıyor: `d` yeni göreve ya da `e` kanala verilince ötekine erişim L002 almıyor (`codegen.kem:40889` `py_cagri`).
-- [ ] G790 [S] (SESSİZ YANLIŞ; D-1713 ile geldi): yedek yeri olan diziye ekleyen sayılı döngüde `k = K { .. }` ataması `k.n` sınırını ve `d[k.o + i]` tabanını değiştirmiyor sayılıyor; fazla tur, yanlış öğeye yazma, kaybolan sınır paniği (`codegen.kem:13470` `onl_degismez`).
-- [ ] G791 [M] (GÜVENLİK; lineer, yetki): lineer değeri ödünç okuyan kapanış, değer `geri_al`/`delege`/`imha` edildikten sonra çağrılabiliyor (`f = || { .. bölge_al(y, 1) .. }; geri_al(y); f()`); L002 beklenir (`codegen.kem:38895` `lin_kapanis_disi`).
-- [ ] G794 [S] (GÜVENLİK; lineer, yetki): tip yazılmadan `s = değer(P { .. })` (`yapı tekkez P`) lineer sayılmıyor; `al(s); al(s)` aynı yetkiyi iki kez `geri_al` ediyor, tüketilmezse L001 yok. Tip yazılınca ya da `değer(p)` ile doğru (`codegen.kem:39932` `deg_lineer_mi`).
+- [x] G792 (✓ D-1752; kalanı G758) [M] (VERİ YARIŞI): `|| d` görevinin sonucu `e`, `d`nin ikinci adı sayılmıyor: `d` yeni göreve ya da `e` kanala verilince ötekine erişim L002 almıyor (`codegen.kem:40889` `py_cagri`).
+- [x] G790 (✓ D-1751) [S] (SESSİZ YANLIŞ; D-1713 ile geldi): yedek yeri olan diziye ekleyen sayılı döngüde `k = K { .. }` ataması `k.n` sınırını ve `d[k.o + i]` tabanını değiştirmiyor sayılıyor; fazla tur, yanlış öğeye yazma, kaybolan sınır paniği (`codegen.kem:13470` `onl_degismez`).
+- [x] G791 (✓ D-1753; kalanı G772) [M] (GÜVENLİK; lineer, yetki): lineer değeri ödünç okuyan kapanış, değer `geri_al`/`delege`/`imha` edildikten sonra çağrılabiliyor (`f = || { .. bölge_al(y, 1) .. }; geri_al(y); f()`); L002 beklenir (`codegen.kem:38895` `lin_kapanis_disi`).
+- [x] G794 (✓ D-1754) [S] (GÜVENLİK; lineer, yetki): tip yazılmadan `s = değer(P { .. })` (`yapı tekkez P`) lineer sayılmıyor; `al(s); al(s)` aynı yetkiyi iki kez `geri_al` ediyor, tüketilmezse L001 yok. Tip yazılınca ya da `değer(p)` ile doğru (`codegen.kem:39932` `deg_lineer_mi`).
 - [x] G795 (✓ D-1786) [S] (yarış, düşük): iki görev tahliyeli döngüye girince düz `int kdl_tahliye_etkin`e birlikte yazıyor (`kdl_runtime.c:1573`); TSan her koşuda bildiriyor, sonuç doğru. Gevşek `_Atomic` yeter.
 - 2027-01-01 D-1785 (G793; güvenlik, yarış ve çökme): bölgeden kilitsiz ayırabilen tek iş parçacığı SAHİBİDİR. Görevin bölgesini başlatan iş parçacığı
   açtığı için `sahip_ip` görev boyunca başlatanı gösteriyordu: kanaldan alınan diziyi büyüten ana iş parçacığı kendini sahip sanıp görevin yazdığı bölgeden
@@ -8069,9 +8069,9 @@
   15 bayttan kısa özel anahtar kaydı panik yerine `SSH özel anahtar biçimi` der. Birim sınaması kaydın her kesiğini dener.
 - **D-1764 · `calistir_ssh56`:** üretim SSH istemcisi konakta koşar. `sis_cagir` bir C katmanıyla karşılanır, saat beş kat hızlıdır, sunucular 127.0.0.1'deki Paramiko ve `sshd`.
   10 senaryo, 16 bozma (her onarımın geri alınması dahil). `calistir_x86_surucu_ssh` içinde. `dalga37_yon_qemu.py` gerçek konukta hostkeys bildiriminden sonra 13 sn bekler.
-- [ ] **G764 [S] (kullanılabilirlik):** istemci konak anahtarı türlerini hep ed25519 önce ister. known_hosts'ta yalnız ecdsa anahtarı olan ve ikisini de sunan sunucuya bağlantı reddedilir.
+- [x] **G764 [S] (kullanılabilirlik, kapandı D-1912):** istemci konak anahtarı türlerini hep ed25519 önce ister. known_hosts'ta yalnız ecdsa anahtarı olan ve ikisini de sunan sunucuya bağlantı reddedilir.
   OpenSSH gibi kayıtlı türü öne almak gerekir: known_hosts KEXINIT'ten önce okunmalı.
-- [ ] **G765 [M] (güvenlik):** known_hosts'un karmalı (`|1|`), `@revoked`, `@cert-authority` ve joker (`*`, `?`, `!`) satırları tanınmaz: o konak "yeni" sayılır ve onay sorulur, iptal
+- [x] **G765 [M] (güvenlik, kapandı D-1910):** known_hosts'un karmalı (`|1|`), `@revoked`, `@cert-authority` ve joker (`*`, `?`, `!`) satırları tanınmaz: o konak "yeni" sayılır ve onay sorulur, iptal
   edilmiş anahtar için uyarı çıkmaz. KEMGU bu satırları yazmaz, dışarıdan taşınan dosya etkilenir. Davranış D-1762'den önce de böyleydi.
 - [ ] **G766 [S] (oynak sınama):** `calistir_omur140` yük ~40 iken dört koşunun birinde kırmızı: HTTP `sunucu` örneğinde 11 ölçümün birinde `etkin` 16 bayt fazla (264, ötekiler 248), sonraki
   ölçümde geri dönüyor. Aynı ağaçta sonraki üç koşu yeşil. Program SSH kodunu kullanmaz; tabanda ayrıca koşulmadı, kök aranmadı.
@@ -8132,3 +8132,128 @@
   `&değişken` alıcıya kapanış argümanı da (üreticide `ACIK` `ref_kapanış`).
   `f5<T>(k: işlev() -> dtam32, d: Dizi<işlev(..) -> Y4<T>>, v: T) -> T` da: `T` taşıyan parametrede işlev var (üretken karma tohumu 7200045, 1 programda; eski derleyicide de ret).
 - [ ] **G892 [S] (yetki, D-1900'ün kalanı):** gövdesi başka modülde olan metot sorulmaz: `geri_al(p.y); p.bak()`, `P` içe aktarılmışsa. G758'teki modül özeti.
+- **D-1830 · Kayıt ve taşımada veri kaybı (M7, M8, M9, M16, M17, T4, T5, T9):** kayıt eski dosyaya dokunmadan akışa yazar, yayın tek adımdır; dolu diskte
+  eski sürüm aynen kalır. Geçici dosya + adlandırma seçilmedi: FAT'ta adlandırma kopyala-sil'dir, açıkta pencere bırakır. ARM64 `mv`/51/72 ext2'de gerçek
+  adlandırmadır (kip, sahip, dizin ve boy korunur); bağlar arasında kip ve sahip taşınır, kaynak eşitlemeden sonra silinir. Ortak ilke: dolu hedef `var` (-17)
+  ile reddedilir, ezilmez ve silinmez; yalnız işlemin kendi kurduğu yarım hedef silinir. Masaüstü dışarıda değişen belgede bir kez uyarır, ikinci Ctrl+S ezer.
+  x86 akış çağrısı ext2, ISO ve FAT dışı bağlarda da çalışır (kısa yolda -5 dönüyordu). Kapı `calistir_kayit365`, bozma `calistir_kayit365_sabotaj`.
+- [ ] **G840 [M]:** FAT32'de ad değiştirme ilkeli yok; ARM64 akışı `drivers/fs`te 1 MiB'ta durur. 1 MiB üstü FAT dosyası ARM64'te taşınamaz ve çöpe atılamaz
+  (-27, kaynak durur). Yol: `drivers/fs`e yalnız dizin girdisini taşıyan ilkel.
+- [ ] **G841 [K]:** ext2 yazıcısında zaman alanı ayarlayan ilkel yok; bağlar arası taşımada değişiklik zamanı yenilenir.
+- [ ] **G842 [K]:** kabuk `yaz` ext2'de var olan dosyayı uyarısız yeniler (FAT'ta `var` der). Kopya ve taşıma yolu etkilenmez; iki dosya sistemi eş değil.
+- [ ] **G843 [K]:** dışarıda değişme damgası boy + zamandır; FAT'ta 2 saniyelik dilimde aynı boyda yapılan ikinci yazma ayırt edilemez.
+- **D-1831 · Kabukta tek sözcük kuralı (M1, M2, M3, M5, M6, M11, M12, M14):** tırnak, kaçış ve joker kararını yalnız `kem_os_kabuk_ikame.kem` verir; zincir, boru,
+  yönlendirme, betik planı, `durum`, takma ad ve iki çekirdeğin komut ayırıcısı onu çağırır. Değer genişlerken tırnak kalır, sözcük ayrılınca çözülür (`kb_pisir` saklar,
+  `kb_coz` açar): tırnaklı `;`, `|`, `*`, boşluk ve boş sözcük düz metindir, yollar boşluk taşıyabilir. Belgenin sustuğu yerde POSIX sh. `echo` sözcükleri tek boşlukla
+  yazar ve tırnağı kaldırır. Masaüstü terminali zincir, boru, yönlendirme ve ikame isteyen betiği satırını söyleyip başlatmaz (önceden düz metin sayıp başka iş yapıyordu).
+  Kapılar `calistir_kabuk_eslik116`, `calistir_kayit365`, `kabuk_sozcuk_test.kem`; bozma `calistir_konak365_sabotaj`.
+- **D-1832 · Tablo, hesap ve takvim (T1, T2, T3, T6, T7, T8):** `--sirala` sayıları değerle, metni Türkçe alfabeyle dizer, sayılar öndedir. Formül değeri metinden geri
+  okunmaz. Çözülemeyen bayt `--kaydet`te olduğu gibi kalır. Grafik ilk satırı `--toplam` gibi başlık sayar. Dolan `hesap` geçmişinin eski yarısı atılır, geçmiş hatası çıkış
+  kodunu değiştirmez. Kaydedilemeyen takvim notu satırda kalır; notu silecek kapatma E/H sorar. Masaüstünde oturum kopyası tek yerde alınır (x86 ELF 1 569 552 → 1 541 480 bayt).
+- **D-1833 · Konsol, imleç, PS/2 (M4, M10, M13/U15, M15, V3):** alçalan konsolda üst satırlar geçmişe gider. U+0300–036F önündeki harfe bağlıdır; Backspace yalnız işareti siler.
+  Fare halkası yalnız bütün paket yayımlar, taşma ve eşlik hatası paketi düşürür, hizayı bozmaz (`calistir_ps2_halka365`). ARM64 `duzenle` sorusu 256 baytta işi bırakır.
+  ARM64 imleci temizlemede sıfırlanır, metin yazılırken söndürülüp yeniden çizilir.
+- [ ] **G844 [K]:** takma adın genişlemesindeki `;` yeniden bölünmez; tırnaksız `mkdir a b` kalanı tek yol sayar; `a | b &` arka plana geçmez. POSIX'ten bilinen farklar.
+- [ ] **G845 [K]:** ARM64 kabuğunda `$( )` yok, x86'da var. Ortak sınama onu yalnız x86'da koşar.
+- [ ] **G846 [K]:** PS/2 faresi sökülüp takılınca gelen AA 00 baytları 3. bit denetimini geçebilir; hiza, 3. biti sıfır ilk bayta dek kayık kalır. Süre aralığıyla hizalama yok.
+- [ ] **G847 [O]:** masaüstü terminalinde elle yazılan satır zincir, boru ve yönlendirme çalıştırmaz ve bunu bildirmez: `echo a; echo b` tek komuttur, `;` düz metin olur.
+  Betikte aynı biçim D-1831 ile reddedilir. Yol: aynı denetimi etkileşimli satıra da sormak (x86 masaüstü ELF'inin boy payı 31 KiB).
+- [ ] **G848 [K]:** `calistir_gunluk_omur127` (yalnız `test_dayaniklilik`) tabanda da kırmızı: ilk tur terminale 13 satır yazar, sınama 27 satırın dolduğunu varsayıp
+  `Tur temiz`i en altta arar. `eb4802353` ağacında aynı yerde düştüğü ölçüldü; ürün davranışı doğru, beklenen konum yanlış.
+
+### D-1810 (02.01.2027) Çekirdek sınırları: eski dosya çağrıları, boş tampon, disk ELF'i, mikrosaniye
+- **17/18 (x86 ve ARM eski görevleri):** 17 sınırsız boy yazıyor, 18 o boyu dönüp sonlandırıcıyı `tampon+boy`a koyuyordu. 4000 baytlık
+  dosya kullanıcı penceresinin ardındaki 3.489 baytı değiştirdi. Artık 511 bayttan uzun içerik diske değmeden −1 alır. MiniFS yazarken ve
+  okurken boyu 0..512 ile sınırlar, böylece bozuk inode da çağırana ulaşmaz.
+- **Boş tampon:** `kg_user_yaz_ptr_gecerli` sıfır boyu ve pencere sonunu kabul ediyor, 26 orada yine bir NUL yazıyordu. Denetim artık
+  `boy > son - p` biçimindedir, boş boy ret alır.
+- **`kelf_yukle`:** `rel + msz` sarınca 2 MiB sınırı geçiliyordu, artık `msz > 2 MiB - rel`. Eksi dosya boyu da ret alır.
+- **G820 (aynı yerde bulundu, kapandı):** eksi `p_offset` ya da `e_phoff`, disk tamponunun önündeki çekirdek belleğini okuyup süreç sayfasına
+  kopyalıyordu. Okunamayan program başlığı da sessizce atlanıyor, eksik program çalışıyordu. Üçü de yüklemeyi reddeder.
+- **Zaman (ARM64):** `tik*1000000/hz` 1 GHz'te 2,6 saatlik işlemci süresinde sarıyordu, 94 numaralı çağrı 62,5 MHz'i 62'ye yuvarlayıp yüzde 0,8 hızlı
+  sayıyordu. İkisi de `kz_mikrosaniye` kullanır (tam saniye ve kalan ayrı çarpılır).
+- **Kanıt:** `calistir_bm_arm_sinir` (63 satır, 16 bozma), `calistir_bm_x86_sinir` (47 satır, 9 bozma). Konuk üretim çekirdeğine eklenir.
+### D-1811 (02.01.2027) Sistem çağrısı 14 iki mimaride aynı yanıtı verir
+- x86_64 kendisi dışındaki her sürece 1 (bitmiş) diyordu. ARM64 bitmiş ama çıkış kodu alınmamış çocuğa 0 (canlı) diyordu. Belge doğruydu:
+  yaşayan 0, bitmiş ya da olmayan 1. Aynı iki kapı her durumu ayrı sorar.
+### D-1812 (02.01.2027) Sinyalle ölen sürecin eşitleme hatası yutulmaz
+- Sinyal işleyicisi kurulamayan (yığını geçersiz) süreci çekirdek sonlandırır. O yolda `ks_sinyalle_sonlandir` dönüşü atılıyor, yarım kalan
+  yazma konsola hiç çıkmıyordu. Başlatılamayan boru aşamasında da aynı kalıp vardı. Bütün yollar `ks_esitleme_bildir` kullanır.
+- **Kanıt:** `disk_hata_kahin.py --esitleme` (`calistir_bm_x86_disk_hata` içinde): USB'de bir dizin sektörüne kalıcı EIO, `oldur -KULLANICI1`.
+### D-1813 (02.01.2027) ARM64 borusu 4096 bayta kadar yazıyı bölmez
+- `afd_boru_bayt` boşluk kadar yazıp kısa dönüyordu. `bul` satırı ortadan kesip 2 ile çıkıyor, `kedi` 5 ile çıkabiliyordu. Artık yer
+  açılana dek bekler (x86_64 ile aynı). Daha büyük yazı sığdığı kadar gider, okuyan giderse −32 döner.
+- `kedi` ve `bul` kısa dönüşte kalanı da yazar (`kag_hepsini_yaz`).
+### D-1814 (02.01.2027) ARM64 yazma akışında son, akıştaki boydur
+- `sis_konumla(fd,0,2)` diskteki eski boyu veriyordu: 1000 bayt yazdıktan sonra 0 dönüyor, sonraki yazı dosyanın başını eziyordu.
+### D-1815 (02.01.2027) ARM64 `ayir <ad>` yalnız o bağı kaldırır
+- `/paylasim` dışındaki her ad, yazım hatası da, bütün bağları kaldırıp kabuğu bitiriyor ve makineyi durduruyordu. Artık yalnız `bagla` ile
+  eklenen `/mnt/<ad>` kalkar. Bilinmeyen ad ve açık dosyası olan bağ hata alır, hiçbir bağ değişmez. Adsız biçim eskisi gibidir.
+### D-1816 (02.01.2027) G821: ARM64'te boruyu bekleyen ebeveyn hazır çocuğu bir tık uyutuyordu (bulundu, kapandı)
+- Sıra payı ebeveyndeyken başlayan bekleyiş "iş yok" sayılıyor, çekirdek çocuk hazırken 10 ms uyuyordu. Boruda saniyede yaklaşık 100 kısa yazı
+  geçiyordu (`bul` 700 satırda 60 saniyeyi aşıyordu). Yeni başlayan bekleyiş bir tur daha döndürür, yinelenen bekleyiş yine uyutur.
+- **Kanıt (D-1813..D-1816):** `calistir_arm_boru_ayir`: gerçek kabuk, `kedi`, `bul`, ext2 bağları ve onarımları geri alan 7 bozma.
+- **02.01 · D-1790 (ağ, TCP):** uçuştaki verinin tümü kaybolunca her kesit ayrı bir süre aşımı bekliyordu (10 kesit 303 sn, sürekli akışta fiilen süresiz). Süre aşımı artık `geri` durumunu açar: eski `sonraki`ye dek her ACK yavaş başlamayla sıradaki kesitleri yollar, eşin SACK aralığı atlanır, kopya ACK hızlı yinelemeyi başlatmaz (RFC 5681 §3.1, 6582 §3.2). Geri çekilmiş süre ilk geçerli ölçümde iner; damga varsa yinelemenin onayı da ölçülür, damgasız akışta ölçüm her pencerede yenilenir. 20 MB akış, 1 ms gecikme: kopukluksuz 507 ms, 10 ms kopukta 1.591 ms (önce 3.000 sn'de bitmedi); kalan fark RFC 6298'in 1 sn'lik en küçük süresi. Kapı `calistir_ag310`.
+- **02.01 · D-1791 (güvenlik, TCP):** sıfır pencere ilan edip kaybolan eş bağı süresiz tutuyordu (10 günde 864.000 yoklama, yuva dolu). Yanıtsız yoklama artık üstel seyrekleşir ve sekizincinin süresi dolunca (183 sn) bağ -110 ile kapanır. Yanıt veren eş, uygulama açıkken hiç kesilmez (RFC 9293 §3.8.6.1); uygulama bıraktıysa ilerlemesiz bekleme 8 dakikadır, onaylanan her bayt süreyi yeniler. Uçuştaki verinin üstüne sıfıra daralan pencere de artık yineleme sınırına takılmaz. İki mimarinin soketleri ve ARM çekirdek içi sunucusu aynı motoru kullanır.
+- **02.01 · D-1792 (veri kaybı, x86 soket):** yarı kapatmadan sonra eş veri+FIN yollar ve uygulama 4 sn'den geç okursa çekirdek bağı siliyor, okuma hatasız 0 veriyordu (1000 baytın tümü kayıp). Kapanan bağ artık okunmamış verisi bitene ya da soket bırakılana dek yuvada kalır; dosya sonu ve hata veriden sonra görünür, dörtlü hemen serbest kalır. ARM64 soketi zaten böyleydi. Kapılar `calistir_ag310` ve gerçek çekirdekte `calistir_tcp_coklu` (yedinci süreç 6 sn geç okur; onarımsız çekirdekte kırmızı).
+- **02.01 · D-1793 (TCP, iki mimari):** yazma ucunu kapatıp (çağrı 87) yanıtı okuyan uygulamanın bağı, FIN onayından 15 sn sonra veri akarken bile -110 ile kesiliyordu. Yarı kapatma artık `tcp_yari_kapat` ile ayrı tutulur; FIN_WAIT_2 süresi yalnız uygulama bağı tümüyle bırakınca başlar. Sıfır pencere beklemesinin 8 dakikalık sınırı da yarı kapalı, okunan bağa uygulanmaz. `calistir_tcp_coklu`da eş 17 sn susar; onarımsız çekirdekte kırmızı.
+- **02.01 · D-1794 (güvenlik, DNS):** x86 çekirdeğinde sorgu bitince yerel kapı 0 oluyor, hedef kapısı 0 olan aynı kimlikli yanıt kabul ediliyordu. Ham Ethernet eşi önbelleği 203.0.113.66 ile zehirledi. Yanıt artık yalnız süren sorguya (`dns_yanit_bekler`), onun rastgele kapısına, 53'e ve sorulan sunucuya bakılarak alınır. `udp_oku` iki mimaride de hedef kapısı 0 olanı reddeder (RFC 6335 §6). x86'da TCP üzerinden sorulan DNS kimliği saat yerine gizli üreteçten, `cozumle6` kapısı sabit 53021 yerine sorgu başına rastgele gelir; ARM zaten böyleydi. Kapılar `calistir_ag310`, `calistir_bm_x86_ag_arac`.
+- **02.01 · D-1795 (güvenlik, ARP, iki mimari):** uydurma kaynaklı 16 ARP isteği tabloyu 30 sn doldurunca geçidin yanıtı yazılamıyor, ağ kesiliyordu. Dolu tabloda artık en erken bitecek girdi düşer: istek yalnız hiç kullanılmamış bir girdinin, sorgu yanıtı gerekirse kullanılan en eskinin yerini alır. Geçit hiç düşmez. Kullanım işareti MAC sütununun 48. bitindedir, `ag arp` maskeli okur. Kapı `calistir_ag310` (`l3_al` üzerinden, 8 bozma).
+- **02.01 · D-1796 (SLAAC, iki mimari):** yönlendirici ilanında ömrü 0 olan ön ek önde gelince arkasındaki geçerli ön ek atılıyor, adres hiç kurulmuyordu. Artık tercih süresi olan ilk, yoksa geçerli ilk ön ek seçilir. Ömrü biten ön ek yalnız tek başınaysa, tutulan adresi güncellemek için döner (RFC 4862 §5.5.3). Kapı `slaac_test` ve `calistir_ag310`.
+- **02.01 · D-1797 (DHCP sunucusu):** DECLINE yok sayılıyor, çakışan adres aynı istemciye yeniden veriliyordu. Artık sunucu kimliği, kiracı MAC'i ve adres tutuyorsa adres 10 dakika dağıtılmaz (RFC 2131 §4.3.3). Yinelenen DISCOVER'a verilen teklif kalan süreyle değil tam 5 sn geçerlidir, süren kira kısalmaz. DHCP sunucusu yalnız x86 çekirdeğinde bağlıdır. Kapı `dhcp_sunucu_test` ve `calistir_ag310`.
+- **02.01 · D-1798 (NIC, IPv6):** üç kart yolu 33:33 çerçevelerini süzüyor, komşu sorgusu ve yönlendirici ilanı gelmiyordu. RTL8139'da RCR.AM ve MAR0-7, ARM 82574L'de RCTL.MPE açılır. CDC ECM'de kabuk çekirdeği kurulumun 12 yazdığı süzgeci 14'e (ALL_MULTICAST) yükseltir; tanımayan aygıt eskisi gibi sürer. `calistir_nic310` beş kart yolunda tekil ve çoklu yayın sorgusunu sınar; ECM eşi usbredir üzerinden süzgeci gerçekten uygular. Onarımsız üçü de çoklu yayında kırmızıydı. Gerçek kartta sınanmadı.
+- **02.01 · D-1799 (YÜKSEK, USB Ethernet):** tek bir STALL ya da aktarım hatası o ucu sökülüp takılana dek durduruyordu (usbredir eşiyle yeniden üretildi). Çekirdek duran ucu görünce aygıtı port sıfırlamasıyla yeniden kurar; hub altında yalnız o port sıfırlanır. Aynı MAC dönerse IP, DHCP kirası ve TCP bağları korunur. Veri geçmeden art arda 5 deneme (100 ms'den katlanarak) tükenirse aygıt bırakılır, bağlantı düşer, kabuk sürer. `calistir_nic310` üç uçta iki hata türünü kökte ve hub altında üretir. Yalnız ağ tarafı değişti: xHCI'de Reset Endpoint genel işlevi yok, o yüzden uç yerine port sıfırlanır. Gerçek aygıtta sınanmadı.
+- [x] **G800 (N5, igb/I210, 02.01):** RDT, RXDCTL.ENABLE yazılmadan önce yazılıyor ve bir daha yinelenmiyordu. 82576 ve I210 kılavuzu, göstergenin ENABLE 1 okunduktan sonra artırılmasını ister; QEMU iki sırayı da kabul eder. Kurulum artık ENABLE'ı en çok 100 × 100 µs yoklar, sonra RDT'yi yazar. `igb.kem.in` erken yazıyı yok sayan bir kart benzetir: onarımsız RDT 0 kalıyordu (rc 2), şimdi 31. e1000/e1000e dizisi değişmedi. Gerçek I210'da sınanmadı.
+- [x] **G801 (N6, I219, 02.01):** 0x15b8, 0x15bb, 0x0d4f gibi 18 kimlik PCH sırası olmadan ortak e1000 yoluyla sürülüyordu; G6 ölçümü bu sıranın gönderim için gerektiğini göstermişti. Kimlikler, Linux e1000e aygıt tablosundaki ailesine (pch_spt 1, pch_cnp 2) bağlandı. G6'nın LM kimliklerinde yol değişmedi. Yalnız seçim tablosu sınandı, kart denenmedi.
+- [ ] **G802 [G] (I219, tablo, 02.01):** aynı Linux tablosu 0x0d53'ü pch_spt sayar, çekirdek 2. kuşak sayıyor (bekleme, PHY sıfırlaması ve EECD farkı). G6 kimliği olduğu için gerçek kartta ölçülmeden değiştirilmedi. Tiger Lake ve sonrası (0x15f9…, 0x1a1c…) da hazırlıksız sürülüyor.
+- [ ] **G803 [G] (I219-LM eksikleri, 02.01):** CTRL_EXT.DRV_LOAD, sıfırlama öncesi halka boşaltma, LAN_INIT_DONE beklemesi, K1 ve 10/100 TIPG ayarı, TARC1 bit 28'in MULR açıkken 1 yapılması ve MSI eksikliği. Dayanak yalnız belleğe dayalı okumadır. Çalışan G6 yolunu bozabileceğinden uygulanmadı; gerçek kartta tek tek ölçülmeli.
+- **D-1765 · Yarım GPT'li kurulum sürer:** güç, bölüm tabloları ile MBR'nin yazılması arasında kesilirse `kur` kendi yarım tablolarını yabancı veri sayıyordu
+  (`yarim kurulum baslangici dolu` ya da `son MiB dolu`) ve disk bir daha kurulamıyordu. Her GPT sektörü artık kayıttaki tohumun planıyla karşılaştırılır:
+  boş ya da birebir aynıysa kurulum sürer (`kur_yarim_tablo`). Disk biçimi değişmedi.
+- **D-1766 · Yuva kaydı ESP günlüğünden sonra okunur:** güncelleme ESP günlüğü açıkken kesilince ilk yineleme `HATA var` verebiliyor, sağlık kaydı açılışında günlük
+  işlenmeden kalabiliyordu. `kd_guncel_esp` ve `kd_esp_yuva_saglik` önce günlüğü işler.
+- **`kur-kesinti` (D-1765, D-1766):** QEMU diske giden her yazmayı kaydeder; kesik disk bu kayıttan kurulur (`sira`, `onbellek`, `kritik`) ya da gerçek akış SIGKILL
+  ile kesilir (`oldur`). Ölçüt bayt karşılaştırması ve fsck'tir. Onarımdan sonra akış içinde kurulum 192, güncelleme 145, geri yükleme 111, `--degistir` 113
+  kesinti: 0 hata (%95 üst sınır sırasıyla %1,6, %2,1, %2,7, %2,7). Kısa küme eski çekirdekte 5 kırmızı verir. Kapsam dışı: şifreli ve ortak disk kurulumu,
+  eski B bölümü güncellemesi, ARM64, gerçek disk. Uzun koşu: `KESINTI325_SECENEK='--adet 120 --tohum 1000 --isci 6'`.
+- **G770 (karar):** `kur nvme0` ile kurulan sistem iç diskten açılınca ESP ve veri bölümü salt okunur kalır (`BOLUM RET nvme0`, `HATA ic disk salt okunur`). Bu sistemde
+  A/B güncellemesi yapılamaz, ayarlar da kalıcı olmaz. Neden: şifresiz kurulum veri bölümüne Microsoft tür kimliği verir, iç diskte yalnız KEMGU türü yazılabilir. Çözüm
+  bölüm türünü ya da yazma iznini değiştirir, bu yüzden uygulanmadı. Güncelleme kesintisi USB'deki kurulu sistemde ölçüldü.
+- **G771 (karar):** geri yükleme yarıda kesilir, kullanıcı yinelemeden önce sistemi düzgün kapatırsa `/.gecmis` değişir ve `geri_yukle` `geri yukleme hedefi farkli` der.
+  `--degistir` ile yineleme tamamlanır. `/.gecmis` arşivden çıksın mı, yoksa bu dosya farkı sayılmasın mı, kullanıcı kararı.
+- **D-1783 · Kullanılmış disk yarım kurulum sayılmaz:** güç, MBR yazıldıktan sonra ama kurulum kaydı (LBA 34) silinmeden kesilirse kayıt çalışan diskte kalır. Böyle bir
+  diskin MBR'si sonradan silinirse D-1765 onu yarım kurulum sanıyor ve `kur` kullanıcı dosyalarını eziyordu (GPT'si de silinmişse D-1765'ten önce de). Artık yedek sistem
+  bölümü ve veri bölümünün biçim alanı dışı boş değilse `kur: yarim kurulum veri bolumu dolu` denir, tek bayt yazılmaz; şifreli kurulumda da. Disk biçimi değişmedi.
+  Bedel: yarım kurulumu sürdürmek, ilk kurulum gibi veri bölümünü baştan sona okur. ESP ve A sistem bölümündeki değişiklikler hâlâ denetlenmez.
+- **D-1784 · Ret sonrası NVMe zaman aşımı:** `yarim kurulum ilk MiB dolu` ve `son MiB dolu` retleri aygıtın kuyruk durumunu geri yazmıyordu; ardından gelen ilk `kur`
+  `nvme zaman asimi` veriyordu. `kd_kur_bos` durumu her sonuçta geri yazar.
+- **`kur-kesinti` eski yuva (02.01):** kurulum iki yuvaya aynı çekirdeği koyduğu için 54 çekirdek yazmasının 52'si diskte zaten aynıydı; eksik yazma görünmüyordu ve `guncelle` bozması yeşil kaldı. Tabanda bu sektörler sıfırlanır; bozma kırmızı, altı gerçek deneme yeşil.
+- **`kur-kesinti` ölçütü (D-1783, D-1784):** `dolu` denemesi eklendi; eski çekirdekte ve iki bozmada kırmızı. `fsck.fat` yoksa kapı artık durur (önce denetimi atlayıp yeşil
+  dönüyordu); bir akışın bütün denemeleri akış bittikten sonra kesildiyse kırmızıdır. Ayrıca ölçüldü: 30 yabancı ya da dolu disk değişmedi; yinelenen ilk açılışta ikinci
+  kesinti 80 tohum, 0 hata (57'sinde günlük yinelendi); bozuk günlük 24 deneme, hepsinde sistem açıldı ve ESP'ye yazılmadı.
+- **G775 (karar):** yeni sürümün ilk iki açılışı da güç kesintisiyle yarıda kalırsa üçüncü açılış eski sürüme döner (ölçüldü). Aynı paket artık yüklenemez: reddedilen kaydın
+  sürümü alt sınırdır, `guncelle: eski veya gecersiz surum` (kod okuması). Kullanıcı bir sonraki sürümü bekler. Çekirdek hatası ile güç kesintisi ayırt edilmiyor.
+- **G776 (karar):** ESP günlüğünün başlığı ya da bir sektörü bozulursa ESP salt okunur kalır ve `guncelle` `yayinci anahtari okunamadi` der; ileti nedeni söylemez. Deneme
+  sürümü de sağlıklı sayılamadığı için eski sürüme dönülür. Veri kaybı yok, onarım yolu belgede yok.
+- **G774 (bulgu, kod okuması):** kesintiden sonra ESP'yi başka bir sistem onarıp değiştirirse KEMGU etkin kalan günlüğü yine yineler ve o değişikliğin FAT kayıtlarını geri alır.
+  `kd_esp_gunluk_kur` etkin başlıkta kirli biti sormuyor. D-1766'dan önce de böyleydi; denenmedi.
+- **D-1850 · 02.01 · Belge denetimi kapandı (kd60 A1–A3, C1–C6):** Kütüphane belgesindeki her `deyim;  // sonuç` satırı artık koşulup karşılaştırılıyor
+  (`tools/belge/sonuc_yorumu.py`, `calistir_belge154`); okunamayan yorum da kırmızı. Tek istisna `sonuc.md` `k_hata_secimlik(k_hata("x"))` (G754); kusur
+  kapanınca kapı "bayat istisna" diye kırmızı olur ve `ISTISNA` satırı silinir. Kabuk komutlarının alt komutları kaynaktan çıkarılıp kılavuz satırıyla
+  karşılaştırılıyor (`tools/belge/alt_komutlar.py`, `calistir_belge_baglari`). Kılavuzdaki ` ```betik ` blokları QEMU'da koşar (`calistir_kilavuz`).
+  Masaüstü turunun Terminal bloğu ile ders 13'ün seçenek tablosu kaynakla karşılaştırılır (`tests/belge220/sade.py`).
+- [ ] **G860 [D] (masaüstü, F3):** Koyu veya Açık temadayken F3'e iki kez basınca önceki tema değil Normal gelir (`masaustu.kem`, `a.tema!=1`; kaynaktan okundu).
+  Otomatik tema da kapanır. Belge bugünkü davranışı anlatıyor. Yol: F3 önceki temayı saklayıp geri versin, sonra `masa_turu.md` sadeleşsin.
+- **G754 notu:** `k_alternatif(k_hata("x"), k_hata("y"))` doğrudan `eşleş` konusu olunca da aynı kökten 139 ile düşüyor; tipli bağlamada doğru. Onarım bunu da sınamalı.
+- **D-1910 · known_hosts OpenSSH biçiminde okunur (G765):** joker (`*`, `?`), olumsuz desen (`!ad`), `[ad]:port`, büyük harfli ad ve karma ad (`|1|`) tanınır. `@revoked`
+  satırındaki anahtar dosyanın kalanına bakılmadan, onay sorulmadan reddedilir ve ileti nedeni söyler. `@cert-authority` satırı konak anahtarı sayılmaz. `#` ile başlayan satır
+  artık bütünüyle atlanır (`#x,ad` satırındaki `ad` tanınıyordu). OpenSSH'den bilerek daha sıkı üç yer: uca yalnız CA satırı uyuyorsa, uca ait olabilecek bir satır okunamıyorsa
+  (bozuk karma, bilinmeyen işaret) ve iptal satırının anahtarı okunamıyorsa bağlantı onaya çevrilmez, reddedilir (çıkış 3). OpenSSH ilk ikisinde onay sorar. `[ad]:port`
+  kaydı yoksa portsuz kayda düşülmez, onay sorulur. Aynı türde iki farklı anahtar eskisi gibi ret (D-1762), desenle uyan satırlar da buna girer.
+- **D-1911 · SHA-1 yalnız karma ad için:** depoda yoktu, `drivers/ag/ssh_konak_ozet.kem` eklendi (HMAC-SHA1). İmza doğrulamada kullanılmaz. Kanıt: RFC 2202'nin iki örneği, Python
+  ile aynı 131 boyluk zincir, `ssh-keygen -H` çıktısı. 200 karma satırlı 28 KB dosya konakta 0,5 MB ek bellek ister, ölçülebilir süre eklemez.
+- **D-1912 · Kayıtlı konak anahtarı türü öne alınır (G764):** known_hosts bağlantıdan önce okunur. Uç için ecdsa kayıtlı, ed25519 kayıtlı değilse KEXINIT'te ecdsa önce gelir ve
+  oturum boyunca öyle kalır. Kabul kararı değişmez. Kayıtlı tür sunulmuyorsa ya da desteklenmiyorsa (rsa) ret sürer. `calistir_ssh56`: 14 senaryo, 38 bozma. Desenlerin
+  beklenen yanıtı koşum sırasında `ssh-keygen -F`den alınır.
+- [ ] **G910 [K] (kod okuması):** `ssh_kex_sec_genis` tahmini KEX paketini sunucunun ilk adını SEÇİLEN adla karşılaştırarak atar, RFC 4253 §7 iki tarafın İLK adlarını karşılaştırır. Yalnız
+  ecdsa sunan ve `first_kex_packet_follows` yollayan sunucuda el sıkışma kopar. OpenSSH bu biti yollamaz. Güvenlik etkisi yok.

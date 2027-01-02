@@ -1,4 +1,4 @@
-"""Belge kodunu çalıştırmadan, örneğin kendi bağlamında --check ile sına."""
+"""Belge kodunu kendi bağlamında --check ile, kütüphane belgesindeki sonuç yorumlarını koşarak sına."""
 from pathlib import Path
 import re
 import shutil
@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from ornek_denetle import KOD, kaynaklari_yaz
+import sonuc_yorumu
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.extend(str(KOK / d) for d in ("tests/qemu", "tests/stdlib"))
@@ -54,6 +55,7 @@ def kontrol(yol, kod, once, tur="kemgu"):
         return "boş örnek"
     if tur == "imza":
         return imza(yol, kod)
+    ham = kod
     if tur == "kemgu-govde":
         kod = "işlev deneme() {\n" + kod + "}\n"
     ret = RET.fullmatch(once)
@@ -74,5 +76,7 @@ def kontrol(yol, kod, once, tur="kemgu"):
                         return f"ret satırı {ret[2]} bekleniyor, gelen {dokum.strip()}"
                 return
         elif not sonuc.returncode:
+            if yol.parent == Path("belgeler/stdlib"):
+                return sonuc_yorumu.denetle(yol.stem, kutuphane(yol.stem), ham, tur)
             return
         return f"beklenen {ret[1] if ret else 'kabul'}, rc={sonuc.returncode} {sonuc.stdout.strip()}"
