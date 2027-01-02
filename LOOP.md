@@ -7792,6 +7792,7 @@
   Geçersiz UTF-8 ad listelenir ve silinebilir. Zamanlar yazılır; ARM64'te kaynak PL031'dir.
 - **D-1859 (açık dosya):** silinip yeniden oluşturulan adda eski tanıtıcı yeni dosyanın üstüne yazıyordu (iki mimaride ölçüldü). Bayat tanıtıcı artık -2 alır. Dizin okurken silme
   24 addan 10'unu atlatıyordu; konum artık girdinin diskteki yeridir. Kapılar: `calistir_fsonarim330`, `calistir_kusur283`.
+  x86'nın dosya önbelleği (`xfd_*`) ayrı yoldur: ilk onarım onu atlamış, EOF isabetini de düşürmüştü. `calistir_onbellek197` yakaladı, `bayat` adımı eklendi.
 - [ ] **G865 (kod okuması):** 23 sektörü aşan uzun silme günlüğe sığmaz. Kesinti FAT kopyalarını ayrı bırakırsa `kd_fsck_fat` "FAT kopyalari farkli" der, /ev salt okunur kalır. Öneri: birinci kopya esas.
 - [ ] **G866 (karar):** KEMGU bağladığı ext2'nin `s_state` alanını kirli yapmaz. Yapsaydı her kesinti diski salt okunur kilitlerdi, KEMGU'da e2fsck yok. Yazım sırası tutarlılığı korur;
   kesintiden sonra yalnız sızan blok ya da inode kalabilir ve başka sistem bunu kendiliğinden denetlemez.

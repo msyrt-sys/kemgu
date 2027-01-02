@@ -101,7 +101,7 @@ def dene(w, acik):
             i = int(disk=='usb')
             assert eski[i]<yeni[i]==oku(h+24) and eski[1-i]==yeni[1-i]
         if acik:
-            for ad in ('ilk','yaz','kes','tasi','sil'):
+            for ad in ('ilk','yaz','kes','tasi','sil','bayat'):
                 kos(ad,'usb')
         c.expected = c.output()
         c.shutdown()
