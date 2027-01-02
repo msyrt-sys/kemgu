@@ -821,8 +821,9 @@ işlev kd_kopyala(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: man
     } }
     eğer değil tasi { ver tamam(doğru); }
     eşleş kd_tasi_nitelik(d,src,dst) { hata(e) => { ver hata(e); } tamam(ok) => { } }
-    // Kaynak ancak kopyanın tamamı diske indikten sonra silinir.
-    eğer d.taban!=0 { eşleş kd_sync(d) { hata(e) => { ver hata(e); } tamam(ok) => { } } }
+    // Kaynak ancak kopyanın tamamı diske indikten sonra silinir. Aynı FAT'ta
+    // kopya zaten FLUSH ile biter. Bağlar arasında hedefin biçimi değişebilir.
+    eğer d.taban!=0 ve src.indeks!=dst.indeks { eşleş kd_sync(d) { hata(e) => { ver hata(e); } tamam(ok) => { } } }
     ver kd_mutasyon(d,src,FatYazIslem::DosyaSil);
 }
 

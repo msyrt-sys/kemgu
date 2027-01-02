@@ -8343,7 +8343,9 @@ işlev arsiv_tus(t: &değişken MasaTerminal,kod: tam64,is: tam64) {
 
 // Çekirdek akışı ARM64'te bir MiB ile sınırlı. Daha büyük belge okunur, ama
 // kaydedilemeyecek bir değişiklik baştan alınmaz.
-işlev belge_yazma_siniri() -> tam32 { ver masa_alt(BELGE_SINIRI,SIS_AKIS_SINIRI); }
+işlev belge_yazma_siniri() -> tam32 {
+    ver masa_alt(BELGE_SINIRI,SIS_AKIS_SINIRI);
+}
 
 işlev belge_bos() -> MasaBelge {
     ver MasaBelge {dikey:yanlış,onizleme:yanlış,damga:0,disk:0,ezme:0,t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,

@@ -34,7 +34,7 @@ def kaynak():
     eğer yol=="/ev/is/orta.txt" { dizi_yaz(t.veri,16384,98 olarak dtam8); }
     eğer yol=="/ev/is/son.txt" { dizi_yaz(t.veri,t.boy-1,98 olarak dtam8); }
     ''')
-    return '\n'.join([islev('masa_alt'), islev('belge_tampon_birak'), s])
+    return '\n'.join([islev('masa_alt'), islev('belge_yazma_siniri'), islev('belge_tampon_birak'), s])
 
 
 def kod():
