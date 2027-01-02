@@ -1,0 +1,18 @@
+// BEKLENEN: RED G006
+// D-1930 hatasi: om_opak_ici (satir 47120) islev<&%A, tam32> tipini yuzde_adlari icinde A gectigi icin atlar; &n kacisi kabul edilir.
+yapı K { fs: Dizi<işlev(&K) -> tam32>; }
+yapı W<A> { d: A; f: işlev(&A) -> tam32; }
+işlev sakla(w: W<K>) -> tam32 {
+    dizi_ekle(w.d.fs, w.f);
+    ver 0;
+}
+işlev g<A>(a: A, h: işlev(W<A>) -> tam32) -> tam32 {
+    değişken n: tam32 = 42;
+    değişken r: &tam32 = &n;
+    ver h(W { d: a, f: |x: &A| *r });
+}
+işlev main() -> tam32 {
+    değişken k: K = K { fs: [] };
+    g(k, sakla);
+    ver k.fs[0](&k);
+}

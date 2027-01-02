@@ -559,18 +559,23 @@ void *kdl_tahliye_tasi(KdlTahliye *t, void *p, uint64_t n, int *yeni_mi) {
     return k;
 }
 
+/* [D-1957] Beklenen sayı belliyse küme baştan o boyda açılır; ayrılamazsa eskisi gibi büyür. */
+void kdl_tahliye_ziyaret_ayir(KdlTahliye *t, uint64_t n) {
+    if (!t || t->zkap || n < 64) return;
+    uint64_t k = 64;
+    while (k <= n * 2) k *= 2;
+    t->ziy = (void **)tahliye_sifir(k * sizeof(void *));
+    if (t->ziy) t->zkap = k;
+}
+
 int kdl_tahliye_ziyaret(KdlTahliye *t, const void *p) {
     if (!t || !p) return 0;
-    if (t->zkap) {
-        uint64_t j = tahliye_karma(p) & (t->zkap - 1);
-        while (t->ziy[j]) {
-            if (t->ziy[j] == p) return 0;
-            j = (j + 1) & (t->zkap - 1);
-        }
-    }
     if (!tahliye_buyut(&t->ziy, NULL, &t->zkap, t->zsay)) return 0;
     uint64_t j = tahliye_karma(p) & (t->zkap - 1);
-    while (t->ziy[j]) j = (j + 1) & (t->zkap - 1);
+    while (t->ziy[j]) {
+        if (t->ziy[j] == p) return 0;
+        j = (j + 1) & (t->zkap - 1);
+    }
     t->ziy[j] = (void *)(uintptr_t)p; t->zsay++;
     return 1;
 }

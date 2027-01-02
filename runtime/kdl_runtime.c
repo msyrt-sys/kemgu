@@ -3173,9 +3173,9 @@ void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
         if (!yeni) return;                       /* zaten taşındı (paylaşım/döngü) */
         n->bolge = kdl_tahliye_hedef(t);
         d = n;
-    } else if (!kdl_tahliye_ziyaret(t, d)) {
+    } else if ((t->gor || (f && d->boyut > 0)) && !kdl_tahliye_ziyaret(t, d)) {
         return;                                  /* R dışı, zaten ziyaret edildi */
-    }
+    }   /* [D-1957] yaprak ya da boş dizide iş yalnız tamponu taşımaktır, yinelenince bir şey yapmaz: ziyaret kaydı tutulmaz */
     if (!kdl_tahliye_goruntu_ekle(t, d, f)) kdl_panik("tahliye: goruntu buyutulemedi");
     if (d->veri && kdl_tahliye_icerir(t, d->veri)) {
         int yeni = 0;
@@ -3183,6 +3183,12 @@ void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
                                    (uint64_t)d->kapasite * (uint64_t)d->eleman_byte, &yeni);
         if (!v) kdl_panik("tahliye: dizi tamponu kopyalanamadi");
         d->veri = v;
+    }
+    if (f == kdl_tahliye_metin) {
+        /* [D-1957] Metin yapraktır: iş listesi ve eleman başına üç çağrı gerekmez. Görüntü kipinde R yoktur, taşınacak da. */
+        unsigned char *e = (unsigned char *)d->veri;
+        if (!t->gor) for (int32_t i = 0; i < d->boyut; i++) kdl_tahliye_metin(t, e + (size_t)i * (size_t)d->eleman_byte);
+        return;
     }
     if (f && d->boyut > 0 && !kdl_tahliye_is_ekle(t, f, d))
         kdl_panik("tahliye: is listesi buyutulemedi");
@@ -3203,6 +3209,7 @@ void *kdl_tahliye_goruntu_al(KdlTahliye *t, KdlBolge *b) {
 }
 void kdl_tahliye_goruntu_yuru(KdlTahliye *t, const void *gp) {
     const KdlGoruntu *g = (const KdlGoruntu *)gp;
+    if (g) kdl_tahliye_ziyaret_ayir(t, g->say / 4);
     for (uint64_t i = 0; g && i < g->say; i++) {
         void *d = g->oge[i].dizi;
         kdl_tahliye_dizi(t, &d, g->oge[i].f);

@@ -1,0 +1,19 @@
+// [D-1956] `iken doğru` içinde yeniden atanan yapı parametresi: çağıranın dizisine yazılan metin döngüden sonra da yaşar.
+yapı K { l: Dizi<metin>; n: tam32; }
+yapı M { a: Dizi<K>; g: Dizi<metin>; }
+işlev ad(i: tam32) -> metin { ver metin_birlestir("ad-", metin_kes("0123456789", i % 10, 1)); }
+işlev tam_ad(k: &değişken K, i: tam32) -> metin { iken dizi_boyut(k.l) <= i { dizi_ekle(k.l, ad(dizi_boyut(k.l))); } ver dizi_al(k.l, i); }
+işlev sor(m: &değişken M, i: tam32) -> tam32 { değişken q: K = m.a[i % 3]; değişken s: metin = tam_ad(&değişken q, i); dizi_ekle(m.g, metin_birlestir(s, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")); ver metin_uzunluk(s); }
+işlev govde(a: Dizi<K>, i: tam32) -> tam32 { değişken m: M = M { a: a, g: [] }; değişken j: tam32 = 0; değişken t: tam32 = 0; iken j < 200 { t = t + sor(&değişken m, i); j = j + 1; } ver t; }
+işlev kume(a: Dizi<K>, ms: Dizi<tam32>, ust: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i >= ust { ver 0; } dizi_ekle(ms, govde(a, i)); i = i + 1; eğer i == ust { a = []; } }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<K> = [K { l: [], n: 0 }, K { l: [], n: 1 }, K { l: [], n: 2 }];
+    değişken ms: Dizi<tam32> = [];
+    kume(a, ms, 300);
+    için k: a { değişken i: tam32 = 0; iken i < dizi_boyut(k.l) { eğer metin_esit(k.l[i], ad(i)) == yanlış { ver 1; } i = i + 1; } eğer i < 298 { ver 2; } }
+    ver 42;
+}

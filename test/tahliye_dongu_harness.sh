@@ -106,6 +106,19 @@ if "$KEMGU" --llvm test/tahliye/gec.kem > "$W/g.ll" 2> "$W/g.err" && python3 too
 else
     kirmizi "gec.kem derlenemedi: $(head -3 "$W/g.err")"
 fi
+# [D-1956] Aynı örnek tohumla kurulan `kurucu` ile de sınanır: eski tohum bu belleği erken bırakıyordu ve derleyicinin KENDİSİ
+# tohumun ürettiği kodla koştuğu için Windows'ta çekirdek denetiminde düşüyordu. Kırmızıysa: tools/tohum/yenile.sh
+for d in "$KEMGU" "build/kurucu${EXE}"; do
+    [ -x "$d" ] || { kirmizi "parametre_ata: $d yok"; continue; }
+    if "$d" --llvm test/tahliye/parametre_ata.kem > "$W/p.ll" 2> "$W/p.err" && python3 tools/derleme/ir_isaretle.py address "$W/p.ll" && \
+       $CC $ASAN_FLAGS -g -w -Iruntime "$W/p.ll" runtime/kdl_runtime.c -o "$W/p${EXE}" -lpthread -lm 2>> "$W/p.err"; then
+        KEMGU_TAHLIYE_ESIK=0 timeout 300 $ASAN_RUN "$W/p${EXE}" > "$W/p.out" 2>&1; rc=$?
+        if [ "$rc" = 42 ]; then echo "✓ yeniden atanan parametre ($d): her turda tahliye, ASan temiz"
+        else kirmizi "parametre_ata ($d): çıkış $rc, $(grep -m1 ERROR "$W/p.out")"; fi
+    else
+        kirmizi "parametre_ata ($d) derlenemedi: $(head -3 "$W/p.err")"
+    fi
+done
 # [D-1066] Ölçek: üç yol da doğrusal olmalı. Sınır İŞLEMCİ saniyesidir (`ulimit -t`, makine yükünden bağımsız); doğrusal
 # hâlleri 0,1-2 sn sürer, karesel hâlleri 14 sn'yi geçiyordu. `c` kipinde sanal bellek de sınırlı: kısa döngü bölge açmaz
 # ([D-1166]; ölçülen 18 MB, her çağrıda açınca 222 MB).

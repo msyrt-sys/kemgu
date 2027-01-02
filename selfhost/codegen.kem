@@ -23627,7 +23627,8 @@ işlev tur_kapali(p: &değişken Ayr, idx: tam32) -> mantıksal {
         i = i + 1;
     }
     eğer bag_ortulu(p, p.kanit_kok) { ver yanlış; }
-    eğer icin == yanlış { eğer bk_kapi(p, dizi_al(p.cocuk, cb), adlar, 0) { ver yanlış; } }
+    // [D-1958] `için` koleksiyonu da döngünün bölgesinde üretilir: `a[k.koy()]` içindeki çağrı değeri dışarı saklayabilir.
+    eğer bk_kapi(p, dizi_al(p.cocuk, cb), adlar, 0) { ver yanlış; }
     ver bk_kapi(p, govde, adlar, 0) == yanlış;   // K1
 }
 // Tur başındaki sorunun hızlı yolu: bölgenin toplam kullanımı (`eski_kul + bas->kullanilan`) işaretteki sınırın altındaysa
@@ -26325,6 +26326,12 @@ işlev tah_giris_kopya(p: &değişken Ayr, dongu: tam32, kreg: Dizi<metin>, ktur
         değişken metindir: mantıksal = dizi_al(ktur, k) == 1;
         değişken alanli: mantıksal = dizi_al(ktur, k) == 6;
         eğer (tn >= 0) ve (alanli == yanlış) { metindir = th_sinif(p, tn) == 1; }
+        // [D-1959] Döngüden önce `r = z; z = q;` yapılınca çağıranın nesnesini yalnız yerel başvuru tutar: o da girişteki değeriyle köktür.
+        eğer (i - p.cg_base >= p.cg_param_n) ve (dizi_al(kdol, k) == 1) {
+            eğer ad_atanir(p, dongu, dizi_al(p.cg_ad, i)) {
+                dizi_ekle(kreg, tah_kopya_yuva(p, dizi_al(kreg, k), dizi_al(p.cg_atip, i))); dizi_ekle(ktur, dizi_al(ktur, k)); dizi_ekle(ktn, tn); dizi_ekle(kad, dizi_al(kad, k)); dizi_ekle(kdol, 1);
+            }
+        }
         eğer i - p.cg_base < p.cg_param_n {
             değişken ad: metin = dizi_al(p.cg_ad, i);
             değişken at: metin = dizi_al(p.cg_atip, i);
@@ -40005,12 +40012,14 @@ işlev dn_coz(p: &değişken Ayr, ky: Dizi<metin>, j: tam32, dis: mantıksal, gk
     değişken tur: tam32 = 0;
     iken degisti {
         degisti = yanlış;
-        i = dizi_boyut(gk) - 1;   // çağrılan sonradan girer: geriye yürümek zinciri tek turda bitirir
+        değişken n0: tam32 = dizi_boyut(gk);
+        i = n0 - 1;   // çağrılan sonradan girer: geriye yürümek zinciri tek turda bitirir
         iken i >= g {
             değişken r: Dizi<metin> = dn_hesap(p, i, dis, gk, gs, gy, gj);
             eğer dn_ayni(r, gs[i]) == yanlış { degisti = doğru; eğer tur > 40 { r = ["*"]; } dizi_yaz(gs, i, r); }   // uzayan sıra: ulaşır sayılır
             i = i - 1;
         }
+        eğer dizi_boyut(gk) > n0 { degisti = doğru; }   // bu turda sorulan yeni işlev daha hesaplanmadı
         tur = tur + 1;
     }
     p.dn_ic = yanlış;
@@ -47120,7 +47129,11 @@ işlev om_opak_adlar(t: metin, l: Dizi<metin>) -> tam32 {
 }
 // Tek değerin içinde hem `%T` hem ondan bağımsız bir başvuru ya da işlev var mı: `h(W { d: a, r: &n })` ([D-1358]'in opak eşi)?
 işlev om_opak_ici(p: &değişken Ayr, t: metin, ad: metin) -> mantıksal {
-    için s: ia_bak(p, tam_soy(t)).st { eğer (metin_baslar(s, "%") veya ay_metin_listede(yuzde_adlari(s), ad)) == yanlış { ver doğru; } }
+    için s: ia_bak(p, tam_soy(t)).st {
+        // `işlev(&T)`, `&T` ALANI da yereli gösterebilir. Argümanın kendisi kapanışsa (`h(|| a)`) yakaladığı `T` temkinle yerel sayılırdı: G964.
+        değişken kacar: mantıksal = (metin_baslar(s, "&") veya metin_baslar(s, "işlev<")) ve (metin_esit(s, tam_soy(t)) == yanlış);
+        eğer kacar veya ((metin_baslar(s, "%") veya ay_metin_listede(yuzde_adlari(s), ad)) == yanlış) { ver doğru; }
+    }
     ver yanlış;
 }
 işlev om_yerlesik_mi(p: &değişken Ayr, c: tam32) -> mantıksal {   // yerleşik işlev opak değerin içine dokunmaz
@@ -50827,14 +50840,8 @@ işlev modul_govdeleri_denetle(p: &değişken Ayr) -> tam32 {
     p.ist_metin = metin_agac_birlestir(l);
     i = 0;
     değişken ms: Dizi<tam32> = [];
-    değişken alt: tam32 = 0;
-    iken alt < dizi_boyut(p.mg_ic) {
-        değişken ust: tam32 = alt + 64;
-        eğer ust > dizi_boyut(p.mg_ic) { ust = dizi_boyut(p.mg_ic); }
-        govde_kumeleri(p.arsiv, p.mg_yol, p.mg_ic, p.mg_diz, p.ay_dizin, p.temiz_yol, p.gz_iz, p.ck_metin,
-                       p.mg_kim, p.hedef_mim, p.ist_metin, p.pg_bas, ms, alt, ust);
-        alt = ust;
-    }
+    govde_kumeleri(p.arsiv, p.mg_yol, p.mg_ic, p.mg_diz, p.ay_dizin, p.temiz_yol, p.gz_iz, p.ck_metin,
+                   p.mg_kim, p.hedef_mim, p.ist_metin, p.pg_bas, ms);
     iken i < dizi_boyut(p.mg_ic) {
         değişken m: tam32 = dizi_al(ms, i);
         eğer m < 0 { modul_govde_tanilari_tasi(p, i); m = 3 << 24; }
@@ -50843,36 +50850,26 @@ işlev modul_govdeleri_denetle(p: &değişken Ayr) -> tam32 {
     }
     ver 0;
 }
-// Gövdeye özel dizilerin ömrünü kısalt. Arşivi her turda yeniden
-// gezmemek için tahliye sınırında birden fazla gövdeyi denetle.
+// Gövdeye özel dizilerin ömrünü kısaltır. [D-1957] Tur sonundaki tahliye bütün arşivi gezer, kazandırdığı ise turda işlenen kaynakla
+// orantılıdır: tur, kaynağın sekizde biri ve en az 64 KB kadar sürer. Küçük modüllerde gezi kazançtan pahalıydı (400 modül: 13 gezi, 0,4 sn).
 işlev govde_kumeleri(a: Arsiv, yol: Dizi<metin>, ic: Dizi<metin>, diz: Dizi<metin>, ay: metin,
                      temiz: metin, gz: tam32, ck: metin, kim: Dizi<metin>, mim: metin,
-                     ist: metin, bas: metin, ms: Dizi<tam32>, alt: tam32, ust: tam32) -> tam32 {
-    değişken i: tam32 = alt;
-    // İlk turda küçük gövdeler tek başına tahliye eşiğine ulaşmaz.
-    // Grubu dosya ve kaynak boyuyla sınırla. Büyük gövdelerden sonra
-    // geçici tabloları daha erken ikinci tura bırak.
-    değişken son: tam32 = alt;
-    değişken bayt_sayisi: tam32 = 0;
-    iken (son < ust) ve (son < alt + 12) ve (bayt_sayisi < 16384) {
-        bayt_sayisi = bayt_sayisi + metin_uzunluk(dizi_al(ic, son));
-        son = son + 1;
-    }
-    değişken n: tam32 = dizi_boyut(a.agac);
+                     ist: metin, bas: metin, ms: Dizi<tam32>) -> tam32 {
+    değişken toplam: tam64 = 0;
+    için x: ic { toplam = toplam + (metin_uzunluk(x) olarak tam64); }
+    değişken en_az: tam64 = 65536;
+    değişken sinir: tam64 = toplam / 8;
+    eğer sinir < en_az { sinir = en_az; }
+    değişken i: tam32 = 0;
     iken doğru {
-        eğer i >= ust { ver 0; }
-        iken (i < son) ve (i < ust) {
+        değişken tur: tam64 = 0;
+        iken (i < dizi_boyut(ic)) ve (tur < sinir) {
+            tur = tur + (metin_uzunluk(dizi_al(ic, i)) olarak tam64);
             dizi_ekle(ms, modul_govde_maske(a, dizi_al(yol, i), dizi_al(ic, i), dizi_al(diz, i),
                       ay, temiz, gz, ck, dizi_al(kim, i), mim, ist, bas));
             i = i + 1;
         }
-        son = ust;
-        // Son gövde de bitince salt okunur ağaçlara ve imzalara
-        // yerel başvuruyu bırak. Yeni ön okuma olmuşsa kökleri koru.
-        eğer (i == ust) ve (dizi_boyut(a.agac) == n) {
-            a.agac = [];
-            a.imza = [];
-        }
+        eğer tur < en_az { ver 0; }
     }
     ver 0;
 }
