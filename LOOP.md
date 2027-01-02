@@ -8280,6 +8280,10 @@
   `kesirli32` literali iki kez yuvarlanıyordu. Artık `kes_uydur`dan geçer. `cg_kesirli32_yuvarlama` bu yolları da ölçer.
 - **D-1951 · tipi belirlenemeyen yerinde değer:** `(|| hiç)()`, `(|| Q::B)()`, `[hiç][0]`, `al((|| hiç)())`, `al(değer(hiç))` ve bunların `eşleş`/deyim hâli denetimden geçip geçersiz IR
   veriyordu; T014 alır. Bağlam tipi veriyorsa geçerli kalır (`cg_yerinde_kapanis_bagli`). `al(hiç)`, `al(|| hiç)` değeri üretmediği için geçerlidir.
+- **D-1953 · tip parametresi adaşı (güvenlik, eski):** `yapı S` varken `işlev f<S>(s: S) { als(s) }` (`als(x: S)`) denetimden geçiyordu: iki `S` yalnız adla
+  karşılaştırılıyordu, tamsayı yapı adresi olarak okunuyordu. Bir ad artık yazıldığı tanıma göre sorulur (`adas_kuresel_mi`): `tam_tip`, `tn_generic_icerir` ve
+  üretici (`ikame_adi`; `[vs()]` öğelerine örnek tipinin boyu ayrılıyordu). Modülden gelen imzada yanıt asıl düğümden taşınır (`adas_tasi`). Örnekler:
+  `tc1953_01_adas_parametre_red` (24 ret), `cg_adas_parametre_bicim`, `cg_adas_parametre_cagri`. `tc1949_02:53` modül farkı gerekçesiyle `modul_farki.tsv`dedir.
 - **D-1952 · gezinti çerçevesi:** denetleyicinin özyinelemesi bütün dalların yerellerini her basamakta açıyordu: 900 basamaklı zincir `-O0` derleyicide 5,4 MB, `-O2`de 653 KB
   yığın istiyordu (Windows 1 MB). Büyük dallar çocuğa inmeyen işlevlere ayrıldı: 0,69 MB ve 382 KB. `değilse eğer` zincirinin üretimi 1020 KB'tan 414 KB'a indi. Sınır 1000 basamak kalır.
   `codegen_bootstrap` karşılaştırma döngüsü de 900 KB yığınla koşar.

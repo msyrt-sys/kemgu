@@ -6780,6 +6780,7 @@ işlev subst_bayrak(p: &değişken Ayr, ad: metin) -> metin {
 }
 // Etkin ikamede `ad`ın argüman düğümü (kapalı: içinde tip parametresi yok); -1 bilinmiyor.
 işlev subst_dugum(p: &değişken Ayr, ad: metin) -> tam32 {
+    eğer metin_uzunluk(ad) == 0 { ver 0 - 1; }   // kapanmış ikamenin adı boşaltılır: "" onlara uyardı
     değişken i: tam32 = dizi_boyut(p.mono_sp) - 1;
     iken i >= p.mono_alt {
         eğer metin_esit(dizi_al(p.mono_sp, i), ad) { ver dizi_al(p.mono_stn, i); }
@@ -6791,7 +6792,7 @@ işlev subst_dugum(p: &değişken Ayr, ad: metin) -> tam32 {
 işlev tn_kapat(p: &değişken Ayr, n: tam32) -> tam32 {
     eğer n < 0 { ver 0 - 1; }
     eğer dizi_al(p.a_tk, n) == TK_TIP_BASIT {
-        eğer metin_uzunluk(subst_bul(p, dizi_al(p.a_deg, n))) == 0 { ver n; }
+        eğer metin_uzunluk(subst_tn(p, n)) == 0 { ver n; }
         ver subst_dugum(p, dizi_al(p.a_deg, n));
     }
     değişken kl: Dizi<tam32> = [];
@@ -6812,7 +6813,7 @@ işlev tn_kapat(p: &değişken Ayr, n: tam32) -> tam32 {
 işlev tn_somut(p: &değişken Ayr, n: tam32) -> tam32 {
     eğer n < 0 { ver 0 - 1; }
     eğer (dizi_al(p.a_tk, n) == TK_TIP_BASIT) ve (dizi_boyut(p.mono_sp) > 0) {
-        değişken d: tam32 = subst_dugum(p, dizi_al(p.a_deg, n));
+        değişken d: tam32 = subst_dugum(p, ikame_adi(p, n));
         eğer d >= 0 { ver d; }
     }
     ver n;
@@ -7299,6 +7300,15 @@ işlev subst_bul(p: &değişken Ayr, ad: metin) -> metin {
     }
     ver "";
 }
+// [D-1953] `n` düğümündeki adın ikamede aranacak hâli. Etkin parametreyle adaş yapı ya da çeşidi başka bir tanımda anan `S`
+// (`vs() -> S`, `f<S>` içinden) ikame edilmez: "". Önceden `[vs()]` öğelerine `S` yerine çağıranın tipi kadar yer ayrılıyordu.
+işlev ikame_adi(p: &değişken Ayr, n: tam32) -> metin {
+    değişken ad: metin = dizi_al(p.a_deg, n);
+    eğer dizi_boyut(p.mono_sp) <= p.mono_alt { ver ad; }
+    eğer adas_kuresel_mi(p, n, ad) { ver ""; }
+    ver ad;
+}
+işlev subst_tn(p: &değişken Ayr, n: tam32) -> metin { ver subst_bul(p, ikame_adi(p, n)); }
 // ---- D-401: generic İŞLEV monomorfizasyonu ----
 // IR adından modül önekini soy ("dizi.al" → "al").
 işlev nokta_son(ad: metin) -> metin {
@@ -8419,7 +8429,7 @@ işlev ll_tip(p: &değişken Ayr, tip_idx: tam32) -> metin {
     eğer (ta_tk == TK_TIP_BASIT) == yanlış { ver "i32"; }  // TIP_KULLANICI (qualified) → CG sonrası
     değişken t: metin = dizi_al(p.a_deg, tip_idx);
     // D-307: aktif mono subst — param adı (T) → arg IR. Yapı/çeşit alanı çözümünde.
-    değişken sv: metin = subst_bul(p, t);
+    değişken sv: metin = subst_tn(p, tip_idx);
     eğer metin_esit(sv, "") == yanlış { ver sv; }
     eğer tn_golge_mi(p, tip_idx) { ver "i32"; }   // özelleşmemiş taban gövde: `A` parametredir, aynı adlı yapı değil
     eğer metin_esit(t, "tam8") veya metin_esit(t, "dtam8") { ver "i8"; }
@@ -8528,6 +8538,8 @@ işlev tip_mantiksal_mi(p: &değişken Ayr, tip_idx: tam32) -> mantıksal {
     eğer (dizi_al(p.a_tk, t) == TK_TIP_BASIT) == yanlış { ver yanlış; }
     değişken ad: metin = dizi_al(p.a_deg, t);
     eğer metin_esit(ad, "mantıksal") { ver doğru; }
+    ad = ikame_adi(p, t);
+    eğer metin_uzunluk(ad) == 0 { ver yanlış; }
     değişken i: tam32 = dizi_boyut(p.mono_sp) - 1;
     iken i >= p.mono_alt {
         eğer metin_esit(dizi_al(p.mono_sp, i), ad) {
@@ -31725,6 +31737,7 @@ işlev tam_tip(p: &değişken Ayr, tn: tam32) -> metin {
         // imzasındaki `T` (düğümü bu işlevin dışında) çıkarsanmamış demektir → joker kalır.
         eğer aktif_gp_mi(p, ad) veya ay_metin_listede(p.ugp_akt, ad) {
             eğer (tn < p.aktif_fn) ve (tn >= p.agp_ilk) ve ((p.om_eski == 0) veya (p.oz_akt < 0) veya aktif_gp_mi(p, ad)) { ver metin_birlestir("%", ad); }
+            eğer (p.om_eski == 0) ve adas_kuresel_mi(p, tn, ad) { ver b; }   // [D-1953] `f<S>(s: S)` içinden `al(x: S)`: oradaki `S` yapıdır, joker değil
             ver "?";
         }
         eğer generic_param_adi_mi(p, ad) { eğer (p.om_eski == 1) veya (adas_kuresel_mi(p, tn, ad) == yanlış) { ver "?"; } }
@@ -33685,7 +33698,7 @@ işlev yuk_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     }
     eğer bilinen_tip_mi(h) ve bilinen_tip_mi(g) {
         eğer metin_icerir(h, "?") { ver tam_atanamaz(h, g); }   // [D-1103] `Dizi<?>` / `vektör<?, 4>`: henüz bilinmeyen `T` jokerdir
-        ver tip_atanabilir_s(g, h) == yanlış;
+        ver (tip_atanabilir_s(g, h) == yanlış);
     }
     eğer tam_lit_agaci_mi(p, v) veya kes_lit_agaci_mi(p, v) { ver sayisal_mi(h) == yanlış; }
     ver tam_tip_uyumsuz_ic(p, h, "?", v);   // yapıcı ve literal yukarıda soruldu [D-1296]
@@ -37757,7 +37770,7 @@ işlev tn_generic_icerir(p: &değişken Ayr, tn: tam32) -> mantıksal {
     değişken k: metin = dizi_al(p.a_ad, tn);
     değişken k_tk: tam32 = dizi_al(p.a_tk, tn);   // [H0] tür kodu
     eğer (k_tk == TK_TIP_BASIT) veya (k_tk == TK_TANIMLAYICI) {
-        eğer generic_param_adi_mi(p, dizi_al(p.a_deg, tn)) { ver doğru; }
+        eğer generic_param_adi_mi(p, dizi_al(p.a_deg, tn)) { ver adas_kuresel_mi(p, tn, dizi_al(p.a_deg, tn)) == yanlış; }   // [D-1953] başka bir tanımın parametresiyle adaş yapı generic değildir
     }
     değişken cb: tam32 = dizi_al(p.a_cb, tn);
     değişken i: tam32 = 0;
@@ -48740,6 +48753,13 @@ işlev ozel_uye_mi(p: &değişken Ayr, mad: metin, uad: metin) -> mantıksal {
 // Bir modülü yükle: dışa-export adlarını p.g_isim'e ekle; kullan'ı transitif izle.
 // C006: tip alt ağacını yeni düğümlerle taşı; yabancı AST indeksini kullanma.
 // Yalnız tip bilgisi kopyalanır, bildirimin gövdesi veya kapsamı taşınmaz.
+// [D-1953] Kopya kapsayan tanımından kopar: adın küresel tip mi parametre mi olduğu asılda sorulur, kopyaya yazılır.
+işlev adas_tasi(p: &değişken Ayr, mp: &değişken Ayr, tn: tam32, yeni: tam32) -> tam32 {
+    eğer adas_kuresel_mi(mp, tn, dizi_al(mp.a_deg, tn)) == yanlış { ver 0; }   // kaydı olmayan kopya zaten küresel sayılmaz
+    iken dizi_boyut(p.adas_m) < dizi_boyut(p.a_tk) { dizi_ekle(p.adas_m, 0); }
+    dizi_yaz(p.adas_m, yeni, 2);
+    ver 0;
+}
 işlev capraz_tip_kopyala(p: &değişken Ayr, mp: &değişken Ayr, tn: tam32) -> tam32 {
     eğer tn < 0 { ver 0 - 1; }
     // Yaprağın tür kodu belli. Boş çocuk dizisi kurmadan aynı sırada ekle.
@@ -48752,6 +48772,7 @@ işlev capraz_tip_kopyala(p: &değişken Ayr, mp: &değişken Ayr, tn: tam32) ->
         dizi_ekle(p.a_sat, dizi_al(mp.a_sat, tn));
         dizi_ekle(p.a_sut, dizi_al(mp.a_sut, tn));
         dizi_ekle(p.a_cb, dizi_boyut(p.cocuk)); dizi_ekle(p.a_cs, 0);
+        eğer dizi_al(mp.a_tk, tn) == TK_TIP_BASIT { adas_tasi(p, mp, tn, idx); }
         ver idx;
     }
     değişken kids: Dizi<tam32> = [];

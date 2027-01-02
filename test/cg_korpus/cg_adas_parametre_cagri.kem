@@ -1,0 +1,54 @@
+// [D-1953] `S` adlı tip parametresinin içinden gerçek `S` yapısını alan işlevler geçerli çağrılır. Doğru sonuç 42.
+çeşit R { A(tam64), C }
+yapı S { a: tam64; b: tam64; }
+yapı Ic { s: S; r: R; }
+işlev als(x: S) -> tam64 { ver x.b; }
+işlev alr(x: R) -> tam64 { eşleş x { R::A(k) => { ver k; } R::C => { ver 7; } } }
+işlev ald(x: Dizi<S>) -> tam64 { ver x[0].b; }
+işlev vs() -> S { ver S { a: 1, b: 8589934592 }; }
+işlev vr() -> R { ver R::A(4); }
+işlev ic() -> Ic { ver Ic { s: vs(), r: vr() }; }
+işlev gec<T>(x: T) -> T { ver x; }
+işlev f1<S>(s: S) -> tam64 { ver als(vs()) + als(gec(vs())); }
+işlev f2<R>(r: R) -> tam64 { ver alr(vr()); }
+işlev f3<S>(s: S) -> tam64 { ver ald([vs()]); }
+işlev f4<S>(s: S, i: &değişken Ic) -> S { i.s = vs(); değişken t: S = gec(s); değişken d: Dizi<S> = [t, s]; ver d[1]; }
+yapı Kt<S> { s: S; }
+uygula<S> Kt<S> { işlev m(&kendin) -> S { değişken k = als(vs()); ver kendin.s; } }
+işlev f5<S, R>(s: S, r: R) -> R { değişken k: Kt<S> = Kt { s: s }; değişken o: S = k.m(); ver r; }
+çeşit E { P, Q }
+özellik Ad { işlev no(&kendin) -> tam32; }
+uygula Ad için S { işlev no(&kendin) -> tam32 { ver 1; } }
+uygula Ad için metin { işlev no(&kendin) -> tam32 { ver 2; } }
+uygula Ad için Dizi<S> { işlev no(&kendin) -> tam32 { ver 3; } }
+uygula Ad için Dizi<metin> { işlev no(&kendin) -> tam32 { ver 4; } }
+yapı Kut<T> { t: T; n: tam32; }
+uygula<T: Ad> Kut<T> { işlev no2(&kendin) -> tam32 { ver kendin.t.no() * 10 + kendin.n; } }
+işlev no<T: Ad>(x: T) -> tam32 { ver x.no(); }
+işlev ds() -> Dizi<S> { ver [vs()]; }
+işlev ks() -> Kut<S> { ver Kut { t: vs(), n: 5 }; }
+işlev kds() -> Kut<Dizi<S>> { ver Kut { t: ds(), n: 6 }; }
+işlev es() -> Dizi<E> { ver [E::P, E::Q]; }
+işlev f6<S: Ad>(s: S) -> tam32 { ver no(s) * 1000 + no(vs()) * 100 + no(ds()); }
+işlev f7<S: Ad>(s: S) -> tam32 { değişken k = Kut { t: s, n: 7 }; ver ks().no2() * 10000 + kds().no2() * 100 + k.no2(); }
+işlev f8<E>(e: E) -> tam32 { değişken d = es(); dizi_ekle(d, E::Q); değişken g: Dizi<E> = [e, e]; ver (dizi_boyut(d) + dizi_boyut(g)) olarak tam32; }
+uygula<T: Ad> Ad için Kut<T> { işlev no(&kendin) -> tam32 { ver kendin.t.no() + 50; } }
+işlev f9<S: Ad>(s: S) -> tam32 { ver no(ks()) * 100 + no(Kut { t: s, n: 1 }); }
+işlev ayni<S>(s: S, d: Dizi<S>, o: seçimlik<S>) -> S { eşleş o { değer(x) => { ver x; } hiç => { ver d[0]; } } }
+işlev g1<S>(s: S) -> S { ver ayni(s, [s], değer(s)); }
+işlev main() -> tam32 {
+    eğer f1("x") != 17179869184 { ver 1; }
+    eğer f2(1) != 4 { ver 2; }
+    eğer f3(doğru) != 8589934592 { ver 3; }
+    değişken i = ic();
+    eğer f4(8589934599, &değişken i) != 8589934599 { ver 4; }
+    eğer als(f4(vs(), &değişken i)) != 8589934592 { ver 5; }
+    eğer f5("a", 8589934600) != 8589934600 { ver 6; }
+    eğer alr(f5(vs(), vr())) != 4 { ver 7; }
+    eğer f6("a") != 2103 { ver 8; }
+    eğer f7("a") != 153627 { ver 9; }
+    eğer (f8("a") != 5) veya (f8(7 olarak dtam8) != 5) { ver 10; }
+    eğer f9("a") != 5152 { ver 11; }
+    eğer ayni(3, [4], hiç) + g1(5) + ayni(6, [7], değer(8)) != 17 { ver 12; }
+    ver 42;
+}

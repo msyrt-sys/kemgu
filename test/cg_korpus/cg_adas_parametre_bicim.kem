@@ -1,0 +1,54 @@
+// [D-1953] `f<S>` içinde gerçek `S` yapısının bütün değer biçimleri; örnek tipi `S`nin yerine geçmez. Doğru sonuç 42.
+çeşit R { A(tam64), C }
+yapı S { a: tam64; b: tam64; }
+yapı Ic { s: S; r: R; }
+yapı Kg<T> { t: T; s: S; }
+işlev als(x: S) -> tam64 { ver x.b; }
+işlev alp(x: &S) -> tam64 { ver x.b; }
+işlev alr(x: R) -> tam64 { eşleş x { R::A(k) => { ver k; } R::C => { ver 7; } } }
+işlev ald(x: Dizi<S>) -> tam64 { ver x[0].b; }
+işlev vs() -> S { ver S { a: 1, b: 8589934592 }; }
+işlev vss() -> seçimlik<S> { ver değer(vs()); }
+işlev vd() -> Dizi<S> { ver [vs(), vs()]; }
+işlev ic() -> Ic { ver Ic { s: vs(), r: R::A(4) }; }
+işlev gec<T>(x: T) -> T { ver x; }
+işlev kg<T>(t: T) -> Kg<T> { ver Kg { t: t, s: vs() }; }
+işlev f0<S>(s: S) -> tam64 { ver als(vs()); }
+işlev f1<S>(s: S) -> tam64 { ver als(gec(vs())); }
+işlev f2<S>(s: S) -> tam64 { ver ald([vs()]); }
+işlev f3<S>(s: S) -> tam64 { ver ald(vd()); }
+işlev f4<S>(s: S) -> tam64 { değişken q = vs(); ver q.b; }
+işlev f5<S>(s: S) -> tam64 { değişken q = vs(); ver als(q); }
+işlev f6<S>(s: S) -> tam64 { değişken q = vs(); ver alp(&q); }
+işlev f7<S>(s: S) -> tam64 { değişken q = [vs(), vs()]; ver q[1].b; }
+işlev f8<S>(s: S) -> tam64 { değişken q = ic(); ver q.s.b; }
+işlev f9<S>(s: S) -> tam64 { değişken q = ic(); değişken z = q.s; ver z.b; }
+işlev f10<S>(s: S) -> tam64 { eşleş vss() { değer(k) => { ver k.b; } hiç => { ver 0; } } }
+işlev f11<S>(s: S) -> tam64 { değişken q = || vs(); ver q().b; }
+işlev f12<S>(s: S) -> tam64 { değişken q = gec(vs()); ver q.b; }
+işlev f13<S>(s: S) -> tam64 { değişken q = kg(s); ver q.s.b; }
+işlev f14<S>(s: S) -> tam64 { değişken q = vd(); dizi_ekle(q, vs()); ver q[2].b; }
+işlev f15<S>(s: S) -> tam64 { değişken t = 0 olarak tam64; için k: vd() { t = k.b; } ver t; }
+işlev f16<S>(s: S) -> tam64 { değişken q = vd()[1]; ver q.b; }
+işlev f17<S>(s: S) -> tam64 { değişken q = değer(vs()); eşleş q { değer(k) => { ver k.b; } hiç => { ver 0; } } }
+işlev main() -> tam32 {
+    eğer f0(doğru) != 8589934592 { ver 1; } eğer f0("a") != 8589934592 { ver 1; }
+    eğer f1(doğru) != 8589934592 { ver 2; } eğer f1("a") != 8589934592 { ver 2; }
+    eğer f2(doğru) != 8589934592 { ver 3; } eğer f2("a") != 8589934592 { ver 3; }
+    eğer f3(doğru) != 8589934592 { ver 4; } eğer f3("a") != 8589934592 { ver 4; }
+    eğer f4(doğru) != 8589934592 { ver 5; } eğer f4("a") != 8589934592 { ver 5; }
+    eğer f5(doğru) != 8589934592 { ver 6; } eğer f5("a") != 8589934592 { ver 6; }
+    eğer f6(doğru) != 8589934592 { ver 7; } eğer f6("a") != 8589934592 { ver 7; }
+    eğer f7(doğru) != 8589934592 { ver 8; } eğer f7("a") != 8589934592 { ver 8; }
+    eğer f8(doğru) != 8589934592 { ver 9; } eğer f8("a") != 8589934592 { ver 9; }
+    eğer f9(doğru) != 8589934592 { ver 10; } eğer f9("a") != 8589934592 { ver 10; }
+    eğer f10(doğru) != 8589934592 { ver 11; } eğer f10("a") != 8589934592 { ver 11; }
+    eğer f11(doğru) != 8589934592 { ver 12; } eğer f11("a") != 8589934592 { ver 12; }
+    eğer f12(doğru) != 8589934592 { ver 13; } eğer f12("a") != 8589934592 { ver 13; }
+    eğer f13(doğru) != 8589934592 { ver 14; } eğer f13("a") != 8589934592 { ver 14; }
+    eğer f14(doğru) != 8589934592 { ver 15; } eğer f14("a") != 8589934592 { ver 15; }
+    eğer f15(doğru) != 8589934592 { ver 16; } eğer f15("a") != 8589934592 { ver 16; }
+    eğer f16(doğru) != 8589934592 { ver 17; } eğer f16("a") != 8589934592 { ver 17; }
+    eğer f17(doğru) != 8589934592 { ver 18; } eğer f17("a") != 8589934592 { ver 18; }
+    ver 42;
+}

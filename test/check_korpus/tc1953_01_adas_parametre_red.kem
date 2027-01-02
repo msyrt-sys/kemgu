@@ -1,0 +1,35 @@
+// [D-1953] Yapı ya da çeşitle aynı adlı tip parametresi başka bir tanımın `S`siyle aynı değildir: `f<S>(s: S)` içinden `als(x: S)`. Sayı, yapı adresi sanılıyordu.
+çeşit R { A(tam64), C }
+yapı S { a: tam64; b: tam64; }
+işlev alr(x: R) -> tam64 { eşleş x { R::A(k) => { ver k; } R::C => { ver 7; } } }
+işlev als(x: S) -> tam64 { ver x.b; }
+işlev alo(x: seçimlik<R>) -> tam64 { ver 3; }
+işlev ald(x: Dizi<S>) -> tam64 { ver x[0].b; }
+işlev vr() -> R { ver R::C; }
+işlev vs() -> S { ver S { a: 1, b: 2 }; }
+işlev f1<R>(r: R) -> tam64 { ver alr(r); }
+işlev f2<S>(s: S) -> tam64 { ver als(s); }
+işlev f3<R>(r: R) -> tam64 { değişken s: seçimlik<R> = değer(r); ver alo(s); }
+işlev f4<S>(s: S) -> tam64 { değişken d: Dizi<S> = [s]; ver ald(d); }
+işlev f5<R>(r: R) -> R { ver vr(); }
+işlev f6<S>(s: S) -> S { ver vs(); }
+işlev f7<S>(s: S) -> S { değişken k: S = vs(); ver k; }
+yapı Kt<S> { s: S; }
+uygula<S> Kt<S> { işlev m1(&kendin) -> tam64 { ver als(kendin.s); } işlev m2(&kendin) -> S { ver vs(); } işlev m3(&kendin) -> tam64 { değişken t: S = kendin.s; ver ald([t]); } }
+işlev alp(x: &S) -> tam64 { ver x.b; }
+işlev alf(x: işlev(S) -> tam64) -> tam64 { ver x(vs()); }
+yapı Ic { s: S; r: R; }
+işlev g1<S>(s: S) -> tam64 { ver alp(&s); }
+işlev g2<S>(f: işlev(S) -> tam64) -> tam64 { ver alf(f); }
+işlev g3<S>(s: S) -> Ic { ver Ic { s: s, r: R::C }; }
+işlev g4<R>(r: R) -> Ic { ver Ic { s: vs(), r: r }; }
+işlev g5<S>(s: S, i: &değişken Ic) { i.s = s; }
+işlev g6<S>(i: Ic) -> S { ver i.s; }
+işlev g7<S>(s: S, d: &değişken Dizi<Ic>) { d[0].s = s; }
+işlev g8<S>(s: S) -> tam64 { değişken k: Ic = Ic { s: vs(), r: R::C }; k.s = s; ver k.s.b; }
+işlev g9<R>(r: R) -> tam64 { eşleş r { R::A(k) => { ver k; } R::C => { ver 7; } } }
+işlev h1<S>(s: S) -> tam64 { ver s.b; }
+işlev h2<S>() -> S { ver S { a: 1, b: 2 }; }
+işlev h3<R>() -> R { ver R::A(5); }
+işlev h4<S>(s: S) -> tam64 { ver (|x: S| x)(s).b; }
+işlev main() -> tam32 { yazdir_tam64(f2(5) + f4(5)); ver 42; }
