@@ -1,0 +1,16 @@
+// [D-1954] Kapanış argümanının bağlamını öteki argümanlar verir; dizi literali taşımayan kapanışta zayıf kanıt da sayılır. Doğru sonuç 42.
+yapı K<T> { a: T; d: tam32; }
+işlev f<T>(g: işlev() -> T, x: T) -> T { ver g(); }
+işlev f3<T>(g: işlev() -> T, y: T, x: T) -> T { ver g(); }
+işlev fk<T>(g: işlev() -> K<T>, y: T, x: T) -> T { ver g().a; }
+işlev main() -> tam32 {
+    değişken b: tam64 = 8589934599;
+    eğer f(|| 8589934600, b) != 8589934600 { ver 1; }
+    eğer f3(|| 8589934600, 1, b) != 8589934600 { ver 2; }
+    eğer fk(|| K { a: 8589934600, d: 1 }, 1, b) != 8589934600 { ver 3; }
+    eğer f3(|| bir(), 1, b) != 1 { ver 4; }
+    değişken o = f3(|| değer(8589934600), değer(1), değer(b));
+    eşleş o { değer(k) => { eğer k != 8589934600 { ver 5; } } hiç => { ver 6; } }
+    eğer fk(|| { ver K { a: 8589934600, d: 1 }; }, 1, b) != 8589934600 { ver 7; }
+    ver 42;
+}

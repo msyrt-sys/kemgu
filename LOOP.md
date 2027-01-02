@@ -8280,6 +8280,9 @@
   `kesirli32` literali iki kez yuvarlanıyordu. Artık `kes_uydur`dan geçer. `cg_kesirli32_yuvarlama` bu yolları da ölçer.
 - **D-1951 · tipi belirlenemeyen yerinde değer:** `(|| hiç)()`, `(|| Q::B)()`, `[hiç][0]`, `al((|| hiç)())`, `al(değer(hiç))` ve bunların `eşleş`/deyim hâli denetimden geçip geçersiz IR
   veriyordu; T014 alır. Bağlam tipi veriyorsa geçerli kalır (`cg_yerinde_kapanis_bagli`). `al(hiç)`, `al(|| hiç)` değeri üretmediği için geçerlidir.
+- **D-1954 · kapanış argümanında gereksiz soru:** D-1945 her kapanış argümanı için bağlamı iki kez soruyordu: iç içe çağrıda düğüm başına 28 soru (`kucuk142` sınırı
+  aşıldı) ve `fk(|| K { a: 8589934600, d: 1 }, 1, b)` yanlış T001 alıyordu. Güçlü kanıt yalnız dizi literali taşıyan kapanışta sorulur; iş eski düzeyine indi
+  (128 katta 71169 → 65554). `kucuk142` artık her `kontrol_dugum` girişini sayar. Örnek: `cg_kapanis_arg_kanit`.
 - **D-1953 · tip parametresi adaşı (güvenlik, eski):** `yapı S` varken `işlev f<S>(s: S) { als(s) }` (`als(x: S)`) denetimden geçiyordu: iki `S` yalnız adla
   karşılaştırılıyordu, tamsayı yapı adresi olarak okunuyordu. Bir ad artık yazıldığı tanıma göre sorulur (`adas_kuresel_mi`): `tam_tip`, `tn_generic_icerir` ve
   üretici (`ikame_adi`; `[vs()]` öğelerine örnek tipinin boyu ayrılıyordu). Modülden gelen imzada yanıt asıl düğümden taşınır (`adas_tasi`). Örnekler:

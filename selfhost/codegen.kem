@@ -28071,6 +28071,13 @@ işlev baglam_alir_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
     }
     ver (dizi_al(p.a_tk, v) == TK_TEKLI) ve (kurucu_dugumu(p, v) >= 0);   // [D-1387] `rd(&[300], &y)`
 }
+// Dönüş bağlamı yalnız dizi literali taşıyan `&..`e ve gövdesi yapı literali olan kapanışa iletilir; ikame ötekilerde kurulmaz.
+işlev donus_baglami_alir_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
+    eğer dizi_al(p.a_tk, v) == TK_TEKLI { ver dizi_literalli_mi(p, v); }
+    eğer dizi_al(p.a_tk, v) != TK_LAMBDA { ver yanlış; }
+    değişken g: tam32 = son_cocuk(p, v);
+    ver (dizi_al(p.a_tk, g) == TK_YAPI_OLUSTUR) ve dizi_literalli_mi(p, g);
+}
 işlev baglam_ver(p: &değişken Ayr, v: tam32, t: metin) -> tam32 {
     vky_isaretle(p, v, t);
     eğer dizi_al(p.a_tk, v) == TK_TEKLI { eğer metin_icerir(t, "?") veya metin_icerir(t, "%") { ver 0; } ver arg_bagla(p, v, tam_tn(p, v, t)); }
@@ -28099,15 +28106,13 @@ işlev generic_arg_bagla(p: &değişken Ayr, idx: tam32, fad: metin, j: tam32) -
     eğer (dizi_al(p.a_tk, v) == TK_TEKLI) ve (dizi_al(p.a_cs, idx) == 2) ve (tf_bul(p, idx) < 0) { eğer dizi_literalli_mi(p, v) == yanlış { ver 0; } }
     // [D-1945] G417: bildirilen dönüşün tamamladığı parametreyi iç diziye ve kapanışa da ilet.
     değişken dt: tam32 = m4_bek_bul(p, idx);
-    eğer (dt >= 0) ve (tf_bul(p, idx) < 0) ve ((dizi_al(p.a_tk, v) == TK_LAMBDA) veya ((dizi_al(p.a_tk, v) == TK_TEKLI) ve dizi_literalli_mi(p, v))) {
+    eğer (dt >= 0) ve (tf_bul(p, idx) < 0) ve donus_baglami_alir_mi(p, v) {
         p.tb_haric = v;
         değişken a: Dizi<metin> = acik_ikame(p, idx, fad, tam_tip(p, dt));
         p.tb_haric = 0 - 1;
         eğer (j + 1 < dizi_boyut(a)) ve (metin_icerir(a[j + 1], "?") == yanlış) {
-            eğer dizi_al(p.a_tk, v) == TK_LAMBDA {
-                değişken g: tam32 = son_cocuk(p, v);
-                eğer (dizi_al(p.a_tk, g) == TK_YAPI_OLUSTUR) ve dizi_literalli_mi(p, g) { eğer metin_icerir(yapi_dogal(p, g), "?") { ver baglam_ver(p, v, a[j + 1]); } }
-            } değilse { ver baglam_ver(p, v, a[j + 1]); }
+            eğer dizi_al(p.a_tk, v) == TK_TEKLI { ver baglam_ver(p, v, a[j + 1]); }
+            eğer metin_icerir(yapi_dogal(p, son_cocuk(p, v)), "?") { ver baglam_ver(p, v, a[j + 1]); }
         }
     }
     ver baglam_ver(p, v, arg_beklenen_tam(p, idx, fad, j, v, yanlış));
@@ -28123,7 +28128,7 @@ işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v:
     // Tek argümana başka argümandan kanıt gelmez; kendi kanıtı da yalnız dizi öğelerini birbirine uydurur (iç içe `ca(C2 { a: ca(..) })`de iş büyüyordu).
     değişken gerek: mantıksal = metot veya (dizi_al(p.a_cs, idx) != 2);
     eğer gerek == yanlış { gerek = dizi_literalli_mi(p, v); }
-    eğer (dizi_al(p.a_tk, v) == TK_LAMBDA) ve gerek {
+    eğer (dizi_al(p.a_tk, v) == TK_LAMBDA) ve gerek ve dizi_literalli_mi(p, son_cocuk(p, v)) {
         p.tb_guclu = doğru;
         t = cagri_param_tam(p, idx, key, j, metot);
         p.tb_guclu = yanlış;
