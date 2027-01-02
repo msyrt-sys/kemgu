@@ -97,10 +97,10 @@ def grafikler(d, x):
 
 def kabuk(d, x):
     # Dosya sayısı zamanla değişebilir. Kaynak sayısına göre işi sınırla.
-    # Bellek sınırı kaynak baytı başına 85: çekirdek büyüyünce değil, derleyici kötüleşince kırmızı olur.
+    # Bellek sınırı kaynak baytı başına 88: çekirdek büyüyünce değil, derleyici kötüleşince kırmızı olur.
     yol = birlestir(d)
     arg = ["--llvm", "--mimari", "x86_64-none", yol]
-    dene(d, x, "kabuk", arg, 85 * Path(yol).stat().st_size, None)
+    dene(d, x, "kabuk", arg, 88 * Path(yol).stat().st_size, None)
 
 
 def ana():

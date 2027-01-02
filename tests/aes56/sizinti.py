@@ -112,7 +112,7 @@ def hmac_izleri(k):
             yield 'hmac_k', sozcuk(p[:32])
 
 
-def hkdf(w, so, rng):
+def hkdf(w, so, rng, ayrinti):
     """Çıktı yalnız dönen dizide kalır. PRK, HMAC durumu ve son bloğun verilmeyen ucu hiçbir yerde kalmaz."""
     kalan = []
     for n in (16, 42, 104):
@@ -129,13 +129,16 @@ def hkdf(w, so, rng):
             deger += [('cikti', x[:dolu]), ('cikti_s', sozcuk(x)[:dolu])]
         igne = [ad+'='+bytes(255-y for y in b[i:i+8]).hex() for ad, b in deger for i in range(0, len(b), 8)]
         c = sp.run([w/'sizinti', so, 's_hkdf', '0', *(x.hex() for x in (g, tuz, bilgi, bytes(n))), *igne],
-                   check=True, capture_output=True, text=True, timeout=60).stdout.splitlines()
+                   check=True, capture_output=True, text=True, timeout=60)
+        yerler, c = c.stderr, c.stdout.splitlines()
         assert int(c[0]) == n, c[0]
         adet = n//32*4+n % 32//8
         assert c.count('cikti öbek') >= adet, ('dönen çıktı görülmedi', n, c)
         for _ in range(adet):
             c.remove('cikti öbek')
         kalan += [f'{x} s_hkdf {n}' for x in c[1:]]
+        if c[1:] and ayrinti:
+            print(yerler, file=sys.stderr)   # izin hangi eşlemede kaldığı
     return 3, kalan
 
 
@@ -145,7 +148,7 @@ def dene(w, so, simgeler=('s_gcm', 's_tls', 's_ssh', 's_hkdf')):
     adet = 0
     for simge in simgeler:
         if simge == 's_hkdf':
-            a, k = hkdf(w, so, rng)
+            a, k = hkdf(w, so, rng, so.parent.name == 'saglam')
             adet += a
             kalan += k
             continue

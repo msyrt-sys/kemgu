@@ -8281,6 +8281,7 @@
 - **D-1951 · tipi belirlenemeyen yerinde değer:** `(|| hiç)()`, `(|| Q::B)()`, `[hiç][0]`, `al((|| hiç)())`, `al(değer(hiç))` ve bunların `eşleş`/deyim hâli denetimden geçip geçersiz IR
   veriyordu; T014 alır. Bağlam tipi veriyorsa geçerli kalır (`cg_yerinde_kapanis_bagli`). `al(hiç)`, `al(|| hiç)` değeri üretmediği için geçerlidir.
 - **D-1954 · kapanış argümanında gereksiz soru:** D-1945 her kapanış argümanı için bağlamı iki kez soruyordu: iç içe çağrıda düğüm başına 28 soru (`kucuk142` sınırı
+- **D-1955 · sonuç özeti kuyrukta (D-1934'ün onarımı):** `dn_coz` çağrılanların özetini özyinelemeyle çıkarıyordu. (1) Her halka 32 KB yığın istiyordu: modüldeki 300 halkalık zincir derleyiciyi Linux'ta, çekirdek kaynağı Windows'ta (1 MB) düşürüyordu. (2) Birbirini çağıran işlevlerde yarım özet saklanıyordu: `a`dan sonra sorulan `b` argümanına ulaşmaz sayılıyor, veri yarışı sessizce geçiyordu. Özetler artık kuyrukta, değişmeyene dek yinelenir. Çekirdek denetiminin yığını 500 KB'tan 200 KB'ın altına indi. Örnekler `ana_d1955_red`, `ana_d1955`.
   aşıldı) ve `fk(|| K { a: 8589934600, d: 1 }, 1, b)` yanlış T001 alıyordu. Güçlü kanıt yalnız dizi literali taşıyan kapanışta sorulur; iş eski düzeyine indi
   (128 katta 71169 → 65554). `kucuk142` artık her `kontrol_dugum` girişini sayar. Örnek: `cg_kapanis_arg_kanit`.
 - **D-1953 · tip parametresi adaşı (güvenlik, eski):** `yapı S` varken `işlev f<S>(s: S) { als(s) }` (`als(x: S)`) denetimden geçiyordu: iki `S` yalnız adla

@@ -88,6 +88,7 @@ int main(int n, char **v) {
                 if (x != ~igne[i]) continue;
                 uint64_t t = (uint64_t)(uintptr_t)yigin;
                 printf("%s %s\n", ad[i], p >= t && p < t + YIGIN ? "yığın" : "öbek");
+                fprintf(stderr, "%s %#" PRIx64 " +%#" PRIx64 " %s", ad[i], p, p - b, s);
             }
         }
     }

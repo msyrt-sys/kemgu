@@ -1,0 +1,7 @@
+// [D-1955] 300 halkalık zincir yığını taşırmaz; `b`, `a`dan sonra sorulunca da argümanına ulaşır: L002.
+kullan d1955_a;
+işlev artir(x: Dizi<tam32>) -> tam32 { x[0] = x[0] + 1; ver x[0]; }
+işlev ana_0() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; değişken t = 0; eşleş görev_başlat(|| d1955_a::f299(d)) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+işlev ana_1() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; değişken t = 0; eşleş görev_başlat(|| d1955_a::a(d, 0)) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+işlev ana_2() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; değişken t = 0; eşleş görev_başlat(|| d1955_a::b(d, 0)) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+işlev main() -> tam32 { ver 42; }

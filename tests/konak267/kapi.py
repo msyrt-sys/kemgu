@@ -40,7 +40,7 @@ class Kapsam(unittest.TestCase):
         kollar = kok.split(cagri)[1].split()
         self.assertCountEqual(kollar, KOLLAR)
         ulasilan = set().union(*(onkosul_agaci(agac, k) for k in kollar))
-        self.assertEqual(len(self.taban), 77)
+        self.assertEqual(len(self.taban), 76)
         self.assertFalse(self.taban.keys() - ulasilan, self.taban.keys() - ulasilan)
 
         def parca(ana, ad, komut):

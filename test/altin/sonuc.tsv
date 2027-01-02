@@ -3895,6 +3895,8 @@ test/moduller/ana_d1934_red.kem	061889003e6303313375f7273b48f9566f23e72b1c0efffc
 test/moduller/ana_d1935.kem	e8cd7386d938b74278d53f6ee850ae60cdb4217030534b4b12103215aaa81120	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1935_m"]}
 test/moduller/ana_d1935_red.kem	2097a1d5404b6aac1ffaf69d16a6d02a79c9ea908753007f9010d002082c2d32	ret	1	-	["T020:4:61","T020:5:58","T020:6:58","T007:7:67","T009:8:58","T020:9:49","T009:10:40","T001:11:53","T009:11:92","T009:12:27"]	-
 test/moduller/ana_d1935_tekkez.kem	a8ac5d59cb81e20cccda227f482580c659e01a9491cdd1c59a555c5ff09e25ca	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1935_m"]}
+test/moduller/ana_d1955.kem	72e4b37b198567005796b770b6055a7edbc0c64c1ba6f7235fe0e51554fbe31d	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1955_a"]}
+test/moduller/ana_d1955_red.kem	016c765205dbda0e8f3903136100e0db9bb7361c4e1f52429834e2784ce0e539	ret	1	-	["L002:4:237","L002:4:230","L002:5:237","L002:5:230","L002:6:237","L002:6:230"]	-
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
@@ -4138,6 +4140,7 @@ test/moduller/d1934_b.kem	52541ec11a331b15245836085d221a577d4dcd61453db29d30e35b
 test/moduller/d1934_c.kem	084b8a3bab96e60a75f1ce76b7874cbfb4a9f1c3a4fb213bf05f1de1036bce6d	modül	-	-	["OK"]	-
 test/moduller/d1935_ara.kem	61273784e62c4b5ff1c1319689da6c04fe69e3301af84d7e12c8bd37577b0862	modül	-	-	["OK"]	-
 test/moduller/d1935_m.kem	da65a09dceded4fbe7eadbbcb391b5f46508d4dc808cbe8fd16084350860ea06	modül	-	-	["OK"]	-
+test/moduller/d1955_a.kem	32e1d8c36be9dfdf7220cc809b0d17bc3f98d1080b08b94a80387e0cdf44b62b	modül	-	-	["OK"]	-
 test/moduller/d3_asli_surucu_api.kem	65c6e4feb4d3be93764198a10612d5339e7ff45bc84424cce56b977f0e7a86eb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["drivers"]}
 test/moduller/d3_c007_api.kem	e5f51fae60807ceb0477ebf516f6aaacc74d3552833534d940c374b915e174ae	modül	-	-	["OK"]	-
 test/moduller/d3_c007_tipler.kem	a08650acdb6b0f89245adac94b9856040ea4bacdaaecf984204885fadd408fab	modül	-	-	["OK"]	-
