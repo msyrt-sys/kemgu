@@ -139,7 +139,7 @@ def kos(kok, derleyici):
     derle(derleyici, Path('test/kullanici/ekranden.kem'), ekran, arm=True)
     veri['bin'][ekran.name] = ekran.read_bytes()
     for ad, eski, yeni, rc in [
-            ('meta', 'kod=kod-34;', 'kod=kod-35;', 14),
+            ('meta', 'kod=kod-256;', 'kod=kod-257;', 14),
             ('ekranden', 'tablet.son_x=(e.gen/2) olarak tam32;', 'tablet.son_x=0;', 5)]:
         girdi_dene(kok, ana, veri, ad, 0)
         with TemporaryDirectory(dir=kok) as td:
