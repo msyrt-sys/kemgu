@@ -547,6 +547,15 @@ test/cg_korpus/cg_d1958_koleksiyon_yontem.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_d1958_yerel_basvuru.kem	567602a1bcbcfb24f04ae5faf9ea2831b8ad26a6c5ad8507b4f0d300cff8e8ba	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_d1958_yerel_basvuru.kem	=	yapı	-	-	-	{"imza":["kirlet:i32","m:ptr","main:i32","yaz_ref:i32"],"volatile":0}
 test/cg_korpus/cg_d1958_yerel_basvuru.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_d1986_olarak_kacis.kem	abb7c940eb053eebacded1cee7b6d2d9985233eec567165e777dc5ecf56ef456	bölge	-	-	-	{"dizi":"YCYCYYC","ortam":"H"}
+test/cg_korpus/cg_d1986_olarak_kacis.kem	=	yapı	-	-	-	{"imza":["K_4.koy_yuk:i32","ekle_ve_say_3:i32","gonder_dizi_2:i32","kirlet_1:i32","kirlet_2:i32","kirlet_3:i32","kirlet_4:i32","lambda_0:i64","lambda_1:i64","main:i32","main_1:i32","main_2:i32","main_3:i32","main_4:i32"],"volatile":0}
+test/cg_korpus/cg_d1986_olarak_kacis.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_d1987_sabit_isaret.kem	567ab61c8ea6f5f4e307e1fefbdad0385a235304fb253e9c989559ddcfdc59b8	bölge	-	-	-	{"dizi":"YYYY","ortam":""}
+test/cg_korpus/cg_d1987_sabit_isaret.kem	=	yapı	-	-	-	{"imza":["kopyala_1:i32","kopyala_uc_2:i32","main:i32","main_1:i32","main_2:i32"],"volatile":0}
+test/cg_korpus/cg_d1987_sabit_isaret.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_d1988_kosullu_goze.kem	671ad022a6697cc52f2acf332140db6f05be21b4ef77e0d42b255bf8eb6b0808	bölge	-	-	-	{"dizi":"YYY","ortam":""}
+test/cg_korpus/cg_d1988_kosullu_goze.kem	=	yapı	-	-	-	{"imza":["cift_kosul_1:i32","main:i32","main_1:i32","main_2:i32","oz_topla64_2:i64","oz_topla_k64_2:double"],"volatile":0}
+test/cg_korpus/cg_d1988_kosullu_goze.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_dalga214_metin.kem	0cf3ebcc990cbf3500650004f913c57b2a228cc373a65df9f57b06b9bb50753b	bölge	-	-	-	{"dizi":"CCCCCG","ortam":""}
 test/cg_korpus/cg_dalga214_metin.kem	=	yapı	-	-	-	{"imza":["adas214:ptr","canli214:ptr","dilim214:ptr","main:i32","ortak214:ptr","sifir214:ptr","uret214:ptr"],"volatile":0}
 test/cg_korpus/cg_dalga214_metin.kem	=	çalışma	42	021373b1f0078284659906f155297b6058b6fdbf902dcb6f86ba39dcc59d153e	["","ABCD","ABCD"]	-

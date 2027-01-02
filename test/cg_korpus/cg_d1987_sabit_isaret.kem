@@ -1,0 +1,53 @@
+// [D-1987] `dtam32` sabiti `tam32`ye dönünce işareti değişir; kapının 64 bitlik hesabı da eksi değeri kullanır.
+
+sabit K_1: dtam32 = 2147483648;
+
+işlev kopyala_1(d: Dizi<tam32>, s: Dizi<tam32>) -> tam32 {
+    değişken i: tam32 = 2147483645;
+    değişken off: tam32 = 2147483645;
+    iken i < (K_1 olarak tam32) {
+        d[i - off] = s[i - off];
+        i = i + 1;
+    }
+    ver i;
+}
+
+işlev main_1() -> tam32 {
+    değişken s: Dizi<tam32> = [11, 22, 33, 44];
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken son: tam32 = kopyala_1(d, s);
+    // K_1 olarak tam32 == -2147483648: 2147483645 < -2147483648 yanlis -> 0 tur
+    eğer son != 2147483645 { ver 3; }
+    eğer d[0] != 1 { ver 3; }
+    eğer d[1] != 2 { ver 3; }
+    eğer d[2] != 3 { ver 3; }
+    ver 42;
+}
+
+sabit K_2: dtam32 = 2147483650;
+
+işlev kopyala_uc_2(d: Dizi<tam32>, s: Dizi<tam32>) -> tam32 {
+    değişken i: tam32 = 2147483647;
+    değişken off: tam32 = 2147483647;
+    iken i < (K_2 olarak tam32) {
+        d[i - off] = s[i - off];
+        i = i + 1;
+    }
+    ver i;
+}
+
+işlev main_2() -> tam32 {
+    değişken s: Dizi<tam32> = [91, 92, 93, 94];
+    değişken d: Dizi<tam32> = [10, 20, 30, 40];
+    değişken son: tam32 = kopyala_uc_2(d, s);
+    eğer son != 2147483647 { ver 3; }
+    eğer d[0] != 10 { ver 3; }
+    eğer d[2] != 30 { ver 3; }
+    ver 42;
+}
+
+işlev main() -> tam32 {
+    eğer main_1() != 42 { ver 1; }
+    eğer main_2() != 42 { ver 2; }
+    ver 42;
+}

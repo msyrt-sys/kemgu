@@ -1,0 +1,52 @@
+// [D-1988, D-1989] Koşullu yazma yalnız aynı gözede koşulsuz olur; 8 baytlık öğede kapı 8 sorar.
+
+işlev cift_kosul_1(d: Dizi<kesirli64>, n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken a: tam32 = i * 2;
+        değişken b: tam32 = i * 2 + 1;
+        eğer d[b] > 100.0 {
+            d[a] = 99.0;
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
+
+işlev main_1() -> tam32 {
+    değişken d: Dizi<kesirli64> = [1.0, 50.0, 2.0, 150.0, 3.0, 100.0, 4.0, 200.0];
+    cift_kosul_1(d, 4);
+    eğer d[0] != 1.0 { ver 3; }
+    eğer d[1] != 50.0 { ver 3; }
+    eğer d[2] != 99.0 { ver 3; }
+    eğer d[3] != 150.0 { ver 3; }
+    eğer d[4] != 3.0 { ver 3; }
+    eğer d[6] != 99.0 { ver 3; }
+    ver 42;
+}
+
+işlev oz_topla64_2(a: Dizi<tam64>, i: tam32) -> tam64 {
+    eğer i >= dizi_boyut(a) { ver 0; }
+    ver a[i] + oz_topla64_2(a, i + 1);
+}
+
+işlev oz_topla_k64_2(a: Dizi<kesirli64>, i: tam32) -> kesirli64 {
+    eğer i >= dizi_boyut(a) { ver 0.0; }
+    ver a[i] + oz_topla_k64_2(a, i + 1);
+}
+
+işlev main_2() -> tam32 {
+    değişken a: Dizi<tam64> = [4294967296, 4294967297, 4294967298];
+    değişken s: tam64 = oz_topla64_2(a, 0);
+    eğer s != 12884901891 { ver 3; }
+    değişken f: Dizi<kesirli64> = [1.5, 2.5, 3.0];
+    değişken fs: kesirli64 = oz_topla_k64_2(f, 0);
+    eğer fs != 7.0 { ver 3; }
+    ver 42;
+}
+
+işlev main() -> tam32 {
+    eğer main_1() != 42 { ver 1; }
+    eğer main_2() != 42 { ver 2; }
+    ver 42;
+}
