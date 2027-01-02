@@ -45231,7 +45231,7 @@ işlev om_kaynak_var_mi(p: &değişken Ayr, ilk: tam32, son: tam32) -> mantıksa
 işlev om_basla(p: &değişken Ayr, fn: tam32) -> tam32 {
     p.yk_b = []; p.yk_n = []; p.yk_t = []; p.yk_e = []; p.yk_l = []; p.yk_i = []; p.yk_s = [];
     p.om_var = om_kaynak_var_mi(p, p.agp_ilk, fn);
-    eğer p.om_var == yanlış { p.om_cv = []; ver 0; }
+    eğer p.om_var == yanlış { p.om_cv = []; p.om_sv = []; ver 0; }   // [D-1896] önceki işlevin sınırlı alıcı soruları buna yazılmaz
     p.om_sev = []; p.om_id = []; p.om_ust = []; p.om_a = []; p.om_r = []; p.om_q = []; p.om_y = [];
     p.om_ks = []; p.om_kd = []; p.om_kt = [];
     p.om_ov = []; p.om_oc = []; p.om_ot = []; p.om_ct = []; p.om_kd_tip = "";
