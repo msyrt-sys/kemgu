@@ -16488,6 +16488,7 @@ işlev dizi_tabani(p: &değişken Ayr, n: tam32) -> metin {
     değişken t: tam32 = deger_tn(p, n);
     eğer dizi_al(p.a_tk, n) == TK_DIZI_OLUSTUR { lit_bagla(p, n, t); }   // [D-1150] `için q: [P { v: g }, P { v: 5 }]`: 4 baytlık öğe 8 baytlık gözeye kopyalanıyordu
     değişken v: metin = ifade_uret(p, n);
+    eğer (t < 0) ve metin_esit(p.son_elem, "") { t = deger_tn_kip(p, n, 3); }   // [D-1898] `dz(b)[0].h`: hiçbir argümandan çıkmayan terim özelleştirmedeki gibi tam32'dir
     eğer t < 0 { ver v; }
     eğer metin_esit(p.son_elem, "") { p.son_elem = ll_eleman_tip(p, t); }   // `kullan(b)`: değer yolu elemanı bilmez
     eğer (dizi_al(p.a_tk, t) != TK_TIP_REFERANS) veya (dizi_al(p.a_cs, t) < 1) { ver v; }
