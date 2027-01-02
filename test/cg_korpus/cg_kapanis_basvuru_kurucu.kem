@@ -1,0 +1,49 @@
+// [D-1938] G411: doğrudan kapanış, dizin ve alan çağrısında `&G { .. }` parametrenin tam tipiyle karşılaştırılır. Doğru sonuç 42.
+yapı G_411<T> { v: T; }
+işlev o_411() -> tam32 {
+    değişken m = (|p: &G_411<tam64>| p.v)(&G_411 { v: -42 });
+    eğer m == -42 { ver 42; } ver 1;
+}
+yapı G_411f<T> { v: T; }işlev g_411f(p: &G_411f<tam64>) -> tam64 { ver p.v; }
+işlev o_411f() -> tam32 {
+    değişken fs = [g_411f]; değişken m = fs[0](&G_411f { v: -42 });
+    eğer m == -42 { ver 42; } ver 1;
+}
+yapı G_411k<T> { v: T; }işlev g_411k(p: &G_411k<tam64>) -> tam64 { ver p.v; }yapı K_411k { f: işlev(&G_411k<tam64>) -> tam64; }
+işlev o_411k() -> tam32 {
+    değişken k = K_411k { f: g_411k }; değişken m = k.f(&G_411k { v: -42 });
+    eğer m == -42 { ver 42; } ver 1;
+}
+yapı G_411h<T> { v: T; }işlev g_411h(p: &G_411h<tam64>) -> tam64 { ver p.v; }
+işlev o_411h() -> tam32 {
+    değişken h = g_411h; değişken m = h(&G_411h { v: -42 });
+    eğer m == -42 { ver 42; } ver 1;
+}
+yapı G_411v<T> { v: T; }işlev g_411v(p: &G_411v<tam64>) -> tam64 { ver p.v; }
+işlev o_411v() -> tam32 {
+    değişken fs = [g_411v]; değişken v: tam64 = -8589934599; değişken m = fs[0](&G_411v { v: v });
+    eğer m == -8589934599 { ver 42; } ver 1;
+}
+yapı G_411o<T> { v: T; }
+yapı H_411o<A, B> { a: A; b: B; }
+işlev o_411o() -> tam32 {
+    değişken q: tam64 = 8589934599;
+    değişken t: tam32 = 0;
+    eğer (|p: &G_411o<dtam8>| p.v)(&G_411o { v: 200 }) == 200 { t = t + 1; }
+    eğer (|p: &H_411o<tam64, metin>| p.a)(&H_411o { a: 1, b: "x" }) == 1 { t = t + 1; }
+    eğer (|p: &G_411o<G_411o<tam64>>| p.v.v)(&G_411o { v: G_411o { v: 8589934599 } }) == q { t = t + 1; }
+    eğer (|p: &G_411o<Dizi<tam64>>| p.v[1])(&G_411o { v: [1, 8589934599] }) == q { t = t + 1; }
+    eğer (|p: &G_411o<seçimlik<tam64>>| { eşleş p.v { değer(x) => { ver x; } hiç => { ver 0; } } })(&G_411o { v: değer(8589934599) }) == q { t = t + 1; }
+    eğer (|p: &Dizi<tam64>| p[1])(&[1, 8589934599]) == q { t = t + 1; }
+    eğer (|p: &seçimlik<tam64>| { eşleş *p { değer(x) => { ver x; } hiç => { ver 0; } } })(&değer(8589934599)) == q { t = t + 1; }
+    ver t + 35;
+}
+işlev main() -> tam32 {
+    eğer o_411() != 42 { ver 1; }
+    eğer o_411f() != 42 { ver 2; }
+    eğer o_411k() != 42 { ver 3; }
+    eğer o_411h() != 42 { ver 4; }
+    eğer o_411v() != 42 { ver 5; }
+    eğer o_411o() != 42 { ver 6; }
+    ver 42;
+}

@@ -1,0 +1,19 @@
+// [D-1938] G411 olumsuz: uymayan yük red kalır (13 işlev).
+yapı G<T> { v: T; }
+yapı H<A, B> { a: A; b: B; }
+yapı N { x: tam32; }
+yapı S { s: &G<&tam32>; }
+işlev r1() { değişken m = (|p: &G<dtam8>| p.v)(&G { v: 300 }); }
+işlev r2() { değişken m = (|p: &G<tam32>| p.v)(&G { v: 8589934599 }); }
+işlev r3() { değişken m = (|p: &G<G<tam64>>| p.v.v)(&G { v: G { v: "a" } }); }
+işlev r4() { değişken m = (|p: &H<tam64, metin>| p.a)(&H { a: 1, b: 2 }); }
+işlev r5() { değişken m = (|p: &G<N>| p.v.x)(&G { v: 5 }); }
+işlev r6(q: tam32) { değişken m = (|p: &G<tam64>| p.v)(&G { v: q }); }
+işlev r7() { değişken m = (|p: &G<tam64>| p.v)(&H { a: 1, b: 2 }); }
+işlev r8() { değişken m = (|p: &G<dtam8>| p.v)(&G { v: -1 }); }
+işlev r9(g: sabitsüre<tam64>) { değişken m = (|p: &G<tam64>| p.v)(&G { v: g }); }
+işlev ra() { değişken m = (|p: &G<Dizi<tam32>>| p.v[0])(&G { v: [8589934599] }); }
+işlev rb() { değişken m = (|p: &G<seçimlik<tam32>>| 1)(&G { v: değer("a") }); }
+işlev rc() { değişken m = (|p: &G<kesirli64>| p.v)(&G { v: 1 }); }
+işlev rd() -> &G<tam64> { ver (|p: &G<tam64>| p)(&G { v: 1 }); }
+işlev main() -> tam32 { ver 42; }
