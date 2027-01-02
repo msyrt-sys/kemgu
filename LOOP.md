@@ -1202,7 +1202,7 @@
 - [x] (✓ D-1287) G257 [S] (ÜRETİM; üretken sınama, 11 bin geçerli programda bir, eski) generic yapının yalnız desenden ve çağrının turbofish'inden doğan örneği (`Y<işlev(..)>`) IR'de bildirilmiyor.
   Ölçülen: `eşleş kimlik::<C<işlev(metin) -> tam32>>(C::S) { C::K(u) => { u[0].a[0] = [1]; } .. }` → clang "invalid indices for extractvalue"; `C<tam8>` ile geçiyor.
   Örnek: `test/uretken_acik/g257_desen_ornegi.kem`.
-- [ ] G258 [S] (YANLIŞ RET; üretken sınama, ~1.500 geçerli programda bir, eski) `f<A>(q: işlev() -> metin, p: A) -> A`, `A` kapanış tutabilen bir çeşit/yapı iken yakalayan kapanışla çağrılıp
+- [x] G258 (✓ D-1897; `&değişken` alıcılı biçimi G891) [S] (YANLIŞ RET; üretken sınama, ~1.500 geçerli programda bir, eski) `f<A>(q: işlev() -> metin, p: A) -> A`, `A` kapanış tutabilen bir çeşit/yapı iken yakalayan kapanışla çağrılıp
   döndürülünce G006. `q`nun tipi `A`nın içindeki işlev tipiyle uyuşmuyor, sonuç `q`yu taşıyamaz; kural yalnız "A kapanış tutabilir" diye soruyor. Örnek: `test/uretken_acik/g258_kapanis_G006.kem`.
   Aynı ailenin sık biçimi: `&değişken` alıcıya ya da parametreye kapanış argümanı (`kendin.o(|u| .., ..)`; biçim açılınca 2.000 programda 8, hepsi tabanda da var; `ACIK` `ref_kapanış`).
 - [x] G259 (✓ D-1211) [E] (SESSİZ KABUL, bellek güvenliği) `uygulat<T>(k: &N, f: işlev(&N) -> T) -> T` yerelin başvurusunu dışarı veriyor, G006 yok: `ver uygulat(&n, sar)`, `sar(k: &N) -> H { r: k }`.
@@ -1275,7 +1275,7 @@
 - [x] (✓ D-1238) G283 [S] (YANLIŞ RET, YENİ: D-1210 getirdi) görev başlatan işlevle adaş YEREL değişken ilgisiz kapanış çağrısına L002 verdiriyor. Kök `py_anilan`: gölgelemeyi sormuyor.
 - [x] (✓ D-1239) G284 [S] (`--check` geçer clang düşer, eski) özelliğin varsayılan gövdesindeki `bir()` / `+` sayı olmayan `uygula Cv<metin>` için denetlenmiyor (`goz_k` istekleri argümanla eşleşmiyor).
 - [x] (✓ D-1238) G285 [S] (YANLIŞ RET, eski) dosyada ilgisiz `modül ic {}` varsa görev başlatmayan `m1::f(y, y)` L002 alıyor (`p.pg_ic` bütün noktalı anahtarları kapatıyor).
-- [ ] G286 [S] (YANLIŞ RET, eski; D-1241 onarmıştı, D-1269 ile geri alındı: main'in G006 dediğini hiçbir dal kabul etmez) `m::al_x(&n, H { r: ext })` G006; aynı işlevin yerel ikizi geçiyor (`om_topla` `TK_YOL`u çözmüyor).
+- [x] G286 (✓ D-1895) [S] (YANLIŞ RET, eski; D-1241 onarmıştı, D-1269 ile geri alındı: main'in G006 dediğini hiçbir dal kabul etmez) `m::al_x(&n, H { r: ext })` G006; aynı işlevin yerel ikizi geçiyor (`om_topla` `TK_YOL`u çözmüyor).
 - [x] (✓ D-1242) G287 [S] (`--check` geçer clang düşer; C110-001) adında Türkçe harf olan yapının alanına atama.
 - [x] (✓ D-1244) G288 [M] (SESSİZ YANLIŞ; D-1237 sırasında ölçüldü, eski) özellik sınırının tip argümanı ayrıştırmada düşüyor (`sinir_oku`, `gp_bl` yalnız ad taşır): `f<X: Cv<tam64>>(x: &X)` içinde `x.w("a")` kabul ediliyor; `Cv<metin>` uygulayan `M` ile `f(&m)` de kabul ediliyor, clang düşüyor. `X: Cv` (argümansız) sınırında `T` bilinmezken de `x.w("a")` sessiz.
 - [ ] G289 [M] (YANLIŞ RET; D-1246 ve D-1264 ile gevşetildi, üç kaçış açtığı için D-1269 ile geri alındı; D-1239 sırasında ölçüldü, eski) `uygula<U> Cv<U> için G<U>` ile `f<Z>(g: &G<Z>) -> Z { ver g.d(); }` (`d` varsayılan metot) G006; uygulamada yazılı `g.c()` geçiyor. `om_sinirsiz`/`om_tn_bayrak` özelliğin `T`sini başvuru olabilir sayıyor.
@@ -7825,7 +7825,7 @@
   Bütün büyüme yolları (`dizi_ekle`, satır içi `@kdl.*`, kapasite, alan ve iç dizi) tek soruya iner (`kdl_dizi_buyume_bolgesi`); metin hep çağıranın bölgesinde.
   Çekirdekte kusur yok: `kem_bolge_sahiplen` D-1060'tan beri sahipliği devrediyor. Kapı `calistir_gorev_sahip` (5 program; ASan, TSan, 3 bozma).
 - 2027-01-01 D-1786 (G795; yarış): `kdl_tahliye_etkin` gevşek atomik; yalnız 0 iken yazılır.
-- [ ] G796 [S] (YANLIŞ RET): döngüde alınan dizi olduğu gibi iletilemiyor: `d = kanal_al(a); kanal_gönder(k, d);` L002 veriyor (her turda yeni dizi). `kanal_gönder(k, [d[0]])` geçer.
+- [x] G796 (2027-01-02: dokuz biçimde üretilemedi, hepsi kabul; `kanal_gönder(k, [d[0]])` da): döngüde alınan dizi olduğu gibi iletilemiyor: `d = kanal_al(a); kanal_gönder(k, d);` L002 veriyor (her turda yeni dizi). `kanal_gönder(k, [d[0]])` geçer.
 - **D-1746 (hemen çağrılan kapanış; G412):** `m: G<tam64> = (|| G { v: bir() })()` geçersiz IR, `f((|| bir())())` (x: kesirli64) sessiz yanlış
   değer veriyordu: kapanış i32 döndürüyordu. Çağrının beklenen tipi artık kapanışın dönüş tipidir (`yerinde_kapanis_bagla`); gövdenin tipi kendinden
   belliyse değişmez. İkinci kök: `|| bir()` ve `|| değer(..)` boş döndürüyor sayılıyordu (`bos_cagri_mi`). Bu yüzden `uy(|| bir(), y)`de T boş
@@ -7868,9 +7868,9 @@
   denetim 146 → 168 ms, 147 → 196 MB.
 - **Kanıt (D-1748…D-1750):** 18 bozmanın 18'i kırmızı; 5.887 dosyada eski ve yeni derleyici yalnız yeni ret örneklerinde ayrılıyor; 1.200 rastgele geçerli
   program doğru.
-- [ ] **G752 [S] (YANLIŞ RET, eski):** tip parametresi generic bir çeşidin adını taşıyınca T048: `çeşit Q<T> { V(T), B }` varken `işlev kim<Q>(x: Q) -> Q`. Yapı
+- [x] **G752 → D-1891 (YANLIŞ RET, eski):** tip parametresi generic bir çeşidin adını taşıyınca T048: `çeşit Q<T> { V(T), B }` varken `işlev kim<Q>(x: Q) -> Q`. Yapı
   (`yapı G<T>`, `kim<G>`) ve generic olmayan çeşit kabul ediliyor.
-- [ ] **G753 [M] (SESSİZ yanlış sonuç, eski; D-1749'un kalanı):** X'i bağlayan tip çağıranın parametresini içeriyorsa (`f(&y)`, y: `Y<W>`) bağlama kaydı
+- [x] **G753 → D-1890 (SESSİZ yanlış sonuç, eski; D-1749'un kalanı):** X'i bağlayan tip çağıranın parametresini içeriyorsa (`f(&y)`, y: `Y<W>`) bağlama kaydı
   tutulmuyor (`esit_belirsiz`): `g<W>(w: W) { değişken y = Y { u: w }; ver f(&y); }`, `uygula<U> Z için Y<U>`nun `c`si `kendin.u + t` (t: tam64) iken
   `g(5 olarak tam32)` 2^33'ü kırpar; `f(&Y<tam32>)` T001 alır. Yol: gömülü bağlama "f|X" → "Y<%W>" ayrı yazılır, `zincir_ac` W'yi çağıranın
   bağlamasından yerine koyar; derinleşen özyineleme (`f(Y<W>)`) için sınır gerekir.
@@ -7890,7 +7890,7 @@
   dönen geçerli dosya, 37 sabotajın 37'si kırmızı; 5.893 dosyada fark yalnız yeni örneklerde, iki çekirdeğin IR'ı aynı. İç blokta yapılan tam atama eski bağı silmez (tutucu ret).
 - [ ] **G772 [S] (eski; D-1753'ün kalanı):** ölü kapanış taşıyan YAPI, gövdesi görünmeyen (başka modüldeki) işleve verilirse sorulmuyor: `m::kos(s)`, `kos(s) { ver (s.f)(); }`. Hepsini
   reddetmek yalnız `s.n` okuyan `m::oku(s)`yi de reddederdi. Yol: G758'teki modül özeti.
-- [ ] **G756 [S] (yetki, eski):** kısmi taşımadan sonra metot çağrısı sorulmuyor: `geri_al(p.y); p.bak()`, `bak` `kendin.y`yi kullanıyorsa geri alınmış yetkiyle bölge alınıyor (koşar, 9).
+- [x] **G756 → D-1900 (yetki, eski; kalanı G892):** kısmi taşımadan sonra metot çağrısı sorulmuyor: `geri_al(p.y); p.bak()`, `bak` `kendin.y`yi kullanıyorsa geri alınmış yetkiyle bölge alınıyor (koşar, 9).
   Yalnız `kendin.n` okuyan metot geçerlidir; ayrım için metot gövdesinin dokunduğu lineer alanlar gerekir. Aynı şeyi yakalayan kapanış da (`|| p.bak()`) bu yüzden kabul ediliyor.
 - **D-1754 (G794, yükü yapı literali olan kurucu):** `s = değer(P { .. })` lineer sayılmıyordu: `tam_ifade` literal yükü `?` bırakıyor, aynı yetki iki kez geri alınabiliyor, hiç
   tüketilmeyen değer L001 almıyordu. Lineerlik soran yerler artık yükün tipini literalden okur (`lin_tipi`): bağlama, `eşleş`, tek başına deyim, yapı alanı, `*x = ..` ve dizi;
@@ -7901,7 +7901,7 @@
   bağlar, `?` bağlamaz; hiçbir yerden çıkmayan terim, bu konumda bugün de geçerli olan tam32 varsayımını alır (`eksik_bagla`). Bu varsayımı T014 yapmak G481'in açık dil kararıdır,
   dokunulmadı; `değişken r = kh("x");` T014 vermeyi sürdürür. `iki(kh("x"), kd(b))` de düzeldi (T ikinci argümandan; 2^33 kırpılıyordu).
   Kanıt: 57 biçimli dosya -O0 ve -O2'de 42 (modüller arası elle sınandı); kurala özgü 4 sabotajın 4'ü kırmızı; 5.897 dosyada fark yalnız yeni örnekte, iki çekirdeğin IR'ı aynı.
-- [ ] **G757 [S] (gürültülü, eski):** çıkmayan terimli çağrının sonucu zincirde indislenirse üretici duruyor: `dz(b)[0].h` (`dz<T, E>(e: E) -> Dizi<K<T, E>>`), "dizinin oge tipi
+- [x] **G757 → D-1898 (gürültülü, eski):** çıkmayan terimli çağrının sonucu zincirde indislenirse üretici duruyor: `dz(b)[0].h` (`dz<T, E>(e: E) -> Dizi<K<T, E>>`), "dizinin oge tipi
   bilinmiyor". `--check` kabul ediyor, derleme hatayla bitiyor; ada tiple bağlamak çalışıyor. G422 ile aynı aile (`al(K { d: hiç, h: değer(b) })`).
 - [x] **G759 → D-1773 (KRİTİK, sessiz yanlış ve çökme, güvenli kod):** tahliye yürüyücüsü `sonuç<T,H>` için `r(<T>,<H>)` adıyla bir kez üretilir, göstericisiz yük adda yalnız `s` idi. `H`nin yeri
   `T`nin boyuna bağlı olduğundan `sonuç<seçimlik<kesirli64>, Dizi<tam64>>` ile `sonuç<tam64, Dizi<tam64>>` aynı yürüyücüyü paylaşıyor, sonra gelen tipin dizisi yanlış adreste aranıyordu: taşınmıyor,
@@ -7914,7 +7914,7 @@
   vektörde `vektor_max(v | v)` işaretli çalışıyor, `G { v: v | v }`, `[v | v]`, `|| v | v` clang'da düşüyordu. Kök: işlecin sonuç tipi yalnız `+ - * / %`de işlenenden alınıyordu
   (`ortak_tipli_mi`). Kaydırma, tekli `-` ve `~`, `==` vektörde zaten reddediliyor (T028, T003, T053); skalerde doğru. Kanıt: 165 biçim 42 (O0/O2), eski derleyicide 61'i yanlış ya da
   clang reddi; 4 sabotaj kırmızı (beşinci yer ayırt edilemedi, değiştirilmedi); 5.900 dosyada 64'ünün IR'ında fark yalnız geçici yuvanın giriş bloğuna taşınması; x86 çekirdeği aynı.
-- [ ] **G773 [S] (eski, gürültülü):** `a: tam64` iken `q = değer(bir() + a)` bağlamasının tipi tam32 yüklü sayılıyor; `ilk(q, 0) == 8589934593` T043 alıyor (YANLIŞ RET). `değer(a + bir())` yolu sınanmadı.
+- [x] **G773 → D-1892 (eski, gürültülü):** `a: tam64` iken `q = değer(bir() + a)` bağlamasının tipi tam32 yüklü sayılıyor; `ilk(q, 0) == 8589934593` T043 alıyor (YANLIŞ RET). `değer(a + bir())` yolu sınanmadı.
 - **D-1770 (denetim D2, üstel denetim):** `yok.a.a.a…` 15 basamakta 12 saniye sürüyor, basamak başına 2,5 kat artıyordu: bilinmeyen alıcının tipi her basamakta birkaç yerden yeniden
   soruluyordu. `tam_ifade` ve `alici_tam`ın yalnız bilinmeyen yanıtı saklanır (`bsz_*`; anahtar düğüm, çağ, tanı sayısı, soru kipi). 200 basamak ölçülemeyecek kadar kısa; 900
   basamaklı okuma 0,2 sn, 900 basamaklı ATAMA hedefi birkaç saniye (üstel değil, kübiğe yakın; bırakıldı). Kanıt: eski derleyicide 20 sn'de bitmeyen 7 ret, 2 sabotaj (iki yerden biri saklamazsa 900 basamak 10 saniyeyi aşar), 5.901 dosyada başka fark yok.
@@ -8109,3 +8109,25 @@
   kesintiden sonra yalnız sızan blok ya da inode kalabilir ve başka sistem bunu kendiliğinden denetlemez.
 - [ ] **G867 (sınır, D-1859):** aynı tanıtıcının iki kullanımı arasında 128'den çok silme olursa bayatlık görülmez. FAT'ın kısa adıyla (`AD~1`) ya da Latin-1 ve Türkçe dışı harf farkıyla açılan
   tanıtıcıda da görülmez. Silinen dosyanın içeriği açık tanıtıcıdan okunamaz (POSIX'ten farklı).
+- **D-1890 (incele55 m. 1–3, G753; SESSİZ yanlış sonuç):** sınırlı çağrının tip argümanı çağıranın parametresini İÇERİYORSA (`Y<%W>`) bağ kaydı düşüyordu: `x.e(5, 2^33)` kırpılmış değerle koşuyordu. Gömülü
+  tipler artık parçalarıyla eşlenir, kalan koşul (`W == tam32`) isteğe yazılır; eşitlik, işleç, gizli değer ve modül sınırı kapsanır. Zincir sınırı sessiz 256 adımdı, şimdi 4096 durum; aşılırsa T050.
+- **D-1891 (G752, yanlış ret):** çeşitle aynı adlı tip parametresi çeşidi gölgeler; `uygula<Q> Kutu<Q>`nun üretilmiş `kendin` tipinde de (yapı adaşı).
+- **D-1892 (G773, yanlış ret):** `bir() + a`da `bir()` ötekinin tipini alır; iki sıra, bit işleçleri dâhil.
+- **D-1893 (tanim K2, derleme bitmiyordu):** tip argümanını her çağrıda büyüten özyineleme (`f(x: T) { f([x]) }`) somut bir çağrıdan ulaşılıyorsa T050 alır; dizi, başvuru, kapanış, yapı, metot, `sonuç`, iki
+  işlevli çevrim, modül. Çağrılmayan ve çevrimi sonlu olan geçerlidir. Çizgeden kaçan biçimde (özellik üzerinden) üretici 64 iç içe örnekte açık hatayla durur. Gizli tiple büyüyen CT006 alır.
+- **D-1894 (901015, yanlış ret):** `dizi_ekle(v, Y { v: [q, 1.5] })`de alanın öğe tipi biliniyorken T013 veriliyordu. Bağlamı olmayan `[q, 1.5]` D-641'deki gibi T013 kalır.
+- **D-1895 (91192, 95192, 900659; yanlış G006):** `m::f(..)` yolu, içe aktarılan `f(..)` gibi çağrılanın imzasından sorulur. `S::f`de (S: yapı)
+  sınırlar tablolarda yoktur, eski temkinli yanıt kalır: ilk yazım `S::kacir(&n, z)`nin G006'sını düşürmüştü, eski/yeni karşılaştırması yakaladı. G286 kapandı.
+- **D-1896 (95038, yanlış G006):** ömür soruları önceki işlevden sonrakine sarkıyordu.
+- **D-1897 (900688, 900624; yanlış G006):** `f<T>(k: işlev() -> X, v: T) -> T`nin sonucu `k`yı taşıyamaz. Koşul: dönüşte işlev ve başvuru yok, `k`nın tipinde `T` yok, `T` taşıyan parametrede işlev yok, `T` sınırsız.
+- **D-1898 (G757, üretici duruyordu):** çıkmayan terim, başka argüman da bağlamıyorsa zincirde de özelleştirmedeki gibi tam32'dir: `dz(b)[0].h`, `dizi_al(dz(b), 0).h`.
+- **D-1899 (91192'nin kalanı, yanlış G006):** sınırsız `T` opaktır: `f(a, &n)`de `f`, `a`yı değiştirecek bir işlev değeri de almıyorsa `a`ya `&n` koyamaz. `T`yi yalnız DÖNDÜREN işlev parametresi (`işlev(tam32) -> T`) sayılmaz.
+- **D-1900 (G756, yetki):** alanı taşınmış yapının, o alana dokunan metodu L002 alır (`geri_al(p.y); p.bak()`); metodun çağırdığı görünen gövdeler ve kapanış (`|| p.bak()`) dâhil. Yeni dil kuralı yok (DT-BEL-002).
+- **Kanıt (D-1890…D-1900):** kural başına sabotaj kırmızı (D-1891 iki, ötekiler birer; D-1897 ve D-1899 kapalıyken geçerli örnekler, hep açıkken 30 tehlikeli biçimin 24'ü kaçıyor). Yeni kabul edilen ömür biçimlerinin yerel, içe
+  aktarılan ve `m::f` yazımlı tehlikeli eşleri G005/G006 (`tc1895_01`, `ana_d1895_red`). 4.762 dosyada eski ve yeni derleyici yalnız bu örneklerde, G286 ve G258 örneklerinde ayrılıyor. Ayırt edilemeyen üç ek kod silindi.
+- Üretken karma: aynı diziyi hem `&değişken a` hem `a` ile veren çağrı üretilmez (900654; T054 D-1725'e göre doğruydu). 900760 tek başına zaman aşımına düşmedi, 0 kusurlu.
+- G758 ve G772 yeniden üretildi, açık: ikisi de modül özeti ister (arayüz kaydı biçimi değişir); gövdesi görünen eşleri reddediliyor.
+- [ ] **G890 [S] (gürültülü):** çıkmayan terim kapanış argümanındaysa denetimden geçen program clang'da düşüyor: `f11(|d| C::K, doğru)` (`A` hiçbir yerden çıkmıyor). G422, G481 ailesi.
+- [ ] **G891 [S] (YANLIŞ RET, tutucu):** D-1897'nin dizi literali içindeki biçimi `[s2(|| k[0], q)]` hâlâ G006 alıyor;
+  `&değişken` alıcıya kapanış argümanı da (üreticide `ACIK` `ref_kapanış`).
+- [ ] **G892 [S] (yetki, D-1900'ün kalanı):** gövdesi başka modülde olan metot sorulmaz: `geri_al(p.y); p.bak()`, `P` içe aktarılmışsa. G758'teki modül özeti.
