@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 # Derleyici kusuru yüzünden bugün yanlış sonuç veren satırlar. Kusur kapanınca kapı "bayat istisna" diye
 # kırmızı olur ve satır buradan silinir.
-ISTISNA = {("sonuc", 'k_hata_secimlik(k_hata("x"))'): "G754"}
+ISTISNA = {}
 SATIR = re.compile(r"^(\s*)(\S.*?);\s*//\s*(.*?)\s*$")
 BILDIRIM = re.compile(r"(değişken (\w+)(?:: [^=]+)?) = .+")
 PARCA = re.compile(r'\s*([+-]?\d+|"[^"]*"|KSonuc|[a-zçğıöşü_]+|[][(){},:=])')

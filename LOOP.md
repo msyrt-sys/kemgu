@@ -7782,9 +7782,9 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
-- [ ] G810 [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `al` eksi indisi denetlemez. `dizi::al(&l, -1, 99)` 99 yerine dizinin önündeki
+- [x] G810 (✓ D-1780) [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `al` eksi indisi denetlemez. `dizi::al(&l, -1, 99)` 99 yerine dizinin önündeki
   belleği döndürür, çağıran `güvensiz` yazmaz. ASan (IR'a `sanitize_address` eklenince): `dizi.al$i64` içinde heap-buffer-overflow READ 8. Koşul `i < 0 veya i >= l.boy` olmalı.
-- [ ] G811 [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `kapasiteAyır` dolu listede `boy`u korur, kapasiteyi küçültür; `büyü` yalnız
+- [x] G811 (✓ D-1780) [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `kapasiteAyır` dolu listede `boy`u korur, kapasiteyi küçültür; `büyü` yalnız
   `boy == kapasite` iken büyütür. 5 `ekle`, `kapasiteAyır(…, 1)`, `ekle`: `dizi.ekle$i64` içinde heap-buffer-overflow WRITE 8, program 42 ile biter.
 - **D-1800 (H1.6, kabul ölçeri):** `kanit.py` günlükteki sözcüklere bakıyordu; HP takımının (5680990ec) yeşil kapılarında 917 yanlış eşleşme vardı. Kırmızı artık
   yalnız çıkış kodundan, `make: *** …` satırından ve 🔴 işaretinden okunur; aynı günlükte kalan beş eşleşme gerçek kırmızıdır. Atlamanın tek biçimi
@@ -7812,10 +7812,10 @@
   Derleyicide yeni bir kusur çıkmadı.
 - **01.01 · Güvenlik avı (`~/av_0101.md`; yalnız bulgu, derleyici değişmedi):** altı açık, en küçük programlar ve kök nedenler belgede. Temiz şekiller `cg_av_*`, `tc_av_*`.
 - [x] G793 (✓ D-1785) [S] (GÜVENLİK, KRİTİK; yarış ve SIGSEGV): kanaldan alınan diziyi ana iş parçacığı büyütünce, gönderen görevin hâlâ kullandığı bölgeden kilitsiz ayırıyor. `kdl_gorev_basla_kapanis` bölgeyi başlatan iş parçacığında kurduğu için `sahip_ip` ters (`kdl_runtime.c:1764`, `kdl_bolge.c:290`).
-- [ ] G792 [M] (VERİ YARIŞI): `|| d` görevinin sonucu `e`, `d`nin ikinci adı sayılmıyor: `d` yeni göreve ya da `e` kanala verilince ötekine erişim L002 almıyor (`codegen.kem:40889` `py_cagri`).
-- [ ] G790 [S] (SESSİZ YANLIŞ; D-1713 ile geldi): yedek yeri olan diziye ekleyen sayılı döngüde `k = K { .. }` ataması `k.n` sınırını ve `d[k.o + i]` tabanını değiştirmiyor sayılıyor; fazla tur, yanlış öğeye yazma, kaybolan sınır paniği (`codegen.kem:13470` `onl_degismez`).
-- [ ] G791 [M] (GÜVENLİK; lineer, yetki): lineer değeri ödünç okuyan kapanış, değer `geri_al`/`delege`/`imha` edildikten sonra çağrılabiliyor (`f = || { .. bölge_al(y, 1) .. }; geri_al(y); f()`); L002 beklenir (`codegen.kem:38895` `lin_kapanis_disi`).
-- [ ] G794 [S] (GÜVENLİK; lineer, yetki): tip yazılmadan `s = değer(P { .. })` (`yapı tekkez P`) lineer sayılmıyor; `al(s); al(s)` aynı yetkiyi iki kez `geri_al` ediyor, tüketilmezse L001 yok. Tip yazılınca ya da `değer(p)` ile doğru (`codegen.kem:39932` `deg_lineer_mi`).
+- [x] G792 (✓ D-1752; kalanı G758) [M] (VERİ YARIŞI): `|| d` görevinin sonucu `e`, `d`nin ikinci adı sayılmıyor: `d` yeni göreve ya da `e` kanala verilince ötekine erişim L002 almıyor (`codegen.kem:40889` `py_cagri`).
+- [x] G790 (✓ D-1751) [S] (SESSİZ YANLIŞ; D-1713 ile geldi): yedek yeri olan diziye ekleyen sayılı döngüde `k = K { .. }` ataması `k.n` sınırını ve `d[k.o + i]` tabanını değiştirmiyor sayılıyor; fazla tur, yanlış öğeye yazma, kaybolan sınır paniği (`codegen.kem:13470` `onl_degismez`).
+- [x] G791 (✓ D-1753; kalanı G772) [M] (GÜVENLİK; lineer, yetki): lineer değeri ödünç okuyan kapanış, değer `geri_al`/`delege`/`imha` edildikten sonra çağrılabiliyor (`f = || { .. bölge_al(y, 1) .. }; geri_al(y); f()`); L002 beklenir (`codegen.kem:38895` `lin_kapanis_disi`).
+- [x] G794 (✓ D-1754) [S] (GÜVENLİK; lineer, yetki): tip yazılmadan `s = değer(P { .. })` (`yapı tekkez P`) lineer sayılmıyor; `al(s); al(s)` aynı yetkiyi iki kez `geri_al` ediyor, tüketilmezse L001 yok. Tip yazılınca ya da `değer(p)` ile doğru (`codegen.kem:39932` `deg_lineer_mi`).
 - [x] G795 (✓ D-1786) [S] (yarış, düşük): iki görev tahliyeli döngüye girince düz `int kdl_tahliye_etkin`e birlikte yazıyor (`kdl_runtime.c:1573`); TSan her koşuda bildiriyor, sonuç doğru. Gevşek `_Atomic` yeter.
 - 2027-01-01 D-1785 (G793; güvenlik, yarış ve çökme): bölgeden kilitsiz ayırabilen tek iş parçacığı SAHİBİDİR. Görevin bölgesini başlatan iş parçacığı
   açtığı için `sahip_ip` görev boyunca başlatanı gösteriyordu: kanaldan alınan diziyi büyüten ana iş parçacığı kendini sahip sanıp görevin yazdığı bölgeden
@@ -8198,18 +8198,18 @@
   bölüm türünü ya da yazma iznini değiştirir, bu yüzden uygulanmadı. Güncelleme kesintisi USB'deki kurulu sistemde ölçüldü.
 - **G771 (karar):** geri yükleme yarıda kesilir, kullanıcı yinelemeden önce sistemi düzgün kapatırsa `/.gecmis` değişir ve `geri_yukle` `geri yukleme hedefi farkli` der.
   `--degistir` ile yineleme tamamlanır. `/.gecmis` arşivden çıksın mı, yoksa bu dosya farkı sayılmasın mı, kullanıcı kararı.
-- **D-1767 · Kullanılmış disk yarım kurulum sayılmaz:** güç, MBR yazıldıktan sonra ama kurulum kaydı (LBA 34) silinmeden kesilirse kayıt çalışan diskte kalır. Böyle bir
+- **D-1783 · Kullanılmış disk yarım kurulum sayılmaz:** güç, MBR yazıldıktan sonra ama kurulum kaydı (LBA 34) silinmeden kesilirse kayıt çalışan diskte kalır. Böyle bir
   diskin MBR'si sonradan silinirse D-1765 onu yarım kurulum sanıyor ve `kur` kullanıcı dosyalarını eziyordu (GPT'si de silinmişse D-1765'ten önce de). Artık yedek sistem
   bölümü ve veri bölümünün biçim alanı dışı boş değilse `kur: yarim kurulum veri bolumu dolu` denir, tek bayt yazılmaz; şifreli kurulumda da. Disk biçimi değişmedi.
   Bedel: yarım kurulumu sürdürmek, ilk kurulum gibi veri bölümünü baştan sona okur. ESP ve A sistem bölümündeki değişiklikler hâlâ denetlenmez.
-- **D-1768 · Ret sonrası NVMe zaman aşımı:** `yarim kurulum ilk MiB dolu` ve `son MiB dolu` retleri aygıtın kuyruk durumunu geri yazmıyordu; ardından gelen ilk `kur`
+- **D-1784 · Ret sonrası NVMe zaman aşımı:** `yarim kurulum ilk MiB dolu` ve `son MiB dolu` retleri aygıtın kuyruk durumunu geri yazmıyordu; ardından gelen ilk `kur`
   `nvme zaman asimi` veriyordu. `kd_kur_bos` durumu her sonuçta geri yazar.
-- **`kur-kesinti` ölçütü (D-1767, D-1768):** `dolu` denemesi eklendi; eski çekirdekte ve iki bozmada kırmızı. `fsck.fat` yoksa kapı artık durur (önce denetimi atlayıp yeşil
+- **`kur-kesinti` ölçütü (D-1783, D-1784):** `dolu` denemesi eklendi; eski çekirdekte ve iki bozmada kırmızı. `fsck.fat` yoksa kapı artık durur (önce denetimi atlayıp yeşil
   dönüyordu); bir akışın bütün denemeleri akış bittikten sonra kesildiyse kırmızıdır. Ayrıca ölçüldü: 30 yabancı ya da dolu disk değişmedi; yinelenen ilk açılışta ikinci
   kesinti 80 tohum, 0 hata (57'sinde günlük yinelendi); bozuk günlük 24 deneme, hepsinde sistem açıldı ve ESP'ye yazılmadı.
-- **G772 (karar):** yeni sürümün ilk iki açılışı da güç kesintisiyle yarıda kalırsa üçüncü açılış eski sürüme döner (ölçüldü). Aynı paket artık yüklenemez: reddedilen kaydın
+- **G775 (karar):** yeni sürümün ilk iki açılışı da güç kesintisiyle yarıda kalırsa üçüncü açılış eski sürüme döner (ölçüldü). Aynı paket artık yüklenemez: reddedilen kaydın
   sürümü alt sınırdır, `guncelle: eski veya gecersiz surum` (kod okuması). Kullanıcı bir sonraki sürümü bekler. Çekirdek hatası ile güç kesintisi ayırt edilmiyor.
-- **G773 (karar):** ESP günlüğünün başlığı ya da bir sektörü bozulursa ESP salt okunur kalır ve `guncelle` `yayinci anahtari okunamadi` der; ileti nedeni söylemez. Deneme
+- **G776 (karar):** ESP günlüğünün başlığı ya da bir sektörü bozulursa ESP salt okunur kalır ve `guncelle` `yayinci anahtari okunamadi` der; ileti nedeni söylemez. Deneme
   sürümü de sağlıklı sayılamadığı için eski sürüme dönülür. Veri kaybı yok, onarım yolu belgede yok.
 - **G774 (bulgu, kod okuması):** kesintiden sonra ESP'yi başka bir sistem onarıp değiştirirse KEMGU etkin kalan günlüğü yine yineler ve o değişikliğin FAT kayıtlarını geri alır.
   `kd_esp_gunluk_kur` etkin başlıkta kirli biti sormuyor. D-1766'dan önce de böyleydi; denenmedi.

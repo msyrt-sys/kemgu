@@ -737,7 +737,7 @@ def main():
 # Kısa küme: (akış, tohum, kip). Kayıt uzunluğu değişse de noktalar akışa yayılı kalır. `bozma` kırmızı vermelidir.
 KISA = {ad: [(ad, 325000+i, kip) for i, kip in enumerate(('sira', 'onbellek', 'kritik', 'kritik', 'oldur', 'bozma'))]
         for ad in AKISLAR}
-KISA['kur'].append(('kur', 325000, 'dolu'))                 # kullanılmış disk ezilmez (D-1767)
+KISA['kur'].append(('kur', 325000, 'dolu'))                 # kullanılmış disk ezilmez (D-1783)
 KISA['guncelle'].append(('guncelle', 101, 'onbellek'))      # ESP günlüğü açıkken kesinti (D-1766)
 
 
