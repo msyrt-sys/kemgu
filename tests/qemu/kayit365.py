@@ -73,7 +73,7 @@ def elfler(w, d, arm):
         # Derleyici sürücüsü masaüstünün eklerini dosya adından seçer.
         p = w / ad / f'{kaynak}.kem'
         p.parent.mkdir()
-        ekle = Path(f'tests/qemu/kayit365_{ek}.kem').read_text(encoding='utf-8') if ek else ''
+        ekle = Path(f'tests/qemu/kayit365_{ek}.kem.in').read_text(encoding='utf-8') if ek else ''
         p.write_text(temel + ekle, encoding='utf-8')
         derle(d, p, p.with_suffix('.elf'), arm=arm)
         sonuc[ad + '.elf'] = p.with_suffix('.elf').read_bytes()

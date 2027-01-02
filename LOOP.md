@@ -8204,6 +8204,7 @@
   Bedel: yarım kurulumu sürdürmek, ilk kurulum gibi veri bölümünü baştan sona okur. ESP ve A sistem bölümündeki değişiklikler hâlâ denetlenmez.
 - **D-1784 · Ret sonrası NVMe zaman aşımı:** `yarim kurulum ilk MiB dolu` ve `son MiB dolu` retleri aygıtın kuyruk durumunu geri yazmıyordu; ardından gelen ilk `kur`
   `nvme zaman asimi` veriyordu. `kd_kur_bos` durumu her sonuçta geri yazar.
+- **`kur-kesinti` eski yuva (02.01):** kurulum iki yuvaya aynı çekirdeği koyduğu için 54 çekirdek yazmasının 52'si diskte zaten aynıydı; eksik yazma görünmüyordu ve `guncelle` bozması yeşil kaldı. Tabanda bu sektörler sıfırlanır; bozma kırmızı, altı gerçek deneme yeşil.
 - **`kur-kesinti` ölçütü (D-1783, D-1784):** `dolu` denemesi eklendi; eski çekirdekte ve iki bozmada kırmızı. `fsck.fat` yoksa kapı artık durur (önce denetimi atlayıp yeşil
   dönüyordu); bir akışın bütün denemeleri akış bittikten sonra kesildiyse kırmızıdır. Ayrıca ölçüldü: 30 yabancı ya da dolu disk değişmedi; yinelenen ilk açılışta ikinci
   kesinti 80 tohum, 0 hata (57'sinde günlük yinelendi); bozuk günlük 24 deneme, hepsinde sistem açıldı ve ESP'ye yazılmadı.

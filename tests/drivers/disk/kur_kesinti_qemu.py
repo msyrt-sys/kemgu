@@ -330,6 +330,18 @@ class Ortam:
             c = acilis_konsolu(w, q, p, ser)
             assert b'GUNCELLE ESP SAGLIKLI 2' in ser.read_bytes()
             kapat(c)
+        # Kurulum iki yuvaya aynı çekirdeği koyar. Yeni çekirdek aynı kümelere düşünce yazılmayan
+        # veri fark edilmez; eski yuvanın bu sektörleri tabanda sıfırlanır.
+        ayni = 0
+        with self.dolu.open('r+b') as f:
+            for lba, veri, *_ in [i for yol in izler for i in kayit_oku(yol)]:
+                if len(veri) > 32768:
+                    f.seek(lba*512)
+                    if f.read(len(veri)) == veri:
+                        f.seek(lba*512)
+                        f.write(bytes(len(veri)))
+                        ayni += 1
+        print(f'KESINTI325 eski yuvada aynı kalan {ayni} yazma sıfırlandı', flush=True)
         self.ekle('guncelle', self.dolu, izler, disk, bas, sure)
 
     def geri_kaydet(self, ad, satir):
