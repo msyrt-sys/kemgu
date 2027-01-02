@@ -738,6 +738,10 @@ class Uretici:
                 k.append(self.gecici_kapanis(t, d-1))
             else:
                 k.append(self.ifade(t, d-1, bag))
+        # T054 (D-1725): `Dizi` değeri aynı dizinin `&değişken`iyle aynı çağrıya giremez
+        deg = {n.p[0].removeprefix('&değişken ') for v, n in zip(par, k) if v.ref == 'm'}
+        if any(not v.ref and n.t[0] == 'Dizi' and n.yaz() in deg | {f'(*{a})' for a in deg} for v, n in zip(par, k)):
+            raise Olmaz
         return k, self.arali(len(k), i0)
 
     def i_metot(self, t, d):
