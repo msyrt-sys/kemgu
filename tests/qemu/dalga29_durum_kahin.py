@@ -26,7 +26,9 @@ def kos(w):
         c.run('durum z { a) echo hayir; }')
         c.run('durum b { b) echo hayir; |*) echo bozuk; }', b'HATA durum bos desen\n')
         c.run('oku AD <girdi.txt')
-        c.run('echo $AD', '  Ağaç ve İş  \n'.encode())
+        # Değer boşluklarıyla saklanır. Tırnaksız genişleme sözcüklere ayrılır.
+        c.run('echo "$AD"', '  Ağaç ve İş  \n'.encode())
+        c.run('echo $AD', 'Ağaç ve İş\n'.encode())
         c.run('oku AD <bos.txt', b'HATA oku girdi sonu\n')
         c.run('oku 4AD <girdi.txt', b'HATA oku degisken adi\n')
         c.run('calistir satir.ks', b'burada\n')

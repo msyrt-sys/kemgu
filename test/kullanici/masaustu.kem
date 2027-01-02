@@ -9203,13 +9203,17 @@ işlev belge_cikar(b: &değişken MasaBelge,bas: tam32,son: tam32,bos: Dizi<dtam
     eğer du_duzelt_sinir(&değişken b.t,&değişken b.gecmis,bas,son,bos,belge_yazma_siniri()) { ver doğru; }
     b.ileti="Belge büyük: yalnız okunur"; ver yanlış;
 }
+işlev belge_sinir_ileti(b: &değişken MasaBelge) {
+    b.ileti="Tampon dolu";
+    eğer b.t.boy>belge_yazma_siniri() { b.ileti="Belge büyük: yalnız okunur"; }
+}
 işlev belge_yapistir(b: &değişken MasaBelge,m: metin) {
     eğer metin_uzunluk(m)==0 { ver; }
     değişken bas: tam32=b.t.yer;
     değişken son: tam32=b.t.yer;
     eğer b.sec>=0 { bas=masa_alt(b.sec,b.t.yer); son=masa_ust(b.sec,b.t.yer); }
     değişken sinir: tam32=belge_yazma_siniri();
-    eğer metin_uzunluk(m)>sinir-b.t.boy+(son-bas) { b.ileti="Tampon dolu"; ver; }
+    eğer metin_uzunluk(m)>sinir-b.t.boy+(son-bas) { belge_sinir_ileti(b); ver; }
     eğer du_duzelt_sinir(&değişken b.t,&değişken b.gecmis,bas,son,du_metin_baytlari(m),sinir) { b.sec=-1; b.ileti=""; }
 }
 işlev belge_kopyala(b: &değişken MasaBelge,eski: metin,is: tam64) -> metin {
@@ -9307,7 +9311,7 @@ işlev belge_girdi_uygula(b: &değişken MasaBelge,met: metin,cwd: metin,is: tam
         değişken n: tam32=du_degistir_sinir(&değişken b.t,&değişken b.gecmis,b.aranan,b.yerine,kag_esit(met,"2"),b.katla,belge_yazma_siniri());
         eğer n<=0 {
             b.t.yer=ilk; b.ileti="Bulunamadı";
-            eğer n<0 { b.ileti="Tampon dolu"; }
+            eğer n<0 { belge_sinir_ileti(b); }
         } değilse { b.sec=-1; b.ileti=metin_birlestir("Değiştirilen ",tam_metin(n olarak tam64)); }
     } değilse eğer girdi==BELGE_SATIR {
         eğer du_goto(&değişken b.t,kag_sayi(met,(BELGE_SINIRI+1) olarak tam64) olarak tam32) { b.sec=-1; b.ileti=""; }

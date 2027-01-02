@@ -7805,3 +7805,7 @@
 - [ ] **G844 [K]:** takma adın genişlemesindeki `;` yeniden bölünmez; tırnaksız `mkdir a b` kalanı tek yol sayar; `a | b &` arka plana geçmez. POSIX'ten bilinen farklar.
 - [ ] **G845 [K]:** ARM64 kabuğunda `$( )` yok, x86'da var. Ortak sınama onu yalnız x86'da koşar.
 - [ ] **G846 [K]:** PS/2 faresi sökülüp takılınca gelen AA 00 baytları 3. bit denetimini geçebilir; hiza, 3. biti sıfır ilk bayta dek kayık kalır. Süre aralığıyla hizalama yok.
+- [ ] **G847 [O]:** masaüstü terminalinde elle yazılan satır zincir, boru ve yönlendirme çalıştırmaz ve bunu bildirmez: `echo a; echo b` tek komuttur, `;` düz metin olur.
+  Betikte aynı biçim D-1831 ile reddedilir. Yol: aynı denetimi etkileşimli satıra da sormak (x86 masaüstü ELF'inin boy payı 31 KiB).
+- [ ] **G848 [K]:** `calistir_gunluk_omur127` (yalnız `test_dayaniklilik`) tabanda da kırmızı: ilk tur terminale 13 satır yazar, sınama 27 satırın dolduğunu varsayıp
+  `Tur temiz`i en altta arar. Eb4802353 ağacında aynı yerde düştüğü ölçüldü; ürün davranışı doğru, beklenen konum yanlış.
