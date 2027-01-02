@@ -187,7 +187,7 @@ def kapi(w):
     if sys.platform != 'linux':
         print('bellek artığı taraması yalnız Linux konağında yapılır, bu konakta YAPILMADI')
         return
-    sp.run(['clang', '-O1', '-Wall', '-Wextra', D/'sizinti.c', '-o', w/'sizinti', '-ldl'], check=True, timeout=60)
+    sp.run(['clang', '-O1', '-Wall', '-Wextra', D/'sizinti.c', '-o', w/'sizinti', '-ldl', '-Wl,-z,now'], check=True, timeout=60)
     adet, kalan = dene(w, kur(w, 'saglam'))
     assert not kalan, kalan
     for ad, dosya, satir, beklenen in BOZMA:

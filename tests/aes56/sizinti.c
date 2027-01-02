@@ -27,7 +27,20 @@ static int hex(uint8_t *o, const char *s) {
     for (; s[0] && s[1] && sscanf(s, "%2x", &v) == 1; s += 2) o[n++] = (uint8_t)v;
     return n;
 }
-static void git(void) { son = f(bolge, &a[0], &a[1], &a[2], &a[3], coz); }
+/* Dönen çıktı vektör yazmaçlarında kalabilir; sonraki ilk kitaplık çağrısında bağlayıcı onları belleğe yazar
+ * ve düzenek kendi kopyasını bulur. Bellekteki izlere dokunulmaz, yalnız yazmaçlar silinir. */
+static void git(void) {
+    son = f(bolge, &a[0], &a[1], &a[2], &a[3], coz);
+#if defined(__x86_64__)
+    __asm__ volatile(
+        "pxor %%xmm0,%%xmm0\n pxor %%xmm1,%%xmm1\n pxor %%xmm2,%%xmm2\n pxor %%xmm3,%%xmm3\n"
+        "pxor %%xmm4,%%xmm4\n pxor %%xmm5,%%xmm5\n pxor %%xmm6,%%xmm6\n pxor %%xmm7,%%xmm7\n"
+        "pxor %%xmm8,%%xmm8\n pxor %%xmm9,%%xmm9\n pxor %%xmm10,%%xmm10\n pxor %%xmm11,%%xmm11\n"
+        "pxor %%xmm12,%%xmm12\n pxor %%xmm13,%%xmm13\n pxor %%xmm14,%%xmm14\n pxor %%xmm15,%%xmm15\n"
+        ::: "xmm0", "xmm1", "xmm2", "xmm3", "xmm4", "xmm5", "xmm6", "xmm7", "xmm8", "xmm9", "xmm10", "xmm11",
+        "xmm12", "xmm13", "xmm14", "xmm15");
+#endif
+}
 
 int main(int n, char **v) {
     if (n < 9 || n - 8 > IGNE) return 2;

@@ -343,9 +343,9 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 `sha256_bayt` | SHA-256 özetini hesaplar. | O(n) | Blok veya indis dizi dışına çıkarsa | [`sha256_bayt(m, 56)`](../../test/stdlib/test_kripto_kosum.kem) · satır 177
 `hmac_sha256_bos` | Kurulmamış HMAC durumu verir. | O(1) | — | [`hmac_sha256_bos()`](../../tests/stdlib/ek/kripto.kem) · satır 47
 `hmac_sha256_kur` | Anahtarı HMAC durumuna işler. | O(n) | Aralık dizi dışına çıkarsa | [`hmac_sha256_kur(ab, 2)`](../../tests/stdlib/ek/kripto.kem) · satır 48
-`hmac_sha256_sil` | HMAC durumunu sıfırlar. | O(1) | — | [`hmac_sha256_sil(&h)`](../../tests/stdlib/ek/kripto.kem) · satır 56
-`hmac_sha256_basla` | İletinin özet durumunu başlatır. | O(1) | Durum kurulmamışsa | [`hmac_sha256_basla(&h)`](../../tests/stdlib/ek/kripto.kem) · satır 51
-`hmac_sha256_bitir` | İletinin etiketini verir. | O(1) | Durum kurulmamışsa | [`hmac_sha256_bitir(&h, &değişken m)`](../../tests/stdlib/ek/kripto.kem) · satır 53
+`hmac_sha256_sil` | HMAC durumunu sıfırlar. | O(1) | — | [`hmac_sha256_sil(&h)`](../../tests/stdlib/ek/kripto.kem) · satır 57
+`hmac_sha256_basla` | İletinin özet durumunu başlatır. | O(1) | Durum kurulmamışsa | [`hmac_sha256_basla(&h, &değişken m)`](../../tests/stdlib/ek/kripto.kem) · satır 52
+`hmac_sha256_bitir` | İletinin etiketini verir. | O(1) | Durum kurulmamışsa | [`hmac_sha256_bitir(&h, &değişken m)`](../../tests/stdlib/ek/kripto.kem) · satır 54
 `hmac_sha256` | HMAC-SHA256 etiketini hesaplar. | O(n) | Blok veya indis dizi dışına çıkarsa | [`hmac_sha256(k1, 20, m1, 8)`](../../test/stdlib/test_kripto_kosum.kem) · satır 186
 
 ## [stdlib/kripto/sha384.kem](../../stdlib/kripto/sha384.kem)
