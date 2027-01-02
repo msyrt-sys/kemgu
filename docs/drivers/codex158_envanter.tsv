@@ -1091,7 +1091,11 @@ tests/sha56/kapi.py	142	?	aday	yuz = yuz.replace('_cikar(t, g)', '_cikar(hmac_sh
 tests/ssh56/istemci.py	38	?	aday	(agac/dosya).write_text(kod.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ssh56/kapi.py	27	?	aday	ev.bilinen(*(s.replace('{port}', str(port)) for s in satirlar or [f'{KONAK} {ev.host}']))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ssh56/kapi.py	243	?	aday	yanlis_ad = ev.baska.replace('ssh-ed25519', 'ecdsa-sha2-nistp256', 1)   # Anahtar ed25519, etiketi değil.	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/ssh56/kapi.py	351	?	aday	print('bozma', ad, 'yakalandı:' if n else 'YAKALANMADI', n[:110].strip().replace('\\n', ' '))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/kapi.py	314	?	aday	ad = ad.replace('{k}', KONAK)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/kapi.py	316	?	aday	a = ad.replace('{port}', str(port))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/kapi.py	337	?	aday	x = karma_ad(ev, ad.replace('{port}', str(port)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/kapi.py	338	?	aday	ev.bilinen(*(s.replace('{x}', x) for s in satirlar))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ssh56/kapi.py	529	?	aday	print('bozma', ad, 'yakalandı:' if n else 'YAKALANMADI', n[:110].strip().replace('\\n', ' '))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/stdlib/ornek.py	150	test/ornekler/arama90.kem	-	yaz_tam(sutun + 1);	yaz_tam(sutun);	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	151	test/ornekler/json90.kem	-	tut = değil sil;	tut = doğru;	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	152	test/ornekler/csv90.kem	-	toplam + (x olarak tam64)	toplam - (x olarak tam64)	1	ornek90	dışarıda	evet	-
