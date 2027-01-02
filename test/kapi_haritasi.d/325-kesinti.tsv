@@ -1,0 +1,2 @@
+tests/drivers/disk/kur_kesinti_qemu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
++tests/drivers/mk/325-kesinti.mk	calistir_bm_x86_uefi_pc calistir_kapi_kayit

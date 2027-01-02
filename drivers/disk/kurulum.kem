@@ -98,6 +98,27 @@ genel işlev kur_isaret_sifre(b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     ver tamam(sifre);
 }
 
+// Yayım sırasında kesilen kurulumda her GPT sektörü ya hâlâ boştur ya da planın yazdığı sektördür.
+genel işlev kur_yarim_tablo(b: Dizi<dtam8>,plan: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n!=dizi_boyut(plan) veya n%512!=0 { ver yanlış; }
+    değişken bas: tam32=0;
+    iken bas<n {
+        değişken bos: mantıksal=doğru;
+        değişken ayni: mantıksal=doğru;
+        değişken i: tam32=bas;
+        iken i<bas+512 {
+            değişken v: dtam8=dizi_al(b,i);
+            eğer v!=0 { bos=yanlış; }
+            eğer v!=dizi_al(plan,i) { ayni=yanlış; }
+            i=i+1;
+        }
+        eğer değil bos ve değil ayni { ver yanlış; }
+        bas=bas+512;
+    }
+    ver doğru;
+}
+
 genel işlev kur_isaret_oku(b: Dizi<dtam8>,kapasite: tam64,esp_adet: tam64,kaynak: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     eğer değil kur_isaret_var(b) veya crc32(b,0,508)!=oku_le32(b,508) { ver hata("kur: kurulum kaydi bozuk"); }
     eğer oku_le64(b,8)!=kapasite veya oku_le64(b,16)!=esp_adet veya

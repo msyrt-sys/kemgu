@@ -8184,3 +8184,32 @@
 - [x] **G801 (N6, I219, 02.01):** 0x15b8, 0x15bb, 0x0d4f gibi 18 kimlik PCH sırası olmadan ortak e1000 yoluyla sürülüyordu; G6 ölçümü bu sıranın gönderim için gerektiğini göstermişti. Kimlikler, Linux e1000e aygıt tablosundaki ailesine (pch_spt 1, pch_cnp 2) bağlandı. G6'nın LM kimliklerinde yol değişmedi. Yalnız seçim tablosu sınandı, kart denenmedi.
 - [ ] **G802 [G] (I219, tablo, 02.01):** aynı Linux tablosu 0x0d53'ü pch_spt sayar, çekirdek 2. kuşak sayıyor (bekleme, PHY sıfırlaması ve EECD farkı). G6 kimliği olduğu için gerçek kartta ölçülmeden değiştirilmedi. Tiger Lake ve sonrası (0x15f9…, 0x1a1c…) da hazırlıksız sürülüyor.
 - [ ] **G803 [G] (I219-LM eksikleri, 02.01):** CTRL_EXT.DRV_LOAD, sıfırlama öncesi halka boşaltma, LAN_INIT_DONE beklemesi, K1 ve 10/100 TIPG ayarı, TARC1 bit 28'in MULR açıkken 1 yapılması ve MSI eksikliği. Dayanak yalnız belleğe dayalı okumadır. Çalışan G6 yolunu bozabileceğinden uygulanmadı; gerçek kartta tek tek ölçülmeli.
+- **D-1765 · Yarım GPT'li kurulum sürer:** güç, bölüm tabloları ile MBR'nin yazılması arasında kesilirse `kur` kendi yarım tablolarını yabancı veri sayıyordu
+  (`yarim kurulum baslangici dolu` ya da `son MiB dolu`) ve disk bir daha kurulamıyordu. Her GPT sektörü artık kayıttaki tohumun planıyla karşılaştırılır:
+  boş ya da birebir aynıysa kurulum sürer (`kur_yarim_tablo`). Disk biçimi değişmedi.
+- **D-1766 · Yuva kaydı ESP günlüğünden sonra okunur:** güncelleme ESP günlüğü açıkken kesilince ilk yineleme `HATA var` verebiliyor, sağlık kaydı açılışında günlük
+  işlenmeden kalabiliyordu. `kd_guncel_esp` ve `kd_esp_yuva_saglik` önce günlüğü işler.
+- **`kur-kesinti` (D-1765, D-1766):** QEMU diske giden her yazmayı kaydeder; kesik disk bu kayıttan kurulur (`sira`, `onbellek`, `kritik`) ya da gerçek akış SIGKILL
+  ile kesilir (`oldur`). Ölçüt bayt karşılaştırması ve fsck'tir. Onarımdan sonra akış içinde kurulum 192, güncelleme 145, geri yükleme 111, `--degistir` 113
+  kesinti: 0 hata (%95 üst sınır sırasıyla %1,6, %2,1, %2,7, %2,7). Kısa küme eski çekirdekte 5 kırmızı verir. Kapsam dışı: şifreli ve ortak disk kurulumu,
+  eski B bölümü güncellemesi, ARM64, gerçek disk. Uzun koşu: `KESINTI325_SECENEK='--adet 120 --tohum 1000 --isci 6'`.
+- **G770 (karar):** `kur nvme0` ile kurulan sistem iç diskten açılınca ESP ve veri bölümü salt okunur kalır (`BOLUM RET nvme0`, `HATA ic disk salt okunur`). Bu sistemde
+  A/B güncellemesi yapılamaz, ayarlar da kalıcı olmaz. Neden: şifresiz kurulum veri bölümüne Microsoft tür kimliği verir, iç diskte yalnız KEMGU türü yazılabilir. Çözüm
+  bölüm türünü ya da yazma iznini değiştirir, bu yüzden uygulanmadı. Güncelleme kesintisi USB'deki kurulu sistemde ölçüldü.
+- **G771 (karar):** geri yükleme yarıda kesilir, kullanıcı yinelemeden önce sistemi düzgün kapatırsa `/.gecmis` değişir ve `geri_yukle` `geri yukleme hedefi farkli` der.
+  `--degistir` ile yineleme tamamlanır. `/.gecmis` arşivden çıksın mı, yoksa bu dosya farkı sayılmasın mı, kullanıcı kararı.
+- **D-1767 · Kullanılmış disk yarım kurulum sayılmaz:** güç, MBR yazıldıktan sonra ama kurulum kaydı (LBA 34) silinmeden kesilirse kayıt çalışan diskte kalır. Böyle bir
+  diskin MBR'si sonradan silinirse D-1765 onu yarım kurulum sanıyor ve `kur` kullanıcı dosyalarını eziyordu (GPT'si de silinmişse D-1765'ten önce de). Artık yedek sistem
+  bölümü ve veri bölümünün biçim alanı dışı boş değilse `kur: yarim kurulum veri bolumu dolu` denir, tek bayt yazılmaz; şifreli kurulumda da. Disk biçimi değişmedi.
+  Bedel: yarım kurulumu sürdürmek, ilk kurulum gibi veri bölümünü baştan sona okur. ESP ve A sistem bölümündeki değişiklikler hâlâ denetlenmez.
+- **D-1768 · Ret sonrası NVMe zaman aşımı:** `yarim kurulum ilk MiB dolu` ve `son MiB dolu` retleri aygıtın kuyruk durumunu geri yazmıyordu; ardından gelen ilk `kur`
+  `nvme zaman asimi` veriyordu. `kd_kur_bos` durumu her sonuçta geri yazar.
+- **`kur-kesinti` ölçütü (D-1767, D-1768):** `dolu` denemesi eklendi; eski çekirdekte ve iki bozmada kırmızı. `fsck.fat` yoksa kapı artık durur (önce denetimi atlayıp yeşil
+  dönüyordu); bir akışın bütün denemeleri akış bittikten sonra kesildiyse kırmızıdır. Ayrıca ölçüldü: 30 yabancı ya da dolu disk değişmedi; yinelenen ilk açılışta ikinci
+  kesinti 80 tohum, 0 hata (57'sinde günlük yinelendi); bozuk günlük 24 deneme, hepsinde sistem açıldı ve ESP'ye yazılmadı.
+- **G772 (karar):** yeni sürümün ilk iki açılışı da güç kesintisiyle yarıda kalırsa üçüncü açılış eski sürüme döner (ölçüldü). Aynı paket artık yüklenemez: reddedilen kaydın
+  sürümü alt sınırdır, `guncelle: eski veya gecersiz surum` (kod okuması). Kullanıcı bir sonraki sürümü bekler. Çekirdek hatası ile güç kesintisi ayırt edilmiyor.
+- **G773 (karar):** ESP günlüğünün başlığı ya da bir sektörü bozulursa ESP salt okunur kalır ve `guncelle` `yayinci anahtari okunamadi` der; ileti nedeni söylemez. Deneme
+  sürümü de sağlıklı sayılamadığı için eski sürüme dönülür. Veri kaybı yok, onarım yolu belgede yok.
+- **G774 (bulgu, kod okuması):** kesintiden sonra ESP'yi başka bir sistem onarıp değiştirirse KEMGU etkin kalan günlüğü yine yineler ve o değişikliğin FAT kayıtlarını geri alır.
+  `kd_esp_gunluk_kur` etkin başlıkta kirli biti sormuyor. D-1766'dan önce de böyleydi; denenmedi.

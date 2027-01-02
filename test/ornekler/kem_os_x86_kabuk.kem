@@ -14,8 +14,8 @@ kullan drivers::ag::bayt::{ ag_y8, ag_b8, ag_ip_oku, ag_be16, ag_be32, ag_y16, a
 kullan drivers::blok::ram::{ ram_blok_yeni };
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::acilis::acilis_gunluk::{ AcilisGunlukAraligi, acilis_gunluk_araliklari, acilis_gunluk_ekle, acilis_gunluk_guncelle, acilis_gunluk_otomatik };
-kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, KUR_YEDEK_TURU, kur_plan_kip, kur_isaret_var, kur_isaret_kip_yaz, kur_isaret_oku, kur_isaret_sifre };
-kullan drivers::blok::sifreli_veri::{ SifreVeriHazir, sifre_veri_turu, sifre_veri_hazirla, sifre_veri_ac };
+kullan drivers::disk::kurulum::{ KurulumPlani, KUR_SISTEM_SEKTOR, KUR_ISARET_LBA, KUR_YEDEK_TURU, kur_plan_kip, kur_isaret_var, kur_isaret_kip_yaz, kur_isaret_oku, kur_isaret_sifre, kur_yarim_tablo };
+kullan drivers::blok::sifreli_veri::{ SifreVeriHazir, sifre_veri_turu, sifre_veri_adet, sifre_veri_hazirla, sifre_veri_ac };
 kullan drivers::acilis::cekirdek_yuvasi::{ cekirdek_yuvasi_oku };
 kullan test::ornekler::kem_os_iz_adlari::{ IZ_AD_SINIR, iz_ad_tablo };
 kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
@@ -11286,6 +11286,52 @@ işlev kd_kur_yayinla(a: &değişken BlokDonanim,plan: GptYazim,son: tam64) -> s
     ver bd_flush(a);
 }
 
+// Aygıtın kuyruk durumu her sonuçta geri yazılır; yoksa reddin ardından gelen ilk okuma zaman aşımına uğrar.
+işlev kd_kur_bos(d: &değişken KabukDisk,i: tam32,ilk: tam64,son: tam64,tampon: tam64,ileti: metin) -> sonuç<mantıksal,metin> {
+    değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
+    değişken r: sonuç<mantıksal,metin> = kd_kur_bos_aralik(&değişken ay,ilk,son,tampon);
+    dizi_yaz(d.aygitlar,i,ay);
+    eşleş r { hata(e)=>{ver hata(e);} tamam(bos)=>{
+        eğer değil bos { ver hata(ileti); }
+        ver tamam(doğru);
+    } }
+}
+
+// Yarım kurulum veri bölümüne yalnız boş dosya sistemini yazar, yedek sistem bölümüne hiç yazmaz.
+// Kurulum kaydı bitmiş ve kullanılmış bir diskte de kalabilir: bu alanlar doluysa veri kullanıcınındır.
+işlev kd_kur_yarim_veri(d: &değişken KabukDisk,i: tam32,plan: KurulumPlani,tohum: Dizi<dtam8>,sifreli: mantıksal,
+        kapasite: tam64,tampon: tam64) -> sonuç<mantıksal,metin> {
+    değişken p: DiskBolumu=DiskBolumu {no:4,bas:plan.veri.bas,adet:plan.veri.adet,tur:[],mbr_tur:0,kimlik:[]};
+    eğer sifreli { p.adet=sifre_veri_adet(p.adet); }
+    değişken bicim: tam64=0;
+    eşleş kd_bicim_fat32(p,tohum) { hata(e)=>{ver hata(e);} tamam(b)=>{bicim=(dizi_boyut(b)/512) olarak tam64;} }
+    // Şifreli bölümde bir başlık vardır ve her sektör iki adet iki sektörlük yuva tutar.
+    eğer sifreli { bicim=1+bicim*4; }
+    değişken ileti: metin="kur: yarim kurulum veri bolumu dolu";
+    eşleş kd_kur_bos(d,i,plan.yedek.bas,plan.veri.bas,tampon,ileti) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver kd_kur_bos(d,i,plan.veri.bas+bicim,kapasite-33,tampon,ileti);
+}
+
+işlev kd_kur_yarim_gpt(d: &değişken KabukDisk,i: tam32,kok: KabukBag,kapasite: tam64,tohum: Dizi<dtam8>,
+        kayit: Dizi<dtam8>,tampon: tam64) -> sonuç<mantıksal,metin> {
+    değişken sifreli: mantıksal=yanlış;
+    eşleş kur_isaret_sifre(kayit) { hata(e)=>{ver hata(e);} tamam(v)=>{sifreli=dizi_boyut(v)>0;} }
+    eşleş kur_plan_kip(kapasite,kok.bpb.toplam_sektor,tohum,sifreli) { hata(e)=>{ver hata(e);} tamam(plan)=>{
+        değişken yerler: Dizi<tam64> = [1,2,plan.gpt.yedek_tablo,kapasite-1];
+        değişken tablolar: Dizi<Dizi<dtam8>> = [plan.gpt.ana,plan.gpt.girdiler,plan.gpt.girdiler,plan.gpt.yedek];
+        değişken n: tam32=0;
+        için t: tablolar {
+            eşleş kd_oku(d,i,dizi_al(yerler,n),dizi_boyut(t)/512) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                eğer değil kur_yarim_tablo(b,t) { ver hata("kur: yarim kurulum baslangici dolu"); }
+            } }
+            n=n+1;
+        }
+        eşleş kd_kur_bos(d,i,KUR_ISARET_LBA+1,2048,tampon,"kur: yarim kurulum ilk MiB dolu") { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş kd_kur_bos(d,i,kapasite-2048,kapasite-33,tampon,"kur: yarim kurulum son MiB dolu") { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        ver kd_kur_yarim_veri(d,i,plan,tohum,sifreli,kapasite,tampon);
+    } }
+}
+
 işlev kd_kur_tohum_sec(d: &değişken KabukDisk,i: tam32,kok: KabukBag,ad: metin,onay: mantıksal,tampon: tam64) -> sonuç<Dizi<dtam8>,metin> {
     değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
     değişken kapasite: tam64=blok_kapasite(ay.aygit);
@@ -11299,17 +11345,8 @@ işlev kd_kur_tohum_sec(d: &değişken KabukDisk,i: tam32,kok: KabukBag,ad: meti
                 eşleş kur_isaret_oku(kayit,kapasite,kok.bpb.toplam_sektor,kok.bolum.kimlik) {
                     hata(e)=>{ver hata(e);}
                     tamam(tohum)=>{
-                        ay=dizi_al(d.aygitlar,i);
-                        eşleş kd_kur_bos_aralik(&değişken ay,0,KUR_ISARET_LBA,tampon) {
-                            hata(e)=>{ver hata(e);} tamam(v)=>{eğer değil v { ver hata("kur: yarim kurulum baslangici dolu"); }}
-                        }
-                        eşleş kd_kur_bos_aralik(&değişken ay,KUR_ISARET_LBA+1,2048,tampon) {
-                            hata(e)=>{ver hata(e);} tamam(v)=>{eğer değil v { ver hata("kur: yarim kurulum ilk MiB dolu"); }}
-                        }
-                        eşleş kd_kur_bos_aralik(&değişken ay,kapasite-2048,kapasite,tampon) {
-                            hata(e)=>{ver hata(e);} tamam(v)=>{eğer değil v { ver hata("kur: yarim kurulum son MiB dolu"); }}
-                        }
-                        dizi_yaz(d.aygitlar,i,ay);
+                        // Kesinti GPT ile MBR arasında olabilir. Tablolar boş ya da aynı planın tablolarıdır.
+                        eşleş kd_kur_yarim_gpt(d,i,kok,kapasite,tohum,kayit,tampon) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                         ver tamam(tohum);
                     }
                 }
@@ -12117,6 +12154,8 @@ işlev kd_esp_yuva_saglik(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> 
     eğer değil k.kayit.kok veya değil k.kayit.bolum.esp veya k.kesik {
         ver hata("guncelle: acilis ESP'si yazilabilir degil");
     }
+    // Kesik günlük, yazma beklenmeden açılışta işlenir: yuva kaydı ancak ondan sonra okunabilir.
+    eşleş kd_esp_yazma_hazirla(d,d.kok) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     değişken surum: tam64=uefi_esp_yuva_surum();
     değişken y: KabukYol=KabukYol {indeks:d.kok,yol:kd_esp_yuva_kaydi(i)};
     eşleş kv_tum(d,y,512) { hata(e)=>{ver hata(e);} tamam(b)=>{
@@ -12286,6 +12325,7 @@ işlev kd_guncel_esp(d: &değişken KabukDisk,y: KabukYol,k: Dizi<dtam8>) -> son
     değişken etkin: tam32=uefi_esp_yuva();
     değişken hedef: tam32=3-etkin;
     değişken eski: tam64=uefi_esp_yuva_surum();
+    eşleş kd_esp_yazma_hazirla(d,d.kok) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     değişken secili: KabukYol=KabukYol {indeks:d.kok,yol:kd_esp_yuva_kaydi(etkin)};
     eşleş kv_tum(d,secili,512) { hata(e)=>{ver hata(e);} tamam(v)=>{
         eğer dizi_boyut(v)!=512 veya değil kur_bayt::imza_esit(v,0,"KEMAB41") veya oku_u8(v,7)!=0 veya
