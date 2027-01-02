@@ -8109,3 +8109,31 @@
   kesintiden sonra yalnız sızan blok ya da inode kalabilir ve başka sistem bunu kendiliğinden denetlemez.
 - [ ] **G867 (sınır, D-1859):** aynı tanıtıcının iki kullanımı arasında 128'den çok silme olursa bayatlık görülmez. FAT'ın kısa adıyla (`AD~1`) ya da Latin-1 ve Türkçe dışı harf farkıyla açılan
   tanıtıcıda da görülmez. Silinen dosyanın içeriği açık tanıtıcıdan okunamaz (POSIX'ten farklı).
+- **D-1830 · Kayıt ve taşımada veri kaybı (M7, M8, M9, M16, M17, T4, T5, T9):** kayıt eski dosyaya dokunmadan akışa yazar, yayın tek adımdır; dolu diskte
+  eski sürüm aynen kalır. Geçici dosya + adlandırma seçilmedi: FAT'ta adlandırma kopyala-sil'dir, açıkta pencere bırakır. ARM64 `mv`/51/72 ext2'de gerçek
+  adlandırmadır (kip, sahip, dizin ve boy korunur); bağlar arasında kip ve sahip taşınır, kaynak eşitlemeden sonra silinir. Ortak ilke: dolu hedef `var` (-17)
+  ile reddedilir, ezilmez ve silinmez; yalnız işlemin kendi kurduğu yarım hedef silinir. Masaüstü dışarıda değişen belgede bir kez uyarır, ikinci Ctrl+S ezer.
+  x86 akış çağrısı ext2, ISO ve FAT dışı bağlarda da çalışır (kısa yolda -5 dönüyordu). Kapı `calistir_kayit365`, bozma `calistir_kayit365_sabotaj`.
+- [ ] **G840 [M]:** FAT32'de ad değiştirme ilkeli yok; ARM64 akışı `drivers/fs`te 1 MiB'ta durur. 1 MiB üstü FAT dosyası ARM64'te taşınamaz ve çöpe atılamaz
+  (-27, kaynak durur). Yol: `drivers/fs`e yalnız dizin girdisini taşıyan ilkel.
+- [ ] **G841 [K]:** ext2 yazıcısında zaman alanı ayarlayan ilkel yok; bağlar arası taşımada değişiklik zamanı yenilenir.
+- [ ] **G842 [K]:** kabuk `yaz` ext2'de var olan dosyayı uyarısız yeniler (FAT'ta `var` der). Kopya ve taşıma yolu etkilenmez; iki dosya sistemi eş değil.
+- [ ] **G843 [K]:** dışarıda değişme damgası boy + zamandır; FAT'ta 2 saniyelik dilimde aynı boyda yapılan ikinci yazma ayırt edilemez.
+- **D-1831 · Kabukta tek sözcük kuralı (M1, M2, M3, M5, M6, M11, M12, M14):** tırnak, kaçış ve joker kararını yalnız `kem_os_kabuk_ikame.kem` verir; zincir, boru,
+  yönlendirme, betik planı, `durum`, takma ad ve iki çekirdeğin komut ayırıcısı onu çağırır. Değer genişlerken tırnak kalır, sözcük ayrılınca çözülür (`kb_pisir` saklar,
+  `kb_coz` açar): tırnaklı `;`, `|`, `*`, boşluk ve boş sözcük düz metindir, yollar boşluk taşıyabilir. Belgenin sustuğu yerde POSIX sh. `echo` sözcükleri tek boşlukla
+  yazar ve tırnağı kaldırır. Masaüstü terminali zincir, boru, yönlendirme ve ikame isteyen betiği satırını söyleyip başlatmaz (önceden düz metin sayıp başka iş yapıyordu).
+  Kapılar `calistir_kabuk_eslik116`, `calistir_kayit365`, `kabuk_sozcuk_test.kem`; bozma `calistir_konak365_sabotaj`.
+- **D-1832 · Tablo, hesap ve takvim (T1, T2, T3, T6, T7, T8):** `--sirala` sayıları değerle, metni Türkçe alfabeyle dizer, sayılar öndedir. Formül değeri metinden geri
+  okunmaz. Çözülemeyen bayt `--kaydet`te olduğu gibi kalır. Grafik ilk satırı `--toplam` gibi başlık sayar. Dolan `hesap` geçmişinin eski yarısı atılır, geçmiş hatası çıkış
+  kodunu değiştirmez. Kaydedilemeyen takvim notu satırda kalır; notu silecek kapatma E/H sorar. Masaüstünde oturum kopyası tek yerde alınır (x86 ELF 1 569 552 → 1 541 480 bayt).
+- **D-1833 · Konsol, imleç, PS/2 (M4, M10, M13/U15, M15, V3):** alçalan konsolda üst satırlar geçmişe gider. U+0300–036F önündeki harfe bağlıdır; Backspace yalnız işareti siler.
+  Fare halkası yalnız bütün paket yayımlar, taşma ve eşlik hatası paketi düşürür, hizayı bozmaz (`calistir_ps2_halka365`). ARM64 `duzenle` sorusu 256 baytta işi bırakır.
+  ARM64 imleci temizlemede sıfırlanır, metin yazılırken söndürülüp yeniden çizilir.
+- [ ] **G844 [K]:** takma adın genişlemesindeki `;` yeniden bölünmez; tırnaksız `mkdir a b` kalanı tek yol sayar; `a | b &` arka plana geçmez. POSIX'ten bilinen farklar.
+- [ ] **G845 [K]:** ARM64 kabuğunda `$( )` yok, x86'da var. Ortak sınama onu yalnız x86'da koşar.
+- [ ] **G846 [K]:** PS/2 faresi sökülüp takılınca gelen AA 00 baytları 3. bit denetimini geçebilir; hiza, 3. biti sıfır ilk bayta dek kayık kalır. Süre aralığıyla hizalama yok.
+- [ ] **G847 [O]:** masaüstü terminalinde elle yazılan satır zincir, boru ve yönlendirme çalıştırmaz ve bunu bildirmez: `echo a; echo b` tek komuttur, `;` düz metin olur.
+  Betikte aynı biçim D-1831 ile reddedilir. Yol: aynı denetimi etkileşimli satıra da sormak (x86 masaüstü ELF'inin boy payı 31 KiB).
+- [ ] **G848 [K]:** `calistir_gunluk_omur127` (yalnız `test_dayaniklilik`) tabanda da kırmızı: ilk tur terminale 13 satır yazar, sınama 27 satırın dolduğunu varsayıp
+  `Tur temiz`i en altta arar. `eb4802353` ağacında aynı yerde düştüğü ölçüldü; ürün davranışı doğru, beklenen konum yanlış.

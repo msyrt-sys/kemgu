@@ -1,0 +1,84 @@
+// Yükseklik azalınca en yeni satırlar kalır, üsttekiler geçmişe gider.
+kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_gecmis_ac, konsol_gecmis_hucre, konsol_kod, konsol_boyutla };
+
+küresel değişken kusur: tam32=0;
+işlev esit(ad: metin,goren: metin,beklenen: metin) {
+    eğer metin_esit(goren,beklenen) { ver; }
+    güvensiz { kusur=kusur+1; }
+    yazdir(metin_birlestir(metin_birlestir(metin_birlestir(metin_birlestir(ad," beklenen ["),beklenen),"] gelen ["),metin_birlestir(goren,"]")));
+}
+işlev yaz(k: &değişken Konsol,s: metin) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { konsol_kod(k,metin_bayt(s,i) olarak tam32); i=i+1; }
+}
+// geri, görünümü geçmişe kaydırır. Satırlar | ile ayrılır, sondaki boşluklar düşer.
+işlev gor(k: &Konsol,geri: tam32) -> metin {
+    değişken s: metin="";
+    değişken y: tam32=0;
+    iken y<k.satirlar {
+        değişken satir: metin="";
+        değişken bos: metin="";
+        değişken x: tam32=0;
+        iken x<k.sutunlar {
+            değişken c: tam32=konsol_gecmis_hucre(k,geri,y,x).kod;
+            eğer c==32 { bos=metin_birlestir(bos," "); }
+            değilse { satir=metin_birlestir(metin_birlestir(satir,bos),kod_metin(c)); bos=""; }
+            x=x+1;
+        }
+        s=metin_birlestir(metin_birlestir(s,satir),"|");
+        y=y+1;
+    }
+    ver s;
+}
+işlev kur(gecmis: mantıksal) -> Konsol {
+    eşleş konsol_yeni(10,5,7,0) {
+        hata(e)=>{ yazdir(e); güvensiz { kusur=kusur+1; } ver kur(gecmis); }
+        tamam(a)=>{
+            değişken k: Konsol=a;
+            eğer gecmis { konsol_gecmis_ac(&değişken k,20); }
+            ver k;
+        }
+    }
+}
+işlev satir_yaz(k: &değişken Konsol,n: tam32) {
+    değişken i: tam32=1;
+    iken i<=n {
+        eğer i>1 { konsol_kod(k,13); konsol_kod(k,10); }
+        yaz(k,metin_birlestir("s",tam_metin(i olarak tam64))); i=i+1;
+    }
+}
+işlev main() -> tam32 {
+    değişken k: Konsol=kur(doğru);
+    satir_yaz(&değişken k,5);
+    konsol_boyutla(&değişken k,10,3);
+    yaz(&değişken k,"X");
+    esit("alcal",gor(&k,0),"s3|s4|s5X|");
+    esit("gecmis",tam_metin(k.gecmis_boy olarak tam64),"2");
+    esit("geri",gor(&k,2),"s1|s2|s3|");
+    // Yeniden yükselen konsolda imleç son satırın ardında kalır.
+    konsol_boyutla(&değişken k,10,5);
+    yaz(&değişken k,"Y");
+    esit("yuksel",gor(&k,0),"s3|s4|s5XY|||");
+    // İmleç sığıyorsa hiçbir satır kaymaz.
+    k=kur(doğru);
+    satir_yaz(&değişken k,2);
+    konsol_boyutla(&değişken k,10,3);
+    esit("sigan",gor(&k,0),"s1|s2||");
+    esit("sigan gecmis",tam_metin(k.gecmis_boy olarak tam64),"0");
+    // Aynı anda genişleme ve daralma.
+    k=kur(doğru);
+    satir_yaz(&değişken k,5);
+    konsol_boyutla(&değişken k,12,2);
+    yaz(&değişken k,"Z");
+    esit("genis",gor(&k,0),"s4|s5Z|");
+    k=kur(doğru);
+    satir_yaz(&değişken k,5);
+    konsol_boyutla(&değişken k,6,2);
+    esit("dar",gor(&k,0),"s4|s5|");
+    k=kur(yanlış);
+    satir_yaz(&değişken k,5);
+    konsol_boyutla(&değişken k,10,1);
+    esit("gecmissiz",gor(&k,0),"s5|");
+    güvensiz { eğer kusur==0 { yazdir("KONSOL KUCULT OK"); ver 0; } }
+    ver 1;
+}

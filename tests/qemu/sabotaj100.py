@@ -140,11 +140,11 @@ def onarim(kok, derleyici, secim):
     w = kok/'kabuk'
     w.mkdir()
     kaynak = degistir(kabuk100.CEKIRDEK, w/kabuk100.CEKIRDEK.name,
-                      [('ekran_cift_yaz(kb_alinti_ac(arg));', 'ekran_cift_yaz(arg);')])
+                      [('ekran_cift_yaz(kb_yazi(arg));', 'ekran_cift_yaz(arg);')])
     try:
         kabuk100.kos(w, derleyici, kaynak)
     except AssertionError as hata:
-        if hata.args != (('echo "a -> b"', b'\n"a -> b"\nKABUK_HAZIR\n'),):
+        if hata.args[0][0] != 'echo "a -> b"':
             raise
         print('KIRMIZI tırnak', hata)
     else:

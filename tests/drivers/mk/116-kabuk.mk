@@ -12,4 +12,5 @@ lint: lint116
 lint116:
 	@git diff --check origin/main -- tests/qemu/*116* tests/drivers/mk/116-* test/kapi_haritasi.d/116-* docs/drivers/codex116_* tools/kosucu/genis116.py
 	@python3 -B -Werror -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*116.py tools/kosucu/genis116.py
+include tests/drivers/mk/365-masa.mk
 endif

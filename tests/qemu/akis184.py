@@ -239,7 +239,8 @@ def yaz(c, s):
     # Türkçe Q fiziksel konumları. AltGr ve Shift gerçek QMP değiştiricileri.
     ozel = {'(': ('8', 'shift'), ')': ('9', 'shift'), '>': ('1', 'alt_r'),
             '-': ('equal',), '{': ('7', 'alt_r'), '}': ('0', 'alt_r'),
-            ';': ('backslash', 'shift'), '_': ('equal', 'shift'), '"': ('grave_accent',)}
+            ';': ('backslash', 'shift'), '_': ('equal', 'shift'), '"': ('grave_accent',),
+            "'": ('2', 'shift')}
     for ch in s+'\n':
         k, ust = keys(ch)
         c.vurus(*ozel.get(ch, (k, 'shift') if ust else (k,)))
@@ -249,7 +250,8 @@ def terminal(c, oku):
     derle = 'calistir /ev/bin/kemgu.elf derle /ev/is/p.kem'
     def kaynak(deger):
         s = 'işlev main()->tam32 { yazdir_metin("deneme"); ver '+deger+'; }'
-        yaz(c, 'calistir /ev/bin/y.elf '+s)
+        # Kabuk çift tırnağı soyar. Kaynak tek tırnak içinde olduğu gibi geçer.
+        yaz(c, "calistir /ev/bin/y.elf '"+s+"'")
         veri = (s+'\n').encode()
         hucre(c, g.hucre(satir=1 if deger == 'yok' else 4), 'Kaynak yazıldı', satir=5)
         dogrula(oku(), 'is/p.kem', veri)

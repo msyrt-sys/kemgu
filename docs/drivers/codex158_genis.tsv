@@ -26,6 +26,8 @@ EK	calistir_arm_sabotaj102	ARM RAMFB çizim kâhini	hayır	-	ölçülmedi	-	-	-	
 EK	calistir_arm_sabotaj103	ARM masaüstü	hayır	-	ölçülmedi	-	-	-	364.730	566264	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_arm_sabotaj104	ARM masaüstü açılışı	hayır	-	ölçülmedi	-	-	-	383.485	566392	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_arm_sabotaj105	ARM masaüstü ömrü	hayır	-	ölçülmedi	-	-	-	214.412	566588	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_konak365_sabotaj	kabuk sozcuk sabotaj	hayır	-	ölçülmedi	-	-	-	-	-	-	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_kayit365_sabotaj	kayit365 sabotaj	hayır	-	ölçülmedi	-	-	-	-	-	-	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_sabotaj107	PXE, masaüstü ve uzun koşu kâhinleri	hayır	-	ölçülmedi	-	-	-	190.396	394892	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_sftp105	ARM ve x86 SFTP dosya aktarımı	hayır	-	ölçülmedi	-	-	-	119.463	565880	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_x86_ayar100	x86 masaüstü ekran ayarları	hayır	-	ölçülmedi	-	-	-	27.697	307144	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil

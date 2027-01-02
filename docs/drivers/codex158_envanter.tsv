@@ -159,9 +159,9 @@ tests/belge220/kitaplik.py	79	?	aday	p.write_bytes((kutuphane(ad) + \"\\n\" + me
 tests/belge220/kitaplik.py	91	?	aday	bozuk = oku(ag).replace('gonder(b, \"X\")', 'gonder(b)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge220/kitaplik.py	132	?	aday	if sonuc.replace(b\"\\r\\n\", b\"\\n\") != \"\".join(f\"{x}\\n\" for x in beklenen).encode():	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge220/kitaplik.py	154	?	aday	kirmizi(lambda: satirlar(s.replace(eski, yeni), anahtarlar), iz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/belge268/kapi.py	100	?	aday	s = degis(s, yer, '''değişken istek268: tam64=adet;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/belge268/kapi.py	109	?	aday	s = degis(s, yer, f'''eğer yol==\"/ev/is/{ad}\" {{	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/belge268/kapi.py	124	?	aday	s = degis(s, yer, yer+f' bellek248({i},is);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge268/kapi.py	102	?	aday	s = degis(s, yer, '''değişken istek268: tam64=adet;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge268/kapi.py	111	?	aday	s = degis(s, yer, f'''eğer yol==\"/ev/is/{ad}\" {{	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge268/kapi.py	126	?	aday	s = degis(s, yer, yer+f' bellek248({i},is);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge97/sabotaj.py	49	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
 tests/belge97/sabotaj.py	51	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
 tests/belge97/sabotaj.py	53	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-
@@ -323,7 +323,7 @@ tests/drivers/fs/dalga49_arm_fs.py	63	build/kem_os_comb.kem	hazırlanmış	eğer
 tests/drivers/fs/dalga49_arm_fs.py	63	build/kem_os_comb.kem	hazırlanmış	eğer vblk_yaz(base,lba)!=0 { ver hata(\"FAT32 yazma\"); }	eğer vblk_yaz(base,lba)!=0 { ver hata(\"FAT32 yazma\"); }\n        av49_adim(\"fat\",lba);	1	dalga49-arm-fs	geniş	evet	-
 tests/drivers/fs/dalga49_arm_fs.py	63	build/kem_os_comb.kem	hazırlanmış	eğer vblk_zincir(base,lba,1,n*512)!=0 { ver hata(\"FAT32 toplu yazma\"); }	eğer vblk_zincir(base,lba,1,n*512)!=0 { ver hata(\"FAT32 toplu yazma\"); }\n        av49_adim(\"fat\",lba);	1	dalga49-arm-fs	geniş	evet	-
 tests/drivers/fs/dalga49_arm_fs.py	63	build/kem_os_comb.kem	hazırlanmış	eğer yazildi ve vblk_flush(base)!=0 { ver hata(\"FAT32 flush\"); }	eğer yazildi ve vblk_flush(base)!=0 { ver hata(\"FAT32 flush\"); }\n        eğer yazildi { av49_adim(\"evre\",asama olarak tam64); }	1	dalga49-arm-fs	geniş	evet	-
-tests/drivers/fs/dalga49_arm_fs.py	70	build/kem_os_comb.kem	hazırlanmış	    değişken cmd: metin=kd_bas(s,ayir);	    değişken cmd: metin=kd_bas(s,ayir);\n    eğer bm_esit(cmd,\"d49yaz\") {\n        değişken arg: metin=kd_kalan(s,ayir);\n … [807 karakter, sha256=f0927fdf9e346fc05af2784e7b718a197f551a9328f44e84d7a5e43819d8549d]	1	dalga49-arm-fs	geniş	evet	-
+tests/drivers/fs/dalga49_arm_fs.py	70	build/kem_os_comb.kem	hazırlanmış	    değişken cmd: metin=kb_coz(kd_bas(s,ayir));	    değişken cmd: metin=kb_coz(kd_bas(s,ayir));\n    eğer bm_esit(cmd,\"d49yaz\") {\n        değişken arg: metin=kd_kalan(s,… [815 karakter, sha256=d5443a0d48644187e73234c6e2046307bf010b105e6f988cc5c74d8b521e9ea4]	1	dalga49-arm-fs	geniş	evet	-
 tests/drivers/fs/dalga49_kesinti.py	46	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	onbellek_ham_yazildi(&değişken a.onbellek,lba,b); ver tamam(v);	d49_kes_adim(\"fat\",lba); onbellek_ham_yazildi(&değişken a.onbellek,lba,b); ver tamam(v);	1	elle	dışarıda	evet	-
 tests/drivers/fs/dalga49_kesinti.py	57	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	bd_flush(&değişken ay);\n        dizi_yaz(a.disk.aygitlar,a.indeks,ay);	bd_flush(&değişken ay);\n        dizi_yaz(a.disk.aygitlar,a.indeks,ay);\n        eşleş r { tamam(v)=>{d49_kes_adim(\"flush\",0);} hata(e)=>{} }	1	elle	dışarıda	evet	-
 tests/drivers/fs/dalga49_kesinti.py	57	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	bd_ham_yaz(&değişken ay,a.bas+ofs/512,b);	bd_ham_yaz(&değişken ay,a.bas+ofs/512,b);\n        eşleş r { tamam(v)=>{d49_kes_adim(\"ext\",ofs);} hata(e)=>{} }	1	elle	dışarıda	evet	-
@@ -441,6 +441,8 @@ tests/drivers/onarim181/kapi.py	35	?	aday	kod = kod.replace(ad, yerel)	?	?	?	?	?
 tests/drivers/onarim181/kapi.py	111	?	aday	kod = yigin(kod.replace(\"malloc(boy)\", \"ayir181(boy)\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/onarim181/kapi.py	127	?	aday	say = bolum.replace(nokta, \"yavas181=yavas181+1; \" + nokta)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/onarim181/kapi.py	128	?	aday	dene(\"dar\", s.replace(bolum, say) + oku(DIZIN / \"dar.kem.in\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/ps2/halka365.py	87	?	aday	metin = kaynak[b[0]:b[1]]+kaynak[c[0]:c[1]].replace('malloc(boy) olarak tam64', 'halka_ayir(boy)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/ps2/halka365.py	114	?	aday	kod, cikti = kos(w, derleyici, rt, s.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/takim208/test_bozma.py	22	?	aday	exec(compile(metin.replace(eski, yeni), str(yol), 'exec'), vars(kopya))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/tampon144/olc.py	29	test/kullanici/masaustu.kem	-	değişken olcum_alani: tam64=masa_olcum_alani(&m);	değişken olcum_alani: tam64=masa_olcum_alani(&m);\n    değişken sonuc144: tam64=is144(&değişken m,oturumlar,is,erisim);\n    eğer sonuc144!=0 {\n        sis_metin(\"HATA144 \"); olcu_rakam(sonuc144); sis_bayt_yaz(1,10);\n        ver sonuc144;\n    }	1	calistir_tampon144	tam	evet	-
 tests/drivers/uart/dalga36_donanim_paket.py	22	belgeler/Gercek_Donanim_Seri_Dongu.md	-	--komut 'ag durum'	--komut 'ag durumm'	1	calistir_dalga36_donanim_paket	geniş	evet	-
@@ -461,6 +463,7 @@ tests/drivers/usb/dalga36_rndis_qemu.py	24	test/ornekler/kem_os_x86_kabuk.kem	-	
 tests/drivers/usb/dalga36_rndis_qemu.py	28	test/ornekler/kem_os_x86_kabuk.kem	-	kem_mmio_yaz32(hedef+8,(RNDIS_PAKET_BASLIK-8) olarak tam64)	kem_mmio_yaz32(hedef+8,(RNDIS_PAKET_BASLIK-9) olarak tam64)	1	calistir_dalga36_rndis	geniş	evet	-
 tests/drivers/uygulama/duzenle_pano_harness.sh	15	tests/drivers/uygulama/duzenle_pano_test.kem.in	-	@IKINCI@	159	1	calistir_duzenle_pano	tam	hayır	-
 tests/drivers/uygulama/duzenle_pano_harness.sh	15	tests/drivers/uygulama/duzenle_pano_test.kem.in	-	@ILK@	196	1	calistir_duzenle_pano	tam	hayır	-
+tests/drivers/uygulama/konak365_boz.py	61	?	aday	(w/yol).write_text(s.replace(eski, yeni), encoding='utf-8')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/eslik219/boz.py	78	?	aday	kisa, sonuc = kucult(d, p, 'uc', lambda ir: ir.replace('add i32 ', 'sub i32 '))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/eslik219/uretec.py	141	?	aday	sat.append(degistir(yol, t, s, f'{s} + fark'))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/fsonarim330/kapi.py	43	?	aday	p.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
@@ -741,7 +744,7 @@ tests/proje280/kapi.py	288	?	aday	sonuc = veri.replace(eski, yeni)	?	?	?	?	?	Dol
 tests/qemu/ag_arp_sessiz.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);\n        eğer sonuc==42 ve ag_be16(tx,12)==2054 ve ag_be16(tx,20)==2 { sonuc=0; }	1	calistir_bm_x86_ag_l3	tam	evet	-
 tests/qemu/ag_tablo_imaj.py	16	test/ornekler/kem_os_x86_kabuk.kem	-	işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {	// Yalnız sınama imajına bağlanır. Tüm çağrılar yerel tablolarda çalışır.\nişlev ag_tablo_sina() -> tam32 { güvensiz {\n  … [1819 karakter, sha256=59e781e044071faa47c856de727addc4dbe7c0d4359286dd2aea1f5a57042b52]	1	calistir_bm_x86_nic	dışarıda	evet	-
 tests/qemu/akis184.py	38	?	aday	s = s.replace(son, son+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/qemu/akis184.py	496	?	aday	isler = 'b'+isler.replace('b', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/qemu/akis184.py	498	?	aday	isler = 'b'+isler.replace('b', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/bellek111.py	30	test/kullanici/duzenle.kem	-	iken doğru {\n        eğer sis_olay_bekle(p,3,-1) < 0 { ver 6; }	\n    değişken n111: tam64=0;\n    iken doğru {\n        olcu_dur(n111,p);\n        eğer n111==ISINMA111+ADET111 { ver 0; }\n        kag_koy(p,0,1); kag_koy(p,3,1); kag_koy(p,4,0);\n        eğer n111%2==0 { kag_koy(p,1,30); kag_koy(p,2,97); }\n        değilse { kag_koy(p,1,14); kag_koy(p,2,0); }\n        n111=n111+1;	1	calistir_bellek111	tam	evet	-
 tests/qemu/bellek111.py	40	test/kullanici/masaustu.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111_uzun	dayanıklılık	evet	-
 tests/qemu/bellek111.py	40	test/kullanici/nc.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111	tam	evet	-
@@ -934,6 +937,8 @@ tests/qemu/kabul120.py	134	test/ornekler/kem_os_x86_blok_ortak.kem	-	bd_ic_yazma
 tests/qemu/kabul120.py	134	test/ornekler/kem_os_x86_blok_ortak.kem	-	bd_usb_yazma=bd_usb_yazma+1;	bd_usb_yazma=bd_usb_yazma+1; ver hata(\"kabul salt okunur\");	1	calistir_masa_kabul120	tam	evet	-
 tests/qemu/kabul120.py	138	test/ornekler/kem_os_x86_vfs_ortak.kem	-	bm_yaz(\"MASA ISLENDI\");		1	calistir_masa_kabul120	tam	hayır	-
 tests/qemu/kabul120.py	138	test/ornekler/kem_os_x86_vfs_ortak.kem	-	bm_yaz(\"MASA KUYRUK\");		1	calistir_masa_kabul120	tam	hayır	-
+tests/qemu/kayit365.py	66	?	aday	temel = temel.replace('\\nişlev kullanici_main(', '\\nişlev tablo_ana(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/qemu/kayit365.py	72	?	aday	temel = temel.replace(once, 'm365_olay(is)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayıt planlanamadıysa	    güvensiz {\n        eğer adim==11 ve kd_esp_onceki_kapanis==0 {\n            bm_yaz(\"D93 KES\");\n            iken doğru { dma_soluklan(); }\n        }\n    }\n    // Son kayıt planlanamadıysa	1	kesinti93	tam	evet	-
 tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayıt planlanamadıysa	    güvensiz {\n        eğer adim==12 ve kd_esp_onceki_kapanis==0 {\n            bm_yaz(\"D93 KES\");\n            iken doğru { dma_soluklan(); }\n        }\n    }\n    // Son kayıt planlanamadıysa	1	kesinti93	tam	evet	-
 tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayıt planlanamadıysa	    güvensiz {\n        eğer adim==13 ve kd_esp_onceki_kapanis==0 {\n            bm_yaz(\"D93 KES\");\n            iken doğru { dma_soluklan(); }\n        }\n    }\n    // Son kayıt planlanamadıysa	1	kesinti93	tam	evet	-
@@ -948,7 +953,7 @@ tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(89
 tests/qemu/parca117.py	38	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(42,fd,0,0);	eğer okuma117>=64 { sis_metin(\"oku \"); sis_metin(tam_metin(okuma117)); sis_metin(\" dosya \"); sis_metin(tam_metin(dosya117)); sis_bayt_yaz(1,10); } ver sis_cagir(42,fd,0,0);	1	calistir_dosya_parca117	tam	evet	-
 tests/qemu/parca117.py	38	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(43,fd,buf,n);	okuma117=okuma117+1; ver sis_cagir(43,fd,buf,n);	1	calistir_dosya_parca117	tam	evet	-
 tests/qemu/ramfb_eski.py	17	build/kem_os_comb.kem	-	    eğer bm_esit(cmd,\"yilan\") {	// Yalnız eski RAMFB piksel ve bozma deneylerinin girdisi. Üretim imajına eklenmez.\n    eğer bm_esit(cmd,\"baslat\") ve (b… [538 karakter, sha256=942e38cd2ef83207dc2ad931517a91107f32d1bfeeaedac380591a657410d8c6]	1	calistir_arm_sabotaj102	geniş	evet	-
-tests/qemu/ramfb_eski.py	18	build/kem_os_comb.kem	-	işlev arf_masa_baytlar(	// Açık ölçüm ELF'i kare numarası ile dört sayaç farkını fiziksel RAM'de tutar.\nsabit ARF_MASA_PROFIL: mantıksal=yanlış;… [81350 karakter, sha256=05281de4886e6de6559f57478ce11b77a3a7958cc6e29aafee8811d38661c91c]	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/ramfb_eski.py	18	build/kem_os_comb.kem	-	işlev arf_masa_baytlar(	// Açık ölçüm ELF'i kare numarası ile dört sayaç farkını fiziksel RAM'de tutar.\nsabit ARF_MASA_PROFIL: mantıksal=yanlış;… [81451 karakter, sha256=5862184ef935ae0d659b24ab071f2106acc8d95d13b726566627bfae5cde728f]	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/ramfb_eski.py	19	build/kem_os_comb.kem	-	eğer arf_adres==0 { ver; }\n        eğer arf_kalan>0	eğer arf_adres==0 veya arf_masa_bildiriyor { ver; }\n        eğer arf_kalan>0	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/rpi_kuyruk_derle.py	9	test/bare_metal/smp_queue_arm.c	-	sonraki_is = i + 1;	sonraki_is = i + 1; pi_kaydet(i);	1	elle	dışarıda	evet	-
 tests/qemu/rpi_kuyruk_derle.py	10	test/bare_metal/smp_queue_arm.c	-	satir_temizle_gecersiz(ben_hazir);	satir_temizle_gecersiz(ben_hazir); if (!pi_ilk_isler()) return;	1	elle	dışarıda	evet	-
@@ -962,14 +967,14 @@ tests/qemu/sabotaj100.py	120	test/kullanici/masaustu.kem	-	fd=sis_ac(\"/ayarlar/
 tests/qemu/sabotaj100.py	123	test/kullanici/masaustu.kem	-	eğer oturum ve ekran_gen>=640	eğer oturum ve kip>0 ve ekran_gen>=640	1	calistir_x86_sabotaj100	geniş	evet	-
 tests/qemu/sabotaj100.py	133	test/kullanici/masaustu.kem	-	t.kesildi=sis_sinyal_gonder(t.pid,15)==0;	t.kesildi=yanlış;	1	calistir_x86_sabotaj100	geniş	evet	-
 tests/qemu/sabotaj100.py	135	test/kullanici/masaustu.kem	-	eğer sis_bilgi(hedef,(*p).is)==0	eğer yanlış	1	calistir_x86_sabotaj100	geniş	evet	-
-tests/qemu/sabotaj100.py	143	test/ornekler/kem_os_x86_kabuk.kem	-	ekran_cift_yaz(kb_alinti_ac(arg));	ekran_cift_yaz(arg);	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	143	test/ornekler/kem_os_x86_kabuk.kem	-	ekran_cift_yaz(kb_yazi(arg));	ekran_cift_yaz(arg);	1	calistir_x86_sabotaj100	geniş	evet	-
 tests/qemu/sabotaj102.py	18	build/kem_os_comb.kem	ramfb	ekran_cift_yaz(k.aciklama); ver tamam(doğru);	ekran_cift_yaz(k.ad); ver tamam(doğru);	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/sabotaj102.py	22	build/kem_os_comb.kem	ramfb	h.geri=h.geri+8;	h.geri=h.geri+7;	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/sabotaj102.py	23	build/kem_os_comb.kem	ramfb	ver arf_masa_dosya_islem(d,hedef,FatYazIslem::DizinOlustur);	ver hata(\"klasor\");	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/sabotaj102.py	26	build/kem_os_comb.kem	ramfb	kg_yaz64(y.surec+24,5); }\n                    y.durum=4;	kg_yaz64(y.surec+24,1); }\n                    y.durum=1;	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/sabotaj102.py	30	build/kem_os_comb.kem	ramfb	satir_yapistir(&değişken satir,a.pano);	satir_yapistir(&değişken satir,\"\");	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/sabotaj102.py	32	build/kem_os_comb.kem	ramfb	du_geri_al(&değişken a.belge,&değişken a.gecmis,t.kod==21)	du_geri_al(&değişken a.belge,&değişken a.gecmis,doğru)	1	calistir_arm_sabotaj102	geniş	evet	-
-tests/qemu/sabotaj102.py	34	build/kem_os_comb.kem	ramfb	ekran_cift_yaz(kb_alinti_ac(arg));	ekran_cift_yaz(arg);	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	34	build/kem_os_comb.kem	ramfb	ekran_cift_yaz(kb_yazi(arg));	ekran_cift_yaz(arg);	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/sabotaj102.py	37	build/kem_os_comb.kem	ramfb	a.izle_onay=dizi_al(p.isler,a.izle_sec).no;	a.izle_onay=0;	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/sabotaj102.py	39	build/kem_os_comb.kem	ramfb	a.yakin=tarama_yakinlik(a.yakin,tus.unicode);	a.yakin=1;	1	calistir_arm_sabotaj102	geniş	evet	-
 tests/qemu/sabotaj102.py	40	build/kem_os_comb.kem	ramfb	y.kod=143;	y.kod=130;	1	calistir_arm_sabotaj102	geniş	evet	-
@@ -1024,6 +1029,7 @@ tests/qemu/sabotaj108.py	91	test/kullanici/masaustu.kem	-	kod==46 ve değil t.uz
 tests/qemu/sabotaj108.py	95	test/ornekler/kem_os_x86_kabuk.kem	-	KS_PROGRAM_ONBELLEK_BOYU: tam64 = 1572864;	KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;	1	calistir_sabotaj108	dayanıklılık	evet	-
 tests/qemu/sabotaj109.py	55	test/kullanici/masaustu.kem	-	Yer açıp Ctrl+S ile kaydedin	Kaydetme hatası -28	1	calistir_sabotaj109	dayanıklılık	evet	-
 tests/qemu/sabotaj109.py	67	build/kem_os_comb.kem	-	eğer a.ar.bagli ve değil bagli {	eğer yanlış {	1	calistir_sabotaj109	dayanıklılık	evet	-
+tests/qemu/sabotaj365.py	54	?	aday	return metin.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/tus141.py	20	test/kullanici/masaustu.kem	-	    değişken guc_menu: MasaMenu=menu;	\n    değişken bas141: tam32=0;\n    değişken birak141: tam32=0;\n    değişken yaz141: tam32=0;\n    değişken hata141: tam32=0;\n    değişken son141: tam32= -1;\n    değişken guc_menu: MasaMenu=menu;	1	calistir_masa141	tam	evet	-
 tests/qemu/tus141.py	27	test/kullanici/masaustu.kem	-	        eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }	\n        eğer tur==1 ve sis_alan(olay,1)==66 ve sis_alan(olay,3)==0 {\n            bas141=0; birak141=0; yaz141=0; hata14… [1193 karakter, sha256=de9e6eae26f5eaf50e4a3d908a6754a634930c3ddb53f1dd4bc2a76c89a7c04a]	1	calistir_masa141	tam	evet	-
 tests/qemu/tus141.py	53	test/kullanici/masaustu.kem	-	                eğer değil tam_kare ve h.taban!=0 ve t.iskelet {	\n                eğer kod==30 veya kod==14 {\n                    yaz141=yaz141+1;\n                    eğer t.duzen.imlec!=yaz141%2 { hata141=hata141+1; }\n                }\n                eğer değil tam_kare ve h.taban!=0 ve t.iskelet {	1	calistir_masa141	tam	evet	-

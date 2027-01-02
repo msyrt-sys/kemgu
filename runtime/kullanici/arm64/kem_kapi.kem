@@ -13,3 +13,5 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x8}") bozulan("~{c
 çıplak işlev sis_dur() {
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"brk #0"# } }
 }
+// sis_dosya_akis isteğinin çekirdekteki üst sınırı.
+sabit SIS_AKIS_SINIRI: tam32=1048576;

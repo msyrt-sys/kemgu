@@ -1111,7 +1111,9 @@ işlev arf_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,h: &de
                 arf_ekle(h,utf8_coz("Yönlendirme için seri kabuk")); ver;
             }
             değişken bos: Dizi<dtam8> = [];
-            eşleş av_yon_asama(d,p,adim.argv,bos,yanlış) {
+            değişken args: Dizi<metin> = [];
+            için a: adim.argv { dizi_ekle(args,kb_duz(a)); }
+            eşleş av_yon_asama(d,p,args,bos,yanlış) {
                 hata(e)=>{arf_ekle(h,utf8_coz(e)); ver;}
                 tamam(b)=>{ arf_akis_yaz(h,b); }
             }

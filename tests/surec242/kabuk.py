@@ -28,11 +28,12 @@ def diziler(n):
             (f'kosul {a} = {a+1} || echo {et} {b}', str(b)),
             (f'echo "{et} {s} {a}"', f'{s} {a}'),
             (f'{ad}=({s} {a})\necho {et} ${{{ad}[1]}}', str(a)),
-            (f'echo {et}   {a} {s}   ', f'  {a} {s}   '),
+            (f'echo {et}   {a} {s}   ', f'{a} {s}'),
+            (f'echo "{et}   {a} {s}   "', f'  {a} {s}   '),
             (f'echo {et} $(kimlik)', 'kok 0 0'),
             (f'ayarla {ad}=echo\n${ad} {et} {s}', s),
             (f'takma kisa=echo $1 $2\nkisa {et} {b}', str(b)),
-            (f'echo {et} $(echo)', ''),
+            (f'echo "{et} $(echo)"', ''),
         ])
         yield komut, f'{et} {beklenen}\n'.encode()
 

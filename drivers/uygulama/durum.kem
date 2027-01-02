@@ -1,4 +1,5 @@
 // durum <metin> { desen|desen) komut; *) komut; }
+kullan test::ornekler::kem_os_kabuk_ikame::{ kb_parca_son, kb_ayrac_bul, kb_pisir, kb_coz };
 işlev durum_bayt(s: metin,i: tam32) -> tam32 {
     eğer i<0 veya i>=metin_uzunluk(s) { ver -1; }
     ver (metin_bayt(s,i) olarak tam32)&255;
@@ -13,6 +14,7 @@ işlev durum_kenar(s: metin,a: tam32,b: tam32) -> metin {
 }
 
 // Yıldız sıfır ya da daha çok, soru işareti bir UTF-8 karakteri tüketir.
+// Desen kb_pisir çıktısıdır: 0xFF, ardındaki tırnaklı baytı düz metin yapar.
 işlev durum_adim(s: metin,i: tam32) -> tam32 {
     değişken p: tam32=i+1;
     iken (durum_bayt(s,p)&192)==128 { p=p+1; }
@@ -24,10 +26,13 @@ işlev durum_esles(ad: metin,desen: metin) -> mantıksal {
     değişken yildiz: tam32=-1;
     değişken tekrar: tam32=0;
     iken i<metin_uzunluk(ad) {
+        iken durum_bayt(desen,j)==255 ve durum_bayt(desen,j+1)==128 { j=j+2; }
         değişken k: tam32=durum_bayt(desen,j);
-        eğer k==42 {
+        değişken duz: mantıksal=k==255;
+        eğer duz { j=j+1; k=durum_bayt(desen,j)&127; }
+        eğer k==42 ve değil duz {
             j=j+1; yildiz=j; tekrar=i;
-        } değilse eğer k==63 {
+        } değilse eğer k==63 ve değil duz {
             i=durum_adim(ad,i); j=j+1;
         } değilse eğer k==durum_bayt(ad,i) {
             i=i+1; j=j+1;
@@ -35,16 +40,25 @@ işlev durum_esles(ad: metin,desen: metin) -> mantıksal {
             tekrar=durum_adim(ad,tekrar); i=tekrar; j=yildiz;
         } değilse { ver yanlış; }
     }
-    iken durum_bayt(desen,j)==42 { j=j+1; }
-    ver j==metin_uzunluk(desen);
+    iken doğru {
+        eğer durum_bayt(desen,j)==42 { j=j+1; }
+        değilse eğer durum_bayt(desen,j)==255 ve durum_bayt(desen,j+1)==128 { j=j+2; }
+        değilse { ver j==metin_uzunluk(desen); }
+    }
+    ver yanlış;
 }
 
+// Tırnaklı ya da kaçışlı parça tek adımda geçilir.
+işlev durum_parca(s: metin,i: tam32,n: tam32) -> tam32 {
+    değişken son: tam32=kb_parca_son(s,i);
+    eğer son<0 veya son>n { ver n; }
+    ver son;
+}
 genel işlev durum_sec(s: metin) -> sonuç<metin,metin> {
     değişken n: tam32=metin_uzunluk(s);
-    değişken i: tam32=0;
-    iken i<n ve durum_bayt(s,i)!=123 { i=i+1; }
-    eğer i==n veya durum_bayt(s,n-1)!=125 { ver hata("durum <metin> { desen) komut; }"); }
-    değişken ad: metin=durum_kenar(s,0,i);
+    değişken i: tam32=kb_ayrac_bul(s,0,123);
+    eğer i<0 veya durum_bayt(s,n-1)!=125 { ver hata("durum <metin> { desen) komut; }"); }
+    değişken ad: metin=kb_coz(kb_pisir(durum_kenar(s,0,i)));
     i=i+1; n=n-1;
     değişken secilen: metin="";
     iken i<n {
@@ -54,17 +68,17 @@ genel işlev durum_sec(s: metin) -> sonuç<metin,metin> {
         değişken kapali: mantıksal=yanlış;
         iken i<n ve değil kapali {
             değişken bas: tam32=i;
-            iken i<n ve durum_bayt(s,i)!=124 ve durum_bayt(s,i)!=41 ve durum_bayt(s,i)!=59 { i=i+1; }
+            iken i<n ve durum_bayt(s,i)!=124 ve durum_bayt(s,i)!=41 ve durum_bayt(s,i)!=59 { i=durum_parca(s,i,n); }
             eğer i==n veya durum_bayt(s,i)==59 { ver hata("durum desen kapanisi"); }
             değişken desen: metin=durum_kenar(s,bas,i);
             eğer metin_uzunluk(desen)==0 { ver hata("durum bos desen"); }
-            eslesti=eslesti veya durum_esles(ad,desen);
+            eslesti=eslesti veya durum_esles(ad,kb_pisir(desen));
             kapali=durum_bayt(s,i)==41;
             i=i+1;
         }
         eğer değil kapali { ver hata("durum desen kapanisi"); }
         değişken bas: tam32=i;
-        iken i<n ve durum_bayt(s,i)!=59 { i=i+1; }
+        iken i<n ve durum_bayt(s,i)!=59 { i=durum_parca(s,i,n); }
         değişken komut: metin=durum_kenar(s,bas,i);
         eğer metin_uzunluk(komut)==0 { ver hata("durum bos komut"); }
         eğer eslesti ve metin_uzunluk(secilen)==0 { secilen=komut; }
