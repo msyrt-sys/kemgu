@@ -1,0 +1,18 @@
+// [D-1892] `bir() + a`: `bir()` ötekinin tipini alır. Doğru sonuç 42.
+işlev kim<T>(x: T) -> T { ver x; }
+yapı G<T> { v: T; }
+işlev main() -> tam32 {
+    değişken a: tam64 = 8589934592;
+    değişken z = bir() + a;
+    eğer z != 8589934593 { ver 1; }
+    değişken m = kim(bir() + a); eğer m != 8589934593 { ver 2; }
+    değişken d = [bir() + a]; eğer d[0] != 8589934593 { ver 3; }
+    değişken g = G { v: bir() + a }; eğer g.v != 8589934593 { ver 4; }
+    değişken q = değer(bir() + a);
+    eşleş q { değer(x) => { eğer x != 8589934593 { ver 5; } } hiç => { ver 6; } }
+    değişken q2 = değer(a + bir()); eşleş q2 { değer(x) => { eğer x != 8589934593 { ver 7; } } hiç => { ver 8; } }
+    değişken q3 = değer(a + 1); eşleş q3 { değer(x) => { eğer x != 8589934593 { ver 9; } } hiç => { ver 10; } }
+    değişken q4 = değer(1 + a); eşleş q4 { değer(x) => { eğer x != 8589934593 { ver 11; } } hiç => { ver 12; } }
+    değişken q5: seçimlik<tam64> = q;
+    ver 42;
+}

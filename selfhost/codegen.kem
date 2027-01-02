@@ -30829,6 +30829,12 @@ işlev tam_lit_agaci_gez(p: &değişken Ayr, idx: tam32) -> mantıksal {
     }
     ver yanlış;
 }
+// [D-1892] `bir() + a`: `bir()` ötekinin tipini alır (önce "?" idi, `değer(bir() + a)` tam32 yüklü sayılıyordu).
+işlev birim_ortagi(p: &değişken Ayr, sol: tam32, sag: tam32, st: metin, gt: metin) -> metin {
+    eğer sayisal_mi(gt) { eğer birim_gibi_mi(p, sol) { ver gt; } }
+    eğer sayisal_mi(st) { eğer birim_gibi_mi(p, sag) { ver st; } }
+    ver "?";
+}
 işlev kes_lit_agaci_mi(p: &değişken Ayr, n: tam32) -> mantıksal { ver sayi_sor(p, n, 16); }
 işlev kes_lit_agaci_gez(p: &değişken Ayr, idx: tam32) -> mantıksal {
     değişken ad: metin = dizi_al(p.a_ad, idx);
@@ -31054,7 +31060,7 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
             // [D-858] E4z-b/c: bir taraf BİLİNMİYORSA ya da iki taraf (sabitsüre soyulmuş) FARKLIYSA sonuç da bilinmez —
             // C'de uyumsuzluk T001 + TIP_HATA döner, hatalı operand TIP_HATA yayar. Önceden sol tipi dönüyordu: `1 + yok()`
             // tam32 (art arda sahte T001, E4z-c) ve `3*s.sapma + fark` (alan tipi bilinmiyor) tam32 sayılıp sahte uyumsuzluk.
-            eğer metin_esit(st, "?") veya metin_esit(gt, "?") { ver "?"; }
+            eğer metin_esit(st, "?") veya metin_esit(gt, "?") { ver birim_ortagi(p, sol, sag, st, gt); }
             eğer metin_esit(ss_soy(st), ss_soy(gt)) == yanlış { ver "?"; }
             ver st;
         }
@@ -31084,6 +31090,7 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
             değişken st: metin = ikili_sol(ik);
             değişken gt: metin = ikili_sag(ik);
             eğer bilinen_tamsayi_degil(st) veya bilinen_tamsayi_degil(gt) { ver "?"; }
+            eğer metin_esit(st, "?") ve metin_esit(op, "<<") == yanlış ve metin_esit(op, ">>") == yanlış { ver birim_ortagi(p, sol, sag, st, gt); }
             ver st;
         }
         ver ifade_tip(p, sol, beklenen);  // bilinmeyen op → sol tipi
