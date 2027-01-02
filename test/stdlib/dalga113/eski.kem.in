@@ -74,20 +74,20 @@ işlev eski_kacisla(s: metin) -> metin {
         eğer b >= 0 ve b < 32 ve b != 10 ve b != 13 ve b != 9 {
             değişken h: metin = "0123456789abcdef";
             değişken v: tam32 = b olarak tam32;
-            json_ekle(sonuc, metin_birlestir(ters_bolu(), "u00"));
-            json_ekle(sonuc, metin_kes(h, v / 16, 1));
-            json_ekle(sonuc, metin_kes(h, v % 16, 1));
+            eski_json_ekle(sonuc, metin_birlestir(ters_bolu(), "u00"));
+            eski_json_ekle(sonuc, metin_kes(h, v / 16, 1));
+            eski_json_ekle(sonuc, metin_kes(h, v % 16, 1));
         } değilse eğer b == 34 {
-            json_ekle(sonuc, metin_birlestir(ters_bolu(), tirnak()));
+            eski_json_ekle(sonuc, metin_birlestir(ters_bolu(), tirnak()));
         } değilse {
             eğer b == 92 {
-                json_ekle(sonuc, metin_birlestir(ters_bolu(), ters_bolu()));
+                eski_json_ekle(sonuc, metin_birlestir(ters_bolu(), ters_bolu()));
             } değilse {
-                eğer b == 10 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "n")); }
+                eğer b == 10 { eski_json_ekle(sonuc, metin_birlestir(ters_bolu(), "n")); }
                 değilse {
-                    eğer b == 13 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "r")); }
+                    eğer b == 13 { eski_json_ekle(sonuc, metin_birlestir(ters_bolu(), "r")); }
                     değilse {
-                        eğer b == 9 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "t")); }
+                        eğer b == 9 { eski_json_ekle(sonuc, metin_birlestir(ters_bolu(), "t")); }
                         değilse {
                             // Diğer her bayt AYNEN geçer (UTF-8 çok baytlıları dâhil —
                             // JSON UTF-8'i doğrudan kabul eder, \u kaçışı ZORUNLU değil).
@@ -100,4 +100,13 @@ işlev eski_kacisla(s: metin) -> metin {
         i = i + 1;
     }
     ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
+}
+
+işlev eski_json_ekle(d: Dizi<tam8>, s: metin) {
+    değişken i = 0;
+    değişken n = metin_uzunluk(s);
+    iken i < n {
+        dizi_ekle(d, metin_bayt(s, i));
+        i = i + 1;
+    }
 }

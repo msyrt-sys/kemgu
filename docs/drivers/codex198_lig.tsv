@@ -669,6 +669,7 @@ kesir.kesir_topla	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 kilit.kilitle	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 kilit.olustur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
 kilit.yok_et	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kripto/blake3.blake3_bayt	genel	-	-	-	-	-	-	-	Ölçüm tests/hiz180/sure.py içinde, D-1782 ile dışa açıldı
 kripto/cekirdek/sifre_cekirdek._sifre_rotl_u32	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
 kripto/cekirdek/sifre_cekirdek.chacha20_blok	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
 kripto/cekirdek/sifre_cekirdek.chacha20_cekirdek	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması

@@ -1,11 +1,12 @@
 dosya	kaynak_sha256	kip	çıkış	stdout_sha256	ilk_satırlar_veya_tanılar	yapı
 stdlib/kripto.kem	4ebcaf2f6cd99acf2a7247f9ec6360f2fb9f6787b51efbbf086ab855d5504bee	bariyer	-	-	-	{"arm_lfence":0,"csdb":9,"lfence":9}
-stdlib/kripto/anahtar.kem	c40f0669293a9a2996a88f09971809e44f1b79dcbfb0a7cf0b5f04383026349a	bariyer	-	-	-	{"arm_lfence":0,"csdb":73,"lfence":73}
+stdlib/kripto/anahtar.kem	c40f0669293a9a2996a88f09971809e44f1b79dcbfb0a7cf0b5f04383026349a	bariyer	-	-	-	{"arm_lfence":0,"csdb":59,"lfence":59}
+stdlib/kripto/blake3.kem	669250768a3dda9d7ed47a11fccdcbd57e837f54126a63e1f5c3329c02bd7d40	bariyer	-	-	-	{"arm_lfence":0,"csdb":14,"lfence":14}
 stdlib/kripto/cekirdek/sifre_cekirdek.kem	b99d2930f8369195720284c073ae7b54825a74f940b9315f95b05fba296dff07	bariyer	-	-	-	{"arm_lfence":0,"csdb":26,"lfence":26}
 stdlib/kripto/drbg_chacha20.kem	c49b69c194a44ccc8b5c2585c7dbad502e610d5589c6dd6922a52d7ecb71125a	bariyer	-	-	-	{"arm_lfence":0,"csdb":8,"lfence":8}
 stdlib/kripto/egri25519.kem	0a521b9a252c3e4c69557f4a1d5ae4871f4117f4af4952bba09f50d3d14e2cb1	bariyer	-	-	-	{"arm_lfence":0,"csdb":24,"lfence":24}
 stdlib/kripto/hkdf_sha256.kem	c067fcdbe5185d17523b8860111cae3383b5fcb63bae40df2d50739f60096428	bariyer	-	-	-	{"arm_lfence":0,"csdb":1,"lfence":1}
-stdlib/kripto/karma.kem	3a5c25e580b8022668751f8f2384dcf7bde9e998ed52e2c882b576c5a2faa660	bariyer	-	-	-	{"arm_lfence":0,"csdb":38,"lfence":38}
+stdlib/kripto/karma.kem	30f2620ac87ae48d5463aa245e3189de1af93ac3094c6bab0decdaf24cdb3f7e	bariyer	-	-	-	{"arm_lfence":0,"csdb":24,"lfence":24}
 stdlib/kripto/rastgele.kem	a5daff4a8f739c66277fe601aa72197a9de14d42cb50236bea22f8723ad37ba1	bariyer	-	-	-	{"arm_lfence":0,"csdb":2,"lfence":2}
 stdlib/kripto/sha384.kem	1b9806acc1f2990eed17968791594b8633c80a3ccaaba53725b057593f181967	bariyer	-	-	-	{"arm_lfence":0,"csdb":16,"lfence":16}
 stdlib/kripto/sha512.kem	2beea550a070fb5292a0a873e6f5d3ecbf864188a29523d27fadb3a35a05f2e7	bariyer	-	-	-	{"arm_lfence":0,"csdb":16,"lfence":16}
@@ -3865,6 +3866,8 @@ test/moduller/ana_yeniden_hata.kem	fc8405747ef14a45dd8ba4fd133b40825c46b29336109
 test/moduller/ana_zincir.kem	57bfec1901d94761ed0813b01431589b05d9b3130a04ddb928e4807dbceb528e	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["mat","zincir"]}
 test/moduller/arac.kem	c07a0e87add9cbd4d027c77a7913654e408c76c81142dac9709dc4c8b0c362d9	modül	-	-	["OK"]	-
 test/moduller/birim_jen.kem	2cca0703aca8460916a5f6a705d0334223c88e9623f0165c1f9074569fa1d82f	modül	-	-	["OK"]	-
+test/moduller/blake3_kullan.kem	811f3e8150ddd0ef716c856e07eaaac51388e8b6ea9df50dff9ef0b618f29701	bariyer	-	-	-	{"arm_lfence":0,"csdb":16,"lfence":16}
+test/moduller/blake3_kullan.kem	=	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["stdlib"]}
 test/moduller/bozuk_mod.kem	4bddfe36bee57a965879294bb68200fcbc52c22f0bad36ff8d5467687f5d6ebe	modül	-	-	["P012:2:17"]	-
 test/moduller/c001_ad.kem	9b19a74c108baa4277b159285a2fd846ec59c97aa204d96a899eea1956138fa5	modül	-	-	["OK"]	-
 test/moduller/c005_arguman.kem	43d0d5f9c6eab6e170aefdedf482e6c43cd34c9a802b4afab013940fb557fb7b	modül	-	-	["OK"]	-
@@ -4005,8 +4008,11 @@ test/moduller/desen_yol_ikiz.kem	de92a7c97cae629e89e163f5cfae359493306994dd9c9d5
 test/moduller/desen_yol_mod.kem	4656a3e2962937e7db1c0f75f63a1e6e84fa51c828c363757a8681dea3d77626	modül	-	-	["OK"]	-
 test/moduller/disa_mod.kem	68a837a75de31477d4586717a17d43ee6e7d0451c8f65169fa9932ba68aa15b8	modül	-	-	["OK"]	-
 test/moduller/dizi_coklu.kem	25fabb43032d89ef91c7cc176ad7f17e1ceaa74d46628684fa5b0fbfce16733d	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["dizi"]}
+test/moduller/dizi_eksi_kapasite.kem	7a30b1e2ac51836e56dcd7a9b264c564b26a91d673dfa692d65318d1e140047b	çalışma	abort	4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865	["1",""]	{"tanı":["OK"],"önek":["dizi"]}
 test/moduller/dizi_kullan.kem	97b7e83444c1c3fe503ac1582d768c8cbd727eb269b598893eae6ebb1b8cc568	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["dizi"]}
 test/moduller/dizi_nitelikli_param.kem	644ce54de37868730989cb042824bcca871089b9b103c6a79a3ce29901570bf7	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["dizi"]}
+test/moduller/dizi_rastgele.kem	f43b35b8333178809d3342a7f3d874ca3f06cfc2ad14156a11fb248ac4c78990	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["dizi"]}
+test/moduller/dizi_sinir.kem	4f7df880894b45516db6c63bbae7767cd786e59942a252d559d6ef2449bacf7e	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["dizi"]}
 test/moduller/dizi_yapi.kem	d7a62bcb59b787319ec62d3b6ded00c6d8ad07b7d66cb1e1e9659ff9c81b24e4	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["dizi"]}
 test/moduller/e4m_kap.kem	a846e35ecd8ceb11358adb277b8a48ed90da3f7774e800d22e1f1d01f9130548	modül	-	-	["OK"]	-
 test/moduller/f005/sag/cekirdek.kem	b482f674e4bd7e156a9c12de67e7f537fce41d1f2641c034c73e423a5afbe64f	modül	-	-	["OK"]	-
@@ -4097,6 +4103,7 @@ test/ornekler/16_degiskenli_dil.kem	81e1fe89216178c259f4660321ff88c35860b3a00703
 test/ornekler/17_kontrol_dili.kem	8ea70a8370a12e56fd8eba94849cb383b51b11180b1e421ae38cc180963586d3	çalışma	42	boş	[]	-
 test/ornekler/18_fonksiyon_dili.kem	1f6464f1386638fa8e0c5f492b8181e4678c7596853bf40db8fbd57eca37f9ac	çalışma	42	boş	[]	-
 test/ornekler/arama90.kem	cd362d3ac220b204ec485b4c08e52a7f583662bd6fdec199150a74548b3dd41b	çalışma	2	112346ac4548c6edb537acb93e0a7008116e333c70f86d880d48092d8fe86ebb	["arama90 <tam|harf|sözcük|say> <sorgu> <girdi>",""]	-
+test/ornekler/ayristirici58.kem	50875cca79382ee4d8f9c2f73d29b5daa5f614d567301045b669d8b7444439d9	çalışma	0	0839aa16b722905520c1e6b7962f5424c8ea7bae373e91961ebb41330cc79546	["{\"ad\":\"Çağrı\",\"liste\":[1,-2.5,true,false,null,[],{}]}","[0,0,-0,0.1,1000,1e-07,123456789012345.6,9223372036854775807,-9223372036854775808]","[\"\\\"\\\\/\\u0008\\u000c\\n\\r\\t\\u0001ç€😀\"]"]	-
 test/ornekler/bignum_selfhost.kem	b74ecfeac383a46d9bfe7c83c068b9e797f5a09818b6b085abe70e601ce0861d	çalışma	0	2ca3ca34a502c4ce1cf920f0774b82e43ea148034d587bff8b4503bb11eac4d3	["KEM BIGNUM BASLA","V1 (0,MAX)+(0,1) bek (1,0):","  toplam yuksek="]	-
 test/ornekler/cesit_ic_secimlik.kem	521873f448accf044967eb5945ab4a1c1edbfc4d62c924adfd9331ae4c111e1a	çalışma	7	boş	[]	-
 test/ornekler/codegen_kullanici_dizi_oncelik.kem	f40a2ce6e122ef76a562b950829f608860bd3a5758973cc5704e6d35d9fca369	çalışma	42	boş	[]	-
@@ -4178,7 +4185,7 @@ test/perf/bench2.kem	e917d8b4b673f7418a3e97d88f055bec9efc0481aa3b1d085828f77a397
 test/perf/bolge_gecisli.kem	6863aa5a1d70ee62791e3d71504e01befcfc4b75778e493b3ba6bddf18a372af	bölge	-	-	-	{"dizi":"CCYCCY","ortam":""}
 test/perf/bolge_kanit.kem	dcafe472d6ec8faf72a71fab9a6377f3b3bd7c7a9782b225eda5a5b27bfc47d9	bölge	-	-	-	{"dizi":"CCCYYC","ortam":"B"}
 test/perf/bolge_tembel.kem	d1e3383a9c17e550f6b822078eb145e3708481e529089d5d607e9d0fb02414c5	bölge	-	-	-	{"dizi":"Y","ortam":""}
-test/stdlib/dalga110/uyum.kem	93c6897b2aad4e65f66f44d1a801ee79eeaf09b03690b2f2d240b71c3bc2ffc4	bariyer	-	-	-	{"arm_lfence":0,"csdb":138,"lfence":138}
+test/stdlib/dalga110/uyum.kem	93c6897b2aad4e65f66f44d1a801ee79eeaf09b03690b2f2d240b71c3bc2ffc4	bariyer	-	-	-	{"arm_lfence":0,"csdb":124,"lfence":124}
 test/stdlib/test_kripto.kem	9ac48660f8d41ce1bde28c071f5585594aff7606133a5e5fae2a6531aeb30810	bariyer	-	-	-	"ret"
 test/stdlib/test_kripto_kosum.kem	112e64d40ca409c26e71a873cc978cee8e13dc146514f21ab03601b8ce882844	bariyer	-	-	-	"ret"
 test/stdlib/test_kripto_timing.kem	50523349fa03ad4c4c9e44ed84cb4dd4eb7c36128225f547a20007370b25e26f	bariyer	-	-	-	"ret"

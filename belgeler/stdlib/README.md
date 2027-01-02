@@ -282,7 +282,9 @@ Dışa açık bildirim yok.
 
 ## [stdlib/kripto/blake3.kem](../../stdlib/kripto/blake3.kem)
 
-Dışa açık bildirim yok.
+İmza | Anlam | Hata veya önkoşul | Süre | Test
+---|---|---|---|---
+`genel işlev blake3_bayt(veri: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>>` | BLAKE3 özeti, ilk n bayt, sekiz küçük uçlu sözcük | Boylar dizilere sığmalı | O(n) | [test_kripto_kosum](../../test/stdlib/test_kripto_kosum.kem) (çağrı)
 
 ## [stdlib/kripto/cekirdek/sifre_cekirdek.kem](../../stdlib/kripto/cekirdek/sifre_cekirdek.kem)
 

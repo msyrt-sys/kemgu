@@ -18,8 +18,8 @@ TAVAN = {"json": 95000, "denetim": 90000, "kacis": 920000, "tam": 7500,
 # değişmesi kanıt sayılır. Derleme ve süreç hataları doğrudan kapıyı düşürür.
 BOZ = [
     ("denetim", "vektor_min(x) < 32 { ver yanlış; }", "yanlış { ver yanlış; }"),
-    ("kacis", "ilk < a.poz { json_aralik", "ilk > a.poz { json_aralik"),
-    ("tam", "a.poz - ilk < 18", "a.poz - ilk < 17"),
+    ("kacis", "dolu = dolu + adım;", "dolu = dolu + 1;"),
+    ("tam", "n - ilk > 18 { sınır = ilk + 18;", "n - ilk > 17 { sınır = ilk + 17;"),
     ("regex", "vektor_alt(m) | vektor_ust(m)", "vektor_alt(m)"),
     ("sinir", "tara ve durum == 0 ve i", "tara ve i"),
     ("say", "vektor_topla(x + y) olarak tam32);\n            i", "vektor_topla(x) olarak tam32);\n            i"),

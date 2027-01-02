@@ -1,10 +1,39 @@
+// `yaz` fazla anahtarı göstermez: her nesnede iki dizinin boyu ayrıca karşılaştırılır.
+işlev es187(d: JsonDeger) -> mantıksal {
+    eşleş d {
+        JsonDeger::Nesne(k, v) => {
+            için x: v { eğer değil es187(x) { ver yanlış; } }
+            ver dizi_boyut(k) == dizi_boyut(v);
+        }
+        JsonDeger::Dizi(v) => { için x: v { eğer değil es187(x) { ver yanlış; } } ver doğru; }
+        _ => { ver doğru; }
+    }
+    ver yanlış;
+}
+
 // Hata iletisini ve normalleştirilmiş çıktıyı ayrı etiketlerle karşılaştır.
 işlev cevir187(s: metin) -> metin {
     eşleş json_ayristir(s) {
-        tamam(d) => { ver metin_birlestir("+", yaz(d)); }
+        tamam(d) => {
+            eğer değil es187(d) { ver "anahtar ve değer sayısı farklı"; }
+            ver metin_birlestir("+", yaz(d));
+        }
         hata(h) => { ver metin_birlestir("-", h); }
     }
     ver "";
+}
+
+işlev agac187(s: metin) -> JsonDeger {
+    eşleş json_ayristir(s) { tamam(d) => { ver d; } hata(h) => { ver JsonDeger::Bos; } }
+    ver JsonDeger::Bos;
+}
+
+// Sınırlı döngü kendi bölgesini açmaz: her ağaç çağıranın bölgesinde kalır.
+işlev bellek187(s: metin, n: tam32) -> tam32 {
+    değişken t = 0;
+    değişken i = 0;
+    iken i < n { t = t + json_uzunluk(agac187(s)); i = i + 1; }
+    ver t;
 }
 
 işlev sayi187(s: metin) -> kesirli64 {

@@ -10,7 +10,7 @@ BOZ = [
     ('sinir','kars206','ve dizi_esit_mi(a, b) { ver 0; }','ve dizi_esit_mi(a, b) { ver 1; }'),
     ('sinir','bir206','eğer sol <= sağ { x = sol;', 'eğer sol < sağ { x = sol;'),
     ('json','dizgi206','vektor_sakla(b, i + 49, f);','vektor_sakla(b, i + 49, a);'),
-    ('json','agac206','(0 - v % 10) olarak tam32','0'),
+    ('json','agac206','(48 + iki % 10) olarak tam8','48'),
     ('json','dizgi206','vektor_esit(v & maske, sıfır)','vektor_esit(v, sıfır)'),
 ]
 

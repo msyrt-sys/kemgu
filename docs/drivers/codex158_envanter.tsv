@@ -520,6 +520,8 @@ tests/kit246/eslik246.py	57	?	aday	surucu = degistir(surucu, son, son + TASI)	?	
 tests/kit246/eslik246.py	60	?	aday	surucu = degistir(surucu, son, son + SAYI)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kit246/eslik246.py	67	?	aday	kod = degistir(kod, \"ver değer(t[1 + k + bas]);\", \"ver değer(t[1 + bas]);\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kithiz286/boz.py	12	?	aday	s = s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kithiz286/boz.py	125	?	aday	yaz(f, kod+program.replace(\"YOL\", veri.as_posix()))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kithiz286/boz.py	127	?	aday	ir = kos(\"build/kemgu\", \"--llvm\", f).replace(\"@kdl_dosya_boyut(\", \"@boy286(\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kithiz286/olc.py	66	?	aday	s = s.replace(\"stdlib::\"+modul+\"::\", isim+\"::\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/klavye278/olcum.py	44	?	aday	kod = degis(kod, 'değişken sira135: tam64=0;', \"\"\"değişken sira135: tam64=0;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/konak267/kapi.py	103	?	aday	bozuk = replace(t, komut=t.komut.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

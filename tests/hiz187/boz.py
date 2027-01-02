@@ -6,10 +6,20 @@ from kapi import arama, json, kesir, regex
 
 KURALLAR = [
     (json, "uzun <= 15", "uzun < 0"),
-    (json, "a.dizin[a.poz / 16] != 2", "a.dizin[a.poz / 16] != 4"),
-    (json, "a.dizin[blok] == 1", "a.dizin[blok] == 5"),
+    # [D-1775] Girdiye yazan tek deyim görünümü bozar; `iken doğru` her kapta bölge açar. İkisinde de çıktı aynı kalır.
+    (json, "    değişken a: JsonAyristirici = JsonAyristirici {", "    b[0] = b[0];\n    değişken a: JsonAyristirici = JsonAyristirici {"),
+    (json, "ja_it(a, JsonDeger::Dizi(ogeler));\n        ver i + 1;\n    }\n    iken i >= 0 {", "ja_it(a, JsonDeger::Dizi(ogeler));\n        ver i + 1;\n    }\n    iken doğru {"),
+    # [D-1779] Kök yığını: ortaklık bırakılırsa bellek, artık gözden kaçarsa çıktı, iç kaptan önce ayrılmazsa bellek bozulur.
+    (json, "eğer dizi_boyut(d) == a.tepe { ver d; }", "eğer yanlış { ver d; }"),
+    (json, "eğer dizi_boyut(d) == a.tepe { ver d; }", "eğer doğru { ver d; }"),
+    (json, "eğer dizi_boyut(d) == a.ad_tepe { ver d; }", "eğer doğru { ver d; }"),
+    (json, "ver c == 91 veya c == 123;", "ver c == 0;"),
+    (json, "sabit JA_YIGIN: tam32 = 64;", "sabit JA_YIGIN: tam32 = 32;"),
+    (json, "değişken dar = bas + 8;", "değişken dar = n;"),
+    (json, "json_dort(t, ilk + 1, 97, 108, 115, 101)", "json_dort(t, ilk + 1, 97, 108, 115, 115)"),
+    (json, "a.tampon = metin_baytlari(a.kaynak);", "a.tampon = metin_baytlari(a.dizgi);"),
     (json, "y < 1000000000.0", "y < 0.0"),
-    (json, "json_ekle(d, json_kesirli(x));", "json_ekle(d, kesirli_metin(x));"),
+    (json, "json_ekle(t, k, json_kesirli(x));", "json_ekle(t, k, kesirli_metin(x));"),
     (regex, "eğer rx_duz(r) {", "eğer yanlış {"),
     (arama, "n >= 1024", "n < 0"),
     (arama, "kalan < m", "kalan < 0 - n"),

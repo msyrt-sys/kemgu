@@ -7594,9 +7594,9 @@
 
 - [ ] G650 [M]: bayt görünümü çıplak hedefte kapalı (`ici_konak`). Çekirdekte metin belleğine `güvensiz` yazan yollar (`ksv_metin`) çağıran
   tarafta kalabilir; G2'nin orada yetip yetmediği ayrıca kanıtlanmalı.
-- [ ] G651 [M] (hız): bayt dizisini yapı alanında taşıyan ayrıştırıcılar (`json_ayristir`, `regex.derle`nin genel yolu, `oku_satirlar`) kopyalar;
+- [~] G651 [M] (hız; kitaplık payı D-1775/D-1777 ile kapandı, derleyici kanıtı açık): bayt dizisini yapı alanında taşıyan ayrıştırıcılar (`json_ayristir`, `regex.derle`nin genel yolu, `oku_satirlar`) kopyalar;
   yalnız okunan, kaçmayan yapı alanı kanıtı gerekir.
-- [ ] G652 [M] (hız): `ver metin_baytlardan(d, 0, dizi_boyut(d))` ölü `d`yi yeniden kopyalar (`json.yaz`, `degistir_ilk`, `regex.degistir`). Depo aynı
+- [~] G652 [M] (hız; `degistir_ilk`in çok baytlı yolu D-1777 ile tek tampona indi, son kopya derleyicide açık): `ver metin_baytlardan(d, 0, dizi_boyut(d))` ölü `d`yi yeniden kopyalar (`json.yaz`, `degistir_ilk`, `regex.degistir`). Depo aynı
   bölgedeyse ve bir bayt boş kapasite varsa sonuna NUL yazılıp verilebilir; `dizi_olustur(boy)` tam boy ayırdığı için yer payı da ister.
 - [ ] G653 [S]: taban derleyicide de kırmızı üç kapı: `calistir_esdeger` (`cg_dongu_kacis.kem:83`), `calistir_llvm_test` [139] (gömülü kaynak artık
   M001 alıyor), `calistir_uretken` (üreteç T022 alan program yazıyor, 120'de 36).
@@ -7926,3 +7926,81 @@
   Kanıt: orta nokta çevresinde 6.000 rastgele literal tam oranla aynı (eski derleyicide dörtte biri yanlış), 8 sabotaj kırmızı, sessiz kalan iki ek kod silindi; 5.905 dosyada başka fark yok.
 - **D-1767 eki (G754, ikinci biçim):** `eşleş k_alternatif(k_hata("x"), k_hata("y")) { .. }` ve alanı, argümanı, iç içe biçimi, yerleşik `sonuç` karşılığı 16 biçimde 42 (`cg_cikmayan_terim_esles.kem`);
   `stdlib::sonuc`tan alınan `k_hata_secimlik(k_hata("x"))` da elle doğrulandı. Eski derleyicide 139 ya da clang reddiydi. Derleyici değişmedi. 66'daki `tools/belge/sonuc_yorumu.py` `ISTISNA` satırı birleşince silinir.
+
+### D-1775…D-1777 (01.01.2027) Kitaplık ayrıştırıcıları: kopyasız JSON okuma, konumla yazma
+- **D-1775 (`json_ayristir`):** girdi görünümü yapı alanında değil parametrede taşınır (D-1650 kopyası yok); ön dizin geçişi kalktı. Öğeler ortak yığında
+  birikir, kap kapanınca tam boy diziye taşınır. Kaçış tamponu ilk kaçışta bir kez açılır. Kap döngüleri `iken doğru` DEĞİLDİR: ömür boyu döngü
+  sayılıp her kapta tahliye bölgesi açıyordu (1 MB girdide ~50 MB ayırma; eski sürenin en büyük payı).
+- **D-1776 (`yaz`, `kacisla`):** boyu bilinen sıfırlı tampona konumla yazılır; sayı iki basamakta bir bölünür.
+- **D-1777:** `oku_satirlar` 256 KB ve üstü dosyayı ikinci kopya olmadan böler (38 MB dosyada tepe 234 → 128 MB); küçük dosyada eski yol ölçümde eş ya da
+  daha iyi olduğundan kaldı. `degistir_ilk` çok baytlı hedefte dört ayırma yerine tek tampon. Regex sınıf denetimi ilk eşleşen aralıkta durur, ASCII'de
+  kod noktası boyu dallanmadan döner. `degistir_ilk`in tek baytlı yolunda kopyayı aramadan sonraya almak denendi, daha yavaş çıktı (0,38 → 0,46 µs), geri alındı. `regex.derle`/`degistir`
+  kopyalarına dokunulmadı: ikisi de C'nin yarı süresinde ya da altında.
+- **Ölçüm (X925, tek çekirdek, 15 koşumun en iyisi, µs; eski → yeni | C):** oku 1 MB 15355 → 2341 | 1962 · 10 KB sınıfı 30,0 → 15,9 | 11,1 · sayı 21,8 → 12,9 | 7,4 ·
+  kaçış 26,8 → 15,9 | 11,7 · uzun dizgi 5,4 → 1,9 | 9,1 · yaz 1 MB 3696 → 2775 | 2824 · sayı 22,2 → 11,7 | 6,5 · kaçış 14,8 → 11,0 | 3,7 ·
+  uzun dizgi 8,1 → 3,0 | 7,6 · `degistir_ilk` çok bayt 0,83 → 0,41 | 0,33. Regex derleme/arama/değiştirme ve satır okuma C'den hızlı ya da eş.
+- **Kanıt:** eski ve yeni kitaplık 393.477 rastgele girdide (JSON, kaçış, regex, satır, değiştirme) aynı sonuç ve ileti, ASan ile 42.477 girdi temiz; `calistir_hiz195` 502.500 girdi.
+  Tepe bellek ölçülen beş 1 MB'lik biçimde azaldı. Kalıcı: `test/ornekler/ayristirici58.kem`, `tests/hiz187` (girdi kopyası, kap bölgesi, dizgi blokları; 5 yeni bozma), `test_dosya.kem`
+  (256 KB üstü satır sonu ve NUL). `tests/hiz172` stdlib kullanmaz: oradaki `json`/`sonuç`/`yapı` oranları bu işle değişmez, derleyici konusudur.
+- `tests/kithiz286` `yaz` tavanı burada yükselmişti (1024 baytta 53020 → 67332); gerekçesi yanlış çıktı, D-1778 kodu düzeltip tavanı indirdi.
+- [ ] G780 [M] (hız, derleyici): `çeşit` yükleri üst üste binmez; `JsonDeger` 56 bayt (C karşılığı 24). JSON okumada kalan farkın ana adayı: yığına koyma, kaba
+  taşıma ve okuma hep 56 bayt kopyalar. Yol: yük alanlarını boya göre birleştirmek (ABI, `yapı` içi yerleşim ve tahliye tiplerini etkiler).
+- [ ] G781 [S] (hız, derleyici): `iken doğru` girdiyle sınırlı özyinelemeli işlevde de ömür boyu sayılır ve çağrı başına `kdl_bolge_olustur` açar. Tanı ya da
+  her çıkışı `ver` olan kısa döngüde bölgeyi ilk tahliye gereğine dek ertelemek kullanıcı kodunda da aynı kazancı verir.
+
+### D-1778 (01.01.2027) D-1775…D-1777'nin bağımsız incelemesi: iki kusur
+- [x] G782 [K]: `oku_satirlar`da boy sorulduktan sonra UZAYAN ≥ 256 KB dosyada eklenen parçadaki NUL, satırları sessizce kesiyordu (`metin` orada biter,
+  `uzunluk >= boy` tutar); eski sürüm "dosyada NUL bayti var" derdi. Kopyasız yol artık yalnız uzunluk boya EŞİTSE kullanılır, değilse bayt yolu.
+  Kalıcı: `tests/kithiz286/boz.py` `uzayan` (bozmada 30001 satır).
+- [x] G783 [K]: `yaz` tavanını yükselten artış tamponu sıfırlayan döngü DEĞİLDİ: kapı İYİLEŞTİRİLMİŞ IR'ı sayar, o döngü IR'da zaten tek `memset`tir. 1024 baytlık
+  örnekte 65371 komutun 62433'ü `json_onek_yaz`dı: kaçış görülen blok bayt bayt, her baytta yer sorularak yazılıyordu. Yeni biçim blok maskesini tüketir; kaçıştan
+  sonra kalanı yeni yerine bir daha koyar, blokta beşten çok kaçış varsa bayt bayta döner. 65371 → 35428 (D-1776 öncesi 51476), tavan 36490.
+  Süre (X925, 1000 bayt, ns; D-1776 öncesi / D-1776 / şimdi): 10'da bir kaçış 1852 / 1328 / 760 · 40'ta bir 1008 / 488 / 364 · 2'de bir 1892 / 1820 / 1880 ·
+  hepsi tırnak 1948 / 2180 / 2620 · hepsi denetim baytı 7828 / 3076 / 3760. Son iki biçimde D-1776'ya göre ~%20 kayıp bilinerek bırakıldı.
+- x86 tavanı ARM'den türetilmedi: x86_64 hedefiyle iyileştirilmiş IR sayaçlanıp ARM'de yürütüldü. Yöntem tablonun değişmemiş satırlarını birebir verir; `yaz` iki makinede aynı.
+- **Temiz çıkanlar:** 160.000'den çok üretilmiş JSON girdisi eski sürümle bayt bayt, Python `json` ile değerce aynı (kesik UTF-8, yarım vekil, uç sayı, 126-5000 derinlik,
+  yinelenen anahtar); ikinci ayrıştırma ilk ağacı ve girdiyi değiştirmez. `oku_satirlar` 472 dosyada (256 KB ve 1 MB eşiklerinin iki yanı) eski sürümle aynı.
+- **Bellek:** 100.000 ayrıştırma + yazmada, çağrı başına bölgede ve `iken doğru`da RSS düz (hata yolu dahil). Sınırlı döngü (`iken i < n`) iki sürümde de çağıranın
+  bölgesinde biriktirir; çağrı başına pay biçime göre değişti: 40 öğeli düz dizi 6,5 → 9,9 KB, 128 derinlik 33 → 13 KB. Yığını baştan açmak denendi, kazandırmadı.
+
+### D-1779 (01.01.2027) `json_ayristir` belleği: kök kap yığının kendisidir
+- [x] G784 [K]: D-1775'in öğe yığını sınırlı döngüde (`iken i < n`) çağıranın bölgesinde kalıyordu: her çağrıda katlanarak büyüyen yığın ve öğelerin kopyası
+  (40 öğede yığın 1792, dizi 3584 bayt; eskiden yalnız dizi). Ayrıca kök değer için dört gözlük (224 bayt) yığın açılıyordu.
+- **Çözüm:** en dıştaki kap yığını kendi dizisi olarak kullanır, kapanınca taşınmaz. 64. öğeden sonra iç kap gelirse kök yığından ondan önce ayrılır (yoksa kapanışta
+  tam kopya gerekirdi). Kök dizgi yığına girmez. `JA_YIGIN` 32 → 64: 33-64 öğeli iç kap tam boyda ayrılır. İç kap işlevleri değişmedi; kökün ayrı işlevi
+  vardır, çünkü tek işlevde dallanmak iç içe girdiyi %2-7 yavaşlattı.
+- **Ölçüm** (bayt/çağrı, yalnız ayrıştırma; D-1775 öncesi / D-1778 / şimdi): 40 öğe 3878 / 5621 / 3786 · 5 öğe 560 / 866 / 546 · 40 alanlı nesne 9169 / 10785 / 8673 ·
+  40×40 dizi 162564 / 157183 / 104079 · 20 kaçışlı dizgi 5873 / 5425 / 4273 · 128 derinlik 32884 / 12546 / 12450. 1 MB girdide tepe aynı.
+  Süre (X925, ns, en iyi 11 koşum): 40 öğe 911 / 611 / 523 · 1000 öğe 20056 / 14285 / 13263 · 200 nesne 57709 / 34883 / 35053 · 1 MB 27,0 / 4,02 / 4,03 ms.
+- **Eskinin üstünde kalan:** kökte boşluklu ya da üslü tek sayı ve sözcük 80-96 → 160-176 bayt (D-1778'de 320-336); 1000 öğeli düz dizi 62680 → 64628 (%3: bölge
+  bloğunun sonuna sığmayan büyüme; D-1778'de 62870). Tam boy kapanış denendi: 70 öğeli iç dizide daha çok bayt tuttu, geri alındı.
+- **Kanıt:** 60.000 JSON girdisi (eşikler çevresi, bozuk girdi) D-1775 öncesiyle aynı sonuç ve ileti, 7.500'ü ASan'da temiz; 200.000 turluk `iken doğru`da tepe 2,6 MB.
+  Kalıcı: `tests/hiz187` `json_bellek` (7 tavan), iç kap × 0-130 öğe biçimleri, anahtar/değer boyu eşliği; 5 yeni bozma kırmızı. Bakış tavanı kökte 64. öğeden sonra
+  öğe başına bir, kökün ilk baytı için bir artırıldı (1540 → 1990; ölçülen 1990).
+- **Regex ve `degistir_ilk` (D-1777) eski/yeni: kusur yok.** 100.000 rastgele desen × girdi × yeni metin (sınıf, niceleyici, seçenek, yakalama, çıpa, boş eşleşme, UTF-8, NUL,
+  bozuk UTF-8, ~%11 geçersiz desen): `ara`, `ara_gruplar`, `tum_bul`, `degistir`, `tam_eslesir`, `degistir_ilk`, `yer_degistir`, `bol_metin` ve hata iletisi aynı; ASan'da 4.000 temiz.
+  Python `re` ile 11.967 çift aynı (üyelik Python'dan, en soldaki/en uzun seçimi sınamada), 520'sinde yakalama sınırları da aynı. Kitaplığa konan beş bozmanın beşi 440-4841
+  çiftte göründü. Python iki koşuda üstel geri izlemeye takıldı; o koşuların Python sonucu sayılmadı.
+
+### D-1780 (01.01.2027) `kütüphane/dizi.kem`: `al` ve `kapasiteAyır` tampon dışına çıkmaz
+- [x] G785 [K] (bellek): `dizi::al` eksi indiste diziden önceki belleği okuyordu (`al(-1)` malloc başlığını, 81'i verdi). `dizi::kapasiteAyır` dolu listede kapasiteyi
+  boyun altına indirip öğeleri bırakıyordu; `büyü` yalnız `boy == kapasite` iken büyüttüğü için sonraki `ekle`ler tampon dışına yazdı (1995 ekleme, rc=0). İki işlev de
+  `güvensiz` istemez.
+- **Anlam:** `kapasiteAyır(n)` en az n öğelik yer ayırır. Öğeler, sıra ve boy korunur, kapasite azalmaz, yer yetiyorsa bir şey değişmez. Eksi n paniktir. Kural tek yerde:
+  tamponu yalnız `taşı` değiştirir ve çağıran `kapasite >= boy` sağlar. Eski "içerik korunmaz" sözüne dayanan çağıran yoktu. Öğe boyu × sayı sarmasını `bölge_al` paniğe çevirir (D-1324).
+- **Tarama:** `kütüphane/` tek dosyadır; `stdlib/`de `güvensiz` ya da ham gösterici kullanan işlev yoktur. `serbest` işlemsizdir, tampon hiç bırakılmaz (v1 sınırı): bırakma
+  sonrası kullanım ve çift bırakma oluşamaz, bedeli sızıntıdır. Yapı kopyası tamponu paylaşır ama iki kopya da kendi sınırında kalır.
+- **Kanıt:** 750 üretilmiş işlem dizisi (beş öğe tipi, Python listesi model) ve 200 tohumluk kalıcı `dizi_rastgele` ASan'da temiz; `dizi_sinir`, `dizi_eksi_kapasite`; 8 bozmanın 8'i kırmızı.
+- **Kilit, semafor, bariyer:** TSan (üretilen IR de araçlı), ASan ve düz koşumda temiz: 7 iş parçacığı × 5000 kilit, 1 ve 3 izinli semafor, 4 katılımcı × 2000 tur bariyer, `bekle`den çıkarken
+  `yok_et` × 3000. Eşzamanlama kaldırılınca TSan üçünde de yarış bildirdi. Bırakılmış tutamaç, çift `yok_et`, tutulan kilidi yeniden alma ve silme paniktir. Kusur yok.
+
+### D-1781 (02.01.2027) Satır okumada son satırın CR'si: D-1117 kuralı yerinde kaldı
+- [x] G786 [K]: 01.01 denetimi, `satir_oku` ve `oku_satirlar`ın LF ile bitmeyen son satırın sonundaki CR'yi atmasını kusur saydı ve davranış değiştirildi (fc5d32eb2). Bu, D-1117'de bilinçli konmuş,
+  D-1323'te yeniden onaylanmış bir kuraldır; kullanıcı kararı olmadan değişmez, bu yüzden değişiklik geri alındı. Kural değişecekse fc5d32eb2 yeniden uygulanabilir.
+
+### D-1782 (01.01.2027) `stdlib::kripto::blake3` tek başına içe alınır
+- [x] G787 [K]: modül yalnız `karma.kem` ile birleştirilince derleniyordu (T002) ve `blake3_bayt` `genel` değildi (T041). İlkeller `karma.kem`den `blake3.kem`e taşındı; dışa yalnız `blake3_bayt`
+  açıldı. Sabit süre bariyerleri bölündü, toplam aynı (38 = 24 + 14). `check_kapisi` muafiyeti kalktı; `stdlib_ithal` artık `kripto/` altındaki 11 modülün ithalini de denetler.
+  `test/moduller/blake3_kullan.kem`: 11 resmi desen boyu (0-4097).
+- [ ] G788 [S]: `stdlib/kripto.kem`, `kripto/rastgele.kem` ve `kripto/anahtar.kem`de hiç `genel` ad yok: ithal edilir ama hiçbir işlevi çağrılamaz (T041). Hangilerinin dışa açılacağı karar ister
+  (`xorshift64` kripto için güvensizdir).

@@ -1,0 +1,43 @@
+// [D-1782] `stdlib::kripto::blake3` tek başına içe alınır. Beklenenler resmi desen (bayt i = i mod 251) için
+// tests/hiz180/vektor.tsv'den: boş, blok ve parça sınırları, çok düzeyli ağaç.
+kullan stdlib::kripto::blake3::{ blake3_bayt };
+
+işlev onaltilik(h: Dizi<sabitsüre<dtam32>>) -> metin {
+    değişken rakamlar: metin = "0123456789abcdef";
+    değişken s: metin = "";
+    için k: h {
+        değişken x = ifşa(k);
+        değişken i = 0;
+        iken i < 4 {   // küçük uçlu sözcük
+            değişken b = ((x >> (8 * i)) & 255) olarak tam32;
+            s = metin_birlestir(s, metin_birlestir(metin_kes(rakamlar, b / 16, 1), metin_kes(rakamlar, b % 16, 1)));
+            i = i + 1;
+        }
+    }
+    ver s;
+}
+
+işlev uyar(n: tam32, beklenen: metin) -> tam32 {
+    değişken d: Dizi<sabitsüre<dtam8>> = [];
+    değişken i = 0;
+    iken i < n { dizi_ekle(d, sabitsüre_olustur((i % 251) olarak dtam8)); i = i + 1; }
+    eğer onaltilik(blake3_bayt(d, n)) != beklenen { yazdir_tam(n); ver 1; }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken h = 0;
+    h = h + uyar(0, "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262");
+    h = h + uyar(1, "2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213");
+    h = h + uyar(63, "e9bc37a594daad83be9470df7f7b3798297c3d834ce80ba85d6e207627b7db7b");
+    h = h + uyar(64, "4eed7141ea4a5cd4b788606bd23f46e212af9cacebacdc7d1f4c6dc7f2511b98");
+    h = h + uyar(65, "de1e5fa0be70df6d2be8fffd0e99ceaa8eb6e8c93a63f2d8d1c30ecb6b263dee");
+    h = h + uyar(1023, "10108970eeda3eb932baac1428c7a2163b0e924c9a9e25b35bba72b28f70bd11");
+    h = h + uyar(1024, "42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7");
+    h = h + uyar(1025, "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444");
+    h = h + uyar(2049, "5f4d72f40d7a5f82b15ca2b2e44b1de3c2ef86c426c95c1af0b6879522563030");
+    h = h + uyar(4096, "015094013f57a5277b59d8475c0501042c0b642e531b0a1c8f58d2163229e969");
+    h = h + uyar(4097, "9b4052b38f1c5fc8b1f9ff7ac7b27cd242487b3d890d15c96a1c25b8aa0fb995");
+    eğer h != 0 { ver h; }
+    ver 42;
+}

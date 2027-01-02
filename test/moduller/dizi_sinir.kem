@@ -1,0 +1,63 @@
+// [D-1780] `dizi::al` eksi indiste diziden önceki belleği okuyordu, `dizi::kapasiteAyır` dolu listede kapasiteyi boyun
+// altına indirip sonraki `ekle`leri tampon dışına yazdırıyordu. İki işlev de `güvensiz` istemeden çağrılır.
+kullan dizi;
+
+yapı Nokta { a: tam32; b: tam64; }
+
+işlev ekle_n(l: &değişken dizi::Liste<tam64>, bas: tam64, son: tam64) {
+    değişken i = bas;
+    iken i < son { dizi::ekle(l, yetki_olustur(3, 3), i * 10 + 7); i = i + 1; }
+}
+
+işlev yanlis_say(l: &dizi::Liste<tam64>, n: tam64) -> tam32 {
+    değişken y = 0;
+    değişken i: tam64 = 0;
+    iken i < n { eğer dizi::al(l, i, -1) != i * 10 + 7 { y = y + 1; } i = i + 1; }
+    ver y;
+}
+
+işlev main() -> tam32 {
+    değişken l: dizi::Liste<tam64> = dizi::oluştur(yetki_olustur(3, 3));
+    // Boş liste: her indis dışarıda.
+    eğer dizi::al(&l, 0, 99) != 99 veya dizi::al(&l, -1, 99) != 99 { ver 1; }
+    ekle_n(&değişken l, 0, 5);
+    eğer dizi::al(&l, 0, 99) != 7 veya dizi::al(&l, 4, 99) != 47 { ver 2; }
+    eğer dizi::al(&l, 5, 99) != 99 veya dizi::al(&l, 9223372036854775807, 99) != 99 { ver 3; }
+    eğer dizi::al(&l, -1, 99) != 99 veya dizi::al(&l, -2, 99) != 99 { ver 4; }
+    // -2^63 * 8 bayt sıfıra sarar: denetimsiz okuma ilk öğeyi verir.
+    değişken enk: tam64 = -9223372036854775807 - 1;
+    eğer dizi::al(&l, enk, 99) != 99 { ver 5; }
+
+    // Boydan küçük, boya eşit, kapasiteden küçük istek: hiçbir şey kaybolmaz.
+    dizi::kapasiteAyır(&değişken l, yetki_olustur(3, 3), 1);
+    dizi::kapasiteAyır(&değişken l, yetki_olustur(3, 3), 0);
+    dizi::kapasiteAyır(&değişken l, yetki_olustur(3, 3), 5);
+    eğer dizi::boy(&l) != 5 veya yanlis_say(&l, 5) != 0 { ver 6; }
+    ekle_n(&değişken l, 5, 300);
+    eğer dizi::boy(&l) != 300 veya yanlis_say(&l, 300) != 0 { ver 7; }
+    // Dolu listede büyüyen istek öğeleri taşır.
+    dizi::kapasiteAyır(&değişken l, yetki_olustur(3, 3), 1000);
+    eğer dizi::boy(&l) != 300 veya yanlis_say(&l, 300) != 0 { ver 8; }
+    eğer dizi::al(&l, 300, 99) != 99 { ver 9; }   // ayrılan ama eklenmemiş göz okunmaz
+    ekle_n(&değişken l, 300, 1100);
+    eğer dizi::boy(&l) != 1100 veya yanlis_say(&l, 1100) != 0 { ver 10; }
+
+    // Boş listede ilk ayırma, 4'ten farklı başlangıç kapasitesi, geniş öğe.
+    değişken bos = Nokta { a: -1, b: -1 };
+    değişken n: dizi::Liste<Nokta> = dizi::oluştur(yetki_olustur(3, 3));
+    dizi::kapasiteAyır(&değişken n, yetki_olustur(3, 3), 3);
+    değişken i = 0;
+    iken i < 20 {
+        dizi::ekle(&değişken n, yetki_olustur(3, 3), Nokta { a: i, b: (i olarak tam64) << 33 });
+        i = i + 1;
+    }
+    i = 0;
+    iken i < 20 {
+        değişken x = dizi::al(&n, i olarak tam64, bos);
+        eğer x.a != i veya x.b != (i olarak tam64) << 33 { ver 11; }
+        i = i + 1;
+    }
+    değişken d = dizi::al(&n, -1, bos);
+    eğer d.a != -1 veya d.b != -1 { ver 12; }
+    ver 42;
+}

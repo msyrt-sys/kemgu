@@ -1,8 +1,131 @@
-// blake3.kem — [D-710] BLAKE3 — parça + ağaç; ilkeller karma.kem'de (Python referansı + resmi vektörlerle doğrulandı).
+// blake3.kem — [D-710] BLAKE3 özeti; Python referansı ve resmi vektörlerle doğrulandı.
 // ============================================================================
-// BLAKE3 parça (chunk) + ağaç (Merkle) katmanı. İlkeller (sikistir/blok_kelime/
-// init) karma.kem'de; burada yalnız yığın yönetimi ve blake3_bayt akışı.
+// [D-1782] Modül kendine yeter: `kullan stdlib::kripto::blake3::{ blake3_bayt };`. İlkeller karma.kem'deydi, modül
+// yalnız onunla birleştirilince derleniyordu. Gizli veri sabitsüre içinde kalır; `ifşa` KULLANILMAZ.
 // Sabitler: CHUNK_START=1, CHUNK_END=2, PARENT=4, ROOT=8.
+
+// Başlangıç durumu (IV; SHA-256 H0 ile aynı).
+işlev blake3_init() -> Dizi<sabitsüre<dtam32>> {
+    ver [
+        sabitsüre_olustur((0x6A09E667 olarak dtam32)),
+        sabitsüre_olustur((0xBB67AE85 olarak dtam32)),
+        sabitsüre_olustur((0x3C6EF372 olarak dtam32)),
+        sabitsüre_olustur((0xA54FF53A olarak dtam32)),
+        sabitsüre_olustur((0x510E527F olarak dtam32)),
+        sabitsüre_olustur((0x9B05688C olarak dtam32)),
+        sabitsüre_olustur((0x1F83D9AB olarak dtam32)),
+        sabitsüre_olustur((0x5BE0CD19 olarak dtam32))
+    ];
+}
+
+işlev _b3_rotr(x: sabitsüre<dtam32>, n: tam32) -> sabitsüre<dtam32> {
+    ver (x >> n) | (x << (32 - n));
+}
+
+// _b3_g — BLAKE3 G karıştırıcısı (durum s yerinde). x,y mesaj kelimeleridir.
+işlev _b3_g(s: Dizi<sabitsüre<dtam32>>, a: tam32, b: tam32, c: tam32, d: tam32, x: sabitsüre<dtam32>, y: sabitsüre<dtam32>) {
+    s[a] = s[a] + s[b] + x;
+    s[d] = _b3_rotr(s[d] ^ s[a], 16);
+    s[c] = s[c] + s[d];
+    s[b] = _b3_rotr(s[b] ^ s[c], 12);
+    s[a] = s[a] + s[b] + y;
+    s[d] = _b3_rotr(s[d] ^ s[a], 8);
+    s[c] = s[c] + s[d];
+    s[b] = _b3_rotr(s[b] ^ s[c], 7);
+}
+
+// _b3_tur — bir tam tur: 8 G çağrısı (sütun + köşegen). m: 16 mesaj kelimesi.
+işlev _b3_tur(s: Dizi<sabitsüre<dtam32>>, m: Dizi<sabitsüre<dtam32>>) {
+    _b3_g(s, 0, 4, 8, 12, m[0], m[1]);
+    _b3_g(s, 1, 5, 9, 13, m[2], m[3]);
+    _b3_g(s, 2, 6, 10, 14, m[4], m[5]);
+    _b3_g(s, 3, 7, 11, 15, m[6], m[7]);
+    _b3_g(s, 0, 5, 10, 15, m[8], m[9]);
+    _b3_g(s, 1, 6, 11, 12, m[10], m[11]);
+    _b3_g(s, 2, 7, 8, 13, m[12], m[13]);
+    _b3_g(s, 3, 4, 9, 14, m[14], m[15]);
+}
+
+işlev _b3_alan(n: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken d: Dizi<sabitsüre<dtam32>> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(d, sabitsüre_olustur(0 olarak dtam32));
+        i = i + 1;
+    }
+    ver d;
+}
+
+// Permütasyonun indisleri açık ve sabittir. Altı geçişte m ve ara
+// sırayla hedef olur. Çağıran sonraki blokta m'nin tamamını yeniler.
+işlev _b3_permute(m: Dizi<sabitsüre<dtam32>>, yeni: Dizi<sabitsüre<dtam32>>,
+        perm: Dizi<tam32>) {
+    değişken i = 0;
+    iken i < 16 {
+        yeni[i] = m[perm[i]];
+        i = i + 1;
+    }
+}
+
+// Yalnız 32 baytlık özet için gereken ilk sekiz sözcüğü cv'ye geri yaz.
+işlev _b3_sikistir(cv: Dizi<sabitsüre<dtam32>>, m: Dizi<sabitsüre<dtam32>>,
+        sayac: tam64, blen: tam32, bayrak: tam32, s: Dizi<sabitsüre<dtam32>>,
+        ara: Dizi<sabitsüre<dtam32>>, perm: Dizi<tam32>, iv: Dizi<sabitsüre<dtam32>>) {
+    değişken i = 0;
+    iken i < 8 {
+        s[i] = cv[i];
+        i = i + 1;
+    }
+    i = 0;
+    iken i < 4 {
+        s[8 + i] = iv[i];
+        i = i + 1;
+    }
+    s[12] = sabitsüre_olustur(sayac olarak dtam32);
+    s[13] = sabitsüre_olustur((sayac >> 32) olarak dtam32);
+    s[14] = sabitsüre_olustur(blen olarak dtam32);
+    s[15] = sabitsüre_olustur(bayrak olarak dtam32);
+
+    değişken cift = 0;
+    iken cift < 3 {
+        _b3_tur(s, m);
+        _b3_permute(m, ara, perm);
+        _b3_tur(s, ara);
+        _b3_permute(ara, m, perm);
+        cift = cift + 1;
+    }
+    _b3_tur(s, m);
+    i = 0;
+    iken i < 8 {
+        cv[i] = s[i] ^ s[i + 8];
+        i = i + 1;
+    }
+}
+
+// _b3_blok_kelime — tampon[bas..bas+blen) baytlarını KÜÇÜK-UÇ 16 kelimeye çöz.
+// Eksik baytlar (blen < 64) sıfır kabul edilir. Sonuç daima 16 kelimedir.
+işlev _b3_blok_kelime(tampon: Dizi<sabitsüre<dtam8>>, bas: tam32, blen: tam32,
+        w: Dizi<sabitsüre<dtam32>>) {
+    değişken i: tam32 = 0;
+    iken i < 16 {
+        değişken kelime: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
+        değişken o: tam32 = i * 4;   // blok içi bayt ofseti
+        eğer o < blen {
+            kelime = kelime | (tampon[bas + o] olarak sabitsüre<dtam32>);
+        }
+        eğer o + 1 < blen {
+            kelime = kelime | ((tampon[bas + o + 1] olarak sabitsüre<dtam32>) << 8);
+        }
+        eğer o + 2 < blen {
+            kelime = kelime | ((tampon[bas + o + 2] olarak sabitsüre<dtam32>) << 16);
+        }
+        eğer o + 3 < blen {
+            kelime = kelime | ((tampon[bas + o + 3] olarak sabitsüre<dtam32>) << 24);
+        }
+        w[i] = kelime;
+        i = i + 1;
+    }
+}
 
 // Sol çocuk yığında, sağ çocuk cv'de. Ebeveynin başlangıcı yine IV.
 işlev _b3_ebeveyn(y: Dizi<sabitsüre<dtam32>>, k: tam32, cv: Dizi<sabitsüre<dtam32>>,
@@ -17,7 +140,7 @@ işlev _b3_ebeveyn(y: Dizi<sabitsüre<dtam32>>, k: tam32, cv: Dizi<sabitsüre<dt
 }
 
 // BLAKE3 özeti: veri[0..n) → 32-baytlık özet (8 kelime).
-işlev blake3_bayt(veri: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> {
+genel işlev blake3_bayt(veri: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> {
     değişken parca_say: tam32 = (n + 1023) / 1024;
     eğer parca_say == 0 { parca_say = 1; }
     // tam32 bayt sayısında en çok 2^21 parça ve 21 bekleyen sol çocuk.

@@ -182,6 +182,7 @@ stdlib::kilit	Kilit	yapı	stdlib/kilit.kem	belge yorumu	belgeler/kitaplik/kilit.
 stdlib::kilit	olustur	işlev	stdlib/kilit.kem	belge yorumu	belgeler/kitaplik/kilit.html#olustur	belgeler/kitaplik/kilit.html#ornek-1
 stdlib::kilit	kilitle	işlev	stdlib/kilit.kem	belge yorumu	belgeler/kitaplik/kilit.html#kilitle	belgeler/kitaplik/kilit.html#ornek-1
 stdlib::kilit	yok_et	işlev	stdlib/kilit.kem	belge yorumu	belgeler/kitaplik/kilit.html#yok_et	belgeler/kitaplik/kilit.html#ornek-1
+stdlib::kripto::blake3	blake3_bayt	işlev	stdlib/kripto/blake3.kem	sözleşme	belgeler/kitaplik/kripto-blake3.html#blake3_bayt	yalnız başvuru
 stdlib::kripto::cekirdek::sifre_cekirdek	_sifre_rotl_u32	işlev	stdlib/kripto/cekirdek/sifre_cekirdek.kem	sözleşme	belgeler/kitaplik/kripto-cekirdek-sifre_cekirdek.html#_sifre_rotl_u32	yalnız başvuru
 stdlib::kripto::cekirdek::sifre_cekirdek	chacha20_qr	işlev	stdlib/kripto/cekirdek/sifre_cekirdek.kem	sözleşme	belgeler/kitaplik/kripto-cekirdek-sifre_cekirdek.html#chacha20_qr	yalnız başvuru
 stdlib::kripto::cekirdek::sifre_cekirdek	chacha20_cekirdek	işlev	stdlib/kripto/cekirdek/sifre_cekirdek.kem	sözleşme	belgeler/kitaplik/kripto-cekirdek-sifre_cekirdek.html#chacha20_cekirdek	yalnız başvuru
