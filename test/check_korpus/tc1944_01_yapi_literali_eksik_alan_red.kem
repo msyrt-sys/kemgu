@@ -1,0 +1,14 @@
+// [D-1944] G422 olumsuz: uymayan ya da hiçbir yerden çıkmayan alan red kalır.
+yapı Cift<A, B> { a: A; b: B; }
+işlev p1<A, B>(x: Cift<A, B>, y: B) -> A { ver x.a; }
+işlev g1(os: seçimlik<metin>) { p1(Cift { a: 1, b: değer(1) }, os); }
+işlev g2(d: Dizi<dtam8>) { p1(Cift { a: 1, b: [300] }, d); }
+işlev g3() { p1(Cift { a: 1, b: [] }, []); }
+işlev g4() { p1(Cift { a: [], b: 1 }, 1); }
+işlev g5(os: seçimlik<metin>) -> metin { ver p1(Cift { a: 1, b: hiç }, os); }
+işlev g6(os: seçimlik<metin>) { p1(Cift { a: 1, b: [] }, os); }
+işlev g7() { p1(Cift { a: 1, b: hiç }, hiç); }
+işlev g8(os: seçimlik<metin>) -> dtam8 { ver p1(Cift { a: 300, b: hiç }, os); }
+işlev g9(os: seçimlik<metin>) -> tam32 { ver p1(Cift { a: 4294967301, b: hiç }, os); }
+işlev ga(os: seçimlik<metin>) -> tam32 { ver p1(Cift { a: os, b: hiç }, os); }
+işlev main() -> tam32 { ver 42; }

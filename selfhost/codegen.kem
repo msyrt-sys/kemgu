@@ -7675,6 +7675,23 @@ işlev tip_esle_ifade(p: &değişken Ayr, pt: tam32, an: tam32, tp: metin, lit: 
         at = tn_bellekli(p, an, 2);
         eğer at >= 0 { ver tip_esle_kismi(p, pt, at, tp); }
     }
+    // [D-1944] G422: eksik bir alan tüm yapının tipini bilinmez kılabilir. Yalnız aranan
+    // parametrenin geçtiği alanları eşleştir, ötekini diğer argümana bırak.
+    eğer (at < 0) ve (dizi_al(p.a_tk, an) == TK_YAPI_OLUSTUR) ve (dizi_al(p.a_tk, pt) == TK_TIP_KULLANICI) {
+        değişken yad: metin = dizi_al(p.a_deg, an);
+        eğer metin_esit(uyg_tip_adi(p, pt), yad) {
+            değişken i: tam32 = 0;
+            iken i < dizi_al(p.a_cs, an) {
+                değişken a: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, an) + i);
+                değişken ft: tam32 = alan_tn_sahip(p, pt, dizi_al(p.a_deg, a));
+                eğer ft >= 0 {
+                    değişken r: tam32 = tip_esle_ifade(p, ft, son_cocuk(p, a), tp, lit);
+                    eğer r >= 0 { ver r; }
+                }
+                i = i + 1;
+            }
+        }
+    }
     ver tip_esle_tp(p, pt, at, tp);
 }
 // [D-1767] `iki(kh("x"), kd(b))`: ilk argüman `K<?, metin>`, ikincisi `K<tam64, ?>`. Bilinen terim bağlar, `?` bağlamaz; tür bütünüyle
@@ -28090,8 +28107,7 @@ işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v:
     t = tam_birlik(p, g, t);
     eğer metin_icerir(t, "?") ve (metin_baslar(t, "?") == yanlış) ve (dizi_al(p.a_tk, v) != TK_LAMBDA) {
         değişken oz: metin = tam_dogal(p, v);
-        // Alanı belirsiz yapı literalini (`Cift { a: 1, b: [] }`) üretici bu yoldan örnekleyemiyor: T014 kalır.
-        eğer (metin_icerir(oz, "?") == yanlış) veya (yapi_lit_var_mi(p, v) == yanlış) { t = tam_birlik(p, t, oz); }
+        eğer (metin_icerir(oz, "?") == yanlış) veya (yapi_lit_var_mi(p, v) == yanlış) veya (dizi_al(p.a_tk, v) == TK_YAPI_OLUSTUR) { t = tam_birlik(p, t, oz); }
     }
     ver t;
 }
