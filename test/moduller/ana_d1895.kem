@@ -1,0 +1,19 @@
+// [D-1895, D-1897, D-1899] Sonucu kapanışı ya da başvuruyu taşıyamayan çağrılar geçerlidir. Doğru sonuç 42.
+kullan d1895_m;
+çeşit C<T> { K, B(T) }
+işlev k(d: Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d, r); ver 1; }
+işlev z(q: işlev() -> tam32) -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::s2::<işlev() -> tam32>(|| k[0], q); }
+işlev y(q: işlev() -> tam32, d: Dizi<işlev() -> tam32>) -> tam32 { değişken k = [1]; dizi_ekle(d, d1895_m::s2(|| k[0], q)); ver 1; }
+işlev g<T>(d: Dizi<C<T>>, p: T, m: tam32) -> tam32 { dizi_ekle(d, d1895_m::s2::<C<T>>(|| m, C::B(p))); dizi_ekle(d, d1895_m::s2::<C<T>>(|| m, C::K)); ver dizi_boyut(d); }
+işlev a<A>(a: A) -> tam32 { değişken n = 1; ver d1895_m::u6(a, &n); }
+işlev b<A>(a: A) -> A { değişken n = 1; ver d1895_m::u7(a, &n, |x: tam32| a); }
+işlev main() -> tam32 {
+    değişken d: Dizi<işlev() -> tam32> = [];
+    değişken t: tam64 = 8589934592;
+    eğer z(|| 7)() != 7 { ver 1; }
+    eğer y(|| 9, d) + d[0]() != 10 { ver 2; }
+    eğer g([], t, 3) != 2 { ver 3; }
+    eğer a(t) != 1 { ver 4; }
+    eğer b(t) != t { ver 5; }
+    ver 42;
+}

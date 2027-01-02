@@ -45769,11 +45769,23 @@ işlev om_yapici_mi(p: &değişken Ayr, c: tam32) -> mantıksal {
 // Çağrılanın imza anahtarı (metotta "": bilinmiyor).
 işlev om_anahtar(p: &değişken Ayr, hd: tam32) -> metin {
     eğer (dizi_al(p.a_tk, hd) == TK_ERISIM) ve (dizi_al(p.a_cs, hd) > 0) { ver metot_anahtari(p, dizi_al(p.cocuk, dizi_al(p.a_cb, hd)), dizi_al(p.a_deg, hd)); }
+    eğer (dizi_al(p.a_tk, hd) == TK_YOL) ve (dizi_al(p.a_cs, hd) > 0) {   // [D-1895] `m::f(&b)` içe aktarılan `f(&b)` gibi sorulur
+        // `S::f`de (S: yapı) işlevin tip parametreleri ve sınırları bu tablolarda yoktur: eski temkinli yanıt
+        değişken sol: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hd));
+        değişken sk: metin = yol_imza_anahtari(p, sol);
+        değişken key: metin = yol_imza_anahtari(p, hd);
+        değişken mi: tam32 = nu_idx(p, sk);
+        değişken mod: mantıksal = modul_ad_mi(p, sk) veya modul_ad_mi(p, yol_metni(p, sol));
+        eğer mi >= 0 { mod = dizi_al(p.nu_tk, mi) == TK_MODUL; }
+        eğer mod ve (metot_dugum_hep(p, key) < 0) { ver key; }
+        ver "";
+    }
     ver dizi_al(p.a_deg, hd);
 }
 işlev om_donus_tn(p: &değişken Ayr, e: tam32, ck: metin) -> tam32 {
     değişken hd: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, e));
     eğer dizi_al(p.a_tk, hd) == TK_TANIMLAYICI { ver ifade_tip_dugumu(p, e); }
+    eğer (dizi_al(p.a_tk, hd) == TK_YOL) ve (metin_uzunluk(ck) > 0) { ver imza_donus_tn(p, ck); }
     eğer (dizi_al(p.a_tk, hd) == TK_ERISIM) ve (dizi_al(p.a_cs, hd) > 0) ve (metin_uzunluk(ck) > 0) { ver imza_donus_tn(p, ck); }
     ver 0 - 1;
 }
