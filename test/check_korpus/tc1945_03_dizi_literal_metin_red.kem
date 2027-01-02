@@ -1,0 +1,46 @@
+// [D-1945] Sayı dizisi bağlamında metin öğesi red kalır.
+yapı G_red_398<T> { v: T; } işlev krg_red_398<T>(x: &G_red_398<T>) -> &G_red_398<T> { ver x; }
+işlev o_red_398() -> tam32 {
+    değişken r: &G_red_398<Dizi<tam64>> = krg_red_398(&G_red_398 { v: ["x", 8589934599] });
+    eğer r.v[0] == -42 ve r.v[1] == 8589934599 { ver 42; } ver 1;
+}
+yapı Li_red_417d<T> { d: T; a: tam64; }işlev kc_red_417d<T>(f: işlev() -> T) -> T { ver f(); }
+işlev o_red_417d() -> tam32 {
+    değişken e: Li_red_417d<Dizi<Dizi<tam64>>> = kc_red_417d(|| Li_red_417d { d: [["x"]], a: 8589934599 });
+    eğer e.a == 8589934599 ve dizi_boyut(e.d[0]) == 0 { ver 42; } ver 1;
+}
+yapı Ku_red_418<T> { v: T; } işlev al_red_418(x: sonuç<Dizi<tam64>, Ku_red_418<tam32>>) -> tam64 { eşleş x { tamam(d) => { ver d[1]; } hata(_) => { ver 0; } } }
+işlev o_red_418() -> tam32 {
+    değişken a = al_red_418(tamam(["a", 8589934599]));
+    eğer a == 8589934599 { ver 42; } ver 1;
+}
+çeşit Ck_red_419<T> { V(Dizi<T>), B } işlev iki_red_419<T>(a: Ck_red_419<T>, b: Ck_red_419<T>) -> Ck_red_419<T> { ver a; }
+işlev o_red_419() -> tam32 {
+    değişken c64: Ck_red_419<tam64> = Ck_red_419::B; değişken x = iki_red_419(Ck_red_419::V(["a", 8589934599]), c64); eşleş x { Ck_red_419::V(d) => { eğer d[1] == 8589934599 { ver 42; } } Ck_red_419::B => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+çeşit Ck_red_419b<T> { V(Dizi<T>), B } işlev iki_red_419b<T>(a: Ck_red_419b<T>, b: Ck_red_419b<T>) -> Ck_red_419b<T> { ver a; }
+işlev o_red_419b() -> tam32 {
+    değişken c64: Ck_red_419b<tam64> = Ck_red_419b::B; değişken x = iki_red_419b(Ck_red_419b::V(["a"]), c64); eşleş x { Ck_red_419b::V(d) => { ver 42 + dizi_boyut(d); } Ck_red_419b::B => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+yapı K2_red_419k<T> { a: T; b: T; }
+işlev o_red_419k() -> tam32 {
+    değişken od64: seçimlik<Dizi<tam64>> = hiç; değişken x = K2_red_419k { a: değer(["a", 8589934599]), b: od64 }; eşleş x.a { değer(d) => { eğer d[1] == 8589934599 { ver 42; } } hiç => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+işlev o_red_420() -> tam32 {
+    değişken r: &Dizi<tam64> = &["a", 8589934599];
+    eğer (*r)[1] == 8589934599 { ver 42; } ver 1;
+}
+işlev cag_red_421<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+işlev o_red_421() -> tam32 {
+    değişken d64: Dizi<tam64> = [0]; değişken x = cag_red_421(|| ["a", 8589934599], d64);
+    eğer x[1] == 8589934599 { ver 42; } ver 1;
+}
+işlev cag_red_421b<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+işlev o_red_421b() -> tam32 {
+    değişken d64: Dizi<tam64> = [0]; değişken x = cag_red_421b(|| ["a"], d64);
+    eğer dizi_boyut(x) == 0 { ver 42; } ver 1;
+}
+işlev main() -> tam32 { ver 42; }

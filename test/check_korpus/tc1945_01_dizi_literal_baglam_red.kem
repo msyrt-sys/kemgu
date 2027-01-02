@@ -1,0 +1,33 @@
+// [D-1945] Bağlam alan dizi literalinde yanlış öğe, sığmayan sayı ve kaçan başvuru red kalır.
+yapı Ku<T> { v: T; }
+yapı Li<T> { d: Dizi<T>; a: T; }
+yapı A { r: &Dizi<tam64>; }
+yapı K2<T> { a: T; b: T; }
+çeşit Ck<T> { V(Dizi<T>), B }
+işlev al8(x: sonuç<Dizi<dtam8>, Ku<tam32>>) {}
+işlev kc<T>(f: işlev() -> T) -> T { ver f(); }
+işlev cag<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+işlev iki<T>(a: Ck<T>, b: Ck<T>) -> Ck<T> { ver a; }
+işlev bas<T>(a: &Dizi<T>, y: T) -> T { ver (*a)[0]; }
+işlev g1() { al8(tamam([1, 300])); }
+işlev g2() { değişken e: Li<dtam8> = kc(|| Li { d: [300], a: 1 }); }
+işlev g3() { değişken e: Li<tam32> = kc(|| Li { d: [1, 8589934599], a: 1 }); }
+işlev g4(d: Dizi<dtam8>) { cag(|| [300], d); }
+işlev g5(d: Dizi<tam32>) { cag(|| [1, 8589934599], d); }
+işlev g6(d: Dizi<tam32>) { değişken x: Dizi<tam64> = cag(|| [1], d); }
+işlev g7(c: Ck<tam32>) { iki(Ck::V([1, 8589934599]), c); }
+işlev g8(c: Ck<dtam8>) { iki(Ck::V([300]), c); }
+işlev g9(o: seçimlik<Dizi<tam32>>) { değişken k = K2 { a: değer([1, 8589934599]), b: o }; }
+işlev h1() -> A { ver A { r: &[1, 2] }; }
+işlev h2() -> &Dizi<tam64> { değişken r: &Dizi<tam64> = &[1, 8589934599]; ver r; }
+işlev h3() -> tam64 { değişken r: &Dizi<tam64> = &[1]; { r = &[1, 8589934599]; } ver (*r)[1]; }
+işlev h4() -> tam32 { ver bas(&[8589934599], 1); }
+işlev h5(q: tam32) -> tam32 { ver bas(&[8589934599], q); }
+işlev h6() { değişken x: tam32 = bas(&[8589934599, 1], 1); }
+işlev h7() { değişken r: &Dizi<tam32> = &[1, 8589934599]; }
+işlev h8(q: tam32) { değişken r: &Dizi<tam64> = &[1, q]; }
+işlev h9(q: tam32) { değişken x: sonuç<Dizi<tam64>, Ku<tam32>> = tamam([q]); }
+işlev i1(g: sabitsüre<tam64>) { değişken r: &Dizi<tam64> = &[1, g]; }
+işlev i2(q: tam32) -> sonuç<Dizi<tam64>, Ku<tam32>> { ver tamam([1, q]); }
+işlev i3() -> tam32 { ver cag(|| [8589934599], [1])[0]; }
+işlev main() -> tam32 { ver 42; }
