@@ -1,0 +1,119 @@
+// [D-1930] Opak `T` kabının takma adı ya da sarmalı: her `ana_N`, çağrılanın yerelinin adresini `d`ye koyar (G006).
+kullan d1930_m;
+işlev koy(d: Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d, r); ver 1; }
+işlev koyk(d: d1930_m::Kut<Dizi<&tam32>>, r: &tam32) -> tam32 { dizi_ekle(d.v, r); ver 1; }
+işlev koys(d: seçimlik<Dizi<&tam32>>, r: &tam32) -> tam32 { eşleş d { değer(e) => { dizi_ekle(e, r); ver 1; } hiç => { ver 0; } } }
+işlev koyf(d: işlev() -> Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d(), r); ver 1; }
+işlev koyd(d: Dizi<Dizi<&tam32>>, r: &tam32) -> tam32 { dizi_ekle(d[0], r); ver 1; }
+yapı Ku { d: Dizi<&tam32>; }
+özellik Koy { işlev koy(kendin, r: &tam32) -> tam32; }
+uygula Koy için Ku { işlev koy(kendin, r: &tam32) -> tam32 { dizi_ekle(kendin.d, r); ver 1; } }
+yapı W<T> { d: T; r: &tam32; }
+işlev ic(w: W<Dizi<&tam32>>) -> tam32 { dizi_ekle(w.d, w.r); ver 1; }
+yapı K2<T> { a: T; b: T; }
+yapı Sar<T> { v: T; h: işlev(T, &tam32) -> tam32; }
+uygula<T> Sar<T> { işlev yap(&kendin, x: tam32) -> tam32 { değişken n = x; değişken e = kendin.v; değişken f = kendin.h; ver f(e, &n); } }
+işlev ko<U>(d: Dizi<U>, u: U) -> tam32 { dizi_ekle(d, u); ver 1; }
+// A_duz
+işlev g_1<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(a, &n); ver 1; }
+işlev ana_1() -> tam32 { değişken d: Dizi<&tam32> = []; g_1(d, koy, 42); ver *d[0]; }
+// A_takma
+işlev g_2<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken e = a; h(e, &n); ver 1; }
+işlev ana_2() -> tam32 { değişken d: Dizi<&tam32> = []; g_2(d, koy, 42); ver *d[0]; }
+// A_takma_an
+işlev g_3<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken e: A = a; h(e, &n); ver 1; }
+işlev ana_3() -> tam32 { değişken d: Dizi<&tam32> = []; g_3(d, koy, 42); ver *d[0]; }
+// A_ayni
+işlev g_4<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(d1930_m::ayni(a), &n); ver 1; }
+işlev ana_4() -> tam32 { değişken d: Dizi<&tam32> = []; g_4(d, koy, 42); ver *d[0]; }
+// A_dizi0
+işlev g_5<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h([a][0], &n); ver 1; }
+işlev ana_5() -> tam32 { değişken d: Dizi<&tam32> = []; g_5(d, koy, 42); ver *d[0]; }
+// A_kutv
+işlev g_6<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(d1930_m::Kut { v: a }.v, &n); ver 1; }
+işlev ana_6() -> tam32 { değişken d: Dizi<&tam32> = []; g_6(d, koy, 42); ver *d[0]; }
+// A_lamc
+işlev g_7<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h((|| a)(), &n); ver 1; }
+işlev ana_7() -> tam32 { değişken d: Dizi<&tam32> = []; g_7(d, koy, 42); ver *d[0]; }
+// A_kutdeg
+işlev g_8<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken q = d1930_m::Kut { v: a }; h(q.v, &n); ver 1; }
+işlev ana_8() -> tam32 { değişken d: Dizi<&tam32> = []; g_8(d, koy, 42); ver *d[0]; }
+// A_dizdeg
+işlev g_9<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken q: Dizi<A> = [a]; h(q[0], &n); ver 1; }
+işlev ana_9() -> tam32 { değişken d: Dizi<&tam32> = []; g_9(d, koy, 42); ver *d[0]; }
+// A_eslas
+işlev g_10<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; eşleş değer(a) { değer(e) => { h(e, &n); } hiç => { ver 0; } } ver 1; }
+işlev ana_10() -> tam32 { değişken d: Dizi<&tam32> = []; g_10(d, koy, 42); ver *d[0]; }
+// A_icin
+işlev g_11<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken q: Dizi<A> = [a]; için e: q { h(e, &n); } ver 1; }
+işlev ana_11() -> tam32 { değişken d: Dizi<&tam32> = []; g_11(d, koy, 42); ver *d[0]; }
+// A_refr
+işlev g_12<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken e = &a; h(*e, &n); ver 1; }
+işlev ana_12() -> tam32 { değişken d: Dizi<&tam32> = []; g_12(d, koy, 42); ver *d[0]; }
+// A_aynideg
+işlev g_13<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken e = d1930_m::ayni(a); h(e, &n); ver 1; }
+işlev ana_13() -> tam32 { değişken d: Dizi<&tam32> = []; g_13(d, koy, 42); ver *d[0]; }
+// A_bir2
+işlev g_14<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; d1930_m::bir2(a, h, &n); ver 1; }
+işlev ana_14() -> tam32 { değişken d: Dizi<&tam32> = []; g_14(d, koy, 42); ver *d[0]; }
+// A_bir2t
+işlev g_15<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken e = a; d1930_m::bir2(e, h, &n); ver 1; }
+işlev ana_15() -> tam32 { değişken d: Dizi<&tam32> = []; g_15(d, koy, 42); ver *d[0]; }
+// A_bir2a
+işlev g_16<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; d1930_m::bir2(d1930_m::ayni(a), h, &n); ver 1; }
+işlev ana_16() -> tam32 { değişken d: Dizi<&tam32> = []; g_16(d, koy, 42); ver *d[0]; }
+// A_lamic
+işlev g_17<A>(a: A, h: işlev(A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; (|| { değişken e = a; h(e, &n); ver 1; })(); ver 1; }
+işlev ana_17() -> tam32 { değişken d: Dizi<&tam32> = []; g_17(d, koy, 42); ver *d[0]; }
+// B_kut_duz
+işlev g_18<A>(a: A, h: işlev(d1930_m::Kut<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(d1930_m::Kut { v: a }, &n); ver 1; }
+işlev ana_18() -> tam32 { değişken d: Dizi<&tam32> = []; g_18(d, koyk, 42); ver *d[0]; }
+// B_kut_deg
+işlev g_19<A>(a: A, h: işlev(d1930_m::Kut<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken q: d1930_m::Kut<A> = d1930_m::Kut { v: a }; h(q, &n); ver 1; }
+işlev ana_19() -> tam32 { değişken d: Dizi<&tam32> = []; g_19(d, koyk, 42); ver *d[0]; }
+// B_kut_par
+işlev g_20<A>(a: d1930_m::Kut<A>, h: işlev(d1930_m::Kut<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(a, &n); ver 1; }
+işlev ana_20() -> tam32 { değişken d: Dizi<&tam32> = []; g_20(d1930_m::Kut { v: d }, koyk, 42); ver *d[0]; }
+// B_sec_duz
+işlev g_21<A>(a: A, h: işlev(seçimlik<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(değer(a), &n); ver 1; }
+işlev ana_21() -> tam32 { değişken d: Dizi<&tam32> = []; g_21(d, koys, 42); ver *d[0]; }
+// B_sec_deg
+işlev g_22<A>(a: A, h: işlev(seçimlik<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken q: seçimlik<A> = değer(a); h(q, &n); ver 1; }
+işlev ana_22() -> tam32 { değişken d: Dizi<&tam32> = []; g_22(d, koys, 42); ver *d[0]; }
+// B_sec_par
+işlev g_23<A>(a: seçimlik<A>, h: işlev(seçimlik<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(a, &n); ver 1; }
+işlev ana_23() -> tam32 { değişken d: Dizi<&tam32> = []; g_23(değer(d), koys, 42); ver *d[0]; }
+// B_fn_duz
+işlev g_24<A>(a: A, h: işlev(işlev() -> A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(|| a, &n); ver 1; }
+işlev ana_24() -> tam32 { değişken d: Dizi<&tam32> = []; g_24(d, koyf, 42); ver *d[0]; }
+// B_fn_deg
+işlev g_25<A>(a: A, h: işlev(işlev() -> A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken q: işlev() -> A = || a; h(q, &n); ver 1; }
+işlev ana_25() -> tam32 { değişken d: Dizi<&tam32> = []; g_25(d, koyf, 42); ver *d[0]; }
+// B_fn_par
+işlev g_26<A>(a: işlev() -> A, h: işlev(işlev() -> A, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(a, &n); ver 1; }
+işlev ana_26() -> tam32 { değişken d: Dizi<&tam32> = []; g_26(|| d, koyf, 42); ver *d[0]; }
+// B_diz_duz
+işlev g_27<A>(a: A, h: işlev(Dizi<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h([a], &n); ver 1; }
+işlev ana_27() -> tam32 { değişken d: Dizi<&tam32> = []; g_27(d, koyd, 42); ver *d[0]; }
+// B_diz_deg
+işlev g_28<A>(a: A, h: işlev(Dizi<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; değişken q: Dizi<A> = [a]; h(q, &n); ver 1; }
+işlev ana_28() -> tam32 { değişken d: Dizi<&tam32> = []; g_28(d, koyd, 42); ver *d[0]; }
+// B_diz_par
+işlev g_29<A>(a: Dizi<A>, h: işlev(Dizi<A>, &tam32) -> tam32, x: tam32) -> tam32 { değişken n = x; h(a, &n); ver 1; }
+işlev ana_29() -> tam32 { değişken d: Dizi<&tam32> = []; g_29([d], koyd, 42); ver *d[0]; }
+// C_duz
+işlev g_30<A: Koy>(a: A, x: tam32) -> tam32 { değişken n = x; a.koy(&n); ver 1; }
+işlev ana_30() -> tam32 { değişken d: Dizi<&tam32> = []; g_30(Ku { d: d }, 42); ver *d[0]; }
+// C_takma
+işlev g_31<A: Koy>(a: A, x: tam32) -> tam32 { değişken n = x; değişken e = a; e.koy(&n); ver 1; }
+işlev ana_31() -> tam32 { değişken d: Dizi<&tam32> = []; g_31(Ku { d: d }, 42); ver *d[0]; }
+// C_ayni
+işlev g_32<A: Koy>(a: A, x: tam32) -> tam32 { değişken n = x; d1930_m::ayni(a).koy(&n); ver 1; }
+işlev ana_32() -> tam32 { değişken d: Dizi<&tam32> = []; g_32(Ku { d: d }, 42); ver *d[0]; }
+// C_dizi
+işlev g_33<A: Koy>(a: A, x: tam32) -> tam32 { değişken n = x; [a][0].koy(&n); ver 1; }
+işlev ana_33() -> tam32 { değişken d: Dizi<&tam32> = []; g_33(Ku { d: d }, 42); ver *d[0]; }
+// C_eslas
+işlev g_34<A: Koy>(a: A, x: tam32) -> tam32 { değişken n = x; eşleş değer(a) { değer(e) => { e.koy(&n); } hiç => { ver 0; } } ver 1; }
+işlev ana_34() -> tam32 { değişken d: Dizi<&tam32> = []; g_34(Ku { d: d }, 42); ver *d[0]; }
+işlev main() -> tam32 { ver 42; }
