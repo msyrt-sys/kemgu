@@ -10376,6 +10376,8 @@ işlev deger_tn_ic(p: &değişken Ayr, n: tam32) -> tam32 {
             ek = ek + 1;
         }
         eğer e < 0 { ver 0 - 1; }
+        değişken ti: tam32 = 0;
+        iken (ti < dizi_al(p.a_cs, n)) ve tn_eksik_mi(p, e) { e = tn_tamamla(p, e, deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + ti))); ti = ti + 1; }   // [D-1949] `[tamam(1), hata("e")]`: kollar birbirini tamamlar
         ver tn_uret(p, n, "TIP_DIZI", "", [e]);
     }
     eğer k == TK_MANTIKSAL { ver tn_basit(p, "mantıksal"); }
@@ -32623,6 +32625,15 @@ işlev tip_eksik_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
     bel_koy(&değişken p.tek_bel, v, p.tcag, r);
     ver b;
 }
+işlev kol_yuku_tam_mi(p: &değişken Ayr, v: tam32, kol: metin) -> mantıksal {   // dizide yükünün tipi belli bir `kol(..)` öğesi var mı?
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, v) {
+        değişken o: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i);
+        eğer cagri_adi_mi(p, o, kol) ve (dizi_al(p.a_cs, o) == 2) { eğer tip_eksik_mi(p, son_cocuk(p, o)) == yanlış { ver doğru; } }
+        i = i + 1;
+    }
+    ver yanlış;
+}
 işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
     değişken k: tam32 = dizi_al(p.a_tk, v);
     değişken cb: tam32 = dizi_al(p.a_cb, v);
@@ -32662,7 +32673,7 @@ işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
     eğer (k == TK_DIZI_OLUSTUR) ve (cs > 0) {
         değişken i: tam32 = 0;
         iken i < cs { eğer tip_eksik_mi(p, dizi_al(p.cocuk, cb + i)) == yanlış { ver yanlış; } i = i + 1; }
-        ver doğru;
+        ver (kol_yuku_tam_mi(p, v, "tamam") ve kol_yuku_tam_mi(p, v, "hata")) == yanlış;   // [D-1949] `[tamam(1), hata("e")]`
     }
     ver yanlış;
 }

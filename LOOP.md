@@ -7272,7 +7272,7 @@
 - [ ] G420 [S] (YANLIŞ RET, eski): `r: &Dizi<tam64> = &[1, 8589934592]` ve aynı tipte alan T013; `iki([1], [2147483648])` T043. İlk yarısı (`&[..]`) kapandı: D-1945. İkincisi için önerilen yama alınmadı: `değişken x: tam32 = iki([1], [4294967301])` kabul edilip 5 oluyordu (D-1943, `tc1943_01`).
 - [x] (✓ D-1945) G421 [S] (YANLIŞ RET, eski; G417 ile aynı kök olabilir, ölçülmedi): `cag(|| [1, 8589934592], d64)` T001 + T013, `cag(|| [], d64)` T014: kapanışın gövdesi öteki argümandan bağlam almıyor.
 - [x] (✓ D-1944) G422 [S] (GEÇERSİZ IR, eski, gürültülü): alanı belirsiz generic yapı literalinde üretici öteki terimleri de düşürüyor: `p1(Cift { a: 1, b: hiç }, os)` denetimden geçer, clang reddeder. `b: []` bu yüzden bilerek T014 (`arg_beklenen_tam`).
-- [ ] G423 [S] (YANLIŞ RET, eski): bağlamsız `[tamam(1), hata("e"), hata("f")]`, `[[], [1], [2]]` T014; sonraki öğeler tipi tamamlıyor ama T014 ilk öğeye bakıyor. `[[], [1]]` kapandı: D-1948. `[tamam(1), hata("e")]` G931.
+- [x] (✓ D-1948, D-1949) G423 [S] (YANLIŞ RET, eski): bağlamsız `[tamam(1), hata("e"), hata("f")]`, `[[], [1], [2]]` T014; sonraki öğeler tipi tamamlıyor ama T014 ilk öğeye bakıyor. `[[], [1]]` kapandı: D-1948.
 - [ ] G424 [S] (YANLIŞ RET, eski): `uretken --karma --tohum 720042`, `720158`, `721276` geçerli programda G006 (`dizi_ekle(kendin.tu, tk1::goz(kendin.tu, 1, d))`; kapanış alan yöntem çağrısı).
 - [x] (✓ D-1391 sonrası `1b2c3930`, `7c4f7dd7`; sınırlar yeniden ölçüldü) G425 [S] (HIZ; KIRMIZI KAPI, paket 115 tabanında da var): `calistir_kucuk142` `ca 128`de düşüyor: `tam_dogal_ic` 66674, sınır 64000; 32/64/128'de 8336/22709/66674, doğrusaldan hızlı.
   Taban `4bd49838` aynı sayıları verir. Kapı orada durduğu için `krg` ölçülmüyor; o da tabanda sınır dışı (128'de 18152, sınır 5760; düğüm başına 45, sınır 30). D-1394…D-1398 `krg`yi 20533 ve 50 yaptı
@@ -8270,9 +8270,9 @@
 - **D-1936 · `f(1, |x: tam32| hata(x))`:** kurucunun görünmeyen tarafı varsayılan tipti ve kanıt sayılıyordu (geçersiz IR). Artık beklenen tip ve öteki argümanlar tamamlar.
 - **D-1937 · G890:** kapanıştan çıkmayan tip parametresinde gövde, çağrılanın örneğiyle aynı tipten (tam32) kurulur. Varsayımın kendisi G481.
 - **D-1938…D-1948 · codex221 yamaları:** alınanlar G411 (D-1938), G415 (D-1939), G520 (D-1941), G524 (D-1942), G422 (D-1944), G418 (D-1945), G523 (D-1947, üretim kısmı D-1936 ile yeniden
-  yazıldı), G423 (D-1948) ve üretici G414. Alınmayanlar: G420 (D-1943), G427 ve G423-sonuc. `calistir_yama221` yalnız G423-sonuc'u dener, öteki örnekleri beklenen sonuçla koşar.
+  yazıldı), G423 (D-1948) ve üretici G414. Alınmayanlar: G420 (D-1943), G427. Kalan yama yok: `calistir_yama221` emekli edildi, örnekleri korpusta (`cg_baglam_ornekleri`, `tc1949_02`).
 - **D-1940 · Sabit kapanışında lineer parametre (sessiz kaçak, eski):** `sabit F: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| 1;` L001 almıyordu. G415 incelenirken bulundu.
 - [ ] **G930 [S] (YANLIŞ RET, eski, gürültülü):** geniş sayı literali generic sonucun tipini her yerde belirlemez: `r: tam64 = yal(&[1, 8589934599])` T001, `e: Li<tam64> = kc(|| Li { d: [1], a: 3 })`
   T001, `p6(Cift { a: q, b: hiç }, Cift { a: 7, b: değer("m") }, k)` T001. Tipi yazılı ada bağlamak çalışır.
-- [ ] **G931 [karar]:** `[tamam(1), hata("e")]` iki kolu birlikte tamamlasın mı? `tc137_01` bugün bilerek T014 bekler. Kapanışın `ver`leri D-1947'den beri tamamlıyor. Yama hazır
-  (`docs/drivers/codex221_yamalar/G423-sonuc.patch`).
+- **D-1949 · `[tamam(1), hata("e")]` (G423'ün sonuç yarısı):** iki kol dizinin öğe tipini birlikte tamamlar, D-1947'deki `ver`ler ve `[hiç, değer(1)]` gibi. `tc137_01` ve
+  `tc129_01`deki T014 beklentisi bu biçim için değişti; satırlar `[hata("x"), hata("y")]` oldu, o T014 kalır. Yükünün tipi belirsiz kol (`tamam(K { v: S::Y })`) kanıt sayılmaz.

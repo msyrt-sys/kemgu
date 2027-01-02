@@ -1,10 +1,11 @@
 # Dalga 221 · Küçük örnekler ve yama seçimi
 
 Durum (02.01.2027): G411, G414, G415, G418, G422, G423, G520, G523 ve G524 alındı (D-1938…D-1948). G420 ve G427 alınmadı
-(D-1943, G481). G423-sonuc dil kararı bekliyor ve kapıda denenen tek yamadır.
+(D-1943, G481). G423-sonuc D-1949 ile yeniden yazılarak alındı. Kapı (`tests/yama221`) emekli edildi; örnekler `test/cg_korpus` ve
+`test/check_korpus` altında (`cg_baglam_ornekleri`, `tc1949_02` ve karar numaralı dosyalar).
 
-Her satırdaki anahtar [örnek kaynağında](../../../tests/yama221/ornekler.py) bağımsız bir programa karşılık gelir.
-`ORNEK` tanığı, `RED` yakın geçersiz komşuyu verir. [Kapı](../../../tests/yama221/kapi.py) her iki sürümü de gerçekten derler.
+Her satırdaki anahtar örnek kaynağında bağımsız bir programa karşılık gelir.
+`ORNEK` tanığı, `RED` yakın geçersiz komşuyu verir. Kapı her iki sürümü de gerçekten derler.
 Başarılı programların dönüş kodu 42, yanlış değerin dönüşü 1’dir. Örneğin aşağıdaki komut C221-004 için iki tam kaynağı gösterir.
 
 ```sh
@@ -25,7 +26,7 @@ PYTHONPATH=tests/yama221 python3 -B -c 'from ornekler import ORNEK, RED; print(O
 | C221-010 · G420 | `420` · `&[1, 8589934599]`, `420i` · `iki([1], [2147483648])` | T013 ve T043 | G418 başvuruya, G420 sayı dizileri arasındaki önceliğe etki eder, ikisi de 42 | `420i` açık tam32 T043, `420n` metin T013 |
 | C221-011 · G421 | `421`, `421b` · `cag(\|\| [], d64)` | T013 veya T014 | G418 ile dolu ve boş gövde 42 | `421`, `421b` metin T013 |
 | C221-012 · G422 | `422` · `p1(Cift { a: 1, b: hiç }, os)` | Clang reddi, boş dizide T014 | G422 ile dar ve geniş ilk alan, boş dizi 42 | `422` değer uyuşmazlığı T001, `422b` T013 |
-| C221-013 · G423 | `423b` · `[[], [1], [2]]`, `423` · `[tamam(1), hata("e"), hata("f")]` | T014 | G423 iç dizide 42. [G423-sonuc](G423-sonuc.patch) iki yükü tamamlar, 42, ayrı karar gerekir | `423b` ve `423` tamamlanmamış tip T014, `423h` uyuşmazlık T013 |
+| C221-013 · G423 | `423b` · `[[], [1], [2]]`, `423` · `[tamam(1), hata("e"), hata("f")]` | T014 | G423 iç dizide 42. G423-sonuc iki yükü tamamlar, 42, ayrı karar gerekir | `423b` ve `423` tamamlanmamış tip T014, `423h` uyuşmazlık T013 |
 | C221-014 · G424 | `424` · `ver sec(\|\| d, \|\| (42 olarak tam64));` | G006 | Ömür denetimi korundu | `721276 --acik` G006 |
 | C221-015 · G427 | `427t` · `eşleş C::B { C::A("a") => {} _ => {} }` | T001 | G427 ile ilk tanı T014. `427p` ifade konumunda P010 yerine P046 | `427v` açık tipli 42, `427` eksik tip artık T014 |
 | C221-016 · G520 | `520` · `*(&bir())` | LLVM üretimi duruyor | G520 ile bir ve sıfır doğru, 42 | `520` fazla argüman T010, `520m` metin hedefi T001 |
