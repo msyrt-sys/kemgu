@@ -8069,9 +8069,9 @@
   15 bayttan kısa özel anahtar kaydı panik yerine `SSH özel anahtar biçimi` der. Birim sınaması kaydın her kesiğini dener.
 - **D-1764 · `calistir_ssh56`:** üretim SSH istemcisi konakta koşar. `sis_cagir` bir C katmanıyla karşılanır, saat beş kat hızlıdır, sunucular 127.0.0.1'deki Paramiko ve `sshd`.
   10 senaryo, 16 bozma (her onarımın geri alınması dahil). `calistir_x86_surucu_ssh` içinde. `dalga37_yon_qemu.py` gerçek konukta hostkeys bildiriminden sonra 13 sn bekler.
-- [ ] **G764 [S] (kullanılabilirlik):** istemci konak anahtarı türlerini hep ed25519 önce ister. known_hosts'ta yalnız ecdsa anahtarı olan ve ikisini de sunan sunucuya bağlantı reddedilir.
+- [x] **G764 [S] (kullanılabilirlik, kapandı D-1912):** istemci konak anahtarı türlerini hep ed25519 önce ister. known_hosts'ta yalnız ecdsa anahtarı olan ve ikisini de sunan sunucuya bağlantı reddedilir.
   OpenSSH gibi kayıtlı türü öne almak gerekir: known_hosts KEXINIT'ten önce okunmalı.
-- [ ] **G765 [M] (güvenlik):** known_hosts'un karmalı (`|1|`), `@revoked`, `@cert-authority` ve joker (`*`, `?`, `!`) satırları tanınmaz: o konak "yeni" sayılır ve onay sorulur, iptal
+- [x] **G765 [M] (güvenlik, kapandı D-1910):** known_hosts'un karmalı (`|1|`), `@revoked`, `@cert-authority` ve joker (`*`, `?`, `!`) satırları tanınmaz: o konak "yeni" sayılır ve onay sorulur, iptal
   edilmiş anahtar için uyarı çıkmaz. KEMGU bu satırları yazmaz, dışarıdan taşınan dosya etkilenir. Davranış D-1762'den önce de böyleydi.
 - [ ] **G766 [S] (oynak sınama):** `calistir_omur140` yük ~40 iken dört koşunun birinde kırmızı: HTTP `sunucu` örneğinde 11 ölçümün birinde `etkin` 16 bayt fazla (264, ötekiler 248), sonraki
   ölçümde geri dönüyor. Aynı ağaçta sonraki üç koşu yeşil. Program SSH kodunu kullanmaz; tabanda ayrıca koşulmadı, kök aranmadı.
@@ -8221,3 +8221,15 @@
 - [ ] **G860 [D] (masaüstü, F3):** Koyu veya Açık temadayken F3'e iki kez basınca önceki tema değil Normal gelir (`masaustu.kem`, `a.tema!=1`; kaynaktan okundu).
   Otomatik tema da kapanır. Belge bugünkü davranışı anlatıyor. Yol: F3 önceki temayı saklayıp geri versin, sonra `masa_turu.md` sadeleşsin.
 - **G754 notu:** `k_alternatif(k_hata("x"), k_hata("y"))` doğrudan `eşleş` konusu olunca da aynı kökten 139 ile düşüyor; tipli bağlamada doğru. Onarım bunu da sınamalı.
+- **D-1910 · known_hosts OpenSSH biçiminde okunur (G765):** joker (`*`, `?`), olumsuz desen (`!ad`), `[ad]:port`, büyük harfli ad ve karma ad (`|1|`) tanınır. `@revoked`
+  satırındaki anahtar dosyanın kalanına bakılmadan, onay sorulmadan reddedilir ve ileti nedeni söyler. `@cert-authority` satırı konak anahtarı sayılmaz. `#` ile başlayan satır
+  artık bütünüyle atlanır (`#x,ad` satırındaki `ad` tanınıyordu). OpenSSH'den bilerek daha sıkı üç yer: uca yalnız CA satırı uyuyorsa, uca ait olabilecek bir satır okunamıyorsa
+  (bozuk karma, bilinmeyen işaret) ve iptal satırının anahtarı okunamıyorsa bağlantı onaya çevrilmez, reddedilir (çıkış 3). OpenSSH ilk ikisinde onay sorar. `[ad]:port`
+  kaydı yoksa portsuz kayda düşülmez, onay sorulur. Aynı türde iki farklı anahtar eskisi gibi ret (D-1762), desenle uyan satırlar da buna girer.
+- **D-1911 · SHA-1 yalnız karma ad için:** depoda yoktu, `drivers/ag/ssh_konak_ozet.kem` eklendi (HMAC-SHA1). İmza doğrulamada kullanılmaz. Kanıt: RFC 2202'nin iki örneği, Python
+  ile aynı 131 boyluk zincir, `ssh-keygen -H` çıktısı. 200 karma satırlı 28 KB dosya konakta 0,5 MB ek bellek ister, ölçülebilir süre eklemez.
+- **D-1912 · Kayıtlı konak anahtarı türü öne alınır (G764):** known_hosts bağlantıdan önce okunur. Uç için ecdsa kayıtlı, ed25519 kayıtlı değilse KEXINIT'te ecdsa önce gelir ve
+  oturum boyunca öyle kalır. Kabul kararı değişmez. Kayıtlı tür sunulmuyorsa ya da desteklenmiyorsa (rsa) ret sürer. `calistir_ssh56`: 14 senaryo, 38 bozma. Desenlerin
+  beklenen yanıtı koşum sırasında `ssh-keygen -F`den alınır.
+- [ ] **G910 [K] (kod okuması):** `ssh_kex_sec_genis` tahmini KEX paketini sunucunun ilk adını SEÇİLEN adla karşılaştırarak atar, RFC 4253 §7 iki tarafın İLK adlarını karşılaştırır. Yalnız
+  ecdsa sunan ve `first_kex_packet_follows` yollayan sunucuda el sıkışma kopar. OpenSSH bu biti yollamaz. Güvenlik etkisi yok.

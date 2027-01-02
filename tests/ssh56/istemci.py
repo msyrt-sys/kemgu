@@ -59,7 +59,9 @@ def derle(w, ad, *degisim):
 
 
 def anahtar(yol, tur='ed25519'):
-    subprocess.run(['ssh-keygen', '-q', '-t', tur, '-N', '', '-C', '', '-f', yol], check=True)
+    # Paramiko ecdsa anahtarını yalnız PEM biçiminde okur.
+    bicim = ['-m', 'PEM'] if tur == 'ecdsa' else []
+    subprocess.run(['ssh-keygen', '-q', '-t', tur, *bicim, '-N', '', '-C', '', '-f', yol], check=True)
     return yol.with_suffix('.pub').read_text(encoding='ascii').strip()
 
 
@@ -67,8 +69,8 @@ class Ev:
     """İstemcinin geçici HOME dizini, anahtarları ve known_hosts dosyası."""
     def __init__(self, w):
         self.w = w
-        self.host, self.baska, self.ec = (anahtar(w/a, t) for a, t in
-                                          (('host', 'ed25519'), ('baska', 'ed25519'), ('ec', 'ecdsa')))
+        self.host, self.baska, self.ec, self.ec2, self.rsa = (anahtar(w/a, t) for a, t in (
+            ('host', 'ed25519'), ('baska', 'ed25519'), ('ec', 'ecdsa'), ('ec2', 'ecdsa'), ('rsa', 'rsa')))
         self.acik = anahtar(w/'client')
         (w/'ev/.ssh').mkdir(parents=True)
 
@@ -160,14 +162,14 @@ class Tasima(paramiko.Transport):
 
 
 @contextmanager
-def sunucu(ev, *, onsoz=b'', yolda=None, el_sikisma=True, siki=True):
-    """Tek bağlantı kabul eder. Bağlantıyı işleyecek gövde, `t` hazır olunca sırada bekler."""
+def sunucu(ev, *, onsoz=b'', yolda=None, el_sikisma=True, siki=True, turler=('ed25519',)):
+    """Tek bağlantı kabul eder. `turler`: sunulan konak anahtarları. Bağlantıyı işleyecek gövde, `t` hazır olunca sırada bekler."""
     with socket.create_server(('127.0.0.1', 0)) as s:
         s.settimeout(30)
-        yield s.getsockname()[1], lambda: bagla(ev, s, onsoz, yolda, el_sikisma, siki)
+        yield s.getsockname()[1], lambda: bagla(ev, s, onsoz, yolda, el_sikisma, siki, turler)
 
 
-def bagla(ev, s, onsoz, yolda, el_sikisma, siki):
+def bagla(ev, s, onsoz, yolda, el_sikisma, siki, turler):
     b, _ = s.accept()
     if onsoz:
         b.sendall(onsoz)
@@ -175,8 +177,10 @@ def bagla(ev, s, onsoz, yolda, el_sikisma, siki):
     t.yolda = yolda
     ayar = t.get_security_options()
     ayar.kex = ('curve25519-sha256@libssh.org',)
-    ayar.key_types = ('ssh-ed25519',)
-    t.add_server_key(paramiko.Ed25519Key(filename=str(ev.w/'host')))
+    ayar.key_types = tuple({'ed25519': 'ssh-ed25519', 'ecdsa': 'ecdsa-sha2-nistp256'}[x] for x in turler)
+    for x in turler:
+        t.add_server_key(paramiko.Ed25519Key(filename=str(ev.w/'host')) if x == 'ed25519' else
+                         paramiko.ECDSAKey(filename=str(ev.w/'ec')))
     t.kabul = Kabul()
     hazir = threading.Event()
     try:

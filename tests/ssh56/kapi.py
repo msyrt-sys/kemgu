@@ -21,9 +21,9 @@ TAMAM = 'SSH kimlik doğrulaması tamamlandı.\n'.encode()
 KONAK = '[127.0.0.1]:{port}'
 
 
-def dogrula(ev, elf, *satirlar, onsoz=b'', kimlik='client'):
+def dogrula(ev, elf, *satirlar, onsoz=b'', kimlik='client', turler=('ed25519',)):
     """--dogrula koşumu. Satırlardaki {port} yerine sunucunun kapısı konur."""
-    with sunucu(ev, onsoz=onsoz, el_sikisma=False) as (port, kabul), ThreadPoolExecutor(1) as h:
+    with sunucu(ev, onsoz=onsoz, el_sikisma=False, turler=turler) as (port, kabul), ThreadPoolExecutor(1) as h:
         ev.bilinen(*(s.replace('{port}', str(port)) for s in satirlar or [f'{KONAK} {ev.host}']))
         es = h.submit(kabul)
         r = ev.kos(elf, port, secenek=['--dogrula'], kimlik=kimlik)
@@ -252,6 +252,139 @@ def konak(ev, elf):
     assert rc == 1 and SORU in hata, (rc, hata)
 
 
+def reddet(ev, elf, *satirlar, neden, turler=('ed25519',)):
+    """Konak anahtarı reddi: çıkış 3, tek satır ileti, onay sorusu yok."""
+    rc, cikti, hata = dogrula(ev, elf, *satirlar, turler=turler)
+    assert (rc, cikti) == (3, b'') and neden in hata and hata.count('\n') == 1 and SORU not in hata, (satirlar, rc, hata)
+
+
+def sor(ev, elf, *satirlar):
+    rc, cikti, hata = dogrula(ev, elf, *satirlar)
+    assert (rc, cikti) == (1, b'') and SORU in hata, (satirlar, rc, hata)
+
+
+def ara(ev, adlar, hedef):
+    """OpenSSH'nin yanıtı: satırın ad alanı hedefi kapsıyor mu?"""
+    (ev.w/'ara').write_text(f'{adlar} {ev.host}\n', encoding='ascii')
+    return subprocess.run(['ssh-keygen', '-F', hedef, '-f', ev.w/'ara'], stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL, timeout=20).returncode == 0
+
+
+def karma_ad(ev, ad):
+    """Adın ssh-keygen -H ile üretilmiş karması."""
+    yol = ev.w/'karma'
+    yol.write_text(f'{ad} {ev.host}\n', encoding='ascii')
+    subprocess.run(['ssh-keygen', '-H', '-f', yol], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    k = yol.read_text(encoding='ascii').split()[0]
+    assert k.startswith('|1|') and ara(ev, k, ad) and not ara(ev, k, ad+'0'), (ad, k)
+    return k
+
+
+def isaret(ev, elf):
+    """G765: @revoked anahtarı onaysız reddedilir, @cert-authority satırı konak anahtarı sayılmaz."""
+    k, iptal, ca, bozuk = KONAK, 'İPTAL', '@cert-authority', 'okunamadı'
+    for s in ([f'@revoked {k} {ev.host}'], [f'@revoked * {ev.host}'], [f'  @revoked\tyok,{k} {ev.host} not'],
+              [f'{k} {ev.host}', f'@revoked {k} {ev.host}'], [f'@revoked * {ev.host}', f'{k} {ev.host}'],
+              [f'{k} {ev.baska}', f'@revoked * {ev.host}'], [f'@cert-authority @revoked {k} {ev.host}'],
+              [f'@revoked @cert-authority {k} {ev.host}'],
+              [f'@revoked |1|bozuk {ev.host}']):
+        reddet(ev, elf, *s, neden=iptal)
+    # Başka anahtarın ya da başka adın iptali bu konağı ne reddeder ne tanıtır.
+    r = dogrula(ev, elf, f'@revoked * {ev.baska}', f'@revoked baska.ev {ev.host}', f'{k} {ev.host}', f'#{k},{k} {ev.baska}')
+    assert r == (0, TAMAM, ''), r
+    sor(ev, elf, f'@revoked * {ev.baska}', f'#{k},{k} {ev.host}', f'# {k} {ev.host}')
+    # Hangi anahtarın iptal edildiği okunamıyorsa kayıtlı anahtar da yetmez.
+    reddet(ev, elf, f'{k} {ev.host}', f'@revoked {k} ssh-ed25519 AAA', neden=bozuk)
+    # CA satırındaki anahtar konağın kendi anahtarı olsa da tanıtmaz, başka anahtar da değişmiş sayılmaz.
+    for a in (ev.host, ev.baska):
+        reddet(ev, elf, f'@cert-authority {k} {a}', neden=ca)
+        r = dogrula(ev, elf, f'@cert-authority * {a}', f'{k} {ev.host}')
+        assert r == (0, TAMAM, ''), (a, r)
+    sor(ev, elf, f'@cert-authority *.baska.ev {ev.host}')
+    for x in ('@bilinmeyen', '@revokedx', '@cert-authority @cert-authority'):
+        reddet(ev, elf, f'{x} {k} {ev.host}', neden=bozuk)
+
+
+def desen(ev, elf):
+    """G765: joker ve olumsuz desenler. Beklenen yanıt ssh-keygen -F'den."""
+    yanit = set()
+    for ad in ('*', '[127.0.0.?]:*', '[127.*.1]:{port}', '*:{port}', '?127.0.0.1?:{port}', '[127.0.0.1]:{port}*', '**1]:{port}',
+               '127.0.0.1', '127.*', '?', '[127.0.0.1]:{port}?', '[127.0.0.?]', '!{k},*', '*,!{k}', '*,![127.*', '*,!127.0.0.1',
+               '!{k}', '!baska', '!!{k}', '*,!!{k}', '{k},', 'baska,*', '[127.0.0.1]:22', '|{k}'):
+        ad = ad.replace('{k}', KONAK)
+        with sunucu(ev, el_sikisma=False) as (port, kabul), ThreadPoolExecutor(1) as h:
+            a = ad.replace('{port}', str(port))
+            beklenen = ara(ev, a, f'[127.0.0.1]:{port}')
+            ev.bilinen(f'{a} {ev.host}')
+            es = h.submit(kabul)
+            rc, cikti, hata = ev.kos(elf, port, secenek=['--dogrula'])
+            es.result(timeout=30).close()
+        if ad[0] == '|':
+            assert not beklenen and rc == 3 and 'okunamadı' in hata, (ad, rc, hata)
+            continue
+        yanit.add(beklenen)
+        assert (rc, cikti) == ((0, TAMAM) if beklenen else (1, b'')) and (SORU in hata) != beklenen, (ad, beklenen, rc, hata)
+    assert yanit == {True, False}
+    # Desenle bulunan satır da değişmiş anahtarı ele verir.
+    for s in ([f'[127.*]:* {ev.baska}'], [f'* {ev.baska}', f'{KONAK} {ev.host}']):
+        reddet(ev, elf, *s, neden=DEGISTI)
+
+
+def karma(ev, elf):
+    """G765: karma adlı satırlar. Karmalar ssh-keygen -H'den."""
+    def dene_karma(ad, satirlar, turler=('ed25519',)):
+        with sunucu(ev, el_sikisma=False, turler=turler) as (port, kabul), ThreadPoolExecutor(1) as h:
+            x = karma_ad(ev, ad.replace('{port}', str(port)))
+            ev.bilinen(*(s.replace('{x}', x) for s in satirlar))
+            es = h.submit(kabul)
+            r = ev.kos(elf, port, secenek=['--dogrula'])
+            es.result(timeout=30).close()
+        return r
+    for anahtar, turler, beklenen in ((ev.host, ('ed25519',), (0, TAMAM, '')), (ev.baska, ('ed25519',), (3, b'', DEGISTI)),
+                                      (ev.ec, ('ed25519', 'ecdsa'), (0, TAMAM, ''))):
+        r = dene_karma(KONAK, [f'{{x}} {anahtar}'], turler)
+        assert r == beklenen, (anahtar, r)
+    rc, cikti, hata = dene_karma(KONAK, [f'@revoked {{x}} {ev.host}'])
+    assert (rc, cikti) == (3, b'') and 'İPTAL' in hata and SORU not in hata, (rc, hata)
+    for ad in ('127.0.0.1', '[127.0.0.1]:22'):
+        rc, _, hata = dene_karma(ad, [f'{{x}} {ev.host}'])
+        assert rc == 1 and SORU in hata, (ad, rc, hata)
+    # Okunamayan karma satır "yeni konak" sayılmaz. Konağın kendi satırı varsa bağlantı sürer.
+    for x in ('|1|', '|1|AAAA|BBBB', '|2|x|y', '|1|'+'A'*27+'=|'+'A'*26+'!=', '|1|'+'A'*27+'=|'+'A'*27+'=,ev', '|1|'+'A'*27+'='):
+        reddet(ev, elf, f'{x} {ev.host}', neden='okunamadı')
+    r = dogrula(ev, elf, f'|2|x|y {ev.baska}', f'{KONAK} {ev.host}')
+    assert r == (0, TAMAM, ''), r
+
+
+def tercih(ev, elf):
+    """G764: kayıtlı tür öne alınır, yeniden anahtarlamada da öyle kalır."""
+    k, iki = KONAK, ('ed25519', 'ecdsa')
+    for s in ([f'{k} {ev.ec}'], [f'* {ev.ec}'], [f'{k} {ev.ec}', f'@revoked * {ev.host}'], [f'{k} {ev.ec}', f'@cert-authority * {ev.host}'],
+              [f'{k} {ev.host}'], [f'{k} {ev.host}', f'{k} {ev.ec}'], [f'baska.ev {ev.ec}', f'{k} {ev.host}']):
+        r = dogrula(ev, elf, *s, turler=iki)
+        assert r == (0, TAMAM, ''), (s, r)
+    # Kayıtlı türün değişmiş anahtarı, öteki tür de sunulsa reddedilir. İki tür kayıtlıysa ed25519 istenir.
+    reddet(ev, elf, f'{k} {ev.ec2}', neden=DEGISTI, turler=iki)
+    reddet(ev, elf, f'{k} {ev.ec}', f'{k} {ev.baska}', neden=DEGISTI, turler=iki)
+    # Kayıtlı tür sunulmuyorsa ya da desteklenmiyorsa ret sürer.
+    reddet(ev, elf, f'{k} {ev.ec}', neden='başka türde')
+    reddet(ev, elf, f'{k} {ev.rsa}', neden='başka türde', turler=iki)
+    with sunucu(ev, turler=iki) as (port, kabul), ThreadPoolExecutor(1) as h:
+        ev.bilinen(f'[127.0.0.1]:{port} {ev.ec}')
+        es = h.submit(ev.kos, elf, port, 'cikti')
+        with kabul() as t:
+            ch = t.accept(timeout=20)
+            assert ch and t.kabul.exec.wait(20), es.result(timeout=30)
+            try:
+                akit(t, ch)
+                ch.send_exit_status(0)
+                ch.close()
+            except (OSError, EOFError):
+                pass
+            rc, cikti, hata = es.result(timeout=30)
+            assert (rc, hata) == (0, '') and cikti == bytes(t.giden) and t.kex >= 3, (rc, hata, t.kex)
+
+
 def ozel(ev, elf):
     """3: özel anahtarın her kesiği açık hatadır."""
     bas, *govde, son = (ev.w/'client').read_text(encoding='ascii').split('\n')[:-1]
@@ -270,6 +403,7 @@ def openssh(ev, elf):
     (w/'yaz.py').write_text(yaz, encoding='ascii')
     (w/'sshd_config').write_text(f'''ListenAddress 127.0.0.1
 HostKey {w}/host
+HostKey {w}/ec
 PidFile none
 AuthorizedKeysFile {w}/yetkili
 AuthenticationMethods publickey
@@ -288,6 +422,10 @@ ForceCommand {sys.executable} {w}/yaz.py
         rc, cikti, hata = ev.kos(elf, port, 'cikti', kullanici=ad)
         assert (rc, hata) == (0, ''), (rc, len(cikti), hata)
         assert cikti == bytes(i*7 % 251 for i in range(n)), len(cikti)
+        # sshd iki tür de sunar. Yalnız ecdsa kayıtlıyken sık yeniden anahtarlama aynı türde kalır (G764).
+        ev.bilinen(f'[127.0.0.1]:{port} {ev.ec}')
+        rc, ecdsa, hata = ev.kos(elf, port, 'cikti', kullanici=ad)
+        assert (rc, hata, ecdsa == cikti) == (0, '', True), (rc, len(ecdsa), hata)
         uzak.settimeout(20)
         hedef = f'127.0.0.1:{uzak.getsockname()[1]}'
         with yon_ac(ev, elf, port, yerel, hedef, ad) as p:
@@ -302,7 +440,7 @@ ForceCommand {sys.executable} {w}/yaz.py
                 assert s.recv(5) == b'donus'
 
 
-SENARYO = [yenile, yon_yenile, erken, tasma, sessiz_kanal, yon, onsoz, konak, ozel, openssh]
+SENARYO = [yenile, yon_yenile, erken, tasma, sessiz_kanal, yon, onsoz, konak, isaret, desen, karma, tercih, ozel, openssh]
 ULASIM, KANAL, YON = (ORTAK+f'kem_ssh_{x}.kem' for x in ('ulasim', 'kanal', 'yon'))
 AG_KONAK = 'drivers/ag/ssh_konak.kem'
 # (ad, dosya, üretimdeki kod, bozuk kod, kırmızı olması gereken senaryo)
@@ -317,11 +455,51 @@ BOZMA = [
     ('yon_yan', YON, 'ssh_oku_bir(s,sis_tik()+1200)', 'ssh_oku(s,sis_tik()+1200)', yon),
     ('onsoz', ULASIM, 'eğer c==0 { ver', 'eğer c!=10 ve c!=13 ve (c<32 veya c>126) { ver', onsoz),
     ('onsoz_sinir', ULASIM, 'onsoz>SSH_ONSOZ_SINIR', 'yanlış', onsoz),
-    ('tur', AG_KONAK, 'eğer ssh_konak_esit(ad,tur) { ver -1; }', 'eğer doğru { ver -1; }', konak),
-    ('degisen', AG_KONAK, 'eğer ssh_konak_esit(ad,tur) { ver -1; }', 'eğer yanlış { ver -1; }', konak),
-    ('etiket', AG_KONAK, ' veya değil ssh_konak_esit(ad,ssh_konak_turu(kayitli))', '', konak),
+    ('tur', AG_KONAK, 'eğer ssh_konak_esit(s.tur,tur) { degisen=doğru; }', 'eğer doğru { degisen=doğru; }', konak),
+    ('degisen', AG_KONAK, 'eğer ssh_konak_esit(s.tur,tur) { degisen=doğru; }', 'eğer yanlış { degisen=doğru; }', konak),
+    ('etiket', AG_KONAK, ' veya değil ssh_konak_esit(s.tur,ssh_konak_turu(s.anahtar))', '', konak),
     ('liste', AG_KONAK, 'oku_u8(adlar,i)==44', 'oku_u8(adlar,i)==0', konak),
     ('baska_tur', AG_KONAK, 'bulunan= -2;', 'bulunan=0;', konak),
+    ('iptal', AG_KONAK, 'değilse eğer ssh_konak_esit(s.anahtar,anahtar) { ver -3; }',
+     '', isaret),
+    ('iptal_bozuk', AG_KONAK, 'eğer iptal_bozuk { ver -5; }',
+     '', isaret),
+    ('iptal_cift', AG_KONAK, 'değilse eğer s.isaret!=KONAK_IPTAL { s.isaret',
+     'değilse { s.isaret', isaret),
+    ('ca_tanitir', AG_KONAK, 'değilse eğer s.isaret==KONAK_CA { ca=doğru; }',
+     '', isaret),
+    ('ca_sorar', AG_KONAK, 'eğer ca { ver -4; }',
+     '', isaret),
+    ('isaret_bilinmez', AG_KONAK, ' veya s.isaret==KONAK_BILINMEYEN',
+     '', isaret),
+    ('aciklama', AG_KONAK, ' veya oku_u8(adlar,0)==35',
+     '', isaret),
+    ('yildiz', AG_KONAK, 'eğer c==42 {',
+     'eğer yanlış {', desen),
+    ('soru', AG_KONAK, 'c==63 veya ',
+     '', desen),
+    ('olumsuz', AG_KONAK, 'eğer olumsuz { ver 0; }',
+     '', desen),
+    ('geri_donus', AG_KONAK, 'değilse eğer yildiz>=0 {',
+     'değilse eğer yanlış {', desen),
+    ('karma_yeni', AG_KONAK, 'eğer okunamayan { ver -5; }',
+     '', karma),
+    ('karma_esit', AG_KONAK, 'eğer ssh_konak_esit(ssh_konak_hmac(tuz,etiket),ozet) { ver 1; }',
+     '', karma),
+    ('karma_her', AG_KONAK, 'eğer ssh_konak_esit(ssh_konak_hmac(tuz,etiket),ozet) { ver 1; }',
+     'ver 1;', karma),
+    ('karma_boy', AG_KONAK, 'eğer dizi_boyut(tuz)!=20 veya dizi_boyut(ozet)!=20 { ver 2; }',
+     '', karma),
+    ('tercih_yok', AG_KONAK, '{ ecdsa=doğru; }',
+     '{ ecdsa=yanlış; }', tercih),
+    ('tercih_iki', AG_KONAK, 'eğer ssh_konak_esit(s.tur,ssh_metin("ssh-ed25519")) { ver yanlış; }',
+     '', tercih),
+    ('tercih_isaret', AG_KONAK, 'eğer s.ad==1 ve s.isaret==0 {',
+     'eğer s.ad==1 {', tercih),
+    ('tercih_istek', 'drivers/ag/ssh.kem', 'eğer ecdsa_once { konak=', 'eğer yanlış { konak=', tercih),
+    ('tercih_secim', 'drivers/ag/ssh.kem', '(ecdsa_once veya değil', '(değil', tercih),
+    ('tercih_yenile', ULASIM, 's.ilk_kex,s.ecdsa_once);', 's.ilk_kex,s.ecdsa_once ve s.ilk_kex);', tercih),
+    ('tercih_yenile_secim', ULASIM, 'doğru,doğru,doğru,s.ecdsa_once)', 'doğru,doğru,doğru,s.ecdsa_once ve s.ilk_kex)', tercih),
     ('ozel', 'drivers/ag/ssh_anahtar.kem', 'dizi_boyut(b)<15 veya ', '', ozel),
 ]
 

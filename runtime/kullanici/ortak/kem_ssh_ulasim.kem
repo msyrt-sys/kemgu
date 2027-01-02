@@ -147,6 +147,7 @@ yapı SshOturum {
     sunucu_anahtari: Dizi<dtam8>;
     dolgu_tohumu: Dizi<sabitsüre<dtam8>>;
     kex_nesli: tam64;
+    ecdsa_once: mantıksal; // known_hosts kaydından, oturum boyunca aynı kalır
     siki: mantıksal;       // karşı taraf da sıkı değişim duyurdu
     ilk_kex: mantıksal;    // ilk alışveriş sürüyor; sıkı kipte yan ileti yasak
     kuyruk: Dizi<Dizi<dtam8>>;   // yeniden anahtarlama başlarken yolda olan bağlantı iletileri
@@ -160,7 +161,7 @@ işlev ssh_oturum_bos() -> SshOturum {
     değişken kuyruk: Dizi<Dizi<dtam8>> =[];
     ver SshOturum {fd:-1,tampon:0,gelen:ssh_sifre_bos(),giden:ssh_sifre_bos(),gs:0,ys:0,
         paket:0,bayt:0,surum:b,oturum:g,sunucu_anahtari:b,dolgu_tohumu:g,kex_nesli:0,
-        siki:yanlış,ilk_kex:yanlış,kuyruk:kuyruk,kuyruk_bas:0,kuyruk_boy:0};
+        ecdsa_once:yanlış,siki:yanlış,ilk_kex:yanlış,kuyruk:kuyruk,kuyruk_bas:0,kuyruk_boy:0};
 }
 işlev ssh_tampon_gonder(fd: tam64, p: tam64, b: Dizi<dtam8>) -> mantıksal {
     değişken n: tam32=dizi_boyut(b);
@@ -295,7 +296,7 @@ işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
     eğer dizi_boyut(s.dolgu_tohumu)==0 { s.dolgu_tohumu=ssh_dolgu_gizli(tohum_ct,0); }
     s.ilk_kex=dizi_boyut(s.oturum)==0;
     değişken istemci: Dizi<dtam8> =ssh_kexinit_genis(ssh_aralik(ssh_dolgu(tohum_ct,1),0,16),
-        "chacha20-poly1305@openssh.com,aes128-ctr","hmac-sha2-256",s.ilk_kex);
+        "chacha20-poly1305@openssh.com,aes128-ctr","hmac-sha2-256",s.ilk_kex,s.ecdsa_once);
     değişken gizli: Dizi<sabitsüre<dtam8>> =ssh_dolgu_gizli(tohum_ct,2);
     ssh_gizli_sifirla(tohum_ct);
     eğer değil ssh_yaz_ham(s,istemci) { ssh_gizli_sifirla(gizli); ver hata("SSH KEXINIT yazımı"); }
@@ -306,7 +307,7 @@ işlev ssh_anahtarlas(s: &değişken SshOturum, pin: metin, ilk: Dizi<dtam8>,
     }
     değişken kip: SshKip=SshKip {gelen:0,giden:0,tahmini_atla:yanlış};
     değişken anlasma: SshAnlasma=SshAnlasma {kip:kip,kex_p256:yanlış,konak_p256:yanlış};
-    eşleş ssh_kex_sec_genis(sunucu,doğru,doğru,doğru) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{anlasma=v;} }
+    eşleş ssh_kex_sec_genis(sunucu,doğru,doğru,doğru,s.ecdsa_once) { hata(e)=>{ssh_gizli_sifirla(gizli); ver hata(e);} tamam(v)=>{anlasma=v;} }
     kip=anlasma.kip;
     eğer s.ilk_kex {
         s.siki=ssh_kex_siki(sunucu);
