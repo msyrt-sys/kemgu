@@ -11,7 +11,7 @@ Bu sorgular diske yazmaz, bağlantı açmaz ve program başlatmaz.
 - `gecmis` yerine `geçmiş` de yazabilirsin.
 - `yeniden` yerine `yeniden_baslat` de yazabilirsin.
 
-ARM64 üzerinde `ayir` bir paylaşımı ayırır.
+ARM64 üzerinde `ayir` bir paylaşımı ya da `/mnt/<ad>` bağını ayırır.
 [ARM64 örneklerinde](arm.md) bağlı paylaşım olmadığında ne olacağını görebilirsin.
 
 ## ag

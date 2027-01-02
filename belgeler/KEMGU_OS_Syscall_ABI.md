@@ -12,9 +12,9 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 11 | pid | 0 | | Geçerli görev kimliği | x86_64, arm64 |
 | 12 | eski_spawn | 1 | EL0 giriş adresi | Görev kimliği | arm64 |
 | 13 | cik | 1 | Çıkış kodu, eski görev kipinde yok sayılır | C1 süreç kipinde dönmez | x86_64, arm64 |
-| 14 | durum | 1 | Görev kimliği | 0 canlı, 1 bitmiş veya yok | x86_64, arm64 |
-| 17 | eski_dosya_yaz | 2 | NUL sonlu ad ve içerik | Yazılan bayt veya eski hata | x86_64, arm64 |
-| 18 | eski_dosya_oku | 2 | NUL sonlu ad ve 512 baytlık tampon | Okunan bayt veya eski hata | x86_64, arm64 |
+| 14 | durum | 1 | Görev kimliği | 0 canlı, 1 bitmiş (çıkış kodu henüz alınmamış olsa da) veya yok | x86_64, arm64 |
+| 17 | eski_dosya_yaz | 2 | NUL sonlu ad ve içerik (en çok 511 bayt) | Yazılan bayt veya eski hata. Daha uzun içerik −1 alır ve diske yazılmaz. | x86_64, arm64 |
+| 18 | eski_dosya_oku | 2 | NUL sonlu ad ve 512 baytlık tampon | Okunan bayt veya eski hata. 511 bayttan uzun dosya −1 alır. | x86_64, arm64 |
 | 24 | eski_ag_yolla | 2 | Ethernet çerçevesi ve bayt sayısı | Yollanan bayt veya eski hata | arm64 C |
 | 25 | eski_ag_oku | 2 | Tampon, bayt kapasitesi | Alınan bayt veya eski hata | arm64 C |
 | 26 | eski_satir_oku | 2 | Tampon, bayt kapasitesi | Okunan bayt veya eski hata | x86_64, arm64 |
@@ -23,8 +23,8 @@ ARM64 EL0, dosya ABI v2 için `svc #0` kullanır. X8 çağrı numarasını, X0/X
 | 41 | ac | 2 | Yol, kip | Dosya tanımlayıcısı | x86_64, arm64 |
 | 42 | kapat | 1 | fd | 0 | x86_64, arm64 |
 | 43 | oku | 3 | fd, tampon, bayt kapasitesi | Okunan bayt, 0 dosya sonu | x86_64, arm64 |
-| 44 | yaz | 3 | fd, tampon, bayt sayısı | Yazılan bayt | x86_64, arm64 |
-| 45 | konumla | 3 | fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son | Yeni konum | x86_64, arm64 |
+| 44 | yaz | 3 | fd, tampon, bayt sayısı | Yazılan bayt. Boruya 4096 bayta kadar yazı bölünmez, yer açılana dek bekler. Okuyan kalmamışsa −32 | x86_64, arm64 |
+| 45 | konumla | 3 | fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son | Yeni konum. Yazma akışında son, akışa yazılan boydur | x86_64, arm64 |
 | 46 | bilgi | 2 | Yol, 32 baytlık Bilgi tamponu | 0 | x86_64, arm64 |
 | 47 | dizin_oku | 3 | Dizin fd'si, tampon, bayt kapasitesi | Yazılan bayt, 0 dizin sonu | x86_64, arm64 |
 | 48 | olustur_dizin | 1 | Yol | 0 | x86_64, arm64 |

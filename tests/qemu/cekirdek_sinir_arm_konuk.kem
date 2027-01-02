@@ -1,0 +1,99 @@
+çıplak işlev cs_hazirla() -> mantıksal { kdl_kesme_kur(); ver doğru; }
+// Sektör 8: başlık. Sektör 9: 16 baytlık içerik (ofset 512).
+çıplak işlev cs_elf(ad: metin,tasi: tam64,ofs: tam64,va: tam64,fsz: tam64,msz: tam64) {
+    cs_elf_yaz(1,56,tasi,ofs,va,fsz,msz);
+    değişken r: tam64 = 0;
+    eğer kmmu_as_olustur(KELF_AS) != 0 { r = kelf_yukle(cs_disk,KELF_AS); }
+    cs_de(ad,r);
+}
+çıplak işlev cs_v64(i: tam32,v: tam64) {
+    değişken k: tam32 = 0; değişken x: tam64 = v;
+    iken k < 8 { vblk_data_yaz(i+k,((x & 255) olarak tam32) olarak dtam8); x = x >> 8; k = k + 1; }
+}
+çıplak işlev cs_elf_yaz(adet: tam32,boy: tam32,tasi: tam64,ofs: tam64,va: tam64,fsz: tam64,msz: tam64) {
+    değişken i: tam32 = 0;
+    iken i < 512 { vblk_data_yaz(i,((i % 97)+33) olarak dtam8); i = i + 1; }
+    vblk_yaz(cs_disk,9);
+    mfs_data_temizle();
+    cs_v64(0,282584257676671);            // 7f 45 4c 46 02 01 01 00
+    cs_v64(16,4306960386);                // ET_EXEC, AArch64, sürüm 1
+    cs_v64(24,KMMU_OZEL_VA); cs_v64(32,tasi);
+    vblk_data_yaz(54,(boy & 255) olarak dtam8); vblk_data_yaz(55,(boy >> 8) olarak dtam8);
+    vblk_data_yaz(56,adet olarak dtam8);
+    cs_v64(64,25769803777);               // PT_LOAD, RW
+    cs_v64(72,ofs); cs_v64(80,va); cs_v64(96,fsz); cs_v64(104,msz);
+    vblk_yaz(cs_disk,8);
+}
+çıplak işlev cs_elf_evresi() {
+    değişken v: tam64 = KMMU_OZEL_VA + 4096;
+    değişken pa: tam64 = KMMU_OZEL_PA + KELF_AS * KELF_2MB + 4096;
+    cs_doldur(pa,4096,91); kis_buf_yaz8(pa,4096,92);
+    cs_elf("elf",64,512,v,16,4096);
+    değişken i: tam32 = 0; değişken hata_say: tam64 = 0;
+    iken i < 4096 {
+        değişken b: tam32 = 0; eğer i < 16 { b = i + 33; }
+        eğer kis_buf_oku8(pa,i) != b { hata_say = hata_say + 1; }
+        i = i + 1;
+    }
+    cs_de("icerik",hata_say); cs_de("ardi",kis_buf_oku8(pa,4096) olarak tam64);
+    cs_elf("tampencere",64,512,v,16,KELF_2MB-4096);
+    cs_elf("pencereasar",64,512,v,16,KELF_2MB-4095);
+    cs_elf("dosyaeksi",64,512,v,0-1,4096);
+    cs_elf("ikieksi",64,512,v,0-5,0-3);
+    cs_elf("ofseteksi",64,0-100,v,16,4096);
+    // DMA alanının kullanılmayan tanımlayıcılarına geçerli bir başlık konur. Eksi ofset onu okumamalı.
+    değişken s: tam64 = vblk_dma + 72;
+    kg_yaz64(s,25769803777); kg_yaz64(s+8,512); kg_yaz64(s+16,v); kg_yaz64(s+32,16); kg_yaz64(s+40,4096);
+    cs_elf("tabloeksi",0-200,512,v,16,4096);
+    kap_sifir(s,56);
+    // İkinci başlık diskin dışında: ilk bölüm yüklense de program eksiktir.
+    cs_elf_yaz(2,65024,64,512,v,16,4096);
+    cs_de("yarimtablo",kelf_yukle(cs_disk,KELF_AS));
+}
+çıplak işlev cs_esr(v: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr esr_el1, $0
+isb"# girdi("r",v) bozulan("~{memory}") } }
+}
+çıplak işlev cs_sor(ad: metin,sp: tam64,r: tam64,pid: tam64) {
+    cs_esr(1409286144);                   // EC=0x15: EL0 svc
+    kg_yaz64(sp,pid); kg_yaz64(sp+64,14);
+    ael_istisna(sp,r);
+    cs_de(ad,kg_oku64(sp));
+}
+çıplak işlev cs_mimari() {
+    cs_elf_evresi();
+    değişken h: tam64 = malloc(4096) olarak tam64;
+    kap_sifir(h,4096);
+    ael_isler = h;
+    değişken r: tam64 = h + 1024; değişken d: tam64 = h + 2048;
+    kg_yaz64(h+8,r); kg_yaz64(r+64,7); kg_yaz64(r+24,1); kg_yaz64(r+144,d);
+    cs_sor("yasiyor",h+3072,r,7);
+    kg_yaz64(r+24,2); cs_sor("uyuyor",h+3072,r,7);
+    kg_yaz64(r+24,4); cs_sor("bitmis",h+3072,r,7);
+    cs_sor("yok",h+3072,r,8);
+    // 200000 saniyelik işlemci süresi: tik * 1000000 işaretli 64 biti aşar.
+    değişken p: tam64 = kg_kul_min() + 4096;
+    kg_yaz64(r+48,200000*kz_cntfrq());
+    cs_de("liste",ael_liste(p,256+8)); cs_de("sure",kg_oku64(p+104));
+    cs_de("birghz",kz_mikrosaniye(9200000000000000001,1000000000));
+    cs_de("yarimmhz",kz_mikrosaniye(625000001,62500000));
+    cs_de("yavas",kz_mikrosaniye(750000,500000));
+    değişken f: tam64 = kz_cntfrq();
+    cs_de("frekans",f);
+    // Kesirli MHz'te bir saniyelik açılışta bile fark milisaniyelerdir.
+    değişken bas: tam64 = kgic_sayac(); iken kgic_sayac()-bas < f { }
+    // Konak vCPU'yu çağrının ortasında durdurursa iki sınır açılır ve yanlış saat arada kalır. Dar çifti bekle.
+    değişken once: tam64 = 0; değişken sonra: tam64 = f; değişken k: tam64 = 0; değişken tur: tam32 = 0;
+    iken sonra-once > 1000 ve tur < 1000 {
+        once = kz_mikrosaniye(kgic_sayac(),f);
+        k = av_islemci_kaydi(0,p,80);
+        sonra = kz_mikrosaniye(kgic_sayac(),f);
+        tur = tur + 1;
+    }
+    cs_de("kayit",k);
+    değişken v: tam64 = kg_oku64(p+64);
+    eğer sonra-once <= 1000 ve v>=once ve v<=sonra { cs_de("saat",1); } değilse { cs_de("saat",v-once); }
+    cs_de("kayitdisi",av_islemci_kaydi(av_islemci_sayisi(),p,80));
+    // Onarım yoksa bu yükleme pencerenin dışına sonsuz yazar, o yüzden en sondadır.
+    cs_elf("sarar",64,512,KMMU_OZEL_VA+4096,16,9223372036854775807);
+}

@@ -1,0 +1,27 @@
+çıplak işlev cs_hazirla() -> mantıksal {
+    kem_platform_kur();
+    güvensiz { bm_cevrim_us = microvm_tsc_olc(); }
+    // Kullanıcı penceresi ve hemen ardındaki 2 MiB, iki ayrı alanın sayfalarıdır.
+    değişken a: tam64 = kmmu_as_olustur(3);
+    değişken b: tam64 = kmmu_as_olustur(4);
+    eğer a == 0 veya b == 0 { ver yanlış; }
+    kxm_y64(a+8192+(KMMU_OZEL_IDX+1)*8,b+12288+3);
+    kmmu_as_gec(a);
+    ver doğru;
+}
+çıplak işlev cs_sor(ad: metin,durum: tam64,pid: tam64) {
+    kxm_y64(kxs_baglam(2)+KXS_DURUM_OFS,durum);
+    cs_de(ad,kxs_hizmet(14,pid,0,0));
+}
+çıplak işlev cs_mimari() {
+    kxs_pid = 5;
+    kxm_y64(kxs_baglam(2)+KXS_PID_OFS,7);
+    cs_sor("kendisi",KXS_KOSUYOR,5);
+    cs_sor("hazir",KXS_HAZIR,7);
+    cs_sor("uyuyor",KXS_UYUYOR,7);
+    cs_sor("durdu",KXS_DURDU,7);
+    cs_sor("bitti",KXS_BITTI,7);
+    cs_sor("olduruldu",KXS_OLDURULDU,7);
+    cs_sor("yok",KXS_HAZIR,8);
+    cs_sor("bosyuva",KXS_BOS,7);
+}

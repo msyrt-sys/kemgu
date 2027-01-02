@@ -19,6 +19,10 @@ Birinci konsol etkin. Boru, tek sözcüğü sayaca aktarır. Bu imajda
 sayaç hazırdır. `ayir` bağlı bir 9P paylaşımını ayırır. Bu denemede
 paylaşım olmadığı için son satır beklenen hatadır.
 
+`ayir /mnt/<ad>`, `bagla` ile eklediğin tek bağı kaldırır. Ad yoksa ya da
+bir program oradaki dosyayı açık tutuyorsa hata verir, hiçbir bağ değişmez.
+Adsız `ayir` kök dahil bütün bağları kaldırır ve makineyi durdurur.
+
 ARM64 seri konsolunda Yukarı ok, Tab ve geçmiş araması yok.
 Geri silme tek bayt siler. Türkçe bir harfi düzeltmek için
 Ctrl+C ile satırı iptal edip yeniden yaz. İki seri kabukta da

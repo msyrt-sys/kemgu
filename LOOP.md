@@ -8137,3 +8137,36 @@
   Betikte aynı biçim D-1831 ile reddedilir. Yol: aynı denetimi etkileşimli satıra da sormak (x86 masaüstü ELF'inin boy payı 31 KiB).
 - [ ] **G848 [K]:** `calistir_gunluk_omur127` (yalnız `test_dayaniklilik`) tabanda da kırmızı: ilk tur terminale 13 satır yazar, sınama 27 satırın dolduğunu varsayıp
   `Tur temiz`i en altta arar. `eb4802353` ağacında aynı yerde düştüğü ölçüldü; ürün davranışı doğru, beklenen konum yanlış.
+
+### D-1810 (02.01.2027) Çekirdek sınırları: eski dosya çağrıları, boş tampon, disk ELF'i, mikrosaniye
+- **17/18 (x86 ve ARM eski görevleri):** 17 sınırsız boy yazıyor, 18 o boyu dönüp sonlandırıcıyı `tampon+boy`a koyuyordu. 4000 baytlık
+  dosya kullanıcı penceresinin ardındaki 3.489 baytı değiştirdi. Artık 511 bayttan uzun içerik diske değmeden −1 alır. MiniFS yazarken ve
+  okurken boyu 0..512 ile sınırlar, böylece bozuk inode da çağırana ulaşmaz.
+- **Boş tampon:** `kg_user_yaz_ptr_gecerli` sıfır boyu ve pencere sonunu kabul ediyor, 26 orada yine bir NUL yazıyordu. Denetim artık
+  `boy > son - p` biçimindedir, boş boy ret alır.
+- **`kelf_yukle`:** `rel + msz` sarınca 2 MiB sınırı geçiliyordu, artık `msz > 2 MiB - rel`. Eksi dosya boyu da ret alır.
+- **G820 (aynı yerde bulundu, kapandı):** eksi `p_offset` ya da `e_phoff`, disk tamponunun önündeki çekirdek belleğini okuyup süreç sayfasına
+  kopyalıyordu. Okunamayan program başlığı da sessizce atlanıyor, eksik program çalışıyordu. Üçü de yüklemeyi reddeder.
+- **Zaman (ARM64):** `tik*1000000/hz` 1 GHz'te 2,6 saatlik işlemci süresinde sarıyordu, 94 numaralı çağrı 62,5 MHz'i 62'ye yuvarlayıp yüzde 0,8 hızlı
+  sayıyordu. İkisi de `kz_mikrosaniye` kullanır (tam saniye ve kalan ayrı çarpılır).
+- **Kanıt:** `calistir_bm_arm_sinir` (63 satır, 16 bozma), `calistir_bm_x86_sinir` (47 satır, 9 bozma). Konuk üretim çekirdeğine eklenir.
+### D-1811 (02.01.2027) Sistem çağrısı 14 iki mimaride aynı yanıtı verir
+- x86_64 kendisi dışındaki her sürece 1 (bitmiş) diyordu. ARM64 bitmiş ama çıkış kodu alınmamış çocuğa 0 (canlı) diyordu. Belge doğruydu:
+  yaşayan 0, bitmiş ya da olmayan 1. Aynı iki kapı her durumu ayrı sorar.
+### D-1812 (02.01.2027) Sinyalle ölen sürecin eşitleme hatası yutulmaz
+- Sinyal işleyicisi kurulamayan (yığını geçersiz) süreci çekirdek sonlandırır. O yolda `ks_sinyalle_sonlandir` dönüşü atılıyor, yarım kalan
+  yazma konsola hiç çıkmıyordu. Başlatılamayan boru aşamasında da aynı kalıp vardı. Bütün yollar `ks_esitleme_bildir` kullanır.
+- **Kanıt:** `disk_hata_kahin.py --esitleme` (`calistir_bm_x86_disk_hata` içinde): USB'de bir dizin sektörüne kalıcı EIO, `oldur -KULLANICI1`.
+### D-1813 (02.01.2027) ARM64 borusu 4096 bayta kadar yazıyı bölmez
+- `afd_boru_bayt` boşluk kadar yazıp kısa dönüyordu. `bul` satırı ortadan kesip 2 ile çıkıyor, `kedi` 5 ile çıkabiliyordu. Artık yer
+  açılana dek bekler (x86_64 ile aynı). Daha büyük yazı sığdığı kadar gider, okuyan giderse −32 döner.
+- `kedi` ve `bul` kısa dönüşte kalanı da yazar (`kag_hepsini_yaz`).
+### D-1814 (02.01.2027) ARM64 yazma akışında son, akıştaki boydur
+- `sis_konumla(fd,0,2)` diskteki eski boyu veriyordu: 1000 bayt yazdıktan sonra 0 dönüyor, sonraki yazı dosyanın başını eziyordu.
+### D-1815 (02.01.2027) ARM64 `ayir <ad>` yalnız o bağı kaldırır
+- `/paylasim` dışındaki her ad, yazım hatası da, bütün bağları kaldırıp kabuğu bitiriyor ve makineyi durduruyordu. Artık yalnız `bagla` ile
+  eklenen `/mnt/<ad>` kalkar. Bilinmeyen ad ve açık dosyası olan bağ hata alır, hiçbir bağ değişmez. Adsız biçim eskisi gibidir.
+### D-1816 (02.01.2027) G821: ARM64'te boruyu bekleyen ebeveyn hazır çocuğu bir tık uyutuyordu (bulundu, kapandı)
+- Sıra payı ebeveyndeyken başlayan bekleyiş "iş yok" sayılıyor, çekirdek çocuk hazırken 10 ms uyuyordu. Boruda saniyede yaklaşık 100 kısa yazı
+  geçiyordu (`bul` 700 satırda 60 saniyeyi aşıyordu). Yeni başlayan bekleyiş bir tur daha döndürür, yinelenen bekleyiş yine uyutur.
+- **Kanıt (D-1813..D-1816):** `calistir_arm_boru_ayir`: gerçek kabuk, `kedi`, `bul`, ext2 bağları ve onarımları geri alan 7 bozma.

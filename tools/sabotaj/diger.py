@@ -133,6 +133,20 @@ def tablolar():
             for x in satir.elts[1].elts:
                 yield s.kalip(x, hedef, *x.elts, kapi=f"calistir_bm_{mimari}_gorev_bellek",
                               bolum="tahliye" if satir.elts[0].value == "DONGU" else "")
+    s = Sinama("tests/qemu/cekirdek_sinir_kahin.py")
+    tablo, = (x.value for x in s.agac.body if isinstance(x, ast.Assign)
+              and ast.unparse(x.targets[0]) == "BOZMA")
+    for satir in tablo.values:
+        for mimari, hedef in [("arm", ARM), ("x86", "build/kem_os_x86_comb.kem")]:
+            if mimari in deger(satir.elts[0], {}):
+                for x in satir.elts[2].elts:
+                    yield s.kalip(x, hedef, *x.elts, kapi=f"calistir_bm_{mimari}_sinir")
+    s = Sinama("tests/qemu/arm_vfs_kahin.py", "calistir_arm_boru_ayir")
+    tablo, = (x.value for x in s.agac.body if isinstance(x, ast.Assign)
+              and ast.unparse(x.targets[0]) == "BOZMA")
+    for satir in tablo.values:
+        for x in satir.elts[1].elts:
+            yield s.kalip(x, ARM, *x.elts)
     s = Sinama("tests/qemu/yigin102.py", "calistir_arm_yigin102")
     yield from s.ciftler(ARM)
 

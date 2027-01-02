@@ -4,6 +4,10 @@ kullan stdlib::regex::{ Regex, derle, eslesir };
 
 yapı BulDesen { aranan: metin; hazir: mantıksal; kodlar: Dizi<tam32>; on_ek: Dizi<tam32>; katla: mantıksal; ifade: seçimlik<Regex>; }
 
+işlev bul_metin(s: metin) -> mantıksal {
+    değişken n: tam64=metin_uzunluk(s) olarak tam64;
+    ver kag_hepsini_yaz(1,sis_metin_adres(s),n)==n;
+}
 işlev bul_esles(d: &değişken BulDesen,satir: tam64,boy: tam32) -> mantıksal {
     eşleş d.ifade {
         değer(r) => { değişken rx: Regex = r; ver eslesir(&değişken rx,sis_dize(satir)); }
@@ -68,8 +72,8 @@ işlev bul_oku(fd: tam64,yol: metin,desen: &değişken BulDesen,adli: mantıksal
             eğer b == 10 {
                 sis_bayt_koy(satir+boy,0);
                 eğer bul_esles(desen,satir,boy olarak tam32) {
-                    eğer adli { eğer sis_metin(yol) < 0 veya sis_bayt_yaz(1,58) != 1 { ver -1; } }
-                    eğer sis_metin(tam_metin(sira)) < 0 veya sis_bayt_yaz(1,58) != 1 veya sis_yaz(1,satir,boy) != boy veya sis_bayt_yaz(1,10) != 1 { ver -1; }
+                    eğer adli { eğer değil bul_metin(yol) veya sis_bayt_yaz(1,58) != 1 { ver -1; } }
+                    eğer değil bul_metin(tam_metin(sira)) veya sis_bayt_yaz(1,58) != 1 veya kag_hepsini_yaz(1,satir,boy) != boy veya sis_bayt_yaz(1,10) != 1 { ver -1; }
                     adet=adet+1;
                     eğer sinir>0 ve adet>=sinir { ver adet; }
                 }

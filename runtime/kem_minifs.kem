@@ -34,6 +34,7 @@ sabit MFS_DATA_BLK: tam64  = 2;
 // dosya oluştur+yaz. İÇERİK ZATEN vq_data'da (caller doldurur, `boyut` bayt).
 // ad = 4 harf (a0..a3). Sıra: içerik→blk2, inode→blk1, superblock sayaç++.
 çıplak işlev mfs_dosya_yaz(base: tam64, a0: dtam8, a1: dtam8, a2: dtam8, a3: dtam8, boyut: tam32) -> tam32 {
+    eğer boyut < 0 veya boyut > 512 { ver 0 - 4; }   // [D-1810] tek veri bloğu, diske değmeden
     // 1. içerik (vq_data) → data blok.
     eğer vblk_yaz(base, MFS_DATA_BLK) != 0 { ver 0 - 1; }
     // 2. inode kur (vq_data'yı yeniden kullan) → blk1.
@@ -68,6 +69,7 @@ sabit MFS_DATA_BLK: tam64  = 2;
         + ((vblk_data_oku(17) olarak tam32) * 256)
         + ((vblk_data_oku(18) olarak tam32) * 65536)
         + ((vblk_data_oku(19) olarak tam32) * 16777216);
+    eğer boyut < 0 veya boyut > 512 { ver 0 - 7; }              // [D-1810] bozuk inode
     değişken vblok: tam64 = vblk_data_oku(20) olarak tam64;     // inode INDIRECTION
     eğer vblk_oku(base, vblok) != 0 { ver 0 - 6; }              // veri_blok'tan içerik → vq_data
     ver boyut;
