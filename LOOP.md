@@ -7217,7 +7217,7 @@
   Tip her katta birkaç kipte sorulduğundan dizi, tekli ve ikili de belleklidir (`tam_dogal`, `tn_bellekli`); belleksiz `[[..bir()..]]` 20 katta 20 GB istiyordu (`sinir.py` `ic_dizi40`, `ic_yapi40`).
 - 2026-12-28 D-1351 (YANLIŞ RET, eski): eksi ile literali tek değerdir: bağlamsız `-2147483648` tam32 (tam64 sayılıyordu). DT-TIP-002 cümlesi tamamlandı; `inceleme/10/p18` eski kurala göre yazılmıştı, `m32` tam32 oldu. `tc203_03`, `cg_eksi_literal`.
 - 2026-12-28 D-1352 (SESSİZ YANLIŞ, eski; G358'in ilk maddesi): argümansız `X: Cv` sınırında T parametreye ya da dönüşe gömülüyse (`b: Dizi<T>`, `-> Dizi<T>`) T'nin yerindeki tip çağrıda `uygula Cv<..>`dan sorulur. `tc203_04`, `cg_gomulu_sinir`.
-- [ ] G398 [S] (YANLIŞ RET, eski, gürültülü; G385'in kalanı): `&G<Dizi<tam64>> = krg(&G { v: [-42, 8589934599] })` T013 (iç dizi beklenen tipi almıyor); `R { x: &G { v: 42 } }.x.c()` (`uygula Cv<tam64> için G<tam64>`) denetimden geçip üretimde "metot alicinin tipi icin yazilmamis" der, denetleyicide T030 olmalı.
+- [x] (✓ D-1945) G398 [S] (YANLIŞ RET, eski, gürültülü; G385'in kalanı): `&G<Dizi<tam64>> = krg(&G { v: [-42, 8589934599] })` T013 (iç dizi beklenen tipi almıyor); `R { x: &G { v: 42 } }.x.c()` (`uygula Cv<tam64> için G<tam64>`) denetimden geçip üretimde "metot alicinin tipi icin yazilmamis" der, denetleyicide T030 olmalı.
 - [x] (✓ D-1801'de ölçüldü: `değişken x = -9223372036854775809;` T043) G399 [S] (YANLIŞ KABUL, eski): bağlamsız `x = -9223372036854775809` hiçbir tamsayı tipine sığmaz ama kabul edilir; büyüklüğü dtam64 sayılıyor. T043 olmalı.
 - [ ] G400 [S] (DERLEYİCİ PANİĞİ, eski): `(|| { ver kim((|| { ver kim(bir()); })()); })()` denetimden geçer, üretici `dizi sınır ihlali` ile durur; tek katlısı D-1349 ile düzeldi.
 - 2026-12-29 D-1385 (ARM64 seri, eski): çekirdek PL011'in 16 baytlık alma tamponunu açmıyordu; ön planda okumayan program koşarken tıkta 1 bayt alınıyordu.
@@ -7247,11 +7247,11 @@
 - 2026-12-29 D-1388 (SESSİZ yanlış değer, eski): keşif, işlev DEĞERİ çağrısının ve `dizi_ekle`/`dizi_yaz`ın argümanına yayımın verdiği tip bağlamını vermiyordu. `g(krg(&G { v: -42 }))` (g kapanış) `krg$i32`yi kaydediyor, yayım 4 baytlık yerden 8 bayt okuyordu. İki geçiş artık aynı işlevi çağırır (`yerlesik_arg_bagla`, `deger_cagri_imzasi`).
 - 2026-12-29 D-1389 (ölçüm aracı): `bolge_yonlendirme`nin sayımı D-1371'in `kdl_bolge_ayir(ptr null, 1)` panik çağrılarını tahsis sayıyordu. Panik sayılmaz; hapsedilmiş tahsisin, aynı işlevde `kdl_bolge_serbest` ile bırakılan bölgede olduğu ayrıca sınanır.
 - 2026-12-29 D-1390 (dil tanımı): `sorular134` S13 artık geçerli program. Kural kaybolmadı; D-1351 (DT-TIP-002.06) işlecin altındaki literali bağlamla tipler, `tc203_03` bunu sınıyor.
-- [ ] G411 [S] (YANLIŞ RET, eski): `&G { v: -42 }` işlev değerinin argümanıyken T001 (`|p: &G<tam64>|`, `fs[0](..)`, `k.f(..)`, `h = g; h(..)`); `krg(&G { v: -42 })` ile geçer.
+- [x] (✓ D-1938) G411 [S] (YANLIŞ RET, eski): `&G { v: -42 }` işlev değerinin argümanıyken T001 (`|p: &G<tam64>|`, `fs[0](..)`, `k.f(..)`, `h = g; h(..)`); `krg(&G { v: -42 })` ile geçer.
 - [x] (✓ D-1746) G412 [S] (GEÇERSİZ IR ve SESSİZ yanlış değer, eski; 114'te de var): hemen çağrılan kapanışın gövdesi `bir()`li kurucuysa beklenen tip gövdeye inmez. `m: G<tam64> = (|| G { v: bir(), s: 9 })()` ve `değer(bir())`, `[bir()]` geçersiz IR; `d: Dizi<&G<tam64>> = [(|| kim(&G { v: bir(), s: 9 }))()]` yanlış değer okur.
 - [x] (✓ D-1392) G413 [S] (YANLIŞ RET, eski): `c: seçimlik<Dizi<Kutu<dtam64>>> = değer([Kutu { v: 0 }, Kutu { v: 3277338514318600375 }])` T043; tek öğeli dizi ve `Kutu { v: [..] }` geçer (`uretken --tohum 2349`, `50096`).
-- [ ] G414 [T] (üretici kusuru): `uretken --karma --red --tohum 1667` ihlali, bütün kolları `ver` eden `eşleş`ten sonraya, ölü koda koyuyor; denetleyici orada L002 vermez, üretken bunu KABUL sayar.
-- [ ] G415 [S] (YANLIŞ RET, eski): genel sabitin kapanışında `eşleş` deseninin bağladığı `b` (yapının tam32 alanı) için `b olarak tam64` E003 alıyor; aynı modülde `b: tekkez<T>` parametreli bir işlev var, ada göre onun tipi bulunuyor olabilir (kök ölçülmedi; `uretken --karma --tohum 40131`).
+- [x] (✓ üreticide, codex221 yaması) G414 [T] (üretici kusuru): `uretken --karma --red --tohum 1667` ihlali, bütün kolları `ver` eden `eşleş`ten sonraya, ölü koda koyuyor; denetleyici orada L002 vermez, üretken bunu KABUL sayar.
+- [x] (✓ D-1939) G415 [S] (YANLIŞ RET, eski): genel sabitin kapanışında `eşleş` deseninin bağladığı `b` (yapının tam32 alanı) için `b olarak tam64` E003 alıyor; aynı modülde `b: tekkez<T>` parametreli bir işlev var, ada göre onun tipi bulunuyor olabilir (kök ölçülmedi; `uretken --karma --tohum 40131`).
 - 2026-12-29 D-1391 (güvenlik, YANLIŞ KABUL; paket 115 incelemesi): bağlamı dizgiye sığmayan dizi literalinin öğeleri sorulmuyordu. Öğesi `seçimlik`/`sonuç` olan dizi (`iki([hiç, değer(195)], oo)`), `&` altındaki literal ve çeşit yükü artık düğüm bağlamıyla öğe öğe denetlenir; `iki([om], [ob])` 114'te de sessizce geçiyordu. 5262 biçimlik aile taramasında yanlış kabul 274'ten 0'a, yanlış ret 20'den 0'a indi. `f(&[])` somut parametrede geçerli. Örnekler `tc216_03`, `cg_ic_baglam`; dokuz kural bozması kırmızı. Tek argümanlı çağrıda, literalde dizi yoksa kanıt sorgusu yapılmaz (`calistir_kucuk142`nin iş sınırı: 128 kat `ca`da 66674 → 61907, `krg`de 18152 → 4535).
 - 2026-12-29 D-1392 (YANLIŞ RET; G413): `değer`/`tamam`/`hata` yükündeki dizi literali beklenen öğe tipini tip düğümünden alır; `değer([Kutu { v: 0 }, Kutu { v: 3277338514318600375 }])` T043 alıyordu.
 - 2026-12-29 D-1393 (YANLIŞ RET; D-1377 ile doğmuştu): kaçış çözümlemesi, argümanın kendisinden çıkmayan tip terimini (`hata("")`, `|a| tamam(q)`) çağrının verdiği tiple tamamlar. Bilinmeyen terim "kapanış taşıyabilir" sayıldığı için `f(hata(""), |a| tamam(q))` G006 alıyordu (`uretken --karma --tohum 5001050`, `6000637`). Kaçan ikizler G006 kalır: `tc216_04`, `tc216_05`.
@@ -7267,12 +7267,12 @@
 - 2026-12-29 D-1397 (YANLIŞ KABUL, eski): yöntemin gövde ve sınır soruları argümanlardan sonra sorulur; U'yu kapanışın dönüşü bağlıyorsa (`n.kf(|| s)`, `<U: Say>` ile `n.sk(|| 5)`) sorulmuyordu. `tc217_07/08`.
 - 2026-12-29 D-1398 (YANLIŞ RET, eski): öteki argümanların bağlamadığı terimi literalin kendisi verir: `ok([hata("e"), tamam([1, 8589934592])], dx)` T013, `tamam([])` T014 alıyordu. `tc217_05/06`.
   Ölçü (D-1394…D-1398): izlenen 5222 dosyada `--check` yalnız G324'ün üç dosyasında değişti, geçerli → ret 0; iki birleşik çekirdek aynı. Sekiz kural bozması kırmızı.
-- [ ] G418 [S] (YANLIŞ RET, eski): öteki kolu kullanıcı tipi olan `sonuç<Dizi<tam64>, Ku<tam32>>` yerine `tamam([1, 8589934592])` T013 (bildirim dışı bütün yerler: argüman, `ver`, atama, alan, dizi öğesi, kapanış).
-- [ ] G419 [S] (YANLIŞ RET, eski): generic çeşit ve yapı yükündeki dizi, bağlamı öteki argümandan ya da alandan almıyor: `iki(Ck::V([1, 8589934592]), c64)` T013, `Ck::V([])` T014, `K2 { a: değer([1, 8589934592]), b: od64 }` T013.
-- [ ] G420 [S] (YANLIŞ RET, eski): `r: &Dizi<tam64> = &[1, 8589934592]` ve aynı tipte alan T013; `iki([1], [2147483648])` T043.
-- [ ] G421 [S] (YANLIŞ RET, eski; G417 ile aynı kök olabilir, ölçülmedi): `cag(|| [1, 8589934592], d64)` T001 + T013, `cag(|| [], d64)` T014: kapanışın gövdesi öteki argümandan bağlam almıyor.
-- [ ] G422 [S] (GEÇERSİZ IR, eski, gürültülü): alanı belirsiz generic yapı literalinde üretici öteki terimleri de düşürüyor: `p1(Cift { a: 1, b: hiç }, os)` denetimden geçer, clang reddeder. `b: []` bu yüzden bilerek T014 (`arg_beklenen_tam`).
-- [ ] G423 [S] (YANLIŞ RET, eski): bağlamsız `[tamam(1), hata("e"), hata("f")]`, `[[], [1], [2]]` T014; sonraki öğeler tipi tamamlıyor ama T014 ilk öğeye bakıyor.
+- [x] (✓ D-1945) G418 [S] (YANLIŞ RET, eski): öteki kolu kullanıcı tipi olan `sonuç<Dizi<tam64>, Ku<tam32>>` yerine `tamam([1, 8589934592])` T013 (bildirim dışı bütün yerler: argüman, `ver`, atama, alan, dizi öğesi, kapanış).
+- [x] (✓ D-1945) G419 [S] (YANLIŞ RET, eski): generic çeşit ve yapı yükündeki dizi, bağlamı öteki argümandan ya da alandan almıyor: `iki(Ck::V([1, 8589934592]), c64)` T013, `Ck::V([])` T014, `K2 { a: değer([1, 8589934592]), b: od64 }` T013.
+- [ ] G420 [S] (YANLIŞ RET, eski): `r: &Dizi<tam64> = &[1, 8589934592]` ve aynı tipte alan T013; `iki([1], [2147483648])` T043. İlk yarısı (`&[..]`) kapandı: D-1945. İkincisi için önerilen yama alınmadı: `değişken x: tam32 = iki([1], [4294967301])` kabul edilip 5 oluyordu (D-1943, `tc1943_01`).
+- [x] (✓ D-1945) G421 [S] (YANLIŞ RET, eski; G417 ile aynı kök olabilir, ölçülmedi): `cag(|| [1, 8589934592], d64)` T001 + T013, `cag(|| [], d64)` T014: kapanışın gövdesi öteki argümandan bağlam almıyor.
+- [x] (✓ D-1944) G422 [S] (GEÇERSİZ IR, eski, gürültülü): alanı belirsiz generic yapı literalinde üretici öteki terimleri de düşürüyor: `p1(Cift { a: 1, b: hiç }, os)` denetimden geçer, clang reddeder. `b: []` bu yüzden bilerek T014 (`arg_beklenen_tam`).
+- [ ] G423 [S] (YANLIŞ RET, eski): bağlamsız `[tamam(1), hata("e"), hata("f")]`, `[[], [1], [2]]` T014; sonraki öğeler tipi tamamlıyor ama T014 ilk öğeye bakıyor. `[[], [1]]` kapandı: D-1948. `[tamam(1), hata("e")]` G931.
 - [ ] G424 [S] (YANLIŞ RET, eski): `uretken --karma --tohum 720042`, `720158`, `721276` geçerli programda G006 (`dizi_ekle(kendin.tu, tk1::goz(kendin.tu, 1, d))`; kapanış alan yöntem çağrısı).
 - [x] (✓ D-1391 sonrası `1b2c3930`, `7c4f7dd7`; sınırlar yeniden ölçüldü) G425 [S] (HIZ; KIRMIZI KAPI, paket 115 tabanında da var): `calistir_kucuk142` `ca 128`de düşüyor: `tam_dogal_ic` 66674, sınır 64000; 32/64/128'de 8336/22709/66674, doğrusaldan hızlı.
   Taban `4bd49838` aynı sayıları verir. Kapı orada durduğu için `krg` ölçülmüyor; o da tabanda sınır dışı (128'de 18152, sınır 5760; düğüm başına 45, sınır 30). D-1394…D-1398 `krg`yi 20533 ve 50 yaptı
@@ -7294,7 +7294,7 @@
 - 2026-12-29 D-1407 (SESSİZ yanlış sonuç ve geçersiz IR, eski): `&metin`, `&` sayı ve yüksüz çeşide `&` sınanırken gösterilen değer yüklenmiyordu. D-1408: ilk kolu ad ya da `_` olan `eşleş` vektörü de alır. `cg_desen_basvuru`.
 - 2026-12-29 D-1409 (geçersiz IR, eski): kesirli literal deseni sınanan tipe sığmalı (T043). D-1410: `eşleş tamam(42)`de tipi belirsiz öteki yük kullanılıyorsa T014; kullanılmıyorsa eskisi gibi geçerli. G81 kapandı. D-1411 (YANLIŞ RET): `boş` kolu `boş` tipini kapsar. `tc218_09/10`.
 - [ ] G426 [S] (YANLIŞ RET, eski): `y: &yetki<Bellek>` parametresinde `eşleş y { _ => { .. } }` CP005 ve CP006 alıyor; ödünç değer `_` ile atılmış sayılıyor (`g22/p31`). `t: &tekkez<tam32>` için `x =>` kolu L001 alıyor (`p32`), ama `bak(&t)` zaten L004.
-- [ ] G427 [S] (tanı kalitesi, eski): bağlamsız `eşleş C::B { .. }` (generic çeşit) T014 yerine desende T001 veriyor (`g22/p23`); ifade konumundaki `eşleş` P046 yerine P010 (`p27`).
+- [ ] G427 [S] (tanı kalitesi, eski): bağlamsız `eşleş C::B { .. }` (generic çeşit) T014 yerine desende T001 veriyor (`g22/p23`); ifade konumundaki `eşleş` P046 yerine P010 (`p27`). Önerilen yama alınmadı: `eşleş C::B { C::A(v) => {} C::B => {} }` bugün geçerli (tam32 varsayımı, G481), yama T014 yapıyordu. `eşleş` iletisi de artık P046'dan açık.
 - 2026-12-29 Geniş sürücü takımı: `calistir_x86_sabotaj100` ve `calistir_sabotaj107`nin bozma kalıpları dalga 139'un menü ve terminal çizimine göre yenilendi;
   takım G6'da 6 dakikada koştu, başka kırmızı yok.
 - 2026-12-29 PR #588 CI kırmızıları (Linux): `ekran100` modeli Pillow istiyordu, standart kütüphaneye indi (üç kipte çıktı aynı); `gunluk127` QEMU'suz konakta öteki masaüstü
@@ -7362,11 +7362,11 @@
 - 2026-12-29 D-1529 (SESSİZ yanlış sonuç, eski): generic çeşitte `tekkez<T>` yükü 32 bit yer alıyordu (tam64 kırpılıyor, metin ve yapı derlenmiyordu). `cg_tekkez_yuk_generic`. D-1530 (bozuk IR, eski): `boş` yükü bir yerde `i8`, `T = boş` örneğinde `i32`ydi; her yerde `i32` (D-426'nın C aynası kalktı). `cg_bos_yuk_generic`. D-1531 (derleyici çöküyor ya da bitmiyor, eski): `B<T> { x: Kutu<B<T>>; }` kaydı kendine dönüyordu; argümanı büyüyen özyineleme çeşitsiz dosyada da T050. `cg_ozyineli_generic`, `tc224_07/08`.
 - 2026-12-29 D-1532 (YANLIŞ KABUL, bozuk IR, eski): `eşleş &tamam(42)`, `K::D(tamam(42))` ve adla bağlanan yükte söylenmemiş tipi bağlayan desen T014. `tc224_09/10/13`. D-1533 (YANLIŞ RET, eski): her değeri alan koldan sonraki kol T047 ve L005 hesabına giriyordu; kolsuz `eşleş v {}` vektörde derlenmiyordu. `cg_esles_kolsuz`, `tc224_11/12`.
 - 2026-12-29 D-1534 (YANLIŞ RET, eski; C165-003): `r: &tam64 = &37`, `f(&5)`, `&&5`, `&0.5` literali tam32/kesirli64 sayıp T001 veriyordu; `&` altındaki sayı artık gösterilen tipi alır, sığmayan T043. `tc200_03`ün 20. satırı (`alt(&6)`) eski yanlış reddi donduruyordu, `alt(&n)` oldu. `cg_basvuru_sayi`, `tc224_16`. D-1535 (YANLIŞ RET, eski; G442'nin bir parçası): `(*r).art()` ve `&değişken (*r).a` (`r: &değişken S`) T022 alıyordu; üretim de alıcının kopyasını değiştirecekti. `cg_deref_alici`, `tc224_17`.
-- [ ] G520 [S] (YANLIŞ RET, eski): bağlamsız `*(&bir())` denetimden geçer, üretim "`*` işleneninin gösterdiği tip bilinmiyor" der.
+- [x] (✓ D-1941) G520 [S] (YANLIŞ RET, eski): bağlamsız `*(&bir())` denetimden geçer, üretim "`*` işleneninin gösterdiği tip bilinmiyor" der.
 - [ ] G521 [karar]: kapanış içinde yakalanan sayıya (`n = n + 1`) yazmak kabul ediliyor, dıştaki `n` değişmez. Çağrılar arasında değer korunmalı mı, yazma reddedilmeli mi, tanım söylemiyor (g27 p19).
 - [ ] G522 [karar]: generic çeşit, yapı ve işlevde `sabitsüre<T>` CT006 alır; belirtim yalnız somut tipleri sayar. `T` örneklenirken mi sorulmalı (g28 p11)?
-- [ ] G523 [S] (YANLIŞ RET olabilir, eski): blok kapanışın `ver`leri birleştirilmiyor: `ver tamam(42)` ile `ver hata(99)` T014, `ver []` ile `ver [b]` T014, `ver 1` ile `ver b` (tam64) T020 (g28 p21-p23). Tanım blok kapanışın sonuç tipinin nasıl çıkarıldığını söylemiyor; işlev tipi yazılınca hepsi geçer.
-- [ ] G524 [S] (YANLIŞ RET, eski): `f: işlev() -> tam32 = || { iken doğru {} }` T001 alır, aynı gövdeli işlev geçerlidir (g28 p38). `değer(tamam(t))` kolundan sonra `_`, geride `tekkez` kalmasa da L001 alır (g28 p39): `lin_yakalayici` yalnız ilk katı sayar.
+- [x] (✓ D-1947) G523 [S] (YANLIŞ RET olabilir, eski): blok kapanışın `ver`leri birleştirilmiyor: `ver tamam(42)` ile `ver hata(99)` T014, `ver []` ile `ver [b]` T014, `ver 1` ile `ver b` (tam64) T020 (g28 p21-p23). Tanım blok kapanışın sonuç tipinin nasıl çıkarıldığını söylemiyor; işlev tipi yazılınca hepsi geçer.
+- [ ] G524 [S] (YANLIŞ RET, eski): `f: işlev() -> tam32 = || { iken doğru {} }` T001 alır, aynı gövdeli işlev geçerlidir (g28 p38). `değer(tamam(t))` kolundan sonra `_`, geride `tekkez` kalmasa da L001 alır (g28 p39): `lin_yakalayici` yalnız ilk katı sayar. İlk yarısı kapandı: D-1942. `_` yarısı açık.
 - [ ] G525 [karar]: desende eksi literal (`-1 =>`) P211 alır; "literal" eksi işlecini kapsamaz, işaretli tipte eksi değer ancak `eğer` ile sınanır (g28 p42).
 - [ ] G526 [karar]: `r: &K` üzerinden `güvensiz { r.p[0] = v; }` T022 alır, `p` ham işaretçi olsa da; salt okunurluk işaretçinin gösterdiğine geçmeli mi? G441 ile birlikte.
 - **29.12 · C166-007 ve G540:** `tests/girdi98/oturum.py` tek bildirime tek yanıt bekliyordu. Sunucu etkilenen öteki açık belgeleri de yayımladığı için (`4d4438326`) `KeyError: 'id'` ile düşüyordu; istemci artık beklediği belgenin tanısına kadar okuyup ötekileri kaydediyor.
@@ -7881,14 +7881,14 @@
 - **D-1752 (G792, veri yarışı):** `görev_başlat(|| d)` birleştirilince gelen dizi `d`nin kendisidir; ikinci ad olarak izlenmediği için iki görev aynı diziye yazabiliyordu. Kapanış
   nesnesi artık gövdesinin verebileceği ESKİ nesneleri taşır, `görev_birleştir` ve çağrı sonucu onlara bağlanır; gövdede kurulan dizi yenidir. Yan kazanç: `f = || kop(d); e = f()`
   artık yanlış reddedilmiyor. Kanıt: 16 ret biçimi, 42 dönen geçerli dosya, 14 sabotajın 14'ü kırmızı; 5.891 dosyada fark yalnız yeni örneklerde.
-- [ ] **G758 [M] (veri yarışı, eski; D-1752'nin kalanı):** gövdesi bilinmeyen işlevin sonucu görevde ikinci ad sayılmıyor: `görev_başlat(|| m::al(d))` (`al` argümanını döndürür),
+- [x] (✓ D-1934; kalanı G932) **G758 [M] (veri yarışı, eski; D-1752'nin kalanı):** gövdesi bilinmeyen işlevin sonucu görevde ikinci ad sayılmıyor: `görev_başlat(|| m::al(d))` (`al` argümanını döndürür),
   özyineleme ve parametreden ya da alandan gelen işlev değeri (`görev_başlat(s.f)`). Hepsini reddetmek geçerli `görev_başlat(|| m::kop(d))`yi (yeni dizi) de reddederdi. Yol: modül
   imzasıyla taşınan "sonuç hangi parametreye ulaşabilir" özeti.
 - **D-1753 (G791, tüketilmiş değeri okuyan kapanış):** `f = || p.bak(); imha(p); f()` kabul ediliyordu (yetkide CP005 yoktu). Kapanış, tüketmeden andığı lineer bağlamalara bağlanır
   (`ob_*`); bağ ad, yapı alanı, dizi öğesi, desen, `için`, görev ve döngünün ertesi turu boyunca izlenir. Ölü kapanışı çağırmak, çağıran işleve vermek ya da döndürmek L002. Yeni dil
   kuralı yok: DT-BEL-002 eski adın metodunu zaten yasaklıyor. Ölü kapanışın yanındaki alan ve öğe okunabilir; `p` yeniden dolunca yeni kapanış geçerlidir. Kanıt: 34 ret biçimi, 42
   dönen geçerli dosya, 37 sabotajın 37'si kırmızı; 5.893 dosyada fark yalnız yeni örneklerde, iki çekirdeğin IR'ı aynı. İç blokta yapılan tam atama eski bağı silmez (tutucu ret).
-- [ ] **G772 [S] (eski; D-1753'ün kalanı):** ölü kapanış taşıyan YAPI, gövdesi görünmeyen (başka modüldeki) işleve verilirse sorulmuyor: `m::kos(s)`, `kos(s) { ver (s.f)(); }`. Hepsini
+- [x] (✓ D-1933) **G772 [S] (eski; D-1753'ün kalanı):** ölü kapanış taşıyan YAPI, gövdesi görünmeyen (başka modüldeki) işleve verilirse sorulmuyor: `m::kos(s)`, `kos(s) { ver (s.f)(); }`. Hepsini
   reddetmek yalnız `s.n` okuyan `m::oku(s)`yi de reddederdi. Yol: G758'teki modül özeti.
 - [x] **G756 → D-1900 (yetki, eski; kalanı G892):** kısmi taşımadan sonra metot çağrısı sorulmuyor: `geri_al(p.y); p.bak()`, `bak` `kendin.y`yi kullanıyorsa geri alınmış yetkiyle bölge alınıyor (koşar, 9).
   Yalnız `kendin.n` okuyan metot geçerlidir; ayrım için metot gövdesinin dokunduğu lineer alanlar gerekir. Aynı şeyi yakalayan kapanış da (`|| p.bak()`) bu yüzden kabul ediliyor.
@@ -8127,11 +8127,11 @@
   aktarılan ve `m::f` yazımlı tehlikeli eşleri G005/G006 (`tc1895_01`, `ana_d1895_red`). 5.710 dosyada eski ve yeni derleyici yalnız bu örneklerde, G286 ve G258 örneklerinde ayrılıyor. Ayırt edilemeyen üç ek kod silindi.
 - Üretken karma: aynı diziyi hem `&değişken a` hem `a` ile veren çağrı üretilmez (900654; T054 D-1725'e göre doğruydu). 900760 tek başına zaman aşımına düşmedi, 0 kusurlu.
 - G758 ve G772 yeniden üretildi, açık: ikisi de modül özeti ister (arayüz kaydı biçimi değişir); gövdesi görünen eşleri reddediliyor.
-- [ ] **G890 [S] (gürültülü):** çıkmayan terim kapanış argümanındaysa denetimden geçen program clang'da düşüyor: `f11(|d| C::K, doğru)` (`A` hiçbir yerden çıkmıyor). G422, G481 ailesi.
+- [x] (✓ D-1937) **G890 [S] (gürültülü):** çıkmayan terim kapanış argümanındaysa denetimden geçen program clang'da düşüyor: `f11(|d| C::K, doğru)` (`A` hiçbir yerden çıkmıyor). G422, G481 ailesi.
 - [ ] **G891 [S] (YANLIŞ RET, tutucu):** D-1897'nin dizi literali içindeki biçimi `[s2(|| k[0], q)]` hâlâ G006 alıyor;
   `&değişken` alıcıya kapanış argümanı da (üreticide `ACIK` `ref_kapanış`).
   `f5<T>(k: işlev() -> dtam32, d: Dizi<işlev(..) -> Y4<T>>, v: T) -> T` da: `T` taşıyan parametrede işlev var (üretken karma tohumu 7200045, 1 programda; eski derleyicide de ret).
-- [ ] **G892 [S] (yetki, D-1900'ün kalanı):** gövdesi başka modülde olan metot sorulmaz: `geri_al(p.y); p.bak()`, `P` içe aktarılmışsa. G758'teki modül özeti.
+- [x] (✓ D-1932) **G892 [S] (yetki, D-1900'ün kalanı):** gövdesi başka modülde olan metot sorulmaz: `geri_al(p.y); p.bak()`, `P` içe aktarılmışsa. G758'teki modül özeti.
 - **D-1830 · Kayıt ve taşımada veri kaybı (M7, M8, M9, M16, M17, T4, T5, T9):** kayıt eski dosyaya dokunmadan akışa yazar, yayın tek adımdır; dolu diskte
   eski sürüm aynen kalır. Geçici dosya + adlandırma seçilmedi: FAT'ta adlandırma kopyala-sil'dir, açıkta pencere bırakır. ARM64 `mv`/51/72 ext2'de gerçek
   adlandırmadır (kip, sahip, dizin ve boy korunur); bağlar arasında kip ve sahip taşınır, kaynak eşitlemeden sonra silinir. Ortak ilke: dolu hedef `var` (-17)
@@ -8257,3 +8257,22 @@
   beklenen yanıtı koşum sırasında `ssh-keygen -F`den alınır.
 - [ ] **G910 [K] (kod okuması):** `ssh_kex_sec_genis` tahmini KEX paketini sunucunun ilk adını SEÇİLEN adla karşılaştırarak atar, RFC 4253 §7 iki tarafın İLK adlarını karşılaştırır. Yalnız
   ecdsa sunan ve `first_kex_packet_follows` yollayan sunucuda el sıkışma kopar. OpenSSH bu biti yollamaz. Güvenlik etkisi yok.
+- **D-1930 · 02.01 · Opak `T` kabının takma adı ve sarmalı (KRİTİK, sessiz bellek hatası, eski):** `T` taşıyan kaba yerelin adresini ada bağlayarak, `&`, alan, dizi ya da
+  kurucu üzerinden koyan çağrı denetimden geçiyordu. Somut tipli eşi gibi G006 alır. 30 biçim, yerel ve modülden. Stdlib, kütüphane, örnekler ve derleyicide karar farkı yok.
+- **D-1931 · Kapanış parametresi üzerinden kaçış:** kapanış, dışındaki yerelin başvurusunu kendi parametresi olan kaba koyamaz (G006).
+- **D-1932 · Etki özeti (G892, yetki):** modülden gelen işlev ve metodun hangi parametre alanına dokunduğu ve neyi sakladığı özetlenir. Kaynaktan hesaplanır, arayüz dosyasında
+  `ETKI` satırıyla taşınır. Arayüz sürümü 2 oldu, eski `.kemi` yeniden üretilmelidir. Özet yoksa yanıt temkinlidir.
+- **D-1933 · Kapanış taşıyan yapı modül sınırında (G772):** `m::kos(s)` ölü kapanışı çağırıyorsa L002. Kapanışa dokunmayan çağrı (önceden yanlış ret) kabul.
+- **D-1934 · Sonuç özeti (G758, veri yarışı):** hangi argümanın sonuca aktığı özetlenir (`DONER`). `görev_başlat(|| m::al(d))` ve özyinelemeli biçimleri DRF001 ya da L002 alır.
+- [ ] **G932 [S] (veri yarışı, D-1934'ün kalanı):** argümanı öteki argümanın içine koyan çağrı (`doldur(y, d)`) sonuç özetinde izlenmez; `görev_başlat(s.f)`de `s` parametreyse
+  kapanışın nereden geldiği sorulmaz.
+- **D-1935 · `yapı T` adaşı:** içe aktarılan generic işlevin `T`si, buradaki aynı adlı yapı sanılıyordu (yanlış T020). Gerçek uyuşmazlık T020 kalır.
+- **D-1936 · `f(1, |x: tam32| hata(x))`:** kurucunun görünmeyen tarafı varsayılan tipti ve kanıt sayılıyordu (geçersiz IR). Artık beklenen tip ve öteki argümanlar tamamlar.
+- **D-1937 · G890:** kapanıştan çıkmayan tip parametresinde gövde, çağrılanın örneğiyle aynı tipten (tam32) kurulur. Varsayımın kendisi G481.
+- **D-1938…D-1948 · codex221 yamaları:** alınanlar G411 (D-1938), G415 (D-1939), G520 (D-1941), G524 (D-1942), G422 (D-1944), G418 (D-1945), G523 (D-1947, üretim kısmı D-1936 ile yeniden
+  yazıldı), G423 (D-1948) ve üretici G414. Alınmayanlar: G420 (D-1943), G427 ve G423-sonuc. `calistir_yama221` yalnız G423-sonuc'u dener, öteki örnekleri beklenen sonuçla koşar.
+- **D-1940 · Sabit kapanışında lineer parametre (sessiz kaçak, eski):** `sabit F: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| 1;` L001 almıyordu. G415 incelenirken bulundu.
+- [ ] **G930 [S] (YANLIŞ RET, eski, gürültülü):** geniş sayı literali generic sonucun tipini her yerde belirlemez: `r: tam64 = yal(&[1, 8589934599])` T001, `e: Li<tam64> = kc(|| Li { d: [1], a: 3 })`
+  T001, `p6(Cift { a: q, b: hiç }, Cift { a: 7, b: değer("m") }, k)` T001. Tipi yazılı ada bağlamak çalışır.
+- [ ] **G931 [karar]:** `[tamam(1), hata("e")]` iki kolu birlikte tamamlasın mı? `tc137_01` bugün bilerek T014 bekler. Kapanışın `ver`leri D-1947'den beri tamamlıyor. Yama hazır
+  (`docs/drivers/codex221_yamalar/G423-sonuc.patch`).
