@@ -1,0 +1,12 @@
+// Yerelin adresi generic sarmalayıcı, kapanış uygulayan işlev ve özellik yöntemi üzerinden kaçamaz: üçü de G006.
+yapı K<T> { v: T; }
+yapı N { a: tam32; }
+özellik V { işlev al(&kendin) -> &tam32; }
+uygula V için N { işlev al(&kendin) -> &tam32 { ver &kendin.a; } }
+işlev sar<T>(x: T) -> K<T> { ver K { v: x }; }
+işlev uy<T, U>(x: T, f: işlev(T) -> U) -> U { ver f(x); }
+işlev oku<T: V>(x: &T) -> &tam32 { ver x.al(); }
+işlev bir_() -> K<&tam32> { değişken n = 3; ver sar(sar(&n).v); }
+işlev iki_() -> &tam32 { değişken n = 3; ver uy(&n, |x: &tam32| x); }
+işlev uc_() -> &tam32 { değişken n = N { a: 3 }; ver oku(&n); }
+işlev main() -> tam32 { ver *bir_().v + *iki_() + *uc_(); }

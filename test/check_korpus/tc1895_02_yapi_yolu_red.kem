@@ -1,0 +1,15 @@
+// [D-1895] `S::f` (S: yapı) çağrısının tip parametreleri ve sınırları bilinmez: `a`, `b` yerelin adresini kaçırıyor, G006 kalır.
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı S { x: tam32; }
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+uygula S { işlev kacir<Z: Yap<Z>>(k: &N, z: &Z) -> Z { ver z.yap(k); } işlev duz<Z>(k: &N, z: Z) -> Z { ver z; } }
+yapı G<Z> { z: Z; }
+uygula<Z: Yap<Z>> G<Z> { işlev kac(k: &N, z: &Z) -> Z { ver z.yap(k); } }
+işlev ust<Z: Yap<Z>>(k: &N, z: &Z) -> Z { ver z.yap(k); }
+işlev a<Z: Yap<Z>>(z: &Z) -> Z { değişken n = N { v: 1 }; ver S::kacir(&n, z); }
+işlev b<Z: Yap<Z>>(z: &Z) -> Z { değişken n = N { v: 1 }; ver G::kac(&n, z); }
+işlev c<Z: Yap<Z>>(z: &Z) -> Z { değişken n = N { v: 1 }; ver ust(&n, z); }
+işlev d<Z>(z: Z) -> Z { değişken n = N { v: 1 }; ver S::duz(&n, z); }
+işlev main() -> tam32 { ver 42; }

@@ -1,0 +1,13 @@
+// [D-1935] Adaş `yapı T` varken de yanlış dönüş (T020) ve olmayan alan (T007) yakalanır.
+kullan d1935_m;
+yapı T { a: tam64; }
+işlev g(q: tam32) -> metin { değişken z = d1935_m::f(q); ver z; }
+işlev g1(q: tam32) -> T { değişken z = d1935_m::f(q); ver z; }
+işlev g2(q: T) -> tam32 { değişken z = d1935_m::f(q); ver z; }
+işlev g3(q: tam32) -> tam32 { değişken z = d1935_m::f(q); ver z.a olarak tam32; }
+işlev g4() -> tam32 { değişken z = d1935_m::q(); ver z.a; }
+işlev g5() -> T { değişken z = d1935_m::q(); ver z; }
+işlev g6() -> tam32 { ver d1935_m::q().yok; }
+işlev g7() -> tam32 { değişken z = d1935_m::q(); z.n = "a"; değişken w = [z]; ver w[0].yok; }
+işlev g8() { d1935_m::q().yok(1); }
+işlev main() -> tam32 { ver 42; }

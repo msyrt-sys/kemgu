@@ -182,6 +182,7 @@ stdlib::kilit	Kilit	yapı	stdlib/kilit.kem	belge yorumu	belgeler/kitaplik/kilit.
 stdlib::kilit	olustur	işlev	stdlib/kilit.kem	belge yorumu	belgeler/kitaplik/kilit.html#olustur	belgeler/kitaplik/kilit.html#ornek-1
 stdlib::kilit	kilitle	işlev	stdlib/kilit.kem	belge yorumu	belgeler/kitaplik/kilit.html#kilitle	belgeler/kitaplik/kilit.html#ornek-1
 stdlib::kilit	yok_et	işlev	stdlib/kilit.kem	belge yorumu	belgeler/kitaplik/kilit.html#yok_et	belgeler/kitaplik/kilit.html#ornek-1
+stdlib::kripto::blake3	blake3_bayt	işlev	stdlib/kripto/blake3.kem	sözleşme	belgeler/kitaplik/kripto-blake3.html#blake3_bayt	yalnız başvuru
 stdlib::kripto::cekirdek::sifre_cekirdek	_sifre_rotl_u32	işlev	stdlib/kripto/cekirdek/sifre_cekirdek.kem	sözleşme	belgeler/kitaplik/kripto-cekirdek-sifre_cekirdek.html#_sifre_rotl_u32	yalnız başvuru
 stdlib::kripto::cekirdek::sifre_cekirdek	chacha20_qr	işlev	stdlib/kripto/cekirdek/sifre_cekirdek.kem	sözleşme	belgeler/kitaplik/kripto-cekirdek-sifre_cekirdek.html#chacha20_qr	yalnız başvuru
 stdlib::kripto::cekirdek::sifre_cekirdek	chacha20_cekirdek	işlev	stdlib/kripto/cekirdek/sifre_cekirdek.kem	sözleşme	belgeler/kitaplik/kripto-cekirdek-sifre_cekirdek.html#chacha20_cekirdek	yalnız başvuru
@@ -208,7 +209,18 @@ stdlib::kripto::egri25519	ed25519_imzala	işlev	stdlib/kripto/egri25519.kem	söz
 stdlib::kripto::egri25519	ed25519_dogrula	işlev	stdlib/kripto/egri25519.kem	sözleşme	belgeler/kitaplik/kripto-egri25519.html#ed25519_dogrula	yalnız başvuru
 stdlib::kripto::hkdf_sha256	hkdf_sha256_cikar	işlev	stdlib/kripto/hkdf_sha256.kem	sözleşme	belgeler/kitaplik/kripto-hkdf_sha256.html#hkdf_sha256_cikar	yalnız başvuru
 stdlib::kripto::hkdf_sha256	hkdf_sha256_genislet	işlev	stdlib/kripto/hkdf_sha256.kem	sözleşme	belgeler/kitaplik/kripto-hkdf_sha256.html#hkdf_sha256_genislet	yalnız başvuru
+stdlib::kripto::karma	Sha256	yapı	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#Sha256	yalnız başvuru
+stdlib::kripto::karma	sha256_yeni	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#sha256_yeni	yalnız başvuru
+stdlib::kripto::karma	sha256_ekle	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#sha256_ekle	yalnız başvuru
+stdlib::kripto::karma	sha256_ekle_acik	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#sha256_ekle_acik	yalnız başvuru
+stdlib::kripto::karma	sha256_bitir	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#sha256_bitir	yalnız başvuru
 stdlib::kripto::karma	sha256_bayt	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#sha256_bayt	yalnız başvuru
+stdlib::kripto::karma	HmacSha256	yapı	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#HmacSha256	yalnız başvuru
+stdlib::kripto::karma	hmac_sha256_bos	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#hmac_sha256_bos	yalnız başvuru
+stdlib::kripto::karma	hmac_sha256_kur	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#hmac_sha256_kur	yalnız başvuru
+stdlib::kripto::karma	hmac_sha256_sil	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#hmac_sha256_sil	yalnız başvuru
+stdlib::kripto::karma	hmac_sha256_basla	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#hmac_sha256_basla	yalnız başvuru
+stdlib::kripto::karma	hmac_sha256_bitir	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#hmac_sha256_bitir	yalnız başvuru
 stdlib::kripto::karma	hmac_sha256	işlev	stdlib/kripto/karma.kem	sözleşme	belgeler/kitaplik/kripto-karma.html#hmac_sha256	yalnız başvuru
 stdlib::kripto::sha384	sha384_ozet	işlev	stdlib/kripto/sha384.kem	sözleşme	belgeler/kitaplik/kripto-sha384.html#sha384_ozet	yalnız başvuru
 stdlib::kripto::sha512	sha512_ozet	işlev	stdlib/kripto/sha512.kem	sözleşme	belgeler/kitaplik/kripto-sha512.html#sha512_ozet	yalnız başvuru

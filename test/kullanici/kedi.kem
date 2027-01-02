@@ -10,7 +10,7 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
         değişken p: tam64 = b olarak tam64;
         değişken n: tam64 = sis_oku(fd,p,4096);
         iken n > 0 {
-            eğer sis_yaz(1,p,n) != n { ver 5; }
+            eğer kag_hepsini_yaz(1,p,n) != n { ver 5; }
             n=sis_oku(fd,p,4096);
         }
         free(b);

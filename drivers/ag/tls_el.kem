@@ -5,7 +5,6 @@ kullan drivers::ag::tls_bayt::{ TlsOkur, tls_okur, tls_bitti, tls_sayi, tls_kes,
 kullan drivers::kripto::x509::{ X509Sertifika, x509_ayristir };
 kullan drivers::kripto::x509_zincir::{ x509_gizli, x509_tls_imzasi };
 kullan drivers::kripto::ozet::{ kripto_sha256 };
-kullan stdlib::kripto::karma::{ hmac_sha256 };
 kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
 
 genel sabit TLS_AES_128_GCM: tam32=0x1301;
@@ -330,7 +329,7 @@ genel işlev tls_sifir(n: tam32) -> Dizi<sabitsüre<dtam8>> {
 
 genel işlev tls_hkdf_cikar(a: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>)
                            -> Dizi<sabitsüre<dtam8>> {
-    ver hkdf_sha256_cikar(hmac_sha256,a,b);
+    ver hkdf_sha256_cikar(a,b);
 }
 
 genel işlev tls_etiketle(sir: Dizi<sabitsüre<dtam8>>, etiket: metin,
@@ -340,7 +339,7 @@ genel işlev tls_etiketle(sir: Dizi<sabitsüre<dtam8>>, etiket: metin,
     tls_yaz(info,n,2);
     tls_vektor_yaz(info,ad,1);
     tls_vektor_yaz(info,tls_acik(baglam),1);
-    eşleş hkdf_sha256_genislet(hmac_sha256,sir,x509_gizli(info,0,dizi_boyut(info)),n) {
+    eşleş hkdf_sha256_genislet(sir,x509_gizli(info,0,dizi_boyut(info)),n) {
         hata(e) => { ver dizi_olustur(0); }
         tamam(b) => { ver b; }
     }

@@ -28,5 +28,29 @@ işlev yuk197(ad: metin,kok: metin,p: tam64) -> tam64 {
         eğer değil tek193(p,yaz,65) { ver 47; }
         ver 0;
     }
+    // Yeni dosyanın içeriği önbellekteyken eski tanıtıcı onu okumamalı.
+    eğer kag_esit(ad,"bayat") {
+        değişken b: metin=metin_birlestir(kok,"/veri/bayat");
+        değişken g: tam64=sis_ac(b,3);
+        sis_bayt_koy(p,65);
+        eğer g<3 veya sis_yaz(g,p,1)!=1 veya sis_kapat(g)!=0 { ver 49; }
+        değişken eski: tam64=sis_ac(b,0);
+        değişken ayni: tam64=sis_ac(k,0);
+        eğer eski<3 veya ayni<3 veya sis_sil(b)!=0 { ver 50; }
+        g=sis_ac(b,3);
+        sis_bayt_koy(p,66);
+        eğer g<3 veya sis_yaz(g,p,1)!=1 veya sis_kapat(g)!=0 { ver 51; }
+        eğer değil tek193(p,b,66) veya değil tek193(p,b,66) { ver 52; }
+        eğer sis_oku(eski,p,1)!= -2 { ver 53; }
+        eğer sis_oku(ayni,p,1)!=1 { ver 54; }
+        eğer sis_kapat(eski)!=0 veya sis_kapat(ayni)!=0 veya sis_sil(b)!=0 { ver 55; }
+        eğer sis_cagir(48,sis_metin_adres(b),0,0)!=0 { ver 56; }
+        eski=sis_ac(b,16);
+        eğer eski<3 veya sis_cagir(50,sis_metin_adres(b),0,0)!=0 { ver 57; }
+        eğer sis_cagir(48,sis_metin_adres(b),0,0)!=0 { ver 58; }
+        eğer sis_dizin_oku(eski,p,4096)!= -2 veya sis_kapat(eski)!=0 { ver 59; }
+        eğer sis_cagir(50,sis_metin_adres(b),0,0)!=0 { ver 60; }
+        ver 0;
+    }
     ver 48;
 }

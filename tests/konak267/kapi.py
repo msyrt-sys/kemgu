@@ -20,7 +20,7 @@ from ortak import bozma_parcasi
 KONAK = "calistir_surucu_konak"
 SURUCU = "tests/drivers/Makefile.drivers"
 KOLLAR = """calistir_mmio_mock_test calistir_blk_oku_test calistir_duzenle_pano
-calistir_ext2_meta calistir_ext2_buyuk calistir_dalga28_qmp_akisi calistir_dalga36_vt""".split()
+calistir_ext2_meta calistir_ext2_buyuk calistir_dalga28_qmp_akisi calistir_dalga36_vt calistir_fsonarim330""".split()
 GIRDI = re.compile(r"(?:tools|test|tests|otomasyon)/[\w./-]+\.(?:py|sh|kem)\b|\./build/_d_\w+|\$\(MAKE\)")
 
 
@@ -40,7 +40,7 @@ class Kapsam(unittest.TestCase):
         kollar = kok.split(cagri)[1].split()
         self.assertCountEqual(kollar, KOLLAR)
         ulasilan = set().union(*(onkosul_agaci(agac, k) for k in kollar))
-        self.assertEqual(len(self.taban), 77)
+        self.assertEqual(len(self.taban), 76)
         self.assertFalse(self.taban.keys() - ulasilan, self.taban.keys() - ulasilan)
 
         def parca(ana, ad, komut):

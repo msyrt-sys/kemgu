@@ -1,0 +1,41 @@
+// BEKLENEN: OK ÇIKIŞ 42
+// [BULGU-3b / b] `&değişken K` parametresi döngü öncesinde yerel `r = z; z = q;` ile takma adlanıyor:
+// `tah_giris_kopya` yerel `r` için giriş kopyası almaz → `r = q` sonrası `k1.ad` serbest bellekten okunur (UAF).
+yapı K { ad: metin; n: tam32; }
+işlev m(a: metin, i: tam32) -> metin { ver metin_birlestir(a, tam_metin(i olarak tam64)); }
+işlev kirlet(n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken t: tam32 = 0;
+    iken i < n {
+        değişken s: metin = m("YYYYYYYYYYYYYYYYYYYYYYYY_", i % 1000);
+        t = (t + metin_uzunluk(s)) % 1000;
+        i = i + 1;
+    }
+    ver t;
+}
+işlev yaz_ref(z: &değişken K, q: &değişken K) -> tam32 {
+    değişken r: &değişken K = z;
+    z = q;
+    değişken i: tam32 = 0;
+    değişken t: tam32 = 0;
+    iken doğru {
+        değişken cop: metin = m("COP_P13_0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789abcdef_", i);
+        t = (t + metin_uzunluk(cop)) % 1000;
+        eğer i == 9000 { r.ad = m("DEGER_P13_0123456789____", i); }
+        eğer i == 10000 { r = q; }
+        eğer i > 10000 { r.ad = m("IKINCI_P13_", i); }
+        i = i + 1;
+        eğer i > 26000 { ver t; }
+    }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken k1: K = K { ad: "bas1", n: 1 };
+    değişken k2: K = K { ad: "bas2", n: 2 };
+    değişken r: tam32 = yaz_ref(&değişken k1, &değişken k2);
+    değişken kr: tam32 = kirlet(10000);
+    eğer (r < 0) veya (kr < 0) { ver 3; }
+    eğer metin_esit(k1.ad, "DEGER_P13_0123456789____9000") == yanlış { ver 3; }
+    eğer metin_esit(k2.ad, "IKINCI_P13_26000") == yanlış { ver 3; }
+    ver 42;
+}

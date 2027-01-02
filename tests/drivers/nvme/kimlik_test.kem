@@ -14,7 +14,8 @@ işlev test_ad_alani() -> mantıksal {
 işlev test_olumsuz() -> mantıksal {
     eşleş nvme_denetleyici_coz(bayt_sifir(4095)) { tamam(v) => { ver yanlış; } hata(e) => { } }
     değişken c: Dizi<dtam8> = denetleyici_ornek(); yaz_u8(c,4,255);
-    eşleş nvme_denetleyici_coz(c) { tamam(v) => { ver yanlış; } hata(e) => { } }
+    // Yazdırılamayan bayt yalnız gösterimi bozar, diski reddettirmez.
+    eşleş nvme_denetleyici_coz(c) { hata(e) => { ver yanlış; } tamam(v) => { eğer değil metin_esit(v.seri,"? SN-123") { ver yanlış; } } }
     eşleş nvme_ad_alani_coz(bayt_sifir(4096)) { tamam(v) => { ver yanlış; } hata(e) => { } }
     değişken b: Dizi<dtam8> = ad_alani_ornek(); yaz_u8(b,26,2);
     eşleş nvme_ad_alani_coz(b) { tamam(v) => { ver yanlış; } hata(e) => { } }

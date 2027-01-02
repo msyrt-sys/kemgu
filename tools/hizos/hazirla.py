@@ -24,7 +24,7 @@ def dilim(elf):
 
 def cekirdek(w):
     kod = CEKIRDEK.read_text(encoding='utf-8')
-    kanca = '    eğer bm_esit(cmd,"bildir") { ver kb_bildir(d,arg); }'
+    kanca = '    eğer bm_esit(cmd,"bildir") { ver kb_bildir(d,kb_yazi(arg)); }'
     assert kod.count(kanca) == 1
     kod = kod.replace(kanca, '''    eğer bm_esit(cmd,"blok173") { ver hiz173_disk(d,arg); }
     eğer bm_esit(cmd,"sec173") { ver hiz173_sec(kd_sayi_arg(arg)); }

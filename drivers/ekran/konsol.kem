@@ -152,6 +152,8 @@ işlev konsol_sarilanlari_birlestir(k: &değişken Konsol,eski: tam32,adet: tam3
 genel işlev konsol_boyutla(k: &değişken Konsol, gen: tam32, yuk: tam32) -> mantıksal {
     eğer gen<1 veya yuk<1 veya yuk>dizi_boyut(k.kirli) veya gen>dizi_boyut(k.kodlar)/yuk { ver yanlış; }
     eğer gen==k.sutunlar ve yuk==k.satirlar { ver doğru; }
+    // İmleç yeni boya sığmıyorsa üst satırlar geçmişe gider, en yeniler kalır.
+    iken k.y>=yuk { konsol_kaydir_bolge(k,0,k.satirlar-1); k.y=k.y-1; }
     değişken ortak_gen: tam32=gen;
     değişken ortak_yuk: tam32=yuk;
     eğer ortak_gen>k.sutunlar { ortak_gen=k.sutunlar; }
@@ -179,7 +181,6 @@ genel işlev konsol_boyutla(k: &değişken Konsol, gen: tam32, yuk: tam32) -> ma
         ver doğru;
     }
     eğer k.x>=gen { k.x=gen-1; }
-    eğer k.y>=yuk { k.y=yuk-1; }
     i=0;
     iken i<ortak_yuk { konsol_alan_sil(k,i*gen+ortak_gen,gen-ortak_gen); i=i+1; }
     konsol_alan_sil(k,ortak_yuk*gen,(yuk-ortak_yuk)*gen);

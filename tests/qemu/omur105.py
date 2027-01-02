@@ -279,7 +279,7 @@ if __name__ == '__main__':
     if a.sure < 1 or a.aralik < 0:
         p.error('Süre pozitif ve aralık negatif olmayan bir sayı olmalı')
     if not shutil.which('qemu-system-'+a.mimari) or not shutil.which('nc'):
-        print('ATLANDI (QEMU veya nc yok)')
+        print('ATLANDI (QEMU veya nc yok): omur105')
     else:
         with TemporaryDirectory(dir='build', prefix='o105-') as td:
             try:

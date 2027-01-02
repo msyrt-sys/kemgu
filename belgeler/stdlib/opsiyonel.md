@@ -259,7 +259,7 @@ Ne yapar: `opt` değer ise içerideki `v` döner; `hiç` ise tembel (lazy) üret
 
 ```kemgu-govde
 değişken x: seçimlik<tam32> = hiç;
-ya_da_cagir(x, || 21 * 2);   // değer yoksa 42 hesaplanır
+ya_da_cagir(x, || 21 * 2);   // 42 (x boş olduğu için hesaplanır)
 ```
 
 Kenar durum: Değer mevcutsa `f` hiç çağrılmaz (yan etkiler tetiklenmez). Kaynakta kollardan sonra ayrıca `ver f();` bulunur; bu yalnızca tip çıkarsamanın `f()`'ten `T`'yi çıkarması içindir — kol gövdeleri her ihtimali kapsadığından pratikte erişilmez.

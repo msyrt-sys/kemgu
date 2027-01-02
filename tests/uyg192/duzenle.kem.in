@@ -97,8 +97,8 @@ işlev deney(yol: metin,p: tam64) -> tam64 {
     eğer kag_esit(yol,"kaydet") { ver du_kaydet(&değişken t,"/veri/son.txt",p); }
     eğer kag_esit(yol,"bozuk") {
         eğer du_yukle(&değişken t,"/veri/nul",p)!= -22 veya t.boy!=3 { ver 36; }
-        t.boy=65537;
-        eğer du_kaydet(&değişken t,"/veri/son.txt",p)!= -27 { ver 37; }
+        // 64 KiB kayıt sınırı kalktı (M17). Açılamayan hedefin kodu aynen döner.
+        eğer du_kaydet(&değişken t,"/veri/yok/son.txt",p)!= -2 { ver 37; }
         ver 0;
     }
     değişken ad: metin="yazi.txt";

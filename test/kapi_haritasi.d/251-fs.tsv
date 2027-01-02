@@ -2,9 +2,9 @@ tests/fs251/*	calistir_arm_surucu_ssh
 docs/drivers/codex251*	calistir_belge_baglari
 otomasyon/chatgpt/codex251*	calistir_belge_baglari
 +tests/drivers/mk/251-fs.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
-+drivers/fs/ext2_bicim.*	calistir_arm_surucu_ssh
-+drivers/fs/ext2_degisim.*	calistir_arm_surucu_ssh
-+drivers/fs/ext2_dizin.*	calistir_arm_surucu_ssh
++drivers/fs/ext2_bicim.*	calistir_arm_surucu_ssh calistir_surucu_konak
++drivers/fs/ext2_degisim.*	calistir_arm_surucu_ssh calistir_surucu_konak
++drivers/fs/ext2_dizin.*	calistir_arm_surucu_ssh calistir_surucu_konak
 +drivers/fs/fat32_dizin.k*	calistir_arm_surucu_ssh
 +drivers/fs/fat32_imaj.*	calistir_arm_surucu_ssh
 +drivers/fs/fat32_kisa_ad.*	calistir_arm_surucu_ssh

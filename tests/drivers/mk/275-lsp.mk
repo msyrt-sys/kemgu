@@ -11,7 +11,7 @@ calistir_lsp275: $(BUILD)/kemgu$(EXE)
 	@timeout 300 python3 -IB -X utf8 tests/lsp275/kapi.py
 else
 calistir_lsp275:
-	@echo "ATLANDI: LSP275 kurulum paketi ve RSS icin Linux gerekir"
+	@echo "ATLANDI (Linux degil): LSP275 kurulum paketi ve RSS"
 endif
 endif
 endif

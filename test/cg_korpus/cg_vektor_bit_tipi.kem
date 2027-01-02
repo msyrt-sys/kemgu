@@ -1,0 +1,680 @@
+// [D-1769] `& | ^`nin sonucu işlenenlerinin tipindedir: `k(v | v)`de T vektörün öğesidir, işaretsiz şerit işaretsiz kalır (G755). Doğru sonuç 42.
+yapı G<T> { v: T; }
+yapı S { n: tam32; }
+yapı A { v: vektör<dtam8, 4>; }
+işlev k<T>(v: vektör<T, 64>) -> T { ver vektor_topla(v); }
+işlev k4<T>(v: vektör<T, 4>) -> T { ver vektor_topla(v); }
+işlev m4<T>(v: vektör<T, 4>) -> T { ver vektor_max(v); }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev ilk<T>(s: seçimlik<T>, y: T) -> T { eşleş s { değer(x) => { ver x; } hiç => { ver y; } } }
+işlev ge<T>(d: Dizi<T>) -> T { ver d[0]; }
+işlev iki<T>(a: T, b: T) -> T { ver b; }
+uygula S { işlev top<T>(&kendin, v: vektör<T, 4>) -> T { ver vektor_topla(v); } }
+işlev u8() -> vektör<dtam8, 4> { değişken v: vektör<dtam8, 4> = vektor_doldur(5); ver vektor_eleman_yerlestir(v, 0, 200); }
+işlev i64() -> vektör<tam64, 4> { değişken v: vektör<tam64, 4> = vektor_doldur(5000000000); ver v; }
+işlev govde<T>(v: vektör<T, 4>) -> T { ver k4(v | v); }
+uygula tam64 { işlev art(kendin) -> tam64 { ver kendin + 1; } }
+uygula dtam8 { işlev ge(kendin) -> tam32 { ver kendin olarak tam32; } }
+işlev t_g64_ve() -> tam32 {
+    değişken v: vektör<dtam8, 64> = vektor_doldur(1); ver (k(v & v) olarak tam32) - 22;
+}
+işlev t_max_ve() -> tam32 {
+    değişken v = u8(); ver (vektor_max(v & v) olarak tam32) - 158;
+}
+işlev t_yer_ve() -> tam32 {
+    değişken v = u8(); değişken q = v & v; ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_m4_ve() -> tam32 {
+    değişken v = u8(); ver (m4(v & v) olarak tam32) - 158;
+}
+işlev t_k4_ve() -> tam32 {
+    değişken v = i64(); eğer k4(v & v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_met_ve() -> tam32 {
+    değişken v = i64(); değişken s = S { n: 1 }; eğer s.top(v & v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_gen_ve() -> tam32 {
+    değişken v = u8(); değişken g = G { v: v & v }; ver (vektor_max(g.v) olarak tam32) - 158;
+}
+işlev t_deg_ve() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ilk(değer(v & v), v)) olarak tam32) - 158;
+}
+işlev t_kim_ve() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim(v & v)) olarak tam32) - 158;
+}
+işlev t_diz_ve() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ge([v & v])) olarak tam32) - 158;
+}
+işlev t_ele_ve() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman(v & v, 0) olarak tam32) - 158;
+}
+işlev t_sec_ve() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_sec(vektor_buyuk(v & v, v - v), v & v, v)) olarak tam32) - 158;
+}
+işlev t_iki_ve() -> tam32 {
+    değişken v = u8(); ver (vektor_max(iki(v, v & v)) olarak tam32) - 158;
+}
+işlev t_kap_ve() -> tam32 {
+    değişken v = u8(); değişken f = || v & v; ver (vektor_max(f()) olarak tam32) - 158;
+}
+işlev t_gen2_ve() -> tam32 {
+    değişken v = u8(); değişken g: vektör<tam32, 4> = (v & v) olarak vektör<tam32, 4>; ver vektor_eleman(g, 0) - 158;
+}
+işlev t_g64_veya() -> tam32 {
+    değişken v: vektör<dtam8, 64> = vektor_doldur(1); ver (k(v | v) olarak tam32) - 22;
+}
+işlev t_max_veya() -> tam32 {
+    değişken v = u8(); ver (vektor_max(v | v) olarak tam32) - 158;
+}
+işlev t_yer_veya() -> tam32 {
+    değişken v = u8(); değişken q = v | v; ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_m4_veya() -> tam32 {
+    değişken v = u8(); ver (m4(v | v) olarak tam32) - 158;
+}
+işlev t_k4_veya() -> tam32 {
+    değişken v = i64(); eğer k4(v | v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_met_veya() -> tam32 {
+    değişken v = i64(); değişken s = S { n: 1 }; eğer s.top(v | v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_gen_veya() -> tam32 {
+    değişken v = u8(); değişken g = G { v: v | v }; ver (vektor_max(g.v) olarak tam32) - 158;
+}
+işlev t_deg_veya() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ilk(değer(v | v), v)) olarak tam32) - 158;
+}
+işlev t_kim_veya() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim(v | v)) olarak tam32) - 158;
+}
+işlev t_diz_veya() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ge([v | v])) olarak tam32) - 158;
+}
+işlev t_ele_veya() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman(v | v, 0) olarak tam32) - 158;
+}
+işlev t_sec_veya() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_sec(vektor_buyuk(v | v, v - v), v | v, v)) olarak tam32) - 158;
+}
+işlev t_iki_veya() -> tam32 {
+    değişken v = u8(); ver (vektor_max(iki(v, v | v)) olarak tam32) - 158;
+}
+işlev t_kap_veya() -> tam32 {
+    değişken v = u8(); değişken f = || v | v; ver (vektor_max(f()) olarak tam32) - 158;
+}
+işlev t_gen2_veya() -> tam32 {
+    değişken v = u8(); değişken g: vektör<tam32, 4> = (v | v) olarak vektör<tam32, 4>; ver vektor_eleman(g, 0) - 158;
+}
+işlev t_g64_ozel() -> tam32 {
+    değişken v: vektör<dtam8, 64> = vektor_doldur(1); ver (k((v ^ v) | v) olarak tam32) - 22;
+}
+işlev t_max_ozel() -> tam32 {
+    değişken v = u8(); ver (vektor_max((v ^ v) | v) olarak tam32) - 158;
+}
+işlev t_yer_ozel() -> tam32 {
+    değişken v = u8(); değişken q = (v ^ v) | v; ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_m4_ozel() -> tam32 {
+    değişken v = u8(); ver (m4((v ^ v) | v) olarak tam32) - 158;
+}
+işlev t_k4_ozel() -> tam32 {
+    değişken v = i64(); eğer k4((v ^ v) | v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_met_ozel() -> tam32 {
+    değişken v = i64(); değişken s = S { n: 1 }; eğer s.top((v ^ v) | v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_gen_ozel() -> tam32 {
+    değişken v = u8(); değişken g = G { v: (v ^ v) | v }; ver (vektor_max(g.v) olarak tam32) - 158;
+}
+işlev t_deg_ozel() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ilk(değer((v ^ v) | v), v)) olarak tam32) - 158;
+}
+işlev t_kim_ozel() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim((v ^ v) | v)) olarak tam32) - 158;
+}
+işlev t_diz_ozel() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ge([(v ^ v) | v])) olarak tam32) - 158;
+}
+işlev t_ele_ozel() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman((v ^ v) | v, 0) olarak tam32) - 158;
+}
+işlev t_sec_ozel() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_sec(vektor_buyuk((v ^ v) | v, v - v), (v ^ v) | v, v)) olarak tam32) - 158;
+}
+işlev t_iki_ozel() -> tam32 {
+    değişken v = u8(); ver (vektor_max(iki(v, (v ^ v) | v)) olarak tam32) - 158;
+}
+işlev t_kap_ozel() -> tam32 {
+    değişken v = u8(); değişken f = || (v ^ v) | v; ver (vektor_max(f()) olarak tam32) - 158;
+}
+işlev t_gen2_ozel() -> tam32 {
+    değişken v = u8(); değişken g: vektör<tam32, 4> = ((v ^ v) | v) olarak vektör<tam32, 4>; ver vektor_eleman(g, 0) - 158;
+}
+işlev t_g64_ic() -> tam32 {
+    değişken v: vektör<dtam8, 64> = vektor_doldur(1); ver (k((v | v) & (v | v)) olarak tam32) - 22;
+}
+işlev t_max_ic() -> tam32 {
+    değişken v = u8(); ver (vektor_max((v | v) & (v | v)) olarak tam32) - 158;
+}
+işlev t_yer_ic() -> tam32 {
+    değişken v = u8(); değişken q = (v | v) & (v | v); ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_m4_ic() -> tam32 {
+    değişken v = u8(); ver (m4((v | v) & (v | v)) olarak tam32) - 158;
+}
+işlev t_k4_ic() -> tam32 {
+    değişken v = i64(); eğer k4((v | v) & (v | v)) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_met_ic() -> tam32 {
+    değişken v = i64(); değişken s = S { n: 1 }; eğer s.top((v | v) & (v | v)) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_gen_ic() -> tam32 {
+    değişken v = u8(); değişken g = G { v: (v | v) & (v | v) }; ver (vektor_max(g.v) olarak tam32) - 158;
+}
+işlev t_deg_ic() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ilk(değer((v | v) & (v | v)), v)) olarak tam32) - 158;
+}
+işlev t_kim_ic() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim((v | v) & (v | v))) olarak tam32) - 158;
+}
+işlev t_diz_ic() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ge([(v | v) & (v | v)])) olarak tam32) - 158;
+}
+işlev t_ele_ic() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman((v | v) & (v | v), 0) olarak tam32) - 158;
+}
+işlev t_sec_ic() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_sec(vektor_buyuk((v | v) & (v | v), v - v), (v | v) & (v | v), v)) olarak tam32) - 158;
+}
+işlev t_iki_ic() -> tam32 {
+    değişken v = u8(); ver (vektor_max(iki(v, (v | v) & (v | v))) olarak tam32) - 158;
+}
+işlev t_kap_ic() -> tam32 {
+    değişken v = u8(); değişken f = || (v | v) & (v | v); ver (vektor_max(f()) olarak tam32) - 158;
+}
+işlev t_gen2_ic() -> tam32 {
+    değişken v = u8(); değişken g: vektör<tam32, 4> = ((v | v) & (v | v)) olarak vektör<tam32, 4>; ver vektor_eleman(g, 0) - 158;
+}
+işlev t_g64_karma() -> tam32 {
+    değişken v: vektör<dtam8, 64> = vektor_doldur(1); ver (k((v | v) + (v - v)) olarak tam32) - 22;
+}
+işlev t_max_karma() -> tam32 {
+    değişken v = u8(); ver (vektor_max((v | v) + (v - v)) olarak tam32) - 158;
+}
+işlev t_yer_karma() -> tam32 {
+    değişken v = u8(); değişken q = (v | v) + (v - v); ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_m4_karma() -> tam32 {
+    değişken v = u8(); ver (m4((v | v) + (v - v)) olarak tam32) - 158;
+}
+işlev t_k4_karma() -> tam32 {
+    değişken v = i64(); eğer k4((v | v) + (v - v)) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_met_karma() -> tam32 {
+    değişken v = i64(); değişken s = S { n: 1 }; eğer s.top((v | v) + (v - v)) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_gen_karma() -> tam32 {
+    değişken v = u8(); değişken g = G { v: (v | v) + (v - v) }; ver (vektor_max(g.v) olarak tam32) - 158;
+}
+işlev t_deg_karma() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ilk(değer((v | v) + (v - v)), v)) olarak tam32) - 158;
+}
+işlev t_kim_karma() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim((v | v) + (v - v))) olarak tam32) - 158;
+}
+işlev t_diz_karma() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ge([(v | v) + (v - v)])) olarak tam32) - 158;
+}
+işlev t_ele_karma() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman((v | v) + (v - v), 0) olarak tam32) - 158;
+}
+işlev t_sec_karma() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_sec(vektor_buyuk((v | v) + (v - v), v - v), (v | v) + (v - v), v)) olarak tam32) - 158;
+}
+işlev t_iki_karma() -> tam32 {
+    değişken v = u8(); ver (vektor_max(iki(v, (v | v) + (v - v))) olarak tam32) - 158;
+}
+işlev t_kap_karma() -> tam32 {
+    değişken v = u8(); değişken f = || (v | v) + (v - v); ver (vektor_max(f()) olarak tam32) - 158;
+}
+işlev t_gen2_karma() -> tam32 {
+    değişken v = u8(); değişken g: vektör<tam32, 4> = ((v | v) + (v - v)) olarak vektör<tam32, 4>; ver vektor_eleman(g, 0) - 158;
+}
+işlev t_g64_karma2() -> tam32 {
+    değişken v: vektör<dtam8, 64> = vektor_doldur(1); ver (k((v + (v - v)) | v) olarak tam32) - 22;
+}
+işlev t_max_karma2() -> tam32 {
+    değişken v = u8(); ver (vektor_max((v + (v - v)) | v) olarak tam32) - 158;
+}
+işlev t_yer_karma2() -> tam32 {
+    değişken v = u8(); değişken q = (v + (v - v)) | v; ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_m4_karma2() -> tam32 {
+    değişken v = u8(); ver (m4((v + (v - v)) | v) olarak tam32) - 158;
+}
+işlev t_k4_karma2() -> tam32 {
+    değişken v = i64(); eğer k4((v + (v - v)) | v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_met_karma2() -> tam32 {
+    değişken v = i64(); değişken s = S { n: 1 }; eğer s.top((v + (v - v)) | v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_gen_karma2() -> tam32 {
+    değişken v = u8(); değişken g = G { v: (v + (v - v)) | v }; ver (vektor_max(g.v) olarak tam32) - 158;
+}
+işlev t_deg_karma2() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ilk(değer((v + (v - v)) | v), v)) olarak tam32) - 158;
+}
+işlev t_kim_karma2() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim((v + (v - v)) | v)) olarak tam32) - 158;
+}
+işlev t_diz_karma2() -> tam32 {
+    değişken v = u8(); ver (vektor_max(ge([(v + (v - v)) | v])) olarak tam32) - 158;
+}
+işlev t_ele_karma2() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman((v + (v - v)) | v, 0) olarak tam32) - 158;
+}
+işlev t_sec_karma2() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_sec(vektor_buyuk((v + (v - v)) | v, v - v), (v + (v - v)) | v, v)) olarak tam32) - 158;
+}
+işlev t_iki_karma2() -> tam32 {
+    değişken v = u8(); ver (vektor_max(iki(v, (v + (v - v)) | v)) olarak tam32) - 158;
+}
+işlev t_kap_karma2() -> tam32 {
+    değişken v = u8(); değişken f = || (v + (v - v)) | v; ver (vektor_max(f()) olarak tam32) - 158;
+}
+işlev t_gen2_karma2() -> tam32 {
+    değişken v = u8(); değişken g: vektör<tam32, 4> = ((v + (v - v)) | v) olarak vektör<tam32, 4>; ver vektor_eleman(g, 0) - 158;
+}
+işlev t_govde() -> tam32 {
+    değişken v = i64(); eğer govde(v) == 20000000000 { ver 42; } ver 1;
+}
+işlev t_alan() -> tam32 {
+    değişken a = A { v: u8() }; ver (vektor_max(a.v | a.v) olarak tam32) - 158;
+}
+işlev t_cagri() -> tam32 {
+    ver (vektor_max(u8() | u8()) olarak tam32) - 158;
+}
+işlev t_skve() -> tam32 {
+    değişken a: dtam8 = 200; değişken b: dtam8 = 255; ver (kim(a & b) olarak tam32) - 158;
+}
+işlev t_sk64() -> tam32 {
+    değişken a: tam64 = 8589934592; değişken b: tam64 = 3; eğer kim(a | b) == 8589934595 { ver 42; } ver 1;
+}
+işlev t_sk64b() -> tam32 {
+    değişken a: tam64 = 8589934592; eğer kim(a | 3) == 8589934595 { ver 42; } ver 1;
+}
+işlev t_sk64c() -> tam32 {
+    değişken a: tam64 = 8589934592; eğer kim(3 | a) == 8589934595 { ver 42; } ver 1;
+}
+işlev t_skkay() -> tam32 {
+    değişken a: tam64 = 1; eğer kim(a << 33) == 8589934592 { ver 42; } ver 1;
+}
+işlev t_skkay2() -> tam32 {
+    değişken a: tam64 = 1; değişken n: tam64 = 33; eğer kim(a << n) == 8589934592 { ver 42; } ver 1;
+}
+işlev t_skkay3() -> tam32 {
+    değişken a: dtam8 = 200; ver (kim(a >> 1) olarak tam32) - 58;
+}
+işlev t_sktekli() -> tam32 {
+    değişken a: dtam8 = 55; ver (kim(~a) olarak tam32) - 158;
+}
+işlev t_sktek64() -> tam32 {
+    değişken a: tam64 = 8589934592; eğer kim(~a) == -8589934593 { ver 42; } ver 1;
+}
+işlev t_skkars() -> tam32 {
+    değişken a: dtam8 = 200; eğer kim(a > 5) ve kim((a & a) > 5) { ver 42; } ver 1;
+}
+işlev t_skg() -> tam32 {
+    değişken a: tam64 = 8589934592; değişken g = G { v: a | 3 }; eğer g.v == 8589934595 { ver 42; } ver 1;
+}
+işlev t_skdeg() -> tam32 {
+    değişken a: tam64 = 8589934592; eğer ilk(değer(a ^ 3), 0) == 8589934595 { ver 42; } ver 1;
+}
+işlev t_skdiz() -> tam32 {
+    değişken a: dtam8 = 200; ver (ge([a & a]) olarak tam32) - 158;
+}
+işlev t_atama() -> tam32 {
+    değişken v = u8(); değişken q = v; q = v | v; ver (vektor_max(q) olarak tam32) - 158;
+}
+işlev t_donus() -> tam32 {
+    değişken f = |a: vektör<dtam8, 4>| a | a; ver (vektor_max(f(u8())) olarak tam32) - 158;
+}
+işlev t_mtv() -> tam32 {
+    değişken a: tam64 = 8589934593; eğer (a | 0).art() == 8589934594 { ver 42; } ver 1;
+}
+işlev t_muv() -> tam32 {
+    değişken a: dtam8 = 200; ver (a | 0).ge() - 158;
+}
+işlev t_biv() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = bir() | a; eğer q == 8589934593 { ver 42; } ver 1;
+}
+işlev t_bdv() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = [bir() | a]; eğer q[0] == 8589934593 { ver 42; } ver 1;
+}
+işlev t_buv() -> tam32 {
+    değişken a: dtam8 = 200; değişken q = bir() | a; ver (q olarak tam32) - 159;
+}
+işlev t_esv() -> tam32 {
+    değişken a: tam64 = 8589934593; eşleş değer(a | 0) { değer(x) => { eğer kim(x) == 8589934593 { ver 42; } } hiç => { } } ver 1;
+}
+işlev t_ebv() -> tam32 {
+    değişken a: tam64 = 8589934593; eşleş değer(bir() | a) { değer(x) => { eğer kim(x) == 8589934593 { ver 42; } } hiç => { } } ver 1;
+}
+işlev t_olv() -> tam32 {
+    değişken v = u8(); değişken q = (v | (v - v)) olarak vektör<tam32, 4>; ver vektor_max(q) - 158;
+}
+işlev t_mxv() -> tam32 {
+    değişken v = u8(); ver (vektor_max(v | (v - v)) olarak tam32) - 158;
+}
+işlev t_elv() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman(v | (v - v), 0) olarak tam32) - 158;
+}
+işlev t_kvv() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim(v | (v - v))) olarak tam32) - 158;
+}
+işlev t_yrv() -> tam32 {
+    değişken v = u8(); değişken q = v | (v - v); ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_yav() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_eleman_yerlestir(v | (v - v), 1, 5)) olarak tam32) - 158;
+}
+işlev t_btv() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_karistir(v | (v - v), 0, 1, 2, 3)) olarak tam32) - 158;
+}
+işlev t_shv() -> tam32 {
+    değişken a: dtam8 = 200; ver (((a | 0) >> 1) olarak tam32) - 58;
+}
+işlev t_krv() -> tam32 {
+    değişken a: dtam8 = 200; eğer (a | 0) > 100 { ver 42; } ver 1;
+}
+işlev t_bov() -> tam32 {
+    değişken a: dtam8 = 200; ver (((a | 0) / 2) olarak tam32) - 58;
+}
+işlev t_bbv() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = || bir() | a; eğer q() == 8589934593 { ver 42; } ver 1;
+}
+işlev t_kgv() -> tam32 {
+    değişken a: dtam8 = 200; değişken w: dtam64 = (a | 0) olarak dtam64; eğer w == 200 { ver 42; } ver 1;
+}
+işlev t_mte() -> tam32 {
+    değişken a: tam64 = 8589934593; eğer (a & a).art() == 8589934594 { ver 42; } ver 1;
+}
+işlev t_mue() -> tam32 {
+    değişken a: dtam8 = 200; ver (a & a).ge() - 158;
+}
+işlev t_bie() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = (sıfır() - bir()) & a; eğer q == 8589934593 { ver 42; } ver 1;
+}
+işlev t_bde() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = [(sıfır() - bir()) & a]; eğer q[0] == 8589934593 { ver 42; } ver 1;
+}
+işlev t_bue() -> tam32 {
+    değişken a: dtam8 = 200; değişken q = (sıfır() - bir()) & a; ver (q olarak tam32) - 158;
+}
+işlev t_ese() -> tam32 {
+    değişken a: tam64 = 8589934593; eşleş değer(a & a) { değer(x) => { eğer kim(x) == 8589934593 { ver 42; } } hiç => { } } ver 1;
+}
+işlev t_ebe() -> tam32 {
+    değişken a: tam64 = 8589934593; eşleş değer((sıfır() - bir()) & a) { değer(x) => { eğer kim(x) == 8589934593 { ver 42; } } hiç => { } } ver 1;
+}
+işlev t_ole() -> tam32 {
+    değişken v = u8(); değişken q = (v & (v)) olarak vektör<tam32, 4>; ver vektor_max(q) - 158;
+}
+işlev t_mxe() -> tam32 {
+    değişken v = u8(); ver (vektor_max(v & (v)) olarak tam32) - 158;
+}
+işlev t_ele() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman(v & (v), 0) olarak tam32) - 158;
+}
+işlev t_kve() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim(v & (v))) olarak tam32) - 158;
+}
+işlev t_yre() -> tam32 {
+    değişken v = u8(); değişken q = v & (v); ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_yae() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_eleman_yerlestir(v & (v), 1, 5)) olarak tam32) - 158;
+}
+işlev t_bte() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_karistir(v & (v), 0, 1, 2, 3)) olarak tam32) - 158;
+}
+işlev t_she() -> tam32 {
+    değişken a: dtam8 = 200; ver (((a & a) >> 1) olarak tam32) - 58;
+}
+işlev t_kre() -> tam32 {
+    değişken a: dtam8 = 200; eğer (a & a) > 100 { ver 42; } ver 1;
+}
+işlev t_boe() -> tam32 {
+    değişken a: dtam8 = 200; ver (((a & a) / 2) olarak tam32) - 58;
+}
+işlev t_bbe() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = || (sıfır() - bir()) & a; eğer q() == 8589934593 { ver 42; } ver 1;
+}
+işlev t_kge() -> tam32 {
+    değişken a: dtam8 = 200; değişken w: dtam64 = (a & a) olarak dtam64; eğer w == 200 { ver 42; } ver 1;
+}
+işlev t_mtx() -> tam32 {
+    değişken a: tam64 = 8589934593; eğer (a ^ 0).art() == 8589934594 { ver 42; } ver 1;
+}
+işlev t_mux() -> tam32 {
+    değişken a: dtam8 = 200; ver (a ^ 0).ge() - 158;
+}
+işlev t_bix() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = sıfır() ^ a; eğer q == 8589934593 { ver 42; } ver 1;
+}
+işlev t_bdx() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = [sıfır() ^ a]; eğer q[0] == 8589934593 { ver 42; } ver 1;
+}
+işlev t_bux() -> tam32 {
+    değişken a: dtam8 = 200; değişken q = sıfır() ^ a; ver (q olarak tam32) - 158;
+}
+işlev t_esx() -> tam32 {
+    değişken a: tam64 = 8589934593; eşleş değer(a ^ 0) { değer(x) => { eğer kim(x) == 8589934593 { ver 42; } } hiç => { } } ver 1;
+}
+işlev t_ebx() -> tam32 {
+    değişken a: tam64 = 8589934593; eşleş değer(sıfır() ^ a) { değer(x) => { eğer kim(x) == 8589934593 { ver 42; } } hiç => { } } ver 1;
+}
+işlev t_olx() -> tam32 {
+    değişken v = u8(); değişken q = (v ^ (v - v)) olarak vektör<tam32, 4>; ver vektor_max(q) - 158;
+}
+işlev t_mxx() -> tam32 {
+    değişken v = u8(); ver (vektor_max(v ^ (v - v)) olarak tam32) - 158;
+}
+işlev t_elx() -> tam32 {
+    değişken v = u8(); ver (vektor_eleman(v ^ (v - v), 0) olarak tam32) - 158;
+}
+işlev t_kvx() -> tam32 {
+    değişken v = u8(); ver (vektor_max(kim(v ^ (v - v))) olarak tam32) - 158;
+}
+işlev t_yrx() -> tam32 {
+    değişken v = u8(); değişken q = v ^ (v - v); ver (vektor_max(vektor_eleman_yerlestir(q, 1, 5)) olarak tam32) - 158;
+}
+işlev t_yax() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_eleman_yerlestir(v ^ (v - v), 1, 5)) olarak tam32) - 158;
+}
+işlev t_btx() -> tam32 {
+    değişken v = u8(); ver (vektor_max(vektor_karistir(v ^ (v - v), 0, 1, 2, 3)) olarak tam32) - 158;
+}
+işlev t_shx() -> tam32 {
+    değişken a: dtam8 = 200; ver (((a ^ 0) >> 1) olarak tam32) - 58;
+}
+işlev t_krx() -> tam32 {
+    değişken a: dtam8 = 200; eğer (a ^ 0) > 100 { ver 42; } ver 1;
+}
+işlev t_box() -> tam32 {
+    değişken a: dtam8 = 200; ver (((a ^ 0) / 2) olarak tam32) - 58;
+}
+işlev t_bbx() -> tam32 {
+    değişken a: tam64 = 8589934593; değişken q = || sıfır() ^ a; eğer q() == 8589934593 { ver 42; } ver 1;
+}
+işlev t_kgx() -> tam32 {
+    değişken a: dtam8 = 200; değişken w: dtam64 = (a ^ 0) olarak dtam64; eğer w == 200 { ver 42; } ver 1;
+}
+işlev main() -> tam32 {
+    eğer t_g64_ve() != 42 { ver 1; }
+    eğer t_max_ve() != 42 { ver 2; }
+    eğer t_yer_ve() != 42 { ver 3; }
+    eğer t_m4_ve() != 42 { ver 4; }
+    eğer t_k4_ve() != 42 { ver 5; }
+    eğer t_met_ve() != 42 { ver 6; }
+    eğer t_gen_ve() != 42 { ver 7; }
+    eğer t_deg_ve() != 42 { ver 8; }
+    eğer t_kim_ve() != 42 { ver 9; }
+    eğer t_diz_ve() != 42 { ver 10; }
+    eğer t_ele_ve() != 42 { ver 11; }
+    eğer t_sec_ve() != 42 { ver 12; }
+    eğer t_iki_ve() != 42 { ver 13; }
+    eğer t_kap_ve() != 42 { ver 14; }
+    eğer t_gen2_ve() != 42 { ver 15; }
+    eğer t_g64_veya() != 42 { ver 16; }
+    eğer t_max_veya() != 42 { ver 17; }
+    eğer t_yer_veya() != 42 { ver 18; }
+    eğer t_m4_veya() != 42 { ver 19; }
+    eğer t_k4_veya() != 42 { ver 20; }
+    eğer t_met_veya() != 42 { ver 21; }
+    eğer t_gen_veya() != 42 { ver 22; }
+    eğer t_deg_veya() != 42 { ver 23; }
+    eğer t_kim_veya() != 42 { ver 24; }
+    eğer t_diz_veya() != 42 { ver 25; }
+    eğer t_ele_veya() != 42 { ver 26; }
+    eğer t_sec_veya() != 42 { ver 27; }
+    eğer t_iki_veya() != 42 { ver 28; }
+    eğer t_kap_veya() != 42 { ver 29; }
+    eğer t_gen2_veya() != 42 { ver 30; }
+    eğer t_g64_ozel() != 42 { ver 31; }
+    eğer t_max_ozel() != 42 { ver 32; }
+    eğer t_yer_ozel() != 42 { ver 33; }
+    eğer t_m4_ozel() != 42 { ver 34; }
+    eğer t_k4_ozel() != 42 { ver 35; }
+    eğer t_met_ozel() != 42 { ver 36; }
+    eğer t_gen_ozel() != 42 { ver 37; }
+    eğer t_deg_ozel() != 42 { ver 38; }
+    eğer t_kim_ozel() != 42 { ver 39; }
+    eğer t_diz_ozel() != 42 { ver 40; }
+    eğer t_ele_ozel() != 42 { ver 41; }
+    eğer t_sec_ozel() != 42 { ver 43; }
+    eğer t_iki_ozel() != 42 { ver 44; }
+    eğer t_kap_ozel() != 42 { ver 45; }
+    eğer t_gen2_ozel() != 42 { ver 46; }
+    eğer t_g64_ic() != 42 { ver 47; }
+    eğer t_max_ic() != 42 { ver 48; }
+    eğer t_yer_ic() != 42 { ver 49; }
+    eğer t_m4_ic() != 42 { ver 50; }
+    eğer t_k4_ic() != 42 { ver 51; }
+    eğer t_met_ic() != 42 { ver 52; }
+    eğer t_gen_ic() != 42 { ver 53; }
+    eğer t_deg_ic() != 42 { ver 54; }
+    eğer t_kim_ic() != 42 { ver 55; }
+    eğer t_diz_ic() != 42 { ver 56; }
+    eğer t_ele_ic() != 42 { ver 57; }
+    eğer t_sec_ic() != 42 { ver 58; }
+    eğer t_iki_ic() != 42 { ver 59; }
+    eğer t_kap_ic() != 42 { ver 60; }
+    eğer t_gen2_ic() != 42 { ver 61; }
+    eğer t_g64_karma() != 42 { ver 62; }
+    eğer t_max_karma() != 42 { ver 63; }
+    eğer t_yer_karma() != 42 { ver 64; }
+    eğer t_m4_karma() != 42 { ver 65; }
+    eğer t_k4_karma() != 42 { ver 66; }
+    eğer t_met_karma() != 42 { ver 67; }
+    eğer t_gen_karma() != 42 { ver 68; }
+    eğer t_deg_karma() != 42 { ver 69; }
+    eğer t_kim_karma() != 42 { ver 70; }
+    eğer t_diz_karma() != 42 { ver 71; }
+    eğer t_ele_karma() != 42 { ver 72; }
+    eğer t_sec_karma() != 42 { ver 73; }
+    eğer t_iki_karma() != 42 { ver 74; }
+    eğer t_kap_karma() != 42 { ver 75; }
+    eğer t_gen2_karma() != 42 { ver 76; }
+    eğer t_g64_karma2() != 42 { ver 77; }
+    eğer t_max_karma2() != 42 { ver 78; }
+    eğer t_yer_karma2() != 42 { ver 79; }
+    eğer t_m4_karma2() != 42 { ver 80; }
+    eğer t_k4_karma2() != 42 { ver 81; }
+    eğer t_met_karma2() != 42 { ver 82; }
+    eğer t_gen_karma2() != 42 { ver 83; }
+    eğer t_deg_karma2() != 42 { ver 84; }
+    eğer t_kim_karma2() != 42 { ver 85; }
+    eğer t_diz_karma2() != 42 { ver 86; }
+    eğer t_ele_karma2() != 42 { ver 87; }
+    eğer t_sec_karma2() != 42 { ver 88; }
+    eğer t_iki_karma2() != 42 { ver 89; }
+    eğer t_kap_karma2() != 42 { ver 90; }
+    eğer t_gen2_karma2() != 42 { ver 91; }
+    eğer t_govde() != 42 { ver 92; }
+    eğer t_alan() != 42 { ver 93; }
+    eğer t_cagri() != 42 { ver 94; }
+    eğer t_skve() != 42 { ver 95; }
+    eğer t_sk64() != 42 { ver 96; }
+    eğer t_sk64b() != 42 { ver 97; }
+    eğer t_sk64c() != 42 { ver 98; }
+    eğer t_skkay() != 42 { ver 99; }
+    eğer t_skkay2() != 42 { ver 100; }
+    eğer t_skkay3() != 42 { ver 101; }
+    eğer t_sktekli() != 42 { ver 102; }
+    eğer t_sktek64() != 42 { ver 103; }
+    eğer t_skkars() != 42 { ver 104; }
+    eğer t_skg() != 42 { ver 105; }
+    eğer t_skdeg() != 42 { ver 106; }
+    eğer t_skdiz() != 42 { ver 107; }
+    eğer t_atama() != 42 { ver 108; }
+    eğer t_donus() != 42 { ver 109; }
+    eğer t_mtv() != 42 { ver 110; }
+    eğer t_muv() != 42 { ver 111; }
+    eğer t_biv() != 42 { ver 112; }
+    eğer t_bdv() != 42 { ver 113; }
+    eğer t_buv() != 42 { ver 114; }
+    eğer t_esv() != 42 { ver 115; }
+    eğer t_ebv() != 42 { ver 116; }
+    eğer t_olv() != 42 { ver 117; }
+    eğer t_mxv() != 42 { ver 118; }
+    eğer t_elv() != 42 { ver 119; }
+    eğer t_kvv() != 42 { ver 120; }
+    eğer t_yrv() != 42 { ver 121; }
+    eğer t_yav() != 42 { ver 122; }
+    eğer t_btv() != 42 { ver 123; }
+    eğer t_shv() != 42 { ver 124; }
+    eğer t_krv() != 42 { ver 125; }
+    eğer t_bov() != 42 { ver 126; }
+    eğer t_bbv() != 42 { ver 127; }
+    eğer t_kgv() != 42 { ver 128; }
+    eğer t_mte() != 42 { ver 129; }
+    eğer t_mue() != 42 { ver 130; }
+    eğer t_bie() != 42 { ver 131; }
+    eğer t_bde() != 42 { ver 132; }
+    eğer t_bue() != 42 { ver 133; }
+    eğer t_ese() != 42 { ver 134; }
+    eğer t_ebe() != 42 { ver 135; }
+    eğer t_ole() != 42 { ver 136; }
+    eğer t_mxe() != 42 { ver 137; }
+    eğer t_ele() != 42 { ver 138; }
+    eğer t_kve() != 42 { ver 139; }
+    eğer t_yre() != 42 { ver 140; }
+    eğer t_yae() != 42 { ver 141; }
+    eğer t_bte() != 42 { ver 142; }
+    eğer t_she() != 42 { ver 143; }
+    eğer t_kre() != 42 { ver 144; }
+    eğer t_boe() != 42 { ver 145; }
+    eğer t_bbe() != 42 { ver 146; }
+    eğer t_kge() != 42 { ver 147; }
+    eğer t_mtx() != 42 { ver 148; }
+    eğer t_mux() != 42 { ver 149; }
+    eğer t_bix() != 42 { ver 150; }
+    eğer t_bdx() != 42 { ver 151; }
+    eğer t_bux() != 42 { ver 152; }
+    eğer t_esx() != 42 { ver 153; }
+    eğer t_ebx() != 42 { ver 154; }
+    eğer t_olx() != 42 { ver 155; }
+    eğer t_mxx() != 42 { ver 156; }
+    eğer t_elx() != 42 { ver 157; }
+    eğer t_kvx() != 42 { ver 158; }
+    eğer t_yrx() != 42 { ver 159; }
+    eğer t_yax() != 42 { ver 160; }
+    eğer t_btx() != 42 { ver 161; }
+    eğer t_shx() != 42 { ver 162; }
+    eğer t_krx() != 42 { ver 163; }
+    eğer t_box() != 42 { ver 164; }
+    eğer t_bbx() != 42 { ver 165; }
+    eğer t_kgx() != 42 { ver 166; }
+    ver 42;
+}

@@ -26,14 +26,14 @@
   "kabuk": {
     "codegen": {
       "saniye": 131.74,
-      "rss_kib": 132000,
+      "rss_kib": 143000,
       "ir_satir": 501636,
       "en_buyuk_ir": 50358
     }
   },
   "kabuk_check": {
     "codegen": {
-      "rss_kib": 119000
+      "rss_kib": 126000
     }
   }
 }

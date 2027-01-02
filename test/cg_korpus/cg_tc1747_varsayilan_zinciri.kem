@@ -1,0 +1,32 @@
+// [D-1747] Varsayılan metot zincirinin geçerli çağrıları: yazılan metot başka tipte istemiyorsa aynı zincir kabul edilir. Doğru sonuç 42.
+özellik O {
+    işlev e<T>(&kendin, a: T, n: tam64) -> T;
+    işlev v<T>(&kendin, a: T, n: tam32) -> T { eğer n > 0 { ver kendin.z(a, n - 1); } ver kendin.e(a, 8589934592); }
+    işlev z<T>(&kendin, a: T, n: tam32) -> T { ver kendin.v(a, n); }
+}
+özellik Sr { işlev ilk<A, B>(&kendin, a: A, b: B) -> A; işlev sr<X, Z>(&kendin, x: X, z: Z) -> X { ver kendin.ilk(x, z); } }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev ce<K>(&kendin, a: K, b: T) -> K { ver a; }
+    işlev cv<K>(&kendin, k: K) -> K { ver kendin.ce(k, kendin.c()); }
+    işlev top<K>(&kendin, k: K) -> T { ver kendin.c() + k; }
+    işlev son(&kendin) -> T { ver kendin.top(kendin.c()); }
+}
+yapı S { n: tam64; }   yapı R { n: tam32; }   yapı Y<U> { u: U; }
+uygula O için S { işlev e<P>(&kendin, a: P, n: tam64) -> P { ver a + n; } }
+uygula O için R { işlev e<P>(&kendin, a: P, n: tam64) -> P { ver a; } }
+uygula Sr için S { işlev ilk<B, A>(&kendin, a: B, b: A) -> B { ver a + kendin.n; } }   // adlar yer değiştirmiş: sıra belirler
+uygula Cv<tam64> için S { işlev c(&kendin) -> tam64 { ver kendin.n; } }
+uygula<U> Cv<U> için Y<U> { işlev c(&kendin) -> U { ver kendin.u; } }
+işlev dis<Q>(r: &R, q: Q) -> Q { ver r.z(q, 2); }
+işlev main() -> tam32 {
+    değişken s = S { n: 8589934599 }; değişken r = R { n: 1 }; değişken y = Y { u: 7 olarak tam8 };
+    eğer s.z(5 olarak tam64, 3) != 8589934597 { ver 1; }
+    eğer r.z("ab", 3) != "ab" { ver 2; }
+    eğer dis(&r, 5 olarak tam8) != 5 { ver 3; }
+    eğer s.cv("ab") != "ab" { ver 4; }
+    eğer s.son() != 17179869198 { ver 5; }
+    eğer y.cv(8589934599) != 8589934599 { ver 6; }
+    eğer s.sr(1 olarak tam64, "ab") != 8589934600 { ver 7; }
+    ver y.son() olarak tam32 + y.top(21 olarak tam8) olarak tam32;
+}

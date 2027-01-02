@@ -1,0 +1,10 @@
+// [D-1767] Bağlanan değerin tipi bütünüyle çıkmalı: `kh("x")`in T'si hiçbir yerden gelmiyor (T014); bilinen E yanlış tipe uymaz (T001).
+yapı K<T, E> { d: seçimlik<T>; h: seçimlik<E>; }
+işlev kh<T, E>(e: E) -> K<T, E> { ver K { d: hiç, h: değer(e) }; }
+işlev al<T, E>(r: K<T, E>) -> seçimlik<E> { ver r.h; }
+işlev main() -> tam32 {
+    değişken r = kh("x");
+    değişken s: seçimlik<tam64> = al(kh("x"));
+    değişken t: seçimlik<metin> = al(kh("x"));
+    ver 0;
+}

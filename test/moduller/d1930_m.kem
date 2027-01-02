@@ -1,0 +1,4 @@
+// [D-1930] `ana_d1930_red`in modülü.
+genel yapı Kut<T> { genel v: T; }
+genel işlev ayni<T>(x: T) -> T { ver x; }
+genel işlev bir2<U>(a: U, h: işlev(U, &tam32) -> tam32, r: &tam32) -> tam32 { ver h(a, r); }

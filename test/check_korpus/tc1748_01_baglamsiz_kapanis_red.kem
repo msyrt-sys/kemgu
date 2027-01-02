@@ -1,0 +1,21 @@
+// [D-1748] Bağlamsız kapanışta tipi yalnız `bir()`den çıkan terim tam32'dir, `x = G { v: bir() }`deki gibi: T001 9, 10, 11, 12, 13, 14, 15, 16, 17, 18.
+yapı G<T> { v: T; }
+çeşit Q<T> { V(T), B }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev ku(g: işlev() -> G<tam64>) -> tam64 { ver g().v; }
+işlev main() -> tam32 {
+    değişken f = || G { v: bir() };   değişken h = f;   değişken d = || [bir(), bir()];   değişken b = || { değişken z = 1; ver G { v: bir() }; };
+    değişken s = || değer(bir());   değişken q = || Q::V(bir());   değişken k = || kim(G { v: bir() });   değişken ic = || || G { v: bir() };
+    değişken a1: G<tam64> = f();
+    değişken a2: G<tam64> = h();
+    değişken a3: Dizi<tam64> = d();
+    değişken a4: G<tam64> = b();
+    değişken a5: seçimlik<tam64> = s();
+    değişken a6: Q<tam64> = q();
+    değişken a7: G<tam64> = k();
+    değişken a8: G<tam64> = ic()();
+    değişken x = (|| G { v: bir() })();   değişken a9: G<tam64> = x;
+    değişken y = [|| G { v: bir() }];   değişken a10: G<tam64> = y[0]();
+    değişken iyi: G<tam32> = f();   değişken iyi2: Dizi<tam32> = d();   değişken iyi3: G<tam32> = ic()();   değişken iyi4: G<tam64> = (|| G { v: bir() })();
+    ver ku(f) olarak tam32;   // T001 20
+}

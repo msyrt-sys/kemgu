@@ -1,0 +1,160 @@
+// [D-1986] `olarak` bir ifadedir: sardığı değerin ya da çağrının kaçışı görülür (görev dönüşü, kanal, kapalı `için` ve `iken`).
+
+işlev kirlet_1() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam32 = 0;
+    iken i < 400 {
+        değişken a: Dizi<tam32> = [i, i + 1, i + 2, i + 3, i + 4, i + 5, i + 6, i + 7];
+        değişken s: metin = metin_birlestir("kirletme-tamponu-uzun-satir-", tam_metin(i olarak tam64));
+        top = top + dizi_al(a, 0) + metin_uzunluk(s);
+        i = i + 1;
+    }
+    ver top;
+}
+
+işlev main_1() -> tam32 {
+    değişken sonuc: Dizi<tam32> = [];
+    eşleş görev_başlat(|| {
+        değişken d = [10, 20, 42] olarak Dizi<tam32>;
+        ver d;
+    }) {
+        tamam(g) => {
+            sonuc = görev_birleştir(g);
+        }
+        hata(_) => { ver 3; }
+    }
+    değişken _k: tam32 = kirlet_1();
+    eğer dizi_boyut(sonuc) != 3 { ver 3; }
+    eğer (dizi_al(sonuc, 0) != 10) veya (dizi_al(sonuc, 1) != 20) veya (dizi_al(sonuc, 2) != 42) { ver 3; }
+    ver 42;
+}
+
+işlev kirlet_2() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam32 = 0;
+    iken i < 400 {
+        değişken a: Dizi<tam32> = [i, i + 1, i + 2, i + 3, i + 4];
+        değişken s: metin = metin_birlestir("kirletme-yardimci-kanal-", tam_metin(i olarak tam64));
+        top = top + dizi_al(a, 0) + metin_uzunluk(s);
+        i = i + 1;
+    }
+    ver top;
+}
+
+işlev gonder_dizi_2(k: kanal<Dizi<tam32>>) -> tam32 {
+    değişken d = [40, 2, 42] olarak Dizi<tam32>;
+    kanal_gönder(k, d);
+    ver 1;
+}
+
+işlev main_2() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    eşleş görev_başlat(|| gonder_dizi_2(k)) {
+        tamam(g) => {
+            değişken _r: tam32 = görev_birleştir(g);
+        }
+        hata(_) => { ver 3; }
+    }
+    değişken _k: tam32 = kirlet_2();
+    değişken alinan: Dizi<tam32> = kanal_al(k);
+    eğer dizi_boyut(alinan) != 3 { ver 3; }
+    eğer (alinan[0] != 40) veya (alinan[1] != 2) veya (alinan[2] != 42) { ver 3; }
+    ver 42;
+}
+
+işlev kirlet_3() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam32 = 0;
+    iken i < 600 {
+        değişken s: metin = metin_birlestir("kirlet_3-icin-dongu-uzun-blok-yyyyyyyyyyyyyyyyyyyyyyyyyyyy-", tam_metin(i olarak tam64));
+        top = top + metin_uzunluk(s);
+        i = i + 1;
+    }
+    ver top;
+}
+
+işlev ekle_ve_say_3(d: Dizi<metin>, s: metin) -> tam32 {
+    dizi_ekle(d, s);
+    ver dizi_boyut(d);
+}
+
+işlev main_3() -> tam32 {
+    değişken kaynak: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    iken i < 600 {
+        dizi_ekle(kaynak, i);
+        i = i + 1;
+    }
+    değişken tut: Dizi<metin> = [];
+    için x: kaynak {
+        değişken s: metin = metin_birlestir("icin-kapali-dongu-kacis-uzun-metin-0123456789abcdef-", tam_metin(x olarak tam64));
+        değişken _n: tam32 = ekle_ve_say_3(tut, s) olarak tam32;
+    }
+    değişken _k: tam32 = kirlet_3();
+    eğer dizi_boyut(tut) != 600 { ver 3; }
+    eğer değil metin_esit(tut[0], "icin-kapali-dongu-kacis-uzun-metin-0123456789abcdef-0") { ver 3; }
+    eğer değil metin_esit(tut[299], "icin-kapali-dongu-kacis-uzun-metin-0123456789abcdef-299") { ver 3; }
+    eğer değil metin_esit(tut[599], "icin-kapali-dongu-kacis-uzun-metin-0123456789abcdef-599") { ver 3; }
+    ver 42;
+}
+
+çeşit Yuk_4 { Bos, Met(metin) }
+
+yapı K_4 {
+    sec: seçimlik<metin>;
+    son: sonuç<metin, tam32>;
+    ces: Yuk_4;
+}
+
+uygula K_4 {
+    işlev koy_yuk(&değişken kendin, s: metin) -> tam32 {
+        kendin.sec = değer(s);
+        kendin.son = tamam(s);
+        kendin.ces = Yuk_4::Met(s);
+        ver metin_uzunluk(s);
+    }
+}
+
+işlev kirlet_4() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam32 = 0;
+    iken i < 600 {
+        değişken s: metin = metin_birlestir("kirlet_4-yuk-kapali-dongu-tamponu-fffffffffffffffffff-", tam_metin(i olarak tam64));
+        top = top + metin_uzunluk(s);
+        i = i + 1;
+    }
+    ver top;
+}
+
+işlev main_4() -> tam32 {
+    değişken k: K_4 = K_4 { sec: hiç, son: hata(0), ces: Yuk_4::Bos };
+    değişken i: tam32 = 0;
+    iken i < 600 {
+        değişken s: metin = metin_birlestir("yuk-kapali-dongu-kacis-uzun-metin-aabbccddeeff-", tam_metin(i olarak tam64));
+        değişken _n: tam32 = k.koy_yuk(s) olarak tam32;
+        i = i + 1;
+    }
+    değişken _k: tam32 = kirlet_4();
+    değişken bek: metin = "yuk-kapali-dongu-kacis-uzun-metin-aabbccddeeff-599";
+    eşleş k.sec {
+        değer(m) => { eğer değil metin_esit(m, bek) { ver 3; } }
+        hiç => { ver 3; }
+    }
+    eşleş k.son {
+        tamam(m) => { eğer değil metin_esit(m, bek) { ver 3; } }
+        hata(_) => { ver 3; }
+    }
+    eşleş k.ces {
+        Yuk_4::Met(m) => { eğer değil metin_esit(m, bek) { ver 3; } }
+        Yuk_4::Bos => { ver 3; }
+    }
+    ver 42;
+}
+
+işlev main() -> tam32 {
+    eğer main_1() != 42 { ver 1; }
+    eğer main_2() != 42 { ver 2; }
+    eğer main_3() != 42 { ver 3; }
+    eğer main_4() != 42 { ver 4; }
+    ver 42;
+}

@@ -121,7 +121,7 @@ if __name__ == '__main__':
         if sys.argv[2:] and ad not in sys.argv[2:]:
             continue
         if not shutil.which('qemu-system-'+ad):
-            print('ATLANDI (qemu-system-'+ad+' yok)')
+            print('ATLANDI (qemu-system-'+ad+' yok): betik105')
             continue
         with TemporaryDirectory(dir='build', prefix='b105-') as tmp:
             w = Path(tmp).resolve()

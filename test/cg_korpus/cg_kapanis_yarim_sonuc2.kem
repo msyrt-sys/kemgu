@@ -1,0 +1,26 @@
+// [D-1936] Kapanışın döndürdüğü `hata(x)`/`tamam(x)`in görünmeyen tarafı, beklenen tipten ya da öteki argümandan gelir. Doğru sonuç 42.
+yapı N { a: tam64; m: metin; }
+yapı K { i: tam32; }
+işlev f2<T>(h: işlev() -> T, g: işlev() -> T, b: mantıksal) -> T { eğer b { ver h(); } ver g(); }
+işlev f<T>(m: tam32, h: işlev(tam32) -> T) -> T { ver h(m); }
+işlev f6<T>(h: T, v: T, b: mantıksal) -> T { eğer b { ver h; } ver v; }
+işlev f7<T>(h: Dizi<T>, v: T, b: mantıksal) -> T { eğer b { ver h[0]; } ver v; }
+işlev sar<A>(a: A, x: tam64) -> sonuç<A, tam64> { ver f(1, |y: tam32| hata(x)); }
+uygula K { işlev al<T>(kendin, h: işlev() -> T) -> T { ver h(); } }
+işlev b1(q: tam64, w: metin, b: mantıksal) -> tam32 { eşleş f2(|| tamam(w), || hata(q), b) { tamam(r) => { eğer metin_esit(r, "ab") { ver 1; } ver 0; } hata(e) => { eğer e == q { ver 2; } ver 0; } } }
+işlev b2(q: tam64, w: metin, b: mantıksal) -> tam32 { değişken z = f2(|| hata(q), || tamam(w), b); eşleş z { tamam(r) => { eğer metin_esit(r, "ab") { ver 1; } ver 0; } hata(e) => { eğer e == q { ver 2; } ver 0; } } }
+işlev b3(q: tam64, w: metin, b: mantıksal) -> sonuç<metin, tam64> { ver f6(hata(q), tamam(w), b); }
+işlev b4(q: tam64, w: metin, b: mantıksal) -> sonuç<metin, tam64> { ver f7([hata(q)], tamam(w), b); }
+işlev b5(q: tam64) -> sonuç<N, tam64> { değişken k = K { i: 1 }; ver k.al(|| hata(q)); }
+işlev main() -> tam32 {
+    değişken q: tam64 = 8589934593;
+    değişken t: tam32 = 0;
+    t = t + b1(q, "ab", doğru) + b1(q, "ab", yanlış) + b2(q, "ab", doğru) + b2(q, "ab", yanlış);
+    eşleş b3(q, "ab", doğru) { tamam(r) => { ver 1; } hata(e) => { eğer e == q { t = t + 1; } } }
+    eşleş b3(q, "ab", yanlış) { tamam(r) => { eğer metin_esit(r, "ab") { t = t + 1; } } hata(e) => { ver 2; } }
+    eşleş b4(q, "ab", doğru) { tamam(r) => { ver 3; } hata(e) => { eğer e == q { t = t + 1; } } }
+    eşleş b4(q, "ab", yanlış) { tamam(r) => { eğer metin_esit(r, "ab") { t = t + 1; } } hata(e) => { ver 4; } }
+    eşleş b5(q) { tamam(r) => { ver 5; } hata(e) => { eğer e == q { t = t + 1; } } }
+    eşleş sar(N { a: 1, m: "a" }, q) { tamam(r) => { ver 6; } hata(e) => { eğer e == q { t = t + 1; } } }
+    ver t + 30;
+}

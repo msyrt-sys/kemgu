@@ -279,6 +279,12 @@ hesaba katılmaz. Bir görevi birkaç işçiye dağıtmak toplam işi azaltmayab
 `kilitle` | İşlevi kilit altında çağırır. | O(1) | Yok edilmiş tutamaç | [`kilitle(k, sabit_kirkiki)`](../../test/stdlib/test_kilit.kem) · satır 24
 `yok_et` | Kilidi yok eder. | O(1) | Yok edilmiş tutamaç | [`yok_et(k)`](../../test/stdlib/test_kilit.kem) · satır 73
 
+## [stdlib/kripto/blake3.kem](../../stdlib/kripto/blake3.kem)
+
+İşlev | Ne yapar? | Süre | Panik | Örnek
+---|---|---|---|---
+`blake3_bayt` | BLAKE3 özetini hesaplar. | O(n) | Blok veya indis dizi dışına çıkarsa | [`blake3_bayt(kt_desen(1025), 1025)`](../../test/stdlib/test_kripto_kosum.kem) · satır 217
+
 ## [stdlib/kripto/cekirdek/sifre_cekirdek.kem](../../stdlib/kripto/cekirdek/sifre_cekirdek.kem)
 
 Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
@@ -323,14 +329,23 @@ Ortak adlarda örnek, aynı işlemi sunan dış işlevin çağrısına gider.
 
 İşlev | Ne yapar? | Süre | Panik | Örnek
 ---|---|---|---|---
-`hkdf_sha256_cikar` | Ara anahtar üretir. | O(n) | Çağrılan işlev paniklerse | [`hkdf_sha256_cikar(hmac_sha256, bos, bos)`](../../tests/stdlib/ek/kripto.kem) · satır 16
-`hkdf_sha256_genislet` | Çıktı anahtarı üretir. | O(n) | Çağrılan işlev paniklerse | [`hkdf_sha256_genislet(hmac_sha256, prk, bos, 8161)`](../../tests/stdlib/ek/kripto.kem) · satır 17
+`hkdf_sha256_cikar` | Ara anahtar üretir. | O(n) | Çağrılan işlev paniklerse | [`hkdf_sha256_cikar(bos, bos)`](../../tests/stdlib/ek/kripto.kem) · satır 16
+`hkdf_sha256_genislet` | Çıktı anahtarı üretir. | O(n) | Çağrılan işlev paniklerse | [`hkdf_sha256_genislet(prk, bos, 8161)`](../../tests/stdlib/ek/kripto.kem) · satır 17
 
 ## [stdlib/kripto/karma.kem](../../stdlib/kripto/karma.kem)
 
 İşlev | Ne yapar? | Süre | Panik | Örnek
 ---|---|---|---|---
+`sha256_yeni` | Boş özet durumu kurar. | O(1) | — | [`sha256_yeni()`](../../tests/stdlib/ek/kripto.kem) · satır 42
+`sha256_ekle` | Gizli bayt aralığını özete katar. | O(n) | Aralık dizi dışına çıkarsa | [`sha256_ekle(&değişken c, ab, 0, 2)`](../../tests/stdlib/ek/kripto.kem) · satır 43
+`sha256_ekle_acik` | Açık bayt aralığını özete katar. | O(n) | Aralık dizi dışına çıkarsa | [`sha256_ekle_acik(&değişken c, abc, 2, 1)`](../../tests/stdlib/ek/kripto.kem) · satır 44
+`sha256_bitir` | Dolguyu yazar ve özeti verir. | O(1) | — | [`sha256_bitir(&değişken c)`](../../tests/stdlib/ek/kripto.kem) · satır 45
 `sha256_bayt` | SHA-256 özetini hesaplar. | O(n) | Blok veya indis dizi dışına çıkarsa | [`sha256_bayt(m, 56)`](../../test/stdlib/test_kripto_kosum.kem) · satır 177
+`hmac_sha256_bos` | Kurulmamış HMAC durumu verir. | O(1) | — | [`hmac_sha256_bos()`](../../tests/stdlib/ek/kripto.kem) · satır 47
+`hmac_sha256_kur` | Anahtarı HMAC durumuna işler. | O(n) | Aralık dizi dışına çıkarsa | [`hmac_sha256_kur(ab, 2)`](../../tests/stdlib/ek/kripto.kem) · satır 48
+`hmac_sha256_sil` | HMAC durumunu sıfırlar. | O(1) | — | [`hmac_sha256_sil(&h)`](../../tests/stdlib/ek/kripto.kem) · satır 57
+`hmac_sha256_basla` | İletinin özet durumunu başlatır. | O(1) | Durum kurulmamışsa | [`hmac_sha256_basla(&h, &değişken m)`](../../tests/stdlib/ek/kripto.kem) · satır 52
+`hmac_sha256_bitir` | İletinin etiketini verir. | O(1) | Durum kurulmamışsa | [`hmac_sha256_bitir(&h, &değişken m)`](../../tests/stdlib/ek/kripto.kem) · satır 54
 `hmac_sha256` | HMAC-SHA256 etiketini hesaplar. | O(n) | Blok veya indis dizi dışına çıkarsa | [`hmac_sha256(k1, 20, m1, 8)`](../../test/stdlib/test_kripto_kosum.kem) · satır 186
 
 ## [stdlib/kripto/sha384.kem](../../stdlib/kripto/sha384.kem)

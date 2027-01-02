@@ -1,5 +1,4 @@
-// RFC 5869. HMAC sağlayıcısı ve özet boyu protokol boyunca sabit.
-kullan stdlib::kripto::karma::{ hmac_sha256 };
+// RFC 5869. Özet protokol boyunca SHA-256.
 kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
 
 genel işlev kripto_sil(b: Dizi<sabitsüre<dtam8>>) {
@@ -9,8 +8,8 @@ genel işlev kripto_sil(b: Dizi<sabitsüre<dtam8>>) {
 
 genel işlev kripto_hkdf(tuz: Dizi<sabitsüre<dtam8>>, girdi: Dizi<sabitsüre<dtam8>>,
         bilgi: Dizi<sabitsüre<dtam8>>, n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
-    değişken prk: Dizi<sabitsüre<dtam8>> =hkdf_sha256_cikar(hmac_sha256,tuz,girdi);
-    değişken r: sonuç<Dizi<sabitsüre<dtam8>>,metin> =hkdf_sha256_genislet(hmac_sha256,prk,bilgi,n);
+    değişken prk: Dizi<sabitsüre<dtam8>> =hkdf_sha256_cikar(tuz,girdi);
+    değişken r: sonuç<Dizi<sabitsüre<dtam8>>,metin> =hkdf_sha256_genislet(prk,bilgi,n);
     kripto_sil(prk);
     ver r;
 }

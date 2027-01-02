@@ -1,0 +1,6 @@
+// [D-1768] Tamsayı ve mantıksal desen, ad bağlayan metin yükü gerçek zamanlı işlevde geçerlidir; metin deseni sıradan işlevde serbesttir. Doğru sonuç 42.
+gerçekzamanlı işlev e(n: tam32) -> tam32 { eşleş n { 1 => { ver 10; } _ => { ver 2; } } }
+gerçekzamanlı işlev f(s: seçimlik<metin>) -> tam32 { eşleş s { değer(x) => { ver 10; } hiç => { ver 2; } } }
+gerçekzamanlı işlev g(b: seçimlik<mantıksal>) -> tam32 { eşleş b { değer(doğru) => { ver 10; } _ => { ver 2; } } }
+işlev h(s: metin) -> tam32 { eşleş s { "a" => { ver 10; } _ => { ver 2; } } }
+işlev main() -> tam32 { ver e(1) + f(değer("a")) + g(değer(doğru)) + h("a") + h("b"); }

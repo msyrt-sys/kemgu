@@ -1,5 +1,5 @@
 kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_oku, usb_depo_yaz, usb_depo_flush };
-kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni };
+kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni, sahte_depo_onarimli };
 kullan tests::drivers::usb::sahte_depo_sur::{ usb_test_sur };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
 işlev kabul(r: sonuç<mantıksal,metin>) -> mantıksal { eşleş r { tamam(v) => { ver v; } hata(e) => { yazdir_metin(e); ver yanlış; } } }
@@ -20,10 +20,10 @@ işlev test_hata() -> mantıksal {
     iken mod <= 6 {
         değişken a: SahteDepo = sahte_depo_yeni();
         eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e) => { ver yanlış; } tamam(d) => {
-            değişken s: UsbDepo = d; eğer değil kabul(usb_test_sur(&değişken s,&değişken a)) { ver yanlış; } a.ariza=mod;
+            değişken s: UsbDepo = d; sahte_depo_onarimli(&değişken a,&değişken s); eğer değil kabul(usb_test_sur(&değişken s,&değişken a)) { ver yanlış; } a.ariza=mod;
             eğer değil kabul(usb_depo_oku(&değişken s,1,1)) { ver yanlış; }
             eşleş usb_test_sur(&değişken s,&değişken a) { tamam(v) => { ver yanlış; } hata(e) => { } }
-            eğer mod == 3 ve (a.kurtarma != 3 veya s.kurtarma != 3) { ver yanlış; }
+            eğer mod == 3 ve (a.kurtarma != 4 veya s.kurtarma != 4) { ver yanlış; }
             eğer mod == 5 {
                 eğer a.sense_sayisi != 4 veya s.deneme != 3 veya s.evre != 100 veya s.anahtar != 5 veya s.asc != 32 { ver yanlış; }
                 a.ariza=0;

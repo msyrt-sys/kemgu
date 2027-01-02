@@ -517,12 +517,12 @@ calistir_qemu_cekirdek: calistir_qemu_smoke calistir_kem_os_arm \
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 	  echo "=== QEMU cekirdek kapisi (aarch64): 2/2 temsilci gecti ==="; \
 	else \
-	  echo "=== QEMU cekirdek kapisi (aarch64): QEMU YOK - 2 temsilcinin IKISI DE ATLANDI (hicbir sey olculmedi) ==="; \
+	  echo "ATLANDI (QEMU yok): aarch64 cekirdek kapisinin 2 temsilcisi, hicbir sey olculmedi"; \
 	fi
 	@if command -v qemu-system-x86_64 >/dev/null 2>&1; then \
 	  echo "=== QEMU cekirdek kapisi (x86_64): 1/1 temsilci gecti ==="; \
 	else \
-	  echo "=== QEMU cekirdek kapisi (x86_64): QEMU YOK - 1 temsilci ATLANDI (hicbir sey olculmedi) ==="; \
+	  echo "ATLANDI (QEMU yok): x86_64 cekirdek kapisinin 1 temsilcisi, hicbir sey olculmedi"; \
 	fi
 
 # [D-462] "kod var ama hicbir olcum atesliyor mu" kapisi. Kaynak/derleyici
@@ -844,7 +844,7 @@ calistir_qemu_smoke: $(BUILD)/kernel.elf
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — smoke test atlandi."; \
+		echo "ATLANDI (QEMU yok): smoke test"; \
 		echo "Yuklemek icin (MSYS2): pacman -S mingw-w64-clang-x86_64-qemu"; \
 	fi
 
@@ -1032,7 +1032,7 @@ calistir_kernel_dizi_bare_metal: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — dizi kernel boot testi atlandi (pacman -S mingw-w64-clang-x86_64-qemu)."; \
+		echo "ATLANDI (QEMU yok): dizi kernel boot testi; pacman -S mingw-w64-clang-x86_64-qemu"; \
 	fi
 
 # === Faz-2: TEK .kem-native bare-metal OS iskeleti (D-243) — A+B+C+E entegrasyonu ===
@@ -1080,7 +1080,7 @@ $(BUILD)/kem_user.elf: test/ornekler/kem_kullanici.kem linker/user-aarch64.ld $(
 calistir_kem_os_dtb_arm: calistir_kem_os_arm
 	@echo "AH-2: DTB kesfi — ayni ikili, IKI farkli bellek boyutu:"
 	@if ! command -v qemu-system-aarch64 > /dev/null 2>&1; then \
-		echo "  QEMU yok — AH-2 kapisi atlandi."; exit 0; \
+		echo "ATLANDI (QEMU yok): AH-2 kapisi"; exit 0; \
 	fi
 	@ok=1; \
 	for MB in 256 512; do \
@@ -1184,7 +1184,7 @@ calistir_kem_os_dtb_arm: calistir_kem_os_arm
 		fi; \
 		echo "  (soc altindaki 0x7e000000 -> 0x09000000 cevrildi -> ranges zinciri canli)"; \
 	else \
-		echo "  (dtc/qemu yok — hucre-sayisi kapisi atlandi)"; \
+		echo "ATLANDI (dtc veya QEMU yok): hucre-sayisi kapisi"; \
 	fi
 	@grep -E "UART|GICD|RSV" $(BUILD)/dtb_256.out | head -3 | sed 's/^/  /'
 
@@ -1613,7 +1613,7 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 		fi; \
 		done; \
 	else \
-		echo "QEMU yok — .kem-OS iskelet testi atlandi."; \
+		echo "ATLANDI (QEMU yok): .kem-OS iskelet testi"; \
 	fi
 
 endif
@@ -1653,7 +1653,7 @@ calistir_diag_heap_yaz_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — heap indeks-yazma diag atlandi."; \
+		echo "ATLANDI (QEMU yok): heap indeks-yazma diag"; \
 	fi
 
 # === Capstone: aarch64 — tam OS yığını tek boot'ta (dizi+timer+IRQ+syscall) ===
@@ -1677,7 +1677,7 @@ calistir_capstone_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — capstone atlandi."; \
+		echo "ATLANDI (QEMU yok): capstone"; \
 	fi
 
 # === Bare-Metal ortak runtime objeleri (x86_64) — C1-x86 ===
@@ -1742,7 +1742,7 @@ calistir_uart_merhaba_x86_bare_metal: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 		if grep -q "Merhaba KEMGU" $(BUILD)/qemu_smoke_x86.out && grep -q "42" $(BUILD)/qemu_smoke_x86.out; then \
 			echo "x86_64 hello QEMU testi gecti."; \
 		else echo "FAIL: Merhaba KEMGU + 42 yok"; exit 1; fi; \
-	else echo "QEMU yok — x86 hello atlandi."; fi
+	else echo "ATLANDI (QEMU yok): x86 hello"; fi
 
 # === Bare-Metal KEMGU-OS x86_64 (İş 5) — saf-.kem allocator + bölge ile boot ===
 # kem_heap.kem + kem_os_x86.kem CAT → malloc/free/memcpy/memset/bolge/dizi/metin
@@ -1798,7 +1798,7 @@ calistir_kem_os_x86 _kem_os_x86_derle: $(BUILD)/kemgu$(EXE) \
 calistir_kem_os_x86:
 	+@if command -v qemu-system-x86_64 >/dev/null 2>&1; then h=_kem_os_x86_kos; else h=_kem_os_x86_derle; fi; \
 	python3 tools/kapi/kilitli.py $(BUILD)/kilitler/kem_os_x86.lock "$(MAKE)" --no-print-directory "KEMGU_QEMU_KAYDI=$(KEMGU_QEMU_KAYDI)" $$h || exit 1; \
-	if [ $$h = _kem_os_x86_derle ]; then echo "QEMU yok — x86 PVH cekirdeginin kanit 3-29 kosumu atlandi."; fi
+	if [ $$h = _kem_os_x86_derle ]; then echo "ATLANDI (QEMU yok): x86 PVH cekirdeginin kanit 3-29 kosumu"; fi
 _kem_os_x86_derle:
 	@echo "Bare-metal kem_os x86_64 (saf-.kem allocator): CAT -> LLVM IR..."
 	cat runtime/kem_heap.kem runtime/kem_zaman.kem runtime/mimari/x86_64/kem_zaman_hw.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/x86_64/kem_gorev_hw.kem runtime/mimari/x86_64/kem_uart.kem runtime/mimari/x86_64/kem_bariyer.kem runtime/mimari/x86_64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/kem_minifs.kem runtime/kem_virtio_net.kem runtime/mimari/x86_64/kem_pvh.kem runtime/mimari/x86_64/kem_kesif.kem runtime/mimari/x86_64/kem_mmu_hw.kem runtime/mimari/x86_64/kem_ring3_hw.kem runtime/mimari/x86_64/kem_surec_hw.kem runtime/kem_dtb.kem runtime/mimari/x86_64/kem_pci_hw.kem runtime/kem_dizi_genis.kem runtime/mimari/x86_64/kem_gc_yurut.kem runtime/mimari/x86_64/kem_ekran_bga.kem runtime/mimari/x86_64/kem_ps2_hw.kem runtime/mimari/x86_64/kem_uefi.kem runtime/mimari/x86_64/kem_ekran_gop.kem runtime/mimari/x86_64/kem_bellek_harita.kem runtime/mimari/x86_64/kem_acpi_uefi.kem runtime/mimari/x86_64/kem_apic_hw.kem runtime/mimari/x86_64/kem_kilit_hw.kem runtime/mimari/x86_64/kem_guc_hw.kem runtime/mimari/x86_64/kem_rtc_hw.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os_x86.kem > $(BUILD)/kem_os_x86_comb.kem
@@ -2052,7 +2052,7 @@ calistir_kernel_dizi_x86_bare_metal: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 dizi kernel boot testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 dizi kernel boot testi"; \
 	fi
 
 # === C3a: x86_64 exception/IDT testi (ud2 geçersiz-opcode → "ISTISNA") ===
@@ -2075,7 +2075,7 @@ calistir_istisna_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 istisna testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 istisna testi"; \
 	fi
 
 # === C3b/C4: x86_64 timer/IRQ testi (PIC 8259 + PIT 8254 → "TIMER OK") ===
@@ -2096,7 +2096,7 @@ calistir_timer_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 timer testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 timer testi"; \
 	fi
 
 # === C6: x86_64 sistem çağrısı testi (int 0x80 → dispatch → iretq → "AFTER SYSCALL") ===
@@ -2117,7 +2117,7 @@ calistir_syscall_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 syscall testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 syscall testi"; \
 	fi
 
 # === Capstone: x86_64 — tam OS yığını tek boot'ta (dizi+timer+IRQ+syscall) ===
@@ -2139,7 +2139,7 @@ calistir_capstone_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 capstone atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 capstone"; \
 	fi
 
 # === C7a: aarch64 cooperative scheduling testi (context switch → "SCHED OK") ===
@@ -2162,7 +2162,7 @@ calistir_sched_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — sched testi atlandi."; \
+		echo "ATLANDI (QEMU yok): sched testi"; \
 	fi
 
 # === C7a: x86_64 cooperative scheduling testi (context switch → "SCHED OK") ===
@@ -2183,7 +2183,7 @@ calistir_sched_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 sched testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 sched testi"; \
 	fi
 
 # === C7c: aarch64 blocking sleep/wake (preemptive üstüne → "B WOKE") ===
@@ -2207,7 +2207,7 @@ calistir_sleep_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — sleep testi atlandi."; \
+		echo "ATLANDI (QEMU yok): sleep testi"; \
 	fi
 
 # === C7e Öncelikli (priority) scheduling testi (aarch64) ===
@@ -2232,7 +2232,7 @@ calistir_priority_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — priority testi atlandi."; \
+		echo "ATLANDI (QEMU yok): priority testi"; \
 	fi
 
 # === C7d Kanal (SPSC IPC) testi (aarch64) — preemptive scheduler + mesaj geçişi ===
@@ -2266,7 +2266,7 @@ calistir_kanal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — kanal testi atlandi."; \
+		echo "ATLANDI (QEMU yok): kanal testi"; \
 	fi
 
 # === D-124 İlk userspace programı (aarch64) — EL0 hesap + syscall ABI I/O ===
@@ -2291,7 +2291,7 @@ calistir_userspace_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace testi"; \
 	fi
 
 # === MİLESTONE B: Userspace paylaşımlı-bellek IPC testi (aarch64) ===
@@ -2316,7 +2316,7 @@ calistir_userspace_shm_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — paylaşımlı-bellek IPC testi atlandi."; \
+		echo "ATLANDI (QEMU yok): paylaşımlı-bellek IPC testi"; \
 	fi
 
 # === SMP çok-çekirdek testi (aarch64) — PSCI CPU_ON ile 2. çekirdek bring-up ===
@@ -2341,7 +2341,7 @@ calistir_smp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP testi"; \
 	fi
 
 # === SMP GERÇEK PARALEL HESAPLAMA + SPINLOCK testi (aarch64) ===
@@ -2368,7 +2368,7 @@ calistir_smp_compute_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP compute testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP compute testi"; \
 	fi
 
 # === SMP DİNAMİK İŞ-KUYRUĞU (work-stealing) testi (aarch64) ===
@@ -2397,7 +2397,7 @@ calistir_smp_queue_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP queue testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP queue testi"; \
 	fi
 
 # Bir tek açılış KISMI yarışını kaçırabilir. Her tur yeni bir QEMU sürecidir.
@@ -2405,7 +2405,7 @@ calistir_smp_queue_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 calistir_arm_kuyruk_hazir: calistir_smp_queue_test_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_kuyruk_kahin.py $(BUILD)/smp_queue_arm.elf; \
-	else echo "QEMU yok — ARM kuyruk hazır kapısı atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM kuyruk hazır kapısı"; fi
 
 # Birincil önyükleme ve IRQ yolu aynı nesnelerle bağlanır. Ayrı giriş yalnız
 # ölçüm imajının ana işlevidir; üretim çekirdeğinin seri çıktısı korunur.
@@ -2423,14 +2423,14 @@ calistir_arm_zaman_orani: calistir_kem_os_arm $(BUILD)/kernel.elf
 	llvm-objcopy -O binary $(BUILD)/arm_zaman.elf $(BUILD)/arm_zaman.img
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_zaman_kahin.py $(BUILD)/arm_zaman.elf $(BUILD)/arm_zaman.img $(BUILD)/kernel.elf; \
-	else echo "QEMU yok — ARM zamanlayıcı oranı atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM zamanlayıcı oranı"; fi
 
 .PHONY: calistir_arm_smp
 test_tumu: calistir_arm_smp
 calistir_arm_smp: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_smp_kahin.py $(BUILD)/kem_os.elf $(BUILD)/kem_os.img $(BUILD)/kem_user.elf; \
-	else echo "QEMU yok — ARM SMP matrisi atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM SMP matrisi"; fi
 
 # Fiziksel yükleme adresi kartın kullanılabilir bellek haritasından seçilir.
 export SPARK_YUKLEME_TABANI
@@ -2452,29 +2452,29 @@ calistir_arm_uart_mmio32: | $(BUILD)
 .PHONY: calistir_arm_mcs_ilerleme
 test_tumu: calistir_arm_mcs_ilerleme
 calistir_arm_mcs_ilerleme: calistir_smp_mcs_test_arm
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_mcs_kahin.py $(BUILD)/smp_mcs_arm.elf --matris --tur 100; else echo "QEMU yok, ARM MCS matrisi atlandi."; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_mcs_kahin.py $(BUILD)/smp_mcs_arm.elf --matris --tur 100; else echo "ATLANDI (QEMU yok): ARM MCS matrisi"; fi
 
 .PHONY: calistir_arm_smp_kilit
 test_tumu: calistir_arm_smp_kilit
 calistir_arm_smp_kilit: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_kilit_kahin.py; \
-	else echo "QEMU yok — ARM bilet kilidi atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM bilet kilidi"; fi
 
 .PHONY: calistir_arm_ag_yalitim
 test_tumu: calistir_arm_ag_yalitim
 calistir_arm_ag_yalitim: calistir_kem_os_arm
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_ag_yalitim.py; else echo "QEMU ARM yok: ağ yalıtımı atlandı"; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_ag_yalitim.py; else echo "ATLANDI (QEMU ARM yok): ağ yalıtımı"; fi
 
 .PHONY: calistir_arm_bag_nesli
 test_tumu: calistir_arm_bag_nesli
 calistir_arm_bag_nesli: calistir_kem_os_arm
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_bag_nesli.py; else echo "QEMU ARM yok: bağlama nesli kapısı atlandı"; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_bag_nesli.py; else echo "ATLANDI (QEMU ARM yok): bağlama nesli kapısı"; fi
 
 .PHONY: calistir_arm_fat_kabuk
 test_tumu: calistir_arm_fat_kabuk
 calistir_arm_fat_kabuk: calistir_kem_os_arm
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kabuk_kahin.py; else echo "QEMU ARM yok: FAT kabuk kapısı atlandı"; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kabuk_kahin.py; else echo "ATLANDI (QEMU ARM yok): FAT kabuk kapısı"; fi
 
 .PHONY: calistir_arm_kabuk_tahliye
 # [D-1070] H4: ARM64 kabuğunun yığını uzun oturumda sınırlı; tahliyesiz eşi belleği bitirip panikle durur (D-1071).
@@ -2486,13 +2486,13 @@ calistir_arm_kabuk_tahliye: calistir_kem_os_arm
 .PHONY: calistir_arm_fd_yalitim
 test_tumu: calistir_arm_fd_yalitim
 calistir_arm_fd_yalitim: calistir_kem_os_arm
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fd_yalitim.py; else echo "QEMU ARM yok: çok süreçli fd kapısı atlandı"; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fd_yalitim.py; else echo "ATLANDI (QEMU ARM yok): çok süreçli fd kapısı"; fi
 
 # Kullanıcı yığını koruma sayfası (1.0 H3/H5): sınır işlevi + L3 girdisi + EL0 çeviri hatası, iki derleyici.
 .PHONY: calistir_arm_yigin
 test_tumu: calistir_arm_yigin
 calistir_arm_yigin: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 -B tests/qemu/arm_yigin_kahin.py; else echo "QEMU ARM yok: yığın koruma kapısı ATLANDI"; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 -B tests/qemu/arm_yigin_kahin.py; else echo "ATLANDI (QEMU ARM yok): yığın koruma kapısı"; fi
 
 # x86 ps/top + yığın koruması (D-985). calistir_ps_qmp yalnız sürücü mk'sinde tanımlıydı ve test_tumu'ya
 # BAĞLI DEĞİLDİ (D-446 sınıfı); bu şemsiye onu kök takıma alır.
@@ -2506,64 +2506,64 @@ calistir_x86_ps_yigin: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 test_tumu: calistir_arm_fd
 calistir_arm_fd: calistir_kem_os_arm
 	@python3 tests/qemu/surec_abi.py
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fd_kahin.py; else echo "QEMU ARM yok: fd kapısı atlandı"; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fd_kahin.py; else echo "ATLANDI (QEMU ARM yok): fd kapısı"; fi
 
 .PHONY: calistir_arm_fat32
 test_tumu: calistir_arm_fat32
 calistir_arm_fat32: calistir_kem_os_arm
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fat_kahin.py; else echo "QEMU ARM yok: FAT32 kapısı atlandı"; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fat_kahin.py; else echo "ATLANDI (QEMU ARM yok): FAT32 kapısı"; fi
 
 .PHONY: calistir_arm_blok_bolum
 test_tumu: calistir_arm_blok_bolum
 calistir_arm_blok_bolum: calistir_kem_os_arm
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_blok_kahin.py; else echo "QEMU ARM yok: bölüm tablosu kapısı atlandı"; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_blok_kahin.py; else echo "ATLANDI (QEMU ARM yok): bölüm tablosu kapısı"; fi
 
 .PHONY: calistir_arm_smp_asiri
 test_tumu: calistir_arm_smp_asiri
 calistir_arm_smp_asiri: calistir_kem_os_arm
-	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kilit_kahin.py --asiri; else echo "QEMU yok, ARM bilet kilidi deneyi atlandi."; fi
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kilit_kahin.py --asiri; else echo "ATLANDI (QEMU yok): ARM bilet kilidi deneyi"; fi
 
 .PHONY: calistir_arm_smp_ipi
 test_tumu: calistir_arm_smp_ipi
 calistir_arm_smp_ipi: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_ipi_kahin.py; \
-	else echo "QEMU yok — ARM SGI matrisi atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM SGI matrisi"; fi
 
 .PHONY: calistir_arm_smp_bellek
 test_tumu: calistir_arm_smp_bellek
 calistir_arm_smp_bellek: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_bellek_kahin.py; \
-	else echo "QEMU yok — ARM ortak bellek ayırıcıları atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM ortak bellek ayırıcıları"; fi
 
 .PHONY: calistir_arm_smp_tlb
 test_tumu: calistir_arm_smp_tlb
 calistir_arm_smp_tlb: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_tlb_kahin.py; \
-	else echo "QEMU yok — ARM TLB bakımı atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM TLB bakımı"; fi
 
 .PHONY: calistir_arm_smp_surec
 test_tumu: calistir_arm_smp_surec
 calistir_arm_smp_surec: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_surec_kahin.py; \
-	else echo "QEMU yok — ARM süreç zamanlaması atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM süreç zamanlaması"; fi
 
 .PHONY: calistir_arm_smp_paralel
 test_tumu: calistir_arm_smp_paralel
 calistir_arm_smp_paralel: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_paralel_kahin.py; \
-	else echo "QEMU yok — ARM paralel asal matrisi atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM paralel asal matrisi"; fi
 
 .PHONY: calistir_arm_smp_saglamlik
 test_tumu: calistir_arm_smp_saglamlik
 calistir_arm_smp_saglamlik: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then \
 		python3 tests/qemu/arm_saglamlik_kahin.py; \
-	else echo "QEMU yok — ARM SMP sağlamlık matrisi atlandı."; fi
+	else echo "ATLANDI (QEMU yok): ARM SMP sağlamlık matrisi"; fi
 
 # === SMP BARİYER SENKRONİZASYONU testi (aarch64) ===
 # D-170/174 SMP üstünde: D-170 statik böldü, D-174 dinamik work-stealing kanıtladı;
@@ -2591,7 +2591,7 @@ calistir_smp_barrier_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP bariyer testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP bariyer testi"; \
 	fi
 
 # === SMP atomik sayaç çekişmesi testi (aarch64) — LDXR/STXR lost-update yok ===
@@ -2616,7 +2616,7 @@ calistir_smp_atomic_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP atomic testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP atomic testi"; \
 	fi
 
 # === SMP TICKET-LOCK (adil FIFO kilit) testi (aarch64) — açlık yok ===
@@ -2647,7 +2647,7 @@ calistir_smp_ticket_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP ticket testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP ticket testi"; \
 	fi
 
 # === SMP MCS QUEUE-LOCK (ölçeklenebilir kuyruk-kilidi) testi (aarch64) ===
@@ -2683,7 +2683,7 @@ calistir_smp_mcs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP MCS testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP MCS testi"; \
 	fi
 
 # === SMP çekirdekler-arası üretici-tüketici testi (aarch64) — SPSC ring buffer ===
@@ -2709,7 +2709,7 @@ calistir_smp_prodcons_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP prodcons testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP prodcons testi"; \
 	fi
 
 # === SMP 4-ÇEKİRDEK BRING-UP testi (aarch64) — çoklu-AP PSCI CPU_ON ===
@@ -2752,7 +2752,7 @@ calistir_smp_rwlock_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP rwlock testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP rwlock testi"; \
 	fi
 
 calistir_smp_seqlock_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
@@ -2773,7 +2773,7 @@ calistir_smp_seqlock_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP seqlock testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP seqlock testi"; \
 	fi
 
 calistir_smp4_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
@@ -2794,7 +2794,7 @@ calistir_smp4_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP4 testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP4 testi"; \
 	fi
 
 # === SMP 4-cekirdek paralel bol-ve-yonet siralama testi (aarch64) ===
@@ -2821,7 +2821,7 @@ calistir_smp_sort_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — SMP sort testi atlandi."; \
+		echo "ATLANDI (QEMU yok): SMP sort testi"; \
 	fi
 
 # === D-131 RAM dosya sistemi + 2-arg syscall testi (aarch64) ===
@@ -2846,7 +2846,7 @@ calistir_dosya_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — dosya testi atlandi."; \
+		echo "ATLANDI (QEMU yok): dosya testi"; \
 	fi
 
 # === D-132 Metin içerikli dosya testi (aarch64) — bulk read/write ===
@@ -2871,7 +2871,7 @@ calistir_metin_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — metin dosyası testi atlandi."; \
+		echo "ATLANDI (QEMU yok): metin dosyası testi"; \
 	fi
 
 # === D-133 Dosya listeleme (ls) testi (aarch64) — userspace dosya enumerasyonu ===
@@ -2895,7 +2895,7 @@ calistir_ls_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — ls testi atlandi."; \
+		echo "ATLANDI (QEMU yok): ls testi"; \
 	fi
 
 # === D-134 Dosya sil testi (aarch64) — FS CRUD tamamlandı ===
@@ -2919,7 +2919,7 @@ calistir_sil_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — sil testi atlandi."; \
+		echo "ATLANDI (QEMU yok): sil testi"; \
 	fi
 
 # === D-138 Kaynak geri-alma (slot reuse) testi (aarch64) — sınırsız spawn ===
@@ -2943,7 +2943,7 @@ calistir_geri_al_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_g
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — geri-alma testi atlandi."; \
+		echo "ATLANDI (QEMU yok): geri-alma testi"; \
 	fi
 
 # === D-140 Userspace mesaj kanalı (IPC) testi (aarch64) — süreçler-arası mesajlaşma ===
@@ -2967,7 +2967,7 @@ calistir_kanal_ipc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — mesaj kanalı testi atlandi."; \
+		echo "ATLANDI (QEMU yok): mesaj kanalı testi"; \
 	fi
 
 # === D-143 Kalıcı dosya sistemi testi (aarch64) — disk-backed persistence ===
@@ -3000,7 +3000,7 @@ calistir_kalici_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gi
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — kalıcı FS testi atlandi."; \
+		echo "ATLANDI (QEMU yok): kalıcı FS testi"; \
 	fi
 
 # === KALICI-FS milestone: Write-Ahead Journaling (WAL) + crash kurtarma (aarch64) ===
@@ -3031,7 +3031,7 @@ calistir_fs_journal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a6
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — FS journaling testi atlandi."; \
+		echo "ATLANDI (QEMU yok): FS journaling testi"; \
 	fi
 
 # === MİLESTONE D: Mini dosya-sistemi testi (aarch64) — superblock+inode+bitmap ===
@@ -3060,7 +3060,7 @@ calistir_minifs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gi
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — mini-FS testi atlandi."; \
+		echo "ATLANDI (QEMU yok): mini-FS testi"; \
 	fi
 
 # === MİLESTONE D: mini-FS TAM CRUD + blok geri-kazanim (aarch64) ===
@@ -3090,7 +3090,7 @@ calistir_minifs_crud_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — mini-FS CRUD testi atlandi."; \
+		echo "ATLANDI (QEMU yok): mini-FS CRUD testi"; \
 	fi
 
 # === MİLESTONE D: crash-guvenli FS (WAL journaling + inode-FS SENTEZİ, aarch64) ===
@@ -3123,7 +3123,7 @@ calistir_crashfs_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_g
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — crash-guvenli FS testi atlandi."; \
+		echo "ATLANDI (QEMU yok): crash-guvenli FS testi"; \
 	fi
 
 # === D-146 IP/UDP paket gönderme testi (aarch64) — internet katmanı (Faz G) ===
@@ -3150,7 +3150,7 @@ calistir_udp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — UDP testi atlandi."; \
+		echo "ATLANDI (QEMU yok): UDP testi"; \
 	fi
 
 # === D-147 DNS round-trip testi (aarch64) — UDP request-response (OS internet'le konuşuyor) ===
@@ -3176,7 +3176,7 @@ calistir_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — DNS testi atlandi."; \
+		echo "ATLANDI (QEMU yok): DNS testi"; \
 	fi
 
 # === DHCP DISCOVER/OFFER testi (aarch64) — ağ oto-konfigürasyon (OS ilk açılış adımı) ===
@@ -3205,7 +3205,7 @@ calistir_dhcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — DHCP testi atlandi."; \
+		echo "ATLANDI (QEMU yok): DHCP testi"; \
 	fi
 
 # === DHCP TAM LEASE (DORA) testi (aarch64) — 4-yönlü lease edinimi ===
@@ -3234,7 +3234,7 @@ calistir_dhcp_lease_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a6
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — DHCP LEASE testi atlandi."; \
+		echo "ATLANDI (QEMU yok): DHCP LEASE testi"; \
 	fi
 
 # === ARP host-keşfi testi (aarch64) — subnet taraması (pentest recon) ===
@@ -3260,7 +3260,7 @@ calistir_arp_scan_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — ARP host-keşfi testi atlandi."; \
+		echo "ATLANDI (QEMU yok): ARP host-keşfi testi"; \
 	fi
 
 # === TCP SYN üç-yönlü el sıkışması testi (aarch64) — Faz H ağ katmanı ===
@@ -3292,7 +3292,7 @@ calistir_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — TCP testi atlandi."; \
+		echo "ATLANDI (QEMU yok): TCP testi"; \
 	fi
 
 # === TCP GERÇEK üç-yönlü el sıkışması testi (aarch64) — Faz H (internet host) ===
@@ -3327,7 +3327,7 @@ calistir_tcp_connect_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — TCP handshake testi atlandi."; \
+		echo "ATLANDI (QEMU yok): TCP handshake testi"; \
 	fi
 
 # === PENTEST: TCP SYN PORT-TARAMASI (aarch64) — nmap-lite recon ===
@@ -3354,14 +3354,14 @@ calistir_port_scan_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64
 		if grep -q "PORT SCAN OK" $(BUILD)/port_scan_arm.out; then \
 			echo "PENTEST aarch64 port-tarama testi gecti: en az bir AÇIK port bulundu (SYN-ACK RX)."; \
 		elif grep -a -q "KEMG" $(BUILD)/port_scan_arm.pcap; then \
-			echo "PENTEST aarch64 port-tarama testi gecti (TX-pcap fallback): SYN'ler farklı dst-portlara insa+gonderildi (pcap'te 'KEMG' seq)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 port-tarama acik port bulma; olculen yalniz SYN gonderimi (pcap'te 'KEMG' seq)"; \
 			echo "PORT SCAN SENT OK"; \
 		else \
 			echo "FAIL: seri 'PORT SCAN OK' (SYN-ACK RX) veya pcap'te 'KEMG' seq (TX) bekleniyor"; \
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — port-tarama testi atlandi."; \
+		echo "ATLANDI (QEMU yok): port-tarama testi"; \
 	fi
 
 # === UYGULAMA KATMANI: TCP üzerinden HTTP GET (aarch64) — OS bir web sayfası çeker ===
@@ -3394,7 +3394,7 @@ calistir_http_get_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — HTTP GET testi atlandi."; \
+		echo "ATLANDI (QEMU yok): HTTP GET testi"; \
 	fi
 
 # === MILESTONE D: TCP ZARIF KAPANIS (FIN 4-yönlü teardown, aarch64) — tam TCP yaşam-döngüsü ===
@@ -3429,7 +3429,7 @@ calistir_tcp_close_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — TCP zarif kapanış testi atlandi."; \
+		echo "ATLANDI (QEMU yok): TCP zarif kapanış testi"; \
 	fi
 
 # === MİLESTONE C: PING-SWEEP testi (aarch64) — nmap-tarzı L3 HOST KEŞFİ ===
@@ -3457,7 +3457,7 @@ calistir_ping_sweep_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a6
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — ping-sweep testi atlandi."; \
+		echo "ATLANDI (QEMU yok): ping-sweep testi"; \
 	fi
 
 # === MİLESTONE C: TRACEROUTE testi (aarch64) — IP TTL manipülasyonu + ICMP Time-Exceeded ===
@@ -3490,7 +3490,7 @@ calistir_traceroute_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a6
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — traceroute testi atlandi."; \
+		echo "ATLANDI (QEMU yok): traceroute testi"; \
 	fi
 
 # === DNS A-kaydı çözümleme testi (aarch64) — isim → IPv4 (Faz G derinleşme) ===
@@ -3517,7 +3517,7 @@ calistir_dns_resolver_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — DNS çözümleme testi atlandi."; \
+		echo "ATLANDI (QEMU yok): DNS çözümleme testi"; \
 	fi
 
 # === NTP (SNTP) istemcisi testi (aarch64) — internetten zaman senkronizasyonu ===
@@ -3551,7 +3551,7 @@ calistir_ntp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — NTP testi atlandi."; \
+		echo "ATLANDI (QEMU yok): NTP testi"; \
 	fi
 
 # === PL031 RTC (donanım gerçek-zaman saati) testi (aarch64) — ağsız/deterministik ===
@@ -3580,7 +3580,7 @@ calistir_rtc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — RTC testi atlandi."; \
+		echo "ATLANDI (QEMU yok): RTC testi"; \
 	fi
 
 # === KABUK SCRIPT RUNNER (aarch64) — CANLI UART betik → degisken + echo/yaz/oku ===
@@ -3613,7 +3613,7 @@ calistir_shell_script_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — kabuk script runner testi atlandi."; \
+		echo "ATLANDI (QEMU yok): kabuk script runner testi"; \
 	fi
 
 # === AG-RECON KABUGU (aarch64) — CANLI UART komut → ICMP ping / DNS recon ===
@@ -3651,7 +3651,7 @@ calistir_recon_shell_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — ag-recon kabuk testi atlandi."; \
+		echo "ATLANDI (QEMU yok): ag-recon kabuk testi"; \
 	fi
 
 # === AG-RECON KABUGU v2 (aarch64) — CANLI UART komut → TCP-scan / arp-scan recon ===
@@ -3687,7 +3687,7 @@ calistir_recon_shell2_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — ag-recon kabuk v2 testi atlandi."; \
+		echo "ATLANDI (QEMU yok): ag-recon kabuk v2 testi"; \
 	fi
 
 # === KEMGU-OS v0.1 — TEK ENTEGRE ÇEKİRDEK (aarch64 canlı pentest-OS) ===
@@ -3736,7 +3736,7 @@ calistir_kemgu_os_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — KEMGU-OS entegre cekirdek testi atlandi."; \
+		echo "ATLANDI (QEMU yok): KEMGU-OS entegre cekirdek testi"; \
 	fi
 
 # === CMOS RTC testi (x86_64) — donanım gerçek-zaman saati (D-172 x86 paritesi) ===
@@ -3761,7 +3761,7 @@ calistir_rtc_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 RTC testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 RTC testi"; \
 	fi
 
 # === SMP çok-çekirdek testi (x86_64) — AP başlatma (D-169 x86 paritesi) ===
@@ -3788,7 +3788,7 @@ calistir_smp_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 SMP testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 SMP testi"; \
 	fi
 
 # === SMP 4-cekirdek testi (x86_64) — coklu-AP INIT-SIPI (D-187 2->4, D-191 x86 ikizi) ===
@@ -3818,7 +3818,7 @@ calistir_smp4_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 SMP4 testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 SMP4 testi"; \
 	fi
 
 # === RING3 (userspace) testi (x86_64) — AYRICALIK AYRIMI (D2-x86) ===
@@ -3845,7 +3845,7 @@ calistir_ring3_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 ring3 testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 ring3 testi"; \
 	fi
 
 # === TAM SAYFA-İZOLASYON testi (x86_64) — ring3 kernel-sayfa #PF (D-124 x86) ===
@@ -3873,7 +3873,7 @@ calistir_ring3_page_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 tam sayfa-izolasyon testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 tam sayfa-izolasyon testi"; \
 	fi
 
 # === PCI veri yolu numaralandirma testi (x86_64) — CIHAZ KESFI (Milestone B) ===
@@ -3900,7 +3900,7 @@ calistir_pci_enum_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 PCI numaralandirma testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 PCI numaralandirma testi"; \
 	fi
 
 # === PREEMPTIVE scheduler testi (x86_64) — PIT timer-IRQ context-switch (Milestone F) ===
@@ -3929,7 +3929,7 @@ calistir_preempt_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 preemptive sched testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 preemptive sched testi"; \
 	fi
 
 # === x86 KOOPERATİF scheduler testi (yield tabanlı context-switch) — Milestone F ===
@@ -3961,7 +3961,7 @@ calistir_sched_x86_test: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 kooperatif sched testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 kooperatif sched testi"; \
 	fi
 
 # === TAM x86 syscall ABI testi (int 0x80 çok-argüman + dönüş-değeri) — Milestone F ===
@@ -3990,7 +3990,7 @@ calistir_syscall_abi_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 tam syscall ABI testi atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 tam syscall ABI testi"; \
 	fi
 
 # === x86 KULLANICI-SÜRECİ keystone testi (ring3 ⊕ sayfa-izolasyon ⊕ syscall) — Milestone F ===
@@ -4020,7 +4020,7 @@ calistir_ring3_proc_test_x86: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — x86 kullanici-sureci keystone atlandi."; \
+		echo "ATLANDI (QEMU yok): x86 kullanici-sureci keystone"; \
 	fi
 
 # === REVERSE DNS (PTR kaydı) testi (aarch64) — IP → hostname (recon) ===
@@ -4048,7 +4048,7 @@ calistir_dns_ptr_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_g
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — reverse DNS PTR testi atlandi."; \
+		echo "ATLANDI (QEMU yok): reverse DNS PTR testi"; \
 	fi
 
 # === D-150 Syscall güvenlik testi (aarch64) — kullanıcı-pointer doğrulama ===
@@ -4072,7 +4072,7 @@ calistir_guvenlik_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — güvenlik testi atlandi."; \
+		echo "ATLANDI (QEMU yok): güvenlik testi"; \
 	fi
 
 calistir_guvenlik_oku_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
@@ -4094,7 +4094,7 @@ calistir_guvenlik_oku_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — okuma-güvenlik testi atlandi."; \
+		echo "ATLANDI (QEMU yok): okuma-güvenlik testi"; \
 	fi
 
 calistir_guvenlik_spawn_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
@@ -4116,7 +4116,7 @@ calistir_guvenlik_spawn_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — spawn-entry güvenlik testi atlandi."; \
+		echo "ATLANDI (QEMU yok): spawn-entry güvenlik testi"; \
 	fi
 
 # === D-153 Kalıcı FS deserialize güvenlik testi (aarch64) — poisoned-disk boyut clamp ===
@@ -4144,7 +4144,7 @@ calistir_guvenlik_kalici_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — kalıcı FS deserialize güvenlik testi atlandi."; \
+		echo "ATLANDI (QEMU yok): kalıcı FS deserialize güvenlik testi"; \
 	fi
 
 calistir_guvenlik_bombardiman_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o
@@ -4166,7 +4166,7 @@ calistir_guvenlik_bombardiman_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BU
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — bombardıman testi atlandi."; \
+		echo "ATLANDI (QEMU yok): bombardıman testi"; \
 	fi
 
 # === D-176 USERSPACE NETWORKING (aarch64) — EL0 süreç syscall ile ağ yapar ===
@@ -4194,7 +4194,7 @@ calistir_userspace_net_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace networking testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace networking testi"; \
 	fi
 
 # === USERSPACE KOOPERATİF FİBER (aarch64) — EL0-içi yeşil-thread context-switch ===
@@ -4223,7 +4223,7 @@ calistir_userspace_fiber_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace fiber testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace fiber testi"; \
 	fi
 
 # === USERSPACE setjmp/longjmp (aarch64) — EL0 YEREL-OLMAYAN atlama (C exception-benzeri) ===
@@ -4254,7 +4254,7 @@ calistir_userspace_jmp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace setjmp/longjmp testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace setjmp/longjmp testi"; \
 	fi
 
 # === USERSPACE ÇOK-FİBER SCHEDULER (aarch64) — EL0-içi round-robin N yeşil-thread ===
@@ -4285,7 +4285,7 @@ calistir_userspace_sched_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace scheduler testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace scheduler testi"; \
 	fi
 
 # === USERSPACE MALLOC (aarch64) — EL0 süreç KENDİ heap allocator'ını çalıştırır ===
@@ -4314,7 +4314,7 @@ calistir_userspace_malloc_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace malloc testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace malloc testi"; \
 	fi
 
 # === USERSPACE DNS (aarch64) — EL0 süreç syscall ile TAM DNS protokol çözümleme ===
@@ -4343,7 +4343,7 @@ calistir_userspace_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 		if grep -q "USERDNS OK" $(BUILD)/userspace_dns_arm.out; then \
 			echo "aarch64 userspace DNS testi gecti (RX round-trip): EL0 surec syscall ile tam DNS cozumledi (isim -> IPv4)."; \
 		elif grep -q "USERDNS SENT OK" $(BUILD)/userspace_dns_arm.out; then \
-			echo "aarch64 userspace DNS testi gecti (SENT fallback): EL0 surec DNS sorgusunu sys2(24) ile gonderdi (RX yok/internet yok)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 userspace DNS alma yolu; olculen yalniz gonderme, EL0 surec DNS sorgusunu sys2(24) ile gonderdi"; \
 		elif xxd -p $(BUILD)/userspace_dns_arm.pcap 2>/dev/null | tr -d '\n' | grep -q "0035"; then \
 			echo "aarch64 userspace DNS testi gecti (pcap-TX fallback): EL0'in DNS sorgusu pcap'te var (UDP dst-port 53 = '0035')."; \
 		else \
@@ -4351,7 +4351,7 @@ calistir_userspace_dns_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace DNS testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace DNS testi"; \
 	fi
 
 # === USERSPACE TCP HANDSHAKE (aarch64) — EL0 süreç syscall ile TAM TCP el sıkışması ===
@@ -4382,7 +4382,7 @@ calistir_userspace_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 		if grep -q "USERTCP OK" $(BUILD)/userspace_tcp_arm.out; then \
 			echo "aarch64 userspace TCP handshake testi gecti (RX round-trip): EL0 surec syscall ile TAM TCP el sikismasi yapti (ESTABLISHED)."; \
 		elif grep -q "USERTCP SENT OK" $(BUILD)/userspace_tcp_arm.out; then \
-			echo "aarch64 userspace TCP handshake testi gecti (SENT fallback): EL0 surec SYN'i sys2(24) ile gonderdi (SYN-ACK yok/internet yok)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 userspace TCP handshake alma yolu; olculen yalniz gonderme, EL0 surec SYN'i sys2(24) ile gonderdi"; \
 		elif grep -a -q "KEMG" $(BUILD)/userspace_tcp_arm.pcap; then \
 			echo "aarch64 userspace TCP handshake testi gecti (pcap-TX fallback): EL0'in SYN'i pcap'te var (TCP seq 'KEMG')."; \
 			echo "USERTCP SENT OK"; \
@@ -4391,7 +4391,7 @@ calistir_userspace_tcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace TCP handshake testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace TCP handshake testi"; \
 	fi
 
 # === USERSPACE DHCP (aarch64) — EL0 süreç syscall ile ağ OTO-KONFİGÜRASYON ===
@@ -4427,7 +4427,7 @@ calistir_userspace_dhcp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace DHCP testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace DHCP testi"; \
 	fi
 
 # === USERSPACE TFTP GET (aarch64) — EL0 süreç syscall ile AĞDAN DOSYA ÇEKER ===
@@ -4466,7 +4466,7 @@ calistir_userspace_tftp_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace TFTP GET testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace TFTP GET testi"; \
 	fi
 
 # === USERSPACE ICMP PING (aarch64) — EL0 süreç syscall ile L3 ping ===
@@ -4501,7 +4501,7 @@ calistir_userspace_ping_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace ICMP ping testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace ICMP ping testi"; \
 	fi
 
 # === USERSPACE HTTP GET (aarch64) — EL0 süreç syscall ile UYGULAMA KATMANI ===
@@ -4532,7 +4532,7 @@ calistir_userspace_http_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 		if grep -q "USERHTTP OK" $(BUILD)/userspace_http_arm.out; then \
 			echo "aarch64 userspace HTTP GET testi gecti (RX round-trip): EL0 surec syscall ile gercek web sunucusundan HTTP durum satiri aldi (uygulama katmani)."; \
 		elif grep -q "USERHTTP SENT OK" $(BUILD)/userspace_http_arm.out; then \
-			echo "aarch64 userspace HTTP GET testi gecti (SENT fallback): EL0 surec HTTP GET istegini sys2(24) ile gonderdi (RX yok/internet yok)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 userspace HTTP GET alma yolu; olculen yalniz gonderme, EL0 surec HTTP GET istegini sys2(24) ile gonderdi"; \
 		elif grep -a -q "GET /" $(BUILD)/userspace_http_arm.pcap; then \
 			echo "aarch64 userspace HTTP GET testi gecti (pcap-TX fallback): EL0'in HTTP GET istegi pcap'te var ('GET /')."; \
 		else \
@@ -4540,7 +4540,7 @@ calistir_userspace_http_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace HTTP GET testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace HTTP GET testi"; \
 	fi
 
 # === USERSPACE HTTP POST (aarch64) — EL0 süreç syscall ile VERİ GÖNDERİR ===
@@ -4573,7 +4573,7 @@ calistir_userspace_post_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 		if grep -q "USERPOST OK" $(BUILD)/userspace_post_arm.out; then \
 			echo "aarch64 userspace HTTP POST testi gecti (RX round-trip): EL0 surec syscall ile sunucuya veri POST'ladi ve HTTP durum satiri aldi (uygulama katmani)."; \
 		elif grep -q "USERPOST SENT OK" $(BUILD)/userspace_post_arm.out; then \
-			echo "aarch64 userspace HTTP POST testi gecti (SENT fallback): EL0 surec HTTP POST istegini sys2(24) ile gonderdi (RX yok/internet yok)."; \
+			echo "ATLANDI (dis ag yaniti yok): aarch64 userspace HTTP POST alma yolu; olculen yalniz gonderme, EL0 surec HTTP POST istegini sys2(24) ile gonderdi"; \
 		elif grep -a -q "POST /" $(BUILD)/userspace_post_arm.pcap; then \
 			echo "aarch64 userspace HTTP POST testi gecti (pcap-TX fallback): EL0'in HTTP POST istegi pcap'te var ('POST /')."; \
 		else \
@@ -4581,7 +4581,7 @@ calistir_userspace_post_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/b
 			exit 1; \
 		fi; \
 	else \
-		echo "QEMU yok — userspace HTTP POST testi atlandi."; \
+		echo "ATLANDI (QEMU yok): userspace HTTP POST testi"; \
 	fi
 
 # === OS kernel boot kanıtları — toplu gate (aarch64 + x86_64 × hepsi) ===
@@ -4884,7 +4884,7 @@ kapi_sinifi_diger: \
 	calistir_acilis_karar calistir_ag_kosum calistir_arm_uart_mmio32 calistir_asan_denetim calistir_asan_matris \
 	calistir_belge_kapisi calistir_bm_x86_ag_iki calistir_bolge_kirpma_test calistir_bolge_sayac_yarisi \
 	calistir_chatgpt_kopru calistir_ciplak_region_free calistir_dizi_perf_test calistir_dizi_uzat_test \
-	calistir_e4k_bellek calistir_eszamanli_kosum calistir_gorev_msan calistir_gorev_rho calistir_gorev_rt_test \
+	calistir_e4k_bellek calistir_eszamanli_kosum calistir_gorev_msan calistir_gorev_rho calistir_gorev_rt_test calistir_gorev_sahip \
 	calistir_kapi_butcesi calistir_kapi_kapsam calistir_kapi_kayit calistir_kapi_secici \
 	calistir_kapi_yuzey calistir_kdl_bolge_test calistir_kem_malloc_kompozisyon calistir_kripto_kosum \
 	calistir_lean_sorry calistir_lean_tam calistir_otp_cli_test calistir_panik_test \
@@ -4959,7 +4959,7 @@ calistir_kapi_butcesi: | $(BUILD)
 	@python3 -B tools/kosucu/uzun_once.py --denetle
 # tests/kosucu birim testleri hiçbir kapıdan çağrılmıyordu (D-446 sınıfı; kilavuz_test bayatlamıştı).
 # Koşucu altyapısı POSIX'e özgü (sched_getaffinity, bash, /tmp): Windows'ta AÇIKÇA atlanır.
-	$(if $(filter Windows_NT,$(OS)),@echo "KOSUCU_BIRIM ATLANDI: Windows (koşucu altyapısı yalnız POSIX)",@python3 -B -m unittest discover -s tests/kosucu -p '*_test.py')
+	$(if $(filter Windows_NT,$(OS)),@echo "ATLANDI (Windows: koşucu altyapısı yalnız POSIX): kosucu_birim",@python3 -B -m unittest discover -s tests/kosucu -p '*_test.py')
 	@python3 test/calisma_dizini_test.py   # [D-888] G30: soket yolu sun_path sinirinin acik tanisi
 
 # [D-794] Açılış süresi kapısının çekişme kararı (QEMU'suz): çekişmesiz aşım hemen kırmızı,
@@ -5357,6 +5357,12 @@ test_tumu: calistir_e4k_bellek
 # [D-770] E4k-A: dizi büyütmesi kendi bölgesinden + iş parçacığı kuralı (TSan).
 calistir_e4k_bellek: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/e4k_harness.sh
+
+# [D-1785] G793: bölgeden yalnız sahibi ayırır; kanaldan ve birleştirmeden gelen dizi iki yanda büyür (ASan, TSan, körlük sınaması).
+.PHONY: calistir_gorev_sahip
+test_tumu: calistir_gorev_sahip
+calistir_gorev_sahip: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@CODEGEN=$(BUILD)/codegen$(EXE) RT_O=$(BUILD)/kdl_runtime.o bash test/gorev_sahip_harness.sh
 
 .PHONY: calistir_yigin_geri
 calistir_yigin_geri: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o

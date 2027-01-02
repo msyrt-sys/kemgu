@@ -1,0 +1,52 @@
+// [D-1751] Ekleme yapan sayılı döngüde sınır ya da indis tabanı olan alan, yapının bütünü değişince yeniden okunur (G790). Doğru sonuç 42.
+yapı K { n: tam32; }
+yapı Z { k: K; m: tam32; }
+işlev bas(k0: K, e: Dizi<tam32>) -> tam32 {
+    değişken k = k0; değişken i = 0;
+    iken i < k.n { dizi_ekle(e, i); k = K { n: 3 }; i = i + 1; }
+    ver i;
+}
+işlev kosullu(k0: K, e: Dizi<tam32>) -> tam32 {
+    değişken k = k0; değişken i = 0;
+    iken i < k.n { dizi_ekle(e, i); eğer i == 1 { k = K { n: 4 }; } i = i + 1; }
+    ver i;
+}
+işlev ic(z0: Z, e: Dizi<tam32>) -> tam32 {
+    değişken z = z0; değişken i = 0;
+    iken i < z.k.n { dizi_ekle(e, i); z = Z { k: K { n: 5 }, m: 1 }; i = i + 1; }
+    ver i;
+}
+işlev icalan(z0: Z, e: Dizi<tam32>) -> tam32 {
+    değişken z = z0; değişken i = 0;
+    iken i < z.k.n { dizi_ekle(e, i); z.k = K { n: 6 }; i = i + 1; }
+    ver i;
+}
+işlev ogeden(k0: K, dk: Dizi<K>, e: Dizi<tam32>) -> tam32 {
+    değişken k = k0; değişken i = 0;
+    iken i < k.n { dizi_ekle(e, i); k = dk[i + 1]; i = i + 1; }
+    ver i;
+}
+işlev yaz(k0: K, z: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken k = k0; değişken i = 0;
+    iken i < 3 { z[k.n] = i; dizi_ekle(b, i); k = K { n: 2 }; i = i + 1; }
+    ver z[0] * 100 + z[1] * 10 + z[2];
+}
+işlev sabit_k(k: K, e: Dizi<tam32>) -> tam32 {   // başka yapıya atama sınırı değiştirmez
+    değişken i = 0; değişken t = K { n: 0 };
+    iken i < k.n { dizi_ekle(e, i); t = K { n: i }; i = i + 1; }
+    ver i + t.n;
+}
+işlev main() -> tam32 {
+    değişken e: Dizi<tam32> = dizi_olustur(256);   // yer ayrılmış: kapı hızlı kopyayı seçer
+    eğer bas(K { n: 10 }, e) != 3 { ver 1; }
+    eğer kosullu(K { n: 10 }, e) != 4 { ver 2; }
+    eğer ic(Z { k: K { n: 10 }, m: 0 }, e) != 5 { ver 3; }
+    eğer icalan(Z { k: K { n: 10 }, m: 0 }, e) != 6 { ver 4; }
+    değişken dk: Dizi<K> = [K { n: 9 }, K { n: 9 }, K { n: 2 }, K { n: 9 }, K { n: 9 }, K { n: 9 }, K { n: 9 }, K { n: 9 }, K { n: 9 }, K { n: 9 }, K { n: 9 }];
+    eğer ogeden(K { n: 10 }, dk, e) != 2 { ver 5; }
+    değişken z: Dizi<tam32> = [9, 9, 9];
+    eğer yaz(K { n: 0 }, z, e) != 92 { ver 6; }
+    eğer sabit_k(K { n: 4 }, e) != 7 { ver 7; }
+    eğer dizi_boyut(e) != 27 { ver 8; }
+    ver 42;
+}

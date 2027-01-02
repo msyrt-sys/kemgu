@@ -1,0 +1,37 @@
+// Dar ve işaretsiz tipler generic işlev, yöntem, çeşit yükü ve özellik içinde KENDİ genişlik ve işaretiyle hesaplanır.
+// Beklenen değerler elle hesaplandı. İlk tutmayan satırın numarası döner; hepsi tutarsa 0.
+yapı G<T> { v: T; }
+uygula<T> G<T> { işlev yari(&kendin) -> T { ver kendin.v / 2; } işlev kay(&kendin, n: tam32) -> T { ver kendin.v >> n; } }
+yapı C<A, B> { a: A; b: B; }
+özellik Y { işlev g(kendin) -> tam64; }
+uygula Y için tam8 { işlev g(kendin) -> tam64 { ver kendin olarak tam64; } }
+uygula Y için dtam8 { işlev g(kendin) -> tam64 { ver kendin olarak tam64; } }
+işlev al<T: Y>(x: T) -> tam64 { ver x.g(); }
+işlev oge<T: Y>(x: Dizi<T>) -> tam64 { ver x[0].g(); }
+işlev buyuk<T>(x: T, y: T) -> mantıksal { ver x > y; }
+işlev bol<T>(x: T, y: T) -> T { ver x / y; }
+işlev kalan<T>(x: T, y: T) -> T { ver x % y; }
+işlev cev<A, B>(c: C<A, B>) -> C<B, A> { ver C { a: c.b, b: c.a }; }
+işlev main() -> tam32 {
+    değişken a: dtam8 = 200; değişken b: dtam8 = 100;
+    değişken c: tam8 = -56; değişken e: tam8 = 100;
+    değişken z: dtam64 = 18446744073709551615; değişken o: dtam64 = 1;
+    eğer (buyuk(a, b) == yanlış) veya buyuk(c, e) veya (buyuk(z, o) == yanlış) { ver 1; }
+    değişken g: G<dtam8> = G { v: 225 };
+    eğer (g.yari() != 112) veya (g.kay(3) != 28) { ver 2; }
+    değişken m: tam8 = -1; değişken n: dtam8 = 255;
+    eğer (al(m) != -1) veya (al(n) != 255) veya (oge([m]) != -1) veya (oge([n]) != 255) { ver 3; }
+    değişken k8 = -128 olarak tam8; değişken k32: tam32 = -2147483648; değişken k64: tam64 = -9223372036854775808;
+    eğer (bol(k8, -1) != k8) veya (kalan(k8, -1) != 0) { ver 4; }      // taşma sarar
+    eğer (bol(k32, -1) != k32) veya (kalan(k32, -1) != 0) { ver 5; }
+    eğer (bol(k64, -1) != k64) veya (kalan(k64, -1) != 0) { ver 6; }
+    değişken d: C<tam8, tam64> = C { a: 11, b: 8589934614 };
+    değişken t = cev(d);
+    eğer (t.a != 8589934614) veya (t.b != 11) { ver 7; }
+    değişken u = cev(cev(C { a: t, b: 33 olarak tam16 }));
+    eğer (u.b != 33) veya (u.a.a != 8589934614) { ver 8; }
+    değişken s = 250 olarak dtam8; değişken q = 0;
+    iken s != 1 { s = s + 1; q = q + 1; }   // 255'ten 0'a sarar
+    eğer q != 7 { ver 9; }
+    ver 0;
+}

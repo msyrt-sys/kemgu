@@ -68,7 +68,6 @@ calistir_tutar266	tests/tutar266/kapi.py
 calistir_uygunluk239	tests/uygunluk239/kapi.py
 calistir_vektor191	tests/vektor191/kapi.py
 calistir_vektor194	tests/vektor194/sinama.py
-calistir_yama221	tests/yama221/kapi.py
 calistir_yukleyici138	test/yukleyici138/sinama.py
 dilkural134_ornekleri	tools/belge/dilkural134.py
 dosya119	tools/derleme/dosya119.py

@@ -14,13 +14,13 @@ def hazirla():
  W.mkdir(parents=True,exist_ok=True)
  path=W/'linux.img'
  with path.open('wb') as f:f.truncate(70000*512)
- if not shutil.which('mkfs.fat'):raise SystemExit('ATLANDI: mkfs.fat yok')
+ if not shutil.which('mkfs.fat'):raise SystemExit('ATLANDI (mkfs.fat yok): b8')
  run(['mkfs.fat','--invariant','-F','32','-s','1','-n','LINUX','-i','12345678',str(path)])
  mcopy=shutil.which('mcopy')
  if mcopy:
   (W/'kahin.txt').write_bytes(CONTENT)
   run([mcopy,'-i',str(path),str(W/'kahin.txt'),'::KAHIN.TXT'])
- else:print('ATLANDI: mcopy yok; Linux dosya ekleme ve ters yön içerik kontrolü. Linux boş kök fikstürü yine ayrıştırılır.')
+ else:print('ATLANDI (mcopy yok): Linux dosya ekleme ve ters yön içerik kontrolü. Linux boş kök fikstürü yine ayrıştırılır.')
  data=path.read_bytes()
  sb=struct.unpack_from('<H',data,11)[0];ks=data[13];reserved=struct.unpack_from('<H',data,14)[0]
  fat=struct.unpack_from('<I',data,36)[0];first=reserved+data[16]*fat
@@ -70,14 +70,14 @@ def denetle():
   for n,b in rows.items():
    assert n<total;f.seek(n*512);f.write(b)
  if shutil.which('fsck.fat'):run(['fsck.fat','-n',str(path)])
- else:print('ATLANDI: fsck.fat yok')
+ else:print('ATLANDI (fsck.fat yok): b8 fsck')
  if shutil.which('mdir'):run(['mdir','-i',str(path),'::/belgeler'])
- else:print('ATLANDI: mdir yok')
+ else:print('ATLANDI (mdir yok): b8 mdir')
  if shutil.which('mcopy'):
   dest=W/'okunan.txt';dest.unlink(missing_ok=True)
   run(['mcopy','-i',str(path),'::/belgeler/merhaba.txt',str(dest)])
   assert dest.read_bytes()==CONTENT
- else:print('ATLANDI: mcopy yok; dış dosya içeriği karşılaştırması')
+ else:print('ATLANDI (mcopy yok): dış dosya içeriği karşılaştırması')
  print('FAT32_KAHIN OK',len(rows),'sıfır olmayan sektör')
 
 if __name__=='__main__':

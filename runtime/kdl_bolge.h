@@ -114,6 +114,7 @@ KdlTahliye *kdl_tahliye_basla(KdlBolge *kaynak, KdlBolge *hedef);
 void *kdl_tahliye_tasi(KdlTahliye *t, void *p, uint64_t n, int *yeni_mi);
 int kdl_tahliye_icerir(KdlTahliye *t, const void *p);   /* p kaynak bölgede mi (blok sayısında O(log)) */
 int kdl_tahliye_ziyaret(KdlTahliye *t, const void *p);
+void kdl_tahliye_ziyaret_ayir(KdlTahliye *t, uint64_t n);
 uint64_t kdl_tahliye_tasinan(const KdlTahliye *t);
 void kdl_tahliye_bitir(KdlTahliye *t);
 /* [D-829] E4k-A1b: bağlam erişimcileri + iş listesi (kdl_bolge.c); dizi/metin yürüyücüleri ve
@@ -154,8 +155,11 @@ void kdl_tahliye_metin(KdlTahliye *t, void *yer);
 void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f);
 void kdl_tahliye_isle(KdlTahliye *t);
 void *kdl_tahliye_dizi_eleman(void *d, int32_t i);   /* [D-841] */
-/* [D-770] b bu is parcacigi tarafindan mi olusturuldu? (dizi buyumesi icin) */
+/* [D-770] b'den ayirma hakki bu is parcaciginin mi? (dizi buyumesi icin) */
 int kdl_bolge_bu_is_parcacigi(const KdlBolge *b);
+/* [D-1785] Görevin bölgesi: gövdeden önce görev sahiplenir, bitince bırakır, birleştiren sahiplenir. */
+void kdl_bolge_sahiplen(KdlBolge *b);
+void kdl_bolge_sahipsiz(KdlBolge *b);
 /* Blokları başka bölgeye eklenmişse (kdl_bolge_ekle) o bölge, değilse kendisi. */
 KdlBolge *kdl_bolge_asil(KdlBolge *b);
 /* [D-777] p aktif blogun en son tahsisiyse yerinde yeni_n bayta uzat (1) yoksa 0. */

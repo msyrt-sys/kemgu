@@ -1,0 +1,7 @@
+// [D-1934] Argümanı başka modüle verir.
+kullan d1934_a;
+kullan d1934_a::{al, kop};
+genel işlev al2(x: Dizi<tam32>) -> Dizi<tam32> { ver d1934_a::al(x); }
+genel işlev al3(x: Dizi<tam32>) -> Dizi<tam32> { ver al(x); }
+genel işlev kop2(x: Dizi<tam32>) -> Dizi<tam32> { ver d1934_a::kop(x); }
+genel işlev kop3(x: Dizi<tam32>) -> Dizi<tam32> { ver kop(x); }

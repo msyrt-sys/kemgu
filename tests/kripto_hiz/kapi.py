@@ -18,11 +18,14 @@ def kitaplik(d, ad, derleyici, rev=None):
     agac = d / ad
     if rev:
         (agac / 'stdlib').mkdir(parents=True)
-        for p in sp.check_output(['git', 'ls-tree', '-r', '--name-only', rev, 'stdlib/kripto'], cwd=DEPO, text=True).split():
+        for p in sp.check_output(['git', 'ls-tree', '-r', '--name-only', rev, 'stdlib/kripto', 'drivers'], cwd=DEPO, text=True).split():
+            if not p.endswith('.kem'):
+                continue
             (agac / p).parent.mkdir(parents=True, exist_ok=True)
             (agac / p).write_bytes(sp.check_output(['git', 'show', rev + ':' + p], cwd=DEPO))
     else:
-        shutil.copytree(DEPO / 'stdlib/kripto', agac / 'stdlib/kripto')
+        for k in ('stdlib/kripto', 'drivers'):
+            shutil.copytree(DEPO / k, agac / k, ignore=lambda d, a: [x for x in a if not (Path(d) / x).is_dir() and not x.endswith('.kem')])
     shutil.copy(KOK / 'sarma.kem.in', agac / 'sarma.kem')
     ll = agac / 'sarma.ll'
     ll.write_bytes(sp.check_output([derleyici, '--llvm', 'sarma.kem'], cwd=agac, timeout=60))

@@ -273,8 +273,13 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
         ver 0;
     }
     eğer num == 14 {
+        // [D-1811] ARM64 ile aynı yanıt: yaşayan süreç 0, bitmiş ya da kaydı olmayan 1.
         eğer a == kxs_pid { ver 0; }
-        ver 1;
+        değişken hedef: tam64=kxs_pid_yuva(a);
+        eğer hedef<0 { ver 1; }
+        değişken durum: tam64=kxm_o64(kxs_baglam(hedef)+KXS_DURUM_OFS);
+        eğer durum==KXS_BITTI veya durum==KXS_OLDURULDU { ver 1; }
+        ver 0;
     }
     eğer num == 26 {
         eğer kxs_on_pid != kxs_pid { ver -13; }

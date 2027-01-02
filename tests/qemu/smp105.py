@@ -62,7 +62,7 @@ def kos(w, img, derleyici, tur=25):
 
 if __name__ == '__main__':
     if not shutil.which('qemu-system-aarch64'):
-        print('ATLANDI (qemu-system-aarch64 yok)')
+        print('ATLANDI (qemu-system-aarch64 yok): smp105')
     else:
         with TemporaryDirectory(dir='build', prefix='smp105-') as tmp:
             kos(Path(tmp).resolve(), Path('build/kem_os.img').resolve(), sys.argv[1])

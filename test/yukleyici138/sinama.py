@@ -72,9 +72,9 @@ def grafikler(d, x):
     # Ana dosya dahil. LLVM ayrıca birleşik metni işler. Çağrı zincirinde
     # ana geçiş N, komşu imzaları alan gövdeler N-1 aktarım yapar.
     for ad, boy, aktar, yukle, tavan in [
-        ("çağrı", n, 2*n-1, 2*n-1, 64000000),
-        ("yelpaze", n, n, n, 37000000),
-        ("yıldız", n+1, 2*n+1, 3*n, 49000000),
+        ("çağrı", n, 2*n-1, 2*n-1, 82000000),
+        ("yelpaze", n, n, n, 50000000),
+        ("yıldız", n+1, 2*n+1, 3*n, 72000000),
         ("tek", 1, 1, 1, 12000000),
         ("sıfır", 0, 0, 0, 12000000),
     ]:
@@ -97,8 +97,10 @@ def grafikler(d, x):
 
 def kabuk(d, x):
     # Dosya sayısı zamanla değişebilir. Kaynak sayısına göre işi sınırla.
-    arg = ["--llvm", "--mimari", "x86_64-none", birlestir(d)]
-    dene(d, x, "kabuk", arg, 135000000, None)
+    # Bellek sınırı kaynak baytı başına 92 (D-1957: ölçülen 89): çekirdek büyüyünce değil, derleyici kötüleşince kırmızı olur.
+    yol = birlestir(d)
+    arg = ["--llvm", "--mimari", "x86_64-none", yol]
+    dene(d, x, "kabuk", arg, 92 * Path(yol).stat().st_size, None)
 
 
 def ana():

@@ -317,7 +317,7 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
 
 // ============================================================================
 // [D-705] KULLANICI-İŞARETÇİLİ SİSTEM ÇAĞRILARI — kem_gorev.kem'den taşındı (mimariden
-// bağımsız). Kullanıcı penceresi mimari kancasıdır: kg_kul_min/kg_kul_max/kg_kul_boy
+// bağımsız). Kullanıcı penceresi mimari kancasıdır: kg_kul_min/kg_kul_max
 // (arm64 0x42000000 + 2 MiB; x86 0x54000000 + 2 MiB). kis_bayt / kis_buf_oku8 /
 // kis_buf_yaz8 her mimarinin kendi MMU dosyasında (arm64 kem_mmu.kem, x86 kem_mmu_hw.kem).
 // ============================================================================
@@ -331,9 +331,9 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
 // Kernel'in YAZDIĞI user-tampon: adres user penceresinde + len sınırlı + taşma yok.
 çıplak işlev kg_user_yaz_ptr_gecerli(p: tam64, len: tam64) -> tam32 {
     eğer p < kg_kul_min() { ver 0; }            // kernel/aşağı bölge → RED
-    eğer len > kg_kul_boy() { ver 0; }          // aşırı boy → RED
-    eğer (p + len) < p { ver 0; }              // taşma → RED
-    eğer (p + len) > kg_kul_max() { ver 0; }    // pencere dışı → RED
+    eğer p >= kg_kul_max() { ver 0; }           // pencere sonu → RED
+    eğer len < 1 { ver 0; }                     // boş ya da eksi boy → RED: satır sonu yine bir bayt ister
+    eğer len > kg_kul_max() - p { ver 0; }      // pencere dışı → RED (çıkarma sarmaz)
     ver 1;
 }
 
@@ -383,9 +383,11 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
         eğer base == 0 { ver 0 - 1; }
         eğer vblk_kur(base) != 0 { ver 0 - 1; }
         değişken n: tam32 = kdl_metin_uzunluk(arg2 olarak *tam8);
+        // [D-1810] Okuyan 512 baytlık tamponda sonlandırıcıya da yer ister. Sığmayan içerik diske hiç değmez.
+        eğer n > 511 { ver 0 - 1; }
         değişken i: tam32 = 0;
         iken i < n {
-            eğer i < 512 { vblk_data_yaz(i, (kdl_metin_bayt(arg2 olarak *tam8, i)) olarak dtam8); }
+            vblk_data_yaz(i, (kdl_metin_bayt(arg2 olarak *tam8, i)) olarak dtam8);
             i = i + 1;
         }
         değişken a0: dtam8 = kg_ad_bayt(arg, 0);
@@ -407,10 +409,10 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
         değişken b2: dtam8 = kg_ad_bayt(arg, 2);
         değişken b3: dtam8 = kg_ad_bayt(arg, 3);
         değişken boyut: tam32 = mfs_dosya_oku(base2, b0, b1, b2, b3);
-        eğer boyut < 0 { ver 0 - 1; }
+        eğer boyut < 0 veya boyut > 511 { ver 0 - 1; }   // [D-1810] sonlandırıcı tamponun içinde kalır
         değişken j: tam32 = 0;
         iken j < boyut {
-            eğer j < 511 { kis_buf_yaz8(arg2, j, (vblk_data_oku(j)) olarak tam32); }
+            kis_buf_yaz8(arg2, j, (vblk_data_oku(j)) olarak tam32);
             j = j + 1;
         }
         kis_buf_yaz8(arg2, boyut, 0);

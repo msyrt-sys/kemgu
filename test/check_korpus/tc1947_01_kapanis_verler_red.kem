@@ -1,0 +1,17 @@
+// [D-1947] G523 olumsuz: uyuşmayan ya da yine eksik kalan dönüşler.
+işlev al<T>(f: işlev(mantıksal) -> T, b: mantıksal) -> T { ver f(b); }
+işlev g1(q: tam64) { değişken f = |b: mantıksal| { eğer b { ver tamam(1); } eğer b { ver tamam(q); } ver hata("e"); }; }
+işlev g2(q: tam64) { değişken f = |b: mantıksal| { eğer b { ver []; } eğer b { ver [1]; } ver [q]; }; }
+işlev g3(q: tam64) { değişken f = |b: mantıksal| { eğer b { ver []; } ver ["a"]; }; değişken d: Dizi<tam64> = f(doğru); }
+işlev g4(q: tam64) { değişken f = |b: mantıksal| { eğer b { ver tamam(q); } ver hata(q); }; değişken d: sonuç<tam32, tam64> = f(doğru); }
+işlev g5(q: tam64) { değişken f = |b: mantıksal| { eğer b { ver [[]]; } ver []; }; }
+işlev g6(q: tam64) { değişken f = |b: mantıksal| { eğer b { ver []; } ver değer(1); }; }
+işlev g7(q: tam64) { değişken f = |b: mantıksal| { değişken g = || { ver []; }; ver [1]; }; }
+işlev g8(q: tam64) { değişken f = |b: mantıksal| { eğer b { ver tamam([]); } ver hata(1); }; }
+işlev g9(q: tam64) { değişken f = |b: mantıksal| { değişken z: tam32 = 1; eğer b { ver tamam(&z); } ver hata(q); }; }
+işlev h1(q: tam64) { değişken f = |b: mantıksal| { eğer b { ver []; } değişken z: tam32 = 1; ver [&z]; }; }
+işlev h2() { değişken f = |t: tekkez<tam32>, b: mantıksal| { eğer b { ver tamam(t); } ver hata(1); }; }
+işlev ga(q: tam64) { al(|b: mantıksal| { eğer b { ver []; } ver [q]; }, doğru); }
+işlev gb(q: tam64) { al(|b: mantıksal| { eğer b { ver tamam(1); } ver hata(q); }, doğru); }
+işlev gc(q: tam64) { değişken d = [|b: mantıksal| { eğer b { ver []; } ver [q]; }]; }
+işlev main() -> tam32 { ver 42; }

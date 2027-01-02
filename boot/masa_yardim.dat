@@ -45,7 +45,16 @@ Alt+Tab  Etkin masaüstündeki pencerelerin küçük
   önizlemelerini açar. Alt basılıyken Tab ile sıradaki
   uygulamaya geçer.
 
+Alt+Shift+Tab  Önceki pencereye döner.
+
 Alt+F4  Odaktaki pencereyi kapatır.
+
+Alt+Shift+F1  Güç menüsünü açar. Bilgisayarı buradan
+  kapatabilir veya yeniden başlatabilirsiniz.
+
+Alt+Insert  Klavyeyle yönetilen işaretçiyi açar. Oklar
+  ilerletir, Boşluk sol, Enter sağ düğmedir. Esc
+  kapatır.
 
 Super+D  Etkin masaüstündeki pencereleri küçültür. Görev
   çubuğundan veya Alt+Tab ile geri açabilirsiniz.
@@ -103,8 +112,16 @@ USB dizininde F3  USB diskini eşitleyip güvenle çıkarır
 Dosyalar'da F4  Klasör adı ister. F5 ve F6 için hedef
   adı veya tam yolu girin.
 
-Dosyalar'da Ctrl+V  Son ekran görüntüsünü yapıştırır.
-  Normal dosya kopyalamak için F5 kullanın.
+Dosyalar'da Ctrl+C, Ctrl+V  Seçili dosyayı panoya alır
+  ve açık dizine kopyalar. Klasörde ve çoklu seçimde
+  çalışmaz, orada F5 kullanın. Panoda ekran görüntüsü
+  varsa Ctrl+V onu yapıştırır.
+
+Dosyalar'da Ctrl+S, Ctrl+A, Shift+Ok  Ada göre sıralar,
+  tümünü seçer veya yan yana dosyaları seçer.
+
+Çöpte Ctrl+Z  Dosyalar'da F7 ile açtığınız çöpten seçili
+  öğeyi geri alır. F8 de aynı işi yapar.
 
 Dosyalar'da ve Düzenle'de Ctrl+Shift+O  Son dosyaları
   gösterir.
@@ -228,6 +245,10 @@ Hesap makinesinde F2  Temel ve bilimsel kip arasında
 PrintScreen / Alt+PrintScreen  Tam ekranı veya etkin
   pencereyi /ev/Resimler altında PNG olarak kaydeder.
 
+Super+F12, Super+Alt+F12, Super+Shift+F12  PrintScreen
+  tuşu olmayan klavyede ekranı, etkin pencereyi veya
+  seçtiğiniz alanı kaydeder.
+
 Shift+PrintScreen  Sol düğmeyle bir alan seçin ve
   bırakın. Esc seçimi iptal eder.
 
@@ -239,6 +260,9 @@ Düzenle'de Ctrl+G, Ctrl+L  Satıra gider veya satır
 
 Düzenle'de Ctrl+Z, Ctrl+Y  Son değişikliği geri alır
   veya yineler.
+
+Düzenle'de Ctrl+Shift+Z  Ctrl+Y gibi, geri alınan
+  değişikliği yineler.
 
 Düzenle'de Ctrl+Shift+Sol, Ctrl+Shift+Sağ  Seçimi sözcük
   sınırına kadar genişletir.

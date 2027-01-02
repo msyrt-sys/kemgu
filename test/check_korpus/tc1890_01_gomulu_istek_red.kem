@@ -1,0 +1,32 @@
+// [D-1890] Çağrılanın tip argümanı çağıranın parametresini İÇERİYORSA (`G<Q>`, `Dizi<P>`, `&X`) ve `kendin` sınırlı işleve geçince istek somut
+// çağrıda sorulur: T001 25, 26; T003 27; T053 28, 29; CT003 30; T001 31.
+özellik O {
+    işlev e<P>(&kendin, a: P, b: tam64) -> P;
+    işlev iki<P>(&kendin, a: P) -> P;
+    işlev es<P>(&kendin, a: P, b: P) -> mantıksal;
+    işlev v(&kendin) -> tam32 { ver f(&kendin); }
+    işlev vd<P>(&kendin, a: P) -> mantıksal { ver kendin.es([a], [a]); }
+}
+özellik Z { işlev c(&kendin) -> tam64; }
+yapı S { n: tam32; }
+yapı T1 { n: tam32; }
+yapı G<T> { v: T; }
+uygula O için S { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } işlev iki<P>(&kendin, a: P) -> P { ver a + a; } işlev es<P>(&kendin, a: P, b: P) -> mantıksal { ver a == b; } }
+uygula O için T1 { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a; } işlev iki<P>(&kendin, a: P) -> P { ver a; } işlev es<P>(&kendin, a: P, b: P) -> mantıksal { ver doğru; } }
+uygula<U> Z için G<U> { işlev c(&kendin) -> tam64 { değişken t: tam64 = 8589934592; ver kendin.v + t; } }
+işlev f<X: O>(x: &X) -> tam32 { ver x.e(5 olarak tam32, 8589934592); }
+işlev ff<Y: O>(y: &Y) -> tam32 { ver f(&y); }
+işlev sar<X: O, Q>(x: &X, q: Q) -> tam32 { değişken d = x.iki(G { v: q }); ver 5; }
+işlev diz<X: O, Q>(x: &X, q: Q) -> mantıksal { ver x.es([q], [q]); }
+işlev cz<X: Z>(x: &X) -> tam64 { ver x.c(); }
+işlev g<W>(w: W) -> tam64 { değişken y = G { v: w }; ver cz(&y); }
+işlev main() -> tam32 {
+    değişken s = S { n: 1 }; değişken t = T1 { n: 1 }; değişken gz: sabitsüre<dtam32> = sabitsüre_olustur(7);
+    s.v(); t.v(); t.vd(5); ff(&t); sar(&t, 5); diz(&t, 5); g(5 olarak tam64);
+    ff(&s);
+    sar(&s, 5);
+    s.vd(5);
+    diz(&s, 5);
+    diz(&s, gz);
+    ver g(5 olarak tam32) olarak tam32;
+}

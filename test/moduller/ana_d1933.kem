@@ -1,0 +1,21 @@
+// [D-1933] Ölü kapanışa dokunmayan işleve verilebilir. Doğru sonuç 42.
+kullan d1933_a::{S};
+kullan d1933_a;
+kullan d1933_b;
+yapı tekkez Q { n: tam32; }
+uygula Q { işlev bak(&kendin) -> tam32 { ver kendin.n; } }
+işlev yn(s: S) -> tam32 { ver s.n; }
+işlev yf(s: S) -> tam32 { ver d1933_b::oku(s); }
+işlev yk(s: S) -> tam32 { ver d1933_b::kos(s); }
+işlev ana_0() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::sn(s); }
+işlev ana_1() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::kosg(s); }
+işlev ana_2() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::ozy(s, 2); }
+işlev ana_3() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::ic::sn(s); }
+işlev ana_4() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_b::oku(s); }
+işlev ana_5() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_b::oku2(s); }
+işlev ana_6() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_b::okuic(s); }
+işlev ana_7() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver yf(s); }
+işlev ana_8() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver yn(s); }
+işlev ana_9() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::okub(s); }
+işlev ana_10() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::ic::dasn(s); }
+işlev main() -> tam32 { eğer (ana_0() == 42) ve (ana_1() == 42) ve (ana_2() == 42) ve (ana_3() == 42) ve (ana_4() == 42) ve (ana_5() == 42) ve (ana_6() == 42) ve (ana_7() == 42) ve (ana_8() == 42) ve (ana_9() == 42) ve (ana_10() == 42) { ver 42; } ver 1; }

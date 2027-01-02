@@ -1,0 +1,26 @@
+// [D-1898] Çıkmayan terimli çağrının sonucu zincirde indislenir, alanı okunur. Doğru sonuç 42.
+yapı K<T, E> { d: seçimlik<T>; h: E; }
+yapı W<T, E> { l: Dizi<K<T, E>>; }
+işlev dz<T, E>(e: E) -> Dizi<K<T, E>> { ver [K { d: hiç, h: e }]; }
+işlev kh<T, E>(e: E) -> K<T, E> { ver K { d: hiç, h: e }; }
+işlev w<T, E>(e: E) -> W<T, E> { ver W { l: dz(e) }; }
+işlev iki<T>(a: T, b: T) -> T { ver b; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev ic<Q>(q: Q) -> Q { ver dz(q)[0].h; }
+işlev main() -> tam32 {
+    değişken b: tam64 = 8589934634;
+    eğer dz(b)[0].h != b { ver 1; }
+    eğer kh(b).h != b { ver 2; }
+    eğer w(b).l[0].h != b { ver 3; }
+    eğer [dz(b)][0][0].h != b { ver 4; }
+    eğer kim(dz(b)[0].h) != b { ver 5; }
+    eğer ic(b) != b { ver 6; }
+    eğer ic("ab") != "ab" { ver 7; }
+    değişken h = dz(b)[0].h; eğer h != b { ver 8; }
+    eğer iki(dz(b)[0].h, b) != b { ver 9; }
+    değişken k: K<tam64, tam64> = K { d: değer(b), h: b };
+    eşleş iki(dz(b)[0], k).d { değer(x) => { eğer x != b { ver 10; } } hiç => { ver 11; } }
+    eşleş iki(k, dz(b)[0]).d { değer(x) => { ver 12; } hiç => { } }
+    eğer dizi_al(dz(b), 0).h != b { ver 13; }
+    ver 42;
+}

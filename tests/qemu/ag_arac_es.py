@@ -19,6 +19,7 @@ def kos(w):
     udp_yanit=Queue()
     tcp_gelen=Queue()
     hatalar=[]
+    sorgular=[]
     dhcp_izi=[]
     pcap=w/'arac-dgram.pcap'
     with EthernetEs(dizin=w) as hat:
@@ -34,6 +35,7 @@ def kos(w):
                         b=v.yuk[8:]
                         assert b[12:]==b'\x05ornek\x04test\0\0\1\0\1'
                         yan=dns_a_yanit(b,bytes((198,51,100,17)),60)
+                        sorgular.append(b)
                         hat.gonder(ethernet(MAC,ES_MAC,2048,ipv4(ES_IP,KONUK_IP,17,udp(ES_IP,KONUK_IP,53,v.kaynak_port,yan))))
                     elif v.protokol==6: tcp_gelen.put(v)
                     elif v.protokol==17 and v.hedef_port==18811: udp_yanit.put(v.yuk[8:])
@@ -59,6 +61,11 @@ def kos(w):
                       lambda s: s[0]==3, sure=15, surec=p)
                 once=c.heap(),c.bos_cerceve()
                 assert b'198.51.100.17\n' in komut(c,'cozumle ornek.test')
+                # Sorgu bitti, yerel kapı 0: kapı 0'a gelen aynı kimlikli yanıt önbelleğe yazılmamalı.
+                sahte=dns_a_yanit(sorgular[0],bytes((203,0,113,66)),60)
+                for _ in range(2):
+                    hat.gonder(ethernet(MAC,ES_MAC,2048,ipv4(ES_IP,KONUK_IP,17,udp(ES_IP,KONUK_IP,53,0,sahte))))
+                assert b'198.51.100.17\n' in (s:=komut(c,'cozumle ornek.test')),s
                 assert b'192.0.2.1 '+ES_MAC.hex(':').encode() in komut(c,'ag arp')
                 komut(c,'ag yanki')
                 def say():

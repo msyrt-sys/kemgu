@@ -34,8 +34,6 @@ muaf() {
   case "$1" in
     # Tek başına derlenemeyen PARÇA dosyalar: gerçek yapı runtime/*.kem ile
     # BİRLEŞTİRİLİP derler (Makefile kem_os_comb). Tek başına T002 doğaldır.
-    # [D-710] BLAKE3 parça+ağaç: ilkeller karma.kem'de; kripto paketi (stdlib/kripto/*.kem) birleşik denetlenir (kripto_check/kosum).
-    *stdlib/kripto/blake3.kem)          echo "parça dosya — kripto paketiyle birleşik denetlenir" ;;
     *test/ornekler/kem_os.kem)          echo "parça dosya — gerçek yapı birleştirilmiş kaynak" ;;
     # [D-671] x86 kanıt çekirdeği de parça: kem_dma_bariyeri runtime/mimari/x86_64'ten
     # gelir. Gerçek denetim AŞAĞIDA birleşik x86 biriminde (--mimari x86_64).
@@ -158,7 +156,8 @@ if [ "$kemos_eksik" -eq 0 ]; then
     echo "       (--tip-atla EKLEMEYİN — kök nedeni düzeltin.)"
   fi
 else
-  echo "  ⏭  kem_os parçaları eksik — birleşik kontrol atlandı"
+  red=$((red + 1))
+  echo "  🔴 kem_os parçaları eksik: birleşik kontrol koşmadı"
 fi
 
 # [D-671] x86 kanıt çekirdeği birleşik birimi — Makefile `calistir_kem_os_x86`

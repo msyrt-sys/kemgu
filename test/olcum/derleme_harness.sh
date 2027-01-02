@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 # Yetenek, aracı ÇALIŞTIRACAK süreçten ölçülür: Windows CI'da bash (MSYS) /usr/bin/time'ı
 # görür ama ölçümü yapan yerel Windows Python'u o yolu açamaz (FileNotFoundError, ölçüldü).
 if ! python3 -c 'import os,subprocess,sys; sys.exit(0 if os.access("/usr/bin/time", os.X_OK) and subprocess.run(["/usr/bin/time","-v","true"],capture_output=True).returncode==0 else 1)' 2>/dev/null; then
-    echo "ATLANDI (/usr/bin/time ölçüm sürecinden çalıştırılamıyor — derleme ölçümü yapılmadı)"; exit 0
+    echo "ATLANDI (/usr/bin/time ölçüm sürecinden çalıştırılamıyor): derleme_olcum"; exit 0
 fi
 # [D-1068] Derleyicinin kendi IR'ında alan okumak için bütün `Ayr` yüklenmemeli: 112 böyle okuma clang'ı 11,2 GB'a çıkarıyor
 # ve 16 GB'lık CI makinesini düşürüyordu.

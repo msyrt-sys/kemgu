@@ -9,6 +9,7 @@ import socket
 import subprocess
 from tempfile import TemporaryDirectory
 import threading
+import time
 
 import paramiko
 
@@ -56,7 +57,9 @@ def sunucu(dinleyici, host, durum, kabul):
         hazir = threading.Event()
         t.start_server(event=hazir, server=durum)
         assert hazir.wait(20) and t.initial_kex_done, t.get_exception()
-        ch = t.accept(timeout=30)
+        # OpenSSH gibi doğrulamadan sonra anahtar bildirimi. İstemci yanıtlamaz, -L bekleyişi sürer.
+        t.global_request('hostkeys-00@openssh.com', (b'x',), wait=False)
+        ch = t.accept(timeout=45)
         assert bool(ch) == kabul, durum.istekler
         if not kabul:
             return
@@ -137,6 +140,7 @@ def kos(w, derleyici, sabotaj):
                         dis.settimeout(2)
                         assert dis.recv(1) == b''
                     yank = havuz.submit(yankici, y)
+                    time.sleep(13)  # Bildirimden sonra 12 sn'lik okuma süresi dolsun.
                 dosya = '/diskler/usb0p2/yon.bin' if kabul else '/diskler/usb0p2/red.bin'
                 nc_bas = c.ser.stat().st_size
                 c.input(f'nc -z 8000 127.0.0.1 {yerel} < /diskler/usb0p2/veri/girdi.bin > {dosya}')

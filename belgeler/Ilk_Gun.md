@@ -16,7 +16,7 @@ ilk tanıyı ara.
 
 Kitapta 22 bölüm ve 66 alıştırma var. [Sözcük listesinde](dil/anahtar.md)
 46 anahtar sözcük, sözlükte 235 tanı kodu bulacaksın.
-[Çağrı rehberinde](stdlib/Cagrilar.md) 453 genel işlev ve 13 şablon işlevi yer alıyor.
+[Çağrı rehberinde](stdlib/Cagrilar.md) 463 genel işlev ve 13 şablon işlevi yer alıyor.
 
 ## İlk kez gördüğün terimler
 

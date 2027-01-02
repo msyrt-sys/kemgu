@@ -1,0 +1,32 @@
+// BEKLENEN: OK ÇIKIŞ 42
+// [BULGU-1 / d] `için` koleksiyonunda yöntem argümanı olarak ayrılan metin dış `Dizi<metin>`e ekleniyor.
+yapı K { l: Dizi<metin>; }
+uygula K {
+    işlev ek(&değişken kendin, s: metin) -> tam32 {
+        dizi_ekle(kendin.l, s);
+        ver 0;
+    }
+}
+işlev kirlet(n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken t: tam32 = 0;
+    iken i < n {
+        değişken s: metin = metin_birlestir("YYYYYYYYYYYYYYYY", tam_metin((10 + (i % 89)) olarak tam64));
+        t = (t + metin_uzunluk(s)) % 1000;
+        i = i + 1;
+    }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<Dizi<tam32>> = [[10, 20, 30]];
+    değişken k: K = K { l: [] };
+    değişken top: tam32 = 0;
+    için x: a[k.ek(metin_birlestir("ARG_METIN_P02___", tam_metin(42 olarak tam64)))] {
+        değişken cop: metin = metin_birlestir("cop_p02_", tam_metin(x olarak tam64));
+        top = top + metin_uzunluk(cop);
+    }
+    değişken kr: tam32 = kirlet(4000);
+    eğer (kr < 0) veya (top <= 0) veya (dizi_boyut(k.l) != 1) { ver 3; }
+    eğer metin_esit(k.l[0], "ARG_METIN_P02___42") == yanlış { ver 3; }
+    ver 42;
+}

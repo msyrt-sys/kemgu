@@ -1,0 +1,8 @@
+// [D-1896] Önceki işlevin ömür soruları sonrakine yazılmaz. Doğru sonuç 42.
+yapı Y4<T> { s: Dizi<Y4<T>>; }
+uygula<T> Y4<T> {
+    işlev x(&kendin, al: T, p1: &Dizi<T>) -> Y4<T> { ver *kendin; }
+    işlev al(kendin, gor: Dizi<T>, p7: T) -> tam32 { kendin.x(p7, &gor); ver 1; }
+}
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 { değişken y: Y4<işlev() -> tam32> = kimlik::<Y4<işlev() -> tam32>>(Y4 { s: [] }); ver 42; }

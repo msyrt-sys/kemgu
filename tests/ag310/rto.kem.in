@@ -1,0 +1,129 @@
+// Süre aşımından sonra kayıp kesitlerin sırayla onarılması (RFC 5681 §3.1, 6298 §5, 6582 §3.2).
+işlev akis310(gec: tam64,kb: tam64,ks: tam64,sec: mantıksal,hedef: tam64) -> tam64 {
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,4294960000,bayt_sifir(4096),bayt_sifir(131072));
+    değişken a: TcpBag=tcp_yeni(2,1,20,10,77,bayt_sifir(131072),bayt_sifir(4096));
+    s.olcek_iste=2; a.olcek_iste=2; s.sack_iste=sec; a.sack_iste=sec; s.damga_iste=sec; a.damga_iste=sec; a.gecikmeli=doğru;
+    a.durum=TCP_DINLE; tcp_aktif(&değişken s,1);
+    değişken g: Hat=hat_yeni(); değişken d: Hat=hat_yeni();
+    değişken b: Dizi<dtam8> = bayt_sifir(1600); değişken w: Dizi<dtam8> = bayt_sifir(131072);
+    değişken t: tam64=1; değişken alinan: tam64=0;
+    // Her 256 baytlık dilim kendi sırasını taşır; yanlış halka konumu yakalanır.
+    değişken i: tam32=0; iken i<131072 { ag_y8(w,i,((i/256)*7+i) olarak tam64); i=i+1; }
+    değişken yaz: tam64=0; değişken r: Dizi<dtam8> = bayt_sifir(131072);
+    iken alinan<hedef ve t<20000 ve s.durum!=TCP_KAPALI {
+        eğer s.durum==TCP_BAGLI {
+            değişken y: tam32=1;
+            iken y>0 { y=tcp_yaz(&değişken s,w,(yaz%131072) olarak tam32,131072-((yaz%131072) olarak tam32)); eğer y>0 { yaz=yaz+(y olarak tam64); } }
+        }
+        değişken n: tam32=1;
+        iken n>0 { n=tcp_cikar(&değişken s,b,0,t); eğer n>0 ve (t<kb veya t>=ks) { hat_koy(&değişken g,b,n,t+gec); } }
+        n=1;
+        iken n>0 {
+            n=hat_al(&değişken g,b,t);
+            eğer n>0 {
+                değişken v: TcpBaslik=tcp_baslik(b,0,n,1,2); tcp_al(&değişken a,&v,b,0,t);
+                değişken o: tam32=tcp_oku(&değişken a,r,0,131072); i=0;
+                iken i<o { eğer ag_b8(r,i)!=ag_b8(w,((alinan+(i olarak tam64))%131072) olarak tam32) { ver -1; } i=i+61; }
+                eğer o>0 { alinan=alinan+(o olarak tam64); }
+                değişken c: tam32=tcp_cikar(&değişken a,b,0,t); eğer c>0 ve (t<kb veya t>=ks) { hat_koy(&değişken d,b,c,t+gec); }
+            }
+        }
+        değişken c: tam32=tcp_cikar(&değişken a,b,0,t); eğer c>0 ve (t<kb veya t>=ks) { hat_koy(&değişken d,b,c,t+gec); }
+        n=1;
+        iken n>0 { n=hat_al(&değişken d,b,t); eğer n>0 { değişken v: TcpBaslik=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,t); } }
+        t=t+1;
+    }
+    eğer s.rto!=1000 { ver -2; }
+    eğer kb==0 ve s.yeniden!=0 { ver -3; }
+    ver t;
+}
+işlev onay310(s: &değişken TcpBag,b: Dizi<dtam8>,ack: tam64,win: tam32,sol: tam64,sag: tam64,t: tam64) {
+    değişken n: tam32=tcp_sec_tam_yaz(b,0,0,2,1,20,10,50,ack,16,win,-1,-1,0,yanlış,sol,sag);
+    değişken v: TcpBaslik=tcp_baslik(b,0,n,2,1); tcp_al(s,&v,b,0,t);
+}
+işlev sira310(s: &değişken TcpBag,b: Dizi<dtam8>,t: tam64) -> tam64 {
+    değişken n: tam32=tcp_cikar(s,b,0,t); eğer n<=0 { ver -1; }
+    değişken v: TcpBaslik=tcp_baslik(b,0,n,1,2); ver v.seq;
+}
+// 8 x 100 bayt, hepsi kayıp. Sıra uzayı 500..1300.
+işlev kur310(b: Dizi<dtam8>) -> TcpBag {
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,500,bayt_sifir(64),bayt_sifir(4096));
+    s.durum=TCP_BAGLI; s.beklenen=50; s.pencere=4096; s.mss=100; s.cwnd=1000; s.sackli=doğru;
+    tcp_yaz(&değişken s,bayt_sifir(800),0,800);
+    değişken i: tam32=0; iken i<8 { tcp_cikar(&değişken s,b,0,10); i=i+1; } ver s;
+}
+işlev sirali310(b: Dizi<dtam8>) -> tam32 {
+    değişken s: TcpBag=kur310(b);
+    eğer tcp_cikar(&değişken s,b,0,11)!=0 veya sira310(&değişken s,b,1010)!=500 { ver 20; }
+    // Tek MSS'lik cwnd dolu: ikinci kesit onay bekler.
+    eğer tcp_cikis_zamani(&s)!=3010 veya sira310(&değişken s,b,1011)!= -1 { ver 21; }
+    onay310(&değişken s,b,600,4096,-1,0,1012);
+    eğer tcp_cikis_zamani(&s)!=0 veya tcp_ayrik_cikar(&değişken s,b,0,1013)!=0 { ver 22; }
+    eğer sira310(&değişken s,b,1013)!=600 veya sira310(&değişken s,b,1013)!=700 veya sira310(&değişken s,b,1013)!= -1 { ver 23; }
+    // Eş 900..1100 aralığını tutuyor: 800'den sonra 1100'e geç, 1200'de dur.
+    onay310(&değişken s,b,800,4096,900,1100,1014); s.cwnd=1000;
+    // Bekleyen yeni veri (1300), onarımın önüne geçemez.
+    tcp_yaz(&değişken s,bayt_sifir(100),0,100);
+    eğer tcp_ayrik_cikar(&değişken s,b,0,1014)!=0 { ver 34; }
+    eğer sira310(&değişken s,b,1014)!=800 { ver 24; }
+    eğer sira310(&değişken s,b,1014)!=1100 { ver 25; }
+    eğer sira310(&değişken s,b,1015)!=1200 veya s.yeniden!=6 veya sira310(&değişken s,b,1015)!=1300 { ver 26; }
+    onay310(&değişken s,b,1300,4096,-1,0,1016);
+    eğer s.geri veya s.tx_boy!=100 veya s.deneme!=0 { ver 27; }
+    onay310(&değişken s,b,1400,4096,-1,0,1017);
+    eğer s.alarm!=0 { ver 27; }
+    // Onarım sonrası yeni veri ölçülür ve geri çekilmiş süre iner.
+    tcp_yaz(&değişken s,bayt_sifir(100),0,100);
+    eğer s.rto!=2000 veya sira310(&değişken s,b,1020)!=1400 { ver 28; }
+    onay310(&değişken s,b,1500,4096,-1,0,1030);
+    eğer s.rto!=1000 { ver 29; }
+    ver 0;
+}
+işlev sinir310(b: Dizi<dtam8>) -> tam32 {
+    değişken s: TcpBag=kur310(b);
+    sira310(&değişken s,b,1010);
+    // Eş penceresi 100 bayta indi: cwnd 200 olsa da yalnız bir kesit.
+    onay310(&değişken s,b,600,100,-1,0,1012);
+    eğer sira310(&değişken s,b,1012)!=600 veya sira310(&değişken s,b,1012)!= -1 { ver 30; }
+    // Kendi yinelemelerimizin doğurduğu kopya ACK hızlı yinelemeyi başlatmaz.
+    değişken i: tam32=0; iken i<4 { onay310(&değişken s,b,600,100,-1,0,1013); i=i+1; }
+    eğer s.hizli veya s.kurtar veya s.cwnd!=200 { ver 31; }
+    // Onarım sürerken ikinci kopukluk: en baştan, tek kesitle yeniden.
+    eğer sira310(&değişken s,b,s.alarm)!=600 veya s.cwnd!=100 veya s.deneme!=1 { ver 32; }
+    ver 0;
+}
+// Olağan yol: süre aşımı olmadan üç kopya ACK yine hızlı yineler.
+işlev hizli310(b: Dizi<dtam8>) -> tam32 {
+    değişken s: TcpBag=kur310(b);
+    onay310(&değişken s,b,600,4096,-1,0,20);
+    değişken i: tam32=0; iken i<3 { onay310(&değişken s,b,600,4096,-1,0,21); i=i+1; }
+    eğer sira310(&değişken s,b,22)!=600 veya değil s.kurtar veya s.geri veya s.yeniden!=1 { ver 33; }
+    ver 0;
+}
+// Damga varken yinelemenin onayı da ölçülür: geri çekilmiş süre ilk ilerlemede iner.
+işlev damga310(b: Dizi<dtam8>) -> tam32 {
+    değişken s: TcpBag=kur310(b); s.damgali=doğru;
+    eğer sira310(&değişken s,b,1010)!=500 veya s.rto!=2000 { ver 35; }
+    değişken n: tam32=tcp_sec_yaz(b,0,0,2,1,20,10,50,600,16,4096,-1,5,1010);
+    değişken v: TcpBaslik=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,1014);
+    eğer s.rto!=1000 veya s.srtt!=4 { ver 36; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    değişken r: tam32=sirali310(b); eğer r!=0 { ver r; }
+    r=sinir310(b); eğer r!=0 { ver r; }
+    r=hizli310(b); eğer r!=0 { ver r; }
+    r=damga310(b); eğer r!=0 { ver r; }
+    için sec: [yanlış,doğru] {
+        değişken temiz: tam64=akis310(1,0,0,sec,4000000);
+        değişken kisa: tam64=akis310(1,40,50,sec,4000000);
+        değişken uzun: tam64=akis310(1,40,1540,sec,4000000);
+        yazdir_tam(temiz olarak tam32); yazdir_tam(kisa olarak tam32); yazdir_tam(uzun olarak tam32);
+        eğer temiz<1 { ver 40; }
+        // Bir süre aşımı (1 sn) ve yavaş başlama payı; ikincisinde 1+2 sn.
+        eğer kisa<1 veya kisa>temiz+1200 { ver 41; }
+        eğer uzun<1 veya uzun>temiz+3300 { ver 42; }
+    }
+    ver 0;
+}

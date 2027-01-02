@@ -1,0 +1,34 @@
+// [D-1895] Ömür sorularının modül yolundan sorulduğu işlevler.
+genel yapı Ref<T> { genel p: &T; }
+genel yapı Kut<T> { genel v: T; }
+genel işlev f5<T>(m: &tam32, p3: T) -> T { ver p3; }
+genel işlev ad<T>(m: &T) -> &T { ver m; }
+genel işlev uyg<K, T>(k: &K, f: işlev(&K) -> T) -> T { ver f(k); }
+genel işlev sak<T>(x: T) -> T { ver x; }
+genel işlev tut<T>(r: &T) -> Ref<T> { ver Ref { p: r }; }
+genel işlev ic<T>(r: &Kut<T>) -> T { ver r.v; }
+genel işlev c<A>(p14: işlev() -> A) -> A { ver p14(); }
+genel işlev ekle<T>(d: Dizi<T>, x: T) -> tam32 { dizi_ekle(d, x); ver 0; }
+genel işlev s2<T>(k: işlev() -> tam32, v: T) -> T { k(); ver v; }
+genel işlev s3<T>(k: işlev() -> tam32, v: T, f: işlev(işlev() -> tam32) -> T) -> T { ver f(k); }
+genel işlev s4<T>(k: işlev() -> T, v: T) -> T { ver k(); }
+genel yapı Cv<T> { genel f: işlev(işlev() -> tam32) -> T; }
+genel işlev s5<T>(k: işlev() -> tam32, c: Cv<T>) -> T { değişken f = c.f; ver f(k); }
+genel işlev s6<T>(k: işlev() -> tam32, v: T) -> işlev() -> tam32 { ver k; }
+genel yapı Is { genel f: işlev() -> tam32; }
+genel işlev s7<T>(k: işlev() -> tam32, v: T) -> Is { ver Is { f: k }; }
+genel işlev s8<T>(k: işlev() -> tam32, v: T) -> sonuç<T, işlev() -> tam32> { ver hata(k); }
+genel işlev s9<T>(k: Dizi<işlev() -> tam32>, v: Dizi<T>) -> Dizi<T> { ver v; }
+özellik Al<R> { işlev al(&kendin, k: işlev() -> tam32) -> R; }
+genel yapı Ay { genel n: tam32; }
+uygula Al<işlev() -> tam32> için Ay { işlev al(&kendin, k: işlev() -> tam32) -> işlev() -> tam32 { ver k; } }
+genel işlev sa<R, T: Al<R>>(k: işlev() -> tam32, v: &T) -> R { ver v.al(k); }
+genel çeşit Se<T> { Y, V(T), F(işlev(işlev() -> tam32) -> T) }
+genel işlev sb<T>(k: işlev() -> tam32, v: T, c: Se<T>) -> T { eşleş c { Se::F(f) => { ver f(k); } Se::V(x) => { ver x; } Se::Y => { ver v; } } }
+genel işlev u2<T>(a: T, r: &tam32, f: işlev(T, &tam32) -> tam32) -> tam32 { ver f(a, r); }
+genel yapı St<T> { genel f: işlev(T, &tam32) -> tam32; }
+genel işlev u3<T>(a: T, r: &tam32, s: St<T>) -> tam32 { değişken f = s.f; ver f(a, r); }
+genel işlev u5<T>(a: T, r: &tam32, h: işlev() -> işlev(T, &tam32) -> tam32) -> tam32 { değişken f = h(); ver f(a, r); }
+genel işlev u6<T>(a: T, r: &tam32) -> tam32 { ver 1; }
+genel işlev u7<T>(a: T, r: &tam32, h: işlev(tam32) -> T) -> T { ver h(1); }
+genel işlev u9<T>(a: T, r: &tam32, d: Dizi<işlev(T, &tam32) -> tam32>) -> tam32 { ver d[0](a, r); }

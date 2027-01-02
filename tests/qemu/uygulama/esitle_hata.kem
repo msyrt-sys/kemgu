@@ -1,0 +1,12 @@
+// Yarım kalan yazmadan sonra, yığını geçersizken sinyal alan süreç. İşleyici kurulamaz, çekirdek onu sonlandırır.
+işlev yakala(kod: tam64) -> tam64 { ver 0; }
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 veya sinyal_kaydol(10,yakala)!=0 { ver 2; }
+    değişken fd: tam64=sis_ac(sis_argv(argv,1),11);
+    eğer fd!= -5 { kag_satir("YAZMA YARIM KALMADI"); ver 3; }
+    kag_satir("YAZMA YARIM");
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"movq $$4096, %rsp
+1: pause
+jmp 1b"# bozulan("~{memory}") } }
+    ver 0;
+}

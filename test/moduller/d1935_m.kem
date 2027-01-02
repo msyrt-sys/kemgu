@@ -1,0 +1,14 @@
+// [D-1935] Tip parametresi, içe aktaranın `yapı T`siyle adaş.
+genel yapı Ku<T> { genel v: T; }
+genel işlev kt() -> Ku<tam32> { ver Ku { v: 1 }; }
+genel yapı Q { genel n: tam32; }
+genel işlev q() -> Q { ver Q { n: 1 }; }
+genel işlev f<T>(v: T) -> T { ver v; }
+genel işlev fd<T>(v: T) -> Dizi<T> { ver [v]; }
+genel işlev fs<T>(v: T) -> seçimlik<T> { ver değer(v); }
+genel işlev fr<T>(v: T) -> sonuç<T, tam32> { ver tamam(v); }
+genel işlev fk<T>(v: T) -> Ku<T> { ver Ku { v: v }; }
+genel işlev fdd<T>(v: T) -> Dizi<Dizi<T>> { ver [[v]]; }
+genel işlev fsd<T>(v: T) -> seçimlik<Dizi<T>> { ver değer([v]); }
+genel işlev al<T>(v: Dizi<T>) -> T { ver v[0]; }
+genel işlev ic<T>(v: T, f: işlev(T) -> T) -> T { ver f(v); }

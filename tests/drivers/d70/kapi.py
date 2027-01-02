@@ -231,7 +231,7 @@ if __name__ == "__main__":
         if es and int(es[1]) >= 25:
             secim = deney
         else:
-            print("ATLANDI Dalga 70 JDK kâhinleri, Java 25 gerekli")
+            print("ATLANDI (Java 25 yok): Dalga 70 JDK kâhinleri")
             secim = ["polinom", "slh"]
     for ad in secim:
         dene(ad, deney[ad])

@@ -12,7 +12,7 @@ calistir_proje280: $(BUILD)/kemgu$(EXE) belgeler/Ilk_Proje.md tests/surum143/yal
 	@timeout 300 python3 -IB -X utf8 tests/proje280/kapi.py
 else
 calistir_proje280:
-	@echo "ATLANDI: proje280 Linux ve Landlock gerektirir"
+	@echo "ATLANDI (Linux veya Landlock yok): proje280"
 endif
 endif
 endif

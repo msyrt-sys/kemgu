@@ -165,7 +165,7 @@ def pxe_paket_denetle():
     # Tam takımda da EFI ile aynı çekirdekten imzalı bir ağ paketi bağla.
     import importlib.util
     if not shutil.which('opt') or not importlib.util.find_spec('cryptography'):
-        print('ATLANDI (PXE için opt veya cryptography yok)')
+        print('ATLANDI (opt veya cryptography yok): bm_uefi PXE')
         return
     with calisma_dizini(prefix='pxe-', dir=W, soket=False) as temp:
         w = Path(temp)

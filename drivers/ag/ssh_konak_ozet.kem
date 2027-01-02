@@ -1,0 +1,73 @@
+// OpenSSH'nin karma known_hosts adı: |1|tuz|HMAC-SHA1(tuz, ad).
+// SHA-1 YALNIZ bu ad eşleme içindir: çakışmaya dayanıksızdır, imza ya da ileti doğrulamada KULLANILMAZ.
+// Anahtarın kendisi ssh_konak.kem'de bütünüyle karşılaştırılır.
+
+çıplak işlev konak_sola(x: dtam32,n: tam32) -> dtam32 { ver (x<<n)|(x>>(32-n)); }
+
+// FIPS 180-4 §6.1.
+işlev konak_sha1(b: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken d: Dizi<dtam8> =dizi_olustur(dizi_boyut(b)+72);
+    için x: b { dizi_ekle(d,x); }
+    dizi_ekle(d,128 olarak dtam8);
+    iken dizi_boyut(d)%64!=56 { dizi_ekle(d,0 olarak dtam8); }
+    değişken bit: tam64=(dizi_boyut(b) olarak tam64)*8;
+    değişken i: tam32=56;
+    iken i>=0 { dizi_ekle(d,(((bit>>i)&255) olarak tam32) olarak dtam8); i=i-8; }
+    değişken h: Dizi<dtam32> =[0x67452301,0xEFCDAB89,0x98BADCFE,0x10325476,0xC3D2E1F0];
+    değişken w: Dizi<dtam32> =dizi_olustur(80);
+    i=0;
+    iken i<80 { dizi_ekle(w,0 olarak dtam32); i=i+1; }
+    değişken bas: tam32=0;
+    iken bas<dizi_boyut(d) {
+        i=0;
+        iken i<80 {
+            eğer i<16 {
+                değişken s: dtam32=0;
+                değişken j: tam32=0;
+                iken j<4 { s=(s<<8)|(d[bas+4*i+j] olarak dtam32); j=j+1; }
+                w[i]=s;
+            } değilse { w[i]=konak_sola(w[i-3]^w[i-8]^w[i-14]^w[i-16],1); }
+            i=i+1;
+        }
+        değişken a: dtam32=h[0]; değişken c: dtam32=h[1]; değişken e: dtam32=h[2];
+        değişken f: dtam32=h[3]; değişken g: dtam32=h[4];
+        i=0;
+        iken i<80 {
+            değişken t: dtam32=c^e^f;
+            değişken k: dtam32=0x6ED9EBA1;
+            eğer i<20 { t=(c&e)|((c^4294967295)&f); k=0x5A827999; }
+            değilse eğer i>=40 ve i<60 { t=(c&e)|(c&f)|(e&f); k=0x8F1BBCDC; }
+            değilse eğer i>=60 { k=0xCA62C1D6; }
+            t=t+konak_sola(a,5)+g+k+w[i];
+            g=f; f=e; e=konak_sola(c,30); c=a; a=t;
+            i=i+1;
+        }
+        h[0]=h[0]+a; h[1]=h[1]+c; h[2]=h[2]+e; h[3]=h[3]+f; h[4]=h[4]+g;
+        bas=bas+64;
+    }
+    değişken sonuc: Dizi<dtam8> =dizi_olustur(20);
+    için x: h {
+        i=24;
+        iken i>=0 { dizi_ekle(sonuc,((x>>i)&255) olarak dtam8); i=i-8; }
+    }
+    ver sonuc;
+}
+
+// RFC 2104. known_hosts tuzu 20 bayttır. 64 bayttan uzun anahtar gerekmez, boş sonuç verir.
+genel işlev ssh_konak_hmac(tuz: Dizi<dtam8>, ad: metin) -> Dizi<dtam8> {
+    değişken ic: Dizi<dtam8> =[];
+    değişken dis: Dizi<dtam8> =[];
+    eğer dizi_boyut(tuz)>64 { ver ic; }
+    değişken i: tam32=0;
+    iken i<64 {
+        değişken k: dtam8=0;
+        eğer i<dizi_boyut(tuz) { k=tuz[i]; }
+        dizi_ekle(ic,k^(54 olarak dtam8));
+        dizi_ekle(dis,k^(92 olarak dtam8));
+        i=i+1;
+    }
+    i=0;
+    iken i<metin_uzunluk(ad) { dizi_ekle(ic,metin_bayt(ad,i) olarak dtam8); i=i+1; }
+    için x: konak_sha1(ic) { dizi_ekle(dis,x); }
+    ver konak_sha1(dis);
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -14,9 +15,8 @@ from uret import KOK, PROFILLER, deney, sinyal_kur
 
 # Konuk kendi alt testinde atlamayı raporlayabilir (ör. düşük RAM).
 # Dalga 48 gibi yalnız kapının atlanmasını başarısız say.
-ATLAMA = re.compile(
-    r"^[ \t]*(?:\([ \t]*)?(?:atland[ıi]\b|skipped\b|(?:qemu|ovmf|kvm)\b[^\n]*"
-    r"\b(?:yok|bulunamad[ıi])\b[^\n]*\batland[ıi]\b)", re.I | re.M)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
+from atlama import SATIR as ATLAMA
 
 
 def kos(komut, log, son, cwd=None):

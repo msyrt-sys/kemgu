@@ -21,7 +21,7 @@ KOK="proofs/drf-v2-lean"
 [ -d "$KOK" ] || { echo "🔴 $KOK yok"; exit 1; }
 
 command -v lean >/dev/null 2>&1 || {
-    echo "⏭  lean PATH'te yok — atlandı (elan kurun: ~/.elan/bin PATH'e)"; exit 0; }
+    echo "ATLANDI (lean PATH'te yok): lean_aksiyom; elan kurun, ~/.elan/bin PATH'e"; exit 0; }
 
 # [D-562] GECICI DIZIN DEPO-GORELI (bkz. digger harness'lar): /tmp Windows'ta
 # recipe kabugu ile MSYS2 araclari arasinda AYRI baglamalara cozulur.

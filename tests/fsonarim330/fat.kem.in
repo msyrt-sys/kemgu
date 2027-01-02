@@ -1,0 +1,110 @@
+// fat.kem <imaj> <işlem> <yol|boy> [dosya|konum]: gerçek plan, imaja gerçek yazım.
+// kv_parcalar işlevini kapı çekirdek kaynağından bu dosyanın sonuna ekler.
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatOkumaParcasi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_yer_ac, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_butcesi };
+kullan drivers::fs::fat32_sektor_yaz::{ FatDegisiklik, FatYazIslem, fat_yaz_plan };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
+kullan stdlib::dosya::{ ikili_oku, ikili_yaz };
+
+yapı Kayit { ad: metin; }
+yapı KabukBag { kayit: Kayit; }
+yapı KabukDisk { ram: tam32; imaj: Dizi<dtam8>; tur: tam64; }
+işlev bm_esit(a: metin,b: metin) -> mantıksal { ver metin_esit(a,b); }
+işlev ramfs_parcalar(r: &tam32,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> { ver hata("ram"); }
+işlev kv_bag_guncelle(f: &değişken FatSektor,k: KabukBag) { f.bag_surumu=1; }
+işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
+    değişken istek: Dizi<tam64> = f.istekler;
+    eğer dizi_boyut(istek)==0 { istek=[f.gerekli]; }
+    f.istekler=[];
+    için l: istek {
+        değişken b: Dizi<dtam8> = bayt_sifir(512);
+        değişken n: tam32=(l*512) olarak tam32;
+        değişken i: tam32=0;
+        iken i<512 { dizi_yaz(b,i,dizi_al(d.imaj,n+i)); i=i+1; }
+        d.tur=d.tur+1;
+        eşleş fat_sektor_koy(f,l,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
+    ver tamam(doğru);
+}
+işlev planla(d: &değişken KabukDisk,s: &değişken FatSektor,yol: metin,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+    değişken k: KabukBag=KabukBag {kayit:Kayit {ad:"/"}};
+    değişken n: tam32=0;
+    iken n<=fat_sektor_butcesi(s.bpb) {
+        eşleş fat_yaz_plan(s,yol,islem) {
+            hata(e)=>{ eğer s.gerekli<0 { ver hata(e); } }
+            tamam(plan)=>{
+                değişken asama: tam32=0;
+                iken asama<4 {
+                    için x: plan { eğer x.asama==asama {
+                        değişken bas: tam32=(x.lba*512) olarak tam32;
+                        değişken i: tam32=0;
+                        iken i<512 { dizi_yaz(d.imaj,bas+i,dizi_al(x.veri,i)); i=i+1; }
+                    } }
+                    asama=asama+1;
+                }
+                ver tamam(doğru);
+            }
+        }
+        eşleş kd_doldur(d,k,s) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        n=n+1;
+    }
+    ver hata("tekrar siniri");
+}
+işlev bul(d: &değişken KabukDisk,s: &değişken FatSektor,yol: metin) -> sonuç<mantıksal,metin> {
+    değişken k: KabukBag=KabukBag {kayit:Kayit {ad:"/"}};
+    değişken n: tam32=0;
+    iken n<257 {
+        eşleş fat_sektor_bilgi(s,yol) {
+            hata(e)=>{ eğer s.gerekli==0 { ver hata(e); } }
+            tamam(g)=>{ yazdir_metin(g.ad); ver tamam(doğru); }
+        }
+        eşleş kd_doldur(d,k,s) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        n=n+1;
+    }
+    ver hata("bul siniri");
+}
+// argv: boy konum etkin. İkinci okuma aynı imleçle 64 küme geriden ve ileriden sürer.
+işlev oku(d: &değişken KabukDisk,s: &değişken FatSektor) -> sonuç<mantıksal,metin> {
+    değişken k: KabukBag=KabukBag {kayit:Kayit {ad:"/"}};
+    değişken g: DizinGirdisi=DizinGirdisi {ad:"BUYUK.BIN",ozellik:32,ilk_kume:3,boyut:metin_tam(arg_al(3)),dizin_mi:yanlış,tarih:0,saat:0,yer:0};
+    s.imlec_etkin=metin_esit(arg_al(5),"imlec");
+    s.toplu=s.imlec_etkin;
+    değişken etkin: mantıksal=s.imlec_etkin;
+    değişken konum: tam64=metin_tam(arg_al(4));
+    için ofs: [konum,konum/2,konum+4096] {
+        eşleş kv_parcalar(d,k,s,g,ofs,4096) { hata(e)=>{ver hata(e);} tamam(ps)=>{
+            değişken m: metin="P";
+            için p: ps { m=metin_birlestir(m,metin_birlestir(metin_birlestir(" ",tam_metin(p.lba)),metin_birlestir("+",tam_metin(p.sektor olarak tam64)))); }
+            yazdir_metin(m);
+        } }
+        eğer s.imlec_etkin!=etkin { ver hata("imlec sizdi"); }
+        yazdir_metin(metin_birlestir("TUR ",tam_metin(d.tur)));
+    }
+    ver tamam(doğru);
+}
+işlev main() -> tam32 {
+    eşleş ikili_oku(arg_al(1)) { hata(e)=>{yazdir_metin(e); ver 2;} tamam(imaj)=>{
+    eşleş bpb_coz(imaj) { hata(e)=>{yazdir_metin("bpb"); ver 3;} tamam(b)=>{
+    eşleş fat_sektor_yeni(b) { hata(e)=>{yazdir_metin(e); ver 4;} tamam(v)=>{
+        değişken s: FatSektor=v;
+        değişken d: KabukDisk=KabukDisk {ram:0,imaj:imaj,tur:0};
+        değişken op: metin=arg_al(2);
+        değişken yol: metin=arg_al(3);
+        değişken r: sonuç<mantıksal,metin> = hata("islem");
+        değişken veri: Dizi<dtam8> = [];
+        eğer metin_esit(op,"oku") { r=oku(&değişken d,&değişken s); }
+        değilse eğer arg_sayi()>4 { eşleş ikili_oku(arg_al(4)) { hata(e)=>{yazdir_metin(e); ver 2;} tamam(x)=>{veri=x;} } }
+        eğer metin_esit(op,"bul") { r=bul(&değişken d,&değişken s,yol); }
+        eğer metin_esit(op,"sil") { r=planla(&değişken d,&değişken s,yol,FatYazIslem::DosyaSil); }
+        eğer metin_esit(op,"yaz") { r=planla(&değişken d,&değişken s,yol,FatYazIslem::Yaz(veri)); }
+        eğer metin_esit(op,"degis") { r=planla(&değişken d,&değişken s,yol,FatYazIslem::Degistir(veri)); }
+        eğer metin_esit(op,"dizin") { r=planla(&değişken d,&değişken s,yol,FatYazIslem::DizinOlustur); }
+        eşleş r { hata(e)=>{yazdir_metin(metin_birlestir("HATA ",e)); ver 1;} tamam(t)=>{} }
+        eğer değil metin_esit(op,"oku") ve değil metin_esit(op,"bul") {
+            eşleş ikili_yaz(arg_al(1),d.imaj) { hata(e)=>{ver 5;} tamam(t)=>{} }
+        }
+        yazdir_metin("OK");
+        ver 0;
+    } } } } } }
+}

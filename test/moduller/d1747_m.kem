@@ -1,0 +1,10 @@
+// [D-1747] Zincirin ve argümansız sınırın parçaları başka modülde.
+özellik O { işlev e<T>(&kendin, a: T, b: tam64) -> T; işlev v<T>(&kendin, a: T) -> T { ver kendin.e(a, 8589934592); } işlev vv<Q>(&kendin, a: Q) -> Q { ver kendin.v(a); } }
+genel yapı S { genel n: tam32; }
+uygula O için S { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } }
+genel işlev dis<Q>(s: &S, q: Q) -> Q { ver s.vv(q); }
+özellik Cv<T> { işlev w(&kendin, a: T) -> tam32; işlev c(&kendin) -> T; işlev d(&kendin) -> Dizi<T>; }
+genel yapı Ku<X: Cv> { genel x: X; }
+uygula<X: Cv> Ku<X> { işlev git(&kendin) -> tam32 { değişken z: tam32 = kendin.x.c(); ver z; } işlev gon(&kendin) -> tam32 { ver kendin.x.w("a"); } }
+genel işlev al<X: Cv>(x: X) -> tam32 { değişken z: tam32 = x.c(); ver z; }
+genel işlev ald<X: Cv>(k: &Ku<X>) -> Dizi<tam32> { ver k.x.d(); }

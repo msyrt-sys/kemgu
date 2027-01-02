@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include "../runtime/kdl_bolge.h"   /* KDL_SAYAC_T (D-1326) */
 
 #if defined(_WIN32)
@@ -295,6 +296,148 @@ static void test_rho_sahip_serbest(void) {
     test_sonuc("D-309: serbest birakma sonucu BOZMADI (42)", r == 42);
 }
 
+/* === 11-13: [D-1785] G793 — BÖLGENİN SAHİBİ ===
+ * Bölgeden kilitsiz ayıran tek iş parçacığı sahibidir; dizi büyümesi dizinin kendi bölgesini yalnız sahibiyken kullanır.
+ * Görevin bölgesini başlatan açar: sahiplik orada kalırsa kanaldan dizi alan başlatan, görevle aynı anda ayırır.
+ * Bu testler zamanlamaya bağlı değildir; yarışın kendisini test/gorev_sahip_harness.sh (TSan) ölçer. */
+extern void *kdl_dizi_olustur(KdlBolge *rho, int32_t eleman_byte);
+extern void kdl_dizi_ekle_tam(KdlBolge *rho, void *d, int32_t deger);
+extern int32_t kdl_dizi_al_tam(void *d, int32_t i);
+extern int32_t kdl_dizi_boyut(void *d);
+extern KdlBolge *kdl_global_bolge_al(void);
+extern int64_t kdl_gorev_birlestir_bolge(KdlBolge *rho, KdlGorevOpak *g);
+
+static void bekle_en_az(_Atomic int *s, int n) { while (atomic_load(s) < n) kisa_bekle(1); }
+static void *dizi_tamponu(void *d) { return *(void **)d; }   /* KdlDizi.veri ilk alandır (kdl_dizi.inc) */
+
+static _Atomic int sahip_hazir, sahip_devam;
+static KdlBolge *sahip_rho;
+static void *sahip_dizi;
+static int sahip_ic;
+static int64_t isci_sahip(void *rho) {
+    sahip_rho = (KdlBolge *)rho;
+    sahip_ic = kdl_bolge_bu_is_parcacigi(sahip_rho);
+    sahip_dizi = kdl_dizi_olustur(sahip_rho, 4);
+    atomic_store(&sahip_hazir, 1);
+    bekle_en_az(&sahip_devam, 1);
+    return 42;
+}
+
+static void test_bolge_sahibi(void) {
+    KdlBolge *benim = kdl_bolge_olustur();
+    atomic_store(&sahip_hazir, 0); atomic_store(&sahip_devam, 0);
+    KdlGorevOpak *g = kdl_gorev_basla_kapanis(isci_sahip, NULL, NULL, 0);
+    bekle_en_az(&sahip_hazir, 1);
+    int disarida = kdl_bolge_bu_is_parcacigi(sahip_rho);
+    for (int32_t i = 0; i < 5; i++) kdl_dizi_ekle_tam(benim, sahip_dizi, i);
+    int ayri = !kdl_bolge_icerir(sahip_rho, dizi_tamponu(sahip_dizi)) && kdl_bolge_icerir(benim, dizi_tamponu(sahip_dizi));
+    atomic_store(&sahip_devam, 1);
+    int64_t r = kdl_gorev_birlestir(g);
+    test_sonuc("D-1785: gorev kendi bolgesinin sahibi", sahip_ic == 1);
+    test_sonuc("D-1785: gorev kosarken baslatan sahip DEGIL", disarida == 0);
+    test_sonuc("D-1785: baslatan, gorevin dizisini kendi bolgesinden buyutur", ayri);
+    test_sonuc("D-1785: birlestirince bolge birlestirenindir", r == 42 && kdl_bolge_bu_is_parcacigi(sahip_rho));
+    for (int32_t i = 5; i < 20; i++) kdl_dizi_ekle_tam(benim, sahip_dizi, i);
+    int saglam = kdl_dizi_boyut(sahip_dizi) == 20;
+    for (int32_t i = 0; i < 20; i++) if (kdl_dizi_al_tam(sahip_dizi, i) != i) saglam = 0;
+    test_sonuc("D-1785: birlestirmeden sonra dizi kendi bolgesinde buyur, icerik korunur",
+               saglam && kdl_bolge_icerir(sahip_rho, dizi_tamponu(sahip_dizi)));
+    kdl_bolge_serbest(benim);
+}
+
+/* Katılan bölge (bit 2) birleştirenin bölgesi olur; sızdıran (0) iki birleştirmede de sahiplenilir. */
+static int64_t isci_dizi_ver(void *rho) {
+    void *d = kdl_dizi_olustur((KdlBolge *)rho, 4);
+    for (int32_t i = 0; i < 6; i++) kdl_dizi_ekle_tam((KdlBolge *)rho, d, i);
+    rho_a = rho;
+    return (int64_t)(intptr_t)d;
+}
+static void test_birlestirme_sahibi(void) {
+    int tamam = 1;
+    for (int32_t bayrak = 0; bayrak <= 4; bayrak += 4) {
+        KdlBolge *ust = kdl_bolge_olustur();
+        void *d = (void *)(intptr_t)kdl_gorev_birlestir_bolge(ust, kdl_gorev_basla_kapanis(isci_dizi_ver, NULL, NULL, bayrak));
+        KdlBolge *asil = kdl_bolge_asil((KdlBolge *)rho_a);
+        if (asil != (bayrak ? ust : (KdlBolge *)rho_a) || !kdl_bolge_bu_is_parcacigi(asil)) tamam = 0;
+        for (int32_t i = 6; i < 40; i++) kdl_dizi_ekle_tam(NULL, d, i);
+        for (int32_t i = 0; i < 40; i++) if (kdl_dizi_al_tam(d, i) != i) tamam = 0;
+        if (!kdl_bolge_icerir(asil, dizi_tamponu(d))) tamam = 0;
+        kdl_bolge_serbest(ust);
+    }
+    test_sonuc("D-1785: birlestir_bolge: sizdiran ve katilan bolgenin dizisi birlestirende buyur", tamam);
+}
+
+/* Biten görevin yuvasını alan yeni görev, birleştirilmemiş bölgenin sahibi olmamalı: birleştiren de onu sahiplenecek. */
+static _Atomic int bitmis_hazir;
+static int64_t isci_bitmis(void *rho) {
+    rho_a = rho;
+    atomic_store(&bitmis_hazir, 1);
+    return 0;
+}
+static int64_t isci_bitmis_sor(void *rho) { (void)rho; return kdl_bolge_bu_is_parcacigi((KdlBolge *)rho_a); }
+static void test_bitmis_gorev_sahipsiz(void) {
+    int n = 0;
+    for (int i = 0; i < 10; i++) {
+        atomic_store(&bitmis_hazir, 0);
+        KdlGorevOpak *g = kdl_gorev_basla_kapanis(isci_bitmis, NULL, NULL, 0);
+        bekle_en_az(&bitmis_hazir, 1);   /* önceki turun bölgesi sorulmasın */
+        kisa_bekle(5);   /* yuvası çoğu turda boşalır; boşalmadıysa da beklenen aynıdır */
+        n += (int)kdl_gorev_birlestir(kdl_gorev_basla_kapanis(isci_bitmis_sor, NULL, NULL, 1));
+        n += kdl_bolge_bu_is_parcacigi((KdlBolge *)rho_a);
+        (void)kdl_gorev_birlestir(g);
+        n += !kdl_bolge_bu_is_parcacigi((KdlBolge *)rho_a);
+    }
+    test_sonuc("D-1785: bitmis, birlestirilmemis gorevin bolgesi kimsenin degil", n == 0);
+}
+
+/* Yeni görevler bitenlerin iş parçacığı adresini ve sayaç yuvasını FARKLI eşlemeyle alabilir. Bölgenin kimliği adres olsaydı
+ * bitenin genel bölgesini iki canlı görev birden kendinin sayardı. */
+#define SB_N 6
+static KdlBolge *sb_genel[SB_N];
+static int sb_iddia[SB_N][SB_N];
+static _Atomic int sb_sira, sb_kapi;
+static int64_t isci_sb_ilk(void *rho) {
+    (void)rho;
+    int ben = atomic_fetch_add(&sb_sira, 1);
+    sb_genel[ben] = kdl_global_bolge_al();
+    atomic_fetch_add(&sb_kapi, 1);
+    bekle_en_az(&sb_kapi, SB_N);
+    return 0;
+}
+static int64_t isci_sb_son(void *rho) {
+    (void)rho;
+    int ben = atomic_fetch_add(&sb_sira, 1);
+    for (int i = 0; i < SB_N; i++) if (kdl_bolge_bu_is_parcacigi(sb_genel[i])) sb_iddia[i][ben] = 1;
+    atomic_fetch_add(&sb_kapi, 1);
+    bekle_en_az(&sb_kapi, SB_N);
+    (void)kdl_global_bolge_al();
+    atomic_fetch_add(&sb_kapi, 1);
+    bekle_en_az(&sb_kapi, 2 * SB_N);
+    for (int i = 0; i < SB_N; i++) if (kdl_bolge_bu_is_parcacigi(sb_genel[i])) sb_iddia[i][ben] = 1;
+    return 0;
+}
+static void test_tek_sahip(void) {
+    int fazla = 0, sahipli = 0;
+    for (int tur = 0; tur < 8; tur++) {
+        KdlGorevOpak *g[SB_N];
+        KdlGorevBare is[2] = { isci_sb_ilk, isci_sb_son };
+        memset(sb_iddia, 0, sizeof sb_iddia);
+        for (int f = 0; f < 2; f++) {
+            atomic_store(&sb_sira, 0); atomic_store(&sb_kapi, 0);
+            for (int i = 0; i < SB_N; i++) g[i] = kdl_gorev_basla_kapanis(is[f], NULL, NULL, 1);
+            for (int i = 0; i < SB_N; i++) (void)kdl_gorev_birlestir(g[(i + tur) % SB_N]);
+        }
+        for (int i = 0; i < SB_N; i++) {
+            int n = kdl_bolge_bu_is_parcacigi(sb_genel[i]);
+            for (int j = 0; j < SB_N; j++) n += sb_iddia[i][j];
+            if (n > 1) fazla++;
+            if (n == 1) sahipli++;
+        }
+    }
+    test_sonuc("D-1785: biten gorevin genel bolgesinin en cok BIR sahibi var", fazla == 0);
+    test_sonuc("D-1785: genel bolge sonraki goreve kalir (sahipli bolge var)", sahipli > 0);
+}
+
 int main(void) {
     printf("=== KEMGU gorev runtime (Katman 2 / DRF V1) testleri ===\n");
     test_bare_yol();
@@ -308,6 +451,10 @@ int main(void) {
     test_kanal_gonder_dolu_bloklar();
     test_kanal_null();
     test_rho_sahip_serbest();
+    test_bolge_sahibi();
+    test_birlestirme_sahibi();
+    test_bitmis_gorev_sahipsiz();
+    test_tek_sahip();
     printf("=== %d/%d test gecti ===\n", basarili, toplam_test);
     return basarisiz == 0 ? 0 : 1;
 }

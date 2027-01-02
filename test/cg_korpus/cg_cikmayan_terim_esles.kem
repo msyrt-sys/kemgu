@@ -1,0 +1,77 @@
+// [D-1767] G754 ikinci biçim: `k_alternatif(k_hata("x"), k_hata("y"))` doğrudan `eşleş` konusu, alanı ya da argümanı. Çağıranın E değeri bilinir, T çıkmaz. Doğru sonuç 42.
+yapı KSonuc<T, E> { deger_d: seçimlik<T>; hata_d: seçimlik<E>; }
+işlev k_tamam<T, E>(d: T) -> KSonuc<T, E> { ver KSonuc { deger_d: değer(d), hata_d: hiç }; }
+işlev k_hata<T, E>(h: E) -> KSonuc<T, E> { ver KSonuc { deger_d: hiç, hata_d: değer(h) }; }
+işlev k_hata_secimlik<T, E>(r: KSonuc<T, E>) -> seçimlik<E> { ver r.hata_d; }
+işlev k_hata_ya_da<T, E>(r: KSonuc<T, E>, v: E) -> E { eşleş r.hata_d { değer(x) => { ver x; } hiç => { ver v; } } }
+işlev k_basarili_mi<T, E>(r: KSonuc<T, E>) -> mantıksal { eşleş r.deger_d { değer(x) => { ver doğru; } hiç => { ver yanlış; } } }
+işlev k_alternatif<T, E>(a: KSonuc<T, E>, b: KSonuc<T, E>) -> KSonuc<T, E> { eşleş a.deger_d { değer(v) => { ver a; } hiç => { ver b; } } ver b; }
+işlev n_hata<T, E>(h: E) -> sonuç<T, E> { ver hata(h); }
+işlev n_alt<T, E>(a: sonuç<T, E>, b: sonuç<T, E>) -> sonuç<T, E> { eşleş a { tamam(v) => { ver a; } hata(h) => { ver b; } } }
+işlev t_alan() -> tam32 {
+    eşleş k_alternatif(k_hata("x"), k_hata("yy")).hata_d { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_bag() -> tam32 {
+    değişken r: KSonuc<tam32, metin> = k_alternatif(k_hata("x"), k_hata("yy")); eşleş r.hata_d { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_bag2() -> tam32 {
+    değişken r = k_alternatif(k_hata("x"), k_hata("yy")); eşleş r.hata_d { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_bas() -> tam32 {
+    eşleş k_basarili_mi(k_alternatif(k_hata("x"), k_hata("yy"))) { doğru => { ver 1; } yanlış => { ver 42; } }
+}
+işlev t_ic() -> tam32 {
+    eşleş k_hata_secimlik(k_alternatif(k_alternatif(k_hata("x"), k_hata("z")), k_hata("yy"))) { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_kar() -> tam32 {
+    eşleş k_hata_secimlik(k_alternatif(k_hata("yy"), k_tamam(7))) { değer(h) => { ver 1; } hiç => { ver 42; } }
+}
+işlev t_kar2() -> tam32 {
+    eşleş k_hata_secimlik(k_alternatif(k_hata("x"), k_alternatif(k_hata("x"), k_hata("yy")))) { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_nat() -> tam32 {
+    eşleş n_alt(n_hata("x"), n_hata("yy")) { tamam(v) => { ver 1; } hata(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } }
+}
+işlev t_nat2() -> tam32 {
+    eşleş n_alt(n_hata("x"), n_hata("yy")) { tamam(_) => { ver 1; } hata("yy") => { ver 42; } hata(_) => { ver 2; } }
+}
+işlev t_sec() -> tam32 {
+    eşleş k_hata_secimlik(k_alternatif(k_hata("x"), k_hata("yy"))) { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_sec1() -> tam32 {
+    eşleş k_hata_secimlik(k_hata("yy")) { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } }
+}
+işlev t_t64() -> tam32 {
+    eşleş k_alternatif(k_hata(8589934592), k_hata(8589934635)).hata_d { değer(h) => { ver (h - 8589934593) olarak tam32; } hiç => { ver 2; } }
+}
+işlev t_tek() -> tam32 {
+    eşleş k_hata("yy") { KSonuc { deger_d, hata_d } => { eşleş hata_d { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } } } } ver 3;
+}
+işlev t_yada() -> tam32 {
+    eşleş k_hata_ya_da(k_alternatif(k_hata("x"), k_hata("yy")), "q") { "yy" => { ver 42; } _ => { ver 1; } }
+}
+işlev t_yapi() -> tam32 {
+    eşleş k_alternatif(k_hata("x"), k_hata("yy")) { KSonuc { deger_d, hata_d } => { eşleş hata_d { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } } } } ver 3;
+}
+işlev t_yapi_() -> tam32 {
+    eşleş k_alternatif(k_hata("x"), k_hata("yy")) { x => { eşleş x.hata_d { değer(h) => { eğer metin_esit(h, "yy") { ver 42; } ver 1; } hiç => { ver 2; } } } } ver 3;
+}
+işlev main() -> tam32 {
+    eğer t_alan() != 42 { ver 1; }
+    eğer t_bag() != 42 { ver 2; }
+    eğer t_bag2() != 42 { ver 3; }
+    eğer t_bas() != 42 { ver 4; }
+    eğer t_ic() != 42 { ver 5; }
+    eğer t_kar() != 42 { ver 6; }
+    eğer t_kar2() != 42 { ver 7; }
+    eğer t_nat() != 42 { ver 8; }
+    eğer t_nat2() != 42 { ver 9; }
+    eğer t_sec() != 42 { ver 10; }
+    eğer t_sec1() != 42 { ver 11; }
+    eğer t_t64() != 42 { ver 12; }
+    eğer t_tek() != 42 { ver 13; }
+    eğer t_yada() != 42 { ver 14; }
+    eğer t_yapi() != 42 { ver 15; }
+    eğer t_yapi_() != 42 { ver 16; }
+    ver 42;
+}

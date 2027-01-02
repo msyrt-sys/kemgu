@@ -11,6 +11,7 @@ from time import monotonic
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK/'tools/kapi'))
+from atlama import SATIR as ATLAMA   # konuğun [24] RAM hücresi kapı atlaması değildir
 from make_tarifleri import make_programi, tarifleri_ayir, veritabani_oku, onkosul_agaci
 
 MK = 'tests/drivers/Makefile.drivers'
@@ -37,12 +38,6 @@ def plan():
         raise ValueError('Geniş takım eksik')
     print(len(baglar), 'tekil tarif. Yalnız alt hedefleri koşulanlar', *sorted(ust))
     return {ad: baglar[ad] for ad in TopologicalSorter(baglar).static_order()}
-
-
-# Konuk [24] gibi tek bir RAM hücresini atlayabilir. Kapı düzeyindeki
-# atlama biçimleri tools/yuk/tekrar.py ile aynı anlamdadır.
-ATLAMA = re.compile(r'^\s*\(?\s*(?:atland[ıi]\b|skipped\b|(?:qemu|ovmf|kvm)\b.*'
-                    r'\b(?:yok|bulunamad[ıi])\b.*\batland[ıi]\b)', re.I)
 
 
 def calistir(d, ad, once):
@@ -145,8 +140,7 @@ def denetle():
                 raise AssertionError(sira)
         if sira != ['a', 'b', 'c', 'b', 'c']:
             raise AssertionError(sira)
-    if ATLAMA.match('[24] UST BELLEK ATLANDI (RAM <= 1 GiB)') or not all(
-            ATLAMA.match(s) for s in ('ATLANDI (QEMU yok)', 'qemu yok, atlandı', 'Skipped')):
+    if ATLAMA.match('[24] UST BELLEK ATLANDI (RAM <= 1 GiB)') or not ATLAMA.match('ATLANDI (QEMU yok): deneme'):
         raise AssertionError('Kapı atlaması ile bellek hücresi karıştı')
     print('Kesinti, kırmızı, bağımsız iş, atlama ve tekrar OK')
 

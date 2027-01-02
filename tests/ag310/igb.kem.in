@@ -1,0 +1,36 @@
+// 82576/I210 alma kuyruğu: ENABLE geri okunup 1 görülmeden yazılan RDT yok sayılır.
+kullan drivers::ortak::gc::{ gc_bos };
+// Dönüş kuyruk göstergesi. gecikme, ENABLE'ın 1 okunması için gereken yoklama sayısı.
+işlev kur310(model: tam32,gecikme: tam32,yazim: Dizi<tam32>) -> tam32 {
+    değişken s: E1kKurulum=e1k_yeni(4096); s.model=model;
+    değişken y: GcYanit=gc_bos(); değişken i: tam32=0; değişken rdt: tam32=0;
+    değişken istendi: mantıksal=yanlış; değişken acik: mantıksal=model!=3; değişken kalan: tam32=gecikme;
+    iken i<2000 {
+        eşleş e1k_adim(&değişken s,y) {
+            GcIstek::Bitti => { ver rdt; }
+            GcIstek::Hata(e) => { ver -1; }
+            GcIstek::Oku32(a) => {
+                y.deger=0;
+                eğer a==21504 { y.deger=0x17005452; } eğer a==21508 { y.deger=0x0310; }
+                eğer a==32 { y.deger=268435456; }
+                eğer a==10280 ve istendi { eğer kalan>0 { kalan=kalan-1; } değilse { acik=doğru; y.deger=33554432; } }
+            }
+            GcIstek::Yaz32(a,v) => {
+                eğer a==10280 ve (v&33554432)!=0 { istendi=doğru; }
+                eğer a==10264 { dizi_yaz(yazim,0,dizi_al(yazim,0)+1); eğer acik { rdt=v olarak tam32; } }
+            }
+            _ => {}
+        }
+        i=i+1;
+    }
+    ver -2;
+}
+işlev main() -> tam32 {
+    değişken n: Dizi<tam32> = [0];
+    eğer kur310(1,0,n)!=31 veya kur310(2,0,n)!=31 veya dizi_al(n,0)!=2 { ver 1; }
+    eğer kur310(3,0,n)!=31 { ver 2; }
+    eğer kur310(3,7,n)!=31 { ver 3; }
+    // Biti hiç göstermeyen kart kurulumu durdurmaz; yoklama sınırlıdır.
+    eğer kur310(3,100000,n)!=0 { ver 4; }
+    ver 0;
+}

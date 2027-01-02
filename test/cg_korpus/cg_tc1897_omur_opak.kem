@@ -1,0 +1,51 @@
+// [D-1897, D-1899] Sonucu kapanışı ya da başvuruyu taşıyamayan çağrılar geçerlidir. Doğru sonuç 42.
+yapı Ref<T> { p: &T; }
+yapı Kut<T> { v: T; }
+işlev f5<T>(m: &tam32, p3: T) -> T { ver p3; }
+işlev ad<T>(m: &T) -> &T { ver m; }
+işlev uyg<K, T>(k: &K, f: işlev(&K) -> T) -> T { ver f(k); }
+işlev sak<T>(x: T) -> T { ver x; }
+işlev tut<T>(r: &T) -> Ref<T> { ver Ref { p: r }; }
+işlev ic<T>(r: &Kut<T>) -> T { ver r.v; }
+işlev c<A>(p14: işlev() -> A) -> A { ver p14(); }
+işlev ekle<T>(d: Dizi<T>, x: T) -> tam32 { dizi_ekle(d, x); ver 0; }
+işlev s2<T>(k: işlev() -> tam32, v: T) -> T { k(); ver v; }
+işlev s3<T>(k: işlev() -> tam32, v: T, f: işlev(işlev() -> tam32) -> T) -> T { ver f(k); }
+işlev s4<T>(k: işlev() -> T, v: T) -> T { ver k(); }
+yapı Cv<T> { f: işlev(işlev() -> tam32) -> T; }
+işlev s5<T>(k: işlev() -> tam32, c: Cv<T>) -> T { değişken f = c.f; ver f(k); }
+işlev s6<T>(k: işlev() -> tam32, v: T) -> işlev() -> tam32 { ver k; }
+yapı Is { f: işlev() -> tam32; }
+işlev s7<T>(k: işlev() -> tam32, v: T) -> Is { ver Is { f: k }; }
+işlev s8<T>(k: işlev() -> tam32, v: T) -> sonuç<T, işlev() -> tam32> { ver hata(k); }
+işlev s9<T>(k: Dizi<işlev() -> tam32>, v: Dizi<T>) -> Dizi<T> { ver v; }
+özellik Al<R> { işlev al(&kendin, k: işlev() -> tam32) -> R; }
+yapı Ay { n: tam32; }
+uygula Al<işlev() -> tam32> için Ay { işlev al(&kendin, k: işlev() -> tam32) -> işlev() -> tam32 { ver k; } }
+işlev sa<R, T: Al<R>>(k: işlev() -> tam32, v: &T) -> R { ver v.al(k); }
+çeşit Se<T> { Y, V(T), F(işlev(işlev() -> tam32) -> T) }
+işlev sb<T>(k: işlev() -> tam32, v: T, c: Se<T>) -> T { eşleş c { Se::F(f) => { ver f(k); } Se::V(x) => { ver x; } Se::Y => { ver v; } } }
+işlev u2<T>(a: T, r: &tam32, f: işlev(T, &tam32) -> tam32) -> tam32 { ver f(a, r); }
+yapı St<T> { f: işlev(T, &tam32) -> tam32; }
+işlev u3<T>(a: T, r: &tam32, s: St<T>) -> tam32 { değişken f = s.f; ver f(a, r); }
+işlev u5<T>(a: T, r: &tam32, h: işlev() -> işlev(T, &tam32) -> tam32) -> tam32 { değişken f = h(); ver f(a, r); }
+işlev u6<T>(a: T, r: &tam32) -> tam32 { ver 1; }
+işlev u7<T>(a: T, r: &tam32, h: işlev(tam32) -> T) -> T { ver h(1); }
+işlev u9<T>(a: T, r: &tam32, d: Dizi<işlev(T, &tam32) -> tam32>) -> tam32 { ver d[0](a, r); }
+çeşit C<T> { K, B(T) }
+işlev k(d: Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d, r); ver 1; }
+işlev z(q: işlev() -> tam32) -> işlev() -> tam32 { değişken k = [1]; ver s2::<işlev() -> tam32>(|| k[0], q); }
+işlev y(q: işlev() -> tam32, d: Dizi<işlev() -> tam32>) -> tam32 { değişken k = [1]; dizi_ekle(d, s2(|| k[0], q)); ver 1; }
+işlev g<T>(d: Dizi<C<T>>, p: T, m: tam32) -> tam32 { dizi_ekle(d, s2::<C<T>>(|| m, C::B(p))); dizi_ekle(d, s2::<C<T>>(|| m, C::K)); ver dizi_boyut(d); }
+işlev a<A>(a: A) -> tam32 { değişken n = 1; ver u6(a, &n); }
+işlev b<A>(a: A) -> A { değişken n = 1; ver u7(a, &n, |x: tam32| a); }
+işlev main() -> tam32 {
+    değişken d: Dizi<işlev() -> tam32> = [];
+    değişken t: tam64 = 8589934592;
+    eğer z(|| 7)() != 7 { ver 1; }
+    eğer y(|| 9, d) + d[0]() != 10 { ver 2; }
+    eğer g([], t, 3) != 2 { ver 3; }
+    eğer a(t) != 1 { ver 4; }
+    eğer b(t) != t { ver 5; }
+    ver 42;
+}

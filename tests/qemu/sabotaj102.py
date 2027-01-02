@@ -31,7 +31,7 @@ DENEYLER = [
          'satir_yapistir(&değişken satir,"");', "'echo "+masa102.TR+"' (200, 172)"),
         ('dosya', 'du_geri_al(&değişken a.belge,&değişken a.gecmis,t.kod==21)',
          'du_geri_al(&değişken a.belge,&değişken a.gecmis,doğru)', "'eski eski "+masa102.TR+"' (120, 100)"),
-        ('kabuk', 'ekran_cift_yaz(kb_alinti_ac(arg));', 'ekran_cift_yaz(arg);', 'echo "a | b"'),
+        ('kabuk', 'ekran_cift_yaz(kb_yazi(arg));', 'ekran_cift_yaz(arg);', 'echo "a | b"'),
     ],
     [
         ('terminal', 'a.izle_onay=dizi_al(p.isler,a.izle_sec).no;', 'a.izle_onay=0;',

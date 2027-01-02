@@ -1,0 +1,17 @@
+// [D-1938] G411 olumsuz: dizinden ve alandan çağrıda metin yükü.
+yapı G_red_411<T> { v: T; }
+işlev o_red_411() -> tam32 {
+    değişken m = (|p: &G_red_411<tam64>| p.v)(&G_red_411 { v: "x" });
+    eğer m == -42 { ver 42; } ver 1;
+}
+yapı G_red_411f<T> { v: T; }işlev g_red_411f(p: &G_red_411f<tam64>) -> tam64 { ver p.v; }
+işlev o_red_411f() -> tam32 {
+    değişken fs = [g_red_411f]; değişken m = fs[0](&G_red_411f { v: "x" });
+    eğer m == -42 { ver 42; } ver 1;
+}
+yapı G_red_411k<T> { v: T; }işlev g_red_411k(p: &G_red_411k<tam64>) -> tam64 { ver p.v; }yapı K_red_411k { f: işlev(&G_red_411k<tam64>) -> tam64; }
+işlev o_red_411k() -> tam32 {
+    değişken k = K_red_411k { f: g_red_411k }; değişken m = k.f(&G_red_411k { v: "x" });
+    eğer m == -42 { ver 42; } ver 1;
+}
+işlev main() -> tam32 { ver 42; }

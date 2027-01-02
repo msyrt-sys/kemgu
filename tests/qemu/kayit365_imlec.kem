@@ -1,0 +1,33 @@
+// İmlecin ekrandaki piksellerini sayar. Zemin siyah, imleç 8x2 beyaz kutudur.
+işlev i365_say(p: tam64,gen: tam64) -> tam64 {
+    değişken n: tam64=0;
+    değişken y: tam64=0;
+    iken y<160 {
+        eğer sis_cagir(104,y,p,gen)!=0 { ver -1; }
+        değişken x: tam64=0;
+        iken x<gen { eğer sis_bayt_al(p+x*3)==255 { n=n+1; } x=x+1; }
+        y=y+1;
+    }
+    ver n;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(8192);
+    eğer p==0 veya sis_ekran_bilgi(p)!=0 { ver 1; }
+    değişken gen: tam64=sis_alan(p,2);
+    eğer gen>2048 { ver 2; }
+    // Temizlenen ekranda başka yere ve aynı yere kurulan imleç tektir.
+    sis_ekran_temizle(0); sis_imlec(2,3,1);
+    sis_ekran_temizle(0); sis_imlec(5,6,1);
+    değişken a: tam64=i365_say(p,gen);
+    sis_ekran_temizle(0); sis_imlec(5,6,1);
+    değişken b: tam64=i365_say(p,gen);
+    // Altına yazılan boşluk imleci silmez, söndürmek iz bırakmaz.
+    sis_hucre(5,4,"      ",0,0);
+    değişken c: tam64=i365_say(p,gen);
+    sis_imlec(5,6,0);
+    değişken s: metin="";
+    için n: [a,b,c,i365_say(p,gen)] { s=metin_birlestir(metin_birlestir(s,tam_metin(n)),","); }
+    sis_ekran_temizle(0);
+    kag_satir(s);
+    ver 0;
+}

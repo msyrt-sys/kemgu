@@ -33,11 +33,13 @@ işlev ht_hucre(t: &HesapTablo,s: metin,i: tam32) -> seçimlik<HesapHucre> {
     eğer i==bas veya y<1 { ver hiç; }
     ver değer(HesapHucre {x:x-1,y:y-1,son:ht_bos(s,i)});
 }
-işlev ht_topla(a: tam64,b: tam64) -> sonuç<tam64,metin> {
+genel işlev ht_topla(a: tam64,b: tam64) -> sonuç<tam64,metin> {
     eğer (b>0 ve a>HT_UST-b) veya (b<0 ve a< -HT_UST-b) { ver hata("tablo toplam siniri"); }
     ver tamam(a+b);
 }
-genel işlev hesap_sayi(s: metin) -> sonuç<tam64,metin> {
+genel işlev hesap_sayi(s: metin) -> sonuç<tam64,metin> { ver hesap_sayi_sinir(s,2147483647); }
+// Binde bir birimle döner. sinir, tam kısmın en büyük değeridir.
+genel işlev hesap_sayi_sinir(s: metin,sinir: tam64) -> sonuç<tam64,metin> {
     değişken n: tam32=metin_uzunluk(s);
     eğer n==0 { ver tamam(0 olarak tam64); }
     değişken i: tam32=0;
@@ -49,7 +51,7 @@ genel işlev hesap_sayi(s: metin) -> sonuç<tam64,metin> {
         değişken h: tam64=(ht_bayt(s,i) olarak tam64)-48;
         eğer h<0 veya h>9 { ver hata("tablo sayisal olmayan alan"); }
         v=v*10+h; i=i+1;
-        eğer v>2147483647 { ver hata("tablo sayi siniri"); }
+        eğer v>sinir { ver hata("tablo sayi siniri"); }
     }
     eğer i==p { ver hata("tablo sayisal olmayan alan"); }
     v=v*1000;

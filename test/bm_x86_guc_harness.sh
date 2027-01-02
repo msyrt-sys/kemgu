@@ -3,10 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ ! -f /usr/share/OVMF/OVMF_CODE_4M.fd ]; then
- echo "ATLANDI (OVMF yok)"; exit 0
+ echo "ATLANDI (OVMF yok): bm_x86_guc"; exit 0
 fi
 if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
- echo "ATLANDI (QEMU yok)"; exit 0
+ echo "ATLANDI (QEMU yok): bm_x86_guc"; exit 0
 fi
 export UEFI_CALISMA_DIZINI
 UEFI_CALISMA_DIZINI=$(mktemp -d build/guc.XXXXXX)

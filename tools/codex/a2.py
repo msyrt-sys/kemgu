@@ -24,11 +24,23 @@ for i,v in enumerate(packets):
 for size in (3,4):
     for overflow in (64,128,192):
         s=f'    değişken d: FareDurumu = fare_yeni({"doğru" if size==4 else "yanlış"});\n'
-        for b in [8+overflow,1,1]+([0] if size==4 else []): s+=f'    eğer değil yok(fare_bayt(&değişken d, {b})) {{ ver yanlış; }}\n'
+        # Taşan eksen artı yönde 255'e dayanır, öteki eksen ve düğmeler korunur.
+        x,y=255 if overflow&64 else 1,255 if overflow&128 else 1
+        paket=[8+overflow,1,1]+([0] if size==4 else [])
+        for b in paket[:-1]: s+=f'    eğer değil yok(fare_bayt(&değişken d, {b})) {{ ver yanlış; }}\n'
+        s+=f'    eğer değil esit(fare_bayt(&değişken d, {paket[-1]}), {x}, {y}, 0, 0) {{ ver yanlış; }}\n'
         s+='    eğer d.n != 0 { ver yanlış; }\n'
         for b in [8,5]+([3] if size==4 else []): s+=f'    fare_bayt(&değişken d, {b});\n'
         s+=f'    ver esit(fare_bayt(&değişken d, {0 if size==4 else 3}), 5, 3, 0, 0);'
         cases[f'tasma_{size}_{overflow}']=s
+cases['tasma_dugme']='''    // 09 01 00 ile basılan sol düğme, X'i taşan 58 FF 00 paketiyle bırakılır.
+    değişken d: FareDurumu = fare_yeni(yanlış);
+    fare_bayt(&değişken d, 9); fare_bayt(&değişken d, 1);
+    eğer değil esit(fare_bayt(&değişken d, 0), 1, 0, 0, 1) { ver yanlış; }
+    fare_bayt(&değişken d, 88); fare_bayt(&değişken d, 255);
+    eğer değil esit(fare_bayt(&değişken d, 0), -256, 0, 0, 0) { ver yanlış; }
+    fare_bayt(&değişken d, 170); fare_bayt(&değişken d, 3);
+    ver esit(fare_bayt(&değişken d, 7), 3, -256, 0, 2);'''
 cases['senkron']='''    değişken d: FareDurumu = fare_yeni(yanlış);
     eğer değil yok(fare_bayt(&değişken d, 0)) veya d.n != 0 { ver yanlış; }
     fare_bayt(&değişken d, 8); fare_bayt(&değişken d, 1);

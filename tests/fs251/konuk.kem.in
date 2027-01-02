@@ -5,7 +5,7 @@ kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku };
 kullan drivers::fs::ext2_yaz::{ ext2_dosya_akisi, Ext2Veri, ext2_dizin_isle, Ext2DizinIslem };
 kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret };
-kullan drivers::fs::yol_harf::{ yol_uzun_ad_esit };
+kullan drivers::fs::yol_harf::{ yol_uzun_ad_esit, yol_bilesen_esit };
 kullan drivers::fs::fat32_oku::{ dosya_oku, dizin_listele };
 kullan drivers::fs::fat32_yaz::{ dosya_yaz, dosya_sil };
 
@@ -66,7 +66,7 @@ işlev ext251(s: Ext2Super,d: metin,son: metin,n: tam32) -> tam32 {
     değişken ino: tam64=bos_bit(gd,4)+1;
     değişken blok: tam64=bos_bit(gd,0);
     ayrac251();
-    eşleş ext2_dosya_akisi(EX,oku251,yaz251,esitle251,s,yeni,veri,ham251,doğru) {
+    eşleş ext2_dosya_akisi(EX,oku251,yaz251,esitle251,s,yeni,veri,ham251,doğru,1700000000) {
         hata(e)=>{ ayrac251(); eğer değil ESKI251 veya n!=5000 veya değil metin_esit(e,"ext2 dizin yazma siniri") {ver hata251(e);} bildir(e); }
         tamam(v)=>{ ayrac251(); }
     }
@@ -138,8 +138,8 @@ işlev yol251(s: Ext2Super) -> tam32 {
 }
 
 işlev ad251(s: Ext2Super) -> tam32 {
-    eğer değil yol_uzun_ad_esit("İĞDE","iğde") veya yol_uzun_ad_esit("KI","ki") veya
-        değil yol_uzun_ad_esit("KI","kı") { ver hata251("katlama"); }
+    eğer değil yol_uzun_ad_esit("İĞDE","iğde") veya yol_uzun_ad_esit("kı","ki") veya
+        değil yol_uzun_ad_esit("KI","ki") veya değil yol_bilesen_esit("KI","kı") { ver hata251("katlama"); }
     // Python: len("BELGE~1 ".ljust(8)+"TXT") == 11.
     eşleş kisa_ad_uret("BELGE.TXT",["belge   txt","belge~1 txt"]) {
         hata(e)=>{ver hata251(e);}
@@ -149,9 +149,11 @@ işlev ad251(s: Ext2Super) -> tam32 {
     eşleş ext2_girdi(s,b,0) { hata(e)=>{ver hata251(e);} tamam(g)=>{
         eğer değil metin_esit(g.ad,"ç") {ver hata251("UTF8");}
     } }
-    // UTF-8 öncü baytı, devam baytı olmadan kabul edilemez.
+    // Devam baytı olmayan öncü bayt listede U+FFFD görünür, dizini okunmaz yapmaz.
     yaz_u8(b,9,65);
-    eşleş ext2_girdi(s,b,0) { hata(e)=>{} tamam(g)=>{ver hata251("bozuk UTF8");} }
+    eşleş ext2_girdi(s,b,0) { hata(e)=>{ver hata251(e);} tamam(g)=>{
+        eğer değil metin_esit(g.ad,"�A") {ver hata251("bozuk UTF8");}
+    } }
     ver 0;
 }
 

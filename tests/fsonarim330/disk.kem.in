@@ -1,0 +1,174 @@
+// Gecikmeli AHCI, iki üyeli ayna ve kimlik alanları. Argüman: sınama adı.
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_adim, ahci_oku, ahci_yaz };
+kullan drivers::ahci::ata_kimlik::{ ata_kimlik_coz };
+kullan drivers::nvme::kimlik::{ nvme_denetleyici_coz };
+kullan drivers::blok::raid1::{ Raid1, raid1_oku, raid1_yaz, raid1_esitle_adim };
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, yaz_le16, yaz_le64 };
+kullan tests::drivers::ahci::sahte_ahci::{ SahteAhci, sahte_ahci_yeni, sahte_ahci_yanit };
+kullan tests::drivers::ahci::sahte_ahci_sur::{ ahci_test_sur };
+
+// Komut, süresi dolana dek CI'da bekler. DMA ancak o anda olur. Port durmadan ya da
+// bağ sıfırlanmadan dönen sürücü tamponu canlı bir komuta bırakmış demektir.
+yapı Hat {
+    s: SahteAhci; saat: tam64; bitis: tam64; ci: tam64; canli: mantıksal; cmd: tam64;
+    sureler: Dizi<tam64>; sira: tam32; cr_takili: tam32; bsy_son: tam64; sctl: tam64; sifirlama: tam32; donme: tam64;
+}
+işlev hat_yanit(h: &değişken Hat,r: GcIstek) -> GcYanit {
+    değişken y: GcYanit=gc_bos();
+    eşleş r {
+        GcIstek::Bekle(us)=>{ h.saat=h.saat+(us olarak tam64); }
+        GcIstek::Yaz32(a,v)=>{
+            eğer a==568 {
+                h.ci=v; h.canli=doğru; h.bitis=h.saat+dizi_al(h.sureler,h.sira); h.sira=h.sira+1;
+                ver y;
+            }
+            eğer a==536 { h.cmd=v; }
+            eğer a==556 {
+                eğer (v&15)==1 {
+                    h.sifirlama=h.sifirlama+1; h.canli=yanlış; h.ci=0; h.bsy_son=h.saat+h.donme;
+                    eğer h.cr_takili==1 { h.cr_takili=0; }
+                }
+                eğer (v&15)==4 { h.canli=yanlış; }
+                h.sctl=v; ver y;
+            }
+        }
+        GcIstek::Oku32(a)=>{
+            // ST kapalıyken canlı komutun DMA'sı bitene dek CR açık kalır.
+            eğer a==536 {
+                y=sahte_ahci_yanit(&değişken h.s,r);
+                eğer (h.cr_takili==1 veya h.cr_takili==2) ve (h.cmd&1)==0 { y.deger=y.deger|32768; }
+                ver y;
+            }
+            eğer a==556 { y.deger=h.sctl; ver y; }
+            // Kip 3: HBA komutu kaybetti, aygıt boşta görünüyor.
+            eğer a==544 ve ((h.canli ve h.cr_takili!=3) veya h.saat<h.bsy_son) { y.deger=208; }
+            eğer a==568 ve h.canli { y.deger=h.ci; }
+            eğer h.canli ve h.saat>=h.bitis {
+                h.canli=yanlış;
+                değişken x: GcYanit=sahte_ahci_yanit(&değişken h.s,GcIstek::Yaz32(568,h.ci));
+                eğer değil x.basarili { ver x; }
+            }
+            eğer y.deger!=0 { ver y; }
+        }
+        _=>{}
+    }
+    ver sahte_ahci_yanit(&değişken h.s,r);
+}
+işlev hat_sur(s: &değişken AhciDurum,h: &değişken Hat) -> metin {
+    değişken y: GcYanit=gc_bos();
+    değişken i: tam32=0;
+    iken i<2000000 {
+        değişken r: GcIstek=ahci_adim(s,y);
+        eşleş r {
+            GcIstek::Bitti=>{ eğer h.canli { ver "CANLI"; } ver "tamam"; }
+            GcIstek::Hata(e)=>{ eğer h.canli { ver "CANLI"; } ver e; }
+            _=>{ y=hat_yanit(h,r); }
+        }
+        i=i+1;
+    }
+    ver "adim siniri";
+}
+// Çıktı: her isteğin sonucu, sıfırlama sayısı, geçen süre (ms) ve son SCTL.
+işlev ahci(sureler: Dizi<tam64>,yaz: mantıksal,cr: tam32,donme: tam64) {
+    eşleş ahci_yeni(65536,0-1) { hata(e)=>{yazdir_metin(e);} tamam(v)=>{
+        değişken s: AhciDurum=v;
+        değişken a: SahteAhci=sahte_ahci_yeni();
+        değişken k: tam32=0;
+        iken k<4096 { dizi_ekle(a.disk,((k*7+3)%251) olarak dtam8); k=k+1; }
+        eşleş ahci_test_sur(&değişken s,&değişken a) { hata(e)=>{yazdir_metin(e); ver;} tamam(z)=>{} }
+        dizi_ekle(sureler,100); dizi_ekle(sureler,100); dizi_ekle(sureler,100);
+        değişken h: Hat=Hat {s:a,saat:0,bitis:0,ci:0,canli:yanlış,cmd:17,sureler:sureler,sira:0,cr_takili:cr,bsy_son:0,sctl:0,sifirlama:0,donme:donme};
+        değişken m: metin="";
+        değişken veri: Dizi<dtam8> = bayt_sifir(512);
+        dizi_yaz(veri,9,77);
+        için tur: [0,1] {
+            değişken r: sonuç<mantıksal,metin> = hata("");
+            eğer yaz ve tur==0 { r=ahci_yaz(&değişken s,5,veri); } değilse { r=ahci_oku(&değişken s,5,1); }
+            eşleş r { hata(e)=>{m=metin_birlestir(m,metin_birlestir(e,";"));} tamam(z)=>{
+                değişken c: metin=hat_sur(&değişken s,&değişken h);
+                eğer metin_esit(c,"tamam") ve değil (yaz ve tur==0) {
+                    değişken b: tam32=oku_u8(s.sonuc,9);
+                    değişken bek: tam32=((5*512+9)*7+3)%251;
+                    eğer yaz { bek=77; }
+                    eğer b!=bek { c="YANLIS VERI"; }
+                }
+                m=metin_birlestir(m,metin_birlestir(c,";"));
+            } }
+        }
+        m=metin_birlestir(m,metin_birlestir(tam_metin(h.sifirlama olarak tam64),metin_birlestir(";",metin_birlestir(tam_metin(h.saat/1000),metin_birlestir(";",tam_metin(h.sctl&15))))));
+        yazdir_metin(m);
+    } }
+}
+
+// Bozuk sektör kümesi üye başına. alan: iki üyenin ilk 16 sektörünün ilk baytı.
+yapı Uyeler { a: Dizi<dtam8>; bozuk: Dizi<tam64>; yazilmaz: tam32; oku_say: tam32; yaz_say: tam32; }
+işlev uye(alan: tam64) -> Uyeler { güvensiz { değişken p: *Uyeler=alan olarak *Uyeler; ver *p; } }
+işlev uye_yaz(alan: tam64,u: Uyeler) { güvensiz { değişken p: *Uyeler=alan olarak *Uyeler; *p=u; } }
+işlev u_oku(alan: tam64,no: tam32,lba: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    değişken u: Uyeler=uye(alan);
+    u.oku_say=u.oku_say+1; uye_yaz(alan,u);
+    için x: u.bozuk { eğer x==(no olarak tam64)*100+lba { ver hata("ortam hatasi"); } }
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    dizi_yaz(b,0,dizi_al(u.a,no*16+(lba olarak tam32)));
+    ver tamam(b);
+}
+işlev u_yaz(alan: tam64,no: tam32,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken u: Uyeler=uye(alan);
+    u.yaz_say=u.yaz_say+1; uye_yaz(alan,u);
+    eğer (u.yazilmaz&(1<<no))!=0 { ver hata("yazma hatasi"); }
+    // Diskler yazılan bozuk sektörü yedek alanla değiştirir.
+    değişken i: tam32=0;
+    iken i<dizi_boyut(u.bozuk) { eğer dizi_al(u.bozuk,i)==(no olarak tam64)*100+lba { dizi_yaz(u.bozuk,i,-1); } i=i+1; }
+    dizi_yaz(u.a,no*16+(lba olarak tam32),dizi_al(b,0));
+    ver tamam(doğru);
+}
+işlev ayna_oku(s: &değişken Raid1,alan: tam64,l: tam64) -> metin {
+    değişken r: metin="";
+    eşleş raid1_oku(s,alan,l,u_oku,u_yaz) { hata(e)=>{r=e;} tamam(b)=>{r=tam_metin(dizi_al(b,0) olarak tam64);} }
+    ver metin_birlestir(r,metin_birlestir("/",tam_metin(s.etkin olarak tam64)));
+}
+işlev ayna(yazilmaz: tam32,etkin: tam32) {
+    değişken a: Dizi<dtam8> = bayt_sifir(32);
+    değişken i: tam32=0;
+    iken i<32 { dizi_yaz(a,i,(40+i%16) olarak dtam8); i=i+1; }
+    değişken u: Uyeler=Uyeler {a:a,bozuk:[3,105,7,107],yazilmaz:yazilmaz,oku_say:0,yaz_say:0};
+    değişken alan: tam64=0;
+    güvensiz { alan=((&değişken u) olarak *Uyeler) olarak tam64; }
+    değişken s: Raid1=Raid1 {sektor:16,etkin:etkin};
+    değişken m: metin="";
+    için l: [3,5,7,9,3] { m=metin_birlestir(m,metin_birlestir(ayna_oku(&değişken s,alan,l olarak tam64)," ")); }
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    dizi_yaz(b,0,99);
+    eşleş raid1_yaz(&değişken s,alan,9,b,u_yaz) { hata(e)=>{m=metin_birlestir(m,metin_birlestir(e," "));} tamam(v)=>{m=metin_birlestir(m,"yazildi ");} }
+    m=metin_birlestir(m,ayna_oku(&değişken s,alan,9));
+    değişken sonuc: Uyeler=uye(alan);
+    yazdir_metin(metin_birlestir(m,metin_birlestir(" okuma ",metin_birlestir(tam_metin(sonuc.oku_say olarak tam64),metin_birlestir(" yazma ",tam_metin(sonuc.yaz_say olarak tam64))))));
+}
+işlev kimlik(dolgu: tam64,ic: tam64) {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    yaz_le16(b,166,16384+1024); yaz_le64(b,200,1000000);
+    değişken i: tam32=20; iken i<40 { yaz_u8(b,i,dolgu); i=i+1; }
+    i=54; iken i<94 { yaz_u8(b,i,dolgu); i=i+1; }
+    // ATA metni sözcük içinde ters baytlı: "AB<ic>C" ve "12".
+    yaz_u8(b,55,65); yaz_u8(b,54,66); yaz_u8(b,57,ic); yaz_u8(b,56,67); yaz_u8(b,21,49); yaz_u8(b,20,50);
+    eşleş ata_kimlik_coz(b) { hata(e)=>{yazdir_metin(e);} tamam(k)=>{yazdir_metin(metin_birlestir(k.model,metin_birlestir("|",k.seri)));} }
+    değişken n: Dizi<dtam8> = bayt_sifir(4096);
+    i=4; iken i<72 { yaz_u8(n,i,dolgu); i=i+1; }
+    yaz_u8(n,4,65); yaz_u8(n,24,66); yaz_u8(n,25,ic); yaz_u8(n,26,67); yaz_u8(n,64,68);
+    eşleş nvme_denetleyici_coz(n) { hata(e)=>{yazdir_metin(e);} tamam(k)=>{
+        yazdir_metin(metin_birlestir(k.seri,metin_birlestir("|",metin_birlestir(k.model,metin_birlestir("|",k.surum)))));
+    } }
+}
+işlev main() -> tam32 {
+    değişken op: metin=arg_al(1);
+    eğer metin_esit(op,"ahci") {
+        değişken sureler: Dizi<tam64> = [];
+        değişken i: tam64=5;
+        iken i<(arg_sayi() olarak tam64) { dizi_ekle(sureler,metin_tam(arg_al(i olarak tam32))); i=i+1; }
+        ahci(sureler,metin_esit(arg_al(2),"yaz"),metin_tam(arg_al(3)) olarak tam32,metin_tam(arg_al(4)));
+    }
+    eğer metin_esit(op,"ayna") { ayna(metin_tam(arg_al(2)) olarak tam32,metin_tam(arg_al(3)) olarak tam32); }
+    eğer metin_esit(op,"kimlik") { kimlik(metin_tam(arg_al(2)),metin_tam(arg_al(3))); }
+    ver 0;
+}

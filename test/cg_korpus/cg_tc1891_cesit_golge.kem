@@ -1,0 +1,25 @@
+// [D-1891] Çeşitle aynı adlı tip parametresi çeşidi gölgeler. Doğru sonuç 42.
+çeşit Q<T> { V(T), B }
+çeşit R { A(tam64), C }
+yapı G<T> { v: T; }
+işlev kim<Q>(x: Q) -> Q { ver x; }
+işlev iki<Q, R>(x: Q, d: Dizi<Q>, r: R) -> R { değişken y: Q = x; değişken z: Dizi<Q> = [y, d[0]]; değişken s: seçimlik<R> = değer(r); eşleş s { değer(k) => { ver k; } hiç => { ver r; } } }
+yapı Kutu<Q> { q: Q; l: Dizi<Q>; }
+uygula<Q> Kutu<Q> { işlev al(&kendin) -> Q { değişken k: Q = kendin.q; ver k; } işlev say(&kendin) -> tam32 { ver dizi_boyut(kendin.l); } }
+özellik O { işlev e<Q>(&kendin, a: Q) -> Q; işlev f<Q>(&kendin, a: Q) -> Q { ver kendin.e(a); } }
+uygula O için R { işlev e<Q>(&kendin, a: Q) -> Q { ver a; } }
+çeşit Sar<Q> { N(Q), D(Dizi<Q>) }
+işlev yuk<Q>(s: Sar<Q>, v: Q) -> Q { eşleş s { Sar::N(x) => { ver x; } Sar::D(l) => { ver l[0]; } } }
+işlev main() -> tam32 {
+    değişken a: tam64 = 8589934634; değişken b: tam64 = 8589934592;
+    eğer kim(a) != a { ver 1; }
+    eğer iki("x", ["y"], a) != a { ver 2; }
+    değişken kt = Kutu { q: a, l: [a, b] };
+    eğer kt.al() != a { ver 3; } eğer kt.say() != 2 { ver 4; }
+    değişken r = R::A(7);
+    eğer r.f(a) != a { ver 5; } eğer r.f("m") != "m" { ver 6; }
+    eğer yuk(Sar::N(a), b) != a { ver 7; } eğer yuk(Sar::D([b]), a) != b { ver 8; }
+    değişken q: Q<tam64> = Q::V(a);
+    eşleş kim(q) { Q::V(w) => { eğer w != a { ver 9; } } Q::B => { ver 10; } }
+    ver 42;
+}

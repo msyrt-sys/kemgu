@@ -58,8 +58,8 @@ ile aynı sınıf kullanıldı.
 
 ## 221 ve tekrarları
 
-[221 örnekleri](../../../tests/yama221/ornekler.py) ve
-[koşucu](../../../tests/yama221/kapi.py) ile ETKI'nin 52, SABIT'in
+221 örnekleri ve
+koşucu ile ETKI'nin 52, SABIT'in
 22 girdisi ve 33 yakın ret taban beklentisinde. 417d ve 421b yakın retleri T001. 520m ayrıca kabul.
 235-001…012 ve 256 incelemesi aynı adayları yineliyor.
 

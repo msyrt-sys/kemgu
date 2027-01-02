@@ -142,7 +142,7 @@ def sinama():
         assert d['/chosen']['stdout-path'].split(b':')[0].decode() in d
         assert len([y for y in d if y.startswith('/cpus/cpu@')]) == 4
     if os.name != 'posix':
-        print('ATLANDI Pi ELF paylaşımlı kitaplık ve QEMU (POSIX gerekli)')
+        print('ATLANDI (POSIX değil): Pi ELF paylaşımlı kitaplık ve QEMU')
         return
     derleyici = 'build/codegen'
     with calisma_dizini(prefix='pi-') as td:
@@ -158,7 +158,7 @@ def sinama():
         if shutil.which('qemu-system-aarch64'):
             acilis(w, imaj)
         else:
-            print('ATLANDI raspi3b (qemu-system-aarch64 yok)')
+            print('ATLANDI (qemu-system-aarch64 yok): raspi3b')
 
 
 if __name__ == '__main__':

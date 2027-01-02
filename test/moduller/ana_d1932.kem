@@ -1,0 +1,18 @@
+// [D-1932] Tüketilmiş alana dokunmayan metot ve işlev geçerlidir. Doğru sonuç 42.
+kullan d1932_oz;
+kullan d1932_m::{P, S};
+kullan d1932_m;
+işlev k1() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.say(); imha(p); ver r; }
+işlev k2() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.sdol(2); imha(p); ver r; }
+işlev k3() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.sis(); imha(p); ver r; }
+işlev k4() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.bax(); imha(p); eğer r == 9 { ver 42; } ver 1; }
+işlev k5() -> tam32 { değişken p = d1932_m::yap(); değişken f = || p.say(); geri_al(p.y); değişken r = f(); imha(p); ver r; }
+yapı tekkez Q { n: tam32; }
+uygula Q { işlev bak(&kendin) -> tam32 { ver kendin.n; } }
+işlev k6() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1932_m::sn(s); }
+işlev k7() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1932_m::sn2(s); }
+işlev k8() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1932_m::kosg(s); }
+işlev oz_0() -> tam32 { değişken p = d1932_oz::yap(); geri_al(p.y); değişken r = p.ikib(); imha(p); ver r; }
+işlev oz_1() -> tam32 { değişken p = d1932_oz::yap(); değişken f = || p.ikib(); geri_al(p.y); değişken r = f(); imha(p); ver r; }
+işlev k9() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.yanas(); imha(p); ver r; }
+işlev main() -> tam32 { eğer (k1() == 42) ve (k2() == 42) ve (k3() == 42) ve (k4() == 42) ve (k5() == 42) ve (k6() == 42) ve (k7() == 42) ve (k8() == 42) ve (k9() == 42) ve (oz_0() == 42) ve (oz_1() == 42) { ver 42; } ver 1; }

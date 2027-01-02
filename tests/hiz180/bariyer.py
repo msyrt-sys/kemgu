@@ -19,7 +19,7 @@ denetle(Path("test/cg_korpus/cg_sabitsure.kem"), 10)
 with tempfile.TemporaryDirectory(dir="build") as td:
     kok = Path("stdlib/kripto")
     for ad, yollar, beklenen, acik in [
-        ("ozet", ["karma", "blake3"], 38, 0),
+        ("ozet", ["karma", "blake3"], 21, 0),
         ("akis", ["cekirdek/sifre_cekirdek"], 25, 1),
     ]:
         kod = "\n".join((kok / (y + ".kem")).read_text(encoding="utf-8") for y in yollar)

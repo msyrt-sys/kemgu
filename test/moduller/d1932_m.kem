@@ -1,0 +1,26 @@
+// [D-1932] İçe aktarılan yapı, metotları ve işlevleri: hangisi hangi alana dokunuyor.
+genel yapı tekkez P { genel x: yetki<Bellek>; genel y: yetki<Bellek>; genel n: tam32; }
+genel yapı S { genel f: işlev() -> tam32; genel g: işlev() -> tam32; genel n: tam32; }
+genel işlev yap() -> P { ver P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 42 }; }
+uygula P {
+    işlev bak(&kendin) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(kendin.y, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; }
+    işlev bax(&kendin) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(kendin.x, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; }
+    işlev say(&kendin) -> tam32 { ver kendin.n; }
+    işlev dol(&kendin, k: tam32) -> tam64 { eğer k > 0 { ver kendin.dol(k - 1); } ver kendin.bak(); }
+    işlev sdol(&kendin, k: tam32) -> tam32 { eğer k > 0 { ver kendin.sdol(k - 1); } ver kendin.say(); }
+    işlev is(&kendin) -> tam64 { ver oku(kendin); }
+    işlev ile(&kendin, f: işlev(&P) -> tam32) -> tam32 { ver f(kendin); }
+    işlev yan(&kendin, o: &P) -> tam64 { ver o.bak() + (kendin.n olarak tam64); }
+    işlev yana(&kendin) -> tam64 { ver kendin.yan(kendin); }
+    işlev yans(&kendin, o: &P) -> tam32 { ver o.n; }
+    işlev yanas(&kendin) -> tam32 { ver kendin.yans(kendin); }
+    işlev sis(&kendin) -> tam32 { ver soku(kendin); }
+}
+işlev oku(p: &P) -> tam64 { değişken s: tam64 = 0; değişken h: *tam64 = bölge_al(p.y, 8); güvensiz { h[0] = 9; s = h[0]; } ver s; }
+işlev soku(p: &P) -> tam32 { ver p.n; }
+genel işlev kos(s: S) -> tam32 { ver (s.f)(); }
+genel işlev kos2(s: S) -> tam32 { ver kos(s); }
+genel işlev kosg(s: S) -> tam32 { ver (s.g)(); }
+genel işlev sn(s: S) -> tam32 { ver s.n; }
+genel işlev sn2(s: S) -> tam32 { ver sn(s); }
+genel işlev al(s: S) -> S { ver s; }

@@ -48,6 +48,7 @@ def kapi(d):
     sinir(yerli)
     boz.eslik(d)
     boz.json_boy(d)
+    boz.uzayan(d)
     yavas = boz.agir(d)
     # Karma boşluk kazanımı düz boşluk taramasını pahalılaştırmamalı.
     # Taban 15517 ve 15519 komut. Tavan = taban * 103 // 100.

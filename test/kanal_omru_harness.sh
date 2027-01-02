@@ -61,7 +61,7 @@ olc() {   # $1 = etiket, $2 = derleyici
     fi
 
     python3 tools/derleme/ir_isaretle.py address "$W/$et.ll" || { echo "🔴 IR işaretlenemedi"; exit 1; }
-    if clang -fsanitize=address -x ir "$W/$et.ll" -x none build/kdl_runtime.o -o "$W/${et}a" 2>/dev/null; then
+    if clang -fsanitize=address -x ir "$W/$et.ll" -x none build/kdl_runtime.o -o "$W/${et}a" 2>"$W/$et.cerr"; then
         timeout 60 $ASAN_RUN "$W/${et}a" >/dev/null 2>"$W/$et.err"; local arc=$?
         # ⚠ POZİTİF KANIT: ikili GERÇEKTEN koştu mu? Boş hata dosyası hem
         #   "ASan temiz" hem "program hiç çalışmadı" demektir — ikisi
@@ -71,6 +71,7 @@ olc() {   # $1 = etiket, $2 = derleyici
             echo "🔴 $et SAGLIK: ASan ikilisi KOSMADI (rc=$arc) — olcum YAPILMADI"
             hata=1; return
         fi
+        if [ "$arc" -ne 15 ]; then echo "🔴 $et SAGLIK: ASan altinda exit=$arc (beklenen 15)"; head -3 "$W/$et.err"; hata=1; fi
         local ah; ah=$(grep -cE "ERROR: AddressSanitizer" "$W/$et.err")
         if [ "$ah" -ne 0 ]; then
             echo "🔴 $et SAGLIK: ASan $ah hata — cift-serbest/UAF:"
@@ -78,7 +79,7 @@ olc() {   # $1 = etiket, $2 = derleyici
             hata=1
         else echo "  ✅ $et saglik: ASan 0 hata"; fi
     else
-        echo "  ⚠ $et: ASan derlemesi yok — SAGLIK olcumu ATLANDI (sessiz degil, bildirildi)"
+        echo "🔴 $et: ASan derlemesi basarisiz — saglik OLCULMEDI"; head -3 "$W/$et.cerr"; hata=1
     fi
 
     # NEGATIF: kacan uc -> serbest YASAK

@@ -1,0 +1,16 @@
+// [D-1942] G524: hiç dönmeyen gövde, bildirilen dönüş tipine uyar. Doğru sonuç 42.
+yapı Ku<T> { v: T; }
+yapı S { f: işlev(tam32) -> metin; }
+işlev al(f: işlev() -> tam64, b: mantıksal) -> tam64 { eğer b { ver f(); } ver 41; }
+işlev gen<T>(f: işlev() -> T, v: T) -> T { ver v; }
+işlev dondur_f() -> işlev() -> Ku<tam64> { ver || { iken doğru {} }; }
+işlev main() -> tam32 {
+    değişken n: tam32 = 0;
+    değişken s = S { f: |x: tam32| { iken doğru { x + 1; } } };
+    değişken d: Dizi<işlev() -> seçimlik<tam32>> = [|| { iken doğru {} }, || değer(1)];
+    değişken g: işlev(tam32) -> Dizi<tam64> = |k: tam32| { eğer k > 0 { iken doğru {} } değilse { iken doğru { } } };
+    değişken h = dondur_f();
+    değişken f: işlev() -> tam64 = || 1;
+    eşleş d[1]() { değer(x) => { n = x; } hiç => { ver 1; } }
+    ver (al(|| { iken doğru {} }, yanlış) olarak tam32) + n;
+}

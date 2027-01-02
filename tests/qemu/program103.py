@@ -265,10 +265,10 @@ def karsilastir(a, x):
 
 def kos(derleyici):
     if not shutil.which('qemu-system-aarch64'):
-        print('ATLANDI (qemu-system-aarch64 yok)')
+        print('ATLANDI (qemu-system-aarch64 yok): program103')
         return
     if not shutil.which('qemu-system-x86_64'):
-        print('ATLANDI (qemu-system-x86_64 yok)')
+        print('ATLANDI (qemu-system-x86_64 yok): program103')
         return
     with TemporaryDirectory(dir='build', prefix='p103-') as td:
         kok = Path(td).resolve()

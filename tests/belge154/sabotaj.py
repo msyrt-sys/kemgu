@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/belge"))
+import sonuc_yorumu
 from denetle154 import (DIZIN_MD, KOK_MD, OKURLAR, Kaynak, belge_hatalari,
                         dizin_hatalari)
 
@@ -48,6 +49,10 @@ def ornekler():
     imza = Path("belgeler/stdlib/dizi.md")
     kod = '```kemgu\nişlev main() -> tam32 { ver 0; }\n```\n'
     ret = '<!-- ret T020 satir=1 -->\n' + kod.replace("ver 0", 'ver "örnek"')
+    mat = Path("belgeler/stdlib/matematik.md")
+    yorum = "```kemgu-govde\nmutlak(-7);  // 7 (işaretsiz)\n```"
+    ops = Path("belgeler/stdlib/opsiyonel.md")
+    secim = "```kemgu-govde\ndeğişken x: seçimlik<tam32> = değer(3);  // değer(3)\n```"
     ornek = '```imza\ngenel işlev uzunluk<T>(xs: Dizi<T>) -> tam32\n```'
     for ad, yol, saglam, ara, yerine, neden in [
         ("yol", p, "Oku: selfhost/codegen.kem", "codegen", "yok154", "yol yok"),
@@ -68,6 +73,10 @@ def ornekler():
         ("ret konumu", p, ret, "satir=1", "satir=2", "ret satırı 2"),
         ("kapanış", p, kod, "\n```\n", "\n", "kod bloğu kapanmadı"),
         ("imza", imza, ornek, "tam32", "tam64", "modülde imza yok"),
+        ("sonuç yorumu", mat, yorum, "// 7", "// 8", "belgede '8 (işaretsiz)', gelen ['7']"),
+        ("yorum biçimi", mat, yorum, "// 7", "// yedi", "sonuç yorumu okunamadı"),
+        ("seçimlik yorum", ops, secim, "// değer(3)", "// hiç", "belgede 'hiç'"),
+        ("yorum tipi", ops, secim, "// değer(3)", '// değer("3")', "belgede 'değer(\"3\")'"),
     ]:
         bekle(ad, belge_hatalari(yol, saglam, k, Counter()))
         if saglam.count(ara) != 1:
@@ -76,6 +85,19 @@ def ornekler():
         bekle(ad, belge_hatalari(yol, bozuk, k, Counter()), neden)
 
 
+def istisna():
+    """Kusuru kapanan satırın istisnası listede kalamaz."""
+    k = Kaynak()
+    p = Path("belgeler/stdlib/matematik.md")
+    s = "```kemgu-govde\nmutlak(-7);  // 7\n```"
+    sonuc_yorumu.ISTISNA[("matematik", "mutlak(-7)")] = "G000"
+    try:
+        bekle("bayat istisna", belge_hatalari(p, s, k, Counter()), "bayat istisna")
+    finally:
+        del sonuc_yorumu.ISTISNA[("matematik", "mutlak(-7)")]
+
+
 if __name__ == "__main__":
     dizin()
     ornekler()
+    istisna()

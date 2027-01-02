@@ -13,8 +13,7 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 |---|---|
 | Tamsayı bölme veya kalanda sıfır bölen | `sifira bolme` |
 | Geçersiz kaydırma | `kaydirma miktari gecersiz` |
-| Dinamik dizide geçersiz indis | `dizi sınır ihlali (i=1, boyut=1)` örneğindeki gibi indis ve boyut |
-| Yığın dizisinin denetimli erişimi | `dizi sinir ihlali (stack)`. Açıklamasız [4] örneğinde C bu biçimi, KEMGU dinamik dizi iletisini verdi. |
+| Dizide geçersiz indis (tipi yazılmamış `[1, 2]` dizisi de buna girer) | `dizi sınır ihlali (i=1, boyut=1)` örneğindeki gibi indis ve boyut |
 | Vektörün dışında şerit | `vektor lane indeksi gecersiz` |
 | Diziye sığmayan `vektor_yukle` / `vektor_sakla` | `vektor dizi siniri asildi` |
 | Dizi büyümesi | `dizi kapasitesi tasti (buyume int32 sinirini asti)` veya `dizi buyutulemedi (tahsis basarisiz)` |
@@ -48,6 +47,7 @@ standart hatada iki satır görünür: önce aşağıdaki ileti, sonra `PANIK: s
 | `mat_carp`, `mat_transpoze`, `mat_iz`e dizinin boyuna uymayan satır ve sütun | `PANIK: matris boyutu diziye uymuyor (<işlev>)` |
 | `mat_al`, `mat_yaz`a dizinin boyunu bölmeyen sütun | `PANIK: matris boyutu diziye uymuyor (mat_al, mat_yaz)` |
 | `mat_topla`da farklı boylar | `PANIK: matris boylari farkli (mat_topla)` |
+| `dizi::kapasiteAyır`da eksi kapasite ([kütüphane/dizi.kem](../../kütüphane/dizi.kem)) | `PANIK: liste kapasitesi gecersiz (kapasiteAyır)` |
 | `tablo_olustur`da 715827882'den büyük kapasite | `PANIK: tablo kapasitesi cok buyuk (tablo_olustur)` |
 
 İleti kaynağı [LLVM üretimi](../../selfhost/codegen.kem), [dizi işlemleri](../../runtime/kdl_dizi.inc)

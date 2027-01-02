@@ -96,6 +96,8 @@ işlev xfd_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
     eğer değil kxs_aralik(p,n,doğru) { ver -14; }
     değişken a: tam64=xfd_ad(&değişken b.disk,s.yol);
     eğer a==0 { ver ksv_oku(b,fd,p,n); }
+    eğer ksv_bayat(b,i) { ver -2; }
+    s=dizi_al(b.fds,i);
     değişken h: tam64=0;
     güvensiz { h=xfd_havuz; }
     değişken al: tam64= -1;
@@ -145,6 +147,8 @@ işlev xfd_dizin(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 
     eğer değil kxs_aralik(p,n,doğru) { ver -14; }
     değişken a: tam64=xfd_ad(&değişken b.disk,s.yol);
     eğer a==0 { ver ksv_dizin_oku(b,fd,p,n); }
+    eğer ksv_bayat(b,i) { ver -2; }
+    s=dizi_al(b.fds,i);
     değişken h: tam64=0;
     güvensiz { h=xfd_havuz; }
     değişken son: tam64=kxm_o64(a+32);
@@ -163,7 +167,9 @@ işlev xfd_dizin(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 
             değişken al: tam64=ksv_dizin_kopyala(b,i,p,n olarak tam32,xs);
             değişken yeni: KsvFd=dizi_al(b.fds,i);
             // Yarım liste son sayfa değildir. Sıfırdan EOF'a tek çağrı şart.
-            eğer ilk==0 ve al>=0 ve yeni.konum==(dizi_boyut(xs) olarak tam64) {
+            değişken bitis: tam64=0;
+            eğer dizi_boyut(xs)>0 { bitis=dizi_al(xs,dizi_boyut(xs)-1).yer+1; }
+            eğer ilk==0 ve al>=0 ve yeni.konum==bitis {
                 kxm_y64(a+16,2); kxm_y64(a+24,al); kxm_y64(a+32,yeni.konum);
                 do_doldur(h,a,0,p,al);
             }

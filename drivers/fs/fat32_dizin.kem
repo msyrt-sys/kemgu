@@ -1,7 +1,7 @@
 // FAT32 kısa ad ve sıralı LFN birleştirme; hatalı LFN kısa ada düşer.
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32 };
 kullan drivers::ortak::utf8::{ utf16le_coz, utf8_kodla };
-genel yapı DizinGirdisi { genel ad: metin; genel ozellik: tam32; genel ilk_kume: tam64; genel boyut: tam64; genel dizin_mi: mantıksal; genel tarih: tam32; genel saat: tam32; }
+genel yapı DizinGirdisi { genel ad: metin; genel ozellik: tam32; genel ilk_kume: tam64; genel boyut: tam64; genel dizin_mi: mantıksal; genel tarih: tam32; genel saat: tam32; genel yer: tam64; }
 
 işlev fat_zaman_iki(n: tam32) -> metin {
     değişken s: metin=tam_metin(n olarak tam64);
@@ -88,6 +88,7 @@ genel işlev dizin_parcalari(bloklar: Dizi<Dizi<dtam8>>,hedef: metin) -> sonuç<
     değişken parca_sayisi: tam32 = 0;
     değişken saglama: tam32 = 0;
     değişken gecerli: mantıksal = yanlış;
+    değişken taban: tam64 = 0;
     için b: bloklar {
         değişken ofs: tam32 = 0;
         iken ofs < dizi_boyut(b) {
@@ -132,12 +133,14 @@ genel işlev dizin_parcalari(bloklar: Dizi<Dizi<dtam8>>,hedef: metin) -> sonuç<
                 değişken kume: tam64 = ((oku_le16(b, ofs + 20) olarak tam64) << 16) | (oku_le16(b, ofs + 26) olarak tam64);
                 dizi_ekle(sonuc, DizinGirdisi { ad: ad, ozellik: oz, ilk_kume: kume,
                     boyut: oku_le32(b, ofs + 28), dizin_mi: (oz & 16) != 0,
-                    tarih: oku_le16(b, ofs + 24), saat: oku_le16(b, ofs + 22) });
+                    tarih: oku_le16(b, ofs + 24), saat: oku_le16(b, ofs + 22),
+                    yer: taban+((ofs/32) olarak tam64) });
                 eğer metin_uzunluk(hedef)>0 ve metin_esit(ad,hedef) { ver tamam(sonuc); }
                 gecerli = yanlış;
             }
             ofs = ofs + 32;
         }
+        taban=taban+((dizi_boyut(b)/32) olarak tam64);
     }
     ver tamam(sonuc);
 }

@@ -1,6 +1,6 @@
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_etkin_yaz, du_belge_ekle, du_belge_sec,
     du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_tus, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_sonraki_eslesme, du_degistir, du_goto, DU_GECMIS_SINIRI };
-kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_indeks_kur, du_satir_bas, du_satir, du_sutun };
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_harf_ileri, du_harf_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_indeks_kur, du_satir_bas, du_satir, du_sutun };
 kullan drivers::duzenle::renk::{ DuRenkAlani, DuRenkDurumu, du_renk_durumu, du_renkler };
 kullan drivers::ortak::utf8::{ utf8_coz };
 
@@ -34,21 +34,33 @@ işlev du_yukle(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
     sis_kapat(fd); ver sonuc;
 }
 
+// Özgün dosya açılışta kesilmez. Çekirdek yeni içeriği ayrı kümelere yazar ve
+// yalnız akis(3) ile dizin girdisine bağlar: hata, dolu disk ya da kesinti
+// eski sürümü olduğu gibi bırakır. Sınır, yüklenebilen en büyük belgedir.
 işlev du_kaydet(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
-    eğer t.boy > 65536 { ver -27; }
-    değişken fd: tam64 = sis_ac(yol,11);
+    değişken fd: tam64 = sis_ac(yol,1);
+    değişken yeni: mantıksal = fd == -2;
+    eğer yeni { fd=sis_ac(yol,35); }
     eğer fd < 0 { ver fd; }
+    değişken r: tam64 = du_icerik_yaz(t,fd,p);
+    değişken k: tam64 = sis_kapat(fd);
+    eğer r == 0 ve k < 0 { r=k; }
+    eğer r != 0 { eğer yeni { sis_sil(yol); } ver r; }
+    ver sis_esitle();
+}
+işlev du_icerik_yaz(t: &değişken DuTampon,fd: tam64,p: tam64) -> tam64 {
+    değişken a: tam64 = sis_dosya_akis(fd,2,t.boy olarak tam64);
+    eğer a < 0 { ver a; }
     değişken i: tam32 = 0;
     iken i < t.boy {
         değişken n: tam32 = t.boy-i; eğer n > 4096 { n=4096; }
         değişken j: tam32 = 0;
         iken j < n { sis_bayt_koy(p+(j olarak tam64),du_bayt(t,i+j)); j=j+1; }
         değişken r: tam64 = sis_yaz(fd,p,n olarak tam64);
-        eğer r != (n olarak tam64) { sis_kapat(fd); eğer r < 0 { ver r; } ver -5; }
+        eğer r != (n olarak tam64) { eğer r < 0 { ver r; } ver -5; }
         i=i+n;
     }
-    değişken k: tam64 = sis_kapat(fd); eğer k < 0 { ver k; }
-    ver sis_esitle();
+    ver sis_dosya_akis(fd,3,0);
 }
 
 // Durum satırı bir sonraki çizime kadar bile tutulmaz.
@@ -315,7 +327,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 değilse eğer ctrl ve kod == 31 {
                     r=du_kaydet(&değişken t,yol,p);
                     eğer r == 0 { gecmis.kayitli=gecmis.surum; t.kirli=yanlış; ileti="  Kaydedildi"; }
-                    değilse eğer r == -27 { ileti="  Kayıt sınırı 64 KiB"; }
+                    değilse eğer r == -28 { ileti="  Disk dolu. Eski dosya duruyor"; }
                     değilse eğer r == -30 { ileti="  Salt okunur"; }
                     değilse { ileti=metin_birlestir("  Kayıt hatası ",tam_metin(r)); }
                 }
@@ -331,8 +343,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 değilse eğer ctrl ve (kod == 33 veya kod == 48 veya kod == 35 veya kod == 34) {
                     ileti=du_ara_komutu(&değişken t,&değişken gecmis,kod,katla,p,sat,sut,yol,numara);
                 }
-                değilse eğer kod == 331 { t.yer=du_geri(&değişken t,t.yer); }
-                değilse eğer kod == 333 { t.yer=du_ileri(&değişken t,t.yer); }
+                değilse eğer kod == 331 { t.yer=du_harf_geri(&değişken t,t.yer); }
+                değilse eğer kod == 333 { t.yer=du_harf_ileri(&değişken t,t.yer); }
                 değilse eğer kod == 327 { t.yer=du_bas(&değişken t,t.yer); }
                 değilse eğer kod == 335 { t.yer=du_son(&değişken t,t.yer); }
                 değilse eğer kod == 328 { du_dikey(&değişken t,-1); }
@@ -340,7 +352,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 değilse eğer kod == 329 { du_dikey(&değişken t,1-sat); }
                 değilse eğer kod == 337 { du_dikey(&değişken t,sat-1); }
                 değilse eğer kod == 14 veya kod == 339 { değişken bas: tam32 = t.yer; değişken son: tam32 = t.yer;
-                    eğer kod == 14 { bas=du_geri(&değişken t,bas); } değilse { son=du_ileri(&değişken t,son); }
+                    eğer kod == 14 { bas=du_geri(&değişken t,bas); } değilse { son=du_harf_ileri(&değişken t,son); }
                     du_tus(&değişken t,&değişken gecmis,bas,son,0); }
                 değilse eğer kod == 28 veya un >= 32 {
                     değişken harf: tam32=un olarak tam32; eğer kod==28 { harf=10; }

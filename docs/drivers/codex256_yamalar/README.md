@@ -1,6 +1,6 @@
 # Dalga 256 öneri taraması
 
-Taban b123fbe9f. Aynı kusuru bildiren satırlar tek karar taşıyor. 221 anahtarları [tanıklara](../../../tests/yama221/ornekler.py), yama adları [önceki deneylere](../codex221_yamalar/C221-ornekler.md) karşılık gelir. 221 koşucusunun sinama işleviyle 52 değişim adayı ve 22 sabit örneği yeniden ölçtüm. IR reddi, denetimi geçen örneğin Clang aşamasında durmasıdır.
+Taban b123fbe9f. Aynı kusuru bildiren satırlar tek karar taşıyor. 221 anahtarları tanıklara, yama adları [önceki deneylere](../codex221_yamalar/C221-ornekler.md) karşılık gelir. 221 koşucusunun sinama işleviyle 52 değişim adayı ve 22 sabit örneği yeniden ölçtüm. IR reddi, denetimi geçen örneğin Clang aşamasında durmasıdır.
 
 | Öneri | Tabanda yeniden ölçüm | Sınıf ve karar |
 |---|---|---|

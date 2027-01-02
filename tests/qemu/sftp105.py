@@ -129,7 +129,7 @@ if __name__ == '__main__':
     yerel = '--yerel' in sys.argv
     araclar = ['ssh-keygen', 'qemu-system-aarch64']+([] if yerel else ['qemu-system-x86_64', 'nc'])
     if not all(map(shutil.which, araclar)) or not importlib.util.find_spec('paramiko'):
-        print('ATLANDI (QEMU, nc, ssh-keygen veya Paramiko yok)')
+        print('ATLANDI (QEMU, nc, ssh-keygen veya Paramiko yok): sftp105')
     else:
         with TemporaryDirectory(dir='build', prefix='sftp105-') as td:
             kos(Path(td).resolve(), sys.argv[1], yerel)

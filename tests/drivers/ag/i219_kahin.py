@@ -17,7 +17,7 @@ def kaynak():
         cikti.append(f'    eğer değil ({esitlik}) {{ ver {hata}; }}')
 
     for aygit, deneysel in ((0x156f, True), (0x15b7, True), (0x0d4e, True), (0x0d4c, True),
-                            (0x0d53, True), (0x0d54, False), (0x10d3, False), (0x15b8, False)):
+                            (0x0d53, True), (0x0d54, False), (0x10d3, False)):
         kimlik = (aygit << 16) | 0x8086
         denetle(f'pci_i219_deneysel({kimlik})=={"doğru" if deneysel else "yanlış"}', 10)
         kusak = (1 if aygit in (0x156f, 0x15b7) else 2) if deneysel else 0
@@ -27,6 +27,15 @@ def kaynak():
         if deneysel:
             denetle(f'pci_surucu({kimlik},0x020000)==2', 11)
             denetle(f'metin_esit(pci_donanim_adi({kimlik},0x020000),"Ethernet Intel I219-LM (deneysel)")', 12)
+    # Linux e1000e aygıt tablosundaki kart numaraları: 12 pch_spt, 13 pch_cnp; 11 ve 14-17 bu hazırlığı görmez.
+    for kusak, kimlikler in ((1, '1570 15b8 15b9 15d6 15d7 15d8 15e3 0d55'),
+                             (2, '15bb 15bc 15bd 15be 15df 15e0 15e1 15e2 0d4d 0d4f'),
+                             (0, '153a 15a3 15fb 15f9 15f4 0dc5 1a1c 10d3')):
+        for aygit in kimlikler.split():
+            kimlik = (int(aygit, 16) << 16) | 0x8086
+            denetle(f'pci_i219_kusak({kimlik})=={kusak}', 16)
+            denetle(f'pci_i219_deneysel({kimlik})==yanlış', 17)
+            denetle(f'pci_i219_kusak({kimlik + 1})==0', 18)
     denetle(f'pci_i219_deneysel({(0x15b7 << 16) | 0x10ec})==yanlış', 13)
 
     cikti.append('    değişken xs: Dizi<I219Yazac> = i219_sifirlama_hazirligi();')

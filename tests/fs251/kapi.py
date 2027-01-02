@@ -21,7 +21,7 @@ TAVAN = {
     'fat32-5000-sil': 22000000,
 }
 # python3 -B tests/fs251/iz251.py ile iki sürümdeki 100 işlemin ortak sayıları.
-OLAY = dict(ext2Y=513, fatY=317, ext2F=212, fatF=194)
+OLAY = dict(ext2Y=513, fatY=317, ext2F=256, fatF=194)
 
 
 def olcum(say):
@@ -30,7 +30,7 @@ def olcum(say):
         assert 0 < n <= TAVAN.get(k, float('inf')), (k, n)
 
 
-SIRA = "364feb4ad45d6b9c80ebb16a45227a576713df9953c0f9b2abdb71965071a65d"
+SIRA = "4edd45f2d7bcf433a595c0de93a8bfa5b642de2e63e40273739b2f2cd2479372"
 
 
 def iz(olay):

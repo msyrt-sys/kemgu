@@ -1,0 +1,21 @@
+// [D-1933] Ölü kapanış taşıyan yapı, onu çağıran başka modülün işlevine verilemez: L002 (G772).
+kullan d1933_a::{S};
+kullan d1933_a;
+kullan d1933_b;
+yapı tekkez Q { n: tam32; }
+uygula Q { işlev bak(&kendin) -> tam32 { ver kendin.n; } }
+işlev yn(s: S) -> tam32 { ver s.n; }
+işlev yf(s: S) -> tam32 { ver d1933_b::oku(s); }
+işlev yk(s: S) -> tam32 { ver d1933_b::kos(s); }
+işlev ana_0() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::kos(s); }
+işlev ana_1() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::yalan(s, yn); }
+işlev ana_2() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::gol(s, yn); }
+işlev ana_3() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::takma(s); }
+işlev ana_4() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::kap(s); }
+işlev ana_5() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::ozyk(s, 2); }
+işlev ana_6() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::ic::kos(s); }
+işlev ana_7() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_b::kos(s); }
+işlev ana_8() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_b::kosic(s); }
+işlev ana_9() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver yk(s); }
+işlev ana_10() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 42, n: 42 }; imha(q); ver d1933_a::diz(s); }
+işlev main() -> tam32 { ver 42; }

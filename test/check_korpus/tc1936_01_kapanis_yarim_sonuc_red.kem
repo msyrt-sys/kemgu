@@ -1,0 +1,9 @@
+// [D-1936] Görünen taraf uymuyorsa red sürer: T020 ×5.
+yapı N { a: tam64; }
+işlev f<T>(m: tam32, h: işlev(tam32) -> T) -> T { ver h(m); }
+işlev g1() -> sonuç<N, tam32> { ver f(1, |x: tam32| hata("a")); }
+işlev g2() -> sonuç<N, metin> { ver f(1, |x: tam32| hata(x)); }
+işlev g3() -> sonuç<N, tam32> { ver f(1, |x: tam32| tamam(x)); }
+işlev g4() -> seçimlik<tam32> { ver f(1, |x: tam32| hata(x)); }
+işlev g5() -> tam32 { ver f(1, |x: tam32| hata(x)); }
+işlev main() -> tam32 { ver 42; }

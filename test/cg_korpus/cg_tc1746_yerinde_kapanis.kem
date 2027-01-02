@@ -1,0 +1,78 @@
+// [D-1746] G412: hemen çağrılan kapanışın gövdesi tipini beklenen yerden alır. Kapanış i32 döndürüyordu: kurucuda geçersiz IR, `f((|| bir())())`te
+// (x: kesirli64) sessiz yanlış değer. Her sınama kendi kodunu döndürür; doğru sonuç 42.
+yapı G<T> { v: T; s: tam64; }
+yapı D<T> { d: Dizi<T>; }
+çeşit Q<T> { V(T), B }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev kc<T>(f: işlev() -> T) -> T { ver f(); }
+işlev top(g: &G<tam64>) -> tam64 { ver g.v * 10 + g.s; }
+işlev kat(x: kesirli64) -> tam32 { ver (x * 42.0) olarak tam32; }
+işlev uy<T>(f: işlev() -> T, x: T) -> Dizi<T> { ver [f(), x]; }
+işlev ger() -> G<tam64> { ver (|| G { v: bir(), s: 8 })(); }
+işlev gen<T>(x: T) -> tam64 {
+    değişken m: G<T> = (|| G { v: bir(), s: 9 })();
+    değişken n: G<T> = (|| { ver G { v: x, s: 3 }; })();
+    değişken d: Dizi<T> = (|| [bir()])();
+    dizi_ekle(d, n.v); dizi_ekle(d, m.v);
+    eğer (d[0] == d[2]) ve (d[1] == x) { ver m.s + n.s; }
+    ver 0;
+}
+işlev sec(k: mantıksal) -> sonuç<tam64, tam64> {
+    değişken r: sonuç<tam64, tam64> = (|| { eğer k { ver tamam(bir()); } ver hata(8589934599); })();
+    ver r;
+}
+işlev main() -> tam32 {
+    değişken y: tam64 = 9;
+    değişken a: G<tam64> = (|| G { v: bir(), s: 9 })();
+    eğer top(&a) != 19 { ver 1; }
+    a = (|| { değişken z: tam64 = 7; ver G { v: sıfır(), s: z }; })();
+    eğer top(&a) != 7 { ver 2; }
+    değişken b: G<tam64> = (|n: tam64| G { v: bir(), s: n + y })(1);
+    eğer top(&b) != 20 { ver 3; }
+    değişken c: G<tam64> = (|| kim(G { v: bir(), s: 9 }))();
+    değişken e: G<tam64> = kim((|| G { v: bir(), s: 9 })());
+    değişken f: G<tam64> = (|| (|| G { v: bir(), s: 9 })())();
+    değişken g: G<tam64> = kc(|| (|| G { v: bir(), s: 9 })());
+    eğer top(&c) + top(&e) + top(&f) + top(&g) != 76 { ver 4; }
+    eğer top(&(|| G { v: bir(), s: 9 })()) != 19 { ver 5; }
+    değişken h: Dizi<tam64> = (|| [bir(), sıfır()])();
+    dizi_ekle(h, 8589934599);
+    eğer h[0] * 10 + h[1] + h[2] != 8589934609 { ver 6; }
+    değişken i: D<tam64> = (|| D { d: [] })();
+    dizi_ekle(i.d, 8589934599);
+    eğer i.d[0] != 8589934599 { ver 7; }
+    değişken j: seçimlik<tam64> = (|| değer(bir()))();
+    eşleş j { değer(x) => { eğer x != 1 { ver 8; } } hiç => { ver 9; } }
+    değişken k: seçimlik<G<tam64>> = değer((|| G { v: bir(), s: 9 })());
+    eşleş k { değer(x) => { eğer top(&x) != 19 { ver 10; } } hiç => { ver 11; } }
+    değişken l: seçimlik<tam64> = (|| hiç)();
+    eşleş l { değer(x) => { ver 12; } hiç => {} }
+    eşleş sec(doğru) { tamam(x) => { eğer x != 1 { ver 13; } } hata(x) => { ver 14; } }
+    eşleş sec(yanlış) { tamam(x) => { ver 15; } hata(x) => { eğer x != 8589934599 { ver 16; } } }
+    değişken m: Q<tam64> = (|| Q::V(bir()))();
+    eşleş m { Q::V(x) => { eğer x != 1 { ver 17; } } Q::B => { ver 18; } }
+    değişken n: Q<tam64> = (|| Q::B)();
+    eşleş n { Q::V(x) => { ver 19; } Q::B => {} }
+    değişken o: G<kesirli64> = (|| G { v: bir(), s: 9 })();
+    değişken p: Dizi<kesirli64> = (|| [bir()])();
+    eğer o.v + p[0] != 2.0 { ver 20; }
+    değişken r: G<tam8> = (|| G { v: bir(), s: 9 })();
+    eğer ((r.v olarak tam64) != 1) veya (r.s != 9) { ver 21; }
+    değişken s = || G { v: bir(), s: 9 };   // bağlamsız: tam32
+    değişken t: G<tam32> = s();
+    eğer (t.v != 1) veya (t.s != 9) { ver 22; }
+    değişken u = ger();
+    eğer top(&u) != 18 { ver 23; }
+    eğer gen(8589934599) + gen(2 olarak tam8) + gen(1.5) != 36 { ver 24; }
+    değişken v: kesirli64 = (|| bir())();
+    eğer v != 1.0 { ver 25; }
+    değişken z: tam64 = 8589934599;
+    değişken sd = || değer(bir());   // bağlamsız kurucu boş sayılıyordu
+    değişken se: seçimlik<tam32> = sd();
+    eşleş se { değer(x) => { eğer x != 1 { ver 27; } } hiç => { ver 28; } }
+    değişken w = uy(|| bir(), z);   // T = boş sayılıp z kırpılıyordu
+    eğer w[0] + w[1] != 8589934600 { ver 26; }
+    değişken sf: sonuç<tam64, metin> = (|| { eğer v == 1.0 { ver hata("ab"); } ver tamam(bir()); })();   // `hata`nın öbür yanı görünmez
+    eşleş sf { tamam(x) => { ver 29; } hata(x) => { eğer x != "ab" { ver 30; } } }
+    ver kat((|| bir())());
+}

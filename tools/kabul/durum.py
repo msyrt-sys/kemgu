@@ -21,6 +21,7 @@ from make_tarifleri import tarifleri_oku
 
 sys.path.insert(0, str(KOK / "test/olcum"))
 import c_son
+from atlama import olculmeyenler
 import dil_kaniti
 import dis_kayit as dis
 import kayit as defter
@@ -96,11 +97,23 @@ class Yuzey:
         try:
             git("merge-base", "--is-ancestor", commit, "HEAD")
             # Uçların farkı arada değiştirilip geri alınan dosyayı kaçırır.
-            veri = git("log", "--no-renames", "--diff-merges=first-parent", "--format=",
-                       "--name-only", "-z", f"{commit}..HEAD", "--")
+            veri = git("log", "--no-renames", "--no-merges", "--format=", "--name-only", "-z", f"{commit}..HEAD", "--")
+            for satir in git("log", "--merges", "--format=%H %P", f"{commit}..HEAD", "--").decode().split("\n")[:-1]:
+                birlesme, *ana = satir.split()
+                # Kanıtı içeren bir atayla ağacı aynıysa birleşme o atanın üstüne hiçbir şey eklemedi: PR ucundaki
+                # kanıt main'de bayatlamaz. Atanın kendi commit'leri yukarıda zaten sayıldı.
+                if not any(self.agac(p) == self.agac(birlesme) and self.ata_mi(commit, p) for p in ana):
+                    veri += git("diff", "--no-renames", "--name-only", "-z", ana[0], birlesme, "--")
         except subprocess.CalledProcessError:
             return None
         return sorted(set(yollar(veri)).union(self.yerel))
+
+    @cache
+    def agac(self, commit):
+        return subprocess.check_output(["git", "rev-parse", commit+"^{tree}"], cwd=self.kok)
+
+    def ata_mi(self, eski, yeni):
+        return subprocess.run(["git", "merge-base", "--is-ancestor", eski, yeni], cwd=self.kok).returncode == 0
 
     @cache
     def eslesme(self, yol):
@@ -164,14 +177,14 @@ def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None, gerekli=None):
     if ad in ("H2.3", "H3.2", "H3.3"):
         dil = dil or dil_kaniti.kaynak()
         neden = dil_kaniti.birlesik(ad, dil, kayit)
-        for alt in dil_kaniti.KAPILAR:
+        for alt in dil_kaniti.kapilar(ad):
             if not tarifler.get(alt):
                 neden = f"{alt} takımda yok"
                 break
             if not neden and (yol := yuzey.bayat(dict(m, kapi=alt), kayit[alt].commit)):
                 return sonuc("bayat", yol)
         satir = sonuc("açık" if neden else "karşılandı", neden or "bağlı kapılar ve kaynaklar geçerli")
-        return dict(satir, dil=dil, kapilar=dil_kaniti.KAPILAR)
+        return dict(satir, dil=dil, kapilar=dil_kaniti.kapilar(ad))
     if ad == "H2.2":
         dil_kaniti.sozcuk_farki()   # dizin ile derleyici ayrılırsa hata
     if tur == "kullanıcı kararı":
@@ -223,7 +236,7 @@ def rapor(dosya=None, kayitli=False):
         yerel = KOK / "build/zaman.tsv"
         dosya = yerel if not kayitli and yerel.is_file() else DIZIN / "takim.txt"
     hedefler = {m["kapi"] for m in liste.values() if m["tur"] == "otomatik"}
-    kayit = otomatik(dosya, hedefler.union(dil_kaniti.KAPILAR, gerekli))
+    kayit = otomatik(dosya, hedefler.union(dil_kaniti.kapilar("H3.2"), gerekli))
     dil = dil_kaniti.kaynak()
     yuzey = Yuzey(KOK)
     sonuc = []
@@ -235,6 +248,9 @@ def rapor(dosya=None, kayitli=False):
             satir["eksik_birlesmeler"] = dis.eksikler(satir["kayitlar"], gecmis)
             satir["main_gecmisi"] = len(gecmis)
             satir["ardisik_esik"] = sinir
+        # Yeşil kapının bu koşuda ölçemediği ölçütler. H1.6 bütün takımınkini taşır.
+        adlar = sorted(gerekli & kayit.keys()) if ad == "H1.6" else [m["kapi"]] if m["kapi"] in kayit else []
+        satir["olculmeyen"] = [s for k in adlar for s in olculmeyenler(kayit[k].gunluk)]
         sonuc.append(satir)
     return sonuc
 
@@ -273,6 +289,9 @@ def terminal(sonuclar):
                 print("       D-984 sonrası yerel main birleşmesi bulunamadı")
             for sha in m["eksik_birlesmeler"]:
                 print("       Eksik main birleşmesi", sha)
+    olculmeyen = {s: None for m in sonuclar for s in m["olculmeyen"]}
+    if olculmeyen:
+        print(f"{len(olculmeyen)} ölçüt yeşil kapıda ÖLÇÜLMEDİ", *olculmeyen, sep="\n       ")
     sayi = Counter(m["durum"] for m in sonuclar)
     print(" · ".join(f"{sayi[d]} {d}" for d in DURUMLAR))
 

@@ -11,14 +11,20 @@ kullan drivers::uygulama::bul::{bul_kod_on_ek,bul_akis_adimi,BulAkis,bul_harf};
 yapı MasaBelge {
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; girdi: tam32;
     aranan: metin; yerine: metin; sec: tam32; katla: mantıksal; kayit_hata: mantıksal;
+    disk: tam64; ezme: tam64;
 }
 yapı MasaDosya { sec: tam32; ileti: metin; }
-yapı MasaTerminal { tur: tam32; belge: MasaBelge; dosya: MasaDosya; }
+yapı MasaTakvim { duzen: mantıksal; }
+yapı MasaDuzen { kodlar: Dizi<tam32>; }
+yapı MasaTerminal { tur: tam32; belge: MasaBelge; dosya: MasaDosya; takvim: MasaTakvim; duzen: MasaDuzen; }
 işlev masa_ust(x: tam32,y: tam32) -> tam32 { eğer x>y { ver x; } ver y; }
 yapı Pencere { acik: mantıksal; kimlik: tam32; }
 yapı PencereMasa { pencereler: Dizi<Pencere>; }
 sabit MENU_DUZENLE: tam32=3;
 sabit MENU_KAPAT: tam32=6;
+sabit MENU_TAKVIM: tam32=7;
+işlev belge_yazma_siniri() -> tam32 { ver 1048576; }
+işlev belge_damga(yol: metin,is: tam64) -> tam64 { ver 1; }
 işlev kag_esit(x: metin,y: metin) -> mantıksal { ver metin_esit(x,y); }
 işlev masa_alt(x: tam32,y: tam32) -> tam32 { eğer x<y { ver x; } ver y; }
 işlev kag_sayi(s: metin,n: tam64) -> tam64 { ver 0; }
@@ -40,7 +46,7 @@ işlev sis_esitle() -> tam64 { ver 0; }
 DENE = """
 işlev dene() -> tam32 {
     değişken b: MasaBelge=MasaBelge {t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",
-        girdi:BELGE_KAYDET,aranan:"",yerine:"",sec:-1,katla:yanlış,kayit_hata:yanlış};
+        girdi:BELGE_KAYDET,aranan:"",yerine:"",sec:-1,katla:yanlış,kayit_hata:yanlış,disk:0,ezme:1};
     b.t.kirli=doğru;
     belge_girdi_uygula(&değişken b,"var","/ev",0);
     eğer değil b.t.kirli { ver 1; }
@@ -59,7 +65,8 @@ işlev dene() -> tam32 {
     belge_girdi_uygula(&değişken b,"3","/ev",0);
     eğer b.girdi!=BELGE_DEGISTIR veya değil kag_esit(b.ileti,"1 veya 2 girin") { ver 7; }
     değişken m: PencereMasa=PencereMasa {pencereler:[Pencere {acik:yanlış,kimlik:1},Pencere {acik:doğru,kimlik:2}]};
-    değişken t: MasaTerminal=MasaTerminal {tur:3,belge:b,dosya:MasaDosya {sec:-1,ileti:""}};
+    değişken t: MasaTerminal=MasaTerminal {tur:3,belge:b,dosya:MasaDosya {sec:-1,ileti:""},
+        takvim:MasaTakvim {duzen:yanlış},duzen:MasaDuzen {kodlar:[]}};
     değişken ts: Dizi<MasaTerminal> = [t,t];
     eğer masa_kirli_bul(&m,ts)!=2 { ver 8; }
     b.girdi=0;
@@ -105,7 +112,7 @@ def bozma_govdesi():
     s = KAYNAK.read_text(encoding='utf-8')
     sabit = s[s.index('sabit BELGE_KAYDET:'):s.index('sabit BELGE_IR_SINIRI:')]
     adlar = ['belge_kaydet_goster', 'belge_kaydet_izinli', 'belge_girdi_uygula',
-             'dosya_yol', 'belge_ara', 'belge_bul', 'masa_kirli_bul', 'masa_belge_kirli']
+             'dosya_yol', 'belge_sinir_ileti', 'belge_ara', 'belge_bul', 'masa_kirli_bul', 'masa_belge_kirli']
     govde = ''
     for ad in adlar:
         i = s.index(f'işlev {ad}(')

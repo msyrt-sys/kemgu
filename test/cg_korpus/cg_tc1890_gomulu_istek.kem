@@ -1,0 +1,7 @@
+// [D-1890] Çağıranın parametresini içeren tip argümanı (`Y<%W>`) parçalarıyla eşlenir. Doğru sonuç 42.
+yapı Y<U> { u: U; }
+özellik Z { işlev c(&kendin) -> tam64; }
+uygula<U> Z için Y<U> { işlev c(&kendin) -> tam64 { değişken t: tam64 = 8589934592; ver kendin.u + t; } }
+işlev f<X: Z>(x: &X) -> tam64 { ver x.c(); }
+işlev g<W>(w: W) -> tam64 { değişken y = Y { u: w }; ver f(&y); }
+işlev main() -> tam32 { eğer g(5 olarak tam64) == 8589934597 { ver 42; } ver 1; }

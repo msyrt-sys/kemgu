@@ -20,7 +20,10 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Super | Tek başına basıp bırakınca masaüstü aramasını açar. Uygulama, ayar veya dosya adı yazın. | İşlem |
 | Super+F1 | Masaüstü Yardım penceresini açar. Oklar ve PgUp/PgDn metni kaydırır. Esc pencereyi kapatır. | Tuş |
 | Alt+Tab | Etkin masaüstündeki pencerelerin küçük önizlemelerini açar. Alt basılıyken Tab ile sıradaki uygulamaya geçer. | Tuş |
+| Alt+Shift+Tab | Önceki pencereye döner. | Tuş |
 | Alt+F4 | Odaktaki pencereyi kapatır. | Tuş |
+| Alt+Shift+F1 | Güç menüsünü açar. Bilgisayarı buradan kapatabilir veya yeniden başlatabilirsiniz. | Tuş |
+| Alt+Insert | Klavyeyle yönetilen işaretçiyi açar. Oklar ilerletir, Boşluk sol, Enter sağ düğmedir. Esc kapatır. | Tuş |
 | Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | Tuş |
 | Super+L | Masaüstünü kilitler. Aynı hesabın parolasıyla açık pencerelere dönülür. | Tuş |
 | Ctrl+Alt+L | Super+L gibi masaüstünü kilitler. İki tuş birleşimi de oturum parolası gerektirir. | Tuş |
@@ -40,7 +43,9 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | İşlem |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | İşlem |
 | Dosyalar'da F4 | Klasör adı ister. F5 ve F6 için hedef adı veya tam yolu girin. | Tuş |
-| Dosyalar'da Ctrl+V | Son ekran görüntüsünü yapıştırır. Normal dosya kopyalamak için F5 kullanın. | Tuş |
+| Dosyalar'da Ctrl+C, Ctrl+V | Seçili dosyayı panoya alır ve açık dizine kopyalar. Klasörde ve çoklu seçimde çalışmaz, orada F5 kullanın. Panoda ekran görüntüsü varsa Ctrl+V onu yapıştırır. | Tuş |
+| Dosyalar'da Ctrl+S, Ctrl+A, Shift+Ok | Ada göre sıralar, tümünü seçer veya yan yana dosyaları seçer. | Tuş |
+| Çöpte Ctrl+Z | Dosyalar'da F7 ile açtığınız çöpten seçili öğeyi geri alır. F8 de aynı işi yapar. | Tuş |
 | Dosyalar'da ve Düzenle'de Ctrl+Shift+O | Son dosyaları gösterir. | Tuş |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | İşlem |
 | Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Kaynakta hata varsa imleç ilk tanıya gider. --ornekler ile kurulan kesir.kem, lambda.kem, ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | İşlem |
@@ -77,10 +82,12 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Hesap makinesinde Enter | İfadeyi değerlendirir | İşlem |
 | Hesap makinesinde F2 | Temel ve bilimsel kip arasında geçer. Yukarı/Aşağı son 16 ifadeyi geri çağırır. PgUp/PgDn sonuçları kaydırır. | İşlem |
 | PrintScreen / Alt+PrintScreen | Tam ekranı veya etkin pencereyi `/ev/Resimler` altında PNG olarak kaydeder. | Tuş |
+| Super+F12, Super+Alt+F12, Super+Shift+F12 | PrintScreen tuşu olmayan klavyede ekranı, etkin pencereyi veya seçtiğiniz alanı kaydeder. | Tuş |
 | Shift+PrintScreen | Sol düğmeyle bir alan seçin ve bırakın. Esc seçimi iptal eder. | Tuş |
 | Düzenle'de Ctrl+F, Ctrl+H, Ctrl+I | Metin arar, değiştirir veya harf duyarlılığını seçer. | Tuş |
 | Düzenle'de Ctrl+G, Ctrl+L | Satıra gider veya satır numaralarını gösterir. | Tuş |
 | Düzenle'de Ctrl+Z, Ctrl+Y | Son değişikliği geri alır veya yineler. | Tuş |
+| Düzenle'de Ctrl+Shift+Z | Ctrl+Y gibi, geri alınan değişikliği yineler. | Tuş |
 | Düzenle'de Ctrl+Shift+Sol, Ctrl+Shift+Sağ | Seçimi sözcük sınırına kadar genişletir. | Tuş |
 | Terminal'de Ctrl+Shift+C, Ctrl+Shift+V | Seçimi kopyalar veya metni yapıştırır. | Tuş |
 | Terminal'de PgUp, PgDn | Geçmişte gezinir. Seçim yoksa Ctrl+C yerel ön plan işini durdurur. | Tuş |

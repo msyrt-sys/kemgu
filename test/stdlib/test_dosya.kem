@@ -571,6 +571,42 @@ işlev acik_dosya() -> tam32 {
     ver h;
 }
 
+// [D-1777] 256 KB ve üstünde `oku_satirlar` başka yoldan geçer: son satır, CRLF, boş satır ve NUL aynı kalmalı.
+işlev buyuk_sonu(yol: metin) -> metin {
+    eşleş oku_satirlar(yol) {
+        tamam(l) => {
+            değişken n = dizi_boyut(l);
+            ver metin_birlestir(metin_birlestir(tam_metin(n olarak tam64), metin_birlestir(":", l[n - 2])), metin_birlestir("|", l[n - 1]));
+        }
+        hata(h) => { ver metin_birlestir("!", h); }
+    }
+    ver "?";
+}
+
+işlev buyuk_dosya() -> tam32 {
+    değişken yol: metin = "build/_stdlib_dosya_buyuk.txt";
+    değişken h: tam32 = 0;
+    değişken d: Dizi<dtam8> = [];
+    değişken i = 0;
+    iken i < 65536 {                       // "ş" CR LF: dört bayt
+        dizi_ekle(d, 197); dizi_ekle(d, 159); dizi_ekle(d, 13); dizi_ekle(d, 10);
+        i = i + 1;
+    }
+    h = h + tamam_bekle("büyük", ikili_yaz(yol, d));
+    h = h + mesaj_bekle("büyük tam satır", "65536:ş|ş", buyuk_sonu(yol));
+    dizi_ekle(d, 10); dizi_ekle(d, 195); dizi_ekle(d, 167);
+    h = h + tamam_bekle("büyük ek", ikili_yaz(yol, d));
+    h = h + mesaj_bekle("büyük yarım satır", "65538:|ç", buyuk_sonu(yol));
+    d[200000] = 0;
+    h = h + tamam_bekle("büyük nul", ikili_yaz(yol, d));
+    değişken büyük = buyuk_sonu(yol);
+    h = h + tamam_bekle("küçük nul", ikili_yaz(yol, [97, 0, 10]));
+    h = h + mesaj_bekle("büyük nul iletisi", buyuk_sonu(yol), büyük);
+    eğer metin_bayt(büyük, 0) != 33 { yazdir_metin("büyük nul kabul edildi"); h = h + 1; }
+    dosya_sil(yol);
+    ver h;
+}
+
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
     // (1) handle + mod sabitleri
@@ -612,6 +648,7 @@ işlev main() -> tam32 {
     h = h + yol_yardimcilari();
     h = h + kip_uclari();
     h = h + acik_dosya();
+    h = h + buyuk_dosya();
     eğer h == 0 { yazdir_metin("dosya: TUM TESTLER GECTI"); ver 0; }
     yazdir_metin("dosya: BASARISIZ");
     ver 1;

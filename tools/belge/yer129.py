@@ -141,6 +141,25 @@ vektor_sakla(&değişken d,2,s);
 yazdir_tam(vektor_eleman(v,1)); yazdir_tam(vektor_max(w)); yazdir_tam(vektor_min(s));
 yazdir_tam(vektor_topla(s)); yazdir_tam(dizi_boyut(d)); yazdir_tam(d[2]); yazdir_tam(d[3]);"""),
         "2147483647\n2147483647\n2\n0\n1\n4\n0\n1\n")
+    yield Ornek("vektor-serit", "TIP.8.25.27.30.33.34.37.38.39", ana("""değişken d: Dizi<tam32> = [1,2,3,4];
+değişken v: vektör<tam32,4> = vektor_yukle(d,0);
+değişken a: vektör<tam32,2> = vektor_alt(v);
+değişken u: vektör<tam32,2> = vektor_ust(v);
+değişken b: vektör<tam32,4> = vektor_birlestir(u,a);
+değişken k: vektör<tam32,4> = vektor_karistir(v,3,3,0,1);
+yazdir_tam(vektor_eleman(a,1)); yazdir_tam(vektor_eleman(u,0));
+yazdir_tam(vektor_eleman(b,0)); yazdir_tam(vektor_eleman(b,3));
+yazdir_tam(vektor_eleman(k,1)); yazdir_tam(vektor_eleman(k,2));
+değişken iki: vektör<tam32,4> = vektor_doldur(2);
+değişken m: vektör<mantıksal,4> = vektor_buyuk(v,iki);
+yazdir_tam64(vektor_maske(m) olarak tam64); yazdir_tam(vektor_bit_say(m));
+değişken bos: vektör<dtam8,16> = vektor_doldur(0);
+değişken t: vektör<dtam8,16> = vektor_eleman_yerlestir(bos,2,9);
+değişken iki_s: vektör<dtam8,16> = vektor_doldur(2);
+değişken yer: vektör<dtam8,16> = vektor_eleman_yerlestir(iki_s,1,16);
+değişken sonuc_t: vektör<dtam8,16> = vektor_tablo(t,yer);
+yazdir_tam(vektor_eleman(sonuc_t,0) olarak tam32); yazdir_tam(vektor_eleman(sonuc_t,1) olarak tam32);"""),
+        "2\n3\n3\n2\n4\n1\n12\n2\n9\n0\n")
     yield Ornek("kurucular", "BEL.2.2 BEL.3.1.6.8.9 ES.2.4 TIP.7.3", ana("""değişken a: tam32 = sıfır(); değişken b: tam32 = bir();
 değişken p: &tam32 = dondur(&değişken b);
 // Bir kez açılan toplamı sınar.

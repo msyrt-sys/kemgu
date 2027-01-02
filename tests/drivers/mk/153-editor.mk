@@ -17,6 +17,6 @@ calistir_editor153: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tests/lsp153/paket.py
 	@if command -v node >/dev/null 2>&1; then \
 	    node --check editor/vscode-kemgu/extension.js && node --test tests/lsp153/istemci.test.js; \
-	else echo "ATLANDI: Node.js yok, istemci sinamalari kosulmadi"; fi
+	else echo "ATLANDI (Node.js yok): editor153 istemci sinamalari"; fi
 endif
 endif

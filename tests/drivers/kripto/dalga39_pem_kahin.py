@@ -40,7 +40,7 @@ def main():
         subprocess.run(["bash", "otomasyon/chatgpt/dogrula.sh", str(program.relative_to(ROOT))],
                        cwd=ROOT, check=True)
     if not KONAK.is_file():
-        print("ATLANDI: sistem CA paketi yok, çift yerel CA ile PEM biçimi doğrulandı")
+        print("ATLANDI (sistem CA paketi yok): gerçek CA listesi; çift yerel CA ile PEM biçimi doğrulandı")
     print(f"PEM paketi: {n} sertifika, CRLF, bozuk son etiketi ve sertifika olmayan DER")
 
 

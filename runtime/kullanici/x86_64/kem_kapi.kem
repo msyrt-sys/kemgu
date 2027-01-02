@@ -15,3 +15,5 @@
 çıplak işlev sis_dur() {
     güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"ud2"# } }
 }
+// sis_dosya_akis isteğinin çekirdekteki üst sınırı.
+sabit SIS_AKIS_SINIRI: tam32=67108864;

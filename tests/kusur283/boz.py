@@ -26,7 +26,7 @@ def dene():
 
     s = kapi.kod()
     for eski, yeni, iz in (
-        ('sis_alan(adres+i,0)!=sis_alan(is+i,0)', 'yanlış', '0\n0\n0\n-116\nSON283'),
+        ('sis_alan(adres+i,0)!=sis_alan(is+i,0)', 'yanlış', '0\n0\n0\n-116\nFD330\nSON283'),
         ('&255)!=sis_bayt_al(is+i)', '&255)!=sis_bayt_al(is+i) ve yanlış', '97'),
         ('once[i]!=sonra[i]', 'yanlış', '94'),
         ('metinsel ve bayt==0', 'yanlış', '96'),

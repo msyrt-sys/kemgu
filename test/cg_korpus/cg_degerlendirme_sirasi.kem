@@ -1,0 +1,66 @@
+// Değerlendirme sırası (DT-SOZDIZIM-001): sonraki argüman, işlenen ya da öğe bir yeri değiştirse de önce hesaplanan DEĞER eski kalır;
+// başvuru yeni değeri görür. Şekiller Blood'un yanlış kod kayıtlarından (917, 12971, 9078) uyarlandı. İlk tutmayan satırın numarası döner.
+yapı K { a: tam32; b: tam32; }
+yapı B { a: tam64; b: tam64; c: tam64; d: tam64; e: tam64; f: tam64; g: tam64; h: tam64; i: tam64; }
+yapı M { s: metin; d: Dizi<tam32>; n: tam32; }
+yapı W { k: K; n: tam32; }
+çeşit C { Az(tam32), Çok(tam32, tam64), Yok }
+işlev kd(k: &değişken K) -> tam32 { k.a = 70; ver 1; }
+işlev bd(k: &değişken B) -> tam64 { k.a = 70; k.i = 90; ver 1; }
+işlev md(k: &değişken M) -> tam32 { k.s = "uzunca"; k.d = [7, 8, 9]; k.n = 70; ver 1; }
+işlev nd(x: &değişken tam32) -> tam32 { güvensiz { *x = 70; } ver 1; }
+işlev dd(x: &değişken Dizi<tam32>) -> tam32 { güvensiz { *x = [7, 8, 9]; } ver 1; }
+işlev cd(x: &değişken C) -> tam32 { güvensiz { *x = C::Çok(7, 8); } ver 1; }
+işlev od(x: &değişken seçimlik<tam32>) -> tam32 { güvensiz { *x = hiç; } ver 1; }
+işlev ka(k: K, n: tam32) -> tam32 { ver k.a + n; }
+işlev ra(k: &K, n: tam32) -> tam32 { ver k.a + n; }
+işlev ba(k: B, n: tam64) -> tam64 { ver k.a + k.i + n; }
+işlev ma(k: M, n: tam32) -> tam32 { ver metin_uzunluk(k.s) * 100 + dizi_boyut(k.d) * 10 + k.n + n; }
+işlev da(x: Dizi<tam32>, n: tam32) -> tam32 { ver dizi_boyut(x) + n; }
+işlev ca(x: C, n: tam32) -> tam32 { eşleş x { C::Az(q) => { ver q + n; } _ => { ver 100 + n; } } }
+işlev oa(x: seçimlik<tam32>, n: tam32) -> tam32 { eşleş x { değer(q) => { ver q + n; } hiç => { ver 200; } } }
+işlev ga<T>(x: T, n: tam32, f: işlev(T) -> tam32) -> tam32 { ver f(x) + n; }
+işlev boz(d: Dizi<K>) -> tam32 { d[0].a = 70; ver 1; }
+işlev degis(d: Dizi<K>) -> K { değişken e = d[1]; d[1].a = 70; e.a = e.a + 1; ver e; }
+işlev ic(k: &değişken K, f: işlev() -> tam32) -> tam32 { k.a = k.a + 1; değişken r = f(); k.a = k.a - 1; ver r; }
+uygula K { işlev deg(kendin, n: tam32) -> tam32 { ver kendin.a + n; } işlev ref(&kendin, n: tam32) -> tam32 { ver kendin.a + n; } }
+işlev yeni() -> K { ver K { a: 1, b: 2 }; }
+işlev main() -> tam32 {
+    değişken k1 = yeni();
+    eğer ka(k1, kd(&değişken k1)) != 2 { ver 1; }
+    değişken k2 = yeni();
+    eğer ra(&k2, kd(&değişken k2)) != 71 { ver 2; }
+    değişken k3 = yeni();
+    eğer k3.deg(kd(&değişken k3)) != 2 { ver 3; }
+    değişken k4 = yeni();
+    eğer k4.ref(kd(&değişken k4)) != 71 { ver 4; }
+    değişken k5 = yeni();
+    eğer k5.a * 10 + kd(&değişken k5) + k5.a != 81 { ver 5; }
+    değişken k6 = yeni();
+    eğer ga(k6, kd(&değişken k6), |z: K| z.a) != 2 { ver 6; }
+    değişken k7 = yeni(); değişken w = W { k: k7, n: kd(&değişken k7) };
+    eğer w.k.a * 10 + w.n != 11 { ver 7; }
+    değişken k8 = yeni(); değişken s: Dizi<K> = [k8, K { a: kd(&değişken k8), b: 0 }, k8];
+    eğer s[0].a * 10000 + s[1].a * 100 + s[2].a != 10170 { ver 8; }
+    değişken b = B { a: 1, b: 0, c: 0, d: 0, e: 0, f: 0, g: 0, h: 0, i: 2 };
+    eğer ba(b, bd(&değişken b)) != 4 { ver 9; }
+    değişken m = M { s: "ab", d: [1], n: 3 };
+    eğer ma(m, md(&değişken m)) != 214 { ver 10; }
+    değişken x = 1;
+    eğer x + nd(&değişken x) != 2 { ver 11; }
+    değişken d: Dizi<tam32> = [1];
+    eğer da(d, dd(&değişken d)) != 2 { ver 12; }
+    değişken e: Dizi<tam32> = [1, 2];
+    eğer e[dd(&değişken e)] != 2 { ver 13; }
+    değişken c = C::Az(5);
+    eğer ca(c, cd(&değişken c)) != 6 { ver 14; }
+    değişken o: seçimlik<tam32> = değer(5);
+    eğer oa(o, od(&değişken o)) != 6 { ver 15; }
+    değişken y: Dizi<K> = [yeni()];
+    eğer ka(y[0], boz(y)) != 2 { ver 16; }
+    değişken z: Dizi<K> = [yeni(), K { a: 5, b: 0 }]; z[0] = degis(z);
+    eğer z[0].a * 100 + z[1].a != 670 { ver 17; }
+    değişken k9 = yeni();
+    eğer ic(&değişken k9, || { eğer doğru { ver 9; } ver 8; }) * 10 + k9.a != 91 { ver 18; }
+    ver 42;
+}

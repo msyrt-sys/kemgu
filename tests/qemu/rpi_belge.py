@@ -32,7 +32,7 @@ def denetle(metin):
             ornek.write_text(blok, encoding='ascii')
             subprocess.run(['dnsmasq', '--test', f'--conf-file={ornek}'], check=True)
     else:
-        print('ATLANDI dnsmasq sözdizimi (araç yok)')
+        print('ATLANDI (dnsmasq yok): Pi belgesi dnsmasq sözdizimi')
 
 
 if __name__ == '__main__':

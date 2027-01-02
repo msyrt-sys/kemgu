@@ -13,16 +13,71 @@
 <a href="index.html#adlar">Genel adlar</a></nav></header>
 <main id="ust">
 <h1>stdlib::kripto::karma</h1>
-<p><a href="../../stdlib/kripto/karma.kem">Kaynak</a> · 2 genel ad</p>
+<p><a href="../../stdlib/kripto/karma.kem">Kaynak</a> · 13 genel ad</p>
 <p>Yalnız başvuru. İmzalar kaynaktan, açıklamalar <a href="../../tools/belge/sozlesme.tsv">sözleşme tablosundan</a> gelir.</p>
 <h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#Sha256">Sha256</a></li>
+<li><a href="#sha256_yeni">sha256_yeni</a></li>
+<li><a href="#sha256_ekle">sha256_ekle</a></li>
+<li><a href="#sha256_ekle_acik">sha256_ekle_acik</a></li>
+<li><a href="#sha256_bitir">sha256_bitir</a></li>
 <li><a href="#sha256_bayt">sha256_bayt</a></li>
+<li><a href="#HmacSha256">HmacSha256</a></li>
+<li><a href="#hmac_sha256_bos">hmac_sha256_bos</a></li>
+<li><a href="#hmac_sha256_kur">hmac_sha256_kur</a></li>
+<li><a href="#hmac_sha256_sil">hmac_sha256_sil</a></li>
+<li><a href="#hmac_sha256_basla">hmac_sha256_basla</a></li>
+<li><a href="#hmac_sha256_bitir">hmac_sha256_bitir</a></li>
 <li><a href="#hmac_sha256">hmac_sha256</a></li>
 </ul>
+<article id="Sha256"><h3><a href="#Sha256">Sha256</a></h3>
+<p>Parçalı özetin durumu</p><pre>genel yapı Sha256 { zincir: Sha256Zincir; blok: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;; boy: tam64; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="sha256_yeni"><h3><a href="#sha256_yeni">sha256_yeni</a></h3>
+<p>Boş özet durumu</p><pre>genel işlev sha256_yeni() -&gt; Sha256</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok</p>
+<div class="baglar"><a href="#Sha256">Sha256</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sha256_ekle"><h3><a href="#sha256_ekle">sha256_ekle</a></h3>
+<p>Gizli bayt aralığını özete katar</p><pre>genel işlev sha256_ekle(c: &amp;değişken Sha256, veri: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, bas: tam32, n: tam32)</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Aralık diziye sığmalı</p>
+<div class="baglar"><a href="#Sha256">Sha256</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sha256_ekle_acik"><h3><a href="#sha256_ekle_acik">sha256_ekle_acik</a></h3>
+<p>Açık bayt aralığını özete katar</p><pre>genel işlev sha256_ekle_acik(c: &amp;değişken Sha256, veri: Dizi&lt;dtam8&gt;, bas: tam32, n: tam32)</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Aralık diziye sığmalı</p>
+<div class="baglar"><a href="#Sha256">Sha256</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sha256_bitir"><h3><a href="#sha256_bitir">sha256_bitir</a></h3>
+<p>Dolguyu yazar, özeti verir</p><pre>genel işlev sha256_bitir(c: &amp;değişken Sha256) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bitirilen durum yeniden kullanılmaz</p>
+<div class="baglar"><a href="#Sha256">Sha256</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="sha256_bayt"><h3><a href="#sha256_bayt">sha256_bayt</a></h3>
 <p>SHA-256 özeti</p><pre>genel işlev sha256_bayt(veri: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, n: tam32) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Boylar dizilere sığmalı</p>
 <div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="HmacSha256"><h3><a href="#HmacSha256">HmacSha256</a></h3>
+<p>Anahtarı işlenmiş HMAC durumu</p><pre>genel yapı HmacSha256 { durum: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="hmac_sha256_bos"><h3><a href="#hmac_sha256_bos">hmac_sha256_bos</a></h3>
+<p>Kurulmamış HMAC durumu</p><pre>genel işlev hmac_sha256_bos() -&gt; HmacSha256</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kurulmadan kullanılmaz</p>
+<div class="baglar"><a href="#HmacSha256">HmacSha256</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="hmac_sha256_kur"><h3><a href="#hmac_sha256_kur">hmac_sha256_kur</a></h3>
+<p>Anahtarı HMAC durumuna işler</p><pre>genel işlev hmac_sha256_kur(anahtar: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, an: tam32) -&gt; HmacSha256</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boy diziye sığmalı</p>
+<div class="baglar"><a href="#HmacSha256">HmacSha256</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="hmac_sha256_sil"><h3><a href="#hmac_sha256_sil">hmac_sha256_sil</a></h3>
+<p>HMAC durumunu sıfırlar</p><pre>genel işlev hmac_sha256_sil(h: &amp;HmacSha256)</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok</p>
+<div class="baglar"><a href="#HmacSha256">HmacSha256</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="hmac_sha256_basla"><h3><a href="#hmac_sha256_basla">hmac_sha256_basla</a></h3>
+<p>Yeni açılan özeti iletinin başına getirir</p><pre>genel işlev hmac_sha256_basla(h: &amp;HmacSha256, c: &amp;değişken Sha256)</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Durum kurulmuş, özet yeni açılmış olmalı</p>
+<div class="baglar"><a href="#Sha256">Sha256</a> <a href="#HmacSha256">HmacSha256</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="hmac_sha256_bitir"><h3><a href="#hmac_sha256_bitir">hmac_sha256_bitir</a></h3>
+<p>İletinin etiketini verir</p><pre>genel işlev hmac_sha256_bitir(h: &amp;HmacSha256, c: &amp;değişken Sha256) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Durum kurulmuş olmalı</p>
+<div class="baglar"><a href="#Sha256">Sha256</a> <a href="#HmacSha256">HmacSha256</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="hmac_sha256"><h3><a href="#hmac_sha256">hmac_sha256</a></h3>
 <p>HMAC-SHA256 etiketi</p><pre>genel işlev hmac_sha256( anahtar: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, an: tam32, mesaj: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, mn: tam32 ) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Boylar dizilere sığmalı</p>

@@ -131,7 +131,7 @@ def duzenleyici(giris, dizin, ortam):
         dogrula(tani == b"T002\n", "VSIX istemcisi tanı vermedi")
         print("VSIX istemcisi OK · boş sunucu yolu, UTF-16 konumu, T002 ve düzeltme")
     else:
-        print("ATLANDI: VSIX istemci deneyi için Node.js gerekli")
+        print("ATLANDI (Node.js yok): kurulum244 VSIX istemci deneyi")
     print("Düzenleyici OK · VSIX, söz dizimi, kullanıcı ayarı ve gerçek LSP")
 
 

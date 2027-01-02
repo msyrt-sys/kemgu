@@ -1,0 +1,12 @@
+// [D-1942] G524 olumsuz: sonuna ulaşılabilen ya da başka tür döndüren gövde.
+işlev r1(k: mantıksal) { değişken f: işlev() -> tam32 = || { iken k {} }; }
+işlev r2(k: mantıksal) { değişken f: işlev() -> tam32 = || { eğer k { iken doğru {} } }; }
+işlev r3() { değişken f: işlev() -> tam32 = || { için x: [1] { iken doğru {} } }; }
+işlev r4() { değişken f: işlev() -> tam32 = || { değişken g = || { iken doğru {} }; }; }
+işlev r5() { değişken f: işlev(tam32) -> tam32 = || { iken doğru {} }; }
+işlev r6() { değişken f: işlev() -> tam32 = || { iken doğru { ver "a"; } }; }
+işlev r7(k: seçimlik<tam32>) { değişken f: işlev() -> tam32 = || { eşleş k { değer(x) => { iken doğru {} } hiç => {} } }; }
+işlev r8() { değişken f: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| { iken doğru {} }; }
+işlev r9() { değişken f: işlev() -> tam32 = || { iken yanlış {} }; }
+işlev ra() { değişken f: işlev() -> tam32 = || { ver; }; }
+işlev main() -> tam32 { ver 42; }

@@ -32,6 +32,43 @@ işlev hesap_gecmis() -> tam64 {
     eğer sis_kapat(fd)!=0 veya n<0 { ver 4; }
     ver 0;
 }
+// Dolan geçmişin eski yarısı satır sınırından atılır. Yeni dosya bütün
+// olarak yayımlanır, hata eskisini bozmaz.
+sabit HESAP_GECMIS_BOY: tam64 = 65536;
+işlev hesap_kaydet(satir: metin) -> mantıksal {
+    değişken b: tam64=kag_ayir(56);
+    eğer b==0 { ver yanlış; }
+    değişken boy: tam64=metin_uzunluk(satir) olarak tam64;
+    değişken r: tam64=sis_bilgi(HESAP_GECMIS,b);
+    eğer r<0 ve r!= -2 { ver yanlış; }
+    eğer r!=0 veya sis_alan(b,0)<=HESAP_GECMIS_BOY-boy {
+        değişken fd: tam64=sis_ac(HESAP_GECMIS,7);
+        eğer fd<0 { ver yanlış; }
+        değişken n: tam64=kag_hepsini_yaz(fd,sis_metin_adres(satir),boy);
+        ver sis_kapat(fd)==0 ve n==boy;
+    }
+    değişken eski: tam64=sis_alan(b,0);
+    değişken p: tam64=kag_ayir(HESAP_GECMIS_BOY/2+boy);
+    değişken fd: tam64=sis_ac(HESAP_GECMIS,0);
+    eğer p==0 veya fd<0 { ver yanlış; }
+    değişken n: tam64=0;
+    değişken bas: tam64=eski-HESAP_GECMIS_BOY/2;
+    eğer sis_konumla(fd,bas,0)!=bas { sis_kapat(fd); ver yanlış; }
+    değişken k: tam64=1;
+    iken n<HESAP_GECMIS_BOY/2 ve k>0 { k=sis_oku(fd,p+n,4096); eğer k>0 { n=n+k; } }
+    sis_kapat(fd);
+    eğer n!=HESAP_GECMIS_BOY/2 { ver yanlış; }
+    bas=0;
+    iken bas<n ve sis_bayt_al(p+bas)!=10 { bas=bas+1; }
+    eğer bas<n { bas=bas+1; }
+    değişken i: tam64=0;
+    iken i<boy { sis_bayt_koy(p+n+i,sis_bayt_al(sis_metin_adres(satir)+i)); i=i+1; }
+    n=n-bas+boy;
+    fd=sis_ac(HESAP_GECMIS,1);
+    eğer fd<0 { ver yanlış; }
+    eğer sis_dosya_akis(fd,2,n)<0 veya kag_hepsini_yaz(fd,p+bas,n)!=n veya sis_dosya_akis(fd,3,0)<0 { sis_kapat(fd); ver yanlış; }
+    ver sis_kapat(fd)==0;
+}
 işlev hesap_ifade(argc: tam64,argv: tam64) -> tam64 {
     değişken ilk: metin=sis_argv(argv,1);
     eğer argc==2 ve (kag_esit(ilk,"gecmis") veya kag_esit(ilk,"geçmiş")) { ver hesap_gecmis(); }
@@ -57,16 +94,11 @@ işlev hesap_ifade(argc: tam64,argv: tam64) -> tam64 {
         hata(e)=>{kag_satir(metin_birlestir("HATA ",e)); ver 2;}
         tamam(deger)=>{
             kag_satir(deger);
-            değişken satir: metin=metin_birlestir(metin_birlestir(metin_birlestir(ifade," = "),deger),kod_metin(10));
-            değişken p: tam64=kag_ayir(56);
-            eğer p==0 { ver 4; }
-            değişken boy: tam64=metin_uzunluk(satir) olarak tam64;
-            değişken r: tam64=sis_bilgi(HESAP_GECMIS,p);
-            eğer (r<0 ve r!= -2) veya (r==0 ve sis_alan(p,0)>65536-boy) { ver 4; }
-            değişken fd: tam64=sis_ac(HESAP_GECMIS,7);
-            eğer fd<0 { ver 4; }
-            değişken yazilan: tam64=kag_hepsini_yaz(fd,sis_metin_adres(satir),boy);
-            eğer sis_kapat(fd)!=0 veya yazilan!=boy { ver 4; }
+            // Sonuç verildi. Geçmiş yazılamazsa yalnız bildirilir, çıkış kodu değişmez.
+            eğer değil hesap_kaydet(metin_birlestir(metin_birlestir(metin_birlestir(ifade," = "),deger),kod_metin(10))) {
+                değişken ileti: metin=metin_birlestir("hesap gecmisi yazilamadi",kod_metin(10));
+                kag_hepsini_yaz(2,sis_metin_adres(ileti),metin_uzunluk(ileti) olarak tam64);
+            }
             ver 0;
         }
     }

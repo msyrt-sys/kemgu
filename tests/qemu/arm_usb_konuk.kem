@@ -1,7 +1,7 @@
 // GIC kesmesi kullanmadan ARM PCIe xHCI durum makinesini çalıştırır.
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
-kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_yeni, xhci_giris, xhci_kontrol, xhci_depo_hazir };
-kullan drivers::usb::depo::{ UsbDepo, usb_depo_adim, usb_depo_yeni, usb_depo_oku };
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_yeni, xhci_giris, xhci_kontrol, xhci_depo_hazir, xhci_cikis_baglami };
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_adim, usb_depo_yeni, usb_depo_oku, usb_depo_onarim };
 
 işlev au_xhci_yeni(
     // Ayrılan DMA penceresinin sahipliğini bu denetleyici durumuna devret.
@@ -86,6 +86,7 @@ işlev au_depo_dene(s: &değişken XhciDurum,i: tam32,a: XhciAygit,no: tam32) ->
         hata(e) => { ver hata(e); }
         tamam(durum) => {
             değişken d: UsbDepo=durum;
+            usb_depo_onarim(&değişken d,s.komut,xhci_cikis_baglami(s,a.yuva),s.c.baglam_boy);
             eşleş au_depo_sur(AU_BAR,AU_DMA,&değişken d) { hata(e) => { ver hata(e); } tamam(v) => {} }
             eşleş usb_depo_oku(&değişken d,17,1) { hata(e) => { ver hata(e); } tamam(v) => {} }
             eşleş au_depo_sur(AU_BAR,AU_DMA,&değişken d) { hata(e) => { ver hata(e); } tamam(v) => {} }

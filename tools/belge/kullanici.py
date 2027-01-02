@@ -48,7 +48,7 @@ def komutlar():
                 "## Kısa yazımlar", ""]
     for takma, asil in kisa.items():
         satirlar.append(f"- `{takma}` yerine `{asil}` de yazabilirsin.")
-    satirlar += ["", "ARM64 üzerinde `ayir` bir paylaşımı ayırır.",
+    satirlar += ["", "ARM64 üzerinde `ayir` bir paylaşımı ya da `/mnt/<ad>` bağını ayırır.",
                  "[ARM64 örneklerinde](arm.md) bağlı paylaşım olmadığında ne olacağını görebilirsin.", ""]
     for isim in sorted(tablo):
         satirlar += [f"## {isim}", "", "```oturum", f"> yardim {isim}", tablo[isim], "```", ""]

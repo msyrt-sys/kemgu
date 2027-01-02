@@ -1,0 +1,46 @@
+// Yarı kapatma (shutdown WR): okuma ucu uygulama bırakana dek açık kalır (RFC 9293 §3.6).
+kullan drivers::ortak::bayt::{ bayt_sifir };
+işlev es310(s: &değişken TcpBag,b: Dizi<dtam8>,n: tam32,fl: tam32,t: tam64) {
+    değişken m: tam32=tcp_bas_yaz(b,0,n,2,1,20,10,s.beklenen,s.sonraki,fl,4096);
+    değişken v: TcpBaslik=tcp_baslik(b,0,m,2,1); tcp_al(s,&v,b,0,t);
+}
+// FIN'i onaylanmış bağ: 500 numaralı FIN gitti, durum FIN_2.
+işlev kur310(b: Dizi<dtam8>,yari: mantıksal) -> TcpBag {
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,500,bayt_sifir(4096),bayt_sifir(64));
+    s.durum=TCP_BAGLI; s.beklenen=50; s.pencere=4096;
+    eğer yari { tcp_yari_kapat(&değişken s); } değilse { tcp_kapat_iste(&değişken s); }
+    tcp_cikar(&değişken s,b,0,1); es310(&değişken s,b,0,16,2); ver s;
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(1600);
+    değişken s: TcpBag=kur310(b,doğru); değişken okunan: tam32=0; değişken i: tam64=1;
+    eğer s.durum!=TCP_FIN_2 veya tcp_yaz(&değişken s,b,0,1)!= -32 { ver 1; }
+    // Eş 30 sn boyunca saniyede 100 bayt yollar, ortada 60 sn susar.
+    iken i<=30 {
+        değişken t: tam64=i*1000; eğer i>15 { t=t+60000; }
+        eğer tcp_cikis_zamani(&s)!= -1 { ver 2; }
+        tcp_cikar(&değişken s,b,0,t-1);
+        es310(&değişken s,b,100,24,t); eğer tcp_cikar(&değişken s,b,0,t)!=20 { ver 3; }
+        okunan=okunan+tcp_oku(&değişken s,b,0,1600); i=i+1;
+    }
+    eğer okunan!=3000 veya s.hata_kodu!=0 { ver 4; }
+    es310(&değişken s,b,0,17,91000);
+    eğer s.durum!=TCP_SURE_BEKLE veya tcp_oku(&değişken s,b,0,1)!=0 { ver 5; }
+    // Uygulama bırakınca 15 sn'lik süre o anda başlar.
+    s=kur310(b,doğru); tcp_cikar(&değişken s,b,0,100000);
+    tcp_kapat_iste(&değişken s);
+    eğer tcp_cikis_zamani(&s)!=0 { ver 6; }
+    tcp_cikar(&değişken s,b,0,100000);
+    eğer tcp_cikis_zamani(&s)!=115000 { ver 7; }
+    tcp_cikar(&değişken s,b,0,114999); eğer s.durum!=TCP_FIN_2 { ver 8; }
+    tcp_cikar(&değişken s,b,0,115000); eğer s.durum!=TCP_KAPALI veya s.hata_kodu!= -110 { ver 9; }
+    // Tam kapatma: FIN onayından 15 sn sonra, eskisi gibi.
+    s=kur310(b,yanlış); tcp_cikar(&değişken s,b,0,2);
+    eğer tcp_cikis_zamani(&s)!=15002 { ver 10; }
+    // Yarı kapatmadan önce yazılan veri, sıfır pencereli ama yaşayan eşi 8 dakikadan uzun bekler.
+    s=tcp_yeni(1,2,10,20,500,bayt_sifir(64),bayt_sifir(64)); s.durum=TCP_BAGLI; s.beklenen=50;
+    tcp_yaz(&değişken s,b,0,10); tcp_yari_kapat(&değişken s); i=1;
+    iken i<900 { tcp_cikar(&değişken s,b,0,i*1000); es310(&değişken s,b,0,16,i*1000); s.pencere=0; i=i+1; }
+    eğer s.durum!=TCP_BAGLI { ver 11; }
+    ver 0;
+}

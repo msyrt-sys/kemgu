@@ -66,6 +66,8 @@ işlev test_kisa() -> mantıksal {
 
 işlev test_boylar() -> mantıksal {
     değişken m: dtam64 = ((4294967295 olarak dtam64) << 32) | (4294963212 olarak dtam64);
+    // Üst 16 biti sıfıra bağlı G/Ç BAR'ı: 32 ve 256 bayt. Bellek BAR'ında aynı değer 16 bitlik sayılmaz.
+    eğer bar_boyu(65505) != 32 veya bar_boyu(65281) != 256 veya bar_boyu(4294967265) != 32 veya bar_boyu(1) != 0 veya bar_boyu(65504) != 4294901792 { ver yanlış; }
     ver bar_boyu(4294967041) == 256 ve bar_boyu(4294963208) == 4096 ve
         bar_boyu64(m) == (4096 olarak dtam64) ve bar_boyu(0) == 0 ve bar_boyu64(0 olarak dtam64) == (0 olarak dtam64);
 }

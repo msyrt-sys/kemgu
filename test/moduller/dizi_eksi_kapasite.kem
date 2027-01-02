@@ -1,0 +1,12 @@
+// [D-1780] Eksi kapasite paniktir: "yer zaten yetiyor" sayılıp sessizce geçilmez.
+kullan dizi;
+
+işlev main() -> tam32 {
+    değişken l: dizi::Liste<tam64> = dizi::oluştur(yetki_olustur(3, 3));
+    dizi::ekle(&değişken l, yetki_olustur(3, 3), 5);
+    dizi::kapasiteAyır(&değişken l, yetki_olustur(3, 3), 8);
+    yazdir_tam(dizi::boy(&l) olarak tam32);
+    dizi::kapasiteAyır(&değişken l, yetki_olustur(3, 3), -1);
+    yazdir_metin("ulaşılmamalı");
+    ver 0;
+}

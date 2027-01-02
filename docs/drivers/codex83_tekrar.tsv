@@ -50,6 +50,8 @@ _calistir_dalga32_arm	tests/qemu/dalga32_arm_medya_kahin.py	betik döngüsü	PYT
 _calistir_dalga32_x86	tests/drivers/dalga32_x86.sh	betik döngüsü	ext3	2
 _calistir_dalga33_arm	tests/qemu/dalga33_arm_io_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
 _calistir_dalga33_x86	tests/drivers/dalga33_x86.sh	betik döngüsü	9p	2
+_calistir_dalga33_x86	tests/drivers/dalga33_x86.sh	betik döngüsü	sifreli	2
+_calistir_dalga33_x86	tests/drivers/dalga33_x86.sh	betik döngüsü	sifreli_fat	2
 _calistir_dalga34_arm	tests/qemu/dalga34_arm_http_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
 _calistir_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	gzip	2
 _calistir_dalga35_arm_omur	tests/qemu/dalga35_arm_omur_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2

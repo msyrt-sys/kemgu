@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source test/calisma_dizini.sh
 if ! command -v qemu-system-x86_64 >/dev/null || [ ! -f /usr/share/OVMF/OVMF_CODE_4M.fd ]; then
- echo "ATLANDI (QEMU veya OVMF yok)"
+ echo "ATLANDI (QEMU veya OVMF yok): bm_x86_blok"
  exit 0
 fi
 c=build/codegen

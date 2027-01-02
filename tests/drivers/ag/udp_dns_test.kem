@@ -1,7 +1,7 @@
 kullan drivers::ag::bayt::{ ag_y8, ag_y16, ag_y32, ag_b8 } olarak agbayt;
 kullan drivers::ortak::bayt::{ bayt_sifir };
 kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_bagla, udp_yuva };
-kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap, dns_sunucu_sec };
+kullan drivers::ag::dns::{ DnsA, dns_ad_yaz, dns_sorgu, dns_cevap, dns_sunucu_sec, dns_yanit_bekler };
 kullan drivers::ag::dhcp::{ DhcpKirasi, dhcp_yeni, dhcp_tick, dhcp_istek, dhcp_onek, dhcp_al };
 işlev main() -> tam32 {
     değişken b: Dizi<dtam8> = bayt_sifir(512); değişken ad: Dizi<dtam8> = bayt_sifir(256);
@@ -38,5 +38,13 @@ işlev main() -> tam32 {
     eğer dns_sunucu_sec(1,2,3,4,0)!=3 veya dns_sunucu_sec(1,2,3,4,1)!=4 { ver 18; }
     eğer dns_sunucu_sec(1,2,3,0,1)!=3 veya dns_sunucu_sec(1,2,0,4,0)!=4 veya
         dns_sunucu_sec(0,0,0,0,0)!=0 { ver 19; }
+    eğer değil dns_yanit_bekler(-11,50000,7,7,53,50000) { ver 20; }
+    eğer dns_yanit_bekler(0,0,7,7,53,0) veya dns_yanit_bekler(-11,0,7,7,53,0) { ver 21; }
+    eğer dns_yanit_bekler(0,50000,7,7,53,50000) veya dns_yanit_bekler(-2,50000,7,7,53,50000) { ver 22; }
+    eğer dns_yanit_bekler(-11,50000,7,8,53,50000) veya dns_yanit_bekler(-11,50000,7,7,54,50000) veya dns_yanit_bekler(-11,50000,7,7,53,50001) { ver 23; }
+    // Hedef kapısı 0 olan datagram, sağlaması doğru olsa da biçim hatasıdır.
+    udp_yaz(b,0,21,1,2,53,2000); ag_y16(b,2,0); ag_y16(b,6,0);
+    eğer udp_oku(b,0,29,1,2)!=-1 { ver 24; }
+    ag_y16(b,2,1); eğer udp_oku(b,0,29,1,2)!=21 { ver 25; }
     ver 0;
 }

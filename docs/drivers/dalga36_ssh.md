@@ -13,6 +13,20 @@ doğrular. Anahtar argümanı isteğe bağlıdır. Boş bırakıldığında prog
 iziyle onay ister. Başarılı doğrulamada NEWKEYS ve şifreli hizmet
 alışverişi tamamlanır.
 
+`known_hosts` satırının ilk alanı virgülle ayrılmış ad listesi olabilir.
+Bir ada aynı türde başka bir anahtar kayıtlıysa bağlantı reddedilir.
+Başka türdeki satır çelişki sayılmaz. Ada yalnız başka türde anahtar
+kayıtlıysa bağlantı yine reddedilir ve ileti bunu söyler. Yalnız ecdsa
+anahtarı kayıtlıysa istemci anahtar değişiminde o türü öne alır.
+
+Ad alanında joker (`*`, `?`), olumsuz desen (`!ad`), `[ad]:port` ve
+`ssh-keygen -H` karması (`|1|tuz|özet`) OpenSSH'deki gibi okunur.
+`@revoked` satırındaki anahtar onay sorulmadan reddedilir.
+`@cert-authority` satırı konak anahtarı sayılmaz: uca yalnız o satır
+uyuyorsa bağlantı reddedilir. Uca ait olabilecek ama okunamayan satır
+varken uç yeni sayılmaz, bağlantı reddedilir. Sunucu anahtarı retlerinin
+çıkış kodu 3'tür.
+
 `make -f tests/drivers/Makefile.drivers calistir_dalga36_ssh` paket
 sınırlarını ve iki QEMU konuğunu doğrular. Kâhin, seçilen geçici bir
 `127.0.0.1` portundan yerel OpenSSH sunucusuna tek bağlantı devreder.

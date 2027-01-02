@@ -79,7 +79,7 @@ def main():
     p.add_argument('--dosya', nargs='*', type=Path, help='yalnız bu kaynaklar; liste ve sayı denetimi yapılmaz')
     a = p.parse_args()
     if os.name == 'nt':
-        print('ATLANDI (Windows: ~4000 süreç başlatır; aynı üretici Linux ve ARM64 takımında ölçülür)')
+        print('ATLANDI (Windows: ~4000 süreç başlatır): anotasyon; aynı üretici Linux ve ARM64 takımında ölçülür')
         return 0
     derleyici = str(Path(a.derleyici).resolve())
     kaynak = a.dosya or [f for d in DIZINLER for f in sorted((KOK / d).glob('*.kem'))

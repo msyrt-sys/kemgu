@@ -32,6 +32,24 @@ işlev test_ntb() -> tam32 {
             eğer a.konum!=12 veya a.boy!=14 veya d.konum!=28 veya d.boy!=16 { ver 6; }
         }
     }
+    // Sıfır blok boyu ve son işaretinden sonra dolgu girdisi geçerlidir.
+    değişken k: Dizi<dtam8> = bayt_sifir(64); değişken j: tam32 = 0;
+    iken j < 64 { k[j]=b[j]; j=j+1; }
+    yaz_le16(k,8,0);
+    eşleş ncm_ntb16_coz(k) { hata(e)=>{ver 16;} tamam(x)=>{ eğer dizi_boyut(x.datagramlar)!=2 { ver 17; } } }
+    yaz_le16(k,56,0); yaz_le16(k,58,0); yaz_le16(k,60,65535); yaz_le16(k,62,65535);
+    eşleş ncm_ntb16_coz(k) { hata(e)=>{ver 18;} tamam(x)=>{ eğer dizi_boyut(x.datagramlar)!=1 { ver 19; } } }
+    // Sıfır boyda da datagram alınan baytların dışına çıkamaz.
+    // Tablo öndedir, böylece taşma tabloyla çakışma kuralına takılmaz.
+    değişken t: Dizi<dtam8> = bayt_sifir(64);
+    yaz_le32(t,0,0x484d434e); yaz_le16(t,4,12); yaz_le16(t,10,12); yaz_le32(t,12,0x304d434e); yaz_le16(t,16,16);
+    yaz_le16(t,20,32); yaz_le16(t,22,32);
+    eşleş ncm_ntb16_coz(t) { hata(e)=>{ver 22;} tamam(x)=>{} }
+    yaz_le16(t,22,33);
+    eşleş ncm_ntb16_coz(t) { hata(e)=>{} tamam(x)=>{ver 20;} }
+    // Son işareti hiç yoksa tablo reddedilir.
+    yaz_le16(k,56,28); yaz_le16(k,58,16); yaz_le16(k,48,16);
+    eşleş ncm_ntb16_coz(k) { hata(e)=>{} tamam(t)=>{ver 21;} }
     yaz_le16(b,56,25);
     eşleş ncm_ntb16_coz(b) { hata(e)=>{} tamam(t)=>{ver 7;} }
     yaz_le16(b,56,42);

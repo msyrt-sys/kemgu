@@ -1,0 +1,14 @@
+// [D-1943] G420 için önerilen "geniş öğe önceliği" alınmadı: bu programları kabul edip değeri 32 bite kırpıyordu. Ret sürer.
+işlev iki<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver b[0]; }
+işlev al(x: tam32) {}
+yapı S { a: tam32; }
+işlev g1() { al(iki([1], [4294967301])); }
+işlev g2() { değişken x: tam32 = iki([1], [4294967301]); }
+işlev g3() { değişken x: tam32 = 0; x = iki([1], [4294967301]); }
+işlev g4() { değişken x = S { a: iki([1], [4294967301]) }; }
+işlev g5() { değişken x = 5; x = x + iki([1], [4294967301]); }
+işlev g6() -> seçimlik<tam32> { ver değer(iki([1], [4294967301])); }
+işlev g7() { değişken f: işlev() -> tam32 = || iki([1], [4294967301]); }
+işlev g8() -> dtam8 { ver iki([1], [300]); }
+işlev g9(q: dtam8) -> mantıksal { ver iki([1], [300]) == q; }
+işlev main() -> tam32 { ver 42; }

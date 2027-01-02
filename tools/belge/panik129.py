@@ -46,7 +46,7 @@ def kaynak(kok):
 def panik():
     yield Ornek("dizi-panik", "CAL.2.3.5", ana("değişken d: Dizi<tam32> = [4]; yazdir_tam(d[1]);"),
                 hata="PANIK: dizi sınır ihlali (i=1, boyut=1)\n")
-    # panik.md, [4] için dinamik iletiyi KEMGU'ya, “stack” biçimini eski C'ye bağlıyor.
+    # panik.md: tipi yazılmamış dizi de aynı iletiyi verir.
     yield Ornek("yigin-panik", "CAL.2.3.4.5", ana("değişken d = [4]; yazdir_tam(d[1]);"),
                 hata="PANIK: dizi sınır ihlali (i=1, boyut=1)\n")
     yield Ornek("kapali", "YER.3.5.6", ana("""değişken f = dosya_ac("deneme","yazma");

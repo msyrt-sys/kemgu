@@ -3,7 +3,7 @@
 calistir_mmio_mock_test kapi_sinifi_derleyici: calistir_kesirli132
 calistir_kesirli132: build/kemgu$(EXE)
 ifeq ($(OS),Windows_NT)
-	@echo "ATLANDI: kesirli132 konak C kahini Linux gerektirir"
+	@echo "ATLANDI (Linux degil): kesirli132 konak C kahini"
 else
 calistir_kesirli132: konak267-uzun132 konak267-asan132
 .PHONY: konak267-uzun132 konak267-asan132
@@ -36,6 +36,6 @@ ifneq ($(KESIRLI132_ON),)
 	@python3 -B -X utf8 tests/qemu/rastgele132.py
 	@python3 -B -X utf8 tools/kapi/konak.py konak tests/qemu tools -- tests/qemu/uygulama132.py
 else
-	@echo "ATLANDI: kesirli132 iki QEMU ve OVMF gerektirir"
+	@echo "ATLANDI (iki QEMU veya OVMF yok): kesirli132"
 endif
 endif

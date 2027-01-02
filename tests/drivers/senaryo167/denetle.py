@@ -92,6 +92,14 @@ def tarifler(metin):
             arg = arg.replace('"', '')
             if arg.startswith('$$kapi'):
                 arg = re.search(r'for kapi in (.+?);', satir)[1]
+            dongu = re.fullmatch(r'\$\$(\w+)', arg.strip())
+            if dongu:
+                # Kabuk döngüsündeki her senaryoyu ayrı say.
+                liste = re.search(rf'for {dongu[1]} in (.+?);', satir)[1]
+                liste = re.sub(r'\$\((DALGA\w+)\)', lambda m: degisken[m[1]], liste)
+                for ad in liste.split():
+                    yield tur, ad
+                continue
             arg = re.sub(r'\$\((DALGA\w+)\)', lambda m: degisken[m[1]], arg)
             if tur == '54':
                 ad, *dalga = arg.split()

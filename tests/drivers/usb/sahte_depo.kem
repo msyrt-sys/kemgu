@@ -1,16 +1,43 @@
 // Dalga6 gerçek QEMU: olay halkası16; yeni TD öncesi eski Link cycle korunur.
 // Bağımsız xHCI ring + BOT/SCSI aygıt modeli; üretim sürücüsünün çözücüleri kullanılmaz.
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::usb::xhci_trb::{ XhciHalka };
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_onarim };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, yaz_u8, yaz_le32, yaz_le64, yaz_be32 };
 genel yapı SahteDepo {
     bellek: Dizi<dtam8>; genel disk: Dizi<dtam8>; out_dongu: mantıksal; in_dongu: mantıksal; ctrl_dongu: mantıksal;
     olay_son: tam32; olay_dongu: mantıksal; faz: tam32; op: tam32; etiket: tam64; boy: tam32; giris: mantıksal; lba: tam64; adet: tam32;
     genel ua_kalan: tam32; ua_sense: mantıksal; genel ariza: tam32; genel kurtarma: tam32; genel io_sayisi: tam32; genel flush_sayisi: tam32; genel sense_sayisi: tam32; genel ack_sayisi: tam32;
+    // Sıradaki TUR (ya da duyu_op) denemelerinin duyuları: anahtar, ASC, ASCQ üçlüleri.
+    genel duyular: Dizi<tam32>; duyu_no: tam32; genel duyu_op: tam32; genel ek_boy: tam32; genel tur_sayisi: tam32; genel bekleme: tam64; genel sorgu_tur: tam32; genel blok: tam32; s_anahtar: tam32; s_asc: tam32; s_ascq: tam32;
+    // Uç durumu: denetleyicide 0 çalışıyor, 1 durduruldu, 2 hata ile durdu. Aygıtın HALT'ı ve iki tarafın veri sırası ayrıdır.
+    out_hal: tam32; in_hal: tam32; out_halt: mantıksal; in_halt: mantıksal; ev_out: tam32; ev_in: tam32; ay_out: tam32; ay_in: tam32;
+    onay_son: tam32; kom_son: tam32; kom_dongu: mantıksal; genel kom_sayisi: tam32; kod: tam32; genel artik: tam32; genel ariza_adet: tam32; genel ariza_lba: tam64; kisa: tam32;
 }
-genel işlev sahte_depo_yeni() -> SahteDepo { ver SahteDepo { bellek: bayt_sifir(131072), disk: [], out_dongu: doğru, in_dongu: doğru, ctrl_dongu: doğru, olay_son: 0, olay_dongu: doğru, faz: 0, op: 0, etiket: 0, boy: 0, giris: yanlış, lba: 0, adet: 0, ua_kalan: 0, ua_sense: yanlış, ariza: 0, kurtarma: 0, io_sayisi: 0, flush_sayisi: 0, sense_sayisi: 0, ack_sayisi: 0 }; }
+// Komut halkası +28672'de 64 giriş, çıkış bağlamı +30720'de 32 baytlık altı bağlam.
+genel işlev sahte_depo_onarimli(s: &değişken SahteDepo,d: &değişken UsbDepo) {
+    değişken c: tam32 = 30720;
+    yaz_le32(s.bellek,c,671088640); yaz_le32(s.bellek,c+4,65536);
+    değişken uc: tam32 = 4;
+    iken uc < 6 {
+        değişken tur: tam64 = 2; eğer uc == 5 { tur=6; }
+        yaz_le32(s.bellek,c+uc*32,1); yaz_le32(s.bellek,c+uc*32+4,6|(tur<<3)|33554432);
+        yaz_le32(s.bellek,c+uc*32+16,512); uc=uc+1;
+    }
+    usb_depo_onarim(d,XhciHalka { taban: 94208, adet: 64, son: 0, dongu: doğru, dolu: 0 },96256,32);
+}
+genel işlev sahte_depo_yeni() -> SahteDepo { ver SahteDepo { bellek: bayt_sifir(131072), disk: [], out_dongu: doğru, in_dongu: doğru, ctrl_dongu: doğru, olay_son: 0, olay_dongu: doğru, faz: 0, op: 0, etiket: 0, boy: 0, giris: yanlış, lba: 0, adet: 0, ua_kalan: 0, ua_sense: yanlış, ariza: 0, kurtarma: 0, io_sayisi: 0, flush_sayisi: 0, sense_sayisi: 0, ack_sayisi: 0,
+    duyular: [], duyu_no: 0, duyu_op: 0, ek_boy: 10, tur_sayisi: 0, bekleme: 0, sorgu_tur: 0, blok: 512, s_anahtar: 0, s_asc: 0, s_ascq: 0,
+    out_hal: 0, in_hal: 0, out_halt: yanlış, in_halt: yanlış, ev_out: 0, ev_in: 0, ay_out: 0, ay_in: 0,
+    onay_son: 0, kom_son: 0, kom_dongu: doğru, kom_sayisi: 0, kod: 1, artik: 0, ariza_adet: 0, ariza_lba: -1, kisa: 0 }; }
 işlev be32(b: Dizi<dtam8>, i: tam32) -> tam64 { ver ((oku_u8(b,i) olarak tam64)<<24)|((oku_u8(b,i+1) olarak tam64)<<16)|((oku_u8(b,i+2) olarak tam64)<<8)|(oku_u8(b,i+3) olarak tam64); }
 işlev bot(s: &değişken SahteDepo, giris: mantıksal, boy: tam32) -> mantıksal {
     değişken p: tam32 = 65536;
+    s.kod=1; s.artik=0;
+    // 9: CBW'de hat hatası, 14: CBW'de STALL. Aygıt komutu görmez.
+    eğer s.faz == 0 ve (s.ariza == 9 veya s.ariza == 14) ve s.ariza_adet > 0 {
+        s.ariza_adet=s.ariza_adet-1; s.kod=4; eğer s.ariza == 14 { s.kod=6; s.out_halt=doğru; } ver doğru;
+    }
     eğer s.faz == 0 {
         eğer giris veya boy != 31 veya oku_le32(s.bellek,p) != 1128420181 veya oku_u8(s.bellek,p+13) != 0 { ver yanlış; }
         s.etiket=oku_le32(s.bellek,p+4); değişken n: tam64 = oku_le32(s.bellek,p+8); eğer n > 65536 { ver yanlış; } s.boy=n olarak tam32;
@@ -27,6 +54,13 @@ işlev bot(s: &değişken SahteDepo, giris: mantıksal, boy: tam32) -> mantıksa
     }
     eğer s.faz == 1 {
         eğer giris != s.giris veya boy != s.boy { ver yanlış; }
+        // 7: veri evresinde STALL, CSW kalan boyu ve hatayı bildirir. 10: kısa veri, aynı CSW.
+        eğer (s.ariza == 7 veya s.ariza == 10) ve s.lba == s.ariza_lba ve (s.op == 40 veya s.op == 42) {
+            s.faz=2; s.s_anahtar=3; s.s_asc=17;
+            eğer s.ariza == 10 ve giris { s.kod=13; s.artik=boy-64; ver doğru; }
+            s.kod=6; eğer giris { s.in_halt=doğru; } değilse { s.out_halt=doğru; } ver doğru;
+        }
+        eğer s.ariza == 12 ve s.ariza_adet > 0 ve s.op == 40 { s.ariza_adet=s.ariza_adet-1; s.faz=2; s.kod=4; ver doğru; }
         değişken i: tam32 = 0;
         eğer s.op == 42 {
             değişken bas: tam64 = s.lba*512; eğer bas+(boy olarak tam64) > 16777216 { ver yanlış; }
@@ -35,22 +69,90 @@ işlev bot(s: &değişken SahteDepo, giris: mantıksal, boy: tam32) -> mantıksa
         } değilse {
             iken i < boy { yaz_u8(s.bellek,p+i,0); i=i+1; }
             eğer s.op == 40 { i=0; iken i < boy { değişken a: tam64 = s.lba*512+(i olarak tam64); eğer a < (dizi_boyut(s.disk) olarak tam64) { yaz_u8(s.bellek,p+i,oku_u8(s.disk,a olarak tam32) olarak tam64); } i=i+1; } }
-            eğer s.op == 18 { yaz_u8(s.bellek,p+1,128); yaz_u8(s.bellek,p+2,5); yaz_u8(s.bellek,p+3,2); yaz_u8(s.bellek,p+4,31); }
-            eğer s.op == 37 { yaz_be32(s.bellek,p,79999); yaz_be32(s.bellek,p+4,512); }
+            eğer s.op == 18 { yaz_u8(s.bellek,p,s.sorgu_tur olarak tam64); yaz_u8(s.bellek,p+1,128); yaz_u8(s.bellek,p+2,5); yaz_u8(s.bellek,p+3,2); yaz_u8(s.bellek,p+4,31); }
+            eğer s.op == 37 { yaz_be32(s.bellek,p,79999); yaz_be32(s.bellek,p+4,s.blok olarak tam64); }
             eğer s.op == 3 { yaz_u8(s.bellek,p,112); yaz_u8(s.bellek,p+2,5); yaz_u8(s.bellek,p+7,10); yaz_u8(s.bellek,p+12,32);
                 eğer s.ua_sense { yaz_u8(s.bellek,p+2,6); yaz_u8(s.bellek,p+12,41); s.ua_sense=yanlış; }
+                eğer s.s_anahtar != 0 { yaz_u8(s.bellek,p+2,s.s_anahtar olarak tam64); yaz_u8(s.bellek,p+12,s.s_asc olarak tam64); yaz_u8(s.bellek,p+13,s.s_ascq olarak tam64); s.s_anahtar=0; }
+                yaz_u8(s.bellek,p+7,s.ek_boy olarak tam64);
             }
         }
+        eğer s.ariza == 11 ve (s.op == 18 veya s.op == 3) { s.kisa=4; s.kod=13; s.artik=4; }
         s.faz=2; ver doğru;
     }
     eğer s.faz == 2 {
         eğer değil giris veya boy != 13 { ver yanlış; }
+        // 8: CSW'de STALL. Aygıt HALT temizlenince CSW'yi yeniden verir.
+        eğer s.ariza == 8 ve s.ariza_adet > 0 { s.ariza_adet=s.ariza_adet-1; s.in_halt=doğru; s.kod=6; ver doğru; }
         değişken sig: tam64 = 1396855637; değişken tag: tam64 = s.etiket; değişken artik: tam64 = 0; değişken durum: tam64 = 0;
         eğer s.ariza == 1 { sig=0; } eğer s.ariza == 2 { tag=(tag+1)&4294967295; } eğer s.ariza == 3 { durum=2; } eğer s.ariza == 4 { artik=1; } eğer s.ariza == 5 ve s.op != 3 { durum=1; }
         // Gerçek QEMU ölçümü: ilk TUR reset Unit Attention üretir.
         eğer s.op == 0 ve s.ua_kalan > 0 { durum=1; s.ua_kalan=s.ua_kalan-1; s.ua_sense=doğru; }
+        eğer s.op == 0 { s.tur_sayisi=s.tur_sayisi+1; }
+        eğer s.op == s.duyu_op ve s.duyu_no < dizi_boyut(s.duyular) {
+            durum=1; s.s_anahtar=dizi_al(s.duyular,s.duyu_no); s.s_asc=dizi_al(s.duyular,s.duyu_no+1); s.s_ascq=dizi_al(s.duyular,s.duyu_no+2);
+            // Negatif anahtar hiç geçmeyen koşuldur.
+            eğer s.s_anahtar < 0 { s.s_anahtar=0-s.s_anahtar; } değilse { s.duyu_no=s.duyu_no+3; }
+        }
+        eğer (s.ariza == 7 veya s.ariza == 10) ve s.s_asc == 17 ve s.s_anahtar == 3 ve (s.op == 40 veya s.op == 42) { durum=1; artik=s.boy olarak tam64; }
+        // 11: INQUIRY ve REQUEST SENSE kısa gelir, aygıt artığı CSW'de de bildirir.
+        eğer s.ariza == 11 ve (s.op == 18 veya s.op == 3) { artik=s.kisa olarak tam64; }
         yaz_le32(s.bellek,p,sig); yaz_le32(s.bellek,p+4,tag); yaz_le32(s.bellek,p+8,artik); yaz_u8(s.bellek,p+12,durum); s.faz=0; ver doğru;
     } ver yanlış;
+}
+işlev olay_koy(s: &değişken SahteDepo, adres: tam64, durum: tam64, ctrl: tam64) {
+    değişken e: tam32 = 256+s.olay_son*16; eğer s.olay_dongu { ctrl=ctrl|1; }
+    yaz_le64(s.bellek,e,adres); yaz_le32(s.bellek,e+8,durum); yaz_le32(s.bellek,e+12,ctrl);
+    s.olay_son=s.olay_son+1; eğer s.olay_son == 16 { s.olay_son=0; s.olay_dongu=değil s.olay_dongu; }
+}
+// xHCI 4.6.6, 4.6.8, 4.6.9, 4.6.10: uç durumuna göre başarı (1) ya da Context State Error (19).
+işlev komut_kos(s: &değişken SahteDepo, tur: tam32, param: tam64, uc: tam32) -> tam32 {
+    değişken hal: tam32 = s.out_hal; değişken taban: tam64 = 65536; eğer uc == 5 { hal=s.in_hal; taban=65600; }
+    eğer tur == 12 {
+        değişken g: tam32 = (param-65536) olarak tam32;
+        // Girdi bağlamı: 24576, iki uç çıkar ve ekle, uç bağlamı çekme adresi halka tabanı.
+        eğer uc != 0 veya g != 24576 veya oku_le32(s.bellek,g) != 48 veya oku_le32(s.bellek,g+4) != 49 { ver 17; }
+        eğer oku_le32(s.bellek,g+32) != 671088640 veya oku_le32(s.bellek,g+36) != 65536 { ver 17; }
+        değişken i: tam32 = 4;
+        iken i < 6 {
+            değişken k: tam32 = g+32+i*32; değişken tr: tam64 = 2; değişken tb: tam64 = 65536; eğer i == 5 { tr=6; tb=65600; }
+            eğer oku_le32(s.bellek,k) != 0 veya oku_le32(s.bellek,k+4) != (6|(tr<<3)|33554432) veya oku_le32(s.bellek,k+16) != 512 veya (oku_le64(s.bellek,k+8)&-16) != tb { ver 17; }
+            değişken c: mantıksal = (oku_le64(s.bellek,k+8)&1) != 0;
+            eğer i == 5 { s.in_dongu=c; } değilse { s.out_dongu=c; }
+            i=i+1;
+        }
+        eğer s.out_hal == 2 veya s.in_hal == 2 { ver 19; }
+        s.out_hal=0; s.in_hal=0; s.ev_out=0; s.ev_in=0; ver 1;
+    }
+    eğer uc != 4 ve uc != 5 { ver 17; }
+    eğer tur == 14 { eğer hal != 2 { ver 19; } hal=1; eğer uc == 5 { s.ev_in=0; } değilse { s.ev_out=0; } }
+    değilse eğer tur == 15 {
+        eğer hal != 0 { ver 19; } hal=1;
+        olay_koy(s,taban,436207616,16777216|((uc olarak tam64)<<16)|32768); // kod 26
+    }
+    değilse eğer tur == 16 {
+        eğer hal != 1 veya (param&-16) != taban { ver 19; }
+        eğer uc == 5 { s.in_dongu=(param&1) != 0; } değilse { s.out_dongu=(param&1) != 0; }
+    }
+    değilse { ver 5; }
+    eğer uc == 5 { s.in_hal=hal; } değilse { s.out_hal=hal; }
+    ver 1;
+}
+işlev komut_zili(s: &değişken SahteDepo) -> mantıksal {
+    değişken k: tam32 = 28672+s.kom_son*16; değişken c: tam64 = oku_le32(s.bellek,k+12);
+    eğer ((c&1) != 0) != s.kom_dongu veya (c>>24) != 1 { ver yanlış; }
+    s.kom_sayisi=s.kom_sayisi+1;
+    // Başka sahibin geç tamamlanması: hata kodlu ama adresi bu komutun değildir.
+    eğer s.kom_sayisi%2 == 0 { olay_koy(s,65536,83886080,33792); }
+    değişken kod: tam32 = komut_kos(s,((c>>10)&63) olarak tam32,oku_le64(s.bellek,k),((c>>16)&31) olarak tam32);
+    olay_koy(s,65536+(k olarak tam64),(kod olarak tam64)<<24,16777216|33792);
+    s.kom_son=s.kom_son+1;
+    eğer s.kom_son == 63 {
+        değişken l: tam64 = oku_le32(s.bellek,28672+63*16+12);
+        eğer ((l&1) != 0) != s.kom_dongu veya ((l>>10)&63) != 6 { ver yanlış; }
+        s.kom_son=0; s.kom_dongu=değil s.kom_dongu;
+    }
+    ver doğru;
 }
 işlev zil(s: &değişken SahteDepo, hedef: tam64) -> mantıksal {
     değişken ofs: tam32 = 0; değişken bek: mantıksal = s.out_dongu; değişken link: tam32 = 16; değişken olay: tam64 = 65536;
@@ -61,29 +163,37 @@ işlev zil(s: &değişken SahteDepo, hedef: tam64) -> mantıksal {
     eğer hedef == 1 {
         eğer ((c>>10)&63) != 2 veya (c&64) == 0 veya oku_le32(s.bellek,ofs+8) != 8 veya ((oku_le32(s.bellek,ofs+28)>>10)&63) != 4 { ver yanlış; }
         değişken tip: tam32 = oku_u8(s.bellek,ofs); değişken req: tam32 = oku_u8(s.bellek,ofs+1); değişken idx: tam32 = oku_u8(s.bellek,ofs+4);
-        eğer s.kurtarma == 0 { eğer tip != 33 veya req != 255 veya idx != 1 { ver yanlış; } }
-        eğer s.kurtarma == 1 { eğer tip != 2 veya req != 1 veya idx != 2 { ver yanlış; } }
-        eğer s.kurtarma == 2 { eğer tip != 2 veya req != 1 veya idx != 130 { ver yanlış; } }
-        s.kurtarma=s.kurtarma+1; s.ctrl_dongu=değil bek; s.faz=0;
+        s.kod=1; s.artik=0;
+        eğer tip == 33 ve req == 255 ve idx == 1 { s.kurtarma=s.kurtarma+1; s.faz=0; }
+        değilse eğer tip == 2 ve req == 1 ve idx == 2 { s.out_halt=yanlış; s.ay_out=0; }
+        değilse eğer tip == 2 ve req == 1 ve idx == 130 { s.in_halt=yanlış; s.ay_in=0; }
+        değilse { ver yanlış; }
+        s.ctrl_dongu=değil bek;
     } değilse {
         eğer ((c>>10)&63) != 1 veya (c&32) == 0 veya oku_le64(s.bellek,ofs) != 131072 { ver yanlış; }
         değişken n: tam64 = oku_le32(s.bellek,ofs+8)&131071; eğer n < 1 veya n > 65536 { ver yanlış; }
+        // Hata ile durmuş uca zil çalınmaz, aygıtın HALT'ı temizlenmeden uç yanıt vermez.
+        // Veri sırası iki tarafta ayrışırsa aygıt paketi sessizce atar.
+        eğer hedef == 5 { eğer s.in_hal == 2 veya s.in_halt veya s.ev_in != s.ay_in { ver yanlış; } s.in_hal=0; s.in_dongu=değil bek; }
+        değilse { eğer s.out_hal == 2 veya s.out_halt veya s.ev_out != s.ay_out { ver yanlış; } s.out_hal=0; s.out_dongu=değil bek; }
         eğer değil bot(s,hedef == 5,n olarak tam32) { ver yanlış; }
-        eğer hedef == 5 { s.in_dongu=değil bek; } değilse { s.out_dongu=değil bek; }
+        eğer s.kod != 1 ve s.kod != 13 { eğer hedef == 5 { s.in_hal=2; } değilse { s.out_hal=2; } }
+        değilse eğer hedef == 5 { s.ev_in=s.ev_in+1; s.ay_in=s.ay_in+1; } değilse { s.ev_out=s.ev_out+1; s.ay_out=s.ay_out+1; }
     }
     eğer s.ariza == 6 { ver doğru; }
-    değişken e: tam32 = 256+s.olay_son*16; değişken ctrl: tam64 = 16777216|(hedef<<16)|32768; eğer s.olay_dongu { ctrl=ctrl|1; }
-    yaz_le64(s.bellek,e,olay); yaz_le32(s.bellek,e+8,16777216); yaz_le32(s.bellek,e+12,ctrl);
-    s.olay_son=s.olay_son+1; eğer s.olay_son == 16 { s.olay_son=0; s.olay_dongu=değil s.olay_dongu; } ver doğru;
+    olay_koy(s,olay,((s.kod olarak tam64)<<24)|(s.artik olarak tam64),16777216|(hedef<<16)|32768); ver doğru;
 }
 genel işlev sahte_depo_yanit(s: &değişken SahteDepo, q: GcIstek) -> GcYanit {
     değişken y: GcYanit = gc_bos();
     eşleş q {
         GcIstek::BellekYaz(a,b) => { eğer a < 65536 veya a > 196608 veya (dizi_boyut(b) olarak tam64) > 196608-a { y.basarili=yanlış; } değilse { değişken i: tam32 = 0; iken i < dizi_boyut(b) { yaz_u8(s.bellek,(a-65536) olarak tam32+i,oku_u8(b,i) olarak tam64); i=i+1; } } }
         GcIstek::BellekOku(a,n) => { eğer a < 65536 veya a > 196608 veya n < 0 veya (n olarak tam64) > 196608-a { y.basarili=yanlış; } değilse { değişken b: Dizi<dtam8> = []; değişken i: tam32 = 0; iken i < n { dizi_ekle(b,dizi_al(s.bellek,(a-65536) olarak tam32+i)); i=i+1; } y.baytlar=b; } }
-        GcIstek::Yaz32(a,v) => { eğer a != 8196 { y.basarili=yanlış; } değilse { y.basarili=zil(s,v); } }
-        GcIstek::Yaz64(a,v) => { eğer a != 4152 veya v != ((65792+(s.olay_son olarak tam64)*16)|8) { y.basarili=yanlış; } değilse { s.ack_sayisi=s.ack_sayisi+1; } }
-        GcIstek::Bekle(us) => { }
+        GcIstek::Yaz32(a,v) => { eğer a == 8192 ve v == 0 { y.basarili=komut_zili(s); } değilse eğer a != 8196 { y.basarili=yanlış; } değilse { y.basarili=zil(s,v); } }
+        GcIstek::Yaz64(a,v) => {
+            // Her onay bir olay ilerler ve üreticiyi geçemez.
+            eğer a != 4152 veya s.onay_son == s.olay_son veya v != ((65792+(((s.onay_son+1)%16) olarak tam64)*16)|8) { y.basarili=yanlış; }
+            değilse { s.onay_son=(s.onay_son+1)%16; s.ack_sayisi=s.ack_sayisi+1; } }
+        GcIstek::Bekle(us) => { s.bekleme=s.bekleme+(us olarak tam64); }
         _ => { y.basarili=yanlış; }
     } ver y;
 }

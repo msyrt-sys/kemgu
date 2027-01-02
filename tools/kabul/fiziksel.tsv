@@ -2,3 +2,5 @@ id	tarih	commit	sonuc	kaynak	olcum
 H5.7	2026-12-20	676478d1	iz	git:676478d1	G6 I219 DHCP ve Spark ping 3/3. Ölçülen dal g6-acpi-atla, imajın commit bilgisi yok.
 H6.1	2026-12-22	48f045ed	iz	otomasyon/chatgpt/CODEX_GOREV_76.md	G6 GOP 1024×768 BGR, satır adımı 4096. Masaüstü karma karşılaştırması yok.
 H5.1	2026-12-28	4e2a0407	iz	belgeler/KEMGU_1.0_Hedefi.md	G6 ağdan açılıyor, KABUK_HAZIR kaydı var. Açılan imajın commit bilgisi yok.
+H5.1	2027-01-01	96c1f910ba695cfff58408d9206da333877b94c0	geçti	g6_uzun/0101_1601/kosu.log:13	G6 PXE açılışı, 16:12:43 KABUK_HAZIR. İmaj kd54 ağacında bu commit ile kuruldu.
+H5.7	2027-01-01	96c1f910ba695cfff58408d9206da333877b94c0	geçti	g6_uzun/0101_1601/kosu.log:20	G6 I219 DHCP 3 ip 10.57.0.12, 16:13:38. Aynı açılış.

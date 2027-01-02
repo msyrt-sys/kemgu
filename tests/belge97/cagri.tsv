@@ -5,9 +5,9 @@ tik			Zamanlayıcı tik sayısı
 pid			Geçerli görev kimliği
 eski_spawn		EL0 giriş adresi	Görev kimliği
 cik	kod	Çıkış kodu, eski görev kipinde yok sayılır	C1 süreç kipinde dönmez
-durum	pid	Görev kimliği	0 canlı, 1 bitmiş veya yok
-eski_dosya_yaz		NUL sonlu ad ve içerik	Yazılan bayt veya eski hata
-eski_dosya_oku		NUL sonlu ad ve 512 baytlık tampon	Okunan bayt veya eski hata
+durum	pid	Görev kimliği	0 canlı, 1 bitmiş (çıkış kodu henüz alınmamış olsa da) veya yok
+eski_dosya_yaz		NUL sonlu ad ve içerik (en çok 511 bayt)	Yazılan bayt veya eski hata. Daha uzun içerik −1 alır ve diske yazılmaz.
+eski_dosya_oku		NUL sonlu ad ve 512 baytlık tampon	Okunan bayt veya eski hata. 511 bayttan uzun dosya −1 alır.
 eski_ag_yolla		Ethernet çerçevesi ve bayt sayısı	Yollanan bayt veya eski hata
 eski_ag_oku		Tampon, bayt kapasitesi	Alınan bayt veya eski hata
 eski_satir_oku		Tampon, bayt kapasitesi	Okunan bayt veya eski hata
@@ -16,8 +16,8 @@ abi_surumu			çekirdek
 ac	yol,kip	Yol, kip	Dosya tanımlayıcısı
 kapat	fd	fd	0
 oku	fd,buf,n	fd, tampon, bayt kapasitesi	Okunan bayt, 0 dosya sonu
-yaz	fd,buf,n	fd, tampon, bayt sayısı	Yazılan bayt
-konumla	fd,ofs,nereden	fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son	Yeni konum
+yaz	fd,buf,n	fd, tampon, bayt sayısı	Yazılan bayt. Boruya 4096 bayta kadar yazı bölünmez, yer açılana dek bekler. Okuyan kalmamışsa −32
+konumla	fd,ofs,nereden	fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son	Yeni konum. Yazma akışında son, akışa yazılan boydur
 bilgi	yol,buf	Yol, 32 baytlık Bilgi tamponu	0
 dizin_oku	fd,buf,n	Dizin fd'si, tampon, bayt kapasitesi	Yazılan bayt, 0 dizin sonu
 olustur_dizin	yol	Yol	0

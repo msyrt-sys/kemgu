@@ -1569,9 +1569,11 @@ uint64_t kdl_os_rastgele(void) {
     return v;
 }
 
-/* [D-838] E4k-A3a: --tahliye döngüsü açılınca 1 (derleyici üretir); elle kurulmuş (bolge = 0) başlık küresel bölgeden büyür. */
-static int kdl_tahliye_etkin = 0;
-void kdl_tahliye_etkinlestir(void) { kdl_tahliye_etkin = 1; }
+/* [D-838] E4k-A3a: --tahliye döngüsü açılınca 1 (derleyici üretir); elle kurulmuş (bolge = 0) başlık küresel bölgeden büyür.
+ * [D-1786] Atomik: her görev kendi döngüsüne girerken yazar. Yalnız 0'dan 1'e döner; arkasında yayımlanan veri yok, sıra gerekmez. */
+static KDL_SAYAC_T kdl_tahliye_acik = 0;
+#define kdl_tahliye_etkin (atomic_load_explicit(&kdl_tahliye_acik, memory_order_relaxed) != 0)
+void kdl_tahliye_etkinlestir(void) { if (!kdl_tahliye_etkin) atomic_store_explicit(&kdl_tahliye_acik, 1, memory_order_relaxed); }
 #define KDL_TAHLIYE_ETKIN_VAR 1
 #include "kdl_dizi.inc"
 
@@ -1634,12 +1636,14 @@ typedef struct {
 
 /* Gorev govdesi — her iki baslatma yolunun ortak cekirdegi. */
 static void kdl_gorev_govde(KdlGorev *g) {
+    kdl_bolge_sahiplen(g->rho);   /* [D-1785] bölgeyi başlatan açtı; bundan sonra yalnız görev ayırır */
     if (g->fn_bare || g->fn_kapanis) {
         if (g->env) g->result = g->fn_kapanis(g->rho, g->env);
         else        g->result = g->fn_bare(g->rho);
     } else {
         g->result = g->f ? g->f() : 0;
     }
+    kdl_bolge_sahipsiz(g->rho);   /* yuvası başka göreve geçebilir; bölge birleştirenindir */
     g->done = 1;
 }
 
@@ -1816,6 +1820,7 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
     /* D-309: yalniz codegen POZITIF confinement kaniti verdiyse serbest birak.
      * Kanit yoksa (rho_serbest==0) eskisi gibi sizdir — guvenli taraf. */
     if ((g->rho_serbest & 5) && g->rho) kdl_bolge_serbest(g->rho);   /* bit 2: tek cikis donus degeri, o da burada skaler */
+    else kdl_bolge_sahiplen(g->rho);
     if (g->rho_serbest & 2) free(g->env);   /* [D-1333] */
     free(g);
     return r;
@@ -1829,6 +1834,7 @@ int64_t kdl_gorev_birlestir_bolge(KdlBolge *rho, KdlGorev *g) {
         gorev_bolge_dolu(g->rho);
         kdl_bolge_ekle(rho ? rho : kdl_global_bolge_al(), g->rho);
     }
+    else kdl_bolge_sahiplen(g->rho);
     if (g->rho_serbest & 2) free(g->env);
     free(g);
     return r;
@@ -3167,9 +3173,9 @@ void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
         if (!yeni) return;                       /* zaten taşındı (paylaşım/döngü) */
         n->bolge = kdl_tahliye_hedef(t);
         d = n;
-    } else if (!kdl_tahliye_ziyaret(t, d)) {
+    } else if ((t->gor || (f && d->boyut > 0)) && !kdl_tahliye_ziyaret(t, d)) {
         return;                                  /* R dışı, zaten ziyaret edildi */
-    }
+    }   /* [D-1957] yaprak ya da boş dizide iş yalnız tamponu taşımaktır, yinelenince bir şey yapmaz: ziyaret kaydı tutulmaz */
     if (!kdl_tahliye_goruntu_ekle(t, d, f)) kdl_panik("tahliye: goruntu buyutulemedi");
     if (d->veri && kdl_tahliye_icerir(t, d->veri)) {
         int yeni = 0;
@@ -3177,6 +3183,12 @@ void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
                                    (uint64_t)d->kapasite * (uint64_t)d->eleman_byte, &yeni);
         if (!v) kdl_panik("tahliye: dizi tamponu kopyalanamadi");
         d->veri = v;
+    }
+    if (f == kdl_tahliye_metin) {
+        /* [D-1957] Metin yapraktır: iş listesi ve eleman başına üç çağrı gerekmez. Görüntü kipinde R yoktur, taşınacak da. */
+        unsigned char *e = (unsigned char *)d->veri;
+        if (!t->gor) for (int32_t i = 0; i < d->boyut; i++) kdl_tahliye_metin(t, e + (size_t)i * (size_t)d->eleman_byte);
+        return;
     }
     if (f && d->boyut > 0 && !kdl_tahliye_is_ekle(t, f, d))
         kdl_panik("tahliye: is listesi buyutulemedi");
@@ -3197,6 +3209,7 @@ void *kdl_tahliye_goruntu_al(KdlTahliye *t, KdlBolge *b) {
 }
 void kdl_tahliye_goruntu_yuru(KdlTahliye *t, const void *gp) {
     const KdlGoruntu *g = (const KdlGoruntu *)gp;
+    if (g) kdl_tahliye_ziyaret_ayir(t, g->say / 4);
     for (uint64_t i = 0; g && i < g->say; i++) {
         void *d = g->oge[i].dizi;
         kdl_tahliye_dizi(t, &d, g->oge[i].f);

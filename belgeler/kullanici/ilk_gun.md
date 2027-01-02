@@ -120,7 +120,8 @@ Menüden **Dosyalar** uygulamasını aç. Oklarla bir klasör seçip **Enter** t
 Bir dosya seç. Kopyalamak için **F5**, taşımak için **F6** kullan.
 “Kopyala hedefi:” veya “Taşı hedefi:” alanına yeni adı yaz.
 Başka klasöre kopyalıyorsan klasörü ve dosya adını birlikte yaz.
-Önce kopyayı açıp kontrol et. Dosya kopyalamak için metin panosu kullanılmaz.
+Önce kopyayı açıp kontrol et. Tek bir dosyayı **Ctrl+C** ile alıp
+başka klasörde **Ctrl+V** ile de yapıştırabilirsin. Klasörler için **F5** gerekir.
 
 Kurulu sistemde **Delete** çöpe taşıma onayı ister. **F7** ile çöpü aç,
 dosyayı seçip **F8** ile geri al. **F7** ile klasöre dön.

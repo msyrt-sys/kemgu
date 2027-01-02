@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 kip=${1:-kesif}
 if ! command -v qemu-system-x86_64 >/dev/null || [[ ! -f /usr/share/OVMF/OVMF_CODE_4M.fd ]]; then
-    echo "ATLANDI (SMP için QEMU x86 veya OVMF yok)"
+    echo "ATLANDI (SMP için QEMU x86 veya OVMF yok): bm_x86_smp"
     exit 0
 fi
 source test/calisma_dizini.sh

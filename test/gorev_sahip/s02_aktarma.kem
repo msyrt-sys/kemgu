@@ -1,0 +1,52 @@
+// [D-1785] Dizi bir görevden ötekine geçer, orada büyür, birleştirmeyle ana iş parçacığına döner, orada da büyür; gönderen görev bu sırada
+// kendi bölgesinden ayırmayı sürdürür. Yapı alanındaki dizi, `dizi_kapasite_ayarla`, metin öğesi ve alınan metne ekleme aynı yoldan geçer.
+yapı Paket { ad: metin; d: Dizi<tam64>; m: Dizi<metin>; }
+işlev uret(k: gönderen<Dizi<Paket>>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        kanal_gönder(k, [Paket { ad: metin_birlestir("p", tam_metin(i olarak tam64)), d: [i olarak tam64], m: ["a"] }]);
+        i = i + 1;
+    }
+    ver i;
+}
+işlev ilerlet(a: alan<Dizi<Paket>>, i: tam64) -> Dizi<Paket> {
+    değişken q = kanal_al(a);
+    değişken j = 0;
+    iken j < 6 { dizi_ekle(q[0].d, i); dizi_ekle(q[0].m, metin_birlestir("b", "c")); j = j + 1; }
+    dizi_ekle(q, Paket { ad: "y", d: [i, i], m: [] });
+    ver q;
+}
+işlev denetle(q: Dizi<Paket>, i: tam64) -> tam32 {
+    değişken bozuk = 0;
+    değişken j = 0;
+    dizi_kapasite_ayarla(q[1].d, 9);
+    iken j < 12 { dizi_ekle(q[0].d, i); dizi_ekle(q[1].d, i); j = j + 1; }
+    eğer dizi_boyut(q[0].d) + dizi_boyut(q[1].d) != 33 { bozuk = bozuk + 1; }
+    için p: q { için x: p.d { eğer x != i { bozuk = bozuk + 1; } } }
+    için s: q[0].m { eğer metin_uzunluk(s) > 2 { bozuk = bozuk + 1; } }
+    değişken t = q[0].ad;
+    j = 0;
+    iken j < 5 { t = metin_birlestir(t, "x"); j = j + 1; }
+    eğer metin_esit(t, metin_birlestir(metin_birlestir("p", tam_metin(i)), "xxxxx")) == yanlış { bozuk = bozuk + 1; }
+    ver bozuk;
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<Paket>> = kanal_oluştur(64);
+    değişken bozuk = 0;
+    eşleş görev_başlat(|| uret(gönderen(k), 400)) {
+        tamam(g1) => {
+            değişken i: tam64 = 0;
+            iken i < 400 {
+                eşleş görev_başlat(|| ilerlet(alan(k), i)) {
+                    tamam(g2) => { bozuk = bozuk + denetle(görev_birleştir(g2), i); }
+                    hata(x) => { bozuk = bozuk + 1; }
+                }
+                i = i + 1;
+            }
+            bozuk = bozuk + görev_birleştir(g1) - 400;
+        }
+        hata(x) => { ver 1; }
+    }
+    eğer bozuk != 0 { ver 2; }
+    ver 42;
+}

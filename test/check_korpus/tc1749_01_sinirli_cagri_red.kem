@@ -1,0 +1,43 @@
+// [D-1749] `x: X` (X: O) üzerinden çağrılan metodun istekleri X'i somutlayan çağrıda sorulur: T001 21-27, 34, 37, 40; T003 28; CT003 29; V001 42.
+özellik O {
+    işlev e<P>(&kendin, a: P, b: tam64) -> P;
+    işlev iki<P>(&kendin, a: P) -> P;
+    işlev es<P>(&kendin, a: P) -> mantıksal;
+    işlev v<P>(&kendin, a: P) -> P { ver kendin.e(a, 8589934592); }
+}
+yapı S { n: tam32; }   yapı R { n: tam32; }   yapı K<X> { x: X; }
+uygula O için S { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } işlev iki<P>(&kendin, a: P) -> P { ver a + a; } işlev es<P>(&kendin, a: P) -> mantıksal { ver a == a; } }
+uygula O için R { işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a; } işlev iki<P>(&kendin, a: P) -> P { ver a; } işlev es<P>(&kendin, a: P) -> mantıksal { ver doğru; } }
+uygula<X: O> K<X> { işlev m(&kendin) -> tam32 { ver kendin.x.e(5 olarak tam32, 1); } }
+işlev f<X: O>(x: &X) -> tam32 { ver x.e(5 olarak tam32, 8589934592); }
+işlev fv<X: O>(x: &X) -> tam32 { ver x.v(5 olarak tam32); }
+işlev fq<X: O, Q>(x: &X, q: Q) -> Q { ver x.e(q, 1); }
+işlev ust<Z, Y: O>(z: Z, y: &Y) -> Z { ver fq(y, z); }
+işlev oz<X: O>(x: &X, n: tam32) -> tam32 { eğer n > 0 { ver oz(x, n - 1); } ver x.e(n, 1); }
+işlev dz<X: O>(xs: Dizi<X>) -> tam32 { için x: xs { ver x.e(5 olarak tam32, 1); } ver 0; }
+işlev fm<X: O>(x: &X) -> metin { ver x.iki("a"); }
+işlev fg<X: O>(x: &X, k: sabitsüre<tam32>) -> mantıksal { ver x.es(k); }
+işlev main() -> tam32 { değişken s = S { n: 1 }; değişken r = R { n: 1 }; değişken g: sabitsüre<tam32> = sabitsüre_olustur(5); değişken b: tam64 = 1;
+    değişken a1 = f(&s);
+    değişken a2 = fv(&s);
+    değişken a3 = fq(&s, 5 olarak tam32);
+    değişken a4 = ust(5 olarak tam32, &s);
+    değişken a5 = oz(&s, 3);
+    değişken a6 = dz([S { n: 1 }]);
+    değişken a7 = K { x: S { n: 1 } }.m();
+    değişken a8 = fm(&s);
+    değişken a9 = fg(&s, g);
+    ver 0;
+}
+yapı Y<U> { u: U; }   özellik Z { işlev c(&kendin) -> tam64; }   uygula<U> Z için Y<U> { işlev c(&kendin) -> tam64 { değişken t: tam64 = 1; ver kendin.u + t; } }
+işlev fz<X: Z>(x: &X) -> tam64 { ver x.c(); }
+işlev f1(y: &Y<tam32>) -> tam64 { ver fz(y); }   işlev f2(y: &Y<tam64>) -> tam64 { ver fz(y); }
+özellik Cv<T> { işlev ce<T>(&kendin, a: T, b: tam64) -> T; işlev cv(&kendin, x: T) -> T { ver kendin.cw(x); } işlev cw(&kendin, x: T) -> T { ver kendin.ce(x, 8589934592); } }
+uygula Cv<tam32> için S { işlev ce<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } }   uygula Cv<tam64> için R { işlev ce<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } }
+işlev g1(s: &S) -> tam32 { ver s.cv(5); }   işlev g2(r: &R) -> tam64 { ver r.cv(5); }
+özellik V { işlev sr<P>(&kendin, a: P) -> tam32; }   uygula V için S { işlev sr<P>(&kendin, a: P) -> tam32 { değişken x: vektör<P, 4> = vektor_doldur(a); ver 1; } }
+özellik Cw<T> { işlev cc(&kendin) -> T; işlev w(&kendin) -> tam64 { değişken t: tam64 = 1; ver kendin.cc() + t; } }   uygula<U> Cw<U> için Y<U> { işlev cc(&kendin) -> U { ver kendin.u; } }
+işlev fw<X: Cw>(x: &X) -> tam64 { ver x.w(); }   işlev w1(y: &Y<tam32>) -> tam64 { ver fw(y); }   işlev w2(y: &Y<tam64>) -> tam64 { ver fw(y); }
+işlev sv<X: V, Q>(x: &X, q: Q) -> tam32 { ver x.sr(q); }
+işlev h1(s: &S) -> tam32 { ver sv(s, "ab"); }   işlev h2(s: &S) -> tam32 { ver sv(s, 3); }
+işlev iyi(r: &R, s: &S) -> tam32 { değişken t: tam64 = fq(s, 5 olarak tam64) + ust(5 olarak tam64, s); değişken m: metin = fm(r); ver f(r) + fv(r) + fq(r, 5 olarak tam32) + ust(5 olarak tam32, r) + oz(r, 3) + dz([R { n: 1 }]) + K { x: R { n: 1 } }.m(); }

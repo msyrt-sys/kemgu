@@ -1,0 +1,34 @@
+// BEKLENEN: OK ÇIKIŞ 42
+// [BULGU-1 / d] `için` koleksiyon ifadesi (`a[k.koy()]`) `bk_kapi`'den geçirilmiyor:
+// `k.koy()` döngü bölgesinden ayırdığı metni `k.ad`'a yazar, döngü bitince bölge serbest kalır.
+yapı K { ad: metin; n: tam32; }
+uygula K {
+    işlev koy(&değişken kendin) -> tam32 {
+        kendin.ad = metin_birlestir("GIZLI_METIN_P01_", tam_metin(42 olarak tam64));
+        kendin.n = kendin.n + 1;
+        ver 0;
+    }
+}
+işlev kirlet(n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken t: tam32 = 0;
+    iken i < n {
+        değişken s: metin = metin_birlestir("XXXXXXXXXXXXXXXX", tam_metin((10 + (i % 89)) olarak tam64));
+        t = (t + metin_uzunluk(s)) % 1000;
+        i = i + 1;
+    }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<Dizi<tam32>> = [[1, 2, 3, 4, 5]];
+    değişken k: K = K { ad: "ilk", n: 0 };
+    değişken top: tam32 = 0;
+    için x: a[k.koy()] {
+        değişken cop: metin = metin_birlestir("tur_copu_0123456789_", tam_metin(x olarak tam64));
+        top = top + metin_uzunluk(cop);
+    }
+    değişken kr: tam32 = kirlet(4000);
+    eğer (kr < 0) veya (top <= 0) veya (k.n != 1) { ver 3; }
+    eğer metin_esit(k.ad, "GIZLI_METIN_P01_42") == yanlış { ver 3; }
+    ver 42;
+}

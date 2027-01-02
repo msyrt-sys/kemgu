@@ -80,7 +80,7 @@ def uret(kok, ikili, hedef, cikti):
             subprocess.run(["opt", "-passes=verify", "-disable-output", ir], check=True)
             print("opt doğruladı", hedef)
         else:
-            print("ATLANDI: opt yok", hedef)
+            print("ATLANDI (opt yok): tohum IR doğrulaması", hedef)
     cikti.mkdir(parents=True, exist_ok=True)
     yol = cikti / f"codegen.{hedef}.ll"
     yol.write_bytes(veri)
@@ -160,7 +160,7 @@ def main():
                 uret(Path(td), a.derleyici.resolve(), hedef, a.cikti)
     else:
         if not shutil.which("clang") or not shutil.which("git"):
-            print("ATLANDI: tohum provası için clang ve git gerekli")
+            print("ATLANDI (clang veya git yok): tohum provası")
             return
         with gecici() as td, gecici() as temiz:
             ikili = Path("build/codegen" + (".exe" if os.name == "nt" else ""))

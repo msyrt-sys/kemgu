@@ -112,6 +112,7 @@ işlev rx_bayt(b: Dizi<tam8>, i: tam32) -> tam32 { ver (b[i] olarak tam32) & 255
 
 // `i` konumundaki kod noktasının BAYT uzunluğu. Eksik ya da bozuk dizi tek bayttır: eşleşme metnin dışına taşmaz.
 işlev rx_cp_uzunluk(b: Dizi<tam8>, i: tam32) -> tam32 {
+    eğer b[i] >= 0 { ver 1; }                 // ASCII
     değişken b0: tam32 = rx_bayt(b, i);
     değişken u: tam32 = 1;
     eğer b0 >= 194 { u = 2; }
@@ -720,18 +721,14 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
 
 // Sınıf eşleşmesi (ters çevirme dâhil).
 işlev rx_sinif_eslesir(r: &değişken Regex, idx: tam32, c: tam32) -> mantıksal {
-    değişken bas: tam32 = dizi_al(r.cls_bas, idx);
-    değişken adet: tam32 = dizi_al(r.cls_adet, idx);
-    değişken bulundu: mantıksal = yanlış;
-    değişken i: tam32 = 0;
-    iken i < adet {
-        eğer c >= dizi_al(r.cr_alt, bas + i) ve c <= dizi_al(r.cr_ust, bas + i) {
-            bulundu = doğru;
-        }
+    değişken i: tam32 = r.cls_bas[idx];
+    değişken son: tam32 = i + r.cls_adet[idx];
+    değişken ters: mantıksal = r.cls_ters[idx] == 1;
+    iken i < son {
+        eğer c >= r.cr_alt[i] ve c <= r.cr_ust[i] { ver değil ters; }
         i = i + 1;
     }
-    eğer dizi_al(r.cls_ters, idx) == 1 { ver bulundu == yanlış; }
-    ver bulundu;
+    ver ters;
 }
 
 // Arama tamponları: bir çağrı (`tum_bul` ve `degistir`de bütün aramalar) boyunca yeniden kullanılır.

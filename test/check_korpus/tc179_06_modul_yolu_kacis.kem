@@ -1,4 +1,4 @@
-// [D-1269] `modül::işlev` çağrısında `&n` sonuçla dönebilir sayılır: `iyi` geçerli ama temkinli G006 alır (G286 açık).
+// [D-1269, D-1895] `modül::işlev` çağrısı çağrılanın imzasından sorulur: `iyi` geçerlidir.
 // `n`nin adresi `v` ile ya da çağrılan kapanışla dönüyorsa G006 zorunludur.
 yapı N { x: tam64; }
 yapı H { r: &N; }

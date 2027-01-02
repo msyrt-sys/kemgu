@@ -1,0 +1,90 @@
+// Beklenen: 42. Tahliye yürüyücüsü göstericisiz yükün yerleşimini de ayırt etmeli (G759).
+// `sonuç<seçimlik<kesirli64>, H>` ile `sonuç<tam64, H>` aynı yürüyücüyü paylaşınca ikincinin
+// dizisi yanlış adreste aranır: taşınmaz, eski bölge serbest kalınca okunan bellek başkasınındır.
+yapı Genis { x: sonuç<seçimlik<kesirli64>, Dizi<tam64>>; }
+yapı Dar { x: sonuç<tam64, Dizi<tam64>>; }
+yapı Kucuk { x: sonuç<tam8, metin>; }
+yapı Cift { x: sonuç<vektör<kesirli32, 8>, metin>; }
+// İç sonucun hata yükü göstericisizdir, dıştaki yükün yerini yine de belirler.
+yapı IcDar { x: sonuç<sonuç<metin, tam8>, metin>; }
+yapı IcGenis { x: sonuç<sonuç<metin, seçimlik<seçimlik<kesirli64>>>, metin>; }
+
+işlev dizi_kur(n: tam32) -> Dizi<tam64> {
+    değişken d: Dizi<tam64> = [];
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(d, (i olarak tam64) * 3); i = i + 1; }
+    ver d;
+}
+işlev dizi_dogru(d: Dizi<tam64>) -> mantıksal {
+    eğer dizi_boyut(d) != 9 { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < 9 { eğer d[i] != (i olarak tam64) * 3 { ver yanlış; } i = i + 1; }
+    ver doğru;
+}
+işlev ad_kur(n: tam32) -> metin { ver metin_birlestir("canlı veriyi büyüten uzunca bir ad, tahliye eşiğini aşsın diye burada: ", tam_metin(n olarak tam64)); }
+
+// Değer döngünün içinde kurulur (döngü bölgesine düşsün) ve sonraki bütün tahliyelerden sonra aynı kalmalı.
+işlev genis(tur: tam32) -> tam32 {
+    değişken a: Genis = Genis { x: hata(dizi_kur(9)) };
+    değişken birikim: Dizi<metin> = [];
+    değişken t: tam32 = 0;
+    iken doğru {
+        t = t + 1;
+        eğer t % 4000 == 5 { a.x = hata(dizi_kur(9)); }
+        dizi_ekle(birikim, ad_kur(t));
+        değişken cop: Dizi<tam64> = dizi_kur(20);
+        eşleş a.x { tamam(_) => { ver 1; } hata(h) => { eğer değil dizi_dogru(h) { ver 2; } } }
+        eğer t + dizi_boyut(cop) >= tur { ver 0; }
+    }
+}
+işlev dar(tur: tam32) -> tam32 {
+    değişken a: Dar = Dar { x: hata(dizi_kur(9)) };
+    değişken birikim: Dizi<metin> = [];
+    değişken t: tam32 = 0;
+    iken doğru {
+        t = t + 1;
+        eğer t % 4000 == 5 { a.x = hata(dizi_kur(9)); }
+        dizi_ekle(birikim, ad_kur(t));
+        değişken cop: Dizi<tam64> = dizi_kur(20);
+        eşleş a.x { tamam(_) => { ver 3; } hata(h) => { eğer değil dizi_dogru(h) { ver 4; } } }
+        eğer t + dizi_boyut(cop) >= tur { ver 0; }
+    }
+}
+işlev metinler(tur: tam32) -> tam32 {
+    değişken v: vektör<kesirli32, 8> = vektor_doldur(1.5);
+    değişken c: Cift = Cift { x: hata(ad_kur(1)) };
+    değişken c2: Cift = Cift { x: tamam(v) };
+    değişken k: Kucuk = Kucuk { x: hata(ad_kur(2)) };
+    değişken g: IcGenis = IcGenis { x: hata(ad_kur(3)) };
+    değişken d: IcDar = IcDar { x: hata(ad_kur(4)) };
+    değişken g2: IcGenis = IcGenis { x: tamam(tamam(ad_kur(5))) };
+    değişken d2: IcDar = IcDar { x: tamam(tamam(ad_kur(6))) };
+    değişken birikim: Dizi<metin> = [];
+    değişken t: tam32 = 0;
+    iken doğru {
+        t = t + 1;
+        eğer t % 4000 == 5 {
+            c.x = hata(ad_kur(1)); k.x = hata(ad_kur(2)); g.x = hata(ad_kur(3)); d.x = hata(ad_kur(4));
+            g2.x = tamam(tamam(ad_kur(5))); d2.x = tamam(tamam(ad_kur(6)));
+        }
+        dizi_ekle(birikim, ad_kur(t));
+        değişken cop: Dizi<tam64> = dizi_kur(20);
+        eşleş c.x { tamam(_) => { ver 5; } hata(m) => { eğer m != "canlı veriyi büyüten uzunca bir ad, tahliye eşiğini aşsın diye burada: 1" { ver 6; } } }
+        eşleş k.x { tamam(_) => { ver 7; } hata(m) => { eğer m != "canlı veriyi büyüten uzunca bir ad, tahliye eşiğini aşsın diye burada: 2" { ver 8; } } }
+        eşleş g.x { tamam(_) => { ver 9; } hata(m) => { eğer m != "canlı veriyi büyüten uzunca bir ad, tahliye eşiğini aşsın diye burada: 3" { ver 10; } } }
+        eşleş d.x { tamam(_) => { ver 11; } hata(m) => { eğer m != "canlı veriyi büyüten uzunca bir ad, tahliye eşiğini aşsın diye burada: 4" { ver 12; } } }
+        eşleş g2.x { tamam(i) => { eşleş i { tamam(m) => { eğer m != "canlı veriyi büyüten uzunca bir ad, tahliye eşiğini aşsın diye burada: 5" { ver 13; } } hata(_) => { ver 14; } } } hata(_) => { ver 15; } }
+        eşleş d2.x { tamam(i) => { eşleş i { tamam(m) => { eğer m != "canlı veriyi büyüten uzunca bir ad, tahliye eşiğini aşsın diye burada: 6" { ver 16; } } hata(_) => { ver 17; } } } hata(_) => { ver 18; } }
+        eşleş c2.x { tamam(_) => { } hata(_) => { ver 19; } }
+        eğer t + dizi_boyut(cop) >= tur { ver 0; }
+    }
+}
+işlev main() -> tam32 {
+    değişken r: tam32 = genis(9000);
+    eğer r != 0 { ver r; }
+    r = dar(9000);
+    eğer r != 0 { ver r; }
+    r = metinler(9000);
+    eğer r != 0 { ver r; }
+    ver 42;
+}

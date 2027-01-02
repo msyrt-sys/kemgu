@@ -37,7 +37,8 @@ def atlananlar(ad, kod):
     if not bloklar or fiziksel.count("```") != 2*len(bloklar):
         raise ValueError("Fiziksel komut işaretsiz veya eksik")
     paketler = [kod[ad, "paket"], tarif()["sanal", "paket"]]
-    print("ATLANDI yönetici", len(paketler), [k.split()[0] for k in paketler],
+    # Bu komutlar gerçek aygıt ister. Kapının kapsamında değiller, ortam eksikliği de değil (H8.3).
+    print("KAPSAM DIŞI yönetici", len(paketler), [k.split()[0] for k in paketler],
           "gerçek aygıt", len(bloklar), [k for k, _ in bloklar], flush=True)
 
 

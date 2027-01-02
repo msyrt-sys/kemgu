@@ -160,17 +160,93 @@ def yazma_toplami(w, esp, veri, hazir=None):
     return toplam
 
 
-def kes(w, esp, veri, sira, hedef, *, hazir=None, sil=False):
-    if hazir is None:
-        alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
-        part = usb[1]
-        makine = {}
-        aygit,etiket = 'dusb','USB'
+YABANCI = bytes((i*7+i//509)&255 for i in range(5000))
+
+
+def yabanci_dosya(part):
+    """Kesintiden sonra diski takan başka bir bilgisayar kök dizine TEZ.DOC yazar.
+    Linux gibi birinci FAT'a güvenir, değiştirdiği sektörü iki kopyaya da yazar."""
+    b = bytearray(part.read())
+    ayr, = struct.unpack_from('<H', b, 14)
+    fs, = struct.unpack_from('<I', b, 36)
+    kok, = struct.unpack_from('<I', b, 44)
+    boy = b[13]*512
+    alan = lambda k: (ayr+2*fs)*512+(k-2)*boy
+    fat = lambda k: struct.unpack_from('<I', b, ayr*512+k*4)[0] & 0xfffffff
+    gerek = -(-len(YABANCI)//boy)
+    bos = [k for k in range(2, (len(b)-alan(2))//boy+2) if not fat(k)][:gerek]
+    for k, n in zip(bos, [*bos[1:], 0xfffffff]):
+        struct.pack_into('<I', b, ayr*512+k*4, n)
+    for sektor in {k//128 for k in bos}:
+        i = (ayr+sektor)*512
+        b[i+fs*512:i+(fs+1)*512] = b[i:i+512]
+    for i, k in enumerate(bos):
+        parca = YABANCI[i*boy:(i+1)*boy]
+        b[alan(k):alan(k)+len(parca)] = parca
+    while fat(kok) < 0xffffff8:
+        kok = fat(kok)
+    yer = next(i for i in range(alan(kok), alan(kok)+boy, 32) if not b[i])
+    kayit = bytearray(b'TEZ     DOC'+bytes(21))
+    kayit[11] = 32
+    struct.pack_into('<H', kayit, 20, bos[0] >> 16)
+    struct.pack_into('<HHHI', kayit, 22, 0, (2026-1980)*512+33, bos[0] & 65535, len(YABANCI))
+    b[yer:yer+32] = kayit
+    n, = struct.unpack_from('<I', b, 512+488)
+    struct.pack_into('<II', b, 512+488, n-gerek, bos[-1]+1)
+    return b
+
+
+def yabanci_yerinde(part):
+    """Günlüğün hedeflerine değmeyen yazı: var olan dosyanın baytları yerinde değişir."""
+    b = bytearray(part.read())
+    assert b.count(KORU) == 1
+    i = b.index(KORU)
+    b[i:i+len(KORU)] = YERINDE
+    return b
+
+
+YERINDE = KORU.replace(b'korunur', b'DEGISTI')
+
+
+def yabanci(w, esp, veri, sira, yazici):
+    """Günlük etkinken kesilen diske başka bir sistem yazar. Günlük onu geri almamalı."""
+    alt,usb,nvme,sata = imajlar(w,esp,veri,f'y{sira}.')
+    part = usb[1]
+    kesinti(alt,usb,nvme,sata,part,sira,None,{},'dusb','USB')
+    yeni = yazici(part)
+    with part.disk.open('r+b') as disk:
+        disk.seek(part.start*512)
+        disk.write(yeni)
+    catisma = yazici is yabanci_dosya
+    with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI) as (q,p,seri):
+        c = SurecConsole(alt,q,p,seri,disk='USB')
+        if catisma:
+            c.run('cat /ev/notlar/kardeş.txt',KORU)
+        else:
+            c.run('cat /ev/notlar/kardeş.txt',YERINDE)
+            c.run('sync')
+        c.shutdown()
+    kayit = seri.read_bytes()
+    uygulanmadi = b'FAT32 GUNLUK UYGULANMADI: disk kesintiden sonra degismis\n' in kayit
+    onarildi = b'FAT32 GUNLUK ONARILDI\n' in kayit
+    assert (uygulanmadi, onarildi) == (catisma, not catisma), (sira, kayit[-2000:])
+    son = part.read()
+    if catisma:
+        # Günlük başlığından başka tek bayt değişmedi. Kirli bit denetim bekler.
+        assert durum(part)[::2] == (1, 2), durum(part)
+        fark = {i//512 for i in range(0, len(yeni), 512) if yeni[i:i+512] != son[i:i+512]}
+        assert fark == {8}, sorted(fark)[:20]
     else:
-        alt,usb,nvme,sata,part = hazir(sira)
-        makine = {'acilis':'nvme','xhci':False,'klavye':'ps2'}
-        aygit,etiket = 'dnvme','NVMe'
-    once = sha256(usb[0].read()).hexdigest()
+        fsck(alt, part, f'guckes-yabanci-{sira}')
+        fat = Fat(son)
+        assert fat.get('/NOTLAR/kardeş.txt') == YERINDE
+        assert fat.get('/NOTLAR/'+DOSYA) in (ESKI, SON)
+        fat.verify_info()
+    shutil.rmtree(alt)
+    print(f'GÜÇ KES yabancı yazı: {yazici.__name__}, günlük {"uygulanmadı" if catisma else "uygulandı"}',flush=True)
+
+
+def kesinti(alt,usb,nvme,sata,part,sira,hedef,makine,aygit,etiket):
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
         c = SurecConsole(alt,q,p,seri,disk=etiket)
         # İlk istekler toplu bitebilir. Hedef alt sınırdır, kesildiği
@@ -199,6 +275,21 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None, sil=False):
         yazma_suruyor(seri, konum, sira, hedef, alinan[0])
         p.kill()
         assert p.wait(timeout=5) == -signal.SIGKILL, (sira,hedef)
+    return alinan
+
+
+def kes(w, esp, veri, sira, hedef, *, hazir=None, sil=False):
+    if hazir is None:
+        alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
+        part = usb[1]
+        makine = {}
+        aygit,etiket = 'dusb','USB'
+    else:
+        alt,usb,nvme,sata,part = hazir(sira)
+        makine = {'acilis':'nvme','xhci':False,'klavye':'ps2'}
+        aygit,etiket = 'dnvme','NVMe'
+    once = sha256(usb[0].read()).hexdigest()
+    alinan = kesinti(alt,usb,nvme,sata,part,sira,hedef,makine,aygit,etiket)
     kirli, ayna, gunluk = durum(part)
     if hedef is None:
         assert gunluk == 1 and not ayna, (sira, alinan, gunluk, ayna)
@@ -327,6 +418,8 @@ def kos(w, hedefler):
         # Bu ek kesim, ayrışmayı QEMU'nun gerçek imaj baytlarından gördüğünde tetiklenir.
         kes(w,esp,veri,len(noktalar)+1,None)
         noktalar.append(None)
+        for i,yazici in enumerate((yabanci_dosya,yabanci_yerinde),1):
+            yabanci(w,esp,veri,i,yazici)
     print(f'GÜÇ KES OK {len(noktalar)} SIGKILL, tohum={TOHUM}, {time.monotonic()-bas:.3f}s',flush=True)
 
 
@@ -337,6 +430,7 @@ if __name__ == '__main__':
     secim.add_argument('--hedef',type=int,action='append')
     secim.add_argument('--ayna-kes',action='store_true')
     secim.add_argument('--ilk-baslik',action='store_true')
+    secim.add_argument('--yabanci',action='store_true',help='Kesintiden sonra başka sistem yazar')
     secim.add_argument('--adet',type=int,help='Uzun koşu: bu kadar tohumlu kesinti')
     parser.add_argument('--tohum',type=int,default=TOHUM)
     parser.add_argument('--isci',type=int,default=isci_sayisi())
@@ -344,6 +438,9 @@ if __name__ == '__main__':
     w=a.dizin.resolve()
     if a.ilk_baslik:
         ilk_baslik(w,*kaynaklar(w))
+    elif a.yabanci:
+        for i,yazici in enumerate((yabanci_dosya,yabanci_yerinde),1):
+            yabanci(w,*kaynaklar(w),i,yazici)
     elif a.adet:
         uzun(w,a.adet,a.tohum,a.isci)
     else:

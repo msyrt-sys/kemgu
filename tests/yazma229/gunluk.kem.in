@@ -39,3 +39,7 @@ işlev pc_yaz(iz: DosyaTutamacı,b: Fat32Bpb,p: Dizi<FatDegisiklik>,t: tam64) ->
     değişken a: BlokDonanim=BlokDonanim {iz:iz,toplu:t%3!=0};
     eşleş kd_yaz_uygula(&değişken a,&değişken k,p,t%7==0) { hata(e)=>{ver yanlış;} tamam(v)=>{ver v;} }
 }
+// Eski içerik özeti başlığın boş alanıdır, fat32_gunluk_test ölçer. Burada
+// yazılmaz, böylece kalan bütün yazımlar taban iziyle bayt bayt karşılaşır.
+işlev bd_oku(a: &değişken BlokDonanim,lba: tam64) -> sonuç<Dizi<dtam8>,metin> { ver tamam([]); }
+işlev fat_gunluk_eski(h: Dizi<dtam8>,bp: Fat32Bpb,i: tam32,eski: Dizi<dtam8>) { }

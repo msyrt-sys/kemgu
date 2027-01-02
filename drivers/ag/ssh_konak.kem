@@ -1,8 +1,9 @@
 // Uç kimliği, OpenSSH known_hosts satırı ve SHA-256 parmak izi.
-kullan drivers::ag::ssh::{ ssh_metin, ssh_aralik, ssh_dort_oku };
+kullan drivers::ag::ssh::{ SshOkuyucu, ssh_metin, ssh_aralik, ssh_dort_oku, ssh_dize_al };
 kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ozet, ssh_ifsa_bayt };
+kullan drivers::ag::ssh_konak_ozet::{ ssh_konak_hmac };
 kullan drivers::ortak::bayt::{ oku_u8, imza_esit };
-kullan drivers::uygulama::ozet::{ ozet_b64_kodla };
+kullan drivers::uygulama::ozet::{ ozet_b64_kodla, ozet_b64_coz };
 
 genel işlev ssh_konak_gecerli(ad: metin) -> mantıksal {
     değişken n: tam32=metin_uzunluk(ad);
@@ -58,27 +59,169 @@ işlev ssh_konak_son(b: Dizi<dtam8>, bas: tam32) -> tam32 {
     ver bas;
 }
 
-// Sonuç 0: yeni uç, 1: eşleşme, -1: çelişen/kusurlu kayıt.
-genel işlev ssh_konak_kayit(b: Dizi<dtam8>, etiket: metin, anahtar: Dizi<dtam8>) -> tam32 {
-    değişken beklenti: Dizi<dtam8> =ssh_konak_satiri(etiket,anahtar);
-    değişken boy: tam32=dizi_boyut(beklenti)-1;
-    değişken gez: tam32=0;
-    değişken bulunan: tam32=0;
-    değişken ad_boy: tam32=metin_uzunluk(etiket);
-    iken gez<dizi_boyut(b) {
-        değişken son: tam32=ssh_konak_son(b,gez);
-        eğer imza_esit(b,gez,etiket) ve
-            (gez+ad_boy==son veya oku_u8(b,gez+ad_boy)==32 veya oku_u8(b,gez+ad_boy)==9) {
-            eğer son-gez<boy { ver -1; }
-            değişken i: tam32=0;
-            iken i<boy {
-                eğer oku_u8(b,gez+i)!=oku_u8(beklenti,i) { ver -1; }
-                i=i+1;
-            }
-            eğer gez+boy<son ve oku_u8(b,gez+boy)!=13 ve oku_u8(b,gez+boy)!=32 { ver -1; }
-            bulunan=1;
-        }
-        gez=son+1;
+işlev ssh_konak_bosluk(c: tam32) -> mantıksal { ver c==32 veya c==9 veya c==13; }
+
+// Satırın sıradaki alanı: boşluklar atlanır, konum alanın sonuna ilerler.
+işlev ssh_konak_alan(r: &değişken SshOkuyucu, son: tam32) -> Dizi<dtam8> {
+    iken r.konum<son ve ssh_konak_bosluk(oku_u8(r.b,r.konum)) { r.konum=r.konum+1; }
+    değişken bas: tam32=r.konum;
+    iken r.konum<son ve değil ssh_konak_bosluk(oku_u8(r.b,r.konum)) { r.konum=r.konum+1; }
+    ver ssh_aralik(r.b,bas,r.konum-bas);
+}
+
+işlev ssh_konak_kucuk(c: tam32) -> tam32 {
+    eğer c>=65 ve c<=90 { ver c+32; }
+    ver c;
+}
+
+// b[bas..son) deseni adın bütününe uyar mı? `*` sıfır ya da çok, `?` tek karakterdir. Ad küçük harflidir.
+işlev ssh_konak_desen(b: Dizi<dtam8>, bas: tam32, son: tam32, ad: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(ad);
+    değişken i: tam32=bas;
+    değişken j: tam32=0;
+    değişken yildiz: tam32=-1;
+    değişken donus: tam32=0;
+    iken j<n {
+        değişken c: tam32=-1;
+        eğer i<son { c=ssh_konak_kucuk(oku_u8(b,i)); }
+        eğer c==42 { yildiz=i; donus=j; i=i+1; }
+        değilse eğer c==63 veya c==(metin_bayt(ad,j) olarak tam32) { i=i+1; j=j+1; }
+        değilse eğer yildiz>=0 { donus=donus+1; j=donus; i=yildiz+1; }
+        değilse { ver yanlış; }
     }
-    ver bulunan;
+    iken i<son ve oku_u8(b,i)==42 { i=i+1; }
+    ver i==son;
+}
+
+// |1|tuz|özet alanı. Sonuç 0: başka ad, 1: bu ad, 2: okunamadı.
+işlev ssh_konak_karma(b: Dizi<dtam8>, etiket: metin) -> tam32 {
+    eğer değil imza_esit(b,0,"|1|") { ver 2; }
+    değişken i: tam32=3;
+    iken i<dizi_boyut(b) ve oku_u8(b,i)!=124 { i=i+1; }
+    eğer i==dizi_boyut(b) { ver 2; }
+    değişken tuz: Dizi<dtam8> =[];
+    değişken ozet: Dizi<dtam8> =[];
+    eşleş ozet_b64_coz(ssh_aralik(b,3,i-3)) { hata(e)=>{ver 2;} tamam(v)=>{tuz=v;} }
+    eşleş ozet_b64_coz(ssh_aralik(b,i+1,dizi_boyut(b)-i-1)) { hata(e)=>{ver 2;} tamam(v)=>{ozet=v;} }
+    eğer dizi_boyut(tuz)!=20 veya dizi_boyut(ozet)!=20 { ver 2; }
+    eğer ssh_konak_esit(ssh_konak_hmac(tuz,etiket),ozet) { ver 1; }
+    ver 0;
+}
+
+// İlk alan virgülle ayrılmış desen listesi ya da tek karma addır (sshd(8), SSH_KNOWN_HOSTS FILE FORMAT).
+// Uyan olumsuz desen (`!ad`) satırı düşürür. Sonuç 0: uymaz, 1: uyar, 2: okunamadı.
+işlev ssh_konak_adlar(adlar: Dizi<dtam8>, etiket: metin) -> tam32 {
+    eğer imza_esit(adlar,0,"|") { ver ssh_konak_karma(adlar,etiket); }
+    değişken uyan: tam32=0;
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    iken i<=dizi_boyut(adlar) {
+        eğer i==dizi_boyut(adlar) veya oku_u8(adlar,i)==44 {
+            değişken olumsuz: mantıksal=bas<i ve oku_u8(adlar,bas)==33;
+            eğer olumsuz { bas=bas+1; }
+            eğer ssh_konak_desen(adlar,bas,i,etiket) {
+                eğer olumsuz { ver 0; }
+                uyan=1;
+            }
+            bas=i+1;
+        }
+        i=i+1;
+    }
+    ver uyan;
+}
+
+işlev ssh_konak_esit(a: Dizi<dtam8>, b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a) { eğer a[i]!=b[i] { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+
+işlev ssh_konak_turu(anahtar: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken r: SshOkuyucu=SshOkuyucu {b:anahtar,konum:0};
+    ver ssh_dize_al(&değişken r);
+}
+
+sabit KONAK_CA: tam32=1;
+sabit KONAK_IPTAL: tam32=2;
+sabit KONAK_BILINMEYEN: tam32=3;
+yapı SshKonakSatir {
+    isaret: tam32;             // 0: işaretsiz
+    ad: tam32;                 // ssh_konak_adlar sonucu; 0 ise sonraki alanlar okunmaz
+    tur: Dizi<dtam8>;
+    anahtar: Dizi<dtam8>;      // boş: yok ya da base64 bozuk
+}
+
+işlev ssh_konak_satir_oku(r: &değişken SshOkuyucu, son: tam32, etiket: metin) -> SshKonakSatir {
+    değişken s: SshKonakSatir=SshKonakSatir {isaret:0,ad:0,tur:[],anahtar:[]};
+    değişken adlar: Dizi<dtam8> =ssh_konak_alan(r,son);
+    iken imza_esit(adlar,0,"@") {
+        // Birden çok işaret kurala aykırıdır. İptal varsa iptal sayılır, yoksa satır okunamamıştır.
+        eğer ssh_konak_esit(adlar,ssh_metin("@revoked")) { s.isaret=KONAK_IPTAL; }
+        değilse eğer s.isaret==0 ve ssh_konak_esit(adlar,ssh_metin("@cert-authority")) { s.isaret=KONAK_CA; }
+        değilse eğer s.isaret!=KONAK_IPTAL { s.isaret=KONAK_BILINMEYEN; }
+        adlar=ssh_konak_alan(r,son);
+    }
+    eğer dizi_boyut(adlar)==0 veya oku_u8(adlar,0)==35 { ver s; }
+    s.ad=ssh_konak_adlar(adlar,etiket);
+    eğer s.ad!=0 {
+        s.tur=ssh_konak_alan(r,son);
+        eşleş ozet_b64_coz(ssh_konak_alan(r,son)) { hata(e)=>{} tamam(v)=>{s.anahtar=v;} }
+    }
+    ver s;
+}
+
+// Sonuç 0: yeni uç, 1: eşleşme, -1: aynı türde başka anahtar ya da kusurlu kayıt, -2: yalnız başka türde anahtar,
+// -3: sunulan anahtar iptal edilmiş, -4: yalnız @cert-authority satırı var, -5: bu uca ait olabilecek satır okunamadı.
+// Uçun aynı türde birden çok anahtarı varsa biri eşleşse de -1 döner. Yalnız 1 onaysız bağlanır, yalnız 0 onay sorar.
+genel işlev ssh_konak_kayit(b: Dizi<dtam8>, etiket: metin, anahtar: Dizi<dtam8>) -> tam32 {
+    değişken tur: Dizi<dtam8> =ssh_konak_turu(anahtar);
+    değişken r: SshOkuyucu=SshOkuyucu {b:b,konum:0};
+    değişken bulunan: tam32=0;
+    değişken degisen: mantıksal=yanlış;
+    değişken iptal_bozuk: mantıksal=yanlış;
+    değişken okunamayan: mantıksal=yanlış;
+    değişken ca: mantıksal=yanlış;
+    iken r.konum<dizi_boyut(b) {
+        değişken son: tam32=ssh_konak_son(b,r.konum);
+        değişken s: SshKonakSatir=ssh_konak_satir_oku(&değişken r,son,etiket);
+        eğer s.ad!=0 {
+            eğer s.isaret==KONAK_IPTAL {
+                // Dosyanın kalanı ne derse desin iptal önce gelir.
+                eğer dizi_boyut(s.anahtar)==0 { iptal_bozuk=doğru; }
+                değilse eğer ssh_konak_esit(s.anahtar,anahtar) { ver -3; }
+            }
+            değilse eğer s.ad==2 veya s.isaret==KONAK_BILINMEYEN { okunamayan=doğru; }
+            değilse eğer s.isaret==KONAK_CA { ca=doğru; }
+            // Tür alanı anahtarın içindeki türle aynı olmalı: yanlış etiketli anahtar başka tür sayılmaz.
+            değilse eğer dizi_boyut(s.tur)==0 veya değil ssh_konak_esit(s.tur,ssh_konak_turu(s.anahtar)) { degisen=doğru; }
+            değilse eğer ssh_konak_esit(s.anahtar,anahtar) { bulunan=1; }
+            değilse eğer ssh_konak_esit(s.tur,tur) { degisen=doğru; }
+            değilse eğer bulunan==0 { bulunan= -2; }
+        }
+        r.konum=son+1;
+    }
+    eğer degisen { ver -1; }
+    eğer iptal_bozuk { ver -5; }
+    eğer bulunan!=0 { ver bulunan; }
+    eğer okunamayan { ver -5; }
+    eğer ca { ver -4; }
+    ver 0;
+}
+
+// Uç için ecdsa anahtarı kayıtlı, ed25519 kayıtlı değilse anahtar değişiminde ecdsa öne alınır.
+// Yalnız istek sırasını belirler, kabul kararı ssh_konak_kayit'ındır.
+genel işlev ssh_konak_ecdsa_once(b: Dizi<dtam8>, etiket: metin) -> mantıksal {
+    değişken r: SshOkuyucu=SshOkuyucu {b:b,konum:0};
+    değişken ecdsa: mantıksal=yanlış;
+    iken r.konum<dizi_boyut(b) {
+        değişken son: tam32=ssh_konak_son(b,r.konum);
+        değişken s: SshKonakSatir=ssh_konak_satir_oku(&değişken r,son,etiket);
+        eğer s.ad==1 ve s.isaret==0 {
+            eğer ssh_konak_esit(s.tur,ssh_metin("ssh-ed25519")) { ver yanlış; }
+            eğer ssh_konak_esit(s.tur,ssh_metin("ecdsa-sha2-nistp256")) { ecdsa=doğru; }
+        }
+        r.konum=son+1;
+    }
+    ver ecdsa;
 }

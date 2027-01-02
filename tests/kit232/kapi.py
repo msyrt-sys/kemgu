@@ -22,7 +22,7 @@ TAVAN = {
               "metin_ilk_aday": 102, "metin_coklu_indeks": 381, "sozluk_karsilastir": 191},
     "json": {"json_yalin": 252, "ja_yalin_kesir": 145, "ja_uzun_tam": 298,
              "json_ayristir": 372},
-    "dosya": {"oku_satirlar": 432},
+    "dosya": {"oku_satirlar": 98, "bayt_satirlari": 340},
 }
 
 BOZ = {

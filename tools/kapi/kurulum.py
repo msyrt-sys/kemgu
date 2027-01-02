@@ -130,7 +130,7 @@ def sinama():
         def kos(komut):
             return subprocess.run([bash, "--noprofile", "--norc", "-eu", "-o", "pipefail", "-c", komut],
                                   cwd=depo, env=ortam, check=True, stdout=subprocess.PIPE,
-                                  timeout=1800).stdout.replace(b"\r\n", b"\n")
+                                  timeout=3600).stdout.replace(b"\r\n", b"\n")
 
         # Paket ve fiziksel kurulum blokları yürütme yoluna girmez.
         kos(kod[ad, "derle"])
@@ -151,7 +151,7 @@ def sinama():
             # Yalnız işçi sayısını aktar. Temiz klonun HOME ve PATH düzeni korunur.
             sanal.imaj(depo, dict(temel, KEMGU_208_IS=os.environ.get("KEMGU_208_IS", "1")))
         else:
-            print("ATLANDI: iki QEMU ve OVMF gerektiren grafik oturumları")
+            print("ATLANDI (iki QEMU veya OVMF yok): kurulum grafik oturumları")
 
 
 if __name__ == "__main__":

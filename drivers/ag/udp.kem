@@ -6,6 +6,8 @@ genel işlev udp_oku(b: Dizi<dtam8>,ofs: tam32,kalan: tam32,kaynak: tam64,hedef:
     eğer ofs<0 veya kalan<8 veya kalan>dizi_boyut(b)-ofs { ver -1; }
     değişken n: tam32 = ag_be16(b,ofs+4);
     eğer n<8 veya n>kalan { ver -1; }
+    // Kapı 0 ayrılmıştır (RFC 6335 §6), dinleyicisi olamaz.
+    eğer ag_be16(b,ofs+2)==0 { ver -1; }
     eğer ag_be16(b,ofs+6)!=0 ve ag_saglama(b,ofs,n,udp_onek(kaynak,hedef,n))!=0 { ver -2; }
     ver n-8;
 }

@@ -11,7 +11,7 @@ BOZMALAR = (
     ('alan', 'belge_yeni(eski.numara,eski.katla)', 'belge_yeni(yanlış,eski.katla)',
      'Şablon pencere tercihini unuttu'),
     ('ileti', '"Yer açıp Ctrl+S ile kaydedin"', '"Kaydedildi"', 'Disk dolu iletisi'),
-    ('onay', 't.tur==MENU_DUZENLE ve t.belge.t.kirli;', 'yanlış;', 'Onaysız kapanış'),
+    ('onay', '(t.tur==MENU_DUZENLE ve t.belge.t.kirli) veya', 'yanlış veya', 'Onaysız kapanış'),
     ('eksik', 'belge_duzenle_ac(t,yol,is,doğru);', '',
      'Eksik veya ortak işlevi atlayan yol belge_duzenle_ac'),
     ('yeni', 'işlev belge_bos()', 'işlev yeni_yol() -> MasaBelge { ver belge_bos(); }\nişlev belge_bos()',

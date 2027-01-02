@@ -12,7 +12,7 @@ else
 ifneq ($(filter calistir_belge154,$(MAKECMDGOALS)),)
 calistir_belge154: calistir_belge_baglari
 endif
-calistir_belge154: $(BUILD)/kemgu$(EXE)
+calistir_belge154: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tools/belge/denetle154.py
 	@python3 -B -X utf8 tests/belge154/sabotaj.py
 endif

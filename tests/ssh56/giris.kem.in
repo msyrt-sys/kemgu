@@ -1,0 +1,16 @@
+// Konakta koşan SSH istemcisinin girişi. İlk dört gövde IR'den atılır: cagri.c ve konak çalışma zamanı sağlar.
+çıplak işlev malloc(n: tam64) -> *tam8 { ver 0 olarak *tam8; }
+çıplak işlev free(p: *tam8) { }
+çıplak işlev kdl_global_bolge_al() -> *tam8 { ver 0 olarak *tam8; }
+çıplak işlev sis_cagir(no: tam64,a: tam64,b: tam64,c: tam64) -> tam64 { ver 0; }
+çıplak işlev sis_dur() { }
+
+işlev kul_rastgele_kaynak() -> tam32 { ver 1; }
+işlev kul_rastgele_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    değişken p: tam64=kag_ayir(32);
+    eğer sis_cagir(1000,p,32,0)!=32 { ver hata("rastgele"); }
+    değişken b: Dizi<dtam8> =ssh_kopya(p,32);
+    güvensiz { free(p olarak *tam8); }
+    ver tamam(b);
+}
+işlev main() -> tam32 { ver kullanici_main(sis_cagir(1001,0,0,0),sis_cagir(1002,0,0,0)) olarak tam32; }

@@ -6,6 +6,7 @@ import re
 from urllib.parse import unquote
 
 import dil_uret
+import sonuc_yorumu
 from iddia154 import DIZIN, Kaynak, belgeler, envanter, iddialar, oku, ornekler
 
 DIZIN_MD = DIZIN / "README.md"
@@ -78,6 +79,11 @@ def denetle():
         say["belge"] += 1
         hatalar.extend(belge_hatalari(p, s, k, say))
     print("Belge 154 · " + ", ".join(f"{n} {tur}" for tur, n in sorted(say.items())))
+    yorum = sonuc_yorumu.say
+    if yorum["istisna"] != len(sonuc_yorumu.ISTISNA):
+        hatalar.append(f"sonuç yorumu istisnası belgede {yorum['istisna']} kez geçiyor")
+    print(f"Kütüphane sonuç yorumu · {yorum['satır']} satır koşuldu, {yorum['istisna']} istisna",
+          *sorted(sonuc_yorumu.ISTISNA.values()))
     if hatalar:
         raise SystemExit("\n".join(hatalar))
 

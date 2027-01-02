@@ -916,15 +916,15 @@ ls /diskler
 
 <!-- dalga33-kapi: tests/qemu/dalga33_sifreli_kahin.py -->
 ```text
-sifreli ac nvme0p1
-bagla ext2-rw nvme0p1 /mnt/gizli
+sifreli ac usb1p1
+bagla ext2-rw usb1p1 /mnt/gizli
 cat /mnt/gizli/giris.txt
 ```
 
 <!-- dalga33-kapi: tests/qemu/dalga33_sifreli_fat_kahin.py -->
 ```text
-sifreli ac nvme0p1
-bagla fat32 nvme0p1 /mnt/gizlifat
+sifreli ac usb1p1
+bagla fat32 usb1p1 /mnt/gizlifat
 cat /mnt/gizlifat/veri/giris.txt
 bagla --yazilabilir /mnt/gizlifat
 ```

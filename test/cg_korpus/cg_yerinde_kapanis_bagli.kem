@@ -1,0 +1,45 @@
+// [D-1951] Tipi bağlamdan gelen ya da yerleşim istemeyen değerler geçerli kalır. Doğru sonuç 42.
+çeşit Q<T> { A(T), B }
+işlev al<T>(x: seçimlik<T>) -> tam32 { ver 1; }
+işlev al2<T>(x: seçimlik<T>, y: T) -> tam32 { ver 1; }
+işlev al3(x: seçimlik<tam64>) -> tam32 { ver 1; }
+işlev alq<T>(x: Q<T>) -> tam32 { ver 1; }
+yapı K<T> { v: seçimlik<T>; }
+yapı KE<T, E> { d: seçimlik<T>; h: seçimlik<E>; }
+işlev kh<T, E>(e: E) -> KE<T, E> { ver KE { d: hiç, h: değer(e) }; }
+işlev kq<T, E>(r: seçimlik<KE<T, E>>) -> seçimlik<E> { eşleş r { değer(q) => { ver q.h; } hiç => { ver hiç; } } }
+işlev kr<T, E>(r: KE<T, E>) -> seçimlik<E> { ver r.h; }
+işlev kd<T, E>(r: Dizi<KE<T, E>>) -> seçimlik<E> { ver r[0].h; }
+yapı K2<T> { v: seçimlik<T>; w: T; }
+işlev k0() { değişken l = (|| [tamam(1)])(); }
+işlev k1() { değişken l = kq(değer(kh(5))); }
+işlev k2() { değişken l = kr((|| kh(5))()); }
+işlev k3() { değişken l = kr([kh(5)][0]); }
+işlev k4() { değişken l = kd([kh(5)]); }
+işlev k5() { değişken l = kr((|| { ver kh(5); })()); }
+işlev k6() { değişken l = (|| kh(5))(); }
+işlev k7() { eşleş (|| değer(kh(5)))() { değer(_) => {} hiç => {} } }
+işlev k8() { değişken l = al(hiç); }
+işlev k9() { değişken l = al2(hiç, 5); }
+işlev k10() { değişken l = al2((|| hiç)(), 5); }
+işlev k11() { değişken l = al::<tam64>((|| hiç)()); }
+işlev k12() { değişken l = al3((|| hiç)()); }
+işlev k13() { değişken l = alq(Q::B); }
+işlev k14() { değişken l = K2 { v: (|| hiç)(), w: 5 }; }
+işlev k15() { değişken l = (|| tamam(1))(); }
+işlev k16() { değişken d: Dizi<seçimlik<tam64>> = []; dizi_ekle(d, (|| hiç)()); }
+işlev k17() { değişken d: seçimlik<tam64> = değer(3); d = (|| hiç)(); }
+işlev k18() { değişken l = al((|| değer(5))()); }
+işlev k19() { eşleş (|| { ver tamam(1); })() { tamam(x) => {} hata(_) => {} } }
+işlev k20() { eşleş (|| { eğer 1 == 2 { ver tamam(1); } ver hata("e"); })() { tamam(x) => {} hata(_) => {} } }
+işlev k21() { eşleş Q::B { Q::A(x) => {} Q::B => {} } }
+işlev k22() { (|| { ver tamam(1); })(); }
+işlev k23() { (|| tamam(1))(); }
+işlev k24() { Q::B; }
+işlev k25() { değişken l = [Q::B][0]; }
+işlev k26() { değişken l = [tamam(1)][0]; }
+işlev k27() { al2(değer(hiç), değer(1)); }
+işlev k28() { al2(değer((|| hiç)()), değer(1)); }
+işlev k29() { eşleş (|| tamam(1))() { tamam(x) => {} hata(_) => {} } }
+işlev ic() { eşleş (|| { değişken g: işlev() -> seçimlik<tam32> = || { ver hiç; }; g(); ver tamam(1); })() { tamam(x) => {} hata(_) => {} } }
+işlev main() -> tam32 { ic(); k0(); k1(); k2(); k3(); k4(); k5(); k6(); k7(); k8(); k9(); k10(); k11(); k12(); k13(); k14(); k15(); k16(); k17(); k18(); k19(); k20(); k21(); k22(); k23(); k24(); k25(); k26(); k27(); k28(); k29(); ver 42; }

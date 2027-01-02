@@ -1,0 +1,7 @@
+// [D-1987] Generic işlevde 64 bitlik sabit dar tipte 0 olur: bölme durur.
+işlev bol<T>(x: T) -> T { ver x / 0x8000000000000000; }
+işlev main() -> tam32 {
+    değişken a: dtam32 = 100;
+    eğer bol::<dtam32>(a) == 0 { ver 3; }
+    ver 4;
+}

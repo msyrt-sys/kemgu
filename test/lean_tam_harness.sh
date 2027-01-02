@@ -58,7 +58,7 @@ case "$LAKE" in
     case "$PWD" in
       /mnt/*|[A-Za-z]:*) : ;;   # gerçek Windows yolu — interop çalışır
       *)
-        echo "⚠ Windows lake + WSL dosya sistemi — kapı ATLANDI (ortam sınırı)"
+        echo "ATLANDI (Windows lake ve WSL dosya sistemi): lean_tam"
         echo "  Sebep: cwd Windows'a UNC görünüyor (\wsl.localhost\...);"
         echo "         lake build UNC cwd'de çalışmaz. --version çalışır, build çalışmaz."
         echo "  Çözüm: bu hedefi /mnt/c altındaki worktree'den koştur."
@@ -67,7 +67,7 @@ case "$LAKE" in
 esac
 
 if [ -z "$LAKE" ]; then
-    echo "⚠ lake YOK — Lean ispatları derlenemedi, kapı ATLANDI (ortam yeteneği)"
+    echo "ATLANDI (lake yok): lean_tam, Lean ispatları derlenmedi"
     echo "  Kurulum: elan (https://github.com/leanprover/elan) + lean-toolchain'deki sürüm"
     exit 0
 fi

@@ -11,7 +11,7 @@ from gunluk import Console, HAZIR, SeriAkis, boot, derle, imajlar, kabuk_ac, say
 D = Path(__file__).parent
 ADET = {'liste': 2000, 'tam': 2046, 'fazla': 2047}
 BUYUK = {ad: (b'a'*63+b'\n')*4096+b'z' for ad in ('duzen.txt', 'metin.txt', 'veri.bin')}
-BEKLENEN = 'AG283\n2000\n2046\n-1\nSON\n0\n-116\n-116\n-116\nSON283\n'
+BEKLENEN = 'AG283\n2000\n2046\n-1\nSON\n0\n-116\n-116\n-116\nFD330\nSON283\n'
 
 
 def kaynak():
@@ -34,7 +34,7 @@ def kaynak():
     eğer yol=="/ev/is/orta.txt" { dizi_yaz(t.veri,16384,98 olarak dtam8); }
     eğer yol=="/ev/is/son.txt" { dizi_yaz(t.veri,t.boy-1,98 olarak dtam8); }
     ''')
-    return '\n'.join([islev('masa_alt'), islev('belge_tampon_birak'), s])
+    return '\n'.join([islev('masa_alt'), islev('belge_yazma_siniri'), islev('belge_tampon_birak'), s])
 
 
 def kod():

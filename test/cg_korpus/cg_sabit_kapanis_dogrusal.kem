@@ -1,0 +1,12 @@
+// [D-1939] G415: önceki işlevin lineer parametresiyle adaş olan, sabit kapanışının kendi adıdır. Doğru sonuç 42.
+yapı tekkez L { x: tam32; }
+işlev y2(t: tekkez<tam32>) -> tam32 { ver kullan(t); }
+sabit F1: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| kullan(t);
+sabit F2: işlev(tekkez<tam32>, mantıksal) -> tam32 = |t: tekkez<tam32>, k: mantıksal| { eğer k { ver kullan(t); } imha(t); ver 1; };
+sabit F3: işlev(L) -> tam32 = |t: L| { eşleş t { L { x } => { ver x; } } };
+sabit F4: işlev(tam32) -> tam64 = |t: tam32| t olarak tam64;
+modül m { genel sabit F6: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| { ver kullan(t); }; }
+yapı Y { b: tam32; }
+işlev ye<T>(b: tekkez<T>) -> T { ver kullan(b); }
+genel sabit F8: işlev() -> tam64 = || { eşleş (Y { b: 41 }) { Y { b } => { ver b olarak tam64; } } };
+işlev main() -> tam32 { ver (F8() olarak tam32) + F1(tekkez_olustur(1)) + F2(tekkez_olustur(1), doğru) + F2(tekkez_olustur(5), yanlış) + F3(L { x: 1 }) + (F4(37 - 41) olarak tam32) + m::F6(tekkez_olustur(1)); }

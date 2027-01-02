@@ -4,7 +4,7 @@ set -u
 cd "$(dirname "$0")/.."
 QEMU=qemu-system-x86_64
 if [[ ${BM_YALNIZ_DERLE:-0} != 1 ]] && ! command -v "$QEMU" >/dev/null 2>&1; then
-  echo "  ⚠ bm_x86_kabuk: $QEMU YOK — kapı ATLANDI (CI ortamı; Spark'ta koşar)"; exit 0
+  echo "ATLANDI ($QEMU yok): bm_x86_kabuk"; exit 0
 fi
 TEKRAR="${TEKRAR:-20}"
 source test/calisma_dizini.sh
@@ -21,4 +21,8 @@ cekirdek_onbellek "$W" "${BM_DERLEYICI:-build/kemgu}" linker/bare-metal-x86_64.l
 grep -q 'target triple = "x86_64-unknown-none-elf"' "$W/ham.ll" || { echo "  🔴 üçlü bare-metal değil"; exit 2; }
 if [[ ${BM_YALNIZ_DERLE:-0} == 1 ]]; then exit 0; fi
 
-python3 tests/qemu/bm_kabuk.py "$W/k.elf" "$W"
+python3 tests/qemu/bm_kabuk.py "$W/k.elf" "$W" || exit $?
+# Açılamayan USB depo (kartsız okuyucu, CD-ROM, 4096 bayt sektör) kabuğu ve öteki diskleri durdurmaz.
+python3 tests/qemu/usb_depo_acilis.py "$W/k.elf" "$W" || exit $?
+# Çalışırken takılan, hatayla bırakılan ve kısa rapor veren USB klavye.
+python3 tests/qemu/usb_klavye_takma.py "$W/k.elf" "$W"

@@ -41,7 +41,7 @@ işlev vektor(a: tam32, b: tam32) -> tam32 {
     değişken p: Dizi<sabitsüre<dtam8>> = hkdf_on_ek(m, 32);
     eğer hkdf_extract(bos, 0, m, 32, p) != 0 { ver 1; }
     yaz_dizi(p);
-    yaz_dizi(hkdf_sha256_cikar(hmac_sha256, bos, m));
+    yaz_dizi(hkdf_sha256_cikar(bos, m));
     yaz_sozcuk(sha256_bayt(m, 32), yanlış);
     yaz_sozcuk(blake3_bayt(m, 32), doğru);
     yaz_dizi(sha384_ozet(m));

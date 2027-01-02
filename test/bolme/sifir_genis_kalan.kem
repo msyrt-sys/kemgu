@@ -1,0 +1,7 @@
+// [D-1987] Aynı kural kalan işleminde ve 8 bitlik tipte.
+işlev kal<T>(x: T) -> T { ver x % 0x8000000000000000; }
+işlev main() -> tam32 {
+    değişken a: dtam8 = 77;
+    eğer kal::<dtam8>(a) == 0 { ver 3; }
+    ver 4;
+}

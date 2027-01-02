@@ -1,0 +1,104 @@
+// Tip bağlamı olumsuz örnekleri (eski yama221 kapısından).
+yapı G_red_412<T> { v: T; s: tam32; }
+işlev o_red_412() -> tam32 {
+    değişken m: G_red_412<tam64> = (|| G_red_412 { v: bir(), s: "x" })();
+    eğer m.v == 1 ve m.s == 9 { ver 42; } ver 1;
+}
+işlev o_red_412d() -> tam32 {
+    değişken d: Dizi<tam64> = (|| ["a"])();
+    eğer d[0] == 1 { ver 42; } ver 1;
+}
+işlev o_red_412s() -> tam32 {
+    değişken d: seçimlik<tam64> = (|| değer("a"))(); eşleş d { değer(x) => { ver (x olarak tam32) + 41; } hiç => { ver 1; } }
+    eğer yanlış { ver 42; } ver 1;
+}
+işlev o_red_415() -> tam32 {
+    değişken b: tekkez<tam32> = tekkez_olustur(42); değişken y = b olarak tam64; imha(b);
+    eğer doğru { ver 42; } ver 1;
+}
+yapı Cift_red_422<A,B> { a: A; b: B; } işlev p1_red_422<A,B>(x: Cift_red_422<A,B>, y: B) -> A { ver x.a; }
+işlev o_red_422() -> tam32 {
+    değişken os: seçimlik<metin> = hiç; değişken x = p1_red_422(Cift_red_422 { a: 1, b: değer(1) }, os);
+    eğer x == 1 { ver 42; } ver 1;
+}
+yapı Cift_red_422b<A,B> { a: A; b: B; } işlev p1_red_422b<A,B>(x: Cift_red_422b<A,B>, y: B) -> A { ver x.a; }
+işlev o_red_422b() -> tam32 {
+    değişken d64: Dizi<tam64> = [0]; değişken x = p1_red_422b(Cift_red_422b { a: 1, b: ["a"] }, d64);
+    eğer x == 1 { ver 42; } ver 1;
+}
+işlev iki_red_420i<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver b[0]; }
+işlev o_red_420i() -> tam32 {
+    değişken a = iki_red_420i::<tam32>([1], [2147483648]);
+    eğer a == 0 { ver 42; } ver 1;
+}
+işlev iki_red_420n<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver b[0]; }
+işlev o_red_420n() -> tam32 {
+    değişken a = iki_red_420n(["a"], [2147483648]);
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_520() -> tam32 {
+    değişken x = *(&bir(1));
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_524() -> tam32 {
+    değişken f: işlev() -> tam32 = || { iken yanlış {} } ;
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_524v() -> tam32 {
+    değişken f: işlev() -> tam32 = || { ver; } ;
+    eğer doğru { ver 42; } ver 1;
+}
+yapı G_red_o412r<T> { v: T; s: tam32; }işlev kim_red_o412r<T>(x: T) -> T { ver x; }
+işlev o_red_o412r() -> tam32 {
+    değişken d: Dizi<&G_red_o412r<tam64>> = [(|| kim_red_o412r(&G_red_o412r { v: bir(), s: 9 }))()];
+    eğer d[0].v == 1 ve d[0].s == 9 { ver 42; } ver 1;
+}
+uygula<T> Dizi<T> { işlev ikinci_red_o420m(&kendin) -> T { ver (*kendin)[1]; } }
+işlev o_red_o420m() -> tam32 {
+    değişken r: tam64 = [42, 8589934599].ikinci_red_o420m();
+    eğer r == 8589934599 { ver 42; } ver 1;
+}
+işlev iki_red_o420n<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver b[0]; }
+işlev o_red_o420n() -> tam32 {
+    değişken a = iki_red_o420n([-1], [-2147483649]);
+    eğer a == -2147483649 { ver 42; } ver 1;
+}
+işlev iki_red_o420i<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver b[0]; }
+işlev o_red_o420i() -> tam32 {
+    değişken a = iki_red_o420i([1], [2147483648]);
+    eğer a == 2147483648 { ver 42; } ver 1;
+}
+işlev iki_red_o420c<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver b[1]; }
+işlev o_red_o420c() -> tam32 {
+    değişken a = iki_red_o420c([1], [1, 2147483648]);
+    eğer a == 2147483648 { ver 42; } ver 1;
+}
+işlev iki_red_o420g<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver b[0]; }
+işlev o_red_o420g() -> tam32 {
+    değişken a = iki_red_o420g([1, 2147483648], [2147483648]);
+    eğer a == 2147483648 { ver 42; } ver 1;
+}
+işlev al_red_o524l(x: seçimlik<sonuç<tekkez<tam32>, tam32>>) -> tam32 { eşleş x { değer(tamam(t)) => { ver kullan(t); } _ => { ver 0; } } }
+işlev o_red_o524l() -> tam32 {
+    eğer al_red_o524l(değer(tamam(tekkez_olustur(42)))) == 42 { ver 42; } ver 1;
+}
+çeşit C_red_o427t<T> { A(T), B }
+işlev o_red_o427t() -> tam32 {
+    eşleş C_red_o427t::B { C_red_o427t::A("a") => {} _ => {} }
+    eğer doğru { ver 42; } ver 1;
+}
+çeşit C_red_o427z<T> { A(T), B }
+işlev o_red_o427z() -> tam32 {
+    değişken x: C_red_o427z<tam32> = C_red_o427z::B; eşleş x { C_red_o427z::A("a") => {} _ => {} }
+    eğer doğru { ver 42; } ver 1;
+}
+çeşit C_red_o427a<T> { A(T), B }
+işlev o_red_o427a() -> tam32 {
+    eşleş C_red_o427a::B { C_red_o427a::A(42) => {} C_red_o427a::B => {} }
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_o523c() -> tam32 {
+    değişken b: tam64 = 8589934599; değişken f = || { eğer yanlış { ver 1; } ver b; };
+    eğer f() == 8589934599 { ver 42; } ver 1;
+}
+işlev main() -> tam32 { ver 42; }

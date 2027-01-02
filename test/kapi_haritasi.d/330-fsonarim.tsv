@@ -1,0 +1,6 @@
+tests/fsonarim330/*	calistir_surucu_konak
++tests/drivers/mk/330-fsonarim.mk	calistir_surucu_konak calistir_kapi_kayit
++drivers/fs/yol_harf.*	calistir_surucu_konak
++drivers/ahci/ata_kimlik.*	calistir_surucu_konak
++drivers/nvme/kimlik.*	calistir_surucu_konak
++drivers/blok/raid1.*	calistir_surucu_konak

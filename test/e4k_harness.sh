@@ -40,7 +40,7 @@ for o in donus_saf donus_saf_modul kapanis_dizi; do for kip in "" --tahliye; do
     ASAN_OPTIONS=detect_leaks=0 "$y.bin" > "$y.out" 2>&1; r=$?
     if [ "$r" != 42 ] || grep -q "AddressSanitizer" "$y.out"; then echo "🔴 E4K $c $o $kip ASan: rc=$r"; head -20 "$y.out"; fail=1
     else echo "E4K OK $c $o $kip ASan temiz, 42"; fi
-  else echo "ATLANDI ($c $o $kip: ASan bağlanamadı)"; fi
+  else echo "🔴 E4K $c $o $kip: ASan'lı ikili bağlanamadı, ölçülmedi"; fail=1; fi
 done; done
   "build/$c$EXE" --llvm test/e4k/cagri_sonucu.kem > "$W/cs_$c.ll" || { echo "🔴 $c cagri_sonucu --llvm"; fail=1; exit 1; }
   python3 - "$W/cs_$c.ll" "$W/cs_$c.y.ll" <<'PY'
@@ -63,10 +63,10 @@ if [ -x /usr/bin/time ]; then
     else echo "E4K OK $c dongu_sonucu zirve $kb KB"; fi
 
 else
-  echo "ATLANDI (/usr/bin/time yok — dongu_sonucu zirve bellek ölçülmedi)"
+  echo "ATLANDI (/usr/bin/time yok): e4k dongu_sonucu zirve belleği"
 fi
 if [ -n "$EXE" ] || ! echo 'int main(void){return 0;}' | clang -fsanitize=thread -x c - -o "$W/tsan_dene" >/dev/null 2>&1; then
-  echo "ATLANDI (ThreadSanitizer yok — görev büyütme yarış denetimi yapılmadı)"
+  echo "ATLANDI (ThreadSanitizer yok): e4k görev büyütme yarış denetimi"
 else
   RUN=""; setarch -R true >/dev/null 2>&1 && RUN="setarch -R"
   clang -std=c11 -g -O1 -fsanitize=thread -Iruntime -c runtime/kdl_runtime.c -o "$W/rt_tsan.o" || { echo "🔴 TSan runtime derlenemedi"; exit 1; }

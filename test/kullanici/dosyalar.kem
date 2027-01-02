@@ -148,6 +148,7 @@ işlev ge_ac(g: &değişken GeDurum,editor: metin,p: tam64,goruntu: metin) -> ta
 }
 işlev ge_hata(islem: metin,r: tam64) -> metin {
     eğer r==-13 { ver "İzin reddedildi"; }
+    eğer r==-17 { ver "Hedef zaten var"; }
     ver metin_birlestir(islem,tam_metin(r));
 }
 işlev ge_sil(g: &değişken GeDurum) -> tam64 {
@@ -156,6 +157,7 @@ işlev ge_sil(g: &değişken GeDurum) -> tam64 {
     eğer secili.dizin { ver sis_sil_dizin(kaynak); }
     ver sis_sil(kaynak);
 }
+
 işlev ge_islem(g: &değişken GeDurum,p: tam64,sat: tam32,kod: tam64,diger_yol: metin) {
     eğer g.sec == 0 ve kod != 65 { g.ileti="Bir girdi seçin"; ver; }
     değişken secili: GeGirdi = dizi_al(g.girdiler,g.sec);

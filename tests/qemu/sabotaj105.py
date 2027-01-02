@@ -95,6 +95,6 @@ def kos(d):
 
 if __name__ == '__main__':
     if not shutil.which('qemu-system-aarch64'):
-        print('ATLANDI (qemu-system-aarch64 yok)')
+        print('ATLANDI (qemu-system-aarch64 yok): sabotaj105')
     else:
         kos(sys.argv[1])
