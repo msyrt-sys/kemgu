@@ -8124,10 +8124,11 @@
 - **D-1899 (91192'nin kalanı, yanlış G006):** sınırsız `T` opaktır: `f(a, &n)`de `f`, `a`yı değiştirecek bir işlev değeri de almıyorsa `a`ya `&n` koyamaz. `T`yi yalnız DÖNDÜREN işlev parametresi (`işlev(tam32) -> T`) sayılmaz.
 - **D-1900 (G756, yetki):** alanı taşınmış yapının, o alana dokunan metodu L002 alır (`geri_al(p.y); p.bak()`); metodun çağırdığı görünen gövdeler ve kapanış (`|| p.bak()`) dâhil. Yeni dil kuralı yok (DT-BEL-002).
 - **Kanıt (D-1890…D-1900):** kural başına sabotaj kırmızı (D-1891 iki, ötekiler birer; D-1897 ve D-1899 kapalıyken geçerli örnekler, hep açıkken 30 tehlikeli biçimin 24'ü kaçıyor). Yeni kabul edilen ömür biçimlerinin yerel, içe
-  aktarılan ve `m::f` yazımlı tehlikeli eşleri G005/G006 (`tc1895_01`, `ana_d1895_red`). 4.762 dosyada eski ve yeni derleyici yalnız bu örneklerde, G286 ve G258 örneklerinde ayrılıyor. Ayırt edilemeyen üç ek kod silindi.
+  aktarılan ve `m::f` yazımlı tehlikeli eşleri G005/G006 (`tc1895_01`, `ana_d1895_red`). 5.710 dosyada eski ve yeni derleyici yalnız bu örneklerde, G286 ve G258 örneklerinde ayrılıyor. Ayırt edilemeyen üç ek kod silindi.
 - Üretken karma: aynı diziyi hem `&değişken a` hem `a` ile veren çağrı üretilmez (900654; T054 D-1725'e göre doğruydu). 900760 tek başına zaman aşımına düşmedi, 0 kusurlu.
 - G758 ve G772 yeniden üretildi, açık: ikisi de modül özeti ister (arayüz kaydı biçimi değişir); gövdesi görünen eşleri reddediliyor.
 - [ ] **G890 [S] (gürültülü):** çıkmayan terim kapanış argümanındaysa denetimden geçen program clang'da düşüyor: `f11(|d| C::K, doğru)` (`A` hiçbir yerden çıkmıyor). G422, G481 ailesi.
 - [ ] **G891 [S] (YANLIŞ RET, tutucu):** D-1897'nin dizi literali içindeki biçimi `[s2(|| k[0], q)]` hâlâ G006 alıyor;
   `&değişken` alıcıya kapanış argümanı da (üreticide `ACIK` `ref_kapanış`).
+  `f5<T>(k: işlev() -> dtam32, d: Dizi<işlev(..) -> Y4<T>>, v: T) -> T` da: `T` taşıyan parametrede işlev var (üretken karma tohumu 7200045, 1 programda; eski derleyicide de ret).
 - [ ] **G892 [S] (yetki, D-1900'ün kalanı):** gövdesi başka modülde olan metot sorulmaz: `geri_al(p.y); p.bak()`, `P` içe aktarılmışsa. G758'teki modül özeti.

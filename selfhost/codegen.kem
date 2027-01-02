@@ -35241,8 +35241,8 @@ işlev t011_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken aday = tani_tip_adayi(p, ad);
         eğer metin_uzunluk(aday) > 0 { tani_ek(p, metin_agac_birlestir([ad, " tipi bulunamadı. `", aday, "` tipini deneyin."])); }
         sekil_hata(p, idx, "T011");
-    } değilse eğer (yapi_var_mi(p, dizi_al(p.a_deg, idx)) veya cesit_var_mi(p, dizi_al(p.a_deg, idx))) ve (tn_golge_mi(p, idx) == yanlış) ve adas_kuresel_mi(p, idx, dizi_al(p.a_deg, idx)) {
-        eğer tip_param_say(p, dizi_al(p.a_deg, idx)) > 0 { sekil_hata(p, idx, "T048"); }   // [D-1037] argümansız `k: K`, `uygula K {`
+    } değilse eğer (yapi_var_mi(p, dizi_al(p.a_deg, idx)) veya cesit_var_mi(p, dizi_al(p.a_deg, idx))) ve (tip_param_say(p, dizi_al(p.a_deg, idx)) > 0) {
+        eğer (tn_golge_mi(p, idx) == yanlış) ve adas_kuresel_mi(p, idx, dizi_al(p.a_deg, idx)) { sekil_hata(p, idx, "T048"); }   // [D-1037] argümansız `k: K`, `uygula K {`; son iki soru pahalıdır
     }
     ver 0;
 }
