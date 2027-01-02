@@ -45888,11 +45888,73 @@ işlev om_topla(p: &değişken Ayr, e: tam32, h: tam32) -> tam32 {
             eğer pn >= 0 { eğer dizi_al(p.a_tk, pn) != TK_TIP_REFERANS { pn = 0 - 1; } }
             eğer yerlesik { pn = 0; }   // `dizi_al(&xs, i)`: yerleşik sonucu argümanın adresini taşımaz
             eğer (pn >= 0) ve (dizi_al(p.a_tk, a) == TK_TEKLI) ve (dizi_al(p.a_cs, a) > 0) { a = dizi_al(p.cocuk, dizi_al(p.a_cb, a)); }
-            eğer (om_ifade_bayrak(p, a) % 2) == 1 { om_topla(p, a, hv); }
+            eğer (om_ifade_bayrak(p, a) % 2) == 1 { eğer om_islev_cikmaz(p, e, i - 1) == yanlış { om_topla(p, a, hv); } }
             i = i + 1;
         }
     }
     ver 0;
+}
+// [D-1897] `f<T>(k: işlev() -> metin, v: T) -> T`: sonuç `k`yı taşıyamaz. Bildirilen dönüş tipinde işlev ve başvuru yoktur, `k`nın bildirilen tipinde
+// `T` yoktur ve `T` taşıyan hiçbir parametrede işlev değeri yoktur: `T` ancak `T` verisinden gelir. Sınırlı `T`nin yöntemi olabilir, sorulmaz.
+işlev om_islev_cikmaz(p: &değişken Ayr, e: tam32, j: tam32) -> mantıksal {
+    değişken ck: metin = om_cagri_imza(p, e);
+    eğer metin_uzunluk(ck) == 0 { ver yanlış; }
+    değişken n: tam32 = fn_psay_bul(p, ck);
+    değişken fi: tam32 = fg_bul(p, ck);
+    değişken dn: tam32 = om_donus_tn(p, e, ck);
+    eğer (fi < 0) veya (dn < 0) veya (j >= n) veya (fn_ptn_bul(p, ck, j) < 0) { ver yanlış; }
+    eğer om_sinirsiz(p, e, doğru) == yanlış { ver yanlış; }
+    değişken gd: Dizi<metin> = [];
+    eğer (om_tn_bayrak(p, dn, gd) & 24) != 0 { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken pt: tam32 = fn_ptn_bul(p, ck, i);
+        değişken gez: Dizi<metin> = [];
+        eğer pt < 0 { ver yanlış; }
+        değişken tp: mantıksal = tn_fg_parami(p, pt, fi);
+        değişken is: mantıksal = (om_tn_bayrak(p, pt, gez) & 16) != 0;
+        eğer (i == j) ve (tp veya (is == yanlış)) { ver yanlış; }
+        eğer tp ve is { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+işlev om_cagri_imza(p: &değişken Ayr, e: tam32) -> metin {   // çağrılan bilinen üst düzey işlevin imza anahtarı; değilse ""
+    değişken hd: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, e));
+    eğer dizi_al(p.a_tk, hd) == TK_YOL { ver om_anahtar(p, hd); }
+    eğer dizi_al(p.a_tk, hd) != TK_TANIMLAYICI { ver ""; }
+    eğer yerel_var_mi(p, dizi_al(p.a_deg, hd)) { ver ""; }
+    ver secili_imza_anahtari(p, dizi_al(p.a_deg, hd));
+}
+işlev om_opak_dokunmaz(p: &değişken Ayr, e: tam32) -> mantıksal {
+    değişken ck: metin = om_cagri_imza(p, e);
+    değişken fi: tam32 = fg_bul(p, ck);
+    eğer (metin_uzunluk(ck) == 0) veya (fi < 0) veya (fn_psay_bul(p, ck) < 0) { ver yanlış; }
+    eğer om_sinirsiz(p, e, doğru) == yanlış { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < fn_psay_bul(p, ck) {
+        değişken pt: tam32 = fn_ptn_bul(p, ck, i);
+        değişken gez: Dizi<metin> = [];
+        eğer pt < 0 { ver yanlış; }
+        eğer ((om_tn_bayrak(p, pt, gez) & 16) != 0) ve tn_fg_parami(p, pt, fi) {   // `T`yi yalnız DÖNDÜREN işlev (`işlev(tam32) -> T`) elindekini değiştiremez
+            eğer dizi_al(p.a_tk, pt) != TK_TIP_ISLEV { ver yanlış; }
+            değişken k: tam32 = 0;
+            iken k + 1 < dizi_al(p.a_cs, pt) { eğer tn_fg_parami(p, dizi_al(p.cocuk, dizi_al(p.a_cb, pt) + k), fi) { ver yanlış; } k = k + 1; }
+            değişken gd: Dizi<metin> = [];
+            eğer (om_tn_bayrak(p, son_cocuk(p, pt), gd) & 16) != 0 { ver yanlış; }
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+işlev tn_fg_parami(p: &değişken Ayr, tn: tam32, fi: tam32) -> mantıksal {   // tip düğümünde `fi` işlevinin tip parametresi geçiyor mu
+    eğer (dizi_al(p.a_tk, tn) == TK_TIP_BASIT) veya (dizi_al(p.a_tk, tn) == TK_TIP_KULLANICI) {
+        değişken g: tam32 = 0;
+        iken g < dizi_al(p.fg_gs, fi) { eğer metin_esit(dizi_al(p.gp_ad, dizi_al(p.fg_gb, fi) + g), dizi_al(p.a_deg, tn)) { ver doğru; } g = g + 1; }
+    }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, tn) { eğer tn_fg_parami(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn) + i), fi) { ver doğru; } i = i + 1; }
+    ver yanlış;
 }
 // Kapanış yakaladığı başvuruları taşır; işaretçi gibi yakalanan değer (metin, Dizi, yapı) çerçevenin bölgesindedir (G005).
 işlev om_kapanis(p: &değişken Ayr, lam: tam32, h: tam32) -> tam32 {
