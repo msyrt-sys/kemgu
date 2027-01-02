@@ -1,0 +1,7 @@
+// [D-1890] Çağıranın parametresini içeren tip argümanının parçaları başka modülde.
+özellik O { işlev iki<P>(&kendin, a: P) -> P; işlev e<P>(&kendin, a: P, b: tam64) -> P; işlev v(&kendin) -> tam32 { ver f(&kendin); } }
+genel yapı S { genel n: tam32; }
+genel yapı G<T> { genel v: T; }
+uygula O için S { işlev iki<P>(&kendin, a: P) -> P { ver a + a; } işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } }
+genel işlev f<X: O>(x: &X) -> tam32 { ver x.e(5 olarak tam32, 8589934592); }
+genel işlev sar<X: O, Q>(x: &X, q: Q) -> Q { değişken d = x.iki(G { v: q }); ver d.v; }

@@ -39785,6 +39785,28 @@ işlev yuzde_adlari(t: metin) -> Dizi<metin> {   // `K<%T, Dizi<%U>>` → T, U
     }
     ver l;
 }
+// [D-1890] `t`deki her `%X`in yerine `ad`da X'in karşısındaki tip (sonuncusu). Biri yoksa "".
+işlev yuzde_koy(t: metin, ad: Dizi<metin>, tip: Dizi<metin>) -> metin {
+    değişken l: Dizi<metin> = [];
+    değişken n: tam32 = metin_uzunluk(t);
+    değişken bas: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken j: tam32 = i + 1;
+        eğer bayt(t, i) == 37 {
+            iken (j < n) ve ((bayt(t, j) < 0) veya (bayt(t, j) >= 48)) ve (bayt(t, j) != 60) ve (bayt(t, j) != 62) { j = j + 1; }
+            değişken a: metin = metin_kes(t, i + 1, j - i - 1);
+            değişken k: tam32 = dizi_boyut(ad) - 1;
+            iken (k >= 0) ve (metin_esit(dizi_al(ad, k), a) == yanlış) { k = k - 1; }
+            eğer k < 0 { ver ""; }
+            dizi_ekle(l, metin_kes(t, bas, i - bas)); dizi_ekle(l, dizi_al(tip, k));
+            bas = j;
+        }
+        i = j;
+    }
+    dizi_ekle(l, metin_kes(t, bas, n - bas));
+    ver metin_agac_birlestir(l);
+}
 // [D-1480] `t`ye bağlanan tip parametresi başvuru ya da kapanış taşır mı: ["&"] evet, tip parametreleri: onlara bağlı, []: hayır ya da belirsiz.
 işlev kacis_tasir(p: &değişken Ayr, t: metin) -> Dizi<metin> {
     eğer (metin_uzunluk(t) == 0) veya metin_baslar(t, "?") veya metin_baslar(t, "#") { ver []; }
@@ -40099,7 +40121,7 @@ işlev esit_iste(p: &değişken Ayr, sol: tam32, sag: tam32) -> tam32 {
 }
 // Bu çağrıda `hedef` ("g|T") tip parametresi `t` oldu. Varsayılan metodun hedefi ("~Cv.e!d,|T") isteğin adına ("~Cv.e|T") indirilir.
 işlev esit_bagla(p: &değişken Ayr, c: tam32, hedef: metin, t: metin) -> tam32 {
-    eğer esit_belirsiz(t) veya metin_baslar(hedef, "+") { ver 0; }   // "+..": `zincir_yaz`
+    eğer (metin_uzunluk(t) == 0) veya uyo_joker(t) veya metin_baslar(hedef, "+") { ver 0; }   // "+..": `zincir_yaz`
     değişken h: metin = hedef;
     değişken u: tam32 = bayt_yeri(h, 33);
     eğer u >= 0 { değişken s: tam32 = bayt_yeri(h, 124); h = metin_birlestir(metin_kes(h, 0, u), metin_kes(h, s, metin_uzunluk(h) - s)); }
@@ -40131,13 +40153,13 @@ işlev zincir_yaz(p: &değişken Ayr, c: tam32, key: metin, al: tam32, od: tam32
     değişken on: metin = metin_agac_birlestir(["$", key, "|"]);
     değişken i: tam32 = 0;
     için oa: islev_tip_paramlari(p, uye_metot(p, od, nokta_son(key))) {
-        eğer esit_belirsiz(dizi_al(tv, i)) == yanlış { esit_kayit(p, c, metin_birlestir(on, oa), dizi_al(tv, i)); }
+        eğer (metin_uzunluk(dizi_al(tv, i)) > 0) ve (uyo_joker(dizi_al(tv, i)) == yanlış) { esit_kayit(p, c, metin_birlestir(on, oa), dizi_al(tv, i)); }
         i = i + 1;
     }
     ver esit_kayit(p, c, on, a);
 }
 // `al` tipli alıcının `vd` uygulaması, satır satır: "t T tip" somut uygulamanın özellik parametresi · "p T tip" generic uygulamanınki · "u U tip"
-// `uygula<U>`da U · "w e anahtar (özellikteki ad, yazılandaki ad)*" yazılan metot. Bir kez kurulur: çağrı başına kurulunca 40 metotlu özellikte
+// `uygula<U>`da U · "w e anahtar (özellikteki ad, yazılandaki ad)*" yazılan metot · "k TİP" alıcı. Bir kez kurulur: çağrı başına kurulunca 40 metotlu özellikte
 // denetim 3 kat yavaşlıyordu.
 işlev zincir_tablosu(p: &değişken Ayr, key: metin, al: metin, od: tam32, vd: tam32) -> metin {
     değişken ka: metin = metin_agac_birlestir([key, "|", tam64_str(vd olarak tam64), "|", al]);
@@ -40147,6 +40169,7 @@ işlev zincir_tablosu(p: &değişken Ayr, key: metin, al: metin, od: tam32, vd: 
     değişken et: Dizi<metin> = p.ik_tip;
     değişken l: Dizi<metin> = [];
     değişken gen: mantıksal = ay_listede(p.uyg_gen, vd);
+    eğer uyo_joker(al) == yanlış { dizi_ekle(l, satir_metni(["k", tam_soy(al)])); }
     eğer dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, vd) + 1)) == TK_TIP_KULLANICI {   // `uygula Cv<tam32> için S`: T çağrıda görünmez
         tam_ozellik_bagla(p, od, vd, al, islev_tip_paramlari(p, uye_metot(p, od, nokta_son(key))));
         eğer gen { tablo_baglari(p, l, "p"); } değilse { tablo_baglari(p, l, "t"); }
@@ -40177,7 +40200,7 @@ işlev zincir_tablosu(p: &değişken Ayr, key: metin, al: metin, od: tam32, vd: 
 işlev tablo_baglari(p: &değişken Ayr, l: Dizi<metin>, tur: metin) -> tam32 {   // `p.ik_*`, bilinenler
     değişken i: tam32 = 0;
     iken i < dizi_boyut(p.ik_ad) {
-        eğer esit_belirsiz(dizi_al(p.ik_tip, i)) == yanlış { dizi_ekle(l, satir_metni([tur, dizi_al(p.ik_ad, i), dizi_al(p.ik_tip, i)])); }
+        eğer (metin_uzunluk(dizi_al(p.ik_tip, i)) > 0) ve (uyo_joker(dizi_al(p.ik_tip, i)) == yanlış) { dizi_ekle(l, satir_metni([tur, dizi_al(p.ik_ad, i), dizi_al(p.ik_tip, i)])); }
         i = i + 1;
     }
     ver 0;
@@ -40199,10 +40222,11 @@ işlev zincir_ac(p: &değişken Ayr) -> tam32 {
     iken i < dizi_boyut(p.gb_h) {
         değişken b0: tam32 = bayt(dizi_al(p.gb_h, i), 0);
         eğer b0 == 36 { sinirli = doğru; }   // "$"
+        eğer metin_icerir(dizi_al(p.gb_t, i), "%kendin") { p.zk_var = doğru; }
         eğer b0 == 61 { eğer metin_biter(dizi_al(p.gb_h, i), "|") { dizi_ekle(kenar, i); dizi_ekle(sahip, dizi_al(p.gb_b, i)); } }   // "="
         i = i + 1;
     }
-    eğer (dizi_boyut(kenar) == 0) ve (sinirli == yanlış) { ver 0; }
+    eğer (dizi_boyut(kenar) == 0) ve (sinirli == yanlış) ve (p.zk_var == yanlış) { ver 0; }
     değişken no: tam32 = 0 - 2;   // üretilen çağrıların numarası: düğümle karışmaz
     değişken sk: Dizi<tam32> = [];   // "$O.e|" kenarları ve bekledikleri bağlama ("f|X")
     değişken sa: Dizi<metin> = [];
@@ -40333,6 +40357,9 @@ işlev zincir_gez(p: &değişken Ayr, y: tam32, kenar: Dizi<tam32>, sx: &değiş
     değişken no: tam32 = no0;
     değişken key: metin = sonrasi(dizi_al(p.gb_h, y), "!s");
     değişken on: metin = oz_istek(nokta_onek(key), nokta_son(key), "");
+    değişken kim: metin = "";   // [D-1890] varsayılan gövdenin `kendin`i, başka işleve veriliyorsa
+    eğer p.zk_var { için x: ay_bol(dizi_al(p.gb_t, y), 10) { eğer metin_baslar(x, "k") { kim = dizi_al(ay_bol(x, 9), 1); } } }
+    eğer (dizi_al(p.gb_c, y) >= 0) ve (metin_uzunluk(kim) > 0) { zincir_bagla(p, y, metin_birlestir(on, "kendin"), kim, dizi_al(p.gb_c, y), doğru); }
     eğer (dizi_al(p.gb_c, y) >= 0) ve (dz_ilk(sx, sahip, on) < 0) { ver no; }   // doğrudan çağrılan varsayılan başka metot çağırmıyor
     değişken yaz: Dizi<metin> = [];
     değişken ub: Dizi<metin> = [];
@@ -40347,12 +40374,13 @@ işlev zincir_gez(p: &değişken Ayr, y: tam32, kenar: Dizi<tam32>, sx: &değiş
     }
     için x: ay_bol(dizi_al(p.gb_t, y), 10) {
         eğer metin_baslar(x, "w") { dizi_ekle(yaz, x); } değilse eğer metin_baslar(x, "u") { dizi_ekle(ub, x); }
-        değilse eğer metin_uzunluk(x) > 0 {
+        değilse eğer (metin_uzunluk(x) > 0) ve (metin_baslar(x, "k") == yanlış) {
             değişken xs: Dizi<metin> = ay_bol(x, 9);
             eğer metin_baslar(x, "t") { dizi_ekle(ilk, metin_birlestir("!", dizi_al(xs, 1))); } değilse { dizi_ekle(ilk, dizi_al(xs, 1)); }
             dizi_ekle(ilk, dizi_al(xs, 2));
         }
     }
+    eğer metin_uzunluk(kim) > 0 { dizi_ekle(ilk, "kendin"); dizi_ekle(ilk, kim); }
     değişken w: metin = zincir_yazilani(yaz, key);
     eğer metin_uzunluk(w) > 0 { ver zincir_yazilan(p, y, w, ilk, ub, no); }   // sınırlı parametreden gelen çağrı
     eğer dizi_al(p.gb_c, y) < 0 {   // oradan gelen varsayılan: generic uygulamanın T'si çağrıda bilinmiyordu
@@ -40383,7 +40411,7 @@ işlev zincir_gez(p: &değişken Ayr, y: tam32, kenar: Dizi<tam32>, sx: &değiş
 işlev sinir_kenari(p: &değişken Ayr, e: tam32, j: tam32, im: Dizi<metin>, imx: &değişken Dzn, no: tam32) -> tam32 {
     değişken on: metin = dizi_al(p.gb_h, e);
     değişken key: metin = metin_kes(on, 1, metin_uzunluk(on) - 2);
-    değişken t: metin = dizi_al(p.gb_t, j);
+    değişken t: metin = tam_soy(dizi_al(p.gb_t, j));
     değişken b: metin = dizi_al(p.gb_b, j);
     değişken yeni: Dizi<metin> = [];
     değişken k: tam32 = e;
@@ -40440,24 +40468,28 @@ işlev zincir_adim(p: &değişken Ayr, y: tam32, e: tam32, d: Dizi<metin>, yaz: 
         eğer metin_baslar(h, eh) ve (j != e) ve (metin_biter(h, "|") == yanlış) {
             değişken ad: metin = sonrasi(h, eh);
             değişken t: metin = dizi_al(p.gb_t, j);
-            eğer metin_baslar(t, "%") {
-                değişken ka: metin = tp_adi(t);
-                değişken bt: metin = "";
+            eğer metin_icerir(t, "%") {
+                değişken da: Dizi<metin> = [];
+                değişken dt: Dizi<metin> = [];
+                değişken ge: Dizi<metin> = yuzde_adlari(t);
                 değişken k: tam32 = 1;
                 iken k + 1 < dizi_boyut(d) {
-                    eğer metin_esit(dizi_al(d, k), ka) { bt = dizi_al(d, k + 1); }
-                    değilse eğer metin_esit(dizi_al(d, k), metin_birlestir("!", ka)) {
-                        bt = dizi_al(d, k + 1);
-                        eğer ay_metin_listede(islev_tip_paramlari(p, uye_metot(p, ozellik_dugumu(p, nokta_onek(ek)), nokta_son(ek))), ad) == yanlış { ad = metin_birlestir("!", ad); }
+                    değişken ka: metin = dizi_al(d, k);
+                    eğer metin_baslar(ka, "!") {
+                        ka = tp_adi(ka);
+                        eğer ay_metin_listede(ge, ka) ve (ay_metin_listede(islev_tip_paramlari(p, uye_metot(p, ozellik_dugumu(p, nokta_onek(ek)), nokta_son(ek))), ad) == yanlış) ve (metin_baslar(ad, "!") == yanlış) { ad = metin_birlestir("!", ad); }
                     }
+                    dizi_ekle(da, ka); dizi_ekle(dt, dizi_al(d, k + 1));
                     k = k + 2;
                 }
-                t = bt;
+                t = yuzde_koy(t, da, dt);
             }
             eğer metin_uzunluk(t) > 0 { dizi_ekle(yeni, ad); dizi_ekle(yeni, t); }
         }
         j = j + 1;
     }
+    j = dizi_boyut(d) - 2;
+    eğer (j > 0) ve p.zk_var { eğer metin_esit(dizi_al(d, j), "kendin") { dizi_ekle(yeni, "kendin"); dizi_ekle(yeni, dizi_al(d, j + 1)); } }
     değişken w: metin = zincir_yazilani(yaz, ek);
     değişken i: tam32 = 1;
     eğer metin_uzunluk(w) == 0 {
@@ -40466,7 +40498,7 @@ işlev zincir_adim(p: &değişken Ayr, y: tam32, e: tam32, d: Dizi<metin>, yaz: 
         dizi_ekle(q, sm);
         değişken on: metin = oz_istek(nokta_onek(ek), nokta_son(ek), "");
         iken i < dizi_boyut(yeni) {
-            eğer metin_baslar(dizi_al(yeni, i), "!") == yanlış { zincir_bagla(p, y, metin_birlestir(on, dizi_al(yeni, i)), dizi_al(yeni, i + 1), no, yanlış); }
+            eğer metin_baslar(dizi_al(yeni, i), "!") == yanlış { zincir_bagla(p, y, metin_birlestir(on, dizi_al(yeni, i)), dizi_al(yeni, i + 1), no, metin_esit(dizi_al(yeni, i), "kendin")); }
             i = i + 2;
         }
         ver no - 1;
@@ -40502,6 +40534,7 @@ işlev zincir_bagla(p: &değişken Ayr, y: tam32, hedef: metin, t: metin, no: ta
         için s: ["e:", "n:", "a:", "k:", "i:", "b:", "r:", "v:", ""] { dizi_ekle(p.goz_a, metin_agac_birlestir([s, b, tp_adi(t)])); dizi_ekle(p.goz_b, metin_birlestir(s, hedef)); }
         ver 0;
     }
+    için a: yuzde_adlari(t) { dizi_ekle(p.goz_a, metin_birlestir(b, a)); dizi_ekle(p.goz_b, hedef); }   // gizlilik gömülü parametreyle de gelir
     eğer metin_icerir(t, "sabitsüre<") { gzb_yer(p, dizi_al(p.gb_s, y), dizi_al(p.gb_u, y), dizi_al(p.gb_m, y), hedef, ""); }
     eğer serit_yasak(t) { gzb_yer(p, dizi_al(p.gb_s, y), dizi_al(p.gb_u, y), dizi_al(p.gb_m, y), metin_birlestir("v:", hedef), ""); }
     ver islec_somut(p, hedef, t, dizi_al(p.gb_s, y), dizi_al(p.gb_u, y), dizi_al(p.gb_m, y));
@@ -40587,9 +40620,20 @@ işlev oz_arglari(p: &değişken Ayr, t0: metin, oz: metin, k: tam32) -> Dizi<me
     }
     ver r;
 }
-// `i`. bağlamanın çağrısında `on` ("g|") işlevinin `t`si: "%U" o çağrıdaki karşılığıyla; bilinmiyorsa "".
+// `i`. bağlamanın çağrısında `on` ("g|") işlevinin `t`si: "%U" (`Y<%U>`da da) o çağrıdaki karşılığıyla; bilinmiyorsa "".
 işlev esit_karsilik(p: &değişken Ayr, i: tam32, on: metin, t: metin) -> metin {
-    eğer metin_baslar(t, "%") == yanlış { ver t; }
+    eğer metin_baslar(t, "%") { ver param_karsiligi(p, i, on, t); }
+    eğer metin_icerir(t, "%") == yanlış { ver t; }
+    değişken ad: Dizi<metin> = yuzde_adlari(t);
+    değişken tip: Dizi<metin> = [];
+    için a: ad {
+        değişken k: metin = param_karsiligi(p, i, on, metin_birlestir("%", a));
+        eğer metin_uzunluk(k) == 0 { ver ""; }
+        dizi_ekle(tip, k);
+    }
+    ver yuzde_koy(t, ad, tip);
+}
+işlev param_karsiligi(p: &değişken Ayr, i: tam32, on: metin, t: metin) -> metin {
     değişken h: metin = metin_birlestir(on, tp_adi(t));
     değişken j: tam32 = i;   // çağrının kayıtları bitişiktir; işlevin bütün çağrılarını gezmek kareseldi
     iken ayni_cagri(p, i, j - 1) { j = j - 1; }
@@ -40632,20 +40676,28 @@ işlev esit_coz(p: &değişken Ayr) -> tam32 {
             değişken cag: metin = dizi_al(p.gb_b, i);
             eğer metin_baslar(r, "@") { sinir_istegi_coz(p, i, on, a, r, cag); }
             değilse {
-                değişken b: metin = esit_karsilik(p, i, on, r);
+                değişken b: metin = ss_soy(esit_karsilik(p, i, on, r));
                 a = ss_soy(a);
-                b = ss_soy(b);
-                eğer (metin_uzunluk(b) > 0) ve (metin_esit(a, b) == yanlış) {
-                    eğer metin_baslar(a, "%") { esit_ekle(p, metin_birlestir(cag, tp_adi(a)), b); }
-                    değilse eğer metin_baslar(b, "%") { esit_ekle(p, metin_birlestir(cag, tp_adi(b)), a); }
-                    değilse eğer tam_farkli(a, b) { esit_tani(p, i, on, a, b, "T001"); }
-                }
+                eğer (metin_uzunluk(b) > 0) ve (buyuyen_mi(p, i) == yanlış) { eğer esit_esle(p, cag, a, b) == yanlış { esit_tani(p, i, on, a, b, "T001"); } }
             }
             i = dz_sonraki(&değişken p.gb_x, i);
         }
         q = q + 1;
     }
     ver 0;
+}
+// [D-1890] `a` ile `b` aynı tip olabilir mi? `cag`ın ("g|") tip parametresine kalan koşul isteğe yazılır: `Y<%W>` ile `Y<tam32>` → W = tam32.
+işlev esit_esle(p: &değişken Ayr, cag: metin, a: metin, b: metin) -> mantıksal {
+    eğer metin_esit(a, b) { ver doğru; }
+    eğer metin_baslar(a, "%") { esit_ekle(p, metin_birlestir(cag, tp_adi(a)), b); ver doğru; }
+    eğer metin_baslar(b, "%") { esit_ekle(p, metin_birlestir(cag, tp_adi(b)), a); ver doğru; }
+    eğer (metin_icerir(a, "%") veya metin_icerir(b, "%")) == yanlış { ver tam_farkli(a, b) == yanlış; }
+    değişken x: Dizi<metin> = tam_argler(a);
+    değişken y: Dizi<metin> = tam_argler(b);
+    eğer tam_farkli(tam_ad(a), tam_ad(b)) veya (dizi_boyut(x) != dizi_boyut(y)) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(x) { eğer esit_esle(p, cag, dizi_al(x, i), dizi_al(y, i)) == yanlış { ver yanlış; } i = i + 1; }
+    ver doğru;
 }
 işlev sinir_istegi_coz(p: &değişken Ayr, i: tam32, on: metin, a: metin, r: metin, cag: metin) -> tam32 {
     değişken v1: tam32 = bayt_yeri(r, 44);
@@ -40657,8 +40709,12 @@ işlev sinir_istegi_coz(p: &değişken Ayr, i: tam32, on: metin, a: metin, r: me
     değişken l: Dizi<metin> = oz_arglari(p, a, metin_kes(kal, 0, v2), lit_deger(metin_kes(r, 2, v1 - 2)) olarak tam32);
     eğer dizi_boyut(l) == 0 { ver 0; }   // sınırı karşılamayan tip T030 aldı
     eğer metin_baslar(t, "%") {
-        eğer dizi_boyut(l) == 1 { eğer esit_belirsiz(dizi_al(l, 0)) == yanlış { ver esit_ekle(p, metin_birlestir(cag, tp_adi(t)), ss_soy(dizi_al(l, 0))); } }
+        eğer dizi_boyut(l) == 1 { eğer uyo_joker(dizi_al(l, 0)) == yanlış { ver esit_ekle(p, metin_birlestir(cag, tp_adi(t)), ss_soy(dizi_al(l, 0))); } }
         ver 0;
+    }
+    eğer metin_icerir(satir_metni(l), "%") veya metin_icerir(t, "%") {   // [D-1890] `Cv<%W> için Y<%W>`
+        eğer (dizi_boyut(l) != 1) veya uyo_joker(dizi_al(l, 0)) veya metin_baslar(t, "#") { ver 0; }
+        eğer esit_esle(p, cag, ss_soy(dizi_al(l, 0)), ss_soy(t)) { ver 0; }
     }
     için x: l {
         eğer uyo_joker(x) { ver 0; }
