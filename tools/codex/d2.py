@@ -37,7 +37,7 @@ for p in Path('/usr/share/consolefonts').glob('*.psf.gz'):
   d=gzip.decompress(p.read_bytes());w,h,n,m=parse(d)
   if all(ord(ch) in m for ch in wanted):options.append((len(d),str(p),d,w,h,n,m))
  except (ValueError,UnicodeError,struct.error):pass
-if not options:raise SystemExit('ATLANDI: Türkçe eşlemeli sistem konsol fontu yok')
+if not options:raise SystemExit('ATLANDI (Türkçe eşlemeli sistem konsol fontu yok): d2')
 _,source,real,w,h,n,m=min(options,key=lambda x:(x[0],x[1]))
 fixture('psf_gercek','gercek_font',real)
 print('Gerçek font',source,len(real),'bayt',w,h,n,{ch:m[ord(ch)] for ch in wanted})

@@ -34,7 +34,7 @@ def konak(w):
     assert eski != bolge(veri, alan)
     print('HID sırası ve son piksel farkı yakalandı')
     if not shutil.which('llvm-objdump'):
-        print('ATLANDI Pi imaj farkı, llvm-objdump yok')
+        print('ATLANDI (llvm-objdump yok): Pi imaj farkı')
         return
     (w/'paket').mkdir()
     urun, deney = uret(w, w/'paket')

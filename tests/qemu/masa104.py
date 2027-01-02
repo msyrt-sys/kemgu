@@ -118,7 +118,7 @@ if __name__ == '__main__':
             if sys.argv[2:] and ad not in sys.argv[2:]:
                 continue
             if not shutil.which('qemu-system-'+ad):
-                print('ATLANDI (qemu-system-'+ad+' yok)')
+                print('ATLANDI (qemu-system-'+ad+' yok): masa104')
                 continue
             w = kok/ad
             w.mkdir()

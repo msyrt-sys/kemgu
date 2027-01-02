@@ -11,7 +11,7 @@ calistir_derhiz277: $(BUILD)/codegen$(EXE) $(BUILD)/codegen.ll $(BUILD)/kdl_runt
 	@timeout 300 python3 -IB -X utf8 tests/derhiz277/kapi.py
 else
 calistir_derhiz277:
-	@echo "ATLANDI: derhiz277 Linux LLVM olcumu"
+	@echo "ATLANDI (Linux veya LLVM yok): derhiz277"
 endif
 endif
 endif

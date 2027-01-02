@@ -15,5 +15,5 @@ if ! python3 tests/qemu/surec_elf.py "$TMP/$ad.elf" --kaynak test/kullanici/meti
 fi
 echo "  ✅ $ad: metin_esit.kem bağlandı (çözümsüz sembol yok)"
 
-echo "=== kullanıcı ELF metin eşitliği: $([ $hata = 0 ] && echo GEÇTİ || echo BAŞARISIZ) ==="
+echo "=== kullanıcı ELF metin eşitliği: bağlandı (program koşmaz) ==="
 exit $hata

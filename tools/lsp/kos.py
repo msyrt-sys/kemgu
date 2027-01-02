@@ -30,7 +30,7 @@ def dene(derleyici, dosya):
         raise ValueError(f"rc={rc}, stderr={hata[:160]!r}")
     if any(a.get("bellek") for a in veri["adimlar"]):
         if not Path("/proc/self/status").exists():
-            print("ATLANDI: yalnız RSS ölçümü (/proc yok)")
+            print("ATLANDI (/proc yok): LSP RSS ölçümü")
         elif len(rss) != 180 or max(rss) - min(rss) > 2048:
             raise ValueError(f"RSS değişimi: {rss[:3]} … {rss[-3:]} KiB")
         else:

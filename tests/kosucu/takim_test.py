@@ -193,7 +193,7 @@ ad, kod, satir = sys.argv[3:]
 (yol / 'sonuc.json').write_text(json.dumps({'kod': int(kod), 'sure': .1}), encoding='utf-8')
 (yol / 'zaman.ham.tsv').write_text(f'{ad}\\t100\\t100.1\\t{kod}\\n', encoding='utf-8')
 """
-        for kod, atlama, beklenen in ((0, "", 0), (2, "", 1), (0, "QEMU yok: kapı atlandı", 1)):
+        for kod, atlama, beklenen in ((0, "", 0), (2, "", 1), (0, "ATLANDI (QEMU yok): kapı", 1)):
             with self.subTest(kod=kod, atlama=atlama), TemporaryDirectory() as td:
                 kok = Path(td)
 
@@ -204,7 +204,7 @@ ad, kod, satir = sys.argv[3:]
                                     hedefler[0], str(0 if yerel else kod), "" if yerel else atlama],
                                    check=True, timeout=5)
 
-                # Çıktı yutulur: takım günlüğüne düşen sahte "QEMU yok: atlandı" satırı gerçek atlama sayılıyordu.
+                # Çıktı yutulur: takım günlüğüne düşen sahte atlama satırı gerçek atlama sayılıyordu.
                 with redirect_stdout(StringIO()) as cikti:
                     self.assertEqual(koordinasyon(kok, parcalar, siniflar, isci, (isci,)), beklenen)
                 self.assertEqual("önkoşul yüzünden atlama" in cikti.getvalue(), bool(atlama))

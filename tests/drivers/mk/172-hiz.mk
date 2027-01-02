@@ -12,6 +12,6 @@ calistir_hiz172: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tools/hiz/test_kapi.py
 	@if [ "$$(uname -s)" = Linux ]; then \
 	    python3 -B -X utf8 tools/hiz/kapi.py; \
-	else echo "ATLANDI: hiz172 Linux wait4 ve CPU sabitleme gerektirir"; fi
+	else echo "ATLANDI (Linux wait4 veya CPU sabitleme yok): hiz172"; fi
 endif
 endif

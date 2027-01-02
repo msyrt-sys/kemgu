@@ -114,7 +114,7 @@ def x86(w, elf, gozle=None):
 def kos(derleyici):
     for ad, dene in (('aarch64', arm), ('x86_64', x86)):
         if not shutil.which('qemu-system-'+ad):
-            print('ATLANDI (qemu-system-'+ad+' yok)')
+            print('ATLANDI (qemu-system-'+ad+' yok): olcum104')
             continue
         with TemporaryDirectory(dir='build', prefix='o104-') as td:
             w = Path(td).resolve()

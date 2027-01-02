@@ -628,7 +628,7 @@ def main():
     if args.sure < 0 or any(ad not in ISLER for ad in args.isler):
         ap.error('Geçersiz süre veya bölüm')
     if not shutil.which('qemu-system-x86_64') or not Path('/usr/share/OVMF/OVMF_CODE_4M.fd').exists():
-        print('ATLANDI (QEMU veya OVMF yok)')
+        print('ATLANDI (QEMU veya OVMF yok): dalga68')
         return
     derleyici = 'build/codegen'
     with tempfile.TemporaryDirectory(dir='build', prefix='d68-') as dizin:

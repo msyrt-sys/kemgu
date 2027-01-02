@@ -49,7 +49,7 @@ def sifir(konuk):
         asm = re.sub(r"(?m)^(\s*rep\s+stosq.*)$", r"\taddq %rcx,%r10\n\1", asm)
         assert "%r10" in asm
         if not all(shutil.which(a) for a in ("qemu-system-x86_64", "ld.lld")):
-            print("ATLANDI x86 QEMU veya ld.lld yok")
+            print("ATLANDI (x86 QEMU veya ld.lld yok): hiz174 sifir")
             return
         subprocess.run(cc + ["-c", d / "sifir.S", "-o", w / "bas.o"], check=True)
         subprocess.run(cc + ["-c", "-x", "assembler", "-", "-o", w / "sil.o"], input=asm.encode(), check=True)

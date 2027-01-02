@@ -30,7 +30,7 @@ if __name__ == "__main__":
     adet = 100000 if sec.uzun else 20000
     denetle(adet)
     if not sys.platform.startswith("linux"):
-        print("ATLANDI: LSP168 RSS ölçümü için Linux /proc gerekli")
+        print("ATLANDI (/proc yok): LSP168 RSS ölçümü")
     else:
         veri = olc(sec.kem, "didChange", adet, sure=180 if sec.uzun else 20)
         hiz = egim(veri)

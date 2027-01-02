@@ -18,7 +18,7 @@ class Arac(unittest.TestCase):
         (self.yol / "Makefile").write_text(
             ".PHONY: yesil kirmizi yari atla\nyesil:\n\t@echo OK\nkirmizi:\n\t@echo HATA\n\t@exit 1\n"
             "yari:\n\t@if test -f iz; then rm iz; exit 1; else touch iz; fi\n"
-            "atla:\n\t@echo ATLANDI\n", encoding="utf-8")
+            "atla:\n\t@echo 'ATLANDI (QEMU yok): atla'\n", encoding="utf-8")
 
     def olc(self, ad, n):
         r = tekrar.tekrar(ad, n, "yok", cwd=self.yol, kok=self.yol)
@@ -46,7 +46,7 @@ class Arac(unittest.TestCase):
 
     def test_konuk_alt_testi(self):
         self.assertIsNone(tekrar.ATLAMA.search("[24] UST BELLEK ATLANDI (RAM <= 1 GiB)"))
-        self.assertTrue(tekrar.ATLAMA.search("QEMU yok — ARM paralel asal matrisi atlandı."))
+        self.assertTrue(tekrar.ATLAMA.search("ATLANDI (QEMU yok): ARM paralel asal matrisi"))
 
     def test_sinir(self):
         for hedef in ("-f", "../a", "test_tumu", "a=b"):

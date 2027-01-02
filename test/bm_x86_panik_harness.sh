@@ -4,7 +4,7 @@ set -u
 cd "$(dirname "$0")/.."
 QEMU=qemu-system-x86_64
 if [[ ${BM_YALNIZ_DERLE:-0} != 1 ]] && ! command -v "$QEMU" >/dev/null 2>&1; then
-  echo "  ⚠ bm_x86_panik: $QEMU YOK — kapı ATLANDI (CI ortamı; Spark'ta koşar)"; exit 0
+  echo "ATLANDI ($QEMU yok): bm_x86_panik"; exit 0
 fi
 source test/calisma_dizini.sh
 source test/cekirdek_onbellek.sh

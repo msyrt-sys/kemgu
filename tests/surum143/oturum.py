@@ -85,7 +85,8 @@ def belge():
             konuk(argv, ".", os.environ, [s.encode() for s in konuklar])
     kos("sha256sum", "-c", "SHA256SUMS", dizin=OS)
     if yalniz_konak:
-        print("Belge 14 konak komutu OK · QEMU ATLANDI (SURUM143_YALNIZ_KONAK=1)", flush=True)
+        print("Belge 14 konak komutu OK", flush=True)
+        print("ATLANDI (SURUM143_YALNIZ_KONAK=1): surum143 QEMU konuk komutları", flush=True)
     else:
         print("Belge 14 konak ve 2 × 2 konuk komutu OK", flush=True)
     return adimlar[-1]

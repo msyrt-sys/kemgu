@@ -42,6 +42,13 @@ sayılmaz. Aynı kapı farklı eşikleri ayrı sonuçlarla ölçebilir.
   `KAPI calistir_AD rc=0` satırı ve ardından o kapının birleştirilmiş
   standart çıktı ve hata günlüğü gelir. Kod gerçek make çıkışıdır.
   Aynı kapıyı iki kez yazma. Eksik, bozuk veya çelişen kaydı düzelt.
+- Kırmızı üç işaretten okunur: sıfırdan farklı çıkış kodu, make'in
+  `make: *** … Error` satırı ve raporların 🔴 işareti. Günlükte geçen
+  "hata", "kırmızı", "atlandı" sözcükleri karar vermez, yeşil kapılar da
+  bunları yazar. Atlamanın tek biçimi satır başında
+  `ATLANDI (neden): ne ölçülmedi` bildirimidir
+  ([atlama.py](../kapi/atlama.py)). Bir atlama olumlu sonucu engeller.
+  Kaynaklardaki bütün bildirimler bu biçime karşı taranır.
 - [Fiziksel kayıtlar](fiziksel.tsv) ayrıca okunur. Yeni ölçüm aynı
   kimlik için daha ileri bir tarihle eklenir. `geçti` veya `kaldı`
   yalnız imaj commit'i, kaynak ve ölçüm özetiyle yazılır. Bu bir
@@ -104,9 +111,15 @@ Sayı yokken eksiksiz kayıt dahi kullanıcı kararı bekler.
   [Yeniden üretim](../../docs/drivers/codex156_bulgular.md) yalnız yerel
   geçmişi kullanır. En küçük süre ve en büyük bellek karşılaştırılır.
   C kaldırılırken yazılan göreli sayılardan ham süre türetilmez.
-  Tohum ölçümü ayrı kalır. Girdiyi içermeyen sığ kopyada ve farklı
-  makinede bu karşılaştırma ölçülemez. H0.6 dört zorunlu eşik için
+  Tohum ölçümü ayrı kalır. Girdiyi ve son C kaynağını içermeyen sığ
+  kopyada bu karşılaştırma ölçülemez. H0.6 dört zorunlu eşik için
   `C-SON-SERT 4/4` de ister. Derleme kapısı başarısızsa kabul verilmez.
+  Spark'ın tabanı kayıtlıdır. Başka makinede (HP, CI) son C derleyicisi git
+  arşivinden orada kurulur, iki derleyici aynı çekirdekte dönüşümlü ölçülür.
+  Aşım ancak beş tur biterse hatadır. H0.3 yalnız Spark ölçümüyle
+  karşılanır. C kurulamazsa her madde için
+  `ÖLÇÜLMEDİ (neden): C-SON H0.n` yazılır. Kapı yeşil kalır, madde
+  "ölçülmüyor" olur, durum.py ve koşucu bu satırları sayar.
 - H1.6 için `KAPI dalgaNN-AD rc=0` biçimi de desteklenir. Üç takımın
   make grafında tarifi olan bütün kapıların tekil sonuçları, dolu
   günlükleri ve aynı commit için fiziksel G6-tam kaydı gerekir.
@@ -117,6 +130,13 @@ Sayı yokken eksiksiz kayıt dahi kullanıcı kararı bekler.
   Eşiği değiştirme yetkisi dil sahibindedir. H2.3 ve H3 için JSON
   çıktısında `dil.baglar` cümle, olumlu örnek, ihlal, inceleme ve
   bozma bağlarını gösterir. `dil.acik` yanlış kabul, veri yarışı ve
-  sessiz yanlış kayıtlarını içerir. Açık kayıtlardan bağımsız olarak
+  sessiz yanlış kayıtlarını içerir. Kaynağı LOOP.md görevlerinin sınıf
+  etiketidir: SESSİZ YANLIŞ, varsayılan veya kayıp, YANLIŞ KABUL, VERİ
+  YARIŞI, GÜVENLİK. Kitaplık (`stdlib/`, `kütüphane/`) bulguları da bu
+  etiketle yazılır, araç kitaplığı kendisi sınamaz. Yalnız "sessizce"
+  diyen karar soruları etiket almadıkça sayılmaz. Aynı kimlik hem kapalı
+  hem açık yazılıysa çelişki açık bulgu sayılır. Açık kayıtlardan bağımsız olarak
   dil_tanimi, dilkural129, garanti, inceleme ve kabul155 sonuçları
-  aynı commit'ten gelmelidir. H4.4 doğrudan Hız paragrafına bakar.
+  aynı commit'ten gelmelidir. H3.2 bunlara kural156'yı ekler: dokuz
+  taahhüdün kuralı derleyicinin build/ altındaki kopyasında kapatılır,
+  bağlı program artık yakalanmamalıdır. H4.4 doğrudan Hız paragrafına bakar.

@@ -16,8 +16,8 @@ if [ -z "$EXE" ] && command -v clang >/dev/null 2>&1 \
     msan_var=1
 fi
 if [ "$msan_var" -eq 0 ]; then
-    echo "  ⚠ MemorySanitizer YOK bu ortamda (Windows/MinGW ya da clang desteksiz) -> kapi ATLANDI. Bkz. D-666."
-    echo "=== gorev baslatma (MSan): ATLANDI (MSan YOK) ==="
+    echo "  ⚠ MemorySanitizer yalnız Linux ve clang ile var. Bkz. D-666."
+    echo "ATLANDI (MemorySanitizer yok): gorev baslatma"
     exit 0
 fi
 if ! clang -std=c11 -g -O1 -fsanitize=memory -fsanitize-memory-track-origins -Iruntime \

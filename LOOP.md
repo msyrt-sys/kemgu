@@ -1297,7 +1297,7 @@
 - [x] (✓ D-1272) G316 [M] (HIZ, H0; C113 B) `Dizi<tam32>` / dar öğe erişiminde her turda genişlik dalı ve `noinline kdl.al_genel` çağrısı LLVM'in vektörleştirmesini engelliyor: 10 milyon öğe × 900 toplama 5,27 sn, dalsız 1,44 sn (C 1,39). Üretici genişliği kanıtlanabilen dizide doğrudan yol; parametre tipine tek başına güvenilemez. 72 biçimin dökümü `docs/drivers/codex113_dongu.tsv`.
 - [x] (✓ D-1271) G317 [S] (HIZ; C113-001/002) NUL güvenli toplu dosya yerleşikleri `dosya_parca_oku` / `dosya_parca_yaz`: bugün her baytta tutamaç denetimi ve kilit var (akımda 1,32 sn, 64 KiB'lik okumayla 0,045 sn). Sözleşme `docs/drivers/codex113_bulgular.md` A bölümünde.
 - [x] (✓ D-1270) G318 [S] (HIZ; C113 C) en çok dokuz basamaklı sayıda okuma/yazma hızlı yolu: yama `docs/drivers/codex113_oneri.patch` (3–8 kat), 10.100 girdide aynı sonuç.
-- [ ] G287 [S] (`--check` geçer clang düşer; C110-001) adında Türkçe harf olan yapının alanına atama.
+- [x] (✓ D-1242; yinelenen satır, D-1801'de ölçüldü: `cg_turkce_yapi_alani` 42) G287 [S] (`--check` geçer clang düşer; C110-001) adında Türkçe harf olan yapının alanına atama.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
@@ -7218,7 +7218,7 @@
 - 2026-12-28 D-1351 (YANLIŞ RET, eski): eksi ile literali tek değerdir: bağlamsız `-2147483648` tam32 (tam64 sayılıyordu). DT-TIP-002 cümlesi tamamlandı; `inceleme/10/p18` eski kurala göre yazılmıştı, `m32` tam32 oldu. `tc203_03`, `cg_eksi_literal`.
 - 2026-12-28 D-1352 (SESSİZ YANLIŞ, eski; G358'in ilk maddesi): argümansız `X: Cv` sınırında T parametreye ya da dönüşe gömülüyse (`b: Dizi<T>`, `-> Dizi<T>`) T'nin yerindeki tip çağrıda `uygula Cv<..>`dan sorulur. `tc203_04`, `cg_gomulu_sinir`.
 - [ ] G398 [S] (YANLIŞ RET, eski, gürültülü; G385'in kalanı): `&G<Dizi<tam64>> = krg(&G { v: [-42, 8589934599] })` T013 (iç dizi beklenen tipi almıyor); `R { x: &G { v: 42 } }.x.c()` (`uygula Cv<tam64> için G<tam64>`) denetimden geçip üretimde "metot alicinin tipi icin yazilmamis" der, denetleyicide T030 olmalı.
-- [ ] G399 [S] (YANLIŞ KABUL, eski): bağlamsız `x = -9223372036854775809` hiçbir tamsayı tipine sığmaz ama kabul edilir; büyüklüğü dtam64 sayılıyor. T043 olmalı.
+- [x] (✓ D-1801'de ölçüldü: `değişken x = -9223372036854775809;` T043) G399 [S] (YANLIŞ KABUL, eski): bağlamsız `x = -9223372036854775809` hiçbir tamsayı tipine sığmaz ama kabul edilir; büyüklüğü dtam64 sayılıyor. T043 olmalı.
 - [ ] G400 [S] (DERLEYİCİ PANİĞİ, eski): `(|| { ver kim((|| { ver kim(bir()); })()); })()` denetimden geçer, üretici `dizi sınır ihlali` ile durur; tek katlısı D-1349 ile düzeldi.
 - 2026-12-29 D-1385 (ARM64 seri, eski): çekirdek PL011'in 16 baytlık alma tamponunu açmıyordu; ön planda okumayan program koşarken tıkta 1 bayt alınıyordu.
   6000 bayt G6'da (TCG) 62 sn; `calistir_arm_kesme111` 40 sn sınırında kırmızı. `kbk_kur` UARTLCR_H = 0x70 yazar: 62 → 2,2 sn; 20.000 bayt 10–23 → 0,8 sn (1 ve 4 vCPU).
@@ -7311,7 +7311,7 @@
 - [ ] (kısmen ✓ D-1483, D-1484; kalan G480) G442 [S] (YANLIŞ RET, eski): `için`/`eşleş` adına yerelin adresini atamak dizinin öğesine yazma sayılıyor (G006); `pp = &p; ver *pp;` ve `ver p.al();` (`al(&kendin) -> &tam32`, `p: &S`) G006; `&değişken (*r).a` ve `(*r).artir()` (`r: &değişken S`) T022.
 - [x] (✓ D-1481, D-1482) G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
 - [ ] G442 [S] (YANLIŞ RET, eski): `için`/`eşleş` adına yerelin adresini atamak dizinin öğesine yazma sayılıyor (G006); `pp = &p; ver *pp;` ve `ver p.al();` (`al(&kendin) -> &tam32`, `p: &S`) G006.
-- [ ] G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
+- [x] (✓ D-1481, D-1482; yinelenen satır, D-1801'de ölçüldü: 42) G443 [G] (SESSİZ yanlış sonuç, eski): özelliğin varsayılan gövdesinde `yard(&kendin)` (`yard<T: O>(x: &T)`) kabul ediliyor ve çöp okuyor; `yard(kendin)` T049 alıyor.
 - [ ] G444 [S] (tanım sorusu): `r: &S` üzerinden alınan dizi (`q = r.b; q[0] = 9;`, `eşleş r { S { a, b } => { b[0] = 9; } }`) çağıranın öğesini değiştiriyor. Tanım dizinin paylaşıldığını söylüyor, `&T`nin bunu kapsayıp kapsamadığını söylemiyor.
 - 2026-12-29 (özellik, tip sınırı, `kendin`, işlev değeri; `build/g23`, Gemini 23'ün 56 programı) D-1412 (güvenlik, YANLIŞ KABUL, eski): `uygula<T> Dizi<T>`, `seçimlik<T>`, `K<Dizi<T>>` gövdesinde `kendin` tipsizdi, `ver kendin;` başka tipe geçiyordu.
   D-1413: varsayılan gövdede `kendin` yalnız kendisiyle aynı bilinmeyen tiptir ve yalnız kendi özelliğinin yöntemlerini taşır (T020/T007). `tc219_01…03`, `cg_ozellik_kendin`.
@@ -7781,3 +7781,31 @@
   sonra ya C kuralına göre indir ya da C için ayrı bildirim iste (dil kararı). Gizli ilk parametre `%rho` da belgede yok.
 - **01.01 · Blood karşılaştırması:** Blood'un 41 yanlış kod kaydından KEMGU'da karşılığı olanlar 74 küçük programa uyarlandı (-O0/-O2/-O3, AArch64); G747 dışında
   sessiz yanlış çıkmadı. Sıra şekilleri `cg_degerlendirme_sirasi`nde kalıcı.
+- [ ] G810 [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `al` eksi indisi denetlemez. `dizi::al(&l, -1, 99)` 99 yerine dizinin önündeki
+  belleği döndürür, çağıran `güvensiz` yazmaz. ASan (IR'a `sanitize_address` eklenince): `dizi.al$i64` içinde heap-buffer-overflow READ 8. Koşul `i < 0 veya i >= l.boy` olmalı.
+- [ ] G811 [S] (GÜVENLİK, kitaplık; SESSİZ YANLIŞ): `kütüphane/dizi.kem` `kapasiteAyır` dolu listede `boy`u korur, kapasiteyi küçültür; `büyü` yalnız
+  `boy == kapasite` iken büyütür. 5 `ekle`, `kapasiteAyır(…, 1)`, `ekle`: `dizi.ekle$i64` içinde heap-buffer-overflow WRITE 8, program 42 ile biter.
+- **D-1800 (H1.6, kabul ölçeri):** `kanit.py` günlükteki sözcüklere bakıyordu; HP takımının (5680990ec) yeşil kapılarında 917 yanlış eşleşme vardı. Kırmızı artık
+  yalnız çıkış kodundan, `make: *** …` satırından ve 🔴 işaretinden okunur; aynı günlükte kalan beş eşleşme gerçek kırmızıdır. Atlamanın tek biçimi
+  `ATLANDI (neden): ne` oldu (`tools/kapi/atlama.py`). Kaynaklardaki yaklaşık 220 bildirim bu biçime taşındı, dört ayrı tanıyıcı kaldırıldı. `kabul156`
+  bütün kaynakları biçime karşı tarar. `sanal.py`nin yönetici komutları atlama değil kapsam dışıdır (H8.3).
+- **D-1801 (H3.3, açık bulgu sayımı):** sayım kalın yazılan kimliği, "SESSİZ varsayılan", "SESSİZ kayıp" ve "GÜVENLİK" etiketini, girintili devam satırını görmüyordu.
+  Kapalı kaydın altında aynı kimliğin açık satırı artık çelişki sayılır; yeniden açan satır "yeniden açıldı" yazar. Kimliği okunamayan etiketli görev de
+  sayılır. G287, G399 ve G443 ölçülerek kapandı. G386, G396, G441, G500 yeniden üretildi, açık. Kitaplık bulguları G810 ve G811 eklendi.
+- **D-1802 (H0.6, C oranı):** HP ve CI'da "ölçülemedi" satırının ardından `DERLEME OK` geliyordu, yani C oranı yalnız Spark'ta ölçülüyordu. Tabanı olmayan makine
+  artık a37898d54'ün C derleyicisini kendisi kurar (`gcc -std=c11 -O2`) ve iki derleyiciyi dönüşümlü ölçer. Kurulamıyorsa dört `ÖLÇÜLMEDİ` satırı sayılır. Spark'ta
+  yabancı makine gibi koşulan deneme (yük altında, tek tur): LLVM süresi 0,526, belleği 1,05, denetim süresi 0,91, belleği 1,088. x86_64 oranı henüz ölçülmedi.
+- **D-1803 (H3.2, gerçek sabotaj):** `test_dokuz_bag` yalnız beklenen tabloyu bozuyordu, derleyiciye dokunmuyordu. `calistir_kural156` codegen.kem'in kopyasını
+  `tools/kural/isaretle.py` ile işaretler, bir kez derler ve dokuz taahhüdün kuralını (G001, T001, T003, L001, DRF008, CT001, G006, CP005, dizi sınırı)
+  sırayla kapatır. Dokuzunda da bağlı program yakalanmaz oldu; kapatılmayan kural da ayrıca fark edildi. Küçük olduğu için takımdadır, geniş tarama ayrı kalır.
+- **D-1804 (H4.1, H5.6, H8.8 kapsamı):** üç satırın ölçmediği şeyler hedef belgesinde tablonun altına yazıldı. Ölçüt ve eşikler değişmedi. Sürüm notunun
+  "x86_64'te yeniden derleme yapılmadı" cümlesi yanlıştı, iki x86_64 konağı CI her birleşmede tohumdan kurar.
+- **D-1805 (kanıt tazeliği):** birleşme commit'inin ağacı, kanıtı içeren bir atanın ağacıyla aynıysa birleşmenin farkı sayılmaz. PR ucunda alınan kanıt, main
+  ağacı aynı kaldığında artık bayatlamaz. Arada main'e giren başka commit yine eskitir (sınama: `Tazelik.test_birlesme`, eski kural aynı sınamada kırmızı).
+- **D-1806 (kör kapılar, K1–K12):** kusur varken yeşil dönen on iki yer onarıldı; her birinde eski betik aynı kusurda yeşil, yenisi kırmızı ölçüldü (K5, K9, K12
+  ayrı). `asan_denetim` artık `test/asan_e2e.tsv`deki sonucu ister: yanlış ret, panik, asılma ve yanlış değer "atlandı" ya da "ASan temiz" sayılmaz. lexer ve
+  parser farkı boş korpusta ve iki taraf düşünce, çıplak bölge kapısı IR yokken, ag_kosum dinleyicisi derlenmeyince, kanal_omru ve e4k ASan bağlanmayınca,
+  dizi_sinir 1 dışındaki çıkışta, bolge_tembel 42 dışındaki çıkışta, check_kapisi eksik ARM parçasında kırmızıdır. `test_llvm.sh` koşmuyordu, silindi.
+  Dış ağ yanıtı gelmeyen ARM örnekleri artık ATLANDI der; kullanici_metin yalnız bağlandığını söyler. Çıplak bölge kapısının `için` ölçümü hiç
+  yapılmamış: programı `için e içinde d` yazıyordu, derlenmiyordu ve 0 sayısı boş dosyadan geliyordu. Geçerli yazımla (`için e: d`) ölçüldü, yine 0 bölge.
+  Derleyicide yeni bir kusur çıkmadı.

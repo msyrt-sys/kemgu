@@ -31,7 +31,7 @@ def arac(ad):
 
 
 def atla(hedef, eksik):
-    print(f'ATLANDI ({eksik} bulunamadı) {hedef}', flush=True)
+    print(f'ATLANDI ({eksik} bulunamadı): {hedef}', flush=True)
     if os.environ.get('KEMGU_TAM_TAKIM') == '1':
         print(f'{hedef} · konak önkoşulu nedeniyle 1 atlama', flush=True)
     raise SystemExit(0)

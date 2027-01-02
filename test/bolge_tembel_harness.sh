@@ -50,7 +50,7 @@ done
 if python3 -c 'import resource' 2>/dev/null; then
   for k in 0 1 2 3 4 5 6 7 8 9 10 11; do
     m=$(python3 -B -c 'import resource,subprocess,sys
-subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL); print(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)' "$W/g.out" 770000 $k)
+r=subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL).returncode; print(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss if r==42 else 99999999)' "$W/g.out" 770000 $k)
     [ "$m" -lt 40000 ] || { echo "🔴 şekil $k: 10 milyon turda $m KiB (tavan 40000): bölge açılmadığı için sızıyor"; hata=1; }
   done
   K=test/perf/bolge_kanit.kem

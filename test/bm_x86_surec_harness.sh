@@ -6,7 +6,7 @@ source test/kullanici_onbellek.sh
 # Kâhinin kendi derlediği ELF'ler de aynı önbelleği kullanır.
 export KEMGU_ELF_ONBELLEK=${KEMGU_ELF_ONBELLEK:-1}
 if [[ -z "${SUREC_USB_CIKTI:-}" ]] && { ! command -v qemu-system-x86_64 >/dev/null || [[ ! -f /usr/share/OVMF/OVMF_CODE_4M.fd ]]; }; then
-    echo 'ATLANDI (QEMU veya OVMF yok)'
+    echo 'ATLANDI (QEMU veya OVMF yok): bm_x86_surec'
     exit 0
 fi
 # [D-772] Bir derleyicinin turu: kullanıcı ELF'leri + çekirdek + kâhin. Dizin turun kendisine aittir.

@@ -15,7 +15,7 @@ calistir_kurulum244:
 	@timeout 300 python3 -IB -X utf8 tests/kurulum244/kapi.py
 else
 calistir_kurulum244:
-	@echo "ATLANDI: kurulum244 Linux gerektirir"
+	@echo "ATLANDI (Linux degil): kurulum244"
 paket244:
 	@echo "Linux gerekli"; exit 1
 endif

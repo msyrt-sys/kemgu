@@ -3,10 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ "${UEFI_YALNIZ_DERLE:-0}" != 1 ] && [ ! -f /usr/share/OVMF/OVMF_CODE_4M.fd ]; then
- echo "ATLANDI (OVMF yok)"; exit 0
+ echo "ATLANDI (OVMF yok): bm_x86_uefi"; exit 0
 fi
 if [ "${UEFI_YALNIZ_DERLE:-0}" != 1 ] && ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
- echo "ATLANDI (QEMU yok)"; exit 0
+ echo "ATLANDI (QEMU yok): bm_x86_uefi"; exit 0
 fi
 # [D-772] Açılış (kapı) kipinde varsayılan çalışma dizini KOŞUM BAŞINA benzersizdir: paralel `make -j`
 # altında uefi/uefi_kabuk/apic/ps2_irq aynı build/_bm_uefi'yi yarışarak yazıp okuyordu (yedi kapı kırmızı).

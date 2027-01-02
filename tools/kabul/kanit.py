@@ -6,12 +6,17 @@ import lzma
 import math
 from pathlib import Path
 import re
+import sys
 
 KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools/kapi"))
+from atlama import atlamalar
+
 UST = re.compile(r"commit=([0-9a-f]{7,40}) tarih=(\d{4}-\d\d-\d\d)")
 KAPI = re.compile(r"KAPI (calistir_\w+|dalga\d+-[\w-]+) rc=(\d+)")
-KIRMIZI = re.compile(r"🔴|\b(?:atla\w*|skip(?:ped)?|kaldı|kırmızı|kirmizi|başarısız|hata|fail(?:ed)?|error)\b|"
-                     r"\brc=[1-9]|\*\*\*|Traceback", re.I)
+# Yeşil kapı da "kırmızı", "hata[T001]", "atlandi 235" yazar. Karar sözcükten değil, yalnız makinenin yazdığı
+# işaretten çıkar: çıkış kodu (Kanit.kod), make'in durma satırı ve raporların 🔴 işareti.
+KIRMIZI = re.compile(r"^.*🔴.*|^\S*make(?:\.exe)?(?:\[\d+\])?: \*\*\* .*", re.M)
 
 
 @dataclass(frozen=True)
@@ -120,12 +125,10 @@ def hata(k):
         return f"çıkış kodu {k.kod}"
     if not k.gunluk.strip():
         return "kapı günlüğü yok"
-    # Başarılı özetlerdeki “0 hata” sayacını ve meşru “hatalı” sözcüğünü koru.
-    temiz = re.sub(r"\b0 hata\b", "", k.gunluk)
-    temiz = re.sub(r"^Sabotaj hata reddedildi \(ABI hata satırı\)$", "", temiz, flags=re.M)
-    temiz = re.sub(r"^ABI hata: [1-9]\d* satır$", "", temiz, flags=re.M)
-    if m := KIRMIZI.search(temiz):
-        return f"günlükte {m[0]}"
+    if m := KIRMIZI.search(k.gunluk):
+        return f"günlükte kırmızı · {m[0].strip()}"
+    if atlanan := atlamalar(k.gunluk):
+        return f"{len(atlanan)} atlama · {atlanan[0]}"
     if not k.commit:
         return "ölçüm commit’i yok"
     return ""
@@ -214,7 +217,8 @@ def dogrula(m, metin):
         "kilavuz": (r"QEMU kılavuz: [1-9]\d* komut ve çıktı eşit",),
         "belge_baglari": (r"Belge envanteri: [1-9]\d* belge, .+",),
         "belge_kapisi": (r"=== belge/ölçüm kapısı: ([1-9]\d*)/\1 kaçış kolu ölçülüyor ===",),
-        "kabul155": (r"KABUL155 OK", r"KABUL156 OK", r"SABOTAJ156 OK 12"),
+        "kabul155": (r"KABUL155 OK", r"KABUL156 OK", r"SABOTAJ156 OK 22"),
+        "kural156": (r"KURAL156 OK 9",),
     }
     return ad in desenler and all(re.search("^"+d+"$", metin, re.M) for d in desenler[ad])
 

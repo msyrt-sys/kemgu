@@ -15,4 +15,4 @@ konak267-boz131:
 	@python3 -B -X utf8 test/hedef131/bozma.py
 konak267-eslik131:
 	@if [ "$$(uname -s)" = Linux ]; then python3 -B -X utf8 test/hedef131/eslik.py; \
-	  else echo "ATLANDI: hedef131 ASan karsilastirmasi Linux gerektirir"; fi
+	  else echo "ATLANDI (Linux degil): hedef131 ASan karsilastirmasi"; fi

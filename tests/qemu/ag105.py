@@ -109,7 +109,7 @@ def kos(w, derleyici, arm, img):
 if __name__ == '__main__':
     for mimari in sys.argv[2:] or ('aarch64', 'x86_64'):
         if not shutil.which('qemu-system-'+mimari):
-            print('ATLANDI (qemu-system-'+mimari+' yok)')
+            print('ATLANDI (qemu-system-'+mimari+' yok): ag105')
             continue
         with TemporaryDirectory(dir='build', prefix='ag105-') as tmp:
             kos(Path(tmp).resolve(), sys.argv[1], mimari == 'aarch64',

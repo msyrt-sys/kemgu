@@ -34,6 +34,14 @@ region_say() {
         | grep -cE 'kdl_bolge_olustur|kdl_global_bolge_al|kdl_bolge_serbest'
 }
 
+# IR üretilemezse ya da işlev IR'da yoksa sayım da 0 verir. O 0 "bölge yok" kanıtı değildir.
+ir_uret() {
+    local ad="$1" islev="$2"
+    "$SELF" --llvm "$TMP/$ad.kem" > "$TMP/s_$ad.ll" 2> "$TMP/$ad.err" \
+        || { echo "🔴 $ad: IR üretilemedi"; head -3 "$TMP/$ad.err"; exit 1; }
+    grep -q "^define .*@$islev(" "$TMP/s_$ad.ll" || { echo "🔴 $ad: IR'da $islev tanımı yok"; exit 1; }
+}
+
 kontrol() {
     local ad="$1" beklenen="$2" gercek="$3"
     if [ "$gercek" = "$beklenen" ]; then
@@ -53,7 +61,7 @@ küresel değişken g_top: tam64 = 0;
 }
 işlev main() -> tam32 { güvensiz { topla(5); ver 42; } }
 EOF
-"$SELF"  --llvm "$TMP/dongu.kem" > "$TMP/s_dongu.ll" 2>/dev/null
+ir_uret dongu topla
 kontrol "çıplak+iken: region-symbol"     0 "$(region_say "$TMP/s_dongu.ll" '@topla[(]')"
 # D-258: çıplak fn imzası ρ-SUZ (true C-ABI) — define satırında `ptr %rho` YOK.
 kontrol "çıplak+iken: imza ρ-suz"         0 "$(grep 'define .*@topla(' "$TMP/s_dongu.ll" | grep -c 'ptr %rho')"
@@ -62,12 +70,12 @@ kontrol "çıplak+iken: imza ρ-suz"         0 "$(grep 'define .*@topla(' "$TMP/
 cat > "$TMP/icin.kem" <<'EOF'
 küresel değişken g_s: tam64 = 0;
 çıplak işlev bas(d: Dizi<tam32>) -> tam64 {
-    için e içinde d { g_s = g_s + 1; }
+    için e: d { g_s = g_s + 1; }
     ver g_s;
 }
 işlev main() -> tam32 { güvensiz { değişken d: Dizi<tam32> = [1,2,3]; bas(d); ver 42; } }
 EOF
-"$SELF" --llvm "$TMP/icin.kem" > "$TMP/s_icin.ll" 2>/dev/null
+ir_uret icin bas
 kontrol "çıplak+için: region-symbol"     0 "$(region_say "$TMP/s_icin.ll" '@bas[(]')"
 
 # --- Test 3: NORMAL (çıplak-olmayan) döngü → ρ_iter KORUNUR (F4.3 regresyon) ---
@@ -83,7 +91,7 @@ işlev say(n: tam32) -> tam32 {
 }
 işlev main() -> tam32 { ver say(5); }
 EOF
-"$SELF" --llvm "$TMP/normal.kem" > "$TMP/s_normal.ll" 2>/dev/null
+ir_uret normal say
 nr=$(region_say "$TMP/s_normal.ll" '@say[(]')
 if [ "$nr" -ge 1 ]; then
     echo "  ✅ normal döngü: ρ_iter korundu ($nr)"; gecti=$((gecti+1))

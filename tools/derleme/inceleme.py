@@ -112,7 +112,7 @@ def main():
     p.add_argument('--tur', help='yalnız bu klasör')
     a = p.parse_args()
     if os.name == 'nt':
-        print('ATLANDI (Windows: iki yüz ASan bağlaması; aynı tablo Linux ve ARM64 takımında ölçülür)')
+        print('ATLANDI (Windows: iki yüz ASan bağlaması): inceleme; aynı tablo Linux ve ARM64 takımında ölçülür')
         return 0
     os.environ['ASAN_OPTIONS'] = 'detect_leaks=0'
     satirlar = [s for s in oku() if not a.tur or s[0].startswith(a.tur+'/')]

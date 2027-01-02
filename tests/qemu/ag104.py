@@ -201,12 +201,12 @@ def kos(w, derleyici, img, adlar):
 
 if __name__ == '__main__':
     if not shutil.which('nc'):
-        print('ATLANDI (nc yok)')
+        print('ATLANDI (nc yok): ag104')
     else:
         adlar = sys.argv[2:] or ['cozumle', 'ping', 'nc', 'indir', 'ag104', 'sunucu']
         for mimari in ('aarch64', 'x86_64'):
             if not shutil.which('qemu-system-'+mimari):
-                print('ATLANDI (qemu-system-'+mimari+' yok)')
+                print('ATLANDI (qemu-system-'+mimari+' yok): ag104')
                 continue
             with TemporaryDirectory(dir='build', prefix='ag104-') as tmp:
                 w = Path(tmp).resolve()

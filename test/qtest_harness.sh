@@ -16,7 +16,7 @@ cd "$(dirname "$0")/.."
 EXE=""; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) EXE=".exe";; esac
 QEMU=qemu-system-x86_64
 if ! command -v "$QEMU" >/dev/null 2>&1; then
-  echo "  ⚠ qtest: $QEMU YOK — kapı ATLANDI (CI ortamı; Spark'ta koşar)"; exit 0
+  echo "ATLANDI ($QEMU yok): qtest"; exit 0
 fi
 AYGIT="${1:-nvme}"
 source test/calisma_dizini.sh

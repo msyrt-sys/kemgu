@@ -219,7 +219,7 @@ def main():
     p.add_argument('--hepsi', action='store_true')
     a = p.parse_args()
     if os.name == 'nt':
-        print('ATLANDI (Windows: binlerce süreç başlatır; aynı üretici Linux ve ARM64 takımında ölçülür)')
+        print('ATLANDI (Windows: binlerce süreç başlatır): esdeger; aynı üretici Linux ve ARM64 takımında ölçülür')
         return 0
     derleyici = str(Path(a.derleyici).resolve())
     kaynak = a.dosya or [f for d in DIZINLER for f in sorted((KOK / d).glob('*.kem'))

@@ -20,7 +20,7 @@ def hazirla_uefi(path, efi, elf, ramdisk=None, **ayar):
     boot_yol = '/EFI/BOOT/BOOTAA64.EFI' if arm_efi(efi) else '/EFI/BOOT/BOOTX64.EFI'
     alanlar = ('guven_pem', 'yayinci_anahtari', 'guncel_indir', 'masaustu', 'ssh', 'masa_menu', 'duvar')
     fsck_var = esp_dogrula(path.parent, bolum(path), efi, elf, boot_yol, **{k: ayar.get(k) for k in alanlar})
-    print(f'UEFI_IMAJ OK: GPT ESP {path.stat().st_size} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck ATLANDI'),flush=True)
+    print(f'UEFI_IMAJ OK: GPT ESP {path.stat().st_size} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck yok'),flush=True)
 
 
 def arm_efi(efi):
@@ -190,7 +190,7 @@ def esp_dogrula(dizin, esp, efi, elf, boot_yol, guven_pem=None, yayinci_anahtari
         with calisma_dizini(dir=dizin, soket=False) as tmp:
             fat=Path(tmp)/'esp.fat';seyrek_yaz(fat,esp);subprocess.run(['fsck.fat','-n',str(fat)],check=True)
     else:
-        print('ATLANDI: fsck.fat yok — ESP yalnız Python okuyucuyla doğrulandı',flush=True)
+        print('ATLANDI (fsck.fat yok): ESP fsck denetimi; yalnız Python okuyucuyla doğrulandı',flush=True)
     return fsck_var
 
 
