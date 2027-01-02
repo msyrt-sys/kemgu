@@ -44437,6 +44437,10 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 p.dizi_bek = dizi_ic_tip(ft);
                 değişken th_alan: tam32 = dizi_boyut(p.th_kod);   // [D-793] değerde hata?
                 p.dizi_bek_tn = dizi_eleman_tn(p, ftn);
+                eğer metin_esit(p.dizi_bek, "?") ve (idx != p.gyl_dugum) ve metin_baslar(gat, "Dizi<") {   // [D-1894] `dizi_ekle(k.v, Y { v: [q, 1.5] })` (k.v: Dizi<Y<kesirli32, sonuç<U, H>>>)
+                    dizi_bek_kur(p, val, gat);
+                    eğer metin_esit(p.dizi_bek, "?") == yanlış { p.dizi_bek_tn = 0 - 1; }
+                }
                 eğer (ftn >= 0) ve ic_literal_mi(p, val) { p.yapici_bek = tip_str(p, ftn); }   // [D-1023] `Kutu { v: değer([..]) }`
                 lin_lam_izin_ver(p, val, ftn, yanlış);
                 kontrol_dugum(p, val);
