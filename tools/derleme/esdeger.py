@@ -90,10 +90,11 @@ def bildirimler(s, o):
 def tasiyici(ad):
     """(yer değiştirme listesi üreten işlev, dosya başına eklenecek tanım)"""
     def uret(s, o):
-        r = []
+        r, yazan = [], set(re.findall(r'işlev (\w+)(?:<[^>]*>)?\(\s*&değişken kendin', s))   # alıcısına yazan yöntemler
         for n, (a, b, x, t, v) in enumerate(bildirimler(s, o)):
             # Kapanış değeri kopyalar: `&a` kopyanın adresidir, `&değişken a` kopyayı değiştirir (dil tanımı G550); yazım eşdeğer değildir.
             if ad == 'kapanis' and (t.startswith('*') and '&' in v or '&değişken' in v): continue
+            if ad == 'kapanis' and yazan.intersection(re.findall(r'\.(\w+)\(', v)): continue   # `k.koy(s)` de kopyaya yazar
             g, on = f'es_{n}', ''
             son = f'değişken {x}: {t} = '
             if ad == 'dizi': y = f'değişken {g}: Dizi<{t}> = [{v}]; {son}{g}[0];'

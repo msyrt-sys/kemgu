@@ -187,7 +187,6 @@ H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 Aşağıdaki otomatik kayıtta görünen 41, önceki sayımın eşiğidir.
 
 <!-- kabul155 başlangıç -->
-<!-- kabul155 başlangıç -->
 
 | Madde | İddia ve eşik | Kapı veya kayıt | Durum | Tarih · commit | D |
 |---|---|---|---|---|---|
@@ -250,7 +249,6 @@ Aşağıdaki otomatik kayıtta görünen 41, önceki sayımın eşiğidir.
 | H8.7 | Belge ve ölçüm eşliği · Kaçış kollarının tümü sınanır | belge_kapisi | açık | — | - |
 | H8.8 | Sürüm notları · 1.0 özellikleri ve sınırları kapılara bağlı | kabul155 | açık | — | - |
 
-<!-- kabul155 bitiş -->
 <!-- kabul155 bitiş -->
 
 ### Üç satır neyi ölçmüyor?
