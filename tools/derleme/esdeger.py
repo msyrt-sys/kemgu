@@ -92,7 +92,8 @@ def tasiyici(ad):
     def uret(s, o):
         r = []
         for n, (a, b, x, t, v) in enumerate(bildirimler(s, o)):
-            if ad == 'kapanis' and t.startswith('*') and '&' in v: continue   # kapanış değeri kopyalar: `&a` kopyanın adresidir
+            # Kapanış değeri kopyalar: `&a` kopyanın adresidir, `&değişken a` kopyayı değiştirir (dil tanımı G550); yazım eşdeğer değildir.
+            if ad == 'kapanis' and (t.startswith('*') and '&' in v or '&değişken' in v): continue
             g, on = f'es_{n}', ''
             son = f'değişken {x}: {t} = '
             if ad == 'dizi': y = f'değişken {g}: Dizi<{t}> = [{v}]; {son}{g}[0];'

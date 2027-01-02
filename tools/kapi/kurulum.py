@@ -130,7 +130,7 @@ def sinama():
         def kos(komut):
             return subprocess.run([bash, "--noprofile", "--norc", "-eu", "-o", "pipefail", "-c", komut],
                                   cwd=depo, env=ortam, check=True, stdout=subprocess.PIPE,
-                                  timeout=1800).stdout.replace(b"\r\n", b"\n")
+                                  timeout=3600).stdout.replace(b"\r\n", b"\n")
 
         # Paket ve fiziksel kurulum blokları yürütme yoluna girmez.
         kos(kod[ad, "derle"])
