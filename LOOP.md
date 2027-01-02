@@ -8280,3 +8280,6 @@
   `kesirli32` literali iki kez yuvarlanıyordu. Artık `kes_uydur`dan geçer. `cg_kesirli32_yuvarlama` bu yolları da ölçer.
 - **D-1951 · tipi belirlenemeyen yerinde değer:** `(|| hiç)()`, `(|| Q::B)()`, `[hiç][0]`, `al((|| hiç)())`, `al(değer(hiç))` ve bunların `eşleş`/deyim hâli denetimden geçip geçersiz IR
   veriyordu; T014 alır. Bağlam tipi veriyorsa geçerli kalır (`cg_yerinde_kapanis_bagli`). `al(hiç)`, `al(|| hiç)` değeri üretmediği için geçerlidir.
+- **D-1952 · gezinti çerçevesi:** denetleyicinin özyinelemesi bütün dalların yerellerini her basamakta açıyordu: 900 basamaklı zincir `-O0` derleyicide 5,4 MB, `-O2`de 653 KB
+  yığın istiyordu (Windows 1 MB). Büyük dallar çocuğa inmeyen işlevlere ayrıldı: 0,69 MB ve 382 KB. `değilse eğer` zincirinin üretimi 1020 KB'tan 414 KB'a indi. Sınır 1000 basamak kalır.
+  `codegen_bootstrap` karşılaştırma döngüsü de 900 KB yığınla koşar.
