@@ -21,6 +21,9 @@ FILE *__wrap_fopen(const char *ad, const char *kip) {
     return __real_fopen(ad, kip);
 }
 
+/* Metin dizisi yerinde gezilir; iş listesine ancak başka tipte öğe girer. */
+static void oge_yuru(KdlTahliye *t, void *yer) { (void)t; (void)yer; }
+
 static void tasi(const char *ad) {
     KdlBolge *r = kdl_bolge_olustur(), *h = kdl_global_bolge_al();
     KdlTahliye *t = kdl_tahliye_basla(r, h);
@@ -39,7 +42,7 @@ static void tasi(const char *ad) {
     kes = 1;
     if (!strcmp(ad, "yukselt")) kdl_tahliye_yukselt_basla(s, &s);
     else if (!strcmp(ad, "metin")) kdl_tahliye_metin(t, &s);
-    else kdl_tahliye_dizi(t, &d, kdl_tahliye_metin);
+    else kdl_tahliye_dizi(t, &d, strcmp(ad, "is") ? kdl_tahliye_metin : oge_yuru);
 }
 
 /* Bekleyene yok etme çağrısı ancak koşul beklemesine girdikten sonra ulaşır. */

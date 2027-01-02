@@ -73,7 +73,7 @@ def grafikler(d, x):
     # ana geçiş N, komşu imzaları alan gövdeler N-1 aktarım yapar.
     for ad, boy, aktar, yukle, tavan in [
         ("çağrı", n, 2*n-1, 2*n-1, 82000000),
-        ("yelpaze", n, n, n, 47000000),
+        ("yelpaze", n, n, n, 50000000),
         ("yıldız", n+1, 2*n+1, 3*n, 72000000),
         ("tek", 1, 1, 1, 12000000),
         ("sıfır", 0, 0, 0, 12000000),

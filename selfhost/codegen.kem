@@ -50851,13 +50851,13 @@ işlev modul_govdeleri_denetle(p: &değişken Ayr) -> tam32 {
     ver 0;
 }
 // Gövdeye özel dizilerin ömrünü kısaltır. [D-1957] Tur sonundaki tahliye bütün arşivi gezer, kazandırdığı ise turda işlenen kaynakla
-// orantılıdır: tur, kaynağın sekizde biri ve en az 64 KB kadar sürer. Küçük modüllerde gezi kazançtan pahalıydı (400 modül: 13 gezi, 0,4 sn).
+// orantılıdır: tur, kaynağın sekizde biri ve en az 64 KB + modül başına 64 bayt kadar sürer. Küçük modüllerde gezi kazançtan pahalıydı (400 modül: 13 gezi, 0,4 sn).
 işlev govde_kumeleri(a: Arsiv, yol: Dizi<metin>, ic: Dizi<metin>, diz: Dizi<metin>, ay: metin,
                      temiz: metin, gz: tam32, ck: metin, kim: Dizi<metin>, mim: metin,
                      ist: metin, bas: metin, ms: Dizi<tam32>) -> tam32 {
     değişken toplam: tam64 = 0;
     için x: ic { toplam = toplam + (metin_uzunluk(x) olarak tam64); }
-    değişken en_az: tam64 = 65536;
+    değişken en_az: tam64 = 65536 + (dizi_boyut(ic) olarak tam64) * 64;   // modül başına gezi payı
     değişken sinir: tam64 = toplam / 8;
     eğer sinir < en_az { sinir = en_az; }
     değişken i: tam32 = 0;

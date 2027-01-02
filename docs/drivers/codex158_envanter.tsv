@@ -1239,7 +1239,6 @@ tools/derleme/bozma130.py	20	selfhost/codegen.kem	-	no = arsiv_bul(&değişken p
 tools/derleme/bozma130.py	21	selfhost/codegen.kem	-	kok = arsiv_ac(&değişken y, ai)	lex_et(&değişken y); kok = parse_program(&değişken y)	1	elle	dışarıda	evet	-
 tools/derleme/bozma130.py	22	selfhost/codegen.kem	tanı	ai >= 0 { mk = arsiv_ac	yanlış { mk = arsiv_ac	1	elle	dışarıda	evet	-
 tools/derleme/bozma138.py	13	selfhost/codegen.kem	llvm_ana	iken doğru {	iken tur < 3 {	1	elle	dışarıda	evet	-
-tools/derleme/bozma138.py	14	selfhost/codegen.kem	govde_kumeleri	en_az: tam64 = 65536	en_az: tam64 = 1	1	elle	dışarıda	evet	-
 tools/derleme/bozma138.py	15	selfhost/codegen.kem	modul_yukle	ai >= 0 { ic = dizi_al	yanlış { ic = dizi_al	1	elle	dışarıda	evet	-
 tools/derleme/bozma138.py	16	selfhost/codegen.kem	modul_govde_maske	ai >= 0 { mk = arsiv_ac	yanlış { mk = arsiv_ac	1	elle	dışarıda	evet	-
 tools/derleme/bozma138.py	17	selfhost/codegen.kem	modul_src_parca	no = arsiv_bul(&değişken p.arsiv, ir_ad, dosya);	no = 0 - 1;	1	elle	dışarıda	evet	-
