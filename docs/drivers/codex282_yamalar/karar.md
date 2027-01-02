@@ -1,7 +1,7 @@
 # Dil sahibinin kararını bekleyenler
 
 Her satır **kural** sınıfında. [Ölçüm tablosundaki](tarama.md) G numaraları
-[221 tanıklarına](../../../tests/yama221/ornekler.py) gider. Dil, sahiplik,
+221 tanıklarına gider. Dil, sahiplik,
 tip denetimi ve bellek korumaları için değişiklik uygulanmadı.
 
 | Örnek | Seçenekler | Öneri |

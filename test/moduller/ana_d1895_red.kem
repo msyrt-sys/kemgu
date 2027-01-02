@@ -1,0 +1,43 @@
+// [D-1895, D-1897, D-1899] `m::f(..)` yolundan kaçan yerel adresleri: her işlev G006.
+kullan d1895_m;
+işlev z_1() -> &tam32 { değişken n = 1; ver d1895_m::ad(&n); }
+işlev z_2() -> &tam32 { değişken n = 1; ver d1895_m::uyg::<tam32, &tam32>(&n, |r: &tam32| r); }
+işlev z_3() -> &tam32 { değişken n = 1; ver d1895_m::sak::<&tam32>(&n); }
+işlev z_4() -> d1895_m::Ref<tam32> { değişken n = 1; ver d1895_m::tut(&n); }
+işlev z_5() -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::sak::<işlev() -> tam32>(|| k[0]); }
+işlev z_6() -> &tam32 { ver d1895_m::c::<&tam32>(|| { değişken n = 1; ver &n; }); }
+işlev z_7(d: Dizi<&tam32>) -> tam32 { değişken n = 1; değişken b = 2; dizi_ekle(d, d1895_m::f5::<&tam32>(&b, &n)); ver 1; }
+işlev z_8(d: Dizi<&tam32>) -> tam32 { değişken n = 1; d1895_m::ekle(d, &n); ver 1; }
+işlev z_9() -> &tam32 { değişken n = 1; değişken k = d1895_m::Kut { v: &n }; ver d1895_m::ic(&k); }
+işlev z_10() -> &tam32 { değişken n = 1; değişken r = d1895_m::f5::<&tam32>(&n, &n); ver r; }
+işlev z_11() -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::c::<işlev() -> tam32>(|| { ver || k[0]; }); }
+işlev z_12() -> işlev() -> tam32 { ver d1895_m::c::<işlev() -> tam32>(|| { değişken k = [1]; ver || k[0]; }); }
+işlev z_13() -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::uyg::<Dizi<tam32>, işlev() -> tam32>(&k, |r: &Dizi<tam32>| { ver || dizi_boyut(r); }); }
+işlev z_14(d: Dizi<Dizi<&tam32>>) -> tam32 { değişken n = 1; d[0] = d1895_m::f5::<Dizi<&tam32>>(&n, [&n]); ver 1; }
+işlev z_15<T>(p: T) -> T { değişken n = p; ver d1895_m::uyg::<T, T>(&n, |r: &T| { ver *r; }); }
+işlev z_16<T>(p: T) -> Dizi<&T> { değişken n = p; değişken d = d1895_m::f5::<Dizi<&T>>(&1, [&n]); ver d; }
+işlev z_21() -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::s2::<işlev() -> tam32>(|| 1, || k[0]); }
+işlev z_22(q: işlev() -> tam32) -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::s3::<işlev() -> tam32>(|| k[0], q, |a: işlev() -> tam32| a); }
+işlev z_23(q: işlev() -> tam32) -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::s4::<işlev() -> tam32>(|| { ver || k[0]; }, q); }
+işlev z_24() -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::s5::<işlev() -> tam32>(|| k[0], d1895_m::Cv { f: |a: işlev() -> tam32| a }); }
+işlev z_25() -> işlev() -> tam32 { değişken k = [1]; ver d1895_m::s6::<tam32>(|| k[0], 1); }
+işlev z_26() -> d1895_m::Is { değişken k = [1]; ver d1895_m::s7::<tam32>(|| k[0], 1); }
+işlev z_27() -> sonuç<tam32, işlev() -> tam32> { değişken k = [1]; ver d1895_m::s8::<tam32>(|| k[0], 1); }
+işlev z_28() -> Dizi<işlev() -> tam32> { değişken k = [1]; ver d1895_m::s9::<işlev() -> tam32>([], [|| k[0]]); }
+işlev z_29(d: Dizi<işlev() -> tam32>) -> tam32 { değişken k = [1]; dizi_ekle(d, d1895_m::s2::<işlev() -> tam32>(|| 1, || k[0])); ver 1; }
+işlev k_q1(d: Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d, r); ver 1; }
+işlev g_q1<A>(a: A, f: işlev(A, &tam32) -> tam32) -> tam32 { değişken n = 1; ver f(a, &n); }
+işlev ana_q1() -> tam32 { değişken d: Dizi<&tam32> = []; g_q1(d, k_q1); ver 42; }
+işlev k_q2(d: Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d, r); ver 1; }
+işlev g_q2<A>(a: A, f: işlev(A, &tam32) -> tam32) -> tam32 { değişken n = 1; ver d1895_m::u2(a, &n, f); }
+işlev ana_q2() -> tam32 { değişken d: Dizi<&tam32> = []; g_q2(d, k_q2); ver 42; }
+işlev k_q3(d: Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d, r); ver 1; }
+işlev g_q3<A>(a: A, f: d1895_m::St<A>) -> tam32 { değişken n = 1; ver d1895_m::u3(a, &n, f); }
+işlev ana_q3() -> tam32 { değişken d: Dizi<&tam32> = []; g_q3(d, d1895_m::St { f: k_q3 }); ver 42; }
+işlev k_q5(d: Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d, r); ver 1; }
+işlev g_q5<A>(a: A, f: işlev() -> işlev(A, &tam32) -> tam32) -> tam32 { değişken n = 1; ver d1895_m::u5(a, &n, f); }
+işlev ana_q5() -> tam32 { değişken d: Dizi<&tam32> = []; g_q5(d, || k_q5); ver 42; }
+işlev k_q9(d: Dizi<&tam32>, r: &tam32) -> tam32 { dizi_ekle(d, r); ver 1; }
+işlev g_q9<A>(a: A, f: işlev(A, &tam32) -> tam32) -> tam32 { değişken n = 1; ver d1895_m::u9(a, &n, [f]); }
+işlev ana_q9() -> tam32 { değişken d: Dizi<&tam32> = []; g_q9(d, k_q9); ver 42; }
+işlev main() -> tam32 { ver 42; }

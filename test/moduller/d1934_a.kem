@@ -1,0 +1,29 @@
+// [D-1934] Hangi işlevin sonucu argümanına ulaşıyor.
+genel yapı S { genel d: Dizi<tam32>; genel n: tam32; }
+genel yapı K { n: tam32; }
+genel işlev al(x: Dizi<tam32>) -> Dizi<tam32> { ver x; }
+genel işlev sec(x: Dizi<tam32>, y: Dizi<tam32>, k: tam32) -> Dizi<tam32> { eğer k > 0 { ver x; } ver y; }
+genel işlev kop(x: Dizi<tam32>) -> Dizi<tam32> { değişken r: Dizi<tam32> = []; için v: x { dizi_ekle(r, v); } ver r; }
+genel işlev takma(x: Dizi<tam32>) -> Dizi<tam32> { değişken t = x; değişken u = t; ver u; }
+genel işlev sar(x: Dizi<tam32>) -> S { ver S { d: x, n: 1 }; }
+genel işlev dosar(x: Dizi<tam32>) -> Dizi<Dizi<tam32>> { değişken r: Dizi<Dizi<tam32>> = []; dizi_ekle(r, x); ver r; }
+genel işlev sec2(x: Dizi<tam32>) -> seçimlik<Dizi<tam32>> { ver değer(x); }
+genel işlev ac(x: Dizi<tam32>) -> Dizi<tam32> { eşleş sec2(x) { değer(e) => { ver e; } hiç => { ver []; } } }
+genel işlev alan(x: S) -> Dizi<tam32> { ver x.d; }
+genel işlev alankop(x: S) -> Dizi<tam32> { değişken r: Dizi<tam32> = []; değişken i = 0; iken i < dizi_boyut(x.d) { dizi_ekle(r, x.d[i]); i = i + 1; } ver r; }
+genel işlev icten(x: Dizi<tam32>) -> Dizi<tam32> { ver gizli(x); }
+işlev gizli(x: Dizi<tam32>) -> Dizi<tam32> { ver x; }
+genel işlev ickop(x: Dizi<tam32>) -> Dizi<tam32> { değişken y = kop(x); y[0] = x[0]; ver y; }
+genel işlev ozk(x: Dizi<tam32>, n: tam32) -> Dizi<tam32> { eğer n < 1 { ver kop(x); } ver ozk(x, n - 1); }
+genel işlev oza(x: Dizi<tam32>, n: tam32) -> Dizi<tam32> { eğer n < 1 { ver x; } ver oza(x, n - 1); }
+genel işlev cagir(f: işlev(Dizi<tam32>) -> Dizi<tam32>, x: Dizi<tam32>) -> Dizi<tam32> { ver f(x); }
+genel işlev boy(x: Dizi<tam32>) -> Dizi<tam32> { değişken b = dizi_boyut(x) + x[0]; ver [b, b]; }
+genel işlev alanyaz(x: Dizi<tam32>) -> S { değişken s = S { d: [], n: 0 }; s.d = x; ver s; }
+genel işlev ilk(x: Dizi<tam32>, y: Dizi<tam32>) -> Dizi<tam32> { değişken t = y[0]; ver x; }
+genel işlev dongu(x: Dizi<tam32>) -> Dizi<tam32> { değişken r: Dizi<tam32> = [0]; değişken s: Dizi<tam32> = [0]; değişken i = 0; iken i < 3 { r = s; s = x; i = i + 1; } ver r; }
+işlev olc(x: Dizi<tam32>) -> K { eşleş sec2(x) { değer(e) => { ver K { n: e[0] }; } hiç => { ver K { n: 0 }; } } }
+genel işlev adi(x: Dizi<tam8>) -> Dizi<metin> { ver [metin_baytlardan(x, 0, 2)]; }
+genel işlev ozet(x: Dizi<tam32>) -> Dizi<tam32> { değişken k = olc(x); ver [k.n, k.n]; }
+genel işlev boy2(x: Dizi<tam32>) -> Dizi<tam32> { ver [dizi_boyut(x), dizi_al(x, 0)]; }
+genel işlev ilkd(x: Dizi<Dizi<tam32>>) -> Dizi<tam32> { ver dizi_al(x, 0); }
+genel işlev kapat(x: Dizi<tam32>) -> Dizi<tam32> { değişken f = || x; ver f(); }

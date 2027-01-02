@@ -197,7 +197,6 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/tani_korpus123/test/ornekler/gunluk122/kap` | 174 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_boru_ayir (+168) |
 | `test/tasma` | 53 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_boru_ayir, arm_bosta106 (+47) |
 | `test/tutamac` | 4 | konak267, sabotaj158, tutamac, u045_tavan |
-| `test/uretken_acik` | 2 | u045_tavan, uretken |
 | `test/vektor` | 4 | konak267, sabotaj158, sifir_bolme, u045_tavan |
 | `tests/drivers/acilis` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/acpi` | 7 | bm_x86_kapat, bm_x86_pci16, chatgpt_kopru, konak267, sabotaj158, u045_tavan (+1) |
@@ -252,7 +251,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 536 | 0 |
+| test_tumu | 535 | 0 |
 | test_surucu_genis | 443 | 287 |
 | test_dayaniklilik | 49 | 10 |
 | Gerekçeli istisna | 94 | 2 |

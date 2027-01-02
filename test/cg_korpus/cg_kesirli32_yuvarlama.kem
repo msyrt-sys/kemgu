@@ -6,6 +6,10 @@ küresel değişken ga: kesirli32 = 1.00000005960464477538;
 işlev ust(x: kesirli32) -> mantıksal { ver x == 1.00000011920928955078125; }
 işlev alt(x: kesirli32) -> mantıksal { ver x == 1.0; }
 işlev yaz() -> kesirli32 { ver 1.00000005960464477540; }
+yapı S { f: işlev(kesirli32) -> kesirli32; }
+işlev al(f: işlev(kesirli32) -> kesirli32) -> kesirli32 { ver f(1.00000005960464477540); }
+işlev kim(x: kesirli32) -> kesirli32 { ver x; }
+işlev gen<T>(x: T) -> T { ver x; }
 işlev main() -> tam32 {
     değişken a: kesirli32 = 1.00000005960464477540;
     eğer ust(a) == yanlış { ver 1; }
@@ -26,19 +30,33 @@ işlev main() -> tam32 {
     eğer ust(d[0]) == yanlış { ver 14; }
     eğer ust(yaz()) == yanlış { ver 15; }
     eğer ust(d[1] * 1.00000005960464477540) == yanlış { ver 16; }
-    değişken b: kesirli32 = 16777217.0000000001;                               // orta nokta 2^24 + 1
-    eğer b != 16777218.0 { ver 17; }
-    değişken c: kesirli32 = 16777218.9999999999;
-    eğer c != 16777218.0 { ver 18; }
-    değişken e: kesirli32 = 340282356779733661637539395458142568447.0;         // sonsuzluk sınırının 1 altı: en büyük değer
-    eğer e != 340282346638528859811704183484516925440.0 { ver 19; }
-    değişken u: kesirli32 = 0.0000000000000000000000000000000000000000000007006492321624085354618;   // en küçük değerin yarısının altı
-    eğer u != 0.0 { ver 20; }
+    değişken b = K { v: 16777217.0000000001 };                               // orta nokta 2^24 + 1
+    eğer b.v != 16777218.0 { ver 17; }
+    değişken c = K { v: 16777218.9999999999 };
+    eğer c.v != 16777218.0 { ver 18; }
+    değişken e = K { v: 340282356779733661637539395458142568447.0 };         // sonsuzluk sınırının 1 altı: en büyük değer
+    eğer e.v != 340282346638528859811704183484516925440.0 { ver 19; }
+    değişken u = K { v: 0.0000000000000000000000000000000000000000000007006492321624085354618 };   // en küçük değerin yarısının altı
+    eğer u.v != 0.0 { ver 20; }
     değişken w: kesirli32 = 0.0000000000000000000000000000000000000000000007006492321624085354619;   // üstü
     eğer w == 0.0 { ver 21; }
     değişken g: kesirli64 = 1.00000005960464477540;                            // `kesirli64` değişmez
     eğer g != 1.0000000596046448 { ver 22; }
     değişken v: vektör<kesirli32, 4> = vektor_doldur(1.00000005960464477540);
     eğer ust(vektor_eleman(v, 2)) == yanlış { ver 23; }
+    // [D-1950] Kapanış, işlev değeri, generic argüman ve dizi ekleme/yazma: literal `double`dan `fptrunc` ile iki kez yuvarlanıyordu.
+    değişken k_g = |p: kesirli32, k: tam32| { ver p; };
+    değişken k_a = k_g(1.00000005960464477540, 1);
+    değişken k_b = (|p: kesirli32| p)(1.00000005960464477540);
+    değişken k_s = S { f: kim };
+    değişken k_c = k_s.f(1.00000005960464477540);
+    değişken k_fs = [kim];
+    değişken k_d = k_fs[0](1.00000005960464477540);
+    değişken k_e = gen::<kesirli32>(1.00000005960464477540);
+    değişken k_n = k_g(-1.00000005960464477540, 1);
+    eğer (ust(k_a) ve ust(k_b) ve ust(k_c) ve ust(k_d) ve ust(k_e) ve ust(-k_n) ve ust(al(kim))) == yanlış { ver 24; }
+    değişken dd: Dizi<kesirli32> = [1.0];
+    dizi_ekle(dd, 1.00000005960464477540); dd[0] = 1.00000005960464477540;
+    eğer (ust(dd[0]) ve ust(dd[1])) == yanlış { ver 25; }
     ver 42;
 }

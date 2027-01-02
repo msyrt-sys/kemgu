@@ -60,7 +60,7 @@ def ciftler(d):
             else:
                 bas = {"--parse": b"0\tPROGRAM", "--ast": b"0\tPROGRAM", "--token": b"KULLAN\t1\t1",
                        "--check": b"OK: ana.kem", "--checkdump": b"OK\n",
-                       "--arayuz": b"KEMGU-ARAYUZ\t1\nITHAL\tyardim", "--lsp": b"Content-Length:"}
+                       "--arayuz": b"KEMGU-ARAYUZ\t2\nITHAL\tyardim", "--lsp": b"Content-Length:"}
                 dogru((args, o[:150]), o.startswith(bas[kip]))
         adet += 1
     print("D ·", len(SECENEK), "seçenek,", adet, "sıralı çift (köşegen dahil)")

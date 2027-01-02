@@ -120,6 +120,19 @@ class N:
         return self.f(o, self.k)
 
 
+def yol_kapali(n):
+    """Bütün kollarda ver varsa sıradaki ihlal denetlenmez."""
+    if isinstance(n, Blok):
+        return any(yol_kapali(s) for s in n.d)
+    if n.tur == 'ver':
+        return True
+    if n.tur == 'blok':
+        return yol_kapali(n.k[0])
+    if n.tur == 'eşleş' or (n.tur == 'eğer' and len(n.k) == 3):
+        return all(yol_kapali(k) for k in n.k[1:])
+    return False
+
+
 class Blok:
     __slots__ = ('d', 'son')
 
@@ -738,6 +751,10 @@ class Uretici:
                 k.append(self.gecici_kapanis(t, d-1))
             else:
                 k.append(self.ifade(t, d-1, bag))
+        # T054 (D-1725): `Dizi` değeri aynı dizinin `&değişken`iyle aynı çağrıya giremez
+        deg = {n.p[0].removeprefix('&değişken ') for v, n in zip(par, k) if v.ref == 'm'}
+        if any(not v.ref and n.t[0] == 'Dizi' and n.yaz() in deg | {f'(*{a})' for a in deg} for v, n in zip(par, k)):
+            raise Olmaz
         return k, self.arali(len(k), i0)
 
     def i_metot(self, t, d):
@@ -867,6 +884,8 @@ class Uretici:
                 self.ekle(v)
         b = Blok()
         for _ in range(n):
+            if self.bozuk_yeri and self.bozuk is None and yol_kapali(b):
+                break
             b.d += self.deyim(d)
         if son:
             b.d += self.kapanis_deyimi(d)

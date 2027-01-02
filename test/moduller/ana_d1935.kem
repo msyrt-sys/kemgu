@@ -1,0 +1,22 @@
+// [D-1935] İçe aktarılan generic işlevin `T`si buradaki `yapı T` değildir: sonuç argümandan çıkar. Doğru sonuç 42.
+kullan d1935_m;
+kullan d1935_ara;
+kullan d1935_m::{f, fd};
+yapı T { a: tam64; }
+işlev gf(q: tam32) -> tam32 { değişken z = d1935_m::f(q); ver z; }
+işlev gfd(q: tam32) -> tam32 { değişken z = d1935_m::fd(q); ver z[0]; }
+işlev gfd2(q: tam32) -> tam32 { değişken z = d1935_m::fd(q); değişken w = z[0]; ver w; }
+işlev gfs(q: tam32) -> tam32 { değişken z = d1935_m::fs(q); eşleş z { değer(e) => { ver e; } hiç => { ver 0; } } }
+işlev gfr(q: tam32) -> tam32 { değişken z = d1935_m::fr(q); eşleş z { tamam(e) => { ver e; } hata(x) => { ver x; } } }
+işlev gfk(q: tam32) -> tam32 { değişken z = d1935_m::fk(q); ver z.v; }
+işlev gfdd(q: tam32) -> tam32 { değişken z = d1935_m::fdd(q); ver z[0][0]; }
+işlev gfdd2(q: tam32) -> tam32 { değişken t = 0; için a: d1935_m::fdd(q) { için b: a { t = t + b; } } ver t; }
+işlev gfsd(q: tam32) -> tam32 { eşleş d1935_m::fsd(q) { değer(e) => { ver e[0]; } hiç => { ver 0; } } }
+işlev gal(q: tam32) -> tam32 { değişken d: Dizi<tam32> = [q]; değişken z = d1935_m::al(d); ver z; }
+işlev gic(q: tam32) -> tam32 { değişken z = d1935_m::ic(q, |x: tam32| x); ver z; }
+işlev gtt(q: tam32) -> tam32 { değişken s = T { a: 42 }; değişken z = d1935_m::f(s); ver z.a olarak tam32; }
+işlev gtt2(q: tam32) -> tam32 { değişken s = T { a: 42 }; değişken z = d1935_m::fd(s); ver z[0].a olarak tam32; }
+işlev sf(q: tam32) -> tam32 { değişken z = f(q); ver z; }
+işlev sfd(q: tam32) -> tam32 { değişken z = fd(q); ver z[0]; }
+işlev ga(q: tam32) -> tam32 { değişken z = d1935_ara::f(q); ver z; }
+işlev main() -> tam32 { eğer (ga(42) == 42) ve (gf(42) == 42) ve (sf(42) == 42) ve (sfd(42) == 42) ve (gfd(42) == 42) ve (gfd2(42) == 42) ve (gfs(42) == 42) ve (gfr(42) == 42) ve (gfk(42) == 42) ve (gfdd(42) == 42) ve (gfdd2(42) == 42) ve (gfsd(42) == 42) ve (gal(42) == 42) ve (gic(42) == 42) ve (gtt(42) == 42) ve (gtt2(42) == 42) { ver 42; } ver 1; }

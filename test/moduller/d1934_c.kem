@@ -1,0 +1,9 @@
+// [D-1934] Metotlar: gövde kaynaktan okunur.
+genel yapı M { genel d: Dizi<tam32>; }
+uygula M {
+    işlev ver_d(&kendin) -> Dizi<tam32> { ver kendin.d; }
+    işlev kop_d(&kendin) -> Dizi<tam32> { değişken r: Dizi<tam32> = []; için v: kendin.d { dizi_ekle(r, v); } ver r; }
+    işlev dolay(&kendin) -> Dizi<tam32> { ver kendin.ver_d(); }
+    işlev dolayk(&kendin) -> Dizi<tam32> { ver kendin.kop_d(); }
+    işlev yansit(&kendin, x: Dizi<tam32>) -> Dizi<tam32> { ver x; }
+}

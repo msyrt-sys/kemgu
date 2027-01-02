@@ -1,0 +1,19 @@
+// [D-1949] Kolların tamamlamadığı ya da uyuşmayan sonuç dizileri; `S::Y`nin tipi belirsiz yükü kanıt değildir.
+yapı K<T> { v: T; }
+çeşit S<T> { Y, V(T) }
+işlev g1() { değişken x = [tamam(1), tamam(2)]; }
+işlev g2() { değişken x = [hata("a"), hata("b")]; }
+işlev g3() { değişken x = [tamam(1), hata("e"), hata(3)]; }
+işlev g4(q: tam64) { değişken x = [tamam(1), hata("e"), tamam(q)]; }
+işlev g5() { değişken x = [tamam(hiç), hata("e")]; }
+işlev g6() { değişken x = [tamam([]), hata("e")]; }
+işlev g7() { değişken x = [tamam(1), hata("e")]; değişken y: Dizi<sonuç<tam64, metin>> = x; }
+işlev g8() { değişken x = [tamam(1), değer(2)]; }
+işlev g9() { değişken x = [tamam(1), hata("e"), tamam(8589934599)]; }
+işlev h1() { değişken x = [tamam(tekkez_olustur(1)), hata("e")]; }
+işlev h2() -> sonuç<&tam32, metin> { değişken z: tam32 = 1; değişken x = [hata("e"), tamam(&z)]; ver x[1]; }
+işlev h3(g: sabitsüre<tam64>) { değişken x = [tamam(1), hata(g)]; değişken y: Dizi<sonuç<tam32, tam64>> = x; }
+işlev h4() { değişken x = [tamam(K { v: S::Y }), hata("e")]; }
+işlev h5() { değişken x = [K { v: S::Y }, K { v: S::Y }]; }
+işlev h6() { değişken x = [tamam(1), hata(S::Y)]; }
+işlev main() -> tam32 { ver 42; }

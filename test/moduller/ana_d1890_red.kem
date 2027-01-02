@@ -1,0 +1,13 @@
+// [D-1890] Modül ötesinde gömülü istek: T003 5 (`yer`in kendisi), 8; T001 10, 11.
+kullan d1890_m;
+yapı T { n: tam32; }
+uygula d1890_m::O için T { işlev iki<P>(&kendin, a: P) -> P { ver a; } işlev e<P>(&kendin, a: P, b: tam64) -> P { ver a + b; } }
+işlev yer<Q>(s: &d1890_m::S, q: Q) -> Q { ver d1890_m::sar(s, q); }
+işlev main() -> tam32 {
+    değişken s = d1890_m::S { n: 1 }; değişken t = T { n: 1 };
+    değişken a = d1890_m::sar(&s, 5);
+    değişken b = yer(&s, 5);
+    değişken c = s.v();
+    değişken d = t.v();
+    ver d1890_m::sar(&t, 5);
+}

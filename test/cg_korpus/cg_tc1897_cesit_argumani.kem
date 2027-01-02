@@ -1,0 +1,10 @@
+// [D-1897] Aynısı, tip argümanı açık yazılan çağrıda ve kapsayan kaba eklenirken. Doğru sonuç 42.
+çeşit C<T> { K, Al(Dizi<C<T>>), B(T) }
+işlev f10<A, U>(p32: işlev(tam32) -> metin, p33: A) -> A { ver p33; }
+işlev f9<A>(p32: işlev(tam32) -> metin, p33: A) -> A { ver p33; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev g<T>(d: Dizi<C<T>>, p: T, m: metin) -> tam32 {
+    dizi_ekle(d, f10::<C<T>, C<metin>>(|x: tam32| m, C::B(p)));
+    ver 42;
+}
+işlev main() -> tam32 { ver g([], 1, "a"); }

@@ -1,0 +1,10 @@
+// [D-1941] G520 olumsuz: başka genişlik ve fazla argüman.
+işlev g(x: tam64) -> tam64 { ver x; }
+işlev a() -> tam64 { değişken x: tam64 = *(&bir()); ver x; }
+işlev b(q: tam64) -> tam64 { ver q + *(&bir()); }
+işlev c() -> tam64 { ver g(*(&bir())); }
+işlev d<T>(v: T) -> T { ver *(&bir()); }
+işlev e() -> kesirli64 { ver *(&bir()); }
+işlev f() -> tam32 { ver *(&bir(1)); }
+işlev h() { değişken x: metin = *(&bir()); }
+işlev main() -> tam32 { ver 42; }

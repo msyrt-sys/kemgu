@@ -21,7 +21,7 @@ işlev main() -> tam32 {
     eğer (g.yari() != 112) veya (g.kay(3) != 28) { ver 2; }
     değişken m: tam8 = -1; değişken n: dtam8 = 255;
     eğer (al(m) != -1) veya (al(n) != 255) veya (oge([m]) != -1) veya (oge([n]) != 255) { ver 3; }
-    değişken k8: tam8 = -128; değişken k32: tam32 = -2147483648; değişken k64: tam64 = -9223372036854775808;
+    değişken k8 = -128 olarak tam8; değişken k32: tam32 = -2147483648; değişken k64: tam64 = -9223372036854775808;
     eğer (bol(k8, -1) != k8) veya (kalan(k8, -1) != 0) { ver 4; }      // taşma sarar
     eğer (bol(k32, -1) != k32) veya (kalan(k32, -1) != 0) { ver 5; }
     eğer (bol(k64, -1) != k64) veya (kalan(k64, -1) != 0) { ver 6; }
@@ -30,7 +30,7 @@ işlev main() -> tam32 {
     eğer (t.a != 8589934614) veya (t.b != 11) { ver 7; }
     değişken u = cev(cev(C { a: t, b: 33 olarak tam16 }));
     eğer (u.b != 33) veya (u.a.a != 8589934614) { ver 8; }
-    değişken s: dtam8 = 250; değişken q = 0;
+    değişken s = 250 olarak dtam8; değişken q = 0;
     iken s != 1 { s = s + 1; q = q + 1; }   // 255'ten 0'a sarar
     eğer q != 7 { ver 9; }
     ver 0;

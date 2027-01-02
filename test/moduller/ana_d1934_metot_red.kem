@@ -1,0 +1,13 @@
+// [D-1934] `ana_d1934_red`in metotlu biçimleri: L002.
+kullan d1934_a;
+kullan d1934_b;
+kullan d1934_c::{M};
+işlev artir(x: Dizi<tam32>) -> tam32 { x[0] = x[0] + 1; ver x[0]; }
+işlev ozal(d: Dizi<tam32>, n: tam32) -> Dizi<tam32> { eğer n < 1 { ver d; } eşleş görev_başlat(|| ozal(d, n - 1)) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = e[0] + 1; görev_birleştir(h); } hata(x) => {} } ver e; } hata(x) => { ver []; } } }
+işlev ana_0() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; değişken m = M { d: d }; değişken t = 0; eşleş görev_başlat(|| m.ver_d()) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = 3; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+işlev ana_1() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; değişken m = M { d: d }; değişken t = 0; eşleş görev_başlat(|| m.dolay()) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = 3; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+işlev ana_2() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; değişken m = M { d: [7] }; değişken t = 0; eşleş görev_başlat(|| m.yansit(d)) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = 3; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+özellik Oz { işlev don(&kendin, x: Dizi<tam32>) -> Dizi<tam32>; }
+uygula Oz için M { işlev don(&kendin, x: Dizi<tam32>) -> Dizi<tam32> { ver x; } }
+işlev ver_o<T: Oz>(o: T, d: Dizi<tam32>) -> tam32 { değişken t = 0; eşleş görev_başlat(|| o.don(d)) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = 1; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+işlev main() -> tam32 { ver 42; }

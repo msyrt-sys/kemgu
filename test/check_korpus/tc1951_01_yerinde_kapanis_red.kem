@@ -1,0 +1,37 @@
+// [D-1951] Yerinde çağrılan kapanışın, indekslenen literalin ve generic argümanın tipi belirlenemeyen değeri: T014. Denetimden geçip geçersiz IR oluyordu.
+çeşit Q<T> { A(T), B }
+işlev al<T>(x: seçimlik<T>) -> tam32 { ver 1; }
+işlev al2<T>(x: seçimlik<T>, y: T) -> tam32 { ver 1; }
+işlev al3(x: seçimlik<tam64>) -> tam32 { ver 1; }
+işlev alq<T>(x: Q<T>) -> tam32 { ver 1; }
+yapı K<T> { v: seçimlik<T>; }
+yapı KE<T, E> { d: seçimlik<T>; h: seçimlik<E>; }
+işlev kh<T, E>(e: E) -> KE<T, E> { ver KE { d: hiç, h: değer(e) }; }
+işlev kq<T, E>(r: seçimlik<KE<T, E>>) -> seçimlik<E> { eşleş r { değer(q) => { ver q.h; } hiç => { ver hiç; } } }
+işlev kr<T, E>(r: KE<T, E>) -> seçimlik<E> { ver r.h; }
+işlev kd<T, E>(r: Dizi<KE<T, E>>) -> seçimlik<E> { ver r[0].h; }
+yapı K2<T> { v: seçimlik<T>; w: T; }
+işlev r0() { değişken l = (|| { ver Q::B; })(); }
+işlev r1() { değişken l = || { ver Q::B; }; }
+işlev r2() { eşleş değer(Q::B) { değer(_) => {} hiç => {} } }
+işlev r3() { değer(Q::B); }
+işlev r4() { değişken l = (|| değer(Q::B))(); }
+işlev r5() { değişken l = (|| { ver K { v: hiç }; })(); }
+işlev r6() { değişken l = al((|| hiç)()); }
+işlev r7() { değişken l = alq((|| Q::B)()); }
+işlev r8() { değişken l = al([hiç][0]); }
+işlev r9() { al((|| hiç)()); }
+işlev r10() { değişken l = al(değer(hiç)); }
+işlev r11() { değişken l = al(değer((|| hiç)())); }
+işlev r12() { değişken l = (|| [hiç])(); }
+işlev r13() { değişken l = (|| K { v: hiç })(); }
+işlev r14() { eşleş (|| Q::B)() { Q::A(x) => {} Q::B => {} } }
+işlev r15() { eşleş (|| { ver hiç; })() { değer(x) => {} hiç => {} } }
+işlev r16() { eşleş (|| { ver Q::B; })() { Q::A(x) => {} Q::B => {} } }
+işlev r17() { (|| Q::B)(); }
+işlev r18() { (|| { ver hiç; })(); }
+işlev r19() { değişken l = [hiç][0]; }
+işlev r20() { al(değer(Q::B)); }
+işlev r21() { alq(Q::A(hiç)); }
+işlev r22() { al((|| { ver hiç; })()); }
+işlev main() -> tam32 { ver 42; }

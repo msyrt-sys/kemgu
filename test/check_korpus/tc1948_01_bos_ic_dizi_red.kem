@@ -1,0 +1,14 @@
+// [D-1948] G423 olumsuz: kimsenin tamamlamadığı ya da uyuşmayan iç diziler.
+işlev al(d: Dizi<Dizi<tam64>>) {}
+işlev g1() { değişken x = [[], []]; }
+işlev g2() { değişken x = [[], ["a"], [1]]; }
+işlev g3() { değişken x = [[], [1]]; al(x); }
+işlev g4() { değişken x = [[], [hiç]]; }
+işlev g5() { değişken x = [[[]], [[1]], []]; }
+işlev g6() { değişken x = [[], [1], [8589934599]]; }
+işlev g7(q: tam64) { değişken x = [[], [1], [q]]; }
+işlev g8(q: tam64) { değişken x = [[], [q], ["a"]]; }
+işlev g9(q: tam64) { değişken x = [[1], [], [q]]; }
+işlev h1() -> Dizi<&tam32> { değişken z = 1; değişken x = [[], [&z]]; ver x[1]; }
+işlev h2() { değişken x = [hata("e"), hata("f")]; }
+işlev main() -> tam32 { ver 42; }

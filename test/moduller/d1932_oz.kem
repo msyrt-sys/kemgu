@@ -1,0 +1,10 @@
+// [D-1932] Özelliğin varsayılan metodu, uygulayanın metotları üzerinden alana dokunur.
+özellik Oz { işlev y8(&kendin) -> tam64; işlev bir(&kendin) -> tam32; işlev var(&kendin) -> tam64 { ver kendin.y8(); } işlev ikib(&kendin) -> tam32 { ver kendin.bir() + kendin.bir(); } }
+genel yapı tekkez P { genel x: yetki<Bellek>; genel y: yetki<Bellek>; genel n: tam32; }
+genel işlev yap() -> P { ver P { x: yetki_olustur(3, 3), y: yetki_olustur(3, 3), n: 21 }; }
+uygula Oz için P {
+    işlev y8(&kendin) -> tam64 { değişken s: tam64 = 0; değişken p: *tam64 = bölge_al(kendin.y, 8); güvensiz { p[0] = 9; s = p[0]; } ver s; }
+    işlev bir(&kendin) -> tam32 { ver kendin.n; }
+}
+genel işlev okuy(p: &P) -> tam64 { ver p.y8(); }
+genel işlev okun(p: &P) -> tam32 { ver p.ikib(); }

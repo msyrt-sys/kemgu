@@ -1,0 +1,19 @@
+// [D-1945] Sonucu dar tipe bağlanan çağrıda geniş öğe kırpılmaz, red kalır (T043).
+işlev yal<T>(a: &Dizi<T>) -> T { ver (*a)[1]; }
+yapı Li<T> { d: Dizi<T>; a: T; }
+işlev kc<T>(f: işlev() -> T) -> T { ver f(); }
+işlev al(x: tam32) {}
+işlev g1() -> tam32 { ver yal(&[1, 8589934599]); }
+işlev g2() { değişken r: tam32 = yal(&[1, 8589934599]); }
+işlev g3() { al(yal(&[1, 8589934599])); }
+işlev g4() { değişken r = yal(&[1, 8589934599]); değişken s: tam32 = r; }
+işlev g5() { değişken r = yal(&[1, 8589934599]); değişken s: tam64 = r; }
+işlev g6() -> tam64 { ver yal(&[1, 8589934599]); }
+işlev g7() { değişken r: dtam8 = yal(&[1, 2]); }
+işlev g8() { değişken r: tam64 = yal(&[1, 2]); }
+işlev g9() { değişken e: Li<tam64> = kc(|| Li { d: [1], a: 3 }); }
+işlev h1() { değişken e: Li<tam64> = kc(|| Li { d: [], a: 3 }); }
+işlev h2() { değişken e: Li<tam64> = kc(|| Li { d: [7], a: 8589934599 }); }
+işlev h3() { değişken e: Li<tam32> = kc(|| Li { d: [], a: 8589934599 }); }
+işlev h4() { değişken e = yal(&[1, 8589934599]); }
+işlev main() -> tam32 { ver 42; }

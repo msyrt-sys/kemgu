@@ -1,0 +1,99 @@
+// Tip bağlamı örnekleri (G398, G400, G412, G420, G424, G427, G524; eski yama221 kapısından). Doğru sonuç 42.
+yapı G_398c<T> { v: T; }
+özellik Cv_398c<T> { işlev c(&kendin) -> T; }
+uygula Cv_398c<tam64> için G_398c<tam64> { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+yapı R_398c { x: &G_398c<tam64>; }
+işlev o_398c() -> tam32 {
+    değişken a = R_398c { x: &G_398c { v: 42 } }.x.c();
+    eğer a == 42 { ver 42; } ver 1;
+}
+işlev kim_400<T>(x: T) -> T { ver x; }
+işlev o_400() -> tam32 {
+    değişken m: tam64 = (|| { ver kim_400((|| { ver kim_400(bir()); })()); })();
+    eğer m == 1 { ver 42; } ver 1;
+}
+işlev kim_400o<T>(x: T) -> T { ver x; }
+işlev o_400o() -> tam32 {
+    değişken m = (|| { ver kim_400o((|| { ver kim_400o(bir()); })()); })();
+    eğer m == 1 { ver 42; } ver 1;
+}
+yapı G_412<T> { v: T; s: tam32; }
+işlev o_412() -> tam32 {
+    değişken m: G_412<tam64> = (|| G_412 { v: bir(), s: 9 })();
+    eğer m.v == 1 ve m.s == 9 { ver 42; } ver 1;
+}
+işlev o_412d() -> tam32 {
+    değişken d: Dizi<tam64> = (|| [bir()])();
+    eğer d[0] == 1 { ver 42; } ver 1;
+}
+işlev o_412s() -> tam32 {
+    değişken d: seçimlik<tam64> = (|| değer(bir()))(); eşleş d { değer(x) => { ver (x olarak tam32) + 41; } hiç => { ver 1; } }
+    eğer yanlış { ver 42; } ver 1;
+}
+yapı G_412p<T> { v: T; s: tam32; }
+işlev o_412p() -> tam32 {
+    değişken m: G_412p<tam64> = (|s: tam32| G_412p { v: bir(), s: s })(9);
+    eğer m.v == 1 ve m.s == 9 { ver 42; } ver 1;
+}
+yapı Y_415v { b: tam32; }işlev ye_415v<T>(q: tekkez<T>) -> T { ver kullan(q); }genel sabit F_415v: işlev() -> tam64 = || { eşleş (Y_415v { b: 42 }) { Y_415v { b } => { ver b olarak tam64; } } };
+işlev o_415v() -> tam32 {
+    eğer F_415v() == 42 { ver 42; } ver 1;
+}
+işlev iki_420r<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver a[0]; }
+işlev o_420r() -> tam32 {
+    değişken a = iki_420r([2147483648], [1]);
+    eğer a == 2147483648 { ver 42; } ver 1;
+}
+işlev iki_420t<T>(a: Dizi<T>, b: Dizi<T>) -> T { ver b[0]; }
+işlev o_420t() -> tam32 {
+    değişken a = iki_420t::<tam64>([1], [2147483648]);
+    eğer a == 2147483648 { ver 42; } ver 1;
+}
+uygula<T> Dizi<T> { işlev ikinci_420t2(&kendin) -> T { ver (*kendin)[1]; } }
+işlev o_420t2() -> tam32 {
+    değişken d: Dizi<tam64> = [42, 8589934599]; değişken r: tam64 = d.ikinci_420t2();
+    eğer r == 8589934599 { ver 42; } ver 1;
+}
+işlev sec_424<A>(f: işlev() -> Dizi<dtam8>, a: A) -> A { ver a; } işlev al_424(d: Dizi<dtam8>) -> işlev() -> tam64 { ver sec_424(|| d, || (42 olarak tam64)); }
+işlev o_424() -> tam32 {
+    değişken d: Dizi<dtam8> = [];
+    eğer al_424(d)() == 42 { ver 42; } ver 1;
+}
+işlev sec_424a<A>(f: işlev() -> Dizi<dtam8>, a: A) -> A { ver a; } işlev al_424a(d: Dizi<dtam8>) -> işlev() -> tam64 { ver || (42 olarak tam64); }
+işlev o_424a() -> tam32 {
+    değişken d: Dizi<dtam8> = [];
+    eğer al_424a(d)() == 42 { ver 42; } ver 1;
+}
+çeşit C_427<T> { A(T), B }
+işlev o_427() -> tam32 {
+    eşleş C_427::B { C_427::A(v) => {} C_427::B => {} }
+    eğer doğru { ver 42; } ver 1;
+}
+çeşit C_427v<T> { A(T), B }
+işlev o_427v() -> tam32 {
+    değişken x: C_427v<tam32> = C_427v::B; eşleş x { C_427v::A(42) => {} _ => {} }
+    eğer doğru { ver 42; } ver 1;
+}
+işlev al_524a(x: seçimlik<sonuç<tekkez<tam32>, tam32>>) -> tam32 { eşleş x { değer(s) => { eşleş s { tamam(t) => { ver kullan(t); } hata(_) => { ver 0; } } } hiç => { ver 0; } } }
+işlev o_524a() -> tam32 {
+    eğer al_524a(değer(tamam(tekkez_olustur(42)))) == 42 { ver 42; } ver 1;
+}
+işlev main() -> tam32 {
+    eğer o_398c() != 42 { ver 1; }
+    eğer o_400() != 42 { ver 2; }
+    eğer o_400o() != 42 { ver 3; }
+    eğer o_412() != 42 { ver 4; }
+    eğer o_412d() != 42 { ver 5; }
+    eğer o_412s() != 42 { ver 6; }
+    eğer o_412p() != 42 { ver 7; }
+    eğer o_415v() != 42 { ver 8; }
+    eğer o_420r() != 42 { ver 9; }
+    eğer o_420t() != 42 { ver 10; }
+    eğer o_420t2() != 42 { ver 11; }
+    eğer o_424() != 42 { ver 12; }
+    eğer o_424a() != 42 { ver 13; }
+    eğer o_427() != 42 { ver 14; }
+    eğer o_427v() != 42 { ver 15; }
+    eğer o_524a() != 42 { ver 16; }
+    ver 42;
+}

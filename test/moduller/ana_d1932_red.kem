@@ -1,0 +1,22 @@
+// [D-1932] Alanı tüketilmiş yapının, o alana dokunan metodu başka modülde de sorulur: L002 (G892). Kapanışlı yapı işleve verilirse de (G772).
+kullan d1932_oz;
+kullan d1932_m::{P, S};
+kullan d1932_m;
+işlev k1() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.bak(); imha(p); ver 42; }
+işlev k2() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.dol(2); imha(p); ver 42; }
+işlev k3() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.is(); imha(p); ver 42; }
+işlev k4() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken f = || p.bak(); değişken r = f(); imha(p); ver 42; }
+işlev k5() -> tam32 { değişken p = d1932_m::yap(); değişken f = || p.bak(); geri_al(p.y); değişken r = f(); imha(p); ver 42; }
+işlev k6() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.x); değişken r = p.bax(); imha(p); ver 42; }
+yapı tekkez Q { n: tam32; }
+uygula Q { işlev bak(&kendin) -> tam32 { ver kendin.n; } }
+işlev k7() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 1, n: 42 }; imha(q); ver d1932_m::kos(s); }
+işlev k8() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 1, n: 42 }; imha(q); ver d1932_m::kos2(s); }
+işlev k9() -> tam32 { değişken q = Q { n: 42 }; değişken s = S { f: || q.bak(), g: || 1, n: 42 }; imha(q); ver d1932_m::al(s).n; }
+işlev oz_0() -> tam32 { değişken p = d1932_oz::yap(); geri_al(p.y); değişken r = p.var(); imha(p); ver 42; }
+işlev oz_1() -> tam32 { değişken p = d1932_oz::yap(); geri_al(p.y); değişken r = p.y8(); imha(p); ver 42; }
+işlev oz_2() -> tam32 { değişken p = d1932_oz::yap(); değişken f = || p.var(); geri_al(p.y); değişken r = f(); imha(p); ver 42; }
+işlev pn(p: &P) -> tam32 { ver p.n; }
+işlev k10() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.ile(pn); imha(p); ver 42; }
+işlev k11() -> tam32 { değişken p = d1932_m::yap(); geri_al(p.y); değişken r = p.yana(); imha(p); ver 42; }
+işlev main() -> tam32 { ver 42; }

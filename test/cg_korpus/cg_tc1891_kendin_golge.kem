@@ -1,0 +1,5 @@
+// [D-1891] Yapıyla aynı adlı tip parametresi, üretilmiş `kendin` tipinde de gölgeler. Doğru sonuç 42.
+yapı Q<T> { v: T; }
+yapı Kutu<Q> { q: Q; l: Dizi<Q>; }
+uygula<Q> Kutu<Q> { işlev al(&kendin) -> Q { değişken k: Q = kendin.q; ver k; } }
+işlev main() -> tam32 { değişken a: tam64 = 8589934634; değişken k = Kutu { q: a, l: [a] }; ver (k.al() - 8589934592) olarak tam32; }

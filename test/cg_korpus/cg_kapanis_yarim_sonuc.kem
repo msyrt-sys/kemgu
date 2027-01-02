@@ -1,0 +1,35 @@
+// [D-1936] Kapanışın döndürdüğü `hata(x)`/`tamam(x)`in görünmeyen tarafı, beklenen tipten ya da öteki argümandan gelir. Doğru sonuç 42.
+yapı N { a: tam64; m: metin; }
+işlev f<T>(m: tam32, h: işlev(tam32) -> T) -> T { ver h(m); }
+işlev f2<T>(h: işlev() -> T, g: işlev() -> T, b: mantıksal) -> T { eğer b { ver h(); } ver g(); }
+işlev f3<T>(h: işlev() -> T, v: T, b: mantıksal) -> T { eğer b { ver h(); } ver v; }
+işlev f4<T>(h: işlev() -> T) -> Dizi<T> { ver [h()]; }
+işlev f5<T>(h: işlev() -> T) -> seçimlik<T> { ver değer(h()); }
+işlev a1() -> sonuç<&tam32, tam32> { ver f(1, |x: tam32| hata(x)); }
+işlev a2() -> sonuç<tam64, tam32> { ver f(1, |x: tam32| hata(x)); }
+işlev a3() -> sonuç<N, tam32> { ver f(1, |x: tam32| { ver hata(x); }); }
+işlev a4(q: tam64) -> sonuç<tam64, N> { ver f(1, |x: tam32| tamam(q)); }
+işlev a5(q: tam64, b: mantıksal) -> sonuç<tam64, tam64> { ver f2(|| tamam(q), || hata(q), b); }
+işlev a6(q: tam64, b: mantıksal) -> sonuç<metin, tam64> { değişken t: sonuç<metin, tam64> = tamam("ab"); ver f3(|| hata(q), t, b); }
+işlev a7(q: tam64) -> Dizi<sonuç<N, tam64>> { ver f4(|| hata(q)); }
+işlev a8(q: tam64) -> seçimlik<sonuç<N, tam64>> { ver f5(|| hata(q)); }
+işlev a9(q: tam64) -> sonuç<seçimlik<sonuç<N, tam64>>, metin> { ver f(1, |x: tam32| tamam(değer(hata(q)))); }
+işlev main() -> tam32 {
+    değişken b: tam64 = 8589934592;
+    değişken t: tam32 = 0;
+    eşleş a1() { tamam(r) => { ver 1; } hata(e) => { t = t + e; } }
+    eşleş a2() { tamam(r) => { ver 2; } hata(e) => { t = t + e; } }
+    eşleş a3() { tamam(r) => { ver 3; } hata(e) => { t = t + e; } }
+    eşleş a4(b) { tamam(r) => { eğer r == b { t = t + 1; } } hata(e) => { ver 4; } }
+    eşleş a5(b, yanlış) { tamam(r) => { ver 5; } hata(e) => { eğer e == b { t = t + 1; } } }
+    eşleş a5(b, doğru) { tamam(r) => { eğer r == b { t = t + 1; } } hata(e) => { ver 6; } }
+    eşleş a6(b, doğru) { tamam(r) => { ver 7; } hata(e) => { eğer e == b { t = t + 1; } } }
+    eşleş a6(b, yanlış) { tamam(r) => { eğer metin_esit(r, "ab") { t = t + 1; } } hata(e) => { ver 8; } }
+    değişken d = a7(b);
+    eşleş d[0] { tamam(r) => { ver 9; } hata(e) => { eğer e == b { t = t + 1; } } }
+    eşleş a8(b) { hiç => { ver 10; } değer(s) => { eşleş s { tamam(r) => { ver 11; } hata(e) => { eğer e == b { t = t + 1; } } } } }
+    eşleş a9(b) { hata(m) => { ver 12; } tamam(o) => { eşleş o { hiç => { ver 13; } değer(s) => { eşleş s { tamam(r) => { ver 14; } hata(e) => { eğer e == b { t = t + 1; } } } } } } }
+    değişken z: sonuç<metin, tam64> = f(1, |x: tam32| hata(b));
+    eşleş z { tamam(r) => { ver 15; } hata(e) => { eğer e == b { t = t + 1; } } }
+    ver t + 30;
+}

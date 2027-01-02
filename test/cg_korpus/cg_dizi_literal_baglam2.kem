@@ -1,0 +1,161 @@
+// [D-1945] G398, G417, G418, G419, G420 (ilk yarısı), G421: dizi literali bağlamını kurucudan, öteki argümandan, alandan ve dönüşten alır. Doğru sonuç 42.
+yapı G_398<T> { v: T; } işlev krg_398<T>(x: &G_398<T>) -> &G_398<T> { ver x; }
+işlev o_398() -> tam32 {
+    değişken r: &G_398<Dizi<tam64>> = krg_398(&G_398 { v: [-42, 8589934599] });
+    eğer r.v[0] == -42 ve r.v[1] == 8589934599 { ver 42; } ver 1;
+}
+yapı Li_417<T> { d: Dizi<Dizi<T>>; a: T; }işlev kc_417<T>(f: işlev() -> T) -> T { ver f(); }
+işlev o_417() -> tam32 {
+    değişken e: Li_417<tam64> = kc_417(|| Li_417 { d: [[]], a: 8589934599 });
+    eğer e.a == 8589934599 ve dizi_boyut(e.d[0]) == 0 { ver 42; } ver 1;
+}
+yapı Li_417d<T> { d: T; a: tam64; }işlev kc_417d<T>(f: işlev() -> T) -> T { ver f(); }
+işlev o_417d() -> tam32 {
+    değişken e: Li_417d<Dizi<Dizi<tam64>>> = kc_417d(|| Li_417d { d: [[]], a: 8589934599 });
+    eğer e.a == 8589934599 ve dizi_boyut(e.d[0]) == 0 { ver 42; } ver 1;
+}
+yapı Li_417a<T,U> { d: T; a: U; }işlev kc_417a<T>(f: işlev() -> T) -> T { ver f(); }
+işlev o_417a() -> tam32 {
+    değişken e: Li_417a<Dizi<Dizi<tam64>>, tam64> = kc_417a(|| Li_417a { d: [[]], a: 1 });
+    eğer e.a == 1 ve dizi_boyut(e.d[0]) == 0 { ver 42; } ver 1;
+}
+yapı Ku_418<T> { v: T; } işlev al_418(x: sonuç<Dizi<tam64>, Ku_418<tam32>>) -> tam64 { eşleş x { tamam(d) => { ver d[1]; } hata(_) => { ver 0; } } }
+işlev o_418() -> tam32 {
+    değişken a = al_418(tamam([1, 8589934599]));
+    eğer a == 8589934599 { ver 42; } ver 1;
+}
+yapı Ku_418a<T> { v: T; }yapı S_418a { x: sonuç<Dizi<tam64>, Ku_418a<tam32>>; } işlev al_418a() -> sonuç<Dizi<tam64>, Ku_418a<tam32>> { değişken x: sonuç<Dizi<tam64>, Ku_418a<tam32>> = hata(Ku_418a { v: 1 }); x = tamam([1, 8589934599]); ver x; }
+işlev o_418a() -> tam32 {
+    eşleş al_418a() { tamam(d) => { eğer d[1] == 8589934599 { ver 42; } } hata(_) => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+yapı Ku_418d<T> { v: T; }yapı S_418d { x: sonuç<Dizi<tam64>, Ku_418d<tam32>>; } işlev al_418d() -> sonuç<Dizi<tam64>, Ku_418d<tam32>> { değişken d: Dizi<sonuç<Dizi<tam64>, Ku_418d<tam32>>> = [tamam([1, 8589934599])]; ver d[0]; }
+işlev o_418d() -> tam32 {
+    eşleş al_418d() { tamam(d) => { eğer d[1] == 8589934599 { ver 42; } } hata(_) => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+yapı Ku_418k<T> { v: T; }yapı S_418k { x: sonuç<Dizi<tam64>, Ku_418k<tam32>>; } işlev al_418k() -> sonuç<Dizi<tam64>, Ku_418k<tam32>> { değişken f: işlev() -> sonuç<Dizi<tam64>, Ku_418k<tam32>> = || tamam([1, 8589934599]); ver f(); }
+işlev o_418k() -> tam32 {
+    eşleş al_418k() { tamam(d) => { eğer d[1] == 8589934599 { ver 42; } } hata(_) => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+yapı Ku_418v<T> { v: T; }yapı S_418v { x: sonuç<Dizi<tam64>, Ku_418v<tam32>>; } işlev al_418v() -> sonuç<Dizi<tam64>, Ku_418v<tam32>> { ver tamam([1, 8589934599]); }
+işlev o_418v() -> tam32 {
+    eşleş al_418v() { tamam(d) => { eğer d[1] == 8589934599 { ver 42; } } hata(_) => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+yapı Ku_418y<T> { v: T; }yapı S_418y { x: sonuç<Dizi<tam64>, Ku_418y<tam32>>; } işlev al_418y() -> sonuç<Dizi<tam64>, Ku_418y<tam32>> { değişken y = S_418y { x: tamam([1, 8589934599]) }; ver y.x; }
+işlev o_418y() -> tam32 {
+    eşleş al_418y() { tamam(d) => { eğer d[1] == 8589934599 { ver 42; } } hata(_) => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+işlev al_418p<T>(a: &Dizi<T>, b: Dizi<T>) -> T { ver (*a)[0] + b[0]; }
+işlev o_418p() -> tam32 {
+    değişken x: tam64 = 8589934599; değişken r: tam64 = al_418p(&[1], [x]);
+    eğer r == 8589934600 { ver 42; } ver 1;
+}
+çeşit Ck_419<T> { V(Dizi<T>), B } işlev iki_419<T>(a: Ck_419<T>, b: Ck_419<T>) -> Ck_419<T> { ver a; }
+işlev o_419() -> tam32 {
+    değişken c64: Ck_419<tam64> = Ck_419::B; değişken x = iki_419(Ck_419::V([1, 8589934599]), c64); eşleş x { Ck_419::V(d) => { eğer d[1] == 8589934599 { ver 42; } } Ck_419::B => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+çeşit Ck_419b<T> { V(Dizi<T>), B } işlev iki_419b<T>(a: Ck_419b<T>, b: Ck_419b<T>) -> Ck_419b<T> { ver a; }
+işlev o_419b() -> tam32 {
+    değişken c64: Ck_419b<tam64> = Ck_419b::B; değişken x = iki_419b(Ck_419b::V([]), c64); eşleş x { Ck_419b::V(d) => { ver 42 + dizi_boyut(d); } Ck_419b::B => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+yapı K2_419k<T> { a: T; b: T; }
+işlev o_419k() -> tam32 {
+    değişken od64: seçimlik<Dizi<tam64>> = hiç; değişken x = K2_419k { a: değer([1, 8589934599]), b: od64 }; eşleş x.a { değer(d) => { eğer d[1] == 8589934599 { ver 42; } } hiç => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+işlev o_420() -> tam32 {
+    değişken r: &Dizi<tam64> = &[1, 8589934599];
+    eğer (*r)[1] == 8589934599 { ver 42; } ver 1;
+}
+yapı A_420a { r: &Dizi<tam64>; }
+işlev o_420a() -> tam32 {
+    değişken a = A_420a { r: &[1, 8589934599] };
+    eğer (*a.r)[1] == 8589934599 { ver 42; } ver 1;
+}
+işlev cag_421<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+işlev o_421() -> tam32 {
+    değişken d64: Dizi<tam64> = [0]; değişken x = cag_421(|| [1, 8589934599], d64);
+    eğer x[1] == 8589934599 { ver 42; } ver 1;
+}
+işlev cag_421b<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+işlev o_421b() -> tam32 {
+    değişken d64: Dizi<tam64> = [0]; değişken x = cag_421b(|| [], d64);
+    eğer dizi_boyut(x) == 0 { ver 42; } ver 1;
+}
+yapı Ku_418o<T> { v: T; }
+yapı Li_418o<T> { d: Dizi<T>; a: T; }
+yapı A_418o { r: &Dizi<tam64>; n: tam32; }
+yapı B2_418o { k: sonuç<Dizi<dtam64>, Ku_418o<tam32>>; }
+yapı K2_418o<T> { a: T; b: T; }
+yapı Z_418o { i: tam32; }
+çeşit Ck_418o<T> { V(Dizi<T>), B }
+uygula Z_418o { işlev m_418o(kendin, x: sonuç<Dizi<tam64>, Ku_418o<tam32>>) -> tam64 { eşleş x { tamam(d) => { ver d[1]; } hata(_) => { ver 0; } } } }
+işlev al8_418o(x: sonuç<Dizi<dtam8>, Ku_418o<tam32>>) -> dtam8 { eşleş x { tamam(d) => { ver d[1]; } hata(k) => { ver 7; } } }
+işlev kc_418o<T>(f: işlev() -> T) -> T { ver f(); }
+işlev cag_418o<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+işlev iki_418o<T>(a: Ck_418o<T>, b: Ck_418o<T>) -> Ck_418o<T> { ver a; }
+işlev bas_418o<T>(a: &Dizi<T>, y: T) -> T { ver (*a)[1]; }
+işlev yal_418o<T>(a: &Dizi<T>) -> T { ver (*a)[1]; }
+işlev top_418o(a: &Dizi<tam64>) -> tam64 { ver (*a)[0] + (*a)[1]; }
+işlev i2_418o(q: tam64) -> sonuç<Dizi<tam64>, Ku_418o<tam32>> { ver tamam([1, q]); }
+işlev i4_418o(b: mantıksal) -> sonuç<Dizi<Dizi<tam64>>, Ku_418o<tam32>> { eğer b { ver tamam([[1], [8589934599], []]); } ver hata(Ku_418o { v: 5 }); }
+işlev o_418o() -> tam32 {
+    değişken q: tam64 = 8589934599;
+    değişken b8: Dizi<dtam8> = [1];
+    değişken t: tam32 = 0;
+    eğer al8_418o(tamam([1, 200])) == 200 { t = t + 1; }
+    değişken zz = Z_418o { i: 1 };
+    eğer zz.m_418o(tamam([1, 8589934599])) == q { t = t + 1; }
+    eğer cag_418o(|| [7, 200], b8)[1] == 200 { t = t + 1; }
+    değişken c8: Ck_418o<dtam8> = Ck_418o::B;
+    eşleş iki_418o(Ck_418o::V([1, 255]), c8) { Ck_418o::V(d) => { eğer d[1] == 255 { t = t + 1; } } Ck_418o::B => { ver 1; } }
+    eşleş iki_418o(c8, Ck_418o::V([1, 255])) { Ck_418o::V(d) => { ver 2; } Ck_418o::B => { t = t + 1; } }
+    eğer top_418o(&[1, 8589934599]) == q + 1 { t = t + 1; }
+    değişken a = A_418o { r: &[1, 8589934599], n: 1 };
+    eğer top_418o(a.r) == q + 1 { t = t + a.n; }
+    değişken b = B2_418o { k: tamam([1, 18446744073709551615]) };
+    eşleş b.k { tamam(d) => { eğer d[1] == 18446744073709551615 { t = t + 1; } } hata(_) => { ver 3; } }
+    eşleş i2_418o(q) { tamam(d) => { eğer d[1] == q { t = t + 1; } } hata(_) => { ver 4; } }
+    eşleş i4_418o(doğru) { tamam(d) => { eğer (d[1][0] == q) ve (dizi_boyut(d[2]) == 0) { t = t + 1; } } hata(_) => { ver 5; } }
+    eşleş i4_418o(yanlış) { tamam(d) => { ver 6; } hata(k) => { eğer k.v == 5 { t = t + 1; } } }
+    değişken o: seçimlik<Dizi<tam64>> = hiç;
+    değişken k = K2_418o { a: değer([1, 8589934599]), b: o };
+    eşleş k.a { değer(d) => { eğer d[1] == q { t = t + 1; } } hiç => { ver 7; } }
+    değişken k3 = K2_418o { a: o, b: değer([1, 8589934599]) };
+    eşleş k3.b { değer(d) => { eğer d[1] == q { t = t + 1; } } hiç => { ver 8; } }
+    değişken s: sonuç<Dizi<tam64>, Ku_418o<tam32>> = hata(Ku_418o { v: 1 });
+    için i: [1, 2, 3] { s = tamam([i olarak tam64, 8589934599]); }
+    eşleş s { tamam(d) => { eğer (d[0] == 3) ve (d[1] == q) { t = t + 1; } } hata(_) => { ver 9; } }
+    değişken f: işlev(tam64) -> sonuç<Dizi<tam64>, Ku_418o<tam32>> = |z: tam64| tamam([1, z]);
+    eşleş f(q) { tamam(d) => { eğer d[1] == q { t = t + 1; } } hata(_) => { ver 10; } }
+    eğer cag_418o(|| [[1], [8589934599]], [[q]])[1][0] == q { t = t + 1; }
+    ver t + 26;
+}
+işlev main() -> tam32 {
+    eğer o_398() != 42 { ver 1; }
+    eğer o_417() != 42 { ver 2; }
+    eğer o_417d() != 42 { ver 3; }
+    eğer o_417a() != 42 { ver 4; }
+    eğer o_418() != 42 { ver 5; }
+    eğer o_418a() != 42 { ver 6; }
+    eğer o_418d() != 42 { ver 7; }
+    eğer o_418k() != 42 { ver 8; }
+    eğer o_418v() != 42 { ver 9; }
+    eğer o_418y() != 42 { ver 10; }
+    eğer o_418p() != 42 { ver 11; }
+    eğer o_419() != 42 { ver 12; }
+    eğer o_419b() != 42 { ver 13; }
+    eğer o_419k() != 42 { ver 14; }
+    eğer o_420() != 42 { ver 15; }
+    eğer o_420a() != 42 { ver 16; }
+    eğer o_421() != 42 { ver 17; }
+    eğer o_421b() != 42 { ver 18; }
+    eğer o_418o() != 42 { ver 19; }
+    ver 42;
+}

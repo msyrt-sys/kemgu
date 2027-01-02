@@ -186,9 +186,9 @@
 3/t40_d1242_turkce_more.kem	kabul	42	
 3/t41_d1241_homonym_before.kem	ret	G006:6	
 3/t42_d1241_cagir_homonym.kem	ret	G006:7	
-3/t43_d1241_ext_valid.kem	acik	kabul 42	G286
+3/t43_d1241_ext_valid.kem	kabul	42	
 3/t44_d1241_ext_bound_dangling.kem	ret	G006:6	
-3/t45_d1241_ext_alias.kem	acik	kabul 42	G286
+3/t45_d1241_ext_alias.kem	kabul	42	
 3/t46_d1241_al2_dangling.kem	ret	G006:8	
 3/t47_d1235_lit_struct_refref.kem	kabul	42	
 3/t48_d1235_lit_more.kem	kabul	42	

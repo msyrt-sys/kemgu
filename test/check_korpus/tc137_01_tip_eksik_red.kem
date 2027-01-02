@@ -14,7 +14,7 @@ işlev main() -> tam32 {
     değişken h = [hiç, hiç];                // T014
     değişken i = || hiç;                    // T014
     değişken j = |x: tam32| { eğer x > 1 { ver hiç; } ver hiç; };   // T014
-    değişken k = [hata("x"), tamam(5)];     // T014
+    değişken k = [hata("x"), hata("y")];     // T014 (`[hata("x"), tamam(5)]` D-1949 ile geçerli)
     değişken m: işlev(tam64) -> tam64 = |v: tam64| { eğer v > 3 { ver "a"; } ver v; };   // T020
     değişken n: işlev(tam64) -> boş = |v: tam64| { ver 1; };                              // T020
     ver 0;

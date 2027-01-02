@@ -1,0 +1,38 @@
+// [D-1948] G423: bağlamsız `[[], [1]]`de boş öğenin tipini öteki öğeler verir. Doğru sonuç 42.
+işlev o_423b() -> tam32 {
+    değişken x = [[], [1], [2]];
+    eğer dizi_boyut(x[0]) == 0 ve x[2][0] == 2 { ver 42; } ver 1;
+}
+işlev o_423i() -> tam32 {
+    değişken x = [[], [], [8589934600]];
+    eğer dizi_boyut(x[0]) == 0 ve x[2][0] == 8589934600 { ver 42; } ver 1;
+}
+yapı N_423o { a: tam64; m: metin; }
+işlev o_423o() -> tam32 {
+    değişken q: tam64 = 8589934599;
+    değişken u: dtam8 = 200;
+    değişken t: tam32 = 0;
+    değişken a = [[[]], [[q]], []];
+    eğer (a[1][0][0] == q) ve (dizi_boyut(a[2]) == 0) ve (dizi_boyut(a[0][0]) == 0) { t = t + 1; }
+    değişken b = [[], [u, u]];
+    dizi_ekle(b[0], 255);
+    eğer (b[0][0] == 255) ve (b[1][0] == 200) ve (b[1][1] == 200) { t = t + 1; }
+    değişken c = [[], ["a", "bc"]];
+    eğer metin_esit(c[1][1], "bc") { t = t + 1; }
+    değişken d = [[], [N_423o { a: q, m: "n" }]];
+    eğer (d[1][0].a == q) ve metin_esit(d[1][0].m, "n") { t = t + 1; }
+    değişken e = [[], [değer(q)], [hiç]];
+    eşleş e[1][0] { değer(x) => { eğer x == q { t = t + 1; } } hiç => { ver 1; } }
+    eşleş e[2][0] { değer(x) => { ver 2; } hiç => { t = t + 1; } }
+    değişken f = [[], [8589934599]];
+    eğer f[1][0] == q { t = t + 1; }
+    değişken g = [[1.5], [], [2.5]];
+    eğer g[2][0] > 2.0 { t = t + 1; }
+    ver t + 34;
+}
+işlev main() -> tam32 {
+    eğer o_423b() != 42 { ver 1; }
+    eğer o_423i() != 42 { ver 2; }
+    eğer o_423o() != 42 { ver 3; }
+    ver 42;
+}

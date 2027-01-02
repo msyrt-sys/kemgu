@@ -1,0 +1,10 @@
+// [D-1890] Modül ötesinde gömülü tip argümanıyla geçerli çağrılar. Doğru sonuç 42.
+kullan d1890_m;
+yapı T { n: tam64; }
+uygula d1890_m::O için T { işlev iki<P>(&kendin, a: P) -> P { ver a; } işlev e<P>(&kendin, a: P, b: tam64) -> P { eğer kendin.n + b != 17179869184 { ver a; } ver a; } }
+işlev main() -> tam32 {
+    değişken t = T { n: 8589934592 };
+    eğer d1890_m::sar(&t, "ab") != "ab" { ver 1; }
+    eğer d1890_m::sar(&t, 8589934597 olarak tam64) != 8589934597 { ver 2; }
+    ver t.v() + d1890_m::sar(&t, 37 olarak tam32);
+}

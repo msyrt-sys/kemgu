@@ -1,0 +1,58 @@
+// [D-1944] G422: bir alanı eksik generic yapı literalinde öteki alanlar tip parametresini bağlar. Doğru sonuç 42.
+yapı Cift_422<A,B> { a: A; b: B; } işlev p1_422<A,B>(x: Cift_422<A,B>, y: B) -> A { ver x.a; }
+işlev o_422() -> tam32 {
+    değişken os: seçimlik<metin> = hiç; değişken x = p1_422(Cift_422 { a: 1, b: hiç }, os);
+    eğer x == 1 { ver 42; } ver 1;
+}
+yapı Cift_422b<A,B> { a: A; b: B; } işlev p1_422b<A,B>(x: Cift_422b<A,B>, y: B) -> A { ver x.a; }
+işlev o_422b() -> tam32 {
+    değişken d64: Dizi<tam64> = [0]; değişken x = p1_422b(Cift_422b { a: 1, b: [] }, d64);
+    eğer x == 1 { ver 42; } ver 1;
+}
+yapı Cift_422v<A,B> { a: A; b: B; } işlev p1_422v<A,B>(x: Cift_422v<A,B>, y: B) -> A { ver x.a; }
+işlev o_422v() -> tam32 {
+    değişken os: seçimlik<metin> = hiç; değişken x = p1_422v(Cift_422v { a: 8589934599, b: hiç }, os);
+    eğer x == 8589934599 { ver 42; } ver 1;
+}
+yapı Cift_422o<A, B> { a: A; b: B; }
+yapı Uc_422o<A, B, C> { a: A; b: Dizi<B>; c: seçimlik<C>; }
+yapı Dis_422o<A, B> { i: Cift_422o<A, B>; n: B; }
+çeşit Ck_422o<A, B> { V(A, B), K }
+işlev p1_422o<A, B>(x: Cift_422o<A, B>, y: B) -> A { ver x.a; }
+işlev p2_422o<A, B>(y: B, x: Cift_422o<A, B>) -> Cift_422o<A, B> { ver x; }
+işlev p3_422o<A, B, C>(x: Uc_422o<A, B, C>, y: B, z: C) -> tam32 { ver dizi_boyut(x.b); }
+işlev p4_422o<A, B>(x: &Cift_422o<A, B>, y: B) -> A { ver x.a; }
+işlev p5_422o<A, B>(x: Dis_422o<A, B>, y: B) -> A { ver x.i.a; }
+işlev p6_422o<A, B>(x: Cift_422o<A, B>, y: Cift_422o<A, B>, b: mantıksal) -> Cift_422o<A, B> { eğer b { ver x; } ver y; }
+işlev k1_422o(q: tam64) -> sonuç<tam64, metin> { ver tamam(q); }
+işlev o_422o() -> tam32 {
+    değişken q: tam64 = 4294967301;
+    değişken t: tam32 = 0;
+    değişken os: seçimlik<metin> = hiç;
+    değişken oq: seçimlik<tam64> = değer(q);
+    değişken dq: Dizi<tam64> = [q];
+    eğer p1_422o(Cift_422o { a: q, b: hiç }, os) == q { t = t + 1; }
+    eğer metin_esit(p1_422o(Cift_422o { a: "ab", b: [] }, dq), "ab") { t = t + 1; }
+    değişken c = p2_422o(oq, Cift_422o { a: 1, b: hiç });
+    eşleş c.b { hiç => { t = t + c.a; } değer(x) => { ver 1; } }
+    değişken c2 = p2_422o(oq, Cift_422o { b: değer(4294967301), a: "ab" });
+    eşleş c2.b { hiç => { ver 2; } değer(x) => { eğer x == q { t = t + 1; } } }
+    eğer p3_422o(Uc_422o { a: 1, b: [], c: hiç }, q, "s") == 0 { t = t + 1; }
+    eğer p4_422o(&Cift_422o { a: q, b: hiç }, os) == q { t = t + 1; }
+    eğer p5_422o(Dis_422o { i: Cift_422o { a: q, b: hiç }, n: hiç }, oq) == q { t = t + 1; }
+    değişken e2 = p6_422o(Cift_422o { a: 7, b: hiç }, Cift_422o { a: q, b: değer(q) }, doğru);
+    eğer e2.a == 7 { t = t + 1; }
+    değişken e = p6_422o(Cift_422o { a: q, b: hiç }, Cift_422o { a: q, b: değer(1) }, yanlış);
+    eşleş e.b { hiç => { ver 3; } değer(m) => { eğer (e.a == q) ve (m == 1) { t = t + 1; } } }
+    değişken g = p2_422o(oq, Cift_422o { a: [q], b: değer(4294967301) });
+    eşleş g.b { hiç => { ver 4; } değer(m) => { değişken z: tam64 = m; eğer g.a[0] == z { t = t + 1; } } }
+    eşleş p1_422o(Cift_422o { a: değer(q), b: hata("a") }, k1_422o(q)) { değer(m) => { eğer m == q { t = t + 1; } } hiç => { ver 5; } }
+    ver t + 31;
+}
+işlev main() -> tam32 {
+    eğer o_422() != 42 { ver 1; }
+    eğer o_422b() != 42 { ver 2; }
+    eğer o_422v() != 42 { ver 3; }
+    eğer o_422o() != 42 { ver 4; }
+    ver 42;
+}

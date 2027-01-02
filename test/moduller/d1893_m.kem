@@ -1,0 +1,2 @@
+// [D-1893] Özyinelemesi her çağrıda yeni bir tip isteyen işlev; somut çağrısı başka dosyada.
+dışa işlev f<T>(x: T, n: tam32) -> tam32 { eğer n > 0 { ver f([x], n - 1); } ver 42; }

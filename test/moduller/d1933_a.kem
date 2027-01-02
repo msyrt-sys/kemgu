@@ -1,0 +1,19 @@
+// [D-1933] Yalnız işlev: arayüzden de okunabilir.
+genel yapı S { genel f: işlev() -> tam32; genel g: işlev() -> tam32; genel n: tam32; }
+genel yapı D { genel x: tam32; }
+işlev ickos(s: S) -> tam32 { ver (s.f)(); }
+işlev icsn(s: S) -> tam32 { ver s.n; }
+genel işlev kos(s: S) -> tam32 { ver ickos(s); }
+genel işlev sn(s: S) -> tam32 { ver icsn(s) + 0; }
+genel işlev kosg(s: S) -> tam32 { ver (s.g)(); }
+genel işlev duz(d: D) -> tam32 { ver d.x; }
+genel işlev yalan(s: S, f: işlev(S) -> tam32) -> tam32 { ver f(s); }
+genel işlev gol(s: S, sn: işlev(S) -> tam32) -> tam32 { ver sn(s); }
+genel işlev takma(s: S) -> tam32 { değişken t = s; ver (t.f)(); }
+genel işlev kap(s: S) -> tam32 { değişken c = || (s.f)(); ver c(); }
+genel işlev ozy(s: S, k: tam32) -> tam32 { eğer k > 0 { ver ozy(s, k - 1); } ver s.n; }
+genel işlev ozyk(s: S, k: tam32) -> tam32 { eğer k > 0 { ver ozyk(s, k - 1); } ver (s.f)(); }
+genel işlev diz(s: S) -> tam32 { değişken d: Dizi<S> = []; dizi_ekle(d, s); değişken e = d[0]; ver (e.f)(); }
+işlev icb(s: &S) -> tam32 { ver s.n; }
+genel işlev okub(s: S) -> tam32 { ver icb(&s); }
+modül ic { modül da { genel işlev sn(s: S) -> tam32 { ver icsn(s); } } genel işlev dasn(s: S) -> tam32 { ver da::sn(s); } genel işlev kos(s: S) -> tam32 { ver ickos(s); } genel işlev sn(s: S) -> tam32 { ver s.n; } }

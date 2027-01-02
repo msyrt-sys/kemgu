@@ -23,7 +23,7 @@ fi
 n=0; hatali=0
 for f in test/check_korpus/*.kem; do
     "$CODEGEN" --checkdump "$f" > "$TMP/x" 2>&1; a=$?
-    "$TMP/codegen2$EXE" --checkdump "$f" > "$TMP/y" 2>&1; b=$?
+    (ulimit -s 900 2>/dev/null; "$TMP/codegen2$EXE" --checkdump "$f") > "$TMP/y" 2>&1; b=$?   # [D-1952] uzun zincir
     n=$((n+1))
     if [ "$a" -ne "$b" ] || ! cmp -s "$TMP/x" "$TMP/y"; then echo "🔴 $f: iki kuşak ayrıştı ($a/$b)"; exit 1; fi
     grep -q '^OK' "$TMP/x" || hatali=$((hatali+1))
