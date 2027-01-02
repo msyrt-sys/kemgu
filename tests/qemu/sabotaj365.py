@@ -2,9 +2,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import sys
+import traceback
 
+import arm_kabuk_parite
 import kayit365
 from ag_arm_derle import derle
+from bekle import BeklemeAsimi
 
 # (dosya, eski, yeni, düşmesi beklenen maddeler)
 KULLANICI = [
@@ -35,6 +38,14 @@ CEKIRDEK = [
     ('eşleş kd_tasi_nitelik(d,src,dst) { hata(e) => { ver hata(e); } tamam(ok) => { } }', '', {'V1-bag'}),
     ('eşleş kv_tum(d,src,1048576) {', 'eşleş kv_tum(d,src,65536) {',
      {'M8-tasi', 'M8-var', 'M7-alt'}),
+]
+
+
+# ARM64 seri düzenleyicinin sorusu (M15). Ölçen: arm_kabuk_parite.duzenle.
+SORU = [
+    ('eğer n>=256 { tasti=doğru; }', 'eğer n>=256 { }', 'METIN UZUN'),
+    ('iken n>0 ve (av_bayt::oku_u8(b,n)&192)==128 { n=n-1; }\n        } değilse eğer c>=32 {\n            eğer n>=256',
+     '} değilse eğer c>=32 {\n            eğer n>=256', 'BULUNAMADI'),
 ]
 
 
@@ -70,6 +81,18 @@ def kos(derleyici):
         kayit365.IMAJ = derle(w, derleyici, w/'bozuk.kem')
         dene(derleyici, 'çekirdek', hepsi)
         kayit365.IMAJ = imaj
+        ozgun = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
+        for i, (eski, yeni, iz) in enumerate(SORU):
+            (w/'soru.kem').write_text(boz(ozgun, eski, yeni), encoding='utf-8')
+            bozuk = derle(w/f's{i}', derleyici, w/'soru.kem')
+            try:
+                arm_kabuk_parite.kos(w/f'p{i}', bozuk)
+            except (AssertionError, BeklemeAsimi):
+                son = traceback.format_exc()
+                assert iz in son and 'in duzenle' in son, son
+                print('BOZMA', eski[:60], iz, flush=True)
+            else:
+                raise AssertionError((eski, 'yeşil kaldı'))
 
 
 if __name__ == '__main__':
