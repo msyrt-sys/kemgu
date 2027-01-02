@@ -11,7 +11,7 @@ from olcum130 import bellek
 # İşlev, özgün metin, yerine gelen, beklenen ilk ayırıcı ve neden.
 BOZMA = [
     ("llvm_ana", "iken doğru {", "iken tur < 3 {", "kabuk", "bellek"),
-    ("govde_kumeleri", "son < alt + 12", "son < alt + 1", "çağrı--checkdump", "bellek"),
+    ("govde_kumeleri", "en_az: tam64 = 65536", "en_az: tam64 = 1", "yelpaze--checkdump", "bellek"),
     ("modul_yukle", "ai >= 0 { ic = dizi_al", "yanlış { ic = dizi_al", "çağrı--checkdump", "iş"),
     ("modul_govde_maske", "ai >= 0 { mk = arsiv_ac", "yanlış { mk = arsiv_ac", "çağrı--checkdump", "iş"),
     ("modul_src_parca", "no = arsiv_bul(&değişken p.arsiv, ir_ad, dosya);",
