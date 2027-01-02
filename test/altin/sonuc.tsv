@@ -5,8 +5,8 @@ stdlib/kripto/blake3.kem	669250768a3dda9d7ed47a11fccdcbd57e837f54126a63e1f5c3329
 stdlib/kripto/cekirdek/sifre_cekirdek.kem	b99d2930f8369195720284c073ae7b54825a74f940b9315f95b05fba296dff07	bariyer	-	-	-	{"arm_lfence":0,"csdb":26,"lfence":26}
 stdlib/kripto/drbg_chacha20.kem	c49b69c194a44ccc8b5c2585c7dbad502e610d5589c6dd6922a52d7ecb71125a	bariyer	-	-	-	{"arm_lfence":0,"csdb":8,"lfence":8}
 stdlib/kripto/egri25519.kem	0a521b9a252c3e4c69557f4a1d5ae4871f4117f4af4952bba09f50d3d14e2cb1	bariyer	-	-	-	{"arm_lfence":0,"csdb":24,"lfence":24}
-stdlib/kripto/hkdf_sha256.kem	3fad3e59a2dfaccc7a96b7d1bd7e647be08bde9cb76716a75476ec70c29131c6	bariyer	-	-	-	{"arm_lfence":0,"csdb":8,"lfence":8}
-stdlib/kripto/karma.kem	f17a98cb08c3072d79050cd087c11c3210f68e0e5b7182c9e3022ef506ae17e3	bariyer	-	-	-	{"arm_lfence":0,"csdb":7,"lfence":7}
+stdlib/kripto/hkdf_sha256.kem	a97e0419ce4a46474d4b40fadd413e45cb4977838247d62197e64c307edbfc8b	bariyer	-	-	-	{"arm_lfence":0,"csdb":8,"lfence":8}
+stdlib/kripto/karma.kem	f38af50570d819cc197430d5f788a6bfe88d7469cd94ca569814b5e95fb44209	bariyer	-	-	-	{"arm_lfence":0,"csdb":7,"lfence":7}
 stdlib/kripto/rastgele.kem	a5daff4a8f739c66277fe601aa72197a9de14d42cb50236bea22f8723ad37ba1	bariyer	-	-	-	{"arm_lfence":0,"csdb":2,"lfence":2}
 stdlib/kripto/sha384.kem	1b9806acc1f2990eed17968791594b8633c80a3ccaaba53725b057593f181967	bariyer	-	-	-	{"arm_lfence":0,"csdb":16,"lfence":16}
 stdlib/kripto/sha512.kem	2beea550a070fb5292a0a873e6f5d3ecbf864188a29523d27fadb3a35a05f2e7	bariyer	-	-	-	{"arm_lfence":0,"csdb":16,"lfence":16}

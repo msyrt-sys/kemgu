@@ -19,7 +19,8 @@ genel işlev hkdf_sha256_cikar(tuz: Dizi<sabitsüre<dtam8>>, girdi: Dizi<sabits�
     // HMAC boş anahtarı sıfırla doldurur; eksik tuz HashLen sıfırla eşdeğerdir.
     değişken prk: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
     değişken h: hkdf_karma::HmacSha256 = hkdf_karma::hmac_sha256_kur(tuz, dizi_boyut(tuz));
-    değişken c: hkdf_karma::Sha256 = hkdf_karma::hmac_sha256_basla(&h);
+    değişken c: hkdf_karma::Sha256 = hkdf_karma::sha256_yeni();
+    hkdf_karma::hmac_sha256_basla(&h, &değişken c);
     hkdf_karma::sha256_ekle(&değişken c, girdi, 0, dizi_boyut(girdi));
     hkdf256_kapat(&h, &değişken c, prk, 32);
     hkdf_karma::hmac_sha256_sil(&h);
@@ -35,7 +36,8 @@ genel işlev hkdf_sha256_genislet(prk: Dizi<sabitsüre<dtam8>>, bilgi: Dizi<sabi
     değişken sayac: Dizi<dtam8> = [0];
     değişken bas: tam32 = 0;
     iken bas < n {
-        değişken c: hkdf_karma::Sha256 = hkdf_karma::hmac_sha256_basla(&h);
+        değişken c: hkdf_karma::Sha256 = hkdf_karma::sha256_yeni();
+        hkdf_karma::hmac_sha256_basla(&h, &değişken c);
         // Önceki blok zaten çıktının sonundadır.
         eğer bas > 0 { hkdf_karma::sha256_ekle(&değişken c, cikti, bas - 32, 32); }
         hkdf_karma::sha256_ekle(&değişken c, bilgi, 0, dizi_boyut(bilgi));

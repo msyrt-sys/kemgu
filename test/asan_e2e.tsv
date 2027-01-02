@@ -18,6 +18,7 @@ test/ornekler/16_degiskenli_dil.kem	42
 test/ornekler/17_kontrol_dili.kem	42
 test/ornekler/18_fonksiyon_dili.kem	42
 test/ornekler/arama90.kem	2
+test/ornekler/ayristirici58.kem	0
 test/ornekler/bignum_selfhost.kem	0
 test/ornekler/cesit_ic_secimlik.kem	7
 test/ornekler/codegen_kullanici_dizi_oncelik.kem	42

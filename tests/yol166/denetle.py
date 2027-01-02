@@ -37,7 +37,7 @@ def konak(s):
         masa_alt masa_ust masa_arac masa_eylem dosya_yol
         belge_bos belge_yeni belge_sablon belge_yenilenebilir belge_girdi_uygula
         belge_ara belge_bul belge_birak_icerik belge_duzenle_ac belge_acma_hatasi belge_yukle
-        belge_uzanti masa_belge_tur belge_yapistir belge_kisayol
+        belge_yazma_siniri belge_sinir_ileti belge_damga belge_uzanti masa_belge_tur belge_yapistir belge_kisayol
         belge_kaydet_goster belge_kaydet_izinli masa_kirli_bul masa_belge_kirli masa_belge_onay
     """.split()
     parcalar.extend(govde(s, ad) for ad in islevler)
@@ -66,8 +66,8 @@ YOLLAR = {
     'belge_yukle': 'belge_duzenle_ac belge_ac_icerik',
     'belge_ac': 'masa_uygulama_ac:4 masa_yurut',
     'belge_birak': 'masa_yurut',
-    'masa_belge_onay': 'masa_yurut:4',
-    'masa_belge_kirli': 'masa_kirli_bul masa_yurut:2',
+    'masa_belge_onay': 'masa_yurut:5',
+    'masa_belge_kirli': 'masa_kirli_bul masa_yurut:3',
     'masa_kirli_bul': 'masa_yurut:5',
     'masa_kapanis': 'masa_yurut',
     'masa_oturum_kaydet': 'masa_kapanis masa_yurut:6',
@@ -117,6 +117,7 @@ def denetle(s):
         'kapat_belge=masa_kirli_bul(&m,oturumlar);eğerkapat_belge<1{masa_kapanis(': 1,
         'eğermasa_belge_kirli(oturumlar,m.odak){': 1,
         'eğermasa_belge_kirli(oturumlar,aday){': 1,
+        'eğermasa_belge_kirli(oturumlar,acik){kapat_belge=acik;': 1,
         'masa_oturum_kaydet(masa_kayit,&m,oturumlar);ver0;': 6,
         'ver0;': 8,
     }.items():

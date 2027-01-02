@@ -48,7 +48,8 @@ işlev main() -> tam32 {
     h = hmac_sha256_kur(ab, 2);
     değişken i: tam32 = 0;
     iken i < 2 {
-        değişken m: Sha256 = hmac_sha256_basla(&h);
+        değişken m: Sha256 = sha256_yeni();
+        hmac_sha256_basla(&h, &değişken m);
         sha256_ekle_acik(&değişken m, abc, 0, 3);
         eğer ifşa(hmac_sha256_bitir(&h, &değişken m)[0]) != 0xE76B120B { ver 19; }
         i = i + 1;

@@ -26,8 +26,8 @@ EK	calistir_arm_sabotaj102	ARM RAMFB çizim kâhini	hayır	-	ölçülmedi	-	-	-	
 EK	calistir_arm_sabotaj103	ARM masaüstü	hayır	-	ölçülmedi	-	-	-	364.730	566264	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_arm_sabotaj104	ARM masaüstü açılışı	hayır	-	ölçülmedi	-	-	-	383.485	566392	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_arm_sabotaj105	ARM masaüstü ömrü	hayır	-	ölçülmedi	-	-	-	214.412	566588	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
-EK	calistir_konak365_sabotaj	kabuk sozcuk sabotaj	hayır	-	ölçülmedi	-	-	-	-	-	-	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_kayit365_sabotaj	kayit365 sabotaj	hayır	-	ölçülmedi	-	-	-	-	-	-	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_konak365_sabotaj	konak365 sabotaj	hayır	-	ölçülmedi	-	-	-	-	-	-	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_sabotaj107	PXE, masaüstü ve uzun koşu kâhinleri	hayır	-	ölçülmedi	-	-	-	190.396	394892	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_sftp105	ARM ve x86 SFTP dosya aktarımı	hayır	-	ölçülmedi	-	-	-	119.463	565880	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 EK	calistir_x86_ayar100	x86 masaüstü ekran ayarları	hayır	-	ölçülmedi	-	-	-	27.697	307144	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
@@ -224,6 +224,7 @@ MASA	dalga54-model	Donanım ve yürütülebilirler · model	hayır	1/1	ölçülm
 MASA	dalga54-olcum	Donanım ve yürütülebilirler · olcum	hayır	-	ölçülmedi	-	-	-	141.491	335304	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 MASA	dalga54-sol	Donanım ve yürütülebilirler · sol	hayır	1/1	ölçülmedi	-	-	-	17.472	309816	0	geniş	Bu koşumun erişim kapsamı dışında
 MASA	dalga54-solmenu	Donanım ve yürütülebilirler · solmenu	hayır	-	ölçülmedi	-	-	-	39.691	309708	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	kur-kesinti	kur kesinti	hayır	-	ölçülmedi	-	-	-	-	-	-	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 TEMEL	calistir_arm_kuyruk_hazir	ARM SMP iş kuyruğu hazır durumu	hayır	-	ölçülmedi	-	-	-	32.200	126236	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
 TEMEL	calistir_bm_x86_rtc_1	x86 gerçek zaman saati · 1	hayır	-	12.941	288508	0	0	7.931	289172	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
 TEMEL	calistir_bm_x86_rtc_10	x86 gerçek zaman saati · 10	hayır	-	13.057	288660	0	0	13.956	289172	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde

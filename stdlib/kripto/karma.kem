@@ -467,15 +467,16 @@ genel işlev hmac_sha256_sil(h: &HmacSha256) {
     sha256_sifirla(h.durum);
 }
 
-işlev hmac_zincir(d: Dizi<sabitsüre<dtam32>>, y: tam32) -> Sha256Zincir {
-    ver Sha256Zincir {
-        a: d[y], b: d[y + 1], c: d[y + 2], d: d[y + 3], e: d[y + 4], f: d[y + 5], g: d[y + 6], h: d[y + 7],
-    };
+// Yapı döndürülmez: x86_64'te dönüş değerinin geçici kopyaları yığında kalıyordu.
+işlev hmac_zincir(s: &değişken Sha256Zincir, d: Dizi<sabitsüre<dtam32>>, y: tam32) {
+    s.h = d[y + 7]; s.g = d[y + 6]; s.f = d[y + 5]; s.e = d[y + 4];
+    s.d = d[y + 3]; s.c = d[y + 2]; s.b = d[y + 1]; s.a = d[y];
 }
 
-// İletiyi sha256_ekle ya da sha256_ekle_acik ile kat, hmac_sha256_bitir ile kapat.
-genel işlev hmac_sha256_basla(h: &HmacSha256) -> Sha256 {
-    ver Sha256 { zincir: hmac_zincir(h.durum, 0), blok: sha256_bos_blok(), boy: 64 };
+// c: sha256_yeni() ile açılmış, kullanılmamış özet. İletiyi sha256_ekle ya da sha256_ekle_acik ile kat, hmac_sha256_bitir ile kapat.
+genel işlev hmac_sha256_basla(h: &HmacSha256, c: &değişken Sha256) {
+    hmac_zincir(&değişken c.zincir, h.durum, 0);
+    c.boy = 64;
 }
 
 genel işlev hmac_sha256_bitir(h: &HmacSha256, c: &değişken Sha256) -> Dizi<sabitsüre<dtam32>> {
@@ -484,7 +485,7 @@ genel işlev hmac_sha256_bitir(h: &HmacSha256, c: &değişken Sha256) -> Dizi<sa
     değişken o: Dizi<sabitsüre<dtam32>> = sha256_bitir(c);
     için x: o { c.blok[i] = x; i = i + 1; }
     sha256_sifirla(o);
-    c.zincir = hmac_zincir(h.durum, 8);
+    hmac_zincir(&değişken c.zincir, h.durum, 8);
     c.boy = 96;
     değişken e: Dizi<sabitsüre<dtam32>> = sha256_bitir(c);
     // Etiket anahtar türetmede gizlidir, zincirde kopyası kalmaz.
@@ -497,7 +498,8 @@ genel işlev hmac_sha256(
     mesaj: Dizi<sabitsüre<dtam8>>, mn: tam32
 ) -> Dizi<sabitsüre<dtam32>> {
     değişken h: HmacSha256 = hmac_sha256_kur(anahtar, an);
-    değişken c: Sha256 = hmac_sha256_basla(&h);
+    değişken c: Sha256 = sha256_yeni();
+    hmac_sha256_basla(&h, &değişken c);
     sha256_ekle(&değişken c, mesaj, 0, mn);
     değişken d: Dizi<sabitsüre<dtam32>> = hmac_sha256_bitir(&h, &değişken c);
     hmac_sha256_sil(&h);

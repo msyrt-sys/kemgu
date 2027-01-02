@@ -1,7 +1,13 @@
 // Masaüstünün gerçek belge ve pencere işlevleri denetle.py tarafından
 // eklenir. Yalnız çevre birimleri ve pencerenin kullanılmayan alanları yok.
 yapı Tarama { boy: tam32; }
-yapı MasaTerminal { tur: tam32; iskelet: mantıksal; belge: MasaBelge; duzen: SatirDuzenleyici; }
+yapı MasaTakvim { duzen: mantıksal; ileti: metin; }
+yapı MasaTerminal { tur: tam32; iskelet: mantıksal; belge: MasaBelge; duzen: SatirDuzenleyici; takvim: MasaTakvim; }
+sabit SIS_AKIS_SINIRI: tam32=67108864;
+işlev masa_takvim_ciz(t: &değişken MasaTerminal,is: tam64) {}
+// Dosya diskte hiç değişmez: damga sabit 1'dir.
+işlev sis_bilgi(yol: metin,is: tam64) -> tam64 { ver 0; }
+işlev sis_alan(is: tam64,no: tam32) -> tam64 { ver 0; }
 işlev belge_satirlar(t: &değişken MasaTerminal,is: tam64) {}
 işlev masa_son_dosya_ekle(yol: metin) {}
 işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal) -> tam64 {
@@ -10,6 +16,7 @@ işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,meti
     b.t.boy=dizi_boyut(b.t.veri);
     b.onizleme=yanlış;
     eğer is>sinir { ver -27; }
+    eğer is==0 { b.disk=belge_damga(yol,is); }
     ver is;
 }
 işlev sis_ac(yol: metin,kip: tam64) -> tam64 {
@@ -28,7 +35,7 @@ işlev kag_hepsini_yaz(fd: tam64,is: tam64,n: tam64) -> tam64 {
 }
 
 işlev pencere() -> MasaTerminal {
-    ver MasaTerminal {tur:MENU_DUZENLE,iskelet:doğru,belge:belge_bos(),duzen:satir_yeni()};
+    ver MasaTerminal {tur:MENU_DUZENLE,iskelet:doğru,belge:belge_bos(),duzen:satir_yeni(),takvim:MasaTakvim {duzen:yanlış,ileti:""}};
 }
 işlev ayni(a: &MasaBelge,b: &MasaBelge) -> mantıksal {
     eğer a.t.boy!=b.t.boy veya a.t.yer!=b.t.yer veya a.t.kirli!=b.t.kirli veya

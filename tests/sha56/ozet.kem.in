@@ -30,10 +30,12 @@ genel işlev s_parca(v: Dizi<sabitsüre<dtam8>>, a: Dizi<dtam8>, kesim: Dizi<tam
 // Aynı anahtar durumu iki iletide kullanılır, ikincisi döner.
 genel işlev s_mparca(k: Dizi<sabitsüre<dtam8>>, v: Dizi<sabitsüre<dtam8>>, a: Dizi<dtam8>, kesim: Dizi<tam32>, kip: tam32) -> Dizi<sabitsüre<dtam32>> {
     değişken h: HmacSha256 = hmac_sha256_kur(k, dizi_boyut(k));
-    değişken o: Sha256 = hmac_sha256_basla(&h);
+    değişken o: Sha256 = sha256_yeni();
+    hmac_sha256_basla(&h, &değişken o);
     sha256_ekle(&değişken o, k, 0, dizi_boyut(k));
     hmac_sha256_bitir(&h, &değişken o);
-    değişken c: Sha256 = hmac_sha256_basla(&h);
+    değişken c: Sha256 = sha256_yeni();
+    hmac_sha256_basla(&h, &değişken c);
     kat(&değişken c, v, a, kesim, kip);
     değişken e: Dizi<sabitsüre<dtam32>> = hmac_sha256_bitir(&h, &değişken c);
     hmac_sha256_sil(&h);

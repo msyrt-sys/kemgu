@@ -337,22 +337,22 @@ tests/drivers/fs/dalga49_kesinti.py	57	test/ornekler/kem_os_x86_kabuk.kem	hazır
 tests/drivers/fs/dalga49_kesinti.py	57	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	ksa_disk(&değişken ay,a.bas+ofs/512,n,adres,doğru);	ksa_disk(&değişken ay,a.bas+ofs/512,n,adres,doğru);\n        eşleş r { tamam(v)=>{d49_kes_adim(\"ham\",ofs);} hata(e)=>{} }	1	elle	dışarıda	evet	-
 tests/drivers/fs/dalga49_kesinti.py	59	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	eğer bm_esit(oturum_cmd,\"giris\") veya bm_esit(oturum_cmd,\"cikis\") veya d.uid<0 {	eğer bm_esit(oturum_cmd,\"d49esp\") veya bm_esit(oturum_cmd,\"d49kes\") {\n                değişken n: tam64=kd_sayi_arg(kd_k… [507 karakter, sha256=710a0852273de1fff9f2ac494e2db9bbe2e7dc1998d015c674f0f909feda9120]	1	elle	dışarıda	evet	-
 tests/drivers/gunluk127/konak.py	115	tests/drivers/gunluk127/konak.py	hazırlanmış	tarama_gorunum(r,0,0,8,6,1)	tarama_gorunum(r,0,0,8,6,2)	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	85	test/kullanici/masaustu.kem	hazırlanmış	eğer ayri { kip=35;	eğer ayri { kip=11;	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	86	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -17	sonuc== -16	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	87	test/kullanici/masaustu.kem	hazırlanmış	b.yol=once;	b.yol=hedef;	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	88	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -30	sonuc== -31	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	89	test/kullanici/masaustu.kem	hazırlanmış	Dosya adı boş. Ctrl+Shift+S	Boş	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	90	test/kullanici/masaustu.kem	hazırlanmış	b.ileti=\"Arama metni boş\"; ver;	b.ileti=\"Bulunamadı\"; ver;	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	91	test/kullanici/masaustu.kem	hazırlanmış	b.ileti=\"1 veya 2 girin\"	b.ileti=\"\"	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	92	test/kullanici/masaustu.kem	hazırlanmış	p.acik ve masa_belge_kirli	yanlış ve masa_belge_kirli	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	93	test/kullanici/masaustu.kem	hazırlanmış	mod==3 ve kod==31	mod==2 ve kod==31	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	94	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -28	sonuc== -29	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	95	test/kullanici/masaustu.kem	hazırlanmış	 · Ctrl+S Kaydet		1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	96	test/kullanici/masaustu.kem	hazırlanmış	t.dosya.sec<0	t.dosya.sec>0	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	97	test/kullanici/masaustu.kem	hazırlanmış	F5 Kopya F6 Taşı	F5/F6	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	98	test/kullanici/masaustu.kem	hazırlanmış	sutun-x	sutun-x+1	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	99	test/kullanici/masaustu.kem	hazırlanmış	pid== -2	pid== -1	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/gunluk127/onarim.py	100	test/kullanici/masaustu.kem	hazırlanmış	eylem==MENU_KAPAT	eylem!=MENU_KAPAT	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	92	test/kullanici/masaustu.kem	hazırlanmış	eğer ayri { kip=35;	eğer ayri { kip=11;	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	93	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -17	sonuc== -16	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	94	test/kullanici/masaustu.kem	hazırlanmış	b.yol=once;	b.yol=hedef;	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	95	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -30	sonuc== -31	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	96	test/kullanici/masaustu.kem	hazırlanmış	Dosya adı boş. Ctrl+Shift+S	Boş	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	97	test/kullanici/masaustu.kem	hazırlanmış	b.ileti=\"Arama metni boş\"; ver;	b.ileti=\"Bulunamadı\"; ver;	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	98	test/kullanici/masaustu.kem	hazırlanmış	b.ileti=\"1 veya 2 girin\"	b.ileti=\"\"	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	99	test/kullanici/masaustu.kem	hazırlanmış	p.acik ve masa_belge_kirli	yanlış ve masa_belge_kirli	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	100	test/kullanici/masaustu.kem	hazırlanmış	mod==3 ve kod==31	mod==2 ve kod==31	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	101	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -28	sonuc== -29	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	102	test/kullanici/masaustu.kem	hazırlanmış	 · Ctrl+S Kaydet		1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	103	test/kullanici/masaustu.kem	hazırlanmış	t.dosya.sec<0	t.dosya.sec>0	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	104	test/kullanici/masaustu.kem	hazırlanmış	F5 Kopya F6 Taşı	F5/F6	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	105	test/kullanici/masaustu.kem	hazırlanmış	sutun-x	sutun-x+1	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	106	test/kullanici/masaustu.kem	hazırlanmış	pid== -2	pid== -1	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	107	test/kullanici/masaustu.kem	hazırlanmış	eylem==MENU_KAPAT	eylem!=MENU_KAPAT	1	calistir_gunluk_konak127	tam	evet	-
 tests/drivers/hiz174/kapi.py	48	?	aday	dene(\"geometri\", kod.replace(nokta, \"doğru\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz174/kapi.py	59	?	aday	dene(\"fat\", s.replace(nokta, nokta + \" s.cozum_sayisi=s.cozum_sayisi+1;\") +	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz174/kapi.py	67	?	aday	dene(\"cerceve\", s.replace(nokta, nokta + \" bakis=bakis+1;\") + oku(DIZIN / \"cerceve.kem.in\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
