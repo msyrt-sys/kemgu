@@ -66,9 +66,9 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 53 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+47) |
 | `runtime/mimari/x86_64` | 204 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+198) |
 | `runtime/mimari/x86_64/kullanici` | 164 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+158) |
-| `selfhost` | 296 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+290) |
-| `stdlib` | 222 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+216) |
-| `stdlib/kripto` | 211 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+205) |
+| `selfhost` | 297 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+291) |
+| `stdlib` | 226 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+220) |
+| `stdlib/kripto` | 215 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+209) |
 | `stdlib/kripto/cekirdek` | 211 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+205) |
 | `stdlib/temel` | 190 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+184) |
 | `test` | 4 | drf_gorunurluk, konak267, sabotaj158, u045_tavan |
@@ -90,6 +90,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/eszamanli` | 4 | eszamanli_kosum, konak267, sabotaj158, u045_tavan |
 | `test/gomulu_korpus` | 7 | altin_cikti, altin_sonuc, bozma_taramasi, konak267, modul_cifti, sabotaj158 (+1) |
 | `test/gorev_rho` | 4 | gorev_rho, konak267, sabotaj158, u045_tavan |
+| `test/gorev_sahip` | 4 | gorev_sahip, konak267, sabotaj158, u045_tavan |
 | `test/inceleme/10` | 170 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+164) |
 | `test/inceleme/11` | 170 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+164) |
 | `test/inceleme/12` | 170 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+164) |
@@ -251,7 +252,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 524 | 0 |
+| test_tumu | 528 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 49 | 10 |
 | Gerekçeli istisna | 94 | 2 |
