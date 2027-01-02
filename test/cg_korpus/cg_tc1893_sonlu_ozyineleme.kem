@@ -1,0 +1,6 @@
+// [D-1893] Tipi büyüyen ama çevrimi sonlu özyineleme geçerlidir. Doğru sonuç 42.
+işlev g<T>(x: T, n: tam32) -> tam32 { ver 42; }
+işlev f<T>(x: T, d: Dizi<T>, n: tam32) -> tam32 { eğer n > 0 { ver f(x, [x], n - 1); } ver g([d], n); }
+işlev h<A, B>(a: A, b: B, n: tam32) -> tam32 { eğer n > 0 { ver h(b, a, n - 1); } ver g([a], 1); }
+işlev s<A, B>(a: A, b: B, n: tam32) -> tam32 { eğer n > 0 { ver s(a, [a], n - 1); } ver 42; }
+işlev main() -> tam32 { ver f(1, [2], 3) + h(1, "a", 3) + s(1, "a", 2) - 84; }
