@@ -1,0 +1,78 @@
+// [D-1947] G523: blok kapanışın `ver`leri dönüş tipini birlikte tamamlar. Doğru sonuç 42.
+işlev o_523() -> tam32 {
+    değişken b: tam64 = 8589934599; değişken f = || { eğer yanlış { ver tamam(42); } ver hata(99); }; eşleş f() { tamam(_) => {} hata(x) => { eğer x == 99 { ver 42; } } }
+    eğer yanlış { ver 42; } ver 1;
+}
+işlev o_523b() -> tam32 {
+    değişken b: tam64 = 8589934599; değişken f = || { eğer yanlış { ver []; } ver [b]; };
+    eğer f()[0] == 8589934599 { ver 42; } ver 1;
+}
+işlev o_523t() -> tam32 {
+    değişken b: tam64 = 8589934599; değişken f: işlev() -> sonuç<tam32, tam32> = || { eğer yanlış { ver tamam(42); } ver hata(99); }; eşleş f() { tamam(_) => {} hata(x) => { eğer x == 99 { ver 42; } } }
+    eğer yanlış { ver 42; } ver 1;
+}
+işlev o_523bt() -> tam32 {
+    değişken b: tam64 = 8589934599; değişken f: işlev() -> Dizi<tam64> = || { eğer yanlış { ver []; } ver [b]; };
+    eğer f()[0] == 8589934599 { ver 42; } ver 1;
+}
+işlev o_523ct() -> tam32 {
+    değişken b: tam64 = 8589934599; değişken f: işlev() -> tam64 = || { eğer yanlış { ver 1; } ver b; };
+    eğer f() == 8589934599 { ver 42; } ver 1;
+}
+işlev o_523v() -> tam32 {
+    değişken f = |k: mantıksal| { eğer k { ver tamam(8589934599); } ver hata(-8589934599); }; eşleş f(doğru) { tamam(v) => { eğer v != 8589934599 { ver 1; } } hata(_) => { ver 2; } } eşleş f(yanlış) { tamam(_) => {} hata(h) => { eğer h == -8589934599 { ver 42; } } }
+    eğer yanlış { ver 42; } ver 1;
+}
+işlev o_523r() -> tam32 {
+    değişken f = |k: mantıksal| { eğer k { ver hata("e"); } ver tamam(8589934599); }; eşleş f(yanlış) { tamam(v) => { eğer v == 8589934599 { ver 42; } } hata(_) => {} }
+    eğer yanlış { ver 42; } ver 1;
+}
+işlev o_523d() -> tam32 {
+    değişken f = |k: mantıksal, y: tam64| { eğer k { ver []; } ver [y]; };
+    eğer dizi_boyut(f(doğru, 7)) == 0 ve f(yanlış, 8589934599)[0] == 8589934599 { ver 42; } ver 1;
+}
+işlev o_523y() -> tam32 {
+    değişken f = |k: mantıksal| { eğer k { değişken y: tam64 = 8589934599; ver tamam(y); } değişken y: tam64 = -8589934599; ver hata(y); }; eşleş f(doğru) { tamam(v) => { eğer v != 8589934599 { ver 1; } } hata(_) => { ver 2; } } eşleş f(yanlış) { tamam(_) => {} hata(h) => { eğer h == -8589934599 { ver 42; } } }
+    eğer yanlış { ver 42; } ver 1;
+}
+yapı N_523o { a: tam64; m: metin; }
+işlev al_523o<T>(f: işlev(mantıksal) -> T, b: mantıksal) -> T { ver f(b); }
+işlev o_523o() -> tam32 {
+    değişken q: tam64 = 8589934599;
+    değişken u: dtam8 = 200;
+    değişken t: tam32 = 0;
+    değişken f1 = |b: mantıksal| { eğer b { ver değer(tamam(q)); } ver değer(hata("e")); };
+    eşleş f1(doğru) { değer(s) => { eşleş s { tamam(x) => { eğer x == q { t = t + 1; } } hata(_) => { ver 1; } } } hiç => { ver 2; } }
+    eşleş f1(yanlış) { değer(s) => { eşleş s { tamam(x) => { ver 3; } hata(m) => { eğer metin_esit(m, "e") { t = t + 1; } } } } hiç => { ver 4; } }
+    değişken f2 = |k: tam32| { eğer k == 0 { ver hiç; } eğer k == 1 { ver değer(hata(N_523o { a: q, m: "n" })); } ver değer(tamam(u)); };
+    eşleş f2(1) { değer(s) => { eşleş s { tamam(x) => { ver 5; } hata(n) => { eğer (n.a == q) ve metin_esit(n.m, "n") { t = t + 1; } } } } hiç => { ver 6; } }
+    eşleş f2(2) { değer(s) => { eşleş s { tamam(x) => { eğer x == 200 { t = t + 1; } } hata(n) => { ver 7; } } } hiç => { ver 8; } }
+    eşleş f2(0) { değer(s) => { ver 9; } hiç => { t = t + 1; } }
+    değişken f3 = |k: tam32| { iken doğru { eğer k == 0 { ver []; } değilse { ver [[q]]; } } };
+    eğer (dizi_boyut(f3(0)) == 0) ve (f3(1)[0][0] == q) { t = t + 1; }
+    değişken f4 = |k: tam32| { eşleş k { 0 => { ver hata(u); } 1 => { değişken z = q + 1; ver tamam(z); } _ => { ver hata(u + 1); } } };
+    eşleş f4(1) { tamam(x) => { eğer x == q + 1 { t = t + 1; } } hata(_) => { ver 10; } }
+    eşleş f4(2) { tamam(x) => { ver 11; } hata(x) => { eğer x == 201 { t = t + 1; } } }
+    değişken f5 = |b: mantıksal| { eğer b { ver []; } değişken d = ["a", "bc"]; ver d; };
+    eğer (dizi_boyut(f5(doğru)) == 0) ve metin_esit(f5(yanlış)[1], "bc") { t = t + 1; }
+    değişken f6 = |b: mantıksal| { eğer b { ver []; } ver [u]; };
+    değişken d6 = f6(doğru); dizi_ekle(d6, 255);
+    eğer d6[0] == 255 { t = t + 1; }
+    değişken f7 = |b: mantıksal| { değişken g = |c: mantıksal| { eğer c { ver tamam(u); } ver hata(q); }; eğer b { ver g(b); } ver hata(q + 1); };
+    eşleş f7(yanlış) { tamam(_) => { ver 12; } hata(x) => { eğer x == q + 1 { t = t + 1; } } }
+    eşleş f7(doğru) { tamam(x) => { eğer x == 200 { t = t + 1; } } hata(x) => { ver 13; } }
+    ver t + 30;
+}
+işlev main() -> tam32 {
+    eğer o_523() != 42 { ver 1; }
+    eğer o_523b() != 42 { ver 2; }
+    eğer o_523t() != 42 { ver 3; }
+    eğer o_523bt() != 42 { ver 4; }
+    eğer o_523ct() != 42 { ver 5; }
+    eğer o_523v() != 42 { ver 6; }
+    eğer o_523r() != 42 { ver 7; }
+    eğer o_523d() != 42 { ver 8; }
+    eğer o_523y() != 42 { ver 9; }
+    eğer o_523o() != 42 { ver 10; }
+    ver 42;
+}

@@ -1,0 +1,26 @@
+// [D-1947] G523 olumsuz: yakın komşular.
+işlev o_red_523() -> tam32 {
+    değişken f = || { eğer yanlış { ver tamam(42); } ver tamam(99); };
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_523b() -> tam32 {
+    değişken f = || { eğer yanlış { ver []; } ver []; };
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_523c() -> tam32 {
+    değişken f = || { eğer yanlış { ver []; } ver 1; };
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_523n() -> tam32 {
+    değişken f = || { değişken g = || { ver [1]; }; ver []; };
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_523u() -> tam32 {
+    değişken f = || { eğer yanlış { ver []; } ver [hiç]; };
+    eğer doğru { ver 42; } ver 1;
+}
+işlev o_red_523h() -> tam32 {
+    değişken f = || { eğer yanlış { ver tamam(42); } eğer doğru { ver hata(7); } ver hata("e"); };
+    eğer doğru { ver 42; } ver 1;
+}
+işlev main() -> tam32 { ver 42; }

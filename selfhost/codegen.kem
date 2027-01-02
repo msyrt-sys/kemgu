@@ -10909,12 +10909,13 @@ işlev kapanis_ver_tn(p: &değişken Ayr, n: tam32) -> tam32 {
     eğer (k == TK_ICIN) ve (cs > 0) { gecici_bagla(p, dizi_al(p.a_deg, n), dizi_eleman_tn(p, alici_soy(p, alici_tn(p, dizi_al(p.cocuk, cb))))); }
     değişken r: tam32 = 0 - 1;
     değişken i: tam32 = 0;
-    iken (i < cs) ve (r < 0) {
+    iken (i < cs) ve ((r < 0) veya tn_eksik_mi(p, r)) {   // [D-1947] `ver tamam(42)`nin görünmeyen kolunu sonraki `ver hata(99)` tamamlar
         değişken c: tam32 = dizi_al(p.cocuk, cb + i);
         değişken ck: tam32 = dizi_al(p.a_tk, c);
         değişken ks: tam32 = dizi_boyut(p.cg_ad);
         eğer (k == TK_ESLES) ve (i > 0) { desen_adlari(p, dizi_al(p.cocuk, dizi_al(p.a_cb, c)), deger_tn(p, dizi_al(p.cocuk, cb)), yanlış); }
-        r = kapanis_ver_tn(p, c);
+        değişken y: tam32 = kapanis_ver_tn(p, c);
+        eğer r < 0 { r = y; } değilse { r = tn_tamamla(p, r, y); }
         eğer k == TK_ESLES { cg_kapsam_kapat(p, ks); }   // kolun adları sonraki kolda görünmez
         eğer ck == TK_DEGISKEN {
             değişken vs: tam32 = dizi_al(p.a_cs, c);
@@ -32648,7 +32649,14 @@ işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
         ver cagri_adi_mi(p, v, "değer") ve tip_eksik_mi(p, dizi_al(p.cocuk, cb + 1));
     }
     eğer (k == TK_LAMBDA) ve (cs > 0) {
-        eğer dizi_al(p.a_tk, dizi_al(p.cocuk, cb + cs - 1)) == TK_BLOK { ver ver_eksik_say(p, dizi_al(p.cocuk, cb + cs - 1), doğru) == 1; }
+        eğer dizi_al(p.a_tk, son_cocuk(p, v)) == TK_BLOK {
+            // [D-1947] G523: her ver ayrı ayrı eksik olsa da lam_ver_birik iki kolu tamamlayabilir.
+            değişken i: tam32 = dzt_ilk(&değişken p.lmd_x, p.lamd_n, v);
+            eğer i >= 0 {
+                eğer metin_icerir(dizi_al(p.lamd_tam, i), "?") == yanlış { ver yanlış; }
+            }
+            ver ver_eksik_say(p, son_cocuk(p, v), doğru) == 1;
+        }
         ver tip_eksik_mi(p, dizi_al(p.cocuk, cb + cs - 1));
     }
     eğer (k == TK_DIZI_OLUSTUR) ve (cs > 0) {
@@ -37521,6 +37529,22 @@ işlev l007_kontrol(p: &değişken Ayr, idx: tam32, op: tam32, kullan_mi: mantı
 // (b) yolunda İKİ eleman da sayısalsa ATLANIR: bağlamı olan ama buraya düşen
 // yerlerde (`ver`, argüman) C'nin suçladığı eleman farklı olabilir.
 // Dizi<E> bağlamı YALNIZ annotasyonlu bildirimden gelir (muhafazakâr alt küme).
+// [D-1947] Ertelenen boş dizi tanılarını, gövdenin diğer dönüşleri de gezilince ver.
+işlev bos_ver_denetle(p: &değişken Ayr, n: tam32) -> tam32 {
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    eğer k == TK_LAMBDA { ver 0; }
+    eğer (k == TK_VER) ve (dizi_al(p.a_cs, n) > 0) {
+        değişken v: tam32 = son_cocuk(p, n);
+        eğer (dizi_al(p.a_tk, v) == TK_DIZI_OLUSTUR) ve (dizi_al(p.a_cs, v) == 0) { sekil_hata(p, v, "T014"); }
+        ver 0;
+    }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, n) {
+        bos_ver_denetle(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i));
+        i = i + 1;
+    }
+    ver 0;
+}
 // ---- D-376: T014 — boş dizi tipi çıkarsanamaz ----
 // KURAL (ölçüldü, 22 probe): boş `[]` yalnız beklenen tipin `Dizi<..>` olduğu
 // DAR bir konum listesinde geçerlidir; başka HER yerde T014.
@@ -44067,7 +44091,14 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken e_izin: tam32 = p.lin_lam_izin;
         lin_param_topla(p, idx);
         değişken yk0: tam32 = dizi_boyut(p.yk_b);
+        değişken ertelenir: mantıksal = idx == p.gyl_dugum;
         kontrol_dugum_ic(p, idx);
+        eğer ertelenir {
+            değişken li2: tam32 = dzt_ilk(&değişken p.lmd_x, p.lamd_n, idx);
+            değişken t: metin = "?";
+            eğer li2 >= 0 { t = dizi_al(p.lamd_tam, li2); }
+            eğer metin_icerir(t, "?") { bos_ver_denetle(p, lg); }
+        }
         dizi_ekle(p.yk_l, idx); dizi_ekle(p.yk_i, yk0); dizi_ekle(p.yk_s, dizi_boyut(p.yk_b));
         eğer (lg >= 0) ve (dizi_boyut(p.lin_ad) > p.lin_basla) {
             eğer dizi_al(p.a_tk, lg) != TK_BLOK { lin_tuket_dugum(p, lg); lin_cikis(p); }
@@ -44257,6 +44288,10 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer (ad_tk == TK_VER) ve (p.aktif_fn >= 0) ve (dizi_al(p.a_cs, idx) > 0) {
         değişken vdt: tam32 = donus_tip_node(p, p.aktif_fn);
         eğer p.odunc_lam >= 0 { vdt = p.aktif_donus_tn; }   // [D-1036] kapanışın `ver`i çevreleyen işlevin dönüşünden bağlam almaz
+        değişken vr: tam32 = son_cocuk(p, idx);
+        eğer (vdt < 0) ve (p.odunc_lam >= 0) ve (dizi_al(p.a_tk, vr) == TK_DIZI_OLUSTUR) ve (dizi_al(p.a_cs, vr) == 0) {
+            eğer p.gyl_dugum == p.odunc_lam { dizi_ekle(p.t14_muaf, vr); }
+        }
         t14_muaf_isaretle(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), vdt);
         m4_isaretle(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), vdt);   // D-423
         m4_isaretle_yapi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), vdt);   // [D-1023]
