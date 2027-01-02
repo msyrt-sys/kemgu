@@ -163,16 +163,22 @@ tests/belge220/kitaplik.py	154	?	aday	kirmizi(lambda: satirlar(s.replace(eski, y
 tests/belge268/kapi.py	102	?	aday	s = degis(s, yer, '''değişken istek268: tam64=adet;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge268/kapi.py	111	?	aday	s = degis(s, yer, f'''eğer yol==\"/ev/is/{ad}\" {{	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge268/kapi.py	126	?	aday	s = degis(s, yer, yer+f' bellek248({i},is);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/belge97/sabotaj.py	49	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	51	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	53	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	62	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 42 | ac |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	63	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 41 | yaz |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	64	belgeler/KEMGU_OS_Syscall_ABI.md	-	| Yol, kip | Dosya tanımlayıcısı |	| kip, Yol | Dosya tanımlayıcısı |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	65	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 40 | abi_surumu | 0 | | 2 |	| 40 | abi_surumu | 0 | | 3 |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	66	belgeler/KEMGU_OS_Syscall_ABI.md	-	| -3 | ESRCH |	| -4 | ESRCH |	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	75	test/ornekler/kem_os_vfs_ortak.kem	KX_SIS_KAPAT	ver kv_abi_dosya(b,num,a,0,0);	ver 5;	1	belge97	dışarıda	evet	-
-tests/belge97/sabotaj.py	78	belgeler/Surum_Notlari_1.0.md	-	`make calistir_kilavuz`		1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	50	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	52	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	54	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	56	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	rota sil	rota yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	57	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ayna ayir	ayna yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	59	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ayarlar denetle	ayarlar yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	60	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	kur ortak	kur yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	62	belgeler/KEMGU_OS_Ag.md	-	ag tcp sessiz	ag tcp yok	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	66	test/ornekler/kem_os_x86_kabuk.kem	-	eğer bm_esit(arg,\"tcp profil\") {	eğer bm_esit(arg,\"tcp yeni97\") { } eğer bm_esit(arg,\"tcp profil\") {	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	78	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 42 | ac |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	79	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 41 | yaz |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	80	belgeler/KEMGU_OS_Syscall_ABI.md	-	| Yol, kip | Dosya tanımlayıcısı |	| kip, Yol | Dosya tanımlayıcısı |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	81	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 40 | abi_surumu | 0 | | 2 |	| 40 | abi_surumu | 0 | | 3 |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	82	belgeler/KEMGU_OS_Syscall_ABI.md	-	| -3 | ESRCH |	| -4 | ESRCH |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	91	test/ornekler/kem_os_vfs_ortak.kem	KX_SIS_KAPAT	ver kv_abi_dosya(b,num,a,0,0);	ver 5;	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	94	belgeler/Surum_Notlari_1.0.md	-	`make calistir_kilavuz`		1	belge97	dışarıda	evet	-
 tests/birim96/duzenle.py	93	?	aday	islem = durum.degistir(adim, rng)	?	?	?	?	?	Rastgele modül düzenleme işlemi
 tests/birim96/eslik.py	27	tests/birim96/eslik.py	temel	alan: 1	alan: 2	1	calistir_birim96	tam	evet	-
 tests/birim96/eslik.py	27	tests/birim96/eslik.py	temel	kur(n: tam32	kur(n: tam64	1	calistir_birim96	tam	evet	-
@@ -746,11 +752,46 @@ tests/qemu/ag_arp_sessiz.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	değişken so
 tests/qemu/ag_tablo_imaj.py	16	test/ornekler/kem_os_x86_kabuk.kem	-	işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {	// Yalnız sınama imajına bağlanır. Tüm çağrılar yerel tablolarda çalışır.\nişlev ag_tablo_sina() -> tam32 { güvensiz {\n  … [1819 karakter, sha256=59e781e044071faa47c856de727addc4dbe7c0d4359286dd2aea1f5a57042b52]	1	calistir_bm_x86_nic	dışarıda	evet	-
 tests/qemu/akis184.py	38	?	aday	s = s.replace(son, son+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/akis184.py	498	?	aday	isler = 'b'+isler.replace('b', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/qemu/arm_vfs_kahin.py	30	build/kem_os_comb.kem	-	eğer bos==0 veya (yaz ve n<=AFD_BORU_BOY ve bos<n) {	eğer bos==0 {	1	calistir_arm_boru_ayir	tam	evet	-
+tests/qemu/arm_vfs_kahin.py	31	build/kem_os_comb.kem	-	eğer bos==0 veya (yaz ve n<=AFD_BORU_BOY ve bos<n) {	eğer bos==0 {	1	calistir_arm_boru_ayir	tam	evet	-
+tests/qemu/arm_vfs_kahin.py	32	build/kem_os_comb.kem	-	eğer bos==0 veya (yaz ve n<=AFD_BORU_BOY ve bos<n) {	eğer bos==0 {	1	calistir_arm_boru_ayir	tam	evet	-
+tests/qemu/arm_vfs_kahin.py	33	build/kem_os_comb.kem	-	    eğer bekledi==0 ve kg_oku64(d+AEL_BEKLER)!=0 { kbk_is=kbk_is+1; }\n		1	calistir_arm_boru_ayir	tam	evet	-
+tests/qemu/arm_vfs_kahin.py	34	build/kem_os_comb.kem	-	    değilse eğer nereden==2 {\n        eşleş afd_bilgi	    eğer nereden==2 {\n        eşleş afd_bilgi	1	calistir_arm_boru_ayir	tam	evet	-
+tests/qemu/arm_vfs_kahin.py	36	build/kem_os_comb.kem	-	ver av_ayir_hedef(d,arg);	av_ayir(d); ver tamam(doğru);	1	calistir_arm_boru_ayir	tam	evet	-
+tests/qemu/arm_vfs_kahin.py	37	build/kem_os_comb.kem	-	            eğer yer==i { ver yanlış; }\n		1	calistir_arm_boru_ayir	tam	evet	-
+tests/qemu/arm_vfs_kahin.py	38	build/kem_os_comb.kem	-	            eğer kaydir ve yer>i { kg_yaz64(s+16,yer-1); }\n		1	calistir_arm_boru_ayir	tam	evet	-
 tests/qemu/bellek111.py	30	test/kullanici/duzenle.kem	-	iken doğru {\n        eğer sis_olay_bekle(p,3,-1) < 0 { ver 6; }	\n    değişken n111: tam64=0;\n    iken doğru {\n        olcu_dur(n111,p);\n        eğer n111==ISINMA111+ADET111 { ver 0; }\n        kag_koy(p,0,1); kag_koy(p,3,1); kag_koy(p,4,0);\n        eğer n111%2==0 { kag_koy(p,1,30); kag_koy(p,2,97); }\n        değilse { kag_koy(p,1,14); kag_koy(p,2,0); }\n        n111=n111+1;	1	calistir_bellek111	tam	evet	-
 tests/qemu/bellek111.py	40	test/kullanici/masaustu.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111_uzun	dayanıklılık	evet	-
 tests/qemu/bellek111.py	40	test/kullanici/nc.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111	tam	evet	-
 tests/qemu/bellek111.py	40	test/kullanici/ssh.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111	tam	evet	-
 tests/qemu/bellek111.py	42	tests/qemu/bellek111.kem.in	nc	sis_tus_bekle(p)	0	1	calistir_bellek111	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	42	build/kem_os_comb.kem	-	        eğer n > 511 { ver 0 - 1; }\n		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	42	build/kem_os_x86_comb.kem	-	        eğer n > 511 { ver 0 - 1; }\n		1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	43	build/kem_os_comb.kem	-	boyut < 0 veya boyut > 511 { ver 0 - 1; }	boyut < 0 { ver 0 - 1; }	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	43	build/kem_os_x86_comb.kem	-	boyut < 0 veya boyut > 511 { ver 0 - 1; }	boyut < 0 { ver 0 - 1; }	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	44	build/kem_os_comb.kem	-	    eğer boyut < 0 veya boyut > 512 { ver 0 - 4; }		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	44	build/kem_os_x86_comb.kem	-	    eğer boyut < 0 veya boyut > 512 { ver 0 - 4; }		1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	45	build/kem_os_comb.kem	-	    eğer boyut < 0 veya boyut > 512 { ver 0 - 7; }		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	45	build/kem_os_x86_comb.kem	-	    eğer boyut < 0 veya boyut > 512 { ver 0 - 7; }		1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	46	build/kem_os_comb.kem	-	    eğer len < 1 { ver 0; }		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	46	build/kem_os_x86_comb.kem	-	    eğer len < 1 { ver 0; }		1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	47	build/kem_os_comb.kem	-	    eğer p >= kg_kul_max() { ver 0; }           // pencere sonu	//	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	47	build/kem_os_x86_comb.kem	-	    eğer p >= kg_kul_max() { ver 0; }           // pencere sonu	//	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	48	build/kem_os_comb.kem	-	len > kg_kul_max() - p {	(p + len) > kg_kul_max() {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	48	build/kem_os_x86_comb.kem	-	len > kg_kul_max() - p {	(p + len) > kg_kul_max() {	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	49	build/kem_os_comb.kem	-	len > kg_kul_max() - p {	(p + len) > kg_kul_max() {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	49	build/kem_os_x86_comb.kem	-	len > kg_kul_max() - p {	(p + len) > kg_kul_max() {	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	50	build/kem_os_x86_comb.kem	-	        eğer hedef<0 { ver 1; }\n	        ver 1;\n	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	51	build/kem_os_x86_comb.kem	-	durum==KXS_BITTI veya durum==KXS_OLDURULDU { ver 1; }	durum==KXS_OLDURULDU { ver 1; }	1	calistir_bm_x86_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	53	build/kem_os_comb.kem	-	hedef!=0 ve kg_oku64(hedef+24)!=4 { bitti=0; }	hedef!=0 { bitti=0; }	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	54	build/kem_os_comb.kem	-	rel > KELF_2MB veya msz > KELF_2MB - rel {	(rel + msz) > KELF_2MB {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	55	build/kem_os_comb.kem	-	fsz < 0 veya fsz > msz {	fsz > msz {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	56	build/kem_os_comb.kem	-	            eğer ofs < 0 { ver 0; }		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	57	build/kem_os_comb.kem	-	 veya (phoff < 0) {	 {	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	58	build/kem_os_comb.kem	-	        eğer kelf_sektor_hazirla(base, ph) != 0 { ver 0; }\n		1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	59	build/kem_os_comb.kem	-	kz_mikrosaniye(kg_oku64(r+48),kz_cntfrq())	kg_oku64(r+48)*1000000/kz_cntfrq()	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	60	build/kem_os_comb.kem	-	kg_yaz64(p+64,kz_mikrosaniye(kgic_sayac(),kz_cntfrq()))	kg_yaz64(p+64,kgic_sayac()/(kz_cntfrq()/1000000))	1	calistir_bm_arm_sinir	tam	evet	-
+tests/qemu/cekirdek_sinir_kahin.py	62	build/kem_os_comb.kem	-	tik/hz*1000000+(tik%hz)*1000000/hz	tik*1000000/hz	1	calistir_bm_arm_sinir	tam	evet	-
 tests/qemu/cizim135.py	55	test/kullanici/masaustu.kem	hazırlanmış	değil tam_kare ve h.taban!=0 ve t.iskelet	yanlış	1	olc_masa135	dışarıda	evet	-
 tests/qemu/cizim135.py	56	test/kullanici/masaustu.kem	hazırlanmış	değişken fark: mantıksal=h.taban!=0 ve t.geri==0;	değişken fark: mantıksal=yanlış;	1	olc_masa135	dışarıda	evet	-
 tests/qemu/cizim135.py	57	test/kullanici/masaustu.kem	hazırlanmış	değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve t.geri==0	değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve (kod==329 veya kod==337) ve mod==0 ve t.belge.girdi==0 ve t.geri==0	1	olc_masa135	dışarıda	evet	-
