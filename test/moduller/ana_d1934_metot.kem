@@ -1,0 +1,8 @@
+// [D-1934] `ana_d1934`ün metotlu biçimleri. Doğru sonuç 42.
+kullan d1934_a;
+kullan d1934_b;
+kullan d1934_c::{M};
+işlev artir(x: Dizi<tam32>) -> tam32 { x[0] = x[0] + 1; ver x[0]; }
+işlev ana_0() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; değişken m = M { d: d }; değişken t = 0; eşleş görev_başlat(|| m.kop_d()) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = 3; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+işlev ana_1() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; değişken m = M { d: d }; değişken t = 0; eşleş görev_başlat(|| m.dolayk()) { tamam(g) => { değişken e = görev_birleştir(g); eşleş görev_başlat(|| artir(d)) { tamam(h) => { e[0] = 3; t = görev_birleştir(h); } hata(x) => {} } } hata(x) => {} } ver t; }
+işlev main() -> tam32 { eğer (ana_0() == 2) ve (ana_1() == 2) { ver 42; } ver 1; }

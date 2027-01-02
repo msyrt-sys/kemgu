@@ -72,8 +72,8 @@ yalnız derleyicinin yazdığı ve okuduğu bir biçimdir; kullanıcı onu elle 
 ### K3 — Belirlenimci ve gövdeye duyarsız
 Aynı imzalar → BAYT BAYT aynı arayüz: kayıtlar kaynak sırasında, boşluk/yorum/gövde içeriği çıktıyı
 etkilemez. Bu, D7e'nin (artımlı derleme) temel özelliğidir: yalnız gövdesi değişen bir modül içe
-aktaranları yeniden derletmez. Ayrık durum: `GOREV` ve `ETKI` gövdeden çıkar; işlev görev başlatmaya ya da aldığı yapının
-başka bir alanına dokunmaya başlarsa arayüz de değişir (içe aktaranın tanısı buna bağlıdır). **Kapı bu özelliği iki yönde ölçer** (§3.3).
+aktaranları yeniden derletmez. Ayrık durum: `GOREV`, `ETKI` ve `DONER` gövdeden çıkar; işlev görev başlatmaya, aldığı
+yapının başka bir alanına dokunmaya ya da argümanını döndürmeye başlarsa arayüz de değişir (içe aktaranın tanısı buna bağlıdır). **Kapı bu özelliği iki yönde ölçer** (§3.3).
 
 ### K4 — Jenerik gövdeler arayüzde KAYNAK olarak taşınır
 Somutlaştırma içe aktaranda yapıldığı için (§1.3) jenerik işlev/yapının gövdesi gereklidir (C++ başlıkları
@@ -110,6 +110,7 @@ OZEL  ad                                 ([D-1046] sıradaki YAPI/CESIT `genel` 
 MODUL  ad … MODUL_SON  ad                ([D-1046] iç modül; arasındaki kayıtlar onun `genel` üyeleri, iç içe olabilir)
 ETKI     ad  parametre_sırası  alanlar   ([D-1932] `genel` işlevin kapanış ya da lineer değer taşıyabilen yapı parametresinde dokunduğu alanlar, `;` ile;
                                           `>m.f#sıra#tip#alan` başka modüle verdiğidir. Satır yoksa bütünü kullanılıyor sayılır)
+DONER    ad  parametre_sırası  *|>m.f#sıra   ([D-1934] parametre ya da içindeki kap sonuca ulaşabilir; satır yoksa ulaşmaz)
 ITHAL    modül_yolu  kip [ad...]      ([D-822] modülün kendi `kullan`ı; [D-823] kip `-` | `*` | `{` adlar | `olarak` ad)
 GOREV    x  y                         ([D-1210] `y` görev başlatıyorsa `x` de başlatır; gövdeden türer, L002 için)
 ```
