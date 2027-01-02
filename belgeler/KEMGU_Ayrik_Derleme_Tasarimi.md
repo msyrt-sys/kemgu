@@ -58,7 +58,7 @@ yalnız derleyicinin yazdığı ve okuduğu bir biçimdir; kullanıcı onu elle 
 `.kemi` sözdizimi ayrı bir karar olarak açık kalır (§4 A1).
 
 ### K2 — Biçim: satır tabanlı, sekmeyle ayrılmış, sürümlü
-- İlk satır `KEMGU-ARAYUZ\t1\t<modül yolu>`; sonra sıralı kayıtlar. Her kayıt tek satırdır:
+- İlk satır `KEMGU-ARAYUZ\t2` (sürüm; tutmazsa kaynağa düşülür); sonra sıralı kayıtlar. Her kayıt tek satırdır:
   `ISLEV`, `YAPI`, `ALAN`, `CESIT`, `VARYANT`, `SABIT`, `JENERIK`, `KAYNAK` (§3).
 - **Neden JSON değil:** iki derleyicinin ortak ürettiği/okuduğu biçim olmalı. Self-host derleyici tek
   dosyadır ve JSON ayrıştırıcısı taşımaz; satır/sekme biçimini `metin_bayt`/`metin_kes` ile okuyabilir.
@@ -72,7 +72,8 @@ yalnız derleyicinin yazdığı ve okuduğu bir biçimdir; kullanıcı onu elle 
 ### K3 — Belirlenimci ve gövdeye duyarsız
 Aynı imzalar → BAYT BAYT aynı arayüz: kayıtlar kaynak sırasında, boşluk/yorum/gövde içeriği çıktıyı
 etkilemez. Bu, D7e'nin (artımlı derleme) temel özelliğidir: yalnız gövdesi değişen bir modül içe
-aktaranları yeniden derletmez. **Kapı bu özelliği iki yönde ölçer** (§3.3).
+aktaranları yeniden derletmez. Ayrık durum: `GOREV` ve `ETKI` gövdeden çıkar; işlev görev başlatmaya ya da aldığı yapının
+başka bir alanına dokunmaya başlarsa arayüz de değişir (içe aktaranın tanısı buna bağlıdır). **Kapı bu özelliği iki yönde ölçer** (§3.3).
 
 ### K4 — Jenerik gövdeler arayüzde KAYNAK olarak taşınır
 Somutlaştırma içe aktaranda yapıldığı için (§1.3) jenerik işlev/yapının gövdesi gereklidir (C++ başlıkları
@@ -94,7 +95,7 @@ arayüz + ayrı `.o`) derlenince davranış ve `define`/`declare` kümeleri bire
 **Uygulanan biçim** (C `c-kahin-son` etiketindeki `src/arayuz.c`, self `selfhost/codegen.kem` `arayuz_yaz`; çıktı BAYT BAYT aynı):
 
 ```
-KEMGU-ARAYUZ  1
+KEMGU-ARAYUZ  2                          ([D-1932] 1 → 2: `ETKI`)
 ISLEV    ad  çıplak(0|1)  gerçekzamanlı(0|1)  param_sayısı  param_tipi...  dönüş_tipi
 SABIT    ad  tip  değer
 YAPI     ad  tekkez(0|1)  alan_sayısı
@@ -107,6 +108,8 @@ JENERIK  OZELLIK  -                      ([D-1048] modülde özellik ya da `uygu
 YENIDEN  modül_yolu  ad               ([D-819] `genel kullan m::{a}`; ad başına, glob `*`)
 OZEL  ad                                 ([D-1046] sıradaki YAPI/CESIT `genel` değil ama `genel` bir imzadan ulaşılıyor)
 MODUL  ad … MODUL_SON  ad                ([D-1046] iç modül; arasındaki kayıtlar onun `genel` üyeleri, iç içe olabilir)
+ETKI     ad  parametre_sırası  alanlar   ([D-1932] `genel` işlevin kapanış ya da lineer değer taşıyabilen yapı parametresinde dokunduğu alanlar, `;` ile;
+                                          `>m.f#sıra#tip#alan` başka modüle verdiğidir. Satır yoksa bütünü kullanılıyor sayılır)
 ITHAL    modül_yolu  kip [ad...]      ([D-822] modülün kendi `kullan`ı; [D-823] kip `-` | `*` | `{` adlar | `olarak` ad)
 GOREV    x  y                         ([D-1210] `y` görev başlatıyorsa `x` de başlatır; gövdeden türer, L002 için)
 ```

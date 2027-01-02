@@ -1,0 +1,8 @@
+// [D-1933] Aldığı yapıyı başka modüle verir.
+kullan d1933_a::{S, sn};
+kullan d1933_a;
+genel işlev kos(s: S) -> tam32 { ver d1933_a::kos(s); }
+genel işlev oku(s: S) -> tam32 { ver d1933_a::sn(s); }
+genel işlev oku2(s: S) -> tam32 { ver sn(s); }
+genel işlev okuic(s: S) -> tam32 { ver d1933_a::ic::sn(s); }
+genel işlev kosic(s: S) -> tam32 { ver d1933_a::ic::kos(s); }
