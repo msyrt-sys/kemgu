@@ -1,0 +1,11 @@
+// [D-1941] G520: `*(&bir())` bağlamsız `bir()` gibi tam32’dir. Doğru sonuç 42.
+işlev g(x: tam32) -> tam32 { ver x; }
+işlev bes() -> tam32 { ver *(&bir()) + *(&bir()) * 4; }
+işlev main() -> tam32 {
+    değişken d = [*(&bir()), 7];
+    değişken s = değer(*(&sıfır()));
+    değişken t: tam32 = g(*(&bir())) + bes() + d[0] + (*(&(*(&bir())))) + (|| *(&bir()))();
+    eşleş s { değer(x) => { t = t + x; } hiç => { ver 1; } }
+    eğer *(&bir()) == 1 { t = t + 33 + *(&sıfır()); }
+    ver t;
+}

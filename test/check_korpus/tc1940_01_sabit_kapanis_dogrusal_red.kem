@@ -1,0 +1,13 @@
+// [D-1940] Üst düzey `sabit` kapanışının tüketmediği lineer parametre (L001), iki kez tüketim (L002), dönüşüm (E003).
+yapı Y { b: tam32; }
+yapı tekkez L { x: tam32; }
+işlev ye<T>(b: tekkez<T>) -> T { ver kullan(b); }
+genel sabit F1: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| 1;
+genel sabit F2: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| { değişken a = kullan(t); ver a + kullan(t); };
+işlev z(b: tekkez<tam32>) -> tam32 { ver 1; }
+sabit F3: işlev(tekkez<tam32>, mantıksal) -> tam32 = |t: tekkez<tam32>, k: mantıksal| { eğer k { ver kullan(t); } ver 1; };
+sabit F4: işlev(L) -> tam32 = |t: L| 1;
+sabit F5: işlev(sonuç<tekkez<tam32>, tam32>) -> tam32 = |t: sonuç<tekkez<tam32>, tam32>| { ver 1; };
+modül m { genel sabit F6: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| { ver 1; }; }
+sabit F7: işlev(tekkez<tam32>) -> tam32 = |t: tekkez<tam32>| t olarak tam32;
+işlev main() -> tam32 { ver 42; }
