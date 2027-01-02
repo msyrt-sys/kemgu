@@ -8276,3 +8276,5 @@
   T001, `p6(Cift { a: q, b: hiç }, Cift { a: 7, b: değer("m") }, k)` T001. Tipi yazılı ada bağlamak çalışır.
 - **D-1949 · `[tamam(1), hata("e")]` (G423'ün sonuç yarısı):** iki kol dizinin öğe tipini birlikte tamamlar, D-1947'deki `ver`ler ve `[hiç, değer(1)]` gibi. `tc137_01` ve
   `tc129_01`deki T014 beklentisi bu biçim için değişti; satırlar `[hata("x"), hata("y")]` oldu, o T014 kalır. Yükünün tipi belirsiz kol (`tamam(K { v: S::Y })`) kanıt sayılmaz.
+- **D-1950 (D-1772'nin kaçırdığı yol):** `dizi_deger_uyarla` `double` literali `fptrunc` ile daraltıyordu: kapanış ve işlev değeri argümanında, `dizi_ekle`de, `d[i] = ..`de
+  `kesirli32` literali iki kez yuvarlanıyordu. Artık `kes_uydur`dan geçer. `cg_kesirli32_yuvarlama` bu yolları da ölçer.

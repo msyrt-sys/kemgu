@@ -8627,10 +8627,7 @@ işlev dizi_deger_uyarla(p: &değişken Ayr, dizi_elem: metin, e: metin, dd: tam
     eğer metin_uzunluk(dizi_elem) > 0 ve metin_esit(dizi_elem, et) == yanlış {
         // Kesirli daraltma: double literal → float göze.
         eğer metin_esit(et, "double") ve metin_esit(dizi_elem, "float") {
-            değişken ft: metin = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(ft); yaz_str(" = fptrunc double ");
-            yaz_str(r); yaz_str(" to float"); yb(10);
-            r = ft;
+            r = kes_uydur(p, r, et, "float");   // [D-1950] literal bir kez yuvarlanır (D-1772); kapanış argümanı da buradan geçer
             et = "float";
         }
         // [D-451] TAMSAYI genişliği de diziden gelmeli (literal i32 doğar).
