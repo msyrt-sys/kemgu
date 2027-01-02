@@ -1,0 +1,57 @@
+// [D-1785] G793: görev dizileri kendi bölgesinden kurup gönderirken ana iş parçacığı aldıklarını büyütüyor. Ana iş parçacığı
+// gönderenin bölgesinden ayırırsa iki iş parçacığı aynı baytları alır. İkinci dizi yuvalı, üçüncüsü bayt öğeli.
+işlev gon(k: gönderen<Dizi<tam32>>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n { kanal_gönder(k, []); kanal_gönder(k, [7, 7, 7]); i = i + 1; }
+    ver i;
+}
+işlev gon_ic(k: gönderen<Dizi<Dizi<tam32>>>, b: gönderen<Dizi<tam8>>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        kanal_gönder(k, [[7], []]);
+        kanal_gönder(b, metin_baytlari("77"));
+        i = i + 1;
+    }
+    ver i;
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(2);
+    değişken m: kanal<Dizi<Dizi<tam32>>> = kanal_oluştur(2);
+    değişken b: kanal<Dizi<tam8>> = kanal_oluştur(2);
+    değişken bozuk = 0;
+    eşleş görev_başlat(|| gon(gönderen(k), 3000)) {
+        tamam(g) => {
+            değişken j = 0;
+            iken j < 6000 {
+                değişken d = kanal_al(alan(k));
+                değişken i = 0;
+                iken i < 5 { dizi_ekle(d, 7); i = i + 1; }
+                için x: d { eğer x != 7 { bozuk = bozuk + 1; } }
+                j = j + 1;
+            }
+            eğer görev_birleştir(g) != 3000 { bozuk = bozuk + 1; }
+        }
+        hata(x) => { ver 1; }
+    }
+    eşleş görev_başlat(|| gon_ic(gönderen(m), gönderen(b), 3000)) {
+        tamam(g) => {
+            değişken j = 0;
+            iken j < 3000 {
+                değişken d = kanal_al(alan(m));
+                değişken i = 0;
+                iken i < 9 { dizi_ekle(d[0], 7); dizi_ekle(d[1], 7); i = i + 1; }
+                dizi_ekle(d, [7]);
+                için s: d { için x: s { eğer x != 7 { bozuk = bozuk + 1; } } }
+                değişken y = kanal_al(alan(b));
+                i = 0;
+                iken i < 40 { dizi_ekle(y, 55); i = i + 1; }
+                için x: y { eğer x != 55 { bozuk = bozuk + 1; } }
+                j = j + 1;
+            }
+            eğer görev_birleştir(g) != 3000 { bozuk = bozuk + 1; }
+        }
+        hata(x) => { ver 1; }
+    }
+    eğer bozuk != 0 { ver 2; }
+    ver 42;
+}

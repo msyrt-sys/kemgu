@@ -7809,3 +7809,19 @@
   Dış ağ yanıtı gelmeyen ARM örnekleri artık ATLANDI der; kullanici_metin yalnız bağlandığını söyler. Çıplak bölge kapısının `için` ölçümü hiç
   yapılmamış: programı `için e içinde d` yazıyordu, derlenmiyordu ve 0 sayısı boş dosyadan geliyordu. Geçerli yazımla (`için e: d`) ölçüldü, yine 0 bölge.
   Derleyicide yeni bir kusur çıkmadı.
+- **01.01 · Güvenlik avı (`~/av_0101.md`; yalnız bulgu, derleyici değişmedi):** altı açık, en küçük programlar ve kök nedenler belgede. Temiz şekiller `cg_av_*`, `tc_av_*`.
+- [x] G793 (✓ D-1785) [S] (GÜVENLİK, KRİTİK; yarış ve SIGSEGV): kanaldan alınan diziyi ana iş parçacığı büyütünce, gönderen görevin hâlâ kullandığı bölgeden kilitsiz ayırıyor. `kdl_gorev_basla_kapanis` bölgeyi başlatan iş parçacığında kurduğu için `sahip_ip` ters (`kdl_runtime.c:1764`, `kdl_bolge.c:290`).
+- [ ] G792 [M] (VERİ YARIŞI): `|| d` görevinin sonucu `e`, `d`nin ikinci adı sayılmıyor: `d` yeni göreve ya da `e` kanala verilince ötekine erişim L002 almıyor (`codegen.kem:40889` `py_cagri`).
+- [ ] G790 [S] (SESSİZ YANLIŞ; D-1713 ile geldi): yedek yeri olan diziye ekleyen sayılı döngüde `k = K { .. }` ataması `k.n` sınırını ve `d[k.o + i]` tabanını değiştirmiyor sayılıyor; fazla tur, yanlış öğeye yazma, kaybolan sınır paniği (`codegen.kem:13470` `onl_degismez`).
+- [ ] G791 [M] (GÜVENLİK; lineer, yetki): lineer değeri ödünç okuyan kapanış, değer `geri_al`/`delege`/`imha` edildikten sonra çağrılabiliyor (`f = || { .. bölge_al(y, 1) .. }; geri_al(y); f()`); L002 beklenir (`codegen.kem:38895` `lin_kapanis_disi`).
+- [ ] G794 [S] (GÜVENLİK; lineer, yetki): tip yazılmadan `s = değer(P { .. })` (`yapı tekkez P`) lineer sayılmıyor; `al(s); al(s)` aynı yetkiyi iki kez `geri_al` ediyor, tüketilmezse L001 yok. Tip yazılınca ya da `değer(p)` ile doğru (`codegen.kem:39932` `deg_lineer_mi`).
+- [x] G795 (✓ D-1786) [S] (yarış, düşük): iki görev tahliyeli döngüye girince düz `int kdl_tahliye_etkin`e birlikte yazıyor (`kdl_runtime.c:1573`); TSan her koşuda bildiriyor, sonuç doğru. Gevşek `_Atomic` yeter.
+- 2027-01-01 D-1785 (G793; güvenlik, yarış ve çökme): bölgeden kilitsiz ayırabilen tek iş parçacığı SAHİBİDİR. Görevin bölgesini başlatan iş parçacığı
+  açtığı için `sahip_ip` görev boyunca başlatanı gösteriyordu: kanaldan alınan diziyi büyüten ana iş parçacığı kendini sahip sanıp görevin yazdığı bölgeden
+  ayırıyor, görev ise kendi dizisini büyütürken sahip sayılmıyordu. Artık görev bölgesini başlarken sahiplenir, biterken bırakır; birleştiren alır (bırakılan
+  ya da D-1620 ile eklenen bölgede gerek yok). İkinci kusur: kimlik iş parçacığına özgü bir değişkenin adresiydi, yeni iş parçacığı bitenin adresini alabilir;
+  aynı bölgenin iki sahibi çıkabiliyordu (`test_gorev_rt`). Kimlik artık sayaç yuvası (D-1009): aynı anda tek tutanı var, el değiştirmesi `dolu` ile sıralı.
+  Bütün büyüme yolları (`dizi_ekle`, satır içi `@kdl.*`, kapasite, alan ve iç dizi) tek soruya iner (`kdl_dizi_buyume_bolgesi`); metin hep çağıranın bölgesinde.
+  Çekirdekte kusur yok: `kem_bolge_sahiplen` D-1060'tan beri sahipliği devrediyor. Kapı `calistir_gorev_sahip` (5 program; ASan, TSan, 3 bozma).
+- 2027-01-01 D-1786 (G795; yarış): `kdl_tahliye_etkin` gevşek atomik; yalnız 0 iken yazılır.
+- [ ] G796 [S] (YANLIŞ RET): döngüde alınan dizi olduğu gibi iletilemiyor: `d = kanal_al(a); kanal_gönder(k, d);` L002 veriyor (her turda yeni dizi). `kanal_gönder(k, [d[0]])` geçer.

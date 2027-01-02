@@ -1,0 +1,31 @@
+// Ömür boyu döngüde bir önceki turun değeri çeşit yükünde ve yapı ağacında yaşar; tahliye onu bırakamaz.
+// Çalıştırıcı KEMGU_TAHLIYE_ESIK=0 ile de sınayabilir. İlk tutmayan satırın numarası döner; hepsi tutarsa 0.
+çeşit A { B(metin), C(Dizi<A>), D }
+yapı N { ad: metin; cocuk: Dizi<N>; }
+işlev cesit() -> tam32 {
+    değişken a = A::D; değişken i = 0;
+    iken doğru {
+        değişken m = metin_birlestir("a", tam_metin(i olarak tam64));
+        eğer i % 2 == 0 { a = A::C([A::B(m), A::D]); }
+        değilse {
+            eşleş a {
+                A::C(d) => { eşleş d[0] { A::B(q) => { eğer i == 999 { eğer metin_esit(q, "a998") { ver 0; } ver 1; } } A::C(z) => { ver 2; } A::D => { ver 3; } } }
+                A::B(q) => { ver 4; }
+                A::D => { ver 5; }
+            }
+        }
+        i = i + 1;
+    }
+    ver 6;
+}
+işlev agac() -> tam32 {
+    değişken k = N { ad: "kök", cocuk: [] }; değişken i = 0;
+    iken doğru {
+        değişken y = N { ad: metin_birlestir("abc", tam_metin(i olarak tam64)), cocuk: [] };
+        eğer dizi_boyut(k.cocuk) < 7 { dizi_ekle(k.cocuk, y); } değilse { k.cocuk[i % 7] = y; }
+        i = i + 1;
+        eğer i == 1000 { eğer metin_esit(k.cocuk[999 % 7].ad, "abc999") ve metin_esit(k.cocuk[0].ad, "abc994") { ver 0; } ver 7; }
+    }
+    ver 8;
+}
+işlev main() -> tam32 { değişken c = cesit(); eğer c != 0 { ver c; } ver agac(); }

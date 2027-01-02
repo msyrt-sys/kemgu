@@ -1,0 +1,35 @@
+// [D-1785] Ters yön: ana iş parçacığının dizisini (başlığı ana bölgede) görev büyütür ve geri verir; ana iş parçacığı bu sırada kendi
+// bölgesinden ayırır, sonra dönen diziyi (tamponu görevin bölgesinde) yine büyütür.
+işlev isle(a: alan<Dizi<tam32>>, v: tam32) -> Dizi<tam32> {
+    değişken d = kanal_al(a);
+    değişken j = 0;
+    iken j < 10 { dizi_ekle(d, v); j = j + 1; }
+    ver d;
+}
+işlev tart(d: Dizi<tam32>, v: tam32) -> tam32 {
+    değişken j = 0; değişken t = 0;
+    iken j < 10 { dizi_ekle(d, v); j = j + 1; }
+    için x: d { eğer x != v { t = t + 1; } }
+    eğer dizi_boyut(d) != 23 { t = t + 1; }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken bozuk = 0; değişken i = 0;
+    iken i < 400 {
+        eşleş görev_başlat(|| isle(alan(k), i)) {
+            tamam(g) => {
+                kanal_gönder(gönderen(k), [i, i, i]);
+                değişken y: Dizi<Dizi<tam32>> = [];
+                değişken j = 0;
+                iken j < 30 { dizi_ekle(y, [j, j]); j = j + 1; }
+                için d: y { eğer d[0] != d[1] { bozuk = bozuk + 1; } }
+                bozuk = bozuk + tart(görev_birleştir(g), i);
+            }
+            hata(x) => { bozuk = bozuk + 1; }
+        }
+        i = i + 1;
+    }
+    eğer bozuk != 0 { ver 2; }
+    ver 42;
+}

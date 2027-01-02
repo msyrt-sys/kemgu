@@ -1569,9 +1569,11 @@ uint64_t kdl_os_rastgele(void) {
     return v;
 }
 
-/* [D-838] E4k-A3a: --tahliye döngüsü açılınca 1 (derleyici üretir); elle kurulmuş (bolge = 0) başlık küresel bölgeden büyür. */
-static int kdl_tahliye_etkin = 0;
-void kdl_tahliye_etkinlestir(void) { kdl_tahliye_etkin = 1; }
+/* [D-838] E4k-A3a: --tahliye döngüsü açılınca 1 (derleyici üretir); elle kurulmuş (bolge = 0) başlık küresel bölgeden büyür.
+ * [D-1786] Atomik: her görev kendi döngüsüne girerken yazar. Yalnız 0'dan 1'e döner; arkasında yayımlanan veri yok, sıra gerekmez. */
+static KDL_SAYAC_T kdl_tahliye_acik = 0;
+#define kdl_tahliye_etkin (atomic_load_explicit(&kdl_tahliye_acik, memory_order_relaxed) != 0)
+void kdl_tahliye_etkinlestir(void) { if (!kdl_tahliye_etkin) atomic_store_explicit(&kdl_tahliye_acik, 1, memory_order_relaxed); }
 #define KDL_TAHLIYE_ETKIN_VAR 1
 #include "kdl_dizi.inc"
 
@@ -1634,12 +1636,14 @@ typedef struct {
 
 /* Gorev govdesi — her iki baslatma yolunun ortak cekirdegi. */
 static void kdl_gorev_govde(KdlGorev *g) {
+    kdl_bolge_sahiplen(g->rho);   /* [D-1785] bölgeyi başlatan açtı; bundan sonra yalnız görev ayırır */
     if (g->fn_bare || g->fn_kapanis) {
         if (g->env) g->result = g->fn_kapanis(g->rho, g->env);
         else        g->result = g->fn_bare(g->rho);
     } else {
         g->result = g->f ? g->f() : 0;
     }
+    kdl_bolge_sahipsiz(g->rho);   /* yuvası başka göreve geçebilir; bölge birleştirenindir */
     g->done = 1;
 }
 
@@ -1816,6 +1820,7 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
     /* D-309: yalniz codegen POZITIF confinement kaniti verdiyse serbest birak.
      * Kanit yoksa (rho_serbest==0) eskisi gibi sizdir — guvenli taraf. */
     if ((g->rho_serbest & 5) && g->rho) kdl_bolge_serbest(g->rho);   /* bit 2: tek cikis donus degeri, o da burada skaler */
+    else kdl_bolge_sahiplen(g->rho);
     if (g->rho_serbest & 2) free(g->env);   /* [D-1333] */
     free(g);
     return r;
@@ -1829,6 +1834,7 @@ int64_t kdl_gorev_birlestir_bolge(KdlBolge *rho, KdlGorev *g) {
         gorev_bolge_dolu(g->rho);
         kdl_bolge_ekle(rho ? rho : kdl_global_bolge_al(), g->rho);
     }
+    else kdl_bolge_sahiplen(g->rho);
     if (g->rho_serbest & 2) free(g->env);
     free(g);
     return r;

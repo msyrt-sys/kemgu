@@ -154,8 +154,11 @@ void kdl_tahliye_metin(KdlTahliye *t, void *yer);
 void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f);
 void kdl_tahliye_isle(KdlTahliye *t);
 void *kdl_tahliye_dizi_eleman(void *d, int32_t i);   /* [D-841] */
-/* [D-770] b bu is parcacigi tarafindan mi olusturuldu? (dizi buyumesi icin) */
+/* [D-770] b'den ayirma hakki bu is parcaciginin mi? (dizi buyumesi icin) */
 int kdl_bolge_bu_is_parcacigi(const KdlBolge *b);
+/* [D-1785] Görevin bölgesi: gövdeden önce görev sahiplenir, bitince bırakır, birleştiren sahiplenir. */
+void kdl_bolge_sahiplen(KdlBolge *b);
+void kdl_bolge_sahipsiz(KdlBolge *b);
 /* Blokları başka bölgeye eklenmişse (kdl_bolge_ekle) o bölge, değilse kendisi. */
 KdlBolge *kdl_bolge_asil(KdlBolge *b);
 /* [D-777] p aktif blogun en son tahsisiyse yerinde yeni_n bayta uzat (1) yoksa 0. */

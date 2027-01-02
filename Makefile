@@ -4884,7 +4884,7 @@ kapi_sinifi_diger: \
 	calistir_acilis_karar calistir_ag_kosum calistir_arm_uart_mmio32 calistir_asan_denetim calistir_asan_matris \
 	calistir_belge_kapisi calistir_bm_x86_ag_iki calistir_bolge_kirpma_test calistir_bolge_sayac_yarisi \
 	calistir_chatgpt_kopru calistir_ciplak_region_free calistir_dizi_perf_test calistir_dizi_uzat_test \
-	calistir_e4k_bellek calistir_eszamanli_kosum calistir_gorev_msan calistir_gorev_rho calistir_gorev_rt_test \
+	calistir_e4k_bellek calistir_eszamanli_kosum calistir_gorev_msan calistir_gorev_rho calistir_gorev_rt_test calistir_gorev_sahip \
 	calistir_kapi_butcesi calistir_kapi_kapsam calistir_kapi_kayit calistir_kapi_secici \
 	calistir_kapi_yuzey calistir_kdl_bolge_test calistir_kem_malloc_kompozisyon calistir_kripto_kosum \
 	calistir_lean_sorry calistir_lean_tam calistir_otp_cli_test calistir_panik_test \
@@ -5357,6 +5357,12 @@ test_tumu: calistir_e4k_bellek
 # [D-770] E4k-A: dizi büyütmesi kendi bölgesinden + iş parçacığı kuralı (TSan).
 calistir_e4k_bellek: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/e4k_harness.sh
+
+# [D-1785] G793: bölgeden yalnız sahibi ayırır; kanaldan ve birleştirmeden gelen dizi iki yanda büyür (ASan, TSan, körlük sınaması).
+.PHONY: calistir_gorev_sahip
+test_tumu: calistir_gorev_sahip
+calistir_gorev_sahip: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@CODEGEN=$(BUILD)/codegen$(EXE) RT_O=$(BUILD)/kdl_runtime.o bash test/gorev_sahip_harness.sh
 
 .PHONY: calistir_yigin_geri
 calistir_yigin_geri: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o

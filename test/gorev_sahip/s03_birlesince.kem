@@ -1,0 +1,38 @@
+// [D-1785] Kısa ömürlü görevler: her turda biri biter, yenisi onun sayaç yuvasını (ve genel bölgesini) alır. Ana iş parçacığı biten
+// görevin dizisini, yenisi ayırırken büyütür; birleştirilen görevin döndürdüğü dizi de büyür.
+işlev yap(k: gönderen<Dizi<tam32>>, t: tam32) -> Dizi<tam32> {
+    değişken i = 0;
+    iken i < 20 { kanal_gönder(k, [t, t]); i = i + 1; }
+    değişken d: Dizi<tam32> = [t];
+    iken i < 60 { dizi_ekle(d, t); i = i + 1; }
+    ver d;
+}
+işlev tut(d: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0; değişken t = 0;
+    iken i < n { dizi_ekle(d, d[0]); i = i + 1; }
+    için x: d { eğer x != d[0] { t = t + 1; } }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(40);
+    değişken eski: Dizi<Dizi<tam32>> = [];
+    değişken tur = 0; değişken bozuk = 0;
+    iken tur < 200 {
+        eşleş görev_başlat(|| yap(gönderen(k), tur)) {
+            tamam(g) => {
+                için d: eski { bozuk = bozuk + tut(d, 9); }
+                değişken i = 0;
+                eski = [];
+                iken i < 20 { dizi_ekle(eski, kanal_al(alan(k))); i = i + 1; }
+                değişken s = görev_birleştir(g);
+                bozuk = bozuk + tut(s, 30);
+                eğer dizi_boyut(s) != 71 { bozuk = bozuk + 1; }
+                dizi_ekle(eski, s);
+            }
+            hata(x) => { ver 1; }
+        }
+        tur = tur + 1;
+    }
+    eğer bozuk != 0 { ver 2; }
+    ver 42;
+}
