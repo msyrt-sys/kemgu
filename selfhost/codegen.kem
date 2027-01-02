@@ -11621,7 +11621,9 @@ işlev tn_sahip_ikame(p: &değişken Ayr, yad: metin, rt: tam32, at: tam32) -> t
 işlev lit_bagla_arg(p: &değişken Ayr, cagri: tam32, fname: metin, j: tam32, arg: tam32) -> tam32 {
     değişken k: tam32 = dizi_al(p.a_tk, arg);
     eğer (k != TK_DIZI_OLUSTUR) ve (k != TK_CAGRI) ve (k != TK_YAPI_OLUSTUR) ve (k != TK_LAMBDA) ve (k != TK_YOL) ve (k != TK_KULLAN_IFADE) ve (k != TK_TEKLI) ve (baglam_arar_mi(p, arg) == yanlış) { ver 0; }
-    ver lit_bagla(p, arg, arg_tn(p, cagri, fname, j, yanlış));
+    değişken t: tam32 = arg_tn(p, cagri, fname, j, yanlış);
+    eğer (t < 0) ve (k == TK_LAMBDA) { t = arg_tn(p, cagri, fname, j, doğru); }   // [D-1937] `f11(|d: tam32| C::K)`: çıkmayan `A` çağrılanda tam32, gövde de öyle kurulmalı
+    ver lit_bagla(p, arg, t);
 }
 // Çağrının `j`. argümanının beklenen tip düğümü: generic parametreler bu çağrının bağlamalarıyla ikame edilir (-1 = bilinmiyor).
 // `eksik`: çıkarılamayan parametre, özelleştirmedeki gibi çağıranın ikamesi ya da tam32 sayılır (`so(tamam(q), 1)`da H).

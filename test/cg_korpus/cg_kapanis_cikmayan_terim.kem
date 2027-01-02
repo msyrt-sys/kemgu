@@ -1,0 +1,22 @@
+// [D-1937] Kapanış argümanından çıkmayan tip parametresi: kapanışın gövdesi de çağrılanın örneğiyle aynı tipten kurulur. Doğru sonuç 42.
+çeşit C<A> { K, V(A) }
+yapı P { i: tam32; }
+yapı Y<A> { d: seçimlik<A>; n: tam64; }
+işlev f11<A>(h: işlev(tam32) -> C<A>, k: mantıksal) -> tam32 { eşleş h(1) { C::K => { ver 1; } C::V(x) => { ver 0; } } }
+işlev f12<A>(h: işlev() -> seçimlik<A>) -> tam32 { eşleş h() { hiç => { ver 1; } değer(x) => { ver 0; } } }
+işlev f13<A, B>(h: işlev() -> sonuç<A, B>) -> tam32 { eşleş h() { tamam(a) => { ver 0; } hata(x) => { ver 1; } } }
+işlev f14<A>(h: işlev() -> Y<A>) -> tam32 { ver h().n olarak tam32; }
+işlev f15<A>(h: işlev() -> Dizi<A>) -> tam32 { ver dizi_boyut(h()) + 1; }
+işlev f16<A>(h: C<A>) -> tam32 { eşleş h { C::K => { ver 1; } C::V(x) => { ver 0; } } }
+işlev f17<A>(v: A, h: işlev() -> C<A>) -> A { eşleş h() { C::K => { ver v; } C::V(x) => { ver x; } } }
+uygula P { işlev al<A>(kendin, h: işlev() -> C<A>) -> tam32 { eşleş h() { C::K => { ver kendin.i; } C::V(x) => { ver 0; } } } }
+işlev dis<B>(b: B) -> tam32 { ver f11(|d: tam32| C::K, doğru); }
+işlev main() -> tam32 {
+    değişken q: tam64 = 8589934593;
+    değişken t: tam32 = f11(|d: tam32| C::K, doğru) + f11(|d: tam32| { ver C::K; }, doğru) + f12(|| hiç) + f13(|| hata(q)) + f14(|| Y { d: hiç, n: 1 }) + f16(C::K);
+    eğer f17(q, || C::K) == q { t = t + 1; }
+    eğer f17(q, || C::V(q)) == q { t = t + 1; }
+    değişken k = P { i: 1 };
+    t = t + k.al(|| C::K) + dis("a") + dis(q);
+    ver t + 31;
+}
