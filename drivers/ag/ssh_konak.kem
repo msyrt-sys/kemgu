@@ -1,8 +1,8 @@
 // Uç kimliği, OpenSSH known_hosts satırı ve SHA-256 parmak izi.
-kullan drivers::ag::ssh::{ ssh_metin, ssh_aralik, ssh_dort_oku };
+kullan drivers::ag::ssh::{ SshOkuyucu, ssh_metin, ssh_aralik, ssh_dort_oku, ssh_dize_al };
 kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ozet, ssh_ifsa_bayt };
 kullan drivers::ortak::bayt::{ oku_u8, imza_esit };
-kullan drivers::uygulama::ozet::{ ozet_b64_kodla };
+kullan drivers::uygulama::ozet::{ ozet_b64_kodla, ozet_b64_coz };
 
 genel işlev ssh_konak_gecerli(ad: metin) -> mantıksal {
     değişken n: tam32=metin_uzunluk(ad);
@@ -58,27 +58,62 @@ işlev ssh_konak_son(b: Dizi<dtam8>, bas: tam32) -> tam32 {
     ver bas;
 }
 
-// Sonuç 0: yeni uç, 1: eşleşme, -1: çelişen/kusurlu kayıt.
-genel işlev ssh_konak_kayit(b: Dizi<dtam8>, etiket: metin, anahtar: Dizi<dtam8>) -> tam32 {
-    değişken beklenti: Dizi<dtam8> =ssh_konak_satiri(etiket,anahtar);
-    değişken boy: tam32=dizi_boyut(beklenti)-1;
-    değişken gez: tam32=0;
-    değişken bulunan: tam32=0;
-    değişken ad_boy: tam32=metin_uzunluk(etiket);
-    iken gez<dizi_boyut(b) {
-        değişken son: tam32=ssh_konak_son(b,gez);
-        eğer imza_esit(b,gez,etiket) ve
-            (gez+ad_boy==son veya oku_u8(b,gez+ad_boy)==32 veya oku_u8(b,gez+ad_boy)==9) {
-            eğer son-gez<boy { ver -1; }
-            değişken i: tam32=0;
-            iken i<boy {
-                eğer oku_u8(b,gez+i)!=oku_u8(beklenti,i) { ver -1; }
-                i=i+1;
-            }
-            eğer gez+boy<son ve oku_u8(b,gez+boy)!=13 ve oku_u8(b,gez+boy)!=32 { ver -1; }
-            bulunan=1;
+işlev ssh_konak_bosluk(c: tam32) -> mantıksal { ver c==32 veya c==9 veya c==13; }
+
+// Satırın sıradaki alanı: boşluklar atlanır, konum alanın sonuna ilerler.
+işlev ssh_konak_alan(r: &değişken SshOkuyucu, son: tam32) -> Dizi<dtam8> {
+    iken r.konum<son ve ssh_konak_bosluk(oku_u8(r.b,r.konum)) { r.konum=r.konum+1; }
+    değişken bas: tam32=r.konum;
+    iken r.konum<son ve değil ssh_konak_bosluk(oku_u8(r.b,r.konum)) { r.konum=r.konum+1; }
+    ver ssh_aralik(r.b,bas,r.konum-bas);
+}
+
+// İlk alan virgülle ayrılmış ad listesidir (sshd(8), SSH_KNOWN_HOSTS FILE FORMAT).
+işlev ssh_konak_listede(adlar: Dizi<dtam8>, etiket: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(etiket);
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    iken i<=dizi_boyut(adlar) {
+        eğer i==dizi_boyut(adlar) veya oku_u8(adlar,i)==44 {
+            eğer i-bas==n ve imza_esit(adlar,bas,etiket) { ver doğru; }
+            bas=i+1;
         }
-        gez=son+1;
+        i=i+1;
+    }
+    ver yanlış;
+}
+
+işlev ssh_konak_esit(a: Dizi<dtam8>, b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a) { eğer a[i]!=b[i] { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+
+işlev ssh_konak_turu(anahtar: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken r: SshOkuyucu=SshOkuyucu {b:anahtar,konum:0};
+    ver ssh_dize_al(&değişken r);
+}
+
+// Sonuç 0: yeni uç, 1: eşleşme, -1: aynı türde başka anahtar ya da kusurlu kayıt, -2: yalnız başka türde anahtar.
+// Uçun aynı türde birden çok anahtarı varsa biri eşleşse de -1 döner.
+genel işlev ssh_konak_kayit(b: Dizi<dtam8>, etiket: metin, anahtar: Dizi<dtam8>) -> tam32 {
+    değişken tur: Dizi<dtam8> =ssh_konak_turu(anahtar);
+    değişken r: SshOkuyucu=SshOkuyucu {b:b,konum:0};
+    değişken bulunan: tam32=0;
+    iken r.konum<dizi_boyut(b) {
+        değişken son: tam32=ssh_konak_son(b,r.konum);
+        eğer ssh_konak_listede(ssh_konak_alan(&değişken r,son),etiket) {
+            değişken ad: Dizi<dtam8> =ssh_konak_alan(&değişken r,son);
+            değişken kayitli: Dizi<dtam8> =[];
+            eşleş ozet_b64_coz(ssh_konak_alan(&değişken r,son)) { hata(e)=>{ver -1;} tamam(v)=>{kayitli=v;} }
+            // Tür alanı anahtarın içindeki türle aynı olmalı: yanlış etiketli anahtar başka tür sayılmaz.
+            eğer dizi_boyut(ad)==0 veya değil ssh_konak_esit(ad,ssh_konak_turu(kayitli)) { ver -1; }
+            eğer ssh_konak_esit(kayitli,anahtar) { bulunan=1; }
+            değilse eğer ssh_konak_esit(ad,tur) { ver -1; }
+            değilse eğer bulunan==0 { bulunan= -2; }
+        }
+        r.konum=son+1;
     }
     ver bulunan;
 }

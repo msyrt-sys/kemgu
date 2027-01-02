@@ -14,9 +14,20 @@ işlev ssh_kanal_ac(s: &değişken SshOturum) -> sonuç<SshKanal,metin> {
 }
 
 işlev ssh_kanal_olay(s: &değişken SshOturum,k: &değişken SshKanal,son: tam64) -> sonuç<SshKanalOlay,metin> {
+    eşleş ssh_oku(s,son) { hata(e)=>{ver hata(e);} tamam(b)=>{ver ssh_kanal_isle(s,k,b);} }
+}
+// Soketi kendisi bekleyen döngüler için: yan ileti tür 0 döner, sonraki ileti burada beklenmez.
+işlev ssh_kanal_olay_hazir(s: &değişken SshOturum,k: &değişken SshKanal) -> sonuç<SshKanalOlay,metin> {
+    eşleş ssh_oku_bir(s,sis_tik()+1200) {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{
+            eğer dizi_boyut(b)==0 { ver tamam(SshKanalOlay {tur:0,veri:b}); }
+            ver ssh_kanal_isle(s,k,b);
+        }
+    }
+}
+işlev ssh_kanal_isle(s: &değişken SshOturum,k: &değişken SshKanal,b: Dizi<dtam8>) -> sonuç<SshKanalOlay,metin> {
     değişken bos: Dizi<dtam8> =[];
-    değişken b: Dizi<dtam8> =[];
-    eşleş ssh_oku(s,son) { hata(e)=>{ver hata(e);} tamam(v)=>{b=v;} }
     değişken t: tam32=ssh_bayt::oku_u8(b,0);
     değişken n: tam32=dizi_boyut(b);
     eğer t==81 veya t==82 { ver tamam(SshKanalOlay {tur:t,veri:bos}); }
@@ -179,13 +190,16 @@ işlev ssh_kanal_aktar(s: &değişken SshOturum,k: &değişken SshKanal,
         değişken kalan: tam64=(sonraki-sis_tik())*10;
         eğer kalan<0 { kalan=0; }
         eğer interaktif ve değil klavye ve kalan>100 { kalan=100; }
+        değişken sirada: mantıksal=ssh_bekleyen(s);
+        eğer sirada { kalan=0; }
         değişken r: tam64=sis_bekle_coklu(p,adet,kalan);
         eğer r<0 { ver hata("SSH kanal beklemesi kesildi"); }
         değişken ag: tam64=sis_alan(p,2);
+        eğer sirada { ag=1; }
         değişken girdi: tam64=0;
         eğer adet==2 { girdi=sis_alan(p+24,2); }
         eğer (ag&1)!=0 {
-            eşleş ssh_kanal_olay(s,k,sis_tik()+1200) {
+            eşleş ssh_kanal_olay_hazir(s,k) {
                 hata(e)=>{ver hata(e);}
                 tamam(o)=>{
                     yanitsiz=0;

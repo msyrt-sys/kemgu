@@ -1,7 +1,7 @@
 // Açık, sabit test verisi. Eşleri Python'un hashlib ve cryptography kitaplıklarında.
 kullan stdlib::kripto::sha384::{sha384_ozet};
 kullan stdlib::kripto::sha512::{sha512_ozet, hmac_sha512};
-kullan stdlib::kripto::karma::{sha256_bayt, hmac_sha256};
+kullan stdlib::kripto::karma::{sha256_bayt};
 kullan stdlib::kripto::hkdf_sha256::{hkdf_sha256_cikar, hkdf_sha256_genislet};
 kullan stdlib::kripto::egri25519::{ed25519_acik_anahtar, ed25519_imzala, ed25519_dogrula, x25519};
 kullan stdlib::kripto::drbg_chacha20::{rastgele_aygit_ac, rastgele_aygit_oku};
@@ -36,9 +36,9 @@ işlev main() -> tam32 {
     göster_bayt(sha384_ozet(m));
     göster_bayt(sha512_ozet(m));
     göster_bayt(hmac_sha512(tohum, m));
-    değişken prk = hkdf_sha256_cikar(hmac_sha256, tohum, m);
+    değişken prk = hkdf_sha256_cikar(tohum, m);
     göster_bayt(prk);
-    göster_bayt(aç(hkdf_sha256_genislet(hmac_sha256, prk, baytlar(0), 42)));
+    göster_bayt(aç(hkdf_sha256_genislet(prk, baytlar(0), 42)));
     değişken pk = aç(ed25519_acik_anahtar(sha512_ozet, tohum));
     değişken imza = aç(ed25519_imzala(sha512_ozet, tohum, m));
     göster_bayt(pk);

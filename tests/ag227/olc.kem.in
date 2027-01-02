@@ -3,7 +3,7 @@ kullan drivers::ag::ssh_kdf::{ ssh_gizle };
 kullan drivers::ag::ssh_sifre::{ SshSifre, ssh_sifre_kur, ssh_sifrele, ssh_sifre_bas, ssh_sifre_yuk };
 kullan drivers::ag::tls_kayit::{ TlsYon, tls_yon_yeni, tls_kayit_yaz, tls_kayit_ac };
 kullan drivers::ag::tls_el::{ TLS_AES_128_GCM, TLS_CHACHA20 };
-kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_blok };
+kullan drivers::blok::aes_xts::{ AesCizelge, AesDort, aes_cizelge, aes_dort, aes_dort_sifir };
 kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele };
 kullan drivers::kripto::chacha20_poly1305::{ kripto_le, kripto_sifir, kripto_poly, kripto_aead_yaz };
 
@@ -15,6 +15,7 @@ işlev ayni227(a: Dizi<dtam8>,b: Dizi<dtam8>) -> mantıksal {
 }
 // Python cryptography ile üretilen son 16 bayt, struct.unpack('<4I', ...).
 // Kontroller sayaç pencerelerinin dışındadır.
+işlev blok227(v: AesDort,a: dtam64,u: dtam64) -> mantıksal { ver ifşa(v.a0)==a ve ifşa(v.u0)==u; }
 işlev son227(w: Dizi<sabitsüre<dtam32>>,a: dtam32,b: dtam32,c: dtam32,d: dtam32) -> mantıksal {
     ver dizi_boyut(w)==4 ve ifşa(w[0])==a ve ifşa(w[1])==b ve ifşa(w[2])==c ve ifşa(w[3])==d;
 }
@@ -50,14 +51,15 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken iv: Dizi<sabitsüre<dtam8>> =kripto_sifir(12);
     değişken aad: Dizi<sabitsüre<dtam8>> =kripto_sifir(5);
     değişken w: Dizi<sabitsüre<dtam32>> =kripto_le(k,0,4);
-    değişken tur: Dizi<sabitsüre<dtam32>> =aes_ctr_anahtar(w);
+    değişken tur: AesCizelge=aes_cizelge(w);
+    değişken v: AesDort=aes_dort_sifir();
     değişken m: Dizi<sabitsüre<dtam32>> =kripto_le(p,0,8);
     değişken bas: tam64=masa_profil_saat();
     i=0;
-    iken i<128 { aes_ctr_blok(tur,w); i=i+1; }
+    iken i<128 { v=aes_dort(&tur,v); i=i+1; }
     bildir("blok ",bas);
     // AES(0) ile sıfır bloğundan başlayarak 128 kez ECB.
-    eğer değil son227(w,2285595901,4224740962,3698354896,976699974) { ver 9; }
+    eğer değil blok227(v,18145124268147174653,4194894450032405200) { ver 9; }
     değişken s: SshSifre=ssh_sifre_kur(2,k,k,kripto_sifir(32));
     bas=masa_profil_saat();
     i=0;

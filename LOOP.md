@@ -7625,7 +7625,7 @@
 
   Masaüstü (HIZ173, x86_64 TCG): `fare` -%21, `tus` -%10, `surukle` -%7, `kaydir` -%6, süreç başlatma -%17…20.
 - [ ] G640 [S]: x86_64 konukta `renk` 7,2 milyon komut (ARM'da 0,32); önce de öyleydi (7,8), nedeni aranmadı.
-- [ ] G641 [M] (hız): SSH aktarımının %74'ü `aes_xts.aes_carp`/`aes_ters` (bit bit alan çarpımı); derleyici değişikliği dokunmadı, kitaplık işi.
+- [x] G641 (✓ dalga 227, D-1755) [M] (hız): SSH aktarımının %74'ü `aes_xts.aes_carp`/`aes_ters` (bit bit alan çarpımı); derleyici değişikliği dokunmadı, kitaplık işi.
 - [ ] G642 [M]: (30.12 ölçümü: kurallar açılınca disk yazması artık pahalanmıyor, %0,3-7 azalıyor; NVMe ayrı ölçülmedi, D-1724) çekirdek birimi D-1640'a kapalı; disk yazmasının neden pahalandığı bulunursa dosya sistemi ve ayrıştırıcı işlevlere tek tek açılabilir. Kapalı döngü bölgesi ve biriktirme çekirdekte de yok (G623'ün kalanı).
 - [ ] G643 [S]: konukta kapalı kalan konak yolları: görev bölgesi birleştirme, kanal iç bloğu, `iken doğru` tahliyesi (yığın bütçesi), ondalık metin (`_r` yok).
 - [ ] G644 [S]: `calistir_hedef131` kırmızı ve tabanda da aynı: `kdl_metin_kesirli double(ptr) ≠ i64(ptr)`; `kemgu_kesir_abi.c` artık `double` döndürüyor, kapı eski imzayı bekliyor.
@@ -7672,7 +7672,7 @@
 - **30.12 · D-1722 (hız, FAT):** kısa ad süzgeci iki sözcükle eler, yalnız "eşit değil" der. Silme zinciri komşu bağlantıda FAT sektörünü yeniden aramaz. Dizinin kalan sektörleri tek dönüşte istenir.
 - **30.12 · D-1723 (hız, FAT):** yeni plan, son planların FAT ve kök sektörlerinden önbellekte GEÇERLİ olanlarla başlar (32 yuvalık iz); geçerliliğe aygıtın önbelleği karar verir. Yazma ve FLUSH sayısı aynı.
 - **30.12 · D-1724 (ölçüm):** 1000 oluşturma ARM 1046 → 479 M (Linux 529), PC 2324 → 908 M; 1000 silme ARM 354 → 209 M (Linux 197), PC 987 → 411 M; 32 rastgele yazma ARM 42,9 → 21,0 M (Linux 2,9).
-- [ ] G720 [M] (hız): G641 tasarımı hazır, yazılmadı: AES için 64 bitlik bit dilimli dört blok (S-kutusu devresi 256 girdide doğrulandı), GHASH için delikli çarpma. `aes_ctr_anahtar`ın dönüş tipi değişir (SSH, GCM, XTS çağıranları).
+- [x] G720 (✓ dalga 227, D-1755) [M] (hız): G641 tasarımı hazır, yazılmadı: AES için 64 bitlik bit dilimli dört blok (S-kutusu devresi 256 girdide doğrulandı), GHASH için delikli çarpma. `aes_ctr_anahtar`ın dönüş tipi değişir (SSH, GCM, XTS çağıranları).
 - [ ] G733 [M] (taşınabilirlik): clang 21 ile üretilen kodda `calistir_yama221` 422 `insertvalue %Cift undef` için geçersiz tip diyor, `lig217` `fft` sonucu farklı, birkaç komut tavanı aşılıyor. CI şimdilik Ubuntu 24.04'e (clang 18) sabit.
 - [ ] G734 [S] (hız): ARM64'te bir MiB üstü belge akışsız, 16 KiB parçalarla okunuyor. x86'da aynı yol 3 MB için yaklaşık 28 sn sürüyordu, ARM64'te ölç ve akış sınırını kaldır.
 - [ ] G730 [S] (sınama): `masa_oturum_coz` yinelenen Yardım kaydını artık reddediyor (iki kayıt girişte dizin dışı erişimle masaüstünü düşürüyordu, EVREN bulgusu). CRC'si geçerli bozuk kayıt üreten otomatik sınama yok.
@@ -8004,3 +8004,74 @@
   `test/moduller/blake3_kullan.kem`: 11 resmi desen boyu (0-4097).
 - [ ] G788 [S]: `stdlib/kripto.kem`, `kripto/rastgele.kem` ve `kripto/anahtar.kem`de hiç `genel` ad yok: ithal edilir ama hiçbir işlevi çağrılamaz (T041). Hangilerinin dışa açılacağı karar ister
   (`xorshift64` kripto için güvensizdir).
+- **D-1755 · AES çekirdeği satır kaydırmasız bit dilim, XTS ve genel GCM de dilimde:** G641'in ölçümü (30.12 05:05) ve G720'nin tasarımı
+  dalga 227'den (30.12 11:02) önceydi; SSH CTR ile TLS GCM o dalgada dilime geçmişti. Bit bit kalan yerler XTS, AES-KW ve genel GCM'nin GHASH'iydi.
+  Artık hepsi `aes_xts.kem`deki tek çekirdeği kullanır: 64 bitlik sekiz dilim, dört blok; ShiftRows turlarda uygulanmaz, anahtar çizelgesi
+  tur kadar geri kaydırılmış saklanır. Ters S-kutusu ileri devrenin iki doğrusal dönüşümle sarılmışıdır. Tipler `AesCizelge` ve `AesDort`.
+  GHASH ve GCM akışı `drivers/kripto/gcm_ortak.kem`de; TLS ile genel yol aynı kodu kullanır. XTS anahtarı artık `sabitsüre` taşır.
+  Genel GCM girdisinin üst sınırı 2147483631 yerine 2147483567 bayt (iki yönde de hata döner). AES-192 yine yok.
+
+  | MB/sn (X925, taskset, 9 turun en iyisi) | 64 B | 1 KiB | 16 KiB | 1 MiB |
+  |---|---:|---:|---:|---:|
+  | SSH AES-CTR | 145 → 244 | 176 → 279 | 178 → 280 | 184 → 277 |
+  | SSH paketi (CTR + HMAC) | 20,9 → 22,9 | 68 → 78 | 80 → 93 | 80 → 94 |
+  | TLS AES-128-GCM | 76 → 103 | 141 → 203 | 148 → 213 | 150 → 211 |
+  | Genel AES-128-GCM | 20 → 59 | 36 → 184 | 37 → 210 | 37 → 209 |
+  | Genel AES-256-GCM | 17 → 47 | 29 → 153 | 31 → 177 | 31 → 176 |
+  | XTS şifrele (ilk sütun 512 B) | 5,2 → 262 | 5,2 → 274 | 5,2 → 279 | 5,2 → 278 |
+  | XTS çöz (ilk sütun 512 B) | 5,0 → 245 | 5,0 → 254 | 5,0 → 259 | 5,0 → 257 |
+
+  Makine yüklüydü (yük 24), tek sürümün turları arası saçılım %10-20. Kapı `calistir_aes56`: FIPS-197, SP 800-38A, GCM belirtimi ve IEEE 1619
+  vektörleri, S-kutusunun iki yönde 256 girdisi, eski bit bit kodla rastgele karşılaştırma, 14 bozma. `calistir_ag227`nin tavanları indirildi
+  (konukta komut/bayt, ARM64 / x86_64: genel GCM 498 → 121 / 685 → 179, SSH gönder 295 → 257 / 359 → 322, TLS gönder 207 → 174 / 261 → 227).
+- [x] **G760 [M] (hız, kapandı D-1757):** SSH paketinde süre artık HMAC'te: konukta komutların %44'ü `stdlib.kripto.karma.sha256_bayt` (bayt başına ~113 komut), %9'u
+  `ssh_hmac`in bayt bayt kopyası; listelenen AES işlevleri %8. SHA-256 sözcük okuması ve kopyasız HMAC girdisi denenmeli.
+- [x] **G761 [S] (bayat sınama, kapandı D-1758):** `dalga33_sifreli_kahin.py` ve `dalga33_sifreli_fat_kahin.py` NVMe'ye yazmayı bekliyor; 22.12'deki iç disk salt okunur kuralından
+  beri `HATA ic disk salt okunur` alır. Takımda değiller. Parola ve okuma yolu çalışıyor; yazma adımı kurulum akışına ya da USB diske taşınmalı.
+- **D-1756 · GCM ve SSH akışının gizli ara değerleri yine siliniyor:** D-1755'te etiket maskesi AES(J0), GHASH durumu, H, J0 ve akış blokları değer olarak dönen
+  yapılara geçmiş, silme kalkmıştı. Ölçüldü (AArch64, -O2): iş bitince maskenin iki yarısı, son GHASH değeri ve akış blokları yığında duruyordu, ret yolunda da.
+  Artık hepsi ileti başına tek dizide (`gcm_alan`, 20 sözcük) ve çıkışta siliniyor. AES çıktısını diziye yazan `aes_dort_yerinde` eklendi; SSH CTR de onu kullanır.
+  Retle dönen çözmede hesaplanan doğru etiket de silinir. Yeni sınama `tests/aes56/sizinti.py` sürecin yazılabilir belleğinin tümünü tarar: 19 işlem, 4 bozma.
+- **D-1757 · SHA-256 açık turlarla, HMAC anahtar başına bir kez (G760):** `stdlib/kripto/karma.kem`de 64 tur açıldı, çizelge yuvarlanan 16 sözcük, zincir değeri
+  dizi değil yapı. Girdi kopyalanmaz; tam sözcükler tek denetimle okunur, sınır denetimleri yerinde. Yeni genel yüz: `Sha256` (`sha256_yeni/ekle/ekle_acik/bitir`) ve
+  `HmacSha256` (`hmac_sha256_kur/basla/bitir/sil/bos`). `sha256_bayt` ve `hmac_sha256`nın imzası aynı. SSH, HMAC durumunu anahtar değişiminde bir kez kurar.
+  MB/s, AArch64, en iyi, eski / yeni / düz C / turları açılmış C (`clang -O2`, donanım komutu yok): özet 64 B 84/209/164/255, 1 KiB 265/472/322/521,
+  16 KiB 307/513/343/559, 1 MiB 289/510/334/553; HMAC 64 B 28/86/66/106, 16 KiB 200/506/338/553. Konukta SSH komut/bayt (ARM64) gönder 257 → 118, al → 124.
+  Eski kod ileti boyunu 32 bitte sekizle çarpıyordu; 2^29 bayttan uzun iletide özet yanlış olurdu. Boy artık 64 bit, sınanıyor.
+  Kapı `calistir_sha56`: FIPS 180-4, RFC 4231, `hashlib` ile rastgele ve 0-300 baytın her kesiminde eşlik, 8 bozma.
+  Bellek taramasına HMAC anahtarı ve durumu eklendi. `tests/kripto_hiz` tek adım izi artık SHA-256, HMAC, GCM, TLS GCM ve SSH'ı da kapsar: yerel, konuk ve
+  x86_64 için eniyilenmiş IR'da komut ve bellek adresleri gizliden bağımsız. x86_64 makine kodu ayrıca izlenmedi.
+- [x] **G762 [S] (hız, kapandı D-1759):** HKDF sağlayıcı işlevini her blokta ham anahtarla çağırır, `HmacSha256` durumunu kullanmaz; blok başına iki sıkıştırma fazla.
+- **D-1758 · Şifreli disk sınamaları çıkarılabilir bellekte (G761):** İç disk koruması değişmedi. `dalga33` `sifreli` ve `sifreli_fat` artık yazmayı ikinci USB bellekte
+  (`usb1p1`) ölçer: kilitliyken ret, yanlış parola reddi, yazma ve geri okuma, ham imajda düz metin bulunmaması, konakta çözülen dosyalar, `e2fsck`/`fsck.fat`.
+  Aynı şifreli bölüm NVMe'ye de konur: parola onu okumaya açar, yazma `HATA ic disk salt okunur` alır ve imajın özeti değişmez. Dört çekirdek bozması (diske düz metin
+  yazma, yanlış parolayı kabul, iç disk korumasını kaldırma, kilit reddini kaldırma) iki sınamada da kırmızı. `calistir_dalga33_x86` üçünü birden koşar (9P dahil 112 sn, yüklü makine).
+- **D-1759 · HKDF anahtar durumunu bir kez kurar (G762):** `hkdf_sha256_cikar(tuz, girdi)` ve `hkdf_sha256_genislet(prk, bilgi, n)` artık HMAC sağlayıcısı almaz. Parametre
+  yalnız `hmac_sha256` ile kullanılıyordu ve durumu taşıyamazdı. **İmza değişti**, depodaki bütün çağıranlar güncellendi. Önceki blok çıktının kendisinden okunur, kopyası yok.
+  ns, X925, en iyi, eski → yeni: çıkar 32 B 646 → 665, genişlet 32 B 749 → 700, 64 B 1579 → 1023, 256 B 6481 → 3090, 8160 B 211392 → 88880. Tek blokta kazanç yok.
+  Özet sözcükleri ve HMAC durumu silinir. `hmac_sha256_bitir` etiketin zincirdeki kopyasını da siler: HKDF'de etiket anahtardır ve yığında kalıyordu. `anahtar.kem` PRK ve girdi
+  kopyalarını siler. Bellek taramasına HKDF eklendi (PRK, HMAC durumu, çıktının verilmeyen ucu, çıktının ikinci kopyası; 4 bozma). `calistir_sha56`: RFC 5869 A.1-3,
+  Python `hmac` ile eşlik, 7 bozma. Eski kodla 5.000 rastgele girdi aynı. `kripto_hiz iz` HKDF'yi de kapsar: yerel, konuk ve x86_64 için eniyilenmiş IR'da iz gizliden bağımsız.
+  `calistir_ag227`nin x86_64 bölümü koşuldu ve yeşil. SSH tavanı D-1757'den sonra bayattı, indirildi (370/375 → 200/205; ölçülen 181/186 komut/bayt).
+- [x] **G763 [S] (bayat sınama, kapandı D-1760):** `calistir_dalga37_sil` tabanda da (`eb4802353`) kırmızıydı: AES anahtar çizelgesi dalga 227'de 44 sözcük olmaktan çıkmış,
+  QEMU belleğinden tampon boyu okuyan sınama güncellenmemişti.
+- **D-1760 · SSH anahtar silme sınaması güncel yapıda:** `dalga37_sil_qemu.py` sayaç (2×8 bayt), HMAC durumu (16×4) ve AES çizelgesini (88×8) öğe genişliğiyle birlikte bekler.
+  Kapanışta sekiz AES ve altı ChaCha20 tamponu sıfır. Silmeyi kaldıran `--sabotaj` beşini dolu bulur ve kırmızıdır. Dalga37'nin kalan hedefleri (konak, kimlik, kanal, canlı,
+  terminal, masaüstü, tanı, spark, yeniden, yön, p256, p256 vektör, sftp, sftp ölçüm) yeşil.
+- **D-1761 · SSH istemcisi yeniden anahtarlarken yoldaki kanal verisini kuyruğa alır:** istemcinin KEXINIT'i yoldayken gelen 80–100 türü iletiler (RFC 4253 §9) sırasıyla
+  saklanır, yeni anahtarlardan sonra işlenir. Yalnız karşı KEXINIT beklenirken ve ilk değişim dışında. İlk değişimdeki ret (Terrapin) aynı. Kuyruk 2 MiB ile sınırlı. Soketi
+  kendisi bekleyen döngüler (komut kanalı, `-L`) artık tek ileti işler (`ssh_oku_bir`): genel istek, IGNORE, DEBUG ya da yeniden anahtarlamadan sonra susan sunucu 12 sn'de
+  oturumu düşürmez. Tabanda gerçek `sshd` ile ikisi de kırmızıydı.
+- **D-1762 · known_hosts satırı alanlarına ayrılır:** ad listesi virgülle bölünür, `ad,ip` satırındaki değişmiş anahtar artık "yeni konak" değil. Yalnız aynı türün farklı anahtarı
+  "ANAHTAR DEĞİŞTİ" der. Yalnız başka tür kayıtlıysa bağlantı yine reddedilir (çıkış 3) ama ileti doğruyu söyler: onay sorusuna çevirmek kararı gevşetmek olurdu. Tür alanı anahtarın
+  içindeki türle uyuşmayan satır kusurludur, ret. Aynı türde iki farklı anahtar eskisi gibi ret.
+- **D-1763 · SSH girdi hoşgörüsü:** sürümden önceki satırlar içeriğine bakılmadan atlanır (RFC 4253 §4.2), toplam 8192 bayt sınırı ve NUL reddi var. Sürüm satırının denetimi aynı.
+  15 bayttan kısa özel anahtar kaydı panik yerine `SSH özel anahtar biçimi` der. Birim sınaması kaydın her kesiğini dener.
+- **D-1764 · `calistir_ssh56`:** üretim SSH istemcisi konakta koşar. `sis_cagir` bir C katmanıyla karşılanır, saat beş kat hızlıdır, sunucular 127.0.0.1'deki Paramiko ve `sshd`.
+  10 senaryo, 16 bozma (her onarımın geri alınması dahil). `calistir_x86_surucu_ssh` içinde. `dalga37_yon_qemu.py` gerçek konukta hostkeys bildiriminden sonra 13 sn bekler.
+- [ ] **G764 [S] (kullanılabilirlik):** istemci konak anahtarı türlerini hep ed25519 önce ister. known_hosts'ta yalnız ecdsa anahtarı olan ve ikisini de sunan sunucuya bağlantı reddedilir.
+  OpenSSH gibi kayıtlı türü öne almak gerekir: known_hosts KEXINIT'ten önce okunmalı.
+- [ ] **G765 [M] (güvenlik):** known_hosts'un karmalı (`|1|`), `@revoked`, `@cert-authority` ve joker (`*`, `?`, `!`) satırları tanınmaz: o konak "yeni" sayılır ve onay sorulur, iptal
+  edilmiş anahtar için uyarı çıkmaz. KEMGU bu satırları yazmaz, dışarıdan taşınan dosya etkilenir. Davranış D-1762'den önce de böyleydi.
+- [ ] **G766 [S] (oynak sınama):** `calistir_omur140` yük ~40 iken dört koşunun birinde kırmızı: HTTP `sunucu` örneğinde 11 ölçümün birinde `etkin` 16 bayt fazla (264, ötekiler 248), sonraki
+  ölçümde geri dönüyor. Aynı ağaçta sonraki üç koşu yeşil. Program SSH kodunu kullanmaz; tabanda ayrıca koşulmadı, kök aranmadı.

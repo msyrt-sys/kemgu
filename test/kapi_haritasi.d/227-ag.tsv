@@ -2,8 +2,8 @@ tests/ag227/*	calistir_arm_surucu_ssh
 docs/drivers/codex227*	calistir_belge_baglari
 otomasyon/chatgpt/codex227*	calistir_belge_baglari
 +tests/drivers/mk/227-ag.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
-+drivers/blok/aes_xts.kem	calistir_arm_surucu_ssh
-+drivers/ag/ssh*.kem	calistir_arm_surucu_ssh
-+drivers/ag/tls*.kem	calistir_arm_surucu_ssh
++drivers/blok/aes_xts.kem	calistir_arm_surucu_ssh calistir_surucu_konak
++drivers/ag/ssh*.kem	calistir_arm_surucu_ssh calistir_x86_surucu_ssh calistir_surucu_konak
++drivers/ag/tls*.kem	calistir_arm_surucu_ssh calistir_surucu_konak
 +drivers/ag/tcp*.kem	calistir_arm_surucu_ssh
 +drivers/ag/bayt.kem	calistir_arm_surucu_ssh

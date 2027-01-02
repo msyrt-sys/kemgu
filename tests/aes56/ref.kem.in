@@ -1,0 +1,176 @@
+// Dalga 227 öncesindeki bit bit AES ve GHASH. Yeni kodun bağımsız başvurusu.
+// Üretimde kullanılmaz. Anahtar açılımı 256 bite, blok 14 tura genişletildi.
+işlev ref_cift(x: dtam32) -> dtam32 {
+    ver ((x&0x7f7f7f7f)<<1)^(((x&0x80808080)>>7)*0x1b);
+}
+işlev ref_carp(x: dtam32,y: dtam32) -> dtam32 {
+    değişken a: dtam32=x;
+    değişken b: dtam32=y;
+    değişken sonuc: dtam32=0;
+    değişken i: tam32=0;
+    iken i<8 {
+        sonuc=sonuc^(a&((b&0x01010101)*255));
+        a=ref_cift(a);
+        b=b>>1;
+        i=i+1;
+    }
+    ver sonuc;
+}
+işlev ref_kare(x: dtam32) -> dtam32 {
+    ver (x&0x01010101)^(((x>>1)&0x01010101)*0x04)^(((x>>2)&0x01010101)*0x10)
+        ^(((x>>3)&0x01010101)*0x40)^(((x>>4)&0x01010101)*0x1b)
+        ^(((x>>5)&0x01010101)*0x6c)^(((x>>6)&0x01010101)*0xab)
+        ^(((x>>7)&0x01010101)*0x9a);
+}
+işlev ref_ters(x: dtam32) -> dtam32 {
+    değişken a2: dtam32=ref_kare(x);
+    değişken a3: dtam32=ref_carp(x,a2);
+    değişken a12: dtam32=ref_kare(ref_kare(a3));
+    değişken a15: dtam32=ref_carp(a12,a3);
+    değişken a240: dtam32=ref_kare(ref_kare(ref_kare(ref_kare(a15))));
+    ver ref_carp(ref_carp(a240,a12),a2);
+}
+işlev ref_sub(x: dtam32,ters: mantıksal) -> dtam32 {
+    eğer ters {
+        ver ref_ters((((x<<1)&0xfefefefe)|((x>>7)&0x01010101))
+            ^(((x<<3)&0xf8f8f8f8)|((x>>5)&0x07070707))
+            ^(((x<<6)&0xc0c0c0c0)|((x>>2)&0x3f3f3f3f))^0x05050505);
+    }
+    değişken u: dtam32=ref_ters(x);
+    ver u^(((u<<1)&0xfefefefe)|((u>>7)&0x01010101))
+        ^(((u<<2)&0xfcfcfcfc)|((u>>6)&0x03030303))
+        ^(((u<<3)&0xf8f8f8f8)|((u>>5)&0x07070707))
+        ^(((u<<4)&0xf0f0f0f0)|((u>>4)&0x0f0f0f0f))^0x63636363;
+}
+işlev ref_cevir(x: dtam32,n: tam32) -> dtam32 { ver (x>>n)|(x<<(32-n)); }
+işlev ref_karistir(x: dtam32,ters: mantıksal) -> dtam32 {
+    değişken w: dtam32=x;
+    eğer ters { w=w^ref_cift(ref_cift(w^ref_cevir(w,16))); }
+    değişken p: dtam32=w^ref_cevir(w,8);
+    ver w^p^ref_cevir(p,16)^ref_cift(p);
+}
+
+işlev ref_kaydir(a: dtam32,b: dtam32,c: dtam32,d: dtam32) -> dtam32 {
+    ver (a&255)|(b&0xff00)|(c&0xff0000)|(d&0xff000000);
+}
+işlev ref_sutun(v: dtam32,k: dtam32,ters: mantıksal,son: mantıksal) -> dtam32 {
+    değişken w: dtam32=ref_sub(v,ters);
+    eğer ters { w=w^k; }
+    eğer değil son { w=ref_karistir(w,ters); }
+    eğer değil ters { w=w^k; }
+    ver w;
+}
+
+işlev ref_blok(k: Dizi<dtam32>,veri: Dizi<dtam32>,ters: mantıksal) {
+    değişken tur: tam32=0;
+    değişken adet: tam32=dizi_boyut(k)/4-1;
+    değişken yon: tam32=4;
+    eğer ters { tur=4*adet; yon=-4; }
+    değişken a: dtam32=dizi_al(veri,0)^dizi_al(k,tur);
+    değişken b: dtam32=dizi_al(veri,1)^dizi_al(k,tur+1);
+    değişken c: dtam32=dizi_al(veri,2)^dizi_al(k,tur+2);
+    değişken d: dtam32=dizi_al(veri,3)^dizi_al(k,tur+3);
+    değişken i: tam32=1;
+    iken i<=adet {
+        tur=tur+yon;
+        değişken ab: dtam32=ref_kaydir(a,b,c,d);
+        değişken bc: dtam32=ref_kaydir(b,c,d,a);
+        değişken cd: dtam32=ref_kaydir(c,d,a,b);
+        değişken da: dtam32=ref_kaydir(d,a,b,c);
+        eğer ters {
+            ab=ref_kaydir(a,d,c,b); bc=ref_kaydir(b,a,d,c);
+            cd=ref_kaydir(c,b,a,d); da=ref_kaydir(d,c,b,a);
+        }
+        a=ref_sutun(ab,dizi_al(k,tur),ters,i==adet);
+        b=ref_sutun(bc,dizi_al(k,tur+1),ters,i==adet);
+        c=ref_sutun(cd,dizi_al(k,tur+2),ters,i==adet);
+        d=ref_sutun(da,dizi_al(k,tur+3),ters,i==adet);
+        i=i+1;
+    }
+    dizi_yaz(veri,0,a); dizi_yaz(veri,1,b);
+    dizi_yaz(veri,2,c); dizi_yaz(veri,3,d);
+}
+
+işlev ref_anahtar(b: Dizi<dtam8>,bas: tam32,nk: tam32) -> Dizi<dtam32> {
+    değişken boy: tam32=4*nk+28;
+    değişken k: Dizi<dtam32> =dizi_olustur(boy);
+    değişken i: tam32=0;
+    iken i<nk { dizi_ekle(k,ref_le(b,bas+4*i)); i=i+1; }
+    değişken rcon: dtam32=1;
+    iken i<boy {
+        değişken v: dtam32=k[i-1];
+        eğer i%nk==0 { v=ref_sub(ref_cevir(v,8),yanlış)^rcon; rcon=ref_cift(rcon); }
+        değilse eğer nk==8 ve i%8==4 { v=ref_sub(v,yanlış); }
+        dizi_ekle(k,v^k[i-nk]);
+        i=i+1;
+    }
+    ver k;
+}
+işlev ref_le(b: Dizi<dtam8>,i: tam32) -> dtam32 {
+    ver (b[i] olarak dtam32)|((b[i+1] olarak dtam32)<<8)|((b[i+2] olarak dtam32)<<16)|((b[i+3] olarak dtam32)<<24);
+}
+işlev ref_koy(b: Dizi<dtam8>,i: tam32,v: dtam32) {
+    b[i]=v olarak dtam8; b[i+1]=(v>>8) olarak dtam8; b[i+2]=(v>>16) olarak dtam8; b[i+3]=(v>>24) olarak dtam8;
+}
+// b'nin i'den başlayan 16 baytını yerinde şifrele ya da çöz.
+işlev ref_yerinde(k: Dizi<dtam32>,b: Dizi<dtam8>,i: tam32,ters: mantıksal) {
+    değişken v: Dizi<dtam32> =[ref_le(b,i),ref_le(b,i+4),ref_le(b,i+8),ref_le(b,i+12)];
+    ref_blok(k,v,ters);
+    değişken j: tam32=0;
+    iken j<4 { ref_koy(b,i+4*j,v[j]); j=j+1; }
+}
+
+// SplitMix64. Tohum sabit, sonuç her makinede aynı.
+yapı Rasgele { s: dtam64; }
+işlev ras64(r: &değişken Rasgele) -> dtam64 {
+    r.s=r.s+0x9e3779b97f4a7c15;
+    değişken z: dtam64=r.s;
+    z=(z^(z>>30))*0xbf58476d1ce4e5b9;
+    z=(z^(z>>27))*0x94d049bb133111eb;
+    ver z^(z>>31);
+}
+işlev ras(r: &değişken Rasgele,n: tam32) -> tam32 { ver ((ras64(r)>>33) olarak tam32)%n; }
+işlev ras_bayt(r: &değişken Rasgele,n: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,((ras64(r)>>40) olarak dtam32) olarak dtam8); i=i+1; }
+    ver b;
+}
+işlev kopya56(b: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken d: Dizi<dtam8> =dizi_olustur(dizi_boyut(b));
+    için x: b { dizi_ekle(d,x); }
+    ver d;
+}
+işlev gizli56(b: Dizi<dtam8>) -> Dizi<sabitsüre<dtam8>> {
+    değişken d: Dizi<sabitsüre<dtam8>> =dizi_olustur(dizi_boyut(b));
+    için x: b { dizi_ekle(d,sabitsüre_olustur(x)); }
+    ver d;
+}
+işlev acik56(b: Dizi<sabitsüre<dtam8>>) -> Dizi<dtam8> {
+    değişken d: Dizi<dtam8> =dizi_olustur(dizi_boyut(b));
+    için x: b { dizi_ekle(d,ifşa(x)); }
+    ver d;
+}
+işlev ayni56(a: Dizi<dtam8>,b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a) { eğer a[i]!=b[i] { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+işlev sozcuk56(b: Dizi<dtam8>) -> Dizi<sabitsüre<dtam32>> {
+    değişken d: Dizi<sabitsüre<dtam32>> =dizi_olustur(dizi_boyut(b)/4);
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { dizi_ekle(d,sabitsüre_olustur(ref_le(b,i))); i=i+4; }
+    ver d;
+}
+işlev onalti56(c: tam32) -> tam32 { eğer c<58 { ver c-48; } ver c-87; }
+işlev hex56(s: metin) -> Dizi<dtam8> {
+    değişken n: tam32=metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<dtam8> =dizi_olustur(n/2);
+    değişken i: tam32=0;
+    iken i<n {
+        dizi_ekle(b,(16*onalti56(metin_bayt(s,i) olarak tam32)+onalti56(metin_bayt(s,i+1) olarak tam32)) olarak dtam8);
+        i=i+2;
+    }
+    ver b;
+}

@@ -4,6 +4,13 @@ kullan stdlib::kripto::sha512::{ sha512_ozet };
 kullan stdlib::kripto::sifre::{ chacha20_akis, poly1305_etiket, aead_chacha20_poly1305_bayt_sifrele, aead_chacha20_poly1305_bayt_dogrula,
     aead_chacha20_poly1305_sifrele, aead_chacha20_poly1305_dogrula };
 
+kullan stdlib::kripto::karma::{ sha256_bayt, hmac_sha256 };
+kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
+kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
+kullan drivers::ag::tls_gcm::{ TlsGcm, tls_gcm_kur, tls_gcm, tls_gcm_sil };
+kullan drivers::ag::ssh::{ ssh_aralik };
+kullan drivers::ag::ssh_sifre::{ SshSifre, ssh_sifre_kur, ssh_sifrele, ssh_sifre_bas, ssh_sifre_yuk };
+
 genel işlev s_x25519(k: Dizi<sabitsüre<dtam8>>, u: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
     eşleş x25519(k, u) { tamam(z) => { ver z; } hata(h) => { ver dizi_olustur(0); } }
 }
@@ -39,4 +46,31 @@ genel işlev s_ac32(k: Dizi<sabitsüre<dtam32>>, n: Dizi<sabitsüre<dtam32>>, a:
         c: Dizi<sabitsüre<dtam32>>, cn: tam32, e: Dizi<sabitsüre<dtam32>>, m: Dizi<sabitsüre<dtam32>>) -> tam32 {
     eğer ifşa(aead_chacha20_poly1305_dogrula(k, n, a, an, c, cn, e, m)) { ver 1; }
     ver 0;
+}
+genel işlev s_sha(m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam32>> { ver sha256_bayt(m, dizi_boyut(m)); }
+genel işlev s_hmac(k: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam32>> { ver hmac_sha256(k, dizi_boyut(k), m, dizi_boyut(m)); }
+genel işlev s_hkdf(k: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    eşleş hkdf_sha256_genislet(hkdf_sha256_cikar(k, m), m, 42) { tamam(z) => { ver z; } hata(h) => { ver dizi_olustur(0); } }
+}
+// Aşağıdakilerde ret boş dizidir.
+genel işlev s_gcm(k: Dizi<sabitsüre<dtam8>>, n: Dizi<sabitsüre<dtam8>>, a: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>, coz: tam32) -> Dizi<sabitsüre<dtam8>> {
+    eğer coz != 0 {
+        eşleş aes_gcm_coz(k, n, a, m) { tamam(z) => { ver z; } hata(h) => { ver dizi_olustur(0); } }
+    }
+    eşleş aes_gcm_sifrele(k, n, a, m) { tamam(z) => { ver z; } hata(h) => { ver dizi_olustur(0); } }
+}
+genel işlev s_tls(k: Dizi<sabitsüre<dtam8>>, n: Dizi<sabitsüre<dtam8>>, a: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>, coz: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken g: TlsGcm = tls_gcm_kur(k);
+    değişken d: Dizi<sabitsüre<dtam8>> = dizi_olustur(0);
+    eşleş tls_gcm(&g, n, a, m, coz != 0) { tamam(z) => { d = z; } hata(h) => { } }
+    tls_gcm_sil(&g);
+    ver d;
+}
+// k: AES anahtarı, h: HMAC anahtarı. Çözmede m bütün pakettir.
+genel işlev s_ssh(k: Dizi<sabitsüre<dtam8>>, n: Dizi<sabitsüre<dtam8>>, h: Dizi<sabitsüre<dtam8>>, m: Dizi<dtam8>, coz: tam32) -> Dizi<dtam8> {
+    değişken s: SshSifre = ssh_sifre_kur(2, k, n, h);
+    eğer coz == 0 { ver ssh_sifrele(s, 7, m); }
+    değişken bas: Dizi<dtam8> = ssh_aralik(m, 0, 16);
+    değişken acik: Dizi<dtam8> = ssh_sifre_bas(s, 7, bas);
+    eşleş ssh_sifre_yuk(s, 7, bas, acik, ssh_aralik(m, 16, dizi_boyut(m) - 16)) { tamam(z) => { ver z; } hata(h2) => { ver dizi_olustur(0); } }
 }

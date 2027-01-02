@@ -13,8 +13,8 @@ def kur():
         ('karma.sha256_bayt', '@(x,n)'), ('karma.hmac_sha256', '@(y,32,x,n)'),
         ('sha384.sha384_ozet', '@(x)'), ('sha512.sha512_ozet', '@(x)'),
         ('sha512.hmac_sha512', '@(y,x)'), ('', ''),
-        ('hkdf_sha256.hkdf_sha256_cikar', '@(hmac_sha256,y,x)'),
-        ('hkdf_sha256.hkdf_sha256_genislet', 'eşleş @(hmac_sha256,y,x,32) { tamam(z) => { ver z; } hata(h) => { ver []; } } ver [];')]):
+        ('hkdf_sha256.hkdf_sha256_cikar', '@(y,x)'),
+        ('hkdf_sha256.hkdf_sha256_genislet', 'eşleş @(y,x,32) { tamam(z) => { ver z; } hata(h) => { ver []; } } ver [];')]):
         if ad:
             ekle('kripto/'+ad,k,f'DON(ozet(b,x,{i}));','w' if i<2 else 'u','uyum')
     ekle('kripto/egri25519.ed25519_imzala','eşleş @(sha512_ozet,y,x) { tamam(z) => { ver z; } hata(h) => { ver []; } } ver [];',

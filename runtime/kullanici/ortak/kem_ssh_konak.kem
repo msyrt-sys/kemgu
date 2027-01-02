@@ -83,6 +83,9 @@ işlev ssh_onay(p: tam64) -> mantıksal {
     ver yanlış;
 }
 
+sabit SSH_HATA_KONAK_TURU: metin =
+    "SSH known_hosts bu sunucu için başka türde bir anahtar içeriyor. Sunulan anahtar doğrulanamadı, bağlantı reddedildi.";
+
 işlev ssh_konak_dogrula(s: &değişken SshOturum,ad: metin,port: tam64,ev: metin) -> sonuç<mantıksal,metin> {
     eğer metin_uzunluk(ev)==0 { ver hata("SSH known_hosts için HOME tanımlı olmalı"); }
     değişken dizin: metin=metin_birlestir(ev,"/.ssh");
@@ -96,6 +99,7 @@ işlev ssh_konak_dogrula(s: &değişken SshOturum,ad: metin,port: tam64,ev: meti
     } değilse eğer ust!= -2 { ver hata("SSH .ssh dizini okunamadı"); }
     değişken durum: tam32=ssh_konak_kayit(veri,hedef,s.sunucu_anahtari);
     eğer durum==1 { ver tamam(doğru); }
+    eğer durum== -2 { ver hata(SSH_HATA_KONAK_TURU); }
     eğer durum<0 { ver hata(SSH_HATA_KONAK); }
     ssh_tani("SSH sunucu anahtarı ");
     ssh_tani(hedef);

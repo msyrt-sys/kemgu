@@ -2,6 +2,6 @@ tests/arac271/*	calistir_arm_surucu_ssh
 +tests/drivers/mk/271-arac.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
 test/kullanici/cozumle.kem	calistir_arm_surucu_ssh
 +test/kullanici/indir*.kem	calistir_arm_surucu_ssh
-+test/kullanici/ssh.kem	calistir_arm_surucu_ssh
++test/kullanici/ssh.kem	calistir_arm_surucu_ssh calistir_x86_surucu_ssh
 docs/drivers/codex271*	calistir_belge_baglari
 otomasyon/chatgpt/codex271*	calistir_belge_baglari

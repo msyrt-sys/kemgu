@@ -99,7 +99,7 @@ işlev ssh_ozel_govde_oku(b: Dizi<dtam8>, acik: Dizi<dtam8>) -> sonuç<Dizi<sabi
 }
 
 işlev ssh_ozel_ikili_oku(b: Dizi<dtam8>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
-    eğer değil imza_esit(b,0,"openssh-key-v1") veya oku_u8(b,14)!=0 { ver hata("SSH özel anahtar biçimi"); }
+    eğer dizi_boyut(b)<15 veya değil imza_esit(b,0,"openssh-key-v1") veya oku_u8(b,14)!=0 { ver hata("SSH özel anahtar biçimi"); }
     değişken r: SshOkuyucu=SshOkuyucu {b:b,konum:15};
     değişken sifre: Dizi<dtam8> =ssh_dize_al(&değişken r);
     değişken kdf: Dizi<dtam8> =ssh_dize_al(&değişken r);

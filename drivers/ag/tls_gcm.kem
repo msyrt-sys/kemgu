@@ -1,124 +1,19 @@
 // TLS 1.3 yalnız AES-128, 96 bit nonce ve 128 bit etiket kullanır.
 // Genel IV ve AES-256 yolu drivers/kripto/aes_gcm.kem içinde kalır.
-kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_blok, aes_ctr_dort };
+kullan drivers::blok::aes_xts::{ AesCizelge, aes_cizelge, aes_cizelge_bos, aes_cizelge_sil, aes_sil64 };
 kullan drivers::kripto::chacha20_poly1305::{ kripto_le, kripto_sil32 };
-kullan stdlib::kripto::cekirdek::sifre_cekirdek::{ sifre_sifir32 };
+kullan drivers::kripto::gcm_ortak::{ gcm_alan, gcm_h, gcm_kat, gcm_boy, gcm_sayac_kur, gcm_akis, gcm_etiket };
 
-genel yapı TlsGcm {
-    tur: Dizi<sabitsüre<dtam32>>;
-    h: Dizi<sabitsüre<dtam32>>;
-}
-genel işlev tls_gcm_bos() -> TlsGcm { ver TlsGcm {tur:[],h:[]}; }
+genel yapı TlsGcm { tur: AesCizelge; h: Dizi<sabitsüre<dtam64>>; }
+genel işlev tls_gcm_bos() -> TlsGcm { ver TlsGcm {tur:aes_cizelge_bos(),h:[]}; }
 genel işlev tls_gcm_kur(k: Dizi<sabitsüre<dtam8>>) -> TlsGcm {
     eğer dizi_boyut(k)!=16 { ver tls_gcm_bos(); }
     değişken w: Dizi<sabitsüre<dtam32>> =kripto_le(k,0,4);
-    değişken tur: Dizi<sabitsüre<dtam32>> =aes_ctr_anahtar(w);
+    değişken tur: AesCizelge=aes_cizelge(w);
     kripto_sil32(w);
-    aes_ctr_blok(tur,w);
-    ver TlsGcm {tur:tur,h:w};
+    ver TlsGcm {tur:tur,h:gcm_h(&tur)};
 }
-genel işlev tls_gcm_sil(g: &TlsGcm) { kripto_sil32(g.tur); kripto_sil32(g.h); }
-
-yapı GcmCift { a: sabitsüre<dtam64>; b: sabitsüre<dtam64>; }
-
-// Her dört bitten birini al. 32×32 çarpımda her katsayı en çok
-// sekizdir. Dört bitlik boşlukta taşıma komşu katsayıya ulaşamaz.
-işlev gcm_delik(x: sabitsüre<dtam64>,y: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
-    değişken x0: sabitsüre<dtam64> =x&0x11111111;
-    değişken x1: sabitsüre<dtam64> =x&0x22222222;
-    değişken x2: sabitsüre<dtam64> =x&0x44444444;
-    değişken x3: sabitsüre<dtam64> =x&0x88888888;
-    değişken y0: sabitsüre<dtam64> =y&0x11111111;
-    değişken y1: sabitsüre<dtam64> =y&0x22222222;
-    değişken y2: sabitsüre<dtam64> =y&0x44444444;
-    değişken y3: sabitsüre<dtam64> =y&0x88888888;
-    ver ((x0*y0^x1*y3^x2*y2^x3*y1)&0x1111111111111111)
-        ^((x0*y1^x1*y0^x2*y3^x3*y2)&0x2222222222222222)
-        ^((x0*y2^x1*y1^x2*y0^x3*y3)&0x4444444444444444)
-        ^((x0*y3^x1*y2^x2*y1^x3*y0)&0x8888888888888888);
-}
-
-// İki düzey Karatsuba. Alt sözcük ilk 64 katsayıyı taşır.
-işlev gcm_genis(x: sabitsüre<dtam64>,y: sabitsüre<dtam64>) -> GcmCift {
-    değişken a: sabitsüre<dtam64> =gcm_delik(x,y);
-    değişken b: sabitsüre<dtam64> =gcm_delik(x>>32,y>>32);
-    değişken m: sabitsüre<dtam64> =gcm_delik(x^(x>>32),y^(y>>32))^a^b;
-    ver GcmCift {a:a^(m<<32),b:b^(m>>32)};
-}
-işlev gcm_katla(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
-    ver x^(x<<1)^(x<<2)^(x<<7);
-}
-işlev gcm_tasan(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
-    ver (x>>63)^(x>>62)^(x>>57);
-}
-işlev gcm_adim(x: GcmCift,h: GcmCift) -> GcmCift {
-    değişken l: GcmCift=gcm_genis(x.a,h.a);
-    değişken u: GcmCift=gcm_genis(x.b,h.b);
-    değişken m: GcmCift=gcm_genis(x.a^x.b,h.a^h.b);
-    // x^128 = 1 + x + x^2 + x^7. Üstten taşan yedi biti de indir.
-    değişken orta: sabitsüre<dtam64> =u.a^m.b^l.b^u.b^gcm_tasan(u.b);
-    ver GcmCift {a:l.a^gcm_katla(orta),b:l.b^m.a^l.a^u.a^gcm_katla(u.b)^gcm_tasan(orta)};
-}
-
-// SP 800-38D ilk baytın en yüksek bitini sabit katsayı sayar.
-işlev gcm_yansit(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
-    değişken a: sabitsüre<dtam64> =((x&0x5555555555555555)<<1)^((x>>1)&0x5555555555555555);
-    değişken b: sabitsüre<dtam64> =((a&0x3333333333333333)<<2)^((a>>2)&0x3333333333333333);
-    ver ((b&0x0f0f0f0f0f0f0f0f)<<4)^((b>>4)&0x0f0f0f0f0f0f0f0f);
-}
-işlev gcm_yari(b: Dizi<sabitsüre<dtam8>>,i: tam32,n: tam32) -> sabitsüre<dtam64> {
-    değişken x: sabitsüre<dtam64> =sabitsüre_olustur(0 olarak dtam64);
-    değişken j: tam32=0;
-    iken j<8 ve i+j<n {
-        x=x|((b[i+j] olarak sabitsüre<dtam64>)<<(8*j));
-        j=j+1;
-    }
-    ver gcm_yansit(x);
-}
-işlev gcm_boy(n: tam32) -> sabitsüre<dtam64> {
-    değişken x: dtam64=(n olarak dtam64)<<3;
-    ver gcm_yansit(sabitsüre_olustur((x<<56)|((x&0xff00)<<40)|((x&0xff0000)<<24)));
-}
-işlev gcm_ozet(g: &TlsGcm,aad: Dizi<sabitsüre<dtam8>>,c: Dizi<sabitsüre<dtam8>>,n: tam32) -> GcmCift {
-    değişken h: GcmCift=GcmCift {
-        a:gcm_yansit((g.h[0] olarak sabitsüre<dtam64>)|((g.h[1] olarak sabitsüre<dtam64>)<<32)),
-        b:gcm_yansit((g.h[2] olarak sabitsüre<dtam64>)|((g.h[3] olarak sabitsüre<dtam64>)<<32))};
-    değişken y: GcmCift=gcm_adim(GcmCift {a:gcm_yari(aad,0,5),b:sabitsüre_olustur(0 olarak dtam64)},h);
-    değişken i: tam32=0;
-    iken i<n {
-        y.a=y.a^gcm_yari(c,i,n);
-        y.b=y.b^gcm_yari(c,i+8,n);
-        y=gcm_adim(y,h);
-        i=i+16;
-    }
-    y.a=y.a^gcm_boy(5); y.b=y.b^gcm_boy(n);
-    ver gcm_adim(y,h);
-}
-
-işlev gcm_veri(g: &TlsGcm,iv: Dizi<sabitsüre<dtam32>>,b: Dizi<sabitsüre<dtam8>>,n: tam32) -> Dizi<sabitsüre<dtam8>> {
-    değişken w: Dizi<sabitsüre<dtam32>> =sifre_sifir32(16);
-    değişken d: Dizi<sabitsüre<dtam8>> =dizi_olustur(n+16);
-    değişken i: tam32=0;
-    iken i<n {
-        değişken j: tam32=0;
-        iken j<4 {
-            w[4*j]=iv[0]; w[4*j+1]=iv[1]; w[4*j+2]=iv[2];
-            // TLS kaydı en çok 1040 blok, ilk sayaç 2.
-            değişken x: dtam32=(2+i/16+j) olarak dtam32;
-            w[4*j+3]=sabitsüre_olustur((x<<24)|((x&0xff00)<<8));
-            j=j+1;
-        }
-        aes_ctr_dort(g.tur,w);
-        j=0;
-        iken j<64 ve i+j<n {
-            dizi_ekle(d,b[i+j]^((w[j/4]>>(8*(j%4))) olarak sabitsüre<dtam8>));
-            j=j+1;
-        }
-        i=i+64;
-    }
-    kripto_sil32(w);
-    ver d;
-}
+genel işlev tls_gcm_sil(g: &TlsGcm) { aes_cizelge_sil(&g.tur); aes_sil64(g.h); }
 
 genel işlev tls_gcm(g: &TlsGcm,nonce: Dizi<sabitsüre<dtam8>>,aad: Dizi<sabitsüre<dtam8>>,
                     b: Dizi<sabitsüre<dtam8>>,coz: mantıksal) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
@@ -127,26 +22,17 @@ genel işlev tls_gcm(g: &TlsGcm,nonce: Dizi<sabitsüre<dtam8>>,aad: Dizi<sabits�
     eğer dizi_boyut(g.h)!=4 veya dizi_boyut(nonce)!=12 veya dizi_boyut(aad)!=5 veya n<0 veya n>16624 {
         ver hata("TLS GCM boyutu");
     }
-    değişken iv: Dizi<sabitsüre<dtam32>> =kripto_le(nonce,0,3);
-    değişken maske: Dizi<sabitsüre<dtam32>> =[iv[0],iv[1],iv[2],sabitsüre_olustur(0x01000000 olarak dtam32)];
-    aes_ctr_blok(g.tur,maske);
+    değişken a: Dizi<sabitsüre<dtam64>> =gcm_alan();
+    gcm_sayac_kur(&g.tur,g.h,a,nonce);
     değişken c: Dizi<sabitsüre<dtam8>> =b;
-    eğer değil coz { c=gcm_veri(g,iv,b,n); }
-    değişken y: GcmCift=gcm_ozet(g,aad,c,n);
-    değişken fark: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);
-    değişken i: tam32=0;
-    değişken t: sabitsüre<dtam64> =gcm_yansit(y.a);
-    iken i<16 {
-        eğer i==8 { t=gcm_yansit(y.b); }
-        değişken e: sabitsüre<dtam8> =((t olarak sabitsüre<dtam32>) olarak sabitsüre<dtam8>)
-            ^((maske[i/4]>>(8*(i%4))) olarak sabitsüre<dtam8>);
-        eğer coz { fark=fark|(e^c[n+i]); } değilse { dizi_ekle(c,e); }
-        t=t>>8; i=i+1;
-    }
-    kripto_sil32(maske);
+    eğer değil coz { c=gcm_akis(&g.tur,a,b,n,n+16); }
+    gcm_kat(g.h,a,aad,5);
+    gcm_kat(g.h,a,c,n);
+    gcm_boy(g.h,a,5,n);
+    değişken gecerli: mantıksal=ifşa(gcm_etiket(a,c,n,coz))==0;
     // Tüm etiket doğrulanmadan açık veri üretme.
-    eğer ifşa(fark)!=0 { kripto_sil32(iv); ver hata("AES-GCM etiket doğrulanamadı"); }
-    eğer coz { c=gcm_veri(g,iv,b,n); }
-    kripto_sil32(iv);
+    eğer coz ve gecerli { c=gcm_akis(&g.tur,a,b,n,n); }
+    aes_sil64(a);
+    eğer değil gecerli { ver hata("AES-GCM etiket doğrulanamadı"); }
     ver tamam(c);
 }

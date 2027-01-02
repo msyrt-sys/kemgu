@@ -1,5 +1,5 @@
 
-DALGA33_X86 ?= 9p
+DALGA33_X86 ?= 9p sifreli sifreli_fat
 .PHONY: calistir_dalga33_x86 _calistir_dalga33_x86
 calistir_dalga33_x86:
 	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
@@ -9,4 +9,4 @@ calistir_dalga33_x86:
 	fi
 
 _calistir_dalga33_x86: $(X86_KAHIN_ON)
-	@bash tests/drivers/dalga33_x86.sh "$(DALGA33_X86)"
+	@for s in $(DALGA33_X86); do bash tests/drivers/dalga33_x86.sh "$$s" || exit $$?; done

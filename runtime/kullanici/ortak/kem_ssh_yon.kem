@@ -30,8 +30,12 @@ işlev ssh_yon_bekle(s: &değişken SshOturum,fd: tam64,p: tam64,maske: tam64) -
     kag_bekleme(p,s.fd,1);
     kag_bekleme(p+24,fd,maske);
     kag_bekleme(p+48,0,1);
-    eğer sis_bekle_coklu(p,3,10000)<0 { ver hata("SSH yönlendirme beklemesi kesildi."); }
+    değişken sirada: mantıksal=ssh_bekleyen(s);
+    değişken sure: tam64=10000;
+    eğer sirada { sure=0; }
+    eğer sis_bekle_coklu(p,3,sure)<0 { ver hata("SSH yönlendirme beklemesi kesildi."); }
     eğer ssh_yon_kesildi(p+48) { ver tamam(yanlış); }
+    eğer sirada { kag_koy(p,2,1); }   // Kuyruktaki ileti soketteki kapanıştan önce gelmiştir.
     eğer (sis_alan(p,2)&5)==4 { ver hata(SSH_KOPMA); }
     eğer (sis_alan(p+24,2)&5)==4 { ver hata("SSH yerel yönlendirme soketi kapandı."); }
     ver tamam(doğru);
@@ -39,11 +43,13 @@ işlev ssh_yon_bekle(s: &değişken SshOturum,fd: tam64,p: tam64,maske: tam64) -
 
 işlev ssh_yon_kabul(s: &değişken SshOturum,l: tam64,p: tam64) -> sonuç<tam64,metin> {
     iken doğru {
+        değişken nokta: SshBolgeNoktasi=ssh_bolge_isaretle();
+        değişken nesil: tam64=s.kex_nesli;
         eşleş ssh_yon_bekle(s,l,p,1) { hata(e)=>{ver hata(e);} tamam(v)=>{eğer değil v { ver tamam(-1 olarak tam64); }} }
         eğer (sis_alan(p,2)&1)!=0 {
-            eşleş ssh_oku(s,sis_tik()+1200) {
+            eşleş ssh_oku_bir(s,sis_tik()+1200) {
                 hata(e)=>{ver hata(e);}
-                tamam(v)=>{ver hata("SSH yönlendirme öncesi beklenmeyen ileti.");}
+                tamam(v)=>{eğer dizi_boyut(v)>0 { ver hata("SSH yönlendirme öncesi beklenmeyen ileti."); }}
             }
         }
         eğer (sis_alan(p+24,2)&1)!=0 {
@@ -51,6 +57,7 @@ işlev ssh_yon_kabul(s: &değişken SshOturum,l: tam64,p: tam64) -> sonuç<tam64
             eğer fd<0 { ver hata("SSH yerel bağlantı kabul edilemedi."); }
             ver tamam(fd);
         }
+        eğer nesil==s.kex_nesli { ssh_bolge_don(nokta); }
     }
     ver hata("SSH yönlendirme kesildi.");
 }
@@ -64,7 +71,7 @@ işlev ssh_yon_aktar(s: &değişken SshOturum,k: &değişken SshKanal,fd: tam64,
         değişken nokta: SshBolgeNoktasi=ssh_bolge_isaretle();
         değişken nesil: tam64=s.kex_nesli;
         eğer (sis_alan(p,2)&1)!=0 {
-            eşleş ssh_kanal_olay(s,k,sis_tik()+1200) {
+            eşleş ssh_kanal_olay_hazir(s,k) {
                 hata(e)=>{ver hata(e);}
                 tamam(o)=>{
                     eğer o.tur==97 { ver tamam(0 olarak tam64); }

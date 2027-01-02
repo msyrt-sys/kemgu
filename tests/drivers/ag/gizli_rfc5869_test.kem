@@ -3,10 +3,9 @@ kullan drivers::kripto::gizli_kdf::{ kripto_hkdf, kripto_esit_sabit };
 kullan drivers::kripto::ozet::{ kripto_sha256 };
 kullan tests::drivers::gizli::vektor::{ vektor, ayni };
 kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar };
-kullan stdlib::kripto::karma::{ hmac_sha256 };
 
 işlev dene(t: metin, g: metin, b: metin, n: tam32, ara: metin, son: metin) -> mantıksal {
-    eğer değil ayni(hkdf_sha256_cikar(hmac_sha256,vektor(t),vektor(g)),vektor(ara)) { ver yanlış; }
+    eğer değil ayni(hkdf_sha256_cikar(vektor(t),vektor(g)),vektor(ara)) { ver yanlış; }
     eşleş kripto_hkdf(vektor(t),vektor(g),vektor(b),n) {
         hata(e)=>{ver yanlış;}
         tamam(x)=>{ver ayni(x,vektor(son));}

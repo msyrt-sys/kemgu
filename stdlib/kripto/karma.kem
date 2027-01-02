@@ -5,10 +5,11 @@
 // BLAKE3 ayrı modüldedir: stdlib/kripto/blake3.kem. SIMD yok.
 //
 // Tasarım:
-//   - K round constants ve H0 initial values PUBLIC (standardize, RFC 6234)
-//   - Working state ve message schedule W[64] sabitsüre<dtam32>
-//   - ROTR ve mantıksal opsler tüm dallar sabit (zaten Sabitsüre Spec V1)
-//   - Round indeksi `i` PUBLIC (sayim icin), K[i] erisimi PUBLIC indeks (CT-OK)
+//   - Turlar açılmıştır, tur sabitleri kodun içindedir. sha256_K ve sha256_H0
+//     aynı değerleri dizi olarak verir.
+//   - Zincir değeri ve ileti çizelgesi sabitsüre<dtam32>. Çizelge 64 sözcük
+//     değil, yuvarlanan 16 sözcüktür.
+//   - Dal ve indis yalnız boylara bağlıdır. Boylar gizli sayılmaz.
 //
 // Niye sabit-süre SHA?
 //   - HMAC anahtarinin XOR-padding'i kendisi sabit, ama icerideki SHA
@@ -16,11 +17,6 @@
 //   - Brumley & Tuveri 2011: ECDSA `k` SHA-truncate path'ten leak.
 //
 // Bu dosya saf KEMGU. `--check` ile dogrulanir.
-//
-// Sinirlamalar (V1):
-//   - Bu modul standalone — kripto.kem'deki primitif'leri yeniden tanimlar
-//     (import sistemi henuz yok; CLAUDE.md tek-dosya derleme).
-//   - Sadece 1-blok SHA-256 demo; tam streaming API V2'de.
 
 // =============================================================================
 // İçsel CT yardımcıları (kripto.kem ile çakışmasın diye _karma_ önekli)
@@ -72,7 +68,8 @@ işlev _karma_ch(x: sabitsüre<dtam32>, y: sabitsüre<dtam32>, z: sabitsüre<dta
 
 // SHA-256 Maj (majority): (x & y) ^ (x & z) ^ (y & z) — also branchless
 işlev _karma_maj(x: sabitsüre<dtam32>, y: sabitsüre<dtam32>, z: sabitsüre<dtam32>) -> sabitsüre<dtam32> {
-    ver (x & y) ^ (x & z) ^ (y & z);
+    // x ^ y sonraki turda y ^ z olarak yinelenir, derleyici bir kez hesaplar.
+    ver y ^ ((x ^ y) & (y ^ z));
 }
 
 // =============================================================================
@@ -115,89 +112,274 @@ işlev sha256_H0() -> Dizi<dtam32> {
 // SHA-256 Tek Blok Sıkıştırma (512-bit blok = 16 dtam32 = 64 bayt)
 // =============================================================================
 //
-// State (a..h) 8 dtam32 — sabitsüre, içerikleri gizli (hash intermediate)
-// Block (M[0..15]) — sabitsüre, çünkü gizli mesajdan geliyor
-// Schedule W[0..63] — sabitsüre, türevsel
-//
-// Bu fonksiyon FIPS 180-4 §6.2.2 algoritması. CT discipline:
-//   - Tüm aritmetik (+ - * & | ^ >>) sabit-süre opcode'lar
-//   - Hiç dallanma yok (rounds for-loop public counter)
-//   - K[i] erişimi public i ile — CT002 ihlali değil
+// FIPS 180-4 §6.2.2. Turlar açılmıştır: çalışma değişkenleri kaydırılmaz, her
+// turda adları döner. Çizelge 64 sözcük değil, son 16 sözcüktür (w0..w15) ve
+// yerellerde durur. K sabitleri sha256_K ile aynıdır, satırların içindedir.
+// Dal yok, tablo yok. Gizli değer indis olmaz.
+
+// Zincir değeri. Dizi değil yapı: bloklar arasında sınır denetimi ve tek tek yazma olmaz.
+yapı Sha256Zincir {
+    a: sabitsüre<dtam32>; b: sabitsüre<dtam32>; c: sabitsüre<dtam32>; d: sabitsüre<dtam32>;
+    e: sabitsüre<dtam32>; f: sabitsüre<dtam32>; g: sabitsüre<dtam32>; h: sabitsüre<dtam32>;
+}
+
+işlev sha256_turlar(s: &değişken Sha256Zincir, blok_w: Dizi<sabitsüre<dtam32>>) {
+    // Önce en büyük indis: kalan sınır denetimleri ondan çıkar.
+    değişken w15: sabitsüre<dtam32> = blok_w[15];
+    değişken w14: sabitsüre<dtam32> = blok_w[14];
+    değişken w13: sabitsüre<dtam32> = blok_w[13];
+    değişken w12: sabitsüre<dtam32> = blok_w[12];
+    değişken w11: sabitsüre<dtam32> = blok_w[11];
+    değişken w10: sabitsüre<dtam32> = blok_w[10];
+    değişken w9: sabitsüre<dtam32> = blok_w[9];
+    değişken w8: sabitsüre<dtam32> = blok_w[8];
+    değişken w7: sabitsüre<dtam32> = blok_w[7];
+    değişken w6: sabitsüre<dtam32> = blok_w[6];
+    değişken w5: sabitsüre<dtam32> = blok_w[5];
+    değişken w4: sabitsüre<dtam32> = blok_w[4];
+    değişken w3: sabitsüre<dtam32> = blok_w[3];
+    değişken w2: sabitsüre<dtam32> = blok_w[2];
+    değişken w1: sabitsüre<dtam32> = blok_w[1];
+    değişken w0: sabitsüre<dtam32> = blok_w[0];
+    değişken h: sabitsüre<dtam32> = s.h;
+    değişken g: sabitsüre<dtam32> = s.g;
+    değişken f: sabitsüre<dtam32> = s.f;
+    değişken e: sabitsüre<dtam32> = s.e;
+    değişken d: sabitsüre<dtam32> = s.d;
+    değişken c: sabitsüre<dtam32> = s.c;
+    değişken b: sabitsüre<dtam32> = s.b;
+    değişken a: sabitsüre<dtam32> = s.a;
+    değişken t: sabitsüre<dtam32> = a;
+
+    t = h + _karma_sigma1(e) + _karma_ch(e, f, g) + 0x428A2F98 + w0; d = d + t; h = t + _karma_sigma0(a) + _karma_maj(a, b, c);
+    t = g + _karma_sigma1(d) + _karma_ch(d, e, f) + 0x71374491 + w1; c = c + t; g = t + _karma_sigma0(h) + _karma_maj(h, a, b);
+    t = f + _karma_sigma1(c) + _karma_ch(c, d, e) + 0xB5C0FBCF + w2; b = b + t; f = t + _karma_sigma0(g) + _karma_maj(g, h, a);
+    t = e + _karma_sigma1(b) + _karma_ch(b, c, d) + 0xE9B5DBA5 + w3; a = a + t; e = t + _karma_sigma0(f) + _karma_maj(f, g, h);
+    t = d + _karma_sigma1(a) + _karma_ch(a, b, c) + 0x3956C25B + w4; h = h + t; d = t + _karma_sigma0(e) + _karma_maj(e, f, g);
+    t = c + _karma_sigma1(h) + _karma_ch(h, a, b) + 0x59F111F1 + w5; g = g + t; c = t + _karma_sigma0(d) + _karma_maj(d, e, f);
+    t = b + _karma_sigma1(g) + _karma_ch(g, h, a) + 0x923F82A4 + w6; f = f + t; b = t + _karma_sigma0(c) + _karma_maj(c, d, e);
+    t = a + _karma_sigma1(f) + _karma_ch(f, g, h) + 0xAB1C5ED5 + w7; e = e + t; a = t + _karma_sigma0(b) + _karma_maj(b, c, d);
+    t = h + _karma_sigma1(e) + _karma_ch(e, f, g) + 0xD807AA98 + w8; d = d + t; h = t + _karma_sigma0(a) + _karma_maj(a, b, c);
+    t = g + _karma_sigma1(d) + _karma_ch(d, e, f) + 0x12835B01 + w9; c = c + t; g = t + _karma_sigma0(h) + _karma_maj(h, a, b);
+    t = f + _karma_sigma1(c) + _karma_ch(c, d, e) + 0x243185BE + w10; b = b + t; f = t + _karma_sigma0(g) + _karma_maj(g, h, a);
+    t = e + _karma_sigma1(b) + _karma_ch(b, c, d) + 0x550C7DC3 + w11; a = a + t; e = t + _karma_sigma0(f) + _karma_maj(f, g, h);
+    t = d + _karma_sigma1(a) + _karma_ch(a, b, c) + 0x72BE5D74 + w12; h = h + t; d = t + _karma_sigma0(e) + _karma_maj(e, f, g);
+    t = c + _karma_sigma1(h) + _karma_ch(h, a, b) + 0x80DEB1FE + w13; g = g + t; c = t + _karma_sigma0(d) + _karma_maj(d, e, f);
+    t = b + _karma_sigma1(g) + _karma_ch(g, h, a) + 0x9BDC06A7 + w14; f = f + t; b = t + _karma_sigma0(c) + _karma_maj(c, d, e);
+    t = a + _karma_sigma1(f) + _karma_ch(f, g, h) + 0xC19BF174 + w15; e = e + t; a = t + _karma_sigma0(b) + _karma_maj(b, c, d);
+
+    w0 = w0 + _karma_sigma0_low(w1) + w9 + _karma_sigma1_low(w14); t = h + _karma_sigma1(e) + _karma_ch(e, f, g) + 0xE49B69C1 + w0; d = d + t; h = t + _karma_sigma0(a) + _karma_maj(a, b, c);
+    w1 = w1 + _karma_sigma0_low(w2) + w10 + _karma_sigma1_low(w15); t = g + _karma_sigma1(d) + _karma_ch(d, e, f) + 0xEFBE4786 + w1; c = c + t; g = t + _karma_sigma0(h) + _karma_maj(h, a, b);
+    w2 = w2 + _karma_sigma0_low(w3) + w11 + _karma_sigma1_low(w0); t = f + _karma_sigma1(c) + _karma_ch(c, d, e) + 0x0FC19DC6 + w2; b = b + t; f = t + _karma_sigma0(g) + _karma_maj(g, h, a);
+    w3 = w3 + _karma_sigma0_low(w4) + w12 + _karma_sigma1_low(w1); t = e + _karma_sigma1(b) + _karma_ch(b, c, d) + 0x240CA1CC + w3; a = a + t; e = t + _karma_sigma0(f) + _karma_maj(f, g, h);
+    w4 = w4 + _karma_sigma0_low(w5) + w13 + _karma_sigma1_low(w2); t = d + _karma_sigma1(a) + _karma_ch(a, b, c) + 0x2DE92C6F + w4; h = h + t; d = t + _karma_sigma0(e) + _karma_maj(e, f, g);
+    w5 = w5 + _karma_sigma0_low(w6) + w14 + _karma_sigma1_low(w3); t = c + _karma_sigma1(h) + _karma_ch(h, a, b) + 0x4A7484AA + w5; g = g + t; c = t + _karma_sigma0(d) + _karma_maj(d, e, f);
+    w6 = w6 + _karma_sigma0_low(w7) + w15 + _karma_sigma1_low(w4); t = b + _karma_sigma1(g) + _karma_ch(g, h, a) + 0x5CB0A9DC + w6; f = f + t; b = t + _karma_sigma0(c) + _karma_maj(c, d, e);
+    w7 = w7 + _karma_sigma0_low(w8) + w0 + _karma_sigma1_low(w5); t = a + _karma_sigma1(f) + _karma_ch(f, g, h) + 0x76F988DA + w7; e = e + t; a = t + _karma_sigma0(b) + _karma_maj(b, c, d);
+    w8 = w8 + _karma_sigma0_low(w9) + w1 + _karma_sigma1_low(w6); t = h + _karma_sigma1(e) + _karma_ch(e, f, g) + 0x983E5152 + w8; d = d + t; h = t + _karma_sigma0(a) + _karma_maj(a, b, c);
+    w9 = w9 + _karma_sigma0_low(w10) + w2 + _karma_sigma1_low(w7); t = g + _karma_sigma1(d) + _karma_ch(d, e, f) + 0xA831C66D + w9; c = c + t; g = t + _karma_sigma0(h) + _karma_maj(h, a, b);
+    w10 = w10 + _karma_sigma0_low(w11) + w3 + _karma_sigma1_low(w8); t = f + _karma_sigma1(c) + _karma_ch(c, d, e) + 0xB00327C8 + w10; b = b + t; f = t + _karma_sigma0(g) + _karma_maj(g, h, a);
+    w11 = w11 + _karma_sigma0_low(w12) + w4 + _karma_sigma1_low(w9); t = e + _karma_sigma1(b) + _karma_ch(b, c, d) + 0xBF597FC7 + w11; a = a + t; e = t + _karma_sigma0(f) + _karma_maj(f, g, h);
+    w12 = w12 + _karma_sigma0_low(w13) + w5 + _karma_sigma1_low(w10); t = d + _karma_sigma1(a) + _karma_ch(a, b, c) + 0xC6E00BF3 + w12; h = h + t; d = t + _karma_sigma0(e) + _karma_maj(e, f, g);
+    w13 = w13 + _karma_sigma0_low(w14) + w6 + _karma_sigma1_low(w11); t = c + _karma_sigma1(h) + _karma_ch(h, a, b) + 0xD5A79147 + w13; g = g + t; c = t + _karma_sigma0(d) + _karma_maj(d, e, f);
+    w14 = w14 + _karma_sigma0_low(w15) + w7 + _karma_sigma1_low(w12); t = b + _karma_sigma1(g) + _karma_ch(g, h, a) + 0x06CA6351 + w14; f = f + t; b = t + _karma_sigma0(c) + _karma_maj(c, d, e);
+    w15 = w15 + _karma_sigma0_low(w0) + w8 + _karma_sigma1_low(w13); t = a + _karma_sigma1(f) + _karma_ch(f, g, h) + 0x14292967 + w15; e = e + t; a = t + _karma_sigma0(b) + _karma_maj(b, c, d);
+
+    w0 = w0 + _karma_sigma0_low(w1) + w9 + _karma_sigma1_low(w14); t = h + _karma_sigma1(e) + _karma_ch(e, f, g) + 0x27B70A85 + w0; d = d + t; h = t + _karma_sigma0(a) + _karma_maj(a, b, c);
+    w1 = w1 + _karma_sigma0_low(w2) + w10 + _karma_sigma1_low(w15); t = g + _karma_sigma1(d) + _karma_ch(d, e, f) + 0x2E1B2138 + w1; c = c + t; g = t + _karma_sigma0(h) + _karma_maj(h, a, b);
+    w2 = w2 + _karma_sigma0_low(w3) + w11 + _karma_sigma1_low(w0); t = f + _karma_sigma1(c) + _karma_ch(c, d, e) + 0x4D2C6DFC + w2; b = b + t; f = t + _karma_sigma0(g) + _karma_maj(g, h, a);
+    w3 = w3 + _karma_sigma0_low(w4) + w12 + _karma_sigma1_low(w1); t = e + _karma_sigma1(b) + _karma_ch(b, c, d) + 0x53380D13 + w3; a = a + t; e = t + _karma_sigma0(f) + _karma_maj(f, g, h);
+    w4 = w4 + _karma_sigma0_low(w5) + w13 + _karma_sigma1_low(w2); t = d + _karma_sigma1(a) + _karma_ch(a, b, c) + 0x650A7354 + w4; h = h + t; d = t + _karma_sigma0(e) + _karma_maj(e, f, g);
+    w5 = w5 + _karma_sigma0_low(w6) + w14 + _karma_sigma1_low(w3); t = c + _karma_sigma1(h) + _karma_ch(h, a, b) + 0x766A0ABB + w5; g = g + t; c = t + _karma_sigma0(d) + _karma_maj(d, e, f);
+    w6 = w6 + _karma_sigma0_low(w7) + w15 + _karma_sigma1_low(w4); t = b + _karma_sigma1(g) + _karma_ch(g, h, a) + 0x81C2C92E + w6; f = f + t; b = t + _karma_sigma0(c) + _karma_maj(c, d, e);
+    w7 = w7 + _karma_sigma0_low(w8) + w0 + _karma_sigma1_low(w5); t = a + _karma_sigma1(f) + _karma_ch(f, g, h) + 0x92722C85 + w7; e = e + t; a = t + _karma_sigma0(b) + _karma_maj(b, c, d);
+    w8 = w8 + _karma_sigma0_low(w9) + w1 + _karma_sigma1_low(w6); t = h + _karma_sigma1(e) + _karma_ch(e, f, g) + 0xA2BFE8A1 + w8; d = d + t; h = t + _karma_sigma0(a) + _karma_maj(a, b, c);
+    w9 = w9 + _karma_sigma0_low(w10) + w2 + _karma_sigma1_low(w7); t = g + _karma_sigma1(d) + _karma_ch(d, e, f) + 0xA81A664B + w9; c = c + t; g = t + _karma_sigma0(h) + _karma_maj(h, a, b);
+    w10 = w10 + _karma_sigma0_low(w11) + w3 + _karma_sigma1_low(w8); t = f + _karma_sigma1(c) + _karma_ch(c, d, e) + 0xC24B8B70 + w10; b = b + t; f = t + _karma_sigma0(g) + _karma_maj(g, h, a);
+    w11 = w11 + _karma_sigma0_low(w12) + w4 + _karma_sigma1_low(w9); t = e + _karma_sigma1(b) + _karma_ch(b, c, d) + 0xC76C51A3 + w11; a = a + t; e = t + _karma_sigma0(f) + _karma_maj(f, g, h);
+    w12 = w12 + _karma_sigma0_low(w13) + w5 + _karma_sigma1_low(w10); t = d + _karma_sigma1(a) + _karma_ch(a, b, c) + 0xD192E819 + w12; h = h + t; d = t + _karma_sigma0(e) + _karma_maj(e, f, g);
+    w13 = w13 + _karma_sigma0_low(w14) + w6 + _karma_sigma1_low(w11); t = c + _karma_sigma1(h) + _karma_ch(h, a, b) + 0xD6990624 + w13; g = g + t; c = t + _karma_sigma0(d) + _karma_maj(d, e, f);
+    w14 = w14 + _karma_sigma0_low(w15) + w7 + _karma_sigma1_low(w12); t = b + _karma_sigma1(g) + _karma_ch(g, h, a) + 0xF40E3585 + w14; f = f + t; b = t + _karma_sigma0(c) + _karma_maj(c, d, e);
+    w15 = w15 + _karma_sigma0_low(w0) + w8 + _karma_sigma1_low(w13); t = a + _karma_sigma1(f) + _karma_ch(f, g, h) + 0x106AA070 + w15; e = e + t; a = t + _karma_sigma0(b) + _karma_maj(b, c, d);
+
+    w0 = w0 + _karma_sigma0_low(w1) + w9 + _karma_sigma1_low(w14); t = h + _karma_sigma1(e) + _karma_ch(e, f, g) + 0x19A4C116 + w0; d = d + t; h = t + _karma_sigma0(a) + _karma_maj(a, b, c);
+    w1 = w1 + _karma_sigma0_low(w2) + w10 + _karma_sigma1_low(w15); t = g + _karma_sigma1(d) + _karma_ch(d, e, f) + 0x1E376C08 + w1; c = c + t; g = t + _karma_sigma0(h) + _karma_maj(h, a, b);
+    w2 = w2 + _karma_sigma0_low(w3) + w11 + _karma_sigma1_low(w0); t = f + _karma_sigma1(c) + _karma_ch(c, d, e) + 0x2748774C + w2; b = b + t; f = t + _karma_sigma0(g) + _karma_maj(g, h, a);
+    w3 = w3 + _karma_sigma0_low(w4) + w12 + _karma_sigma1_low(w1); t = e + _karma_sigma1(b) + _karma_ch(b, c, d) + 0x34B0BCB5 + w3; a = a + t; e = t + _karma_sigma0(f) + _karma_maj(f, g, h);
+    w4 = w4 + _karma_sigma0_low(w5) + w13 + _karma_sigma1_low(w2); t = d + _karma_sigma1(a) + _karma_ch(a, b, c) + 0x391C0CB3 + w4; h = h + t; d = t + _karma_sigma0(e) + _karma_maj(e, f, g);
+    w5 = w5 + _karma_sigma0_low(w6) + w14 + _karma_sigma1_low(w3); t = c + _karma_sigma1(h) + _karma_ch(h, a, b) + 0x4ED8AA4A + w5; g = g + t; c = t + _karma_sigma0(d) + _karma_maj(d, e, f);
+    w6 = w6 + _karma_sigma0_low(w7) + w15 + _karma_sigma1_low(w4); t = b + _karma_sigma1(g) + _karma_ch(g, h, a) + 0x5B9CCA4F + w6; f = f + t; b = t + _karma_sigma0(c) + _karma_maj(c, d, e);
+    w7 = w7 + _karma_sigma0_low(w8) + w0 + _karma_sigma1_low(w5); t = a + _karma_sigma1(f) + _karma_ch(f, g, h) + 0x682E6FF3 + w7; e = e + t; a = t + _karma_sigma0(b) + _karma_maj(b, c, d);
+    w8 = w8 + _karma_sigma0_low(w9) + w1 + _karma_sigma1_low(w6); t = h + _karma_sigma1(e) + _karma_ch(e, f, g) + 0x748F82EE + w8; d = d + t; h = t + _karma_sigma0(a) + _karma_maj(a, b, c);
+    w9 = w9 + _karma_sigma0_low(w10) + w2 + _karma_sigma1_low(w7); t = g + _karma_sigma1(d) + _karma_ch(d, e, f) + 0x78A5636F + w9; c = c + t; g = t + _karma_sigma0(h) + _karma_maj(h, a, b);
+    w10 = w10 + _karma_sigma0_low(w11) + w3 + _karma_sigma1_low(w8); t = f + _karma_sigma1(c) + _karma_ch(c, d, e) + 0x84C87814 + w10; b = b + t; f = t + _karma_sigma0(g) + _karma_maj(g, h, a);
+    w11 = w11 + _karma_sigma0_low(w12) + w4 + _karma_sigma1_low(w9); t = e + _karma_sigma1(b) + _karma_ch(b, c, d) + 0x8CC70208 + w11; a = a + t; e = t + _karma_sigma0(f) + _karma_maj(f, g, h);
+    w12 = w12 + _karma_sigma0_low(w13) + w5 + _karma_sigma1_low(w10); t = d + _karma_sigma1(a) + _karma_ch(a, b, c) + 0x90BEFFFA + w12; h = h + t; d = t + _karma_sigma0(e) + _karma_maj(e, f, g);
+    w13 = w13 + _karma_sigma0_low(w14) + w6 + _karma_sigma1_low(w11); t = c + _karma_sigma1(h) + _karma_ch(h, a, b) + 0xA4506CEB + w13; g = g + t; c = t + _karma_sigma0(d) + _karma_maj(d, e, f);
+    w14 = w14 + _karma_sigma0_low(w15) + w7 + _karma_sigma1_low(w12); t = b + _karma_sigma1(g) + _karma_ch(g, h, a) + 0xBEF9A3F7 + w14; f = f + t; b = t + _karma_sigma0(c) + _karma_maj(c, d, e);
+    w15 = w15 + _karma_sigma0_low(w0) + w8 + _karma_sigma1_low(w13); t = a + _karma_sigma1(f) + _karma_ch(f, g, h) + 0xC67178F2 + w15; e = e + t; a = t + _karma_sigma0(b) + _karma_maj(b, c, d);
+
+    s.h = s.h + h;
+    s.g = s.g + g;
+    s.f = s.f + f;
+    s.e = s.e + e;
+    s.d = s.d + d;
+    s.c = s.c + c;
+    s.b = s.b + b;
+    s.a = s.a + a;
+}
+
+işlev sha256_zincir(d: Dizi<sabitsüre<dtam32>>) -> Sha256Zincir {
+    ver Sha256Zincir { a: d[0], b: d[1], c: d[2], d: d[3], e: d[4], f: d[5], g: d[6], h: d[7] };
+}
 
 işlev sha256_blok_sikistir(
     state: Dizi<sabitsüre<dtam32>>,
     blok_w: Dizi<sabitsüre<dtam32>>
 ) -> tam32 {
-    değişken W = sha256_calisma();
-    // İlk 16 kelime blok'tan kopyalanır (W[0..15] = blok_w[0..15])
-    değişken i: tam32 = 0;
-    iken i < 16 {
-        W[i] = blok_w[i];
-        i = i + 1;
-    }
-
-    ver sha256_turlar(state, W, sha256_K());
-}
-
-// İlk 16 sözcük her blokta tümüyle yazılır. Kalan 48 sözcük onlardan türetilir.
-işlev sha256_calisma() -> Dizi<sabitsüre<dtam32>> {
-    değişken w: Dizi<sabitsüre<dtam32>> = dizi_olustur(64);
-    değişken i = 0;
-    iken i < 64 {
-        dizi_ekle(w, sabitsüre_olustur(0 olarak dtam32));
-        i = i + 1;
-    }
-    ver w;
-}
-
-işlev sha256_turlar(state: Dizi<sabitsüre<dtam32>>, W: Dizi<sabitsüre<dtam32>>,
-        K: Dizi<dtam32>) -> tam32 {
-    // W[16..63] = σ1(W[i-2]) + W[i-7] + σ0(W[i-15]) + W[i-16]
-    değişken i = 16;
-    iken i < 64 {
-        değişken s1: sabitsüre<dtam32> = _karma_sigma1_low(W[i - 2]);
-        değişken s0: sabitsüre<dtam32> = _karma_sigma0_low(W[i - 15]);
-        W[i] = s1 + W[i - 7] + s0 + W[i - 16];
-        i = i + 1;
-    }
-
-    // Working variables a..h
-    değişken a: sabitsüre<dtam32> = state[0];
-    değişken b: sabitsüre<dtam32> = state[1];
-    değişken c: sabitsüre<dtam32> = state[2];
-    değişken d: sabitsüre<dtam32> = state[3];
-    değişken e: sabitsüre<dtam32> = state[4];
-    değişken f: sabitsüre<dtam32> = state[5];
-    değişken g: sabitsüre<dtam32> = state[6];
-    değişken h: sabitsüre<dtam32> = state[7];
-
-    // 64 rounds
-    i = 0;
-    iken i < 64 {
-        değişken T1: sabitsüre<dtam32> = h + _karma_sigma1(e) + _karma_ch(e, f, g) + K[i] + W[i];
-        değişken T2: sabitsüre<dtam32> = _karma_sigma0(a) + _karma_maj(a, b, c);
-        h = g;
-        g = f;
-        f = e;
-        e = d + T1;
-        d = c;
-        c = b;
-        b = a;
-        a = T1 + T2;
-        i = i + 1;
-    }
-
-    // Update state — H[i] = H[i] + a..h
-    state[0] = state[0] + a;
-    state[1] = state[1] + b;
-    state[2] = state[2] + c;
-    state[3] = state[3] + d;
-    state[4] = state[4] + e;
-    state[5] = state[5] + f;
-    state[6] = state[6] + g;
-    state[7] = state[7] + h;
-
+    değişken s: Sha256Zincir = sha256_zincir(state);
+    sha256_turlar(&değişken s, blok_w);
+    state[0] = s.a; state[1] = s.b; state[2] = s.c; state[3] = s.d;
+    state[4] = s.e; state[5] = s.f; state[6] = s.g; state[7] = s.h;
     ver 0;
+}
+
+// =============================================================================
+// Parça parça SHA-256
+// =============================================================================
+//
+// Girdi kopyalanmaz, baytlar doğrudan blok sözcüklerine toplanır. Parçaların
+// nereden bölündüğü özeti değiştirmez. Yapının kopyası aynı bloğu paylaşır: bir
+// özet tek değişkende yürütülür.
+
+genel yapı Sha256 {
+    zincir: Sha256Zincir;
+    // Dolmakta olan blok, büyük uçlu. Yarım sözcüğün baytları altta birikir.
+    blok: Dizi<sabitsüre<dtam32>>;
+    boy: tam64;
+}
+
+işlev sha256_ilk() -> Sha256Zincir {
+    // sha256_H0 ile aynı. Sıfırla karıştırmak açık sabiti gizli türe taşır.
+    değişken z: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
+    ver Sha256Zincir {
+        a: z ^ 0x6A09E667, b: z ^ 0xBB67AE85, c: z ^ 0x3C6EF372, d: z ^ 0xA54FF53A,
+        e: z ^ 0x510E527F, f: z ^ 0x9B05688C, g: z ^ 0x1F83D9AB, h: z ^ 0x5BE0CD19,
+    };
+}
+
+işlev sha256_bos_blok() -> Dizi<sabitsüre<dtam32>> {
+    değişken z: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
+    ver [z, z, z, z, z, z, z, z, z, z, z, z, z, z, z, z];
+}
+
+işlev sha256_sifirla(d: Dizi<sabitsüre<dtam32>>) {
+    değişken z: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
+    değişken i = 0;
+    iken i < dizi_boyut(d) { d[i] = z; i = i + 1; }
+}
+
+genel işlev sha256_yeni() -> Sha256 {
+    ver Sha256 { zincir: sha256_ilk(), blok: sha256_bos_blok(), boy: 0 };
+}
+
+// veri[bas .. bas+n) aralığını özete kat.
+genel işlev sha256_ekle(c: &değişken Sha256, veri: Dizi<sabitsüre<dtam8>>, bas: tam32, n: tam32) {
+    değişken w: Dizi<sabitsüre<dtam32>> = c.blok;
+    değişken i: tam32 = bas;
+    değişken kalan: tam32 = n;
+    değişken j: tam32 = (c.boy % 64) olarak tam32;
+    eğer n <= 0 { ver; }
+    c.boy = c.boy + (n olarak tam64);
+    iken kalan > 0 {
+        eğer j % 4 == 0 {
+            // Tam sözcükler. Koşul dört baytın sınırını birlikte kanıtlar: derleyici dört
+            // ayrı denetim yerine bir sözcük okur. Kanıtlanamayan uç bayt bayt aşağıda kalır.
+            j = j / 4;
+            iken j < 16 ve kalan >= 4 ve i >= 0 ve i < 2147483000 ve i + 4 <= dizi_boyut(veri) {
+                w[j] = ((veri[i] olarak sabitsüre<dtam32>) << 24) | ((veri[i + 1] olarak sabitsüre<dtam32>) << 16)
+                    | ((veri[i + 2] olarak sabitsüre<dtam32>) << 8) | (veri[i + 3] olarak sabitsüre<dtam32>);
+                i = i + 4;
+                kalan = kalan - 4;
+                j = j + 1;
+            }
+            j = j * 4;
+        }
+        eğer j < 64 ve kalan > 0 {
+            değişken v: sabitsüre<dtam32> = veri[i] olarak sabitsüre<dtam32>;
+            eğer j % 4 > 0 { v = v | (w[j / 4] << 8); }
+            w[j / 4] = v;
+            i = i + 1;
+            kalan = kalan - 1;
+            j = j + 1;
+        }
+        eğer j == 64 {
+            sha256_turlar(&değişken c.zincir, w);
+            j = 0;
+        }
+    }
+}
+
+// Aynı iş, açık baytlarla (ör. tel üstünden gelen paket). Kopya ve dönüştürme gerektirmez.
+genel işlev sha256_ekle_acik(c: &değişken Sha256, veri: Dizi<dtam8>, bas: tam32, n: tam32) {
+    değişken w: Dizi<sabitsüre<dtam32>> = c.blok;
+    değişken z: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
+    değişken i: tam32 = bas;
+    değişken kalan: tam32 = n;
+    değişken j: tam32 = (c.boy % 64) olarak tam32;
+    eğer n <= 0 { ver; }
+    c.boy = c.boy + (n olarak tam64);
+    iken kalan > 0 {
+        eğer j % 4 == 0 {
+            // Tam sözcükler. Koşul dört baytın sınırını birlikte kanıtlar: derleyici dört
+            // ayrı denetim yerine bir sözcük okur. Kanıtlanamayan uç bayt bayt aşağıda kalır.
+            j = j / 4;
+            iken j < 16 ve kalan >= 4 ve i >= 0 ve i < 2147483000 ve i + 4 <= dizi_boyut(veri) {
+                w[j] = z ^ (((veri[i] olarak dtam32) << 24) | ((veri[i + 1] olarak dtam32) << 16)
+                    | ((veri[i + 2] olarak dtam32) << 8) | (veri[i + 3] olarak dtam32));
+                i = i + 4;
+                kalan = kalan - 4;
+                j = j + 1;
+            }
+            j = j * 4;
+        }
+        eğer j < 64 ve kalan > 0 {
+            değişken v: sabitsüre<dtam32> = z ^ (veri[i] olarak dtam32);
+            eğer j % 4 > 0 { v = v | (w[j / 4] << 8); }
+            w[j / 4] = v;
+            i = i + 1;
+            kalan = kalan - 1;
+            j = j + 1;
+        }
+        eğer j == 64 {
+            sha256_turlar(&değişken c.zincir, w);
+            j = 0;
+        }
+    }
+}
+
+// Dolguyu yaz ve özeti ver: sekiz büyük uçlu sözcük. Çalışma bloğu silinir, c'ye artık ileti katılmaz.
+genel işlev sha256_bitir(c: &değişken Sha256) -> Dizi<sabitsüre<dtam32>> {
+    değişken w: Dizi<sabitsüre<dtam32>> = c.blok;
+    değişken z: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
+    değişken j: tam32 = ((c.boy % 64) olarak tam32) / 4;
+    değişken r: tam32 = (c.boy % 4) olarak tam32;
+    değişken v: sabitsüre<dtam32> = z;
+    eğer r > 0 { v = w[j]; }
+    w[j] = ((v << 8) | 0x80) << (24 - 8 * r);
+    j = j + 1;
+    eğer j > 14 {
+        iken j < 16 { w[j] = z; j = j + 1; }
+        sha256_turlar(&değişken c.zincir, w);
+        j = 0;
+    }
+    iken j < 14 { w[j] = z; j = j + 1; }
+    değişken bit: dtam64 = (c.boy olarak dtam64) * 8;
+    w[14] = z ^ ((bit >> 32) olarak dtam32);
+    w[15] = z ^ (bit olarak dtam32);
+    sha256_turlar(&değişken c.zincir, w);
+    sha256_sifirla(w);
+    ver [c.zincir.a, c.zincir.b, c.zincir.c, c.zincir.d, c.zincir.e, c.zincir.f, c.zincir.g, c.zincir.h];
 }
 
 // HMAC-SHA256 Placeholder — RFC 2104, V2'de tam impl.
@@ -226,145 +408,98 @@ işlev hmac_pad_uret(
 }
 
 // =============================================================================
-// D-XXX (Tur 23a) — Çok-bloklu SHA-256 + HMAC-SHA256 (RFC 2104)
+// Tek çağrılık SHA-256 ve HMAC-SHA256 (RFC 2104)
 // =============================================================================
-//
-// sha256_bayt: FIPS 180-4 §5.1 dolgusu (n bayt + 0x80 + sıfırlar + 8-baytlık
-// BÜYÜK-UÇ bit uzunluğu; toplam 64'ün katı). Her 64-baytlık
-// blok için 16 kelime BÜYÜK-UÇ kurulur (w = b0<<24 | b1<<16 | b2<<8 | b3) ve
-// sha256_turlar çağrılır. Durum sha256_H0()'dan başlar; 8 kelimelik
-// durum döner.
-//
-// hmac_sha256: RFC 2104, blok 64 bayt. anahtar > 64 ise önce sha256_bayt ile
-// özetlenir (özetin 32 baytı büyük-uç), sonra 64'e sıfırla doldurulur. İç ped
-// K ⊕ ipad(0x36), dış ped K ⊕ opad(0x5C). ic = ped || mesaj → sha256_bayt(ic,64+mn);
-// dis = ped || iç özet (32 bayt büyük-uç) → sha256_bayt(dis,96).
 
+// veri'nin ilk n baytının özeti: sekiz büyük uçlu sözcük.
 genel işlev sha256_bayt(veri: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> {
-    // Tam blokları doğrudan oku. Yalnız son bir veya iki bloğu doldur.
-    değişken tam = n / 64;
-    değişken kalan = n % 64;
-    değişken boy = 64;
-    eğer kalan >= 56 { boy = 128; }
-    değişken son: Dizi<sabitsüre<dtam8>> = dizi_olustur(boy);
+    değişken c: Sha256 = sha256_yeni();
+    sha256_ekle(&değişken c, veri, 0, n);
+    ver sha256_bitir(&değişken c);
+}
+
+// Anahtarın iki dolgu bloğu işlenmiş hâli. Anahtar başına bir kez kurulur,
+// her iletide iki sıkıştırma ve anahtar açılımı kazandırır. Anahtar kadar
+// gizlidir: dizide durur ki yapı kopyaları onu yığına dağıtmasın.
+genel yapı HmacSha256 {
+    // 0..7 iç, 8..15 dış özetin zincir değeri.
+    durum: Dizi<sabitsüre<dtam32>>;
+}
+
+genel işlev hmac_sha256_bos() -> HmacSha256 {
+    ver HmacSha256 { durum: [] };
+}
+
+işlev hmac_dolgu(durum: Dizi<sabitsüre<dtam32>>, yer: tam32, k: Dizi<sabitsüre<dtam32>>) {
+    değişken s: Sha256Zincir = sha256_ilk();
+    sha256_turlar(&değişken s, k);
+    durum[yer] = s.a; durum[yer + 1] = s.b; durum[yer + 2] = s.c; durum[yer + 3] = s.d;
+    durum[yer + 4] = s.e; durum[yer + 5] = s.f; durum[yer + 6] = s.g; durum[yer + 7] = s.h;
+    s = sha256_ilk();
+}
+
+genel işlev hmac_sha256_kur(anahtar: Dizi<sabitsüre<dtam8>>, an: tam32) -> HmacSha256 {
+    değişken k: Dizi<sabitsüre<dtam32>> = sha256_bos_blok();
     değişken i = 0;
-    iken i < kalan {
-        dizi_ekle(son, veri[tam * 64 + i]);
-        i = i + 1;
-    }
-    dizi_ekle(son, sabitsüre_olustur(128 olarak dtam8));
-    iken dizi_boyut(son) < boy - 8 {
-        dizi_ekle(son, sabitsüre_olustur(0 olarak dtam8));
-    }
-    // 8 bayt BÜYÜK-UÇ bit uzunluğu (n*8; üst 32 bit 0 yeter)
-    değişken bit_uz: dtam32 = (n olarak dtam32) * 8;
-    dizi_ekle(son, sabitsüre_olustur(0 olarak dtam8));
-    dizi_ekle(son, sabitsüre_olustur(0 olarak dtam8));
-    dizi_ekle(son, sabitsüre_olustur(0 olarak dtam8));
-    dizi_ekle(son, sabitsüre_olustur(0 olarak dtam8));
-    dizi_ekle(son, sabitsüre_olustur(((bit_uz >> 24) & 255) olarak dtam8));
-    dizi_ekle(son, sabitsüre_olustur(((bit_uz >> 16) & 255) olarak dtam8));
-    dizi_ekle(son, sabitsüre_olustur(((bit_uz >> 8) & 255) olarak dtam8));
-    dizi_ekle(son, sabitsüre_olustur((bit_uz & 255) olarak dtam8));
-
-    // Başlangıç durumu (FIPS 180-4 H0)
-    değişken H: Dizi<dtam32> = sha256_H0();
-    değişken state: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur(H[0]), sabitsüre_olustur(H[1]),
-        sabitsüre_olustur(H[2]), sabitsüre_olustur(H[3]),
-        sabitsüre_olustur(H[4]), sabitsüre_olustur(H[5]),
-        sabitsüre_olustur(H[6]), sabitsüre_olustur(H[7])
-    ];
-
-    // Her 64-baytlık bloğu sıkıştır
-    değişken K = sha256_K();
-    değişken W = sha256_calisma();
-    değişken blok_sayisi = tam + boy / 64;
-    değişken b: tam32 = 0;
-    iken b < blok_sayisi {
-        değişken tampon: Dizi<sabitsüre<dtam8>> = veri;
-        değişken bas = b * 64;
-        eğer b >= tam {
-            tampon = son;
-            bas = (b - tam) * 64;
+    eğer an > 64 {
+        // RFC 2104: uzun anahtarın yerine özeti geçer.
+        değişken o: Dizi<sabitsüre<dtam32>> = sha256_bayt(anahtar, an);
+        için x: o { k[i] = x; i = i + 1; }
+        sha256_sifirla(o);
+    } değilse {
+        iken i < an {
+            k[i / 4] = k[i / 4] | ((anahtar[i] olarak sabitsüre<dtam32>) << (24 - 8 * (i % 4)));
+            i = i + 1;
         }
-        değişken j: tam32 = 0;
-        iken j < 16 {
-            değişken off: tam32 = bas + j * 4;
-            // [D-709] gizli baytlar AÇIĞA ÇIKARILMADAN genişletilir (sabitsüre içinde;
-            // dtam8 → dtam32 zext). ifşa yalnız çağıranın bilinçli kararıdır.
-            değişken b0: sabitsüre<dtam32> = tampon[off] olarak sabitsüre<dtam32>;
-            değişken b1: sabitsüre<dtam32> = tampon[off + 1] olarak sabitsüre<dtam32>;
-            değişken b2: sabitsüre<dtam32> = tampon[off + 2] olarak sabitsüre<dtam32>;
-            değişken b3: sabitsüre<dtam32> = tampon[off + 3] olarak sabitsüre<dtam32>;
-            değişken w: sabitsüre<dtam32> = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
-            W[j] = w;
-            j = j + 1;
-        }
-        sha256_turlar(state, W, K);
-        b = b + 1;
     }
-    ver state;
+    değişken h: HmacSha256 = HmacSha256 { durum: sha256_bos_blok() };
+    i = 0;
+    iken i < 16 { k[i] = k[i] ^ 0x36363636; i = i + 1; }
+    hmac_dolgu(h.durum, 0, k);
+    i = 0;
+    iken i < 16 { k[i] = k[i] ^ 0x6A6A6A6A; i = i + 1; }   // 0x36 ^ 0x5C
+    hmac_dolgu(h.durum, 8, k);
+    sha256_sifirla(k);
+    ver h;
+}
+
+genel işlev hmac_sha256_sil(h: &HmacSha256) {
+    sha256_sifirla(h.durum);
+}
+
+işlev hmac_zincir(d: Dizi<sabitsüre<dtam32>>, y: tam32) -> Sha256Zincir {
+    ver Sha256Zincir {
+        a: d[y], b: d[y + 1], c: d[y + 2], d: d[y + 3], e: d[y + 4], f: d[y + 5], g: d[y + 6], h: d[y + 7],
+    };
+}
+
+// İletiyi sha256_ekle ya da sha256_ekle_acik ile kat, hmac_sha256_bitir ile kapat.
+genel işlev hmac_sha256_basla(h: &HmacSha256) -> Sha256 {
+    ver Sha256 { zincir: hmac_zincir(h.durum, 0), blok: sha256_bos_blok(), boy: 64 };
+}
+
+genel işlev hmac_sha256_bitir(h: &HmacSha256, c: &değişken Sha256) -> Dizi<sabitsüre<dtam32>> {
+    // c'nin bloğu iç özetle yeniden dolar: dış özetin iletisi tek bloktur.
+    değişken i = 0;
+    değişken o: Dizi<sabitsüre<dtam32>> = sha256_bitir(c);
+    için x: o { c.blok[i] = x; i = i + 1; }
+    sha256_sifirla(o);
+    c.zincir = hmac_zincir(h.durum, 8);
+    c.boy = 96;
+    değişken e: Dizi<sabitsüre<dtam32>> = sha256_bitir(c);
+    // Etiket anahtar türetmede gizlidir, zincirde kopyası kalmaz.
+    c.zincir = sha256_ilk();
+    ver e;
 }
 
 genel işlev hmac_sha256(
     anahtar: Dizi<sabitsüre<dtam8>>, an: tam32,
     mesaj: Dizi<sabitsüre<dtam8>>, mn: tam32
 ) -> Dizi<sabitsüre<dtam32>> {
-    // K'yı 64 bayta normalize et (uzunsa önce hash'le → 32 bayt büyük-uç)
-    değişken K: Dizi<sabitsüre<dtam8>> = [];
-    değişken i: tam32 = 0;
-    eğer an > 64 {
-        değişken ozet: Dizi<sabitsüre<dtam32>> = sha256_bayt(anahtar, an);
-        iken i < 8 {
-            değişken w: sabitsüre<dtam32> = ozet[i];   // [D-709] açığa çıkarmadan bayta böl (daraltma düşük baytı tutar)
-            dizi_ekle(K, (w >> 24) olarak sabitsüre<dtam8>);
-            dizi_ekle(K, (w >> 16) olarak sabitsüre<dtam8>);
-            dizi_ekle(K, (w >> 8) olarak sabitsüre<dtam8>);
-            dizi_ekle(K, w olarak sabitsüre<dtam8>);
-            i = i + 1;
-        }
-    } değilse {
-        iken i < an {
-            dizi_ekle(K, anahtar[i]);
-            i = i + 1;
-        }
-    }
-    iken dizi_boyut(K) < 64 {
-        dizi_ekle(K, sabitsüre_olustur(0 olarak dtam8));
-    }
-
-    // İç: (K ⊕ ipad) || mesaj
-    değişken ip: dtam8 = 0x36;
-    değişken ic: Dizi<sabitsüre<dtam8>> = [];
-    i = 0;
-    iken i < 64 {
-        dizi_ekle(ic, K[i] ^ sabitsüre_olustur(ip));
-        i = i + 1;
-    }
-    i = 0;
-    iken i < mn {
-        dizi_ekle(ic, mesaj[i]);
-        i = i + 1;
-    }
-    değişken ic_ozet: Dizi<sabitsüre<dtam32>> = sha256_bayt(ic, 64 + mn);
-
-    // Dış: (K ⊕ opad) || iç özet (32 bayt büyük-uç)
-    değişken op: dtam8 = 0x5C;
-    değişken dis: Dizi<sabitsüre<dtam8>> = [];
-    i = 0;
-    iken i < 64 {
-        dizi_ekle(dis, K[i] ^ sabitsüre_olustur(op));
-        i = i + 1;
-    }
-    i = 0;
-    iken i < 8 {
-        değişken w2: sabitsüre<dtam32> = ic_ozet[i];   // [D-709] açığa çıkarmadan bayta böl
-        dizi_ekle(dis, (w2 >> 24) olarak sabitsüre<dtam8>);
-        dizi_ekle(dis, (w2 >> 16) olarak sabitsüre<dtam8>);
-        dizi_ekle(dis, (w2 >> 8) olarak sabitsüre<dtam8>);
-        dizi_ekle(dis, w2 olarak sabitsüre<dtam8>);
-        i = i + 1;
-    }
-    ver sha256_bayt(dis, 96);
+    değişken h: HmacSha256 = hmac_sha256_kur(anahtar, an);
+    değişken c: Sha256 = hmac_sha256_basla(&h);
+    sha256_ekle(&değişken c, mesaj, 0, mn);
+    değişken d: Dizi<sabitsüre<dtam32>> = hmac_sha256_bitir(&h, &değişken c);
+    hmac_sha256_sil(&h);
+    ver d;
 }

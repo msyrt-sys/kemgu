@@ -1,148 +1,23 @@
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32 };
+kullan drivers::ortak::bayt::{ oku_le32 };
 
-// AES-128 anahtar çizelgeleri. Tablolar yerine dört baytlık GF(2^8)
-// şeritlerinde işlendiğinden, anahtar değerleri bellek adresi seçmez.
-genel yapı XtsAnahtar { veri: Dizi<dtam32>; konum: Dizi<dtam32>; }
-
-çıplak işlev aes_cift(x: dtam32) -> dtam32 {
-    ver ((x&0x7f7f7f7f)<<1)^(((x&0x80808080)>>7)*0x1b);
-}
-çıplak işlev aes_carp(x: dtam32,y: dtam32) -> dtam32 {
-    değişken a: dtam32=x;
-    değişken b: dtam32=y;
-    değişken sonuc: dtam32=0;
-    değişken i: tam32=0;
-    iken i<8 {
-        sonuc=sonuc^(a&((b&0x01010101)*255));
-        a=aes_cift(a);
-        b=b>>1;
-        i=i+1;
-    }
-    ver sonuc;
-}
-çıplak işlev aes_kare(x: dtam32) -> dtam32 {
-    ver (x&0x01010101)^(((x>>1)&0x01010101)*0x04)^(((x>>2)&0x01010101)*0x10)
-        ^(((x>>3)&0x01010101)*0x40)^(((x>>4)&0x01010101)*0x1b)
-        ^(((x>>5)&0x01010101)*0x6c)^(((x>>6)&0x01010101)*0xab)
-        ^(((x>>7)&0x01010101)*0x9a);
-}
-çıplak işlev aes_ters(x: dtam32) -> dtam32 {
-    değişken a2: dtam32=aes_kare(x);
-    değişken a3: dtam32=aes_carp(x,a2);
-    değişken a12: dtam32=aes_kare(aes_kare(a3));
-    değişken a15: dtam32=aes_carp(a12,a3);
-    değişken a240: dtam32=aes_kare(aes_kare(aes_kare(aes_kare(a15))));
-    ver aes_carp(aes_carp(a240,a12),a2);
-}
-çıplak işlev aes_sub(x: dtam32,ters: mantıksal) -> dtam32 {
-    eğer ters {
-        ver aes_ters((((x<<1)&0xfefefefe)|((x>>7)&0x01010101))
-            ^(((x<<3)&0xf8f8f8f8)|((x>>5)&0x07070707))
-            ^(((x<<6)&0xc0c0c0c0)|((x>>2)&0x3f3f3f3f))^0x05050505);
-    }
-    değişken u: dtam32=aes_ters(x);
-    ver u^(((u<<1)&0xfefefefe)|((u>>7)&0x01010101))
-        ^(((u<<2)&0xfcfcfcfc)|((u>>6)&0x03030303))
-        ^(((u<<3)&0xf8f8f8f8)|((u>>5)&0x07070707))
-        ^(((u<<4)&0xf0f0f0f0)|((u>>4)&0x0f0f0f0f))^0x63636363;
-}
-çıplak işlev aes_cevir(x: dtam32,n: tam32) -> dtam32 { ver (x>>n)|(x<<(32-n)); }
-çıplak işlev aes_karistir(x: dtam32,ters: mantıksal) -> dtam32 {
-    değişken w: dtam32=x;
-    eğer ters { w=w^aes_cift(aes_cift(w^aes_cevir(w,16))); }
-    değişken p: dtam32=w^aes_cevir(w,8);
-    ver w^p^aes_cevir(p,16)^aes_cift(p);
-}
-
-genel işlev aes_anahtar(b: Dizi<dtam8>,bas: tam32) -> Dizi<dtam32> {
-    değişken k: Dizi<dtam32> = dizi_olustur(44);
-    değişken i: tam32=0;
-    iken i<4 { dizi_ekle(k,oku_le32(b,bas+4*i) olarak dtam32); i=i+1; }
-    değişken rcon: dtam32=1;
-    iken i<44 {
-        değişken v: dtam32=dizi_al(k,i-1);
-        eğer i%4==0 {
-            v=aes_sub(aes_cevir(v,8),yanlış)^rcon;
-            rcon=aes_cift(rcon);
-        }
-        dizi_ekle(k,v^dizi_al(k,i-4));
-        i=i+1;
-    }
-    ver k;
-}
-çıplak işlev aes_kaydir(a: dtam32,b: dtam32,c: dtam32,d: dtam32) -> dtam32 {
-    ver (a&255)|(b&0xff00)|(c&0xff0000)|(d&0xff000000);
-}
-çıplak işlev aes_sutun(v: dtam32,k: dtam32,ters: mantıksal,son: mantıksal) -> dtam32 {
-    değişken w: dtam32=aes_sub(v,ters);
-    eğer ters { w=w^k; }
-    eğer değil son { w=aes_karistir(w,ters); }
-    eğer değil ters { w=w^k; }
-    ver w;
-}
-
-// CTR için genişletilmiş anahtar sabitsüre sözcüklerinde saklanır.
-genel işlev aes_ctr_anahtar(b: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam32>> {
-    ver aes_ctr_genislet(b,4,44);
-}
-
-genel işlev aes_ctr_anahtar256(b: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam32>> {
-    ver aes_ctr_genislet(b,8,60);
-}
-
-// Anahtar açılımı da aynı devrede kalır. Sözcük gizli türden çıkmaz.
-işlev aes_alt_anahtar(x: sabitsüre<dtam32>) -> sabitsüre<dtam32> {
-    değişken p: AesDilim=aes_dilimle(aes_kutu(aes_dilimle(aes_yinele(x,x,x,x))));
-    ver p.b0 olarak sabitsüre<dtam32>;
-}
-
-işlev aes_ctr_genislet(b: Dizi<sabitsüre<dtam32>>,sozcuk: tam32,boy: tam32) -> Dizi<sabitsüre<dtam32>> {
-    değişken k: Dizi<sabitsüre<dtam32>> = dizi_olustur(boy);
-    için x: b { dizi_ekle(k,x); }
-    değişken rcon: dtam32=1;
-    değişken i: tam32=sozcuk;
-    iken i<boy {
-        değişken v: sabitsüre<dtam32> =k[i-1];
-        eğer i%sozcuk==0 {
-            // AES alt dönüşümü tablo veya anahtara bağlı dallanma kullanmaz.
-            v=aes_alt_anahtar((v>>8)|(v<<24))^sabitsüre_olustur(rcon);
-            rcon=aes_cift(rcon);
-        } değilse eğer sozcuk==8 ve i%8==4 {
-            v=aes_alt_anahtar(v);
-        }
-        dizi_ekle(k,v^k[i-sozcuk]);
-        i=i+1;
-    }
-    // İki blok için aynı anahtarı yan yana koy. Üst yarı da aynı
-    // anahtarı kullanır, dolayısıyla çizelgede tek yarı yeter.
-    değişken d: Dizi<sabitsüre<dtam32>> =dizi_olustur(2*boy);
-    i=0;
-    iken i<boy {
-        değişken p: AesDilim=aes_dilimle(aes_yinele(k[i],k[i+1],k[i+2],k[i+3]));
-        dizi_ekle(d,p.b0 olarak sabitsüre<dtam32>);
-        dizi_ekle(d,p.b1 olarak sabitsüre<dtam32>);
-        dizi_ekle(d,p.b2 olarak sabitsüre<dtam32>);
-        dizi_ekle(d,p.b3 olarak sabitsüre<dtam32>);
-        dizi_ekle(d,p.b4 olarak sabitsüre<dtam32>);
-        dizi_ekle(d,p.b5 olarak sabitsüre<dtam32>);
-        dizi_ekle(d,p.b6 olarak sabitsüre<dtam32>);
-        dizi_ekle(d,p.b7 olarak sabitsüre<dtam32>);
-        i=i+4;
-    }
-    i=0;
-    iken i<boy { k[i]=sabitsüre_olustur(0 olarak dtam32); i=i+1; }
-    ver d;
-}
-
-// Dört AES bloğunun 64 baytı, her bit konumu bir sözcük.
-// Her 32 bit yarıda satır başına bir bayt, sütun başına iki bit.
+// Bit dilimli AES. Dört blok sekiz sözcükte birlikte işlenir. Tablo yok,
+// dal ve tur sayıları yalnız açık anahtar boyuna ve veri boyuna bağlı.
+// b_j sözcüğünde 16r+4c+n biti, n. bloğun r. satır c. sütun baytının j. biti.
 yapı AesDilim {
     b0: sabitsüre<dtam64>; b1: sabitsüre<dtam64>; b2: sabitsüre<dtam64>; b3: sabitsüre<dtam64>;
     b4: sabitsüre<dtam64>; b5: sabitsüre<dtam64>; b6: sabitsüre<dtam64>; b7: sabitsüre<dtam64>;
 }
-işlev aes_yinele(a: sabitsüre<dtam32>,b: sabitsüre<dtam32>,c: sabitsüre<dtam32>,d: sabitsüre<dtam32>) -> AesDilim {
-    ver AesDilim {b0:a olarak sabitsüre<dtam64>, b1:a olarak sabitsüre<dtam64>, b2:b olarak sabitsüre<dtam64>, b3:b olarak sabitsüre<dtam64>, b4:c olarak sabitsüre<dtam64>, b5:c olarak sabitsüre<dtam64>, b6:d olarak sabitsüre<dtam64>, b7:d olarak sabitsüre<dtam64>};
+// Dört blok bellek sırasıyla. a ilk, u son sekiz baytın küçük uçlu sözcüğü.
+genel yapı AesDort {
+    genel a0: sabitsüre<dtam64>; genel u0: sabitsüre<dtam64>;
+    genel a1: sabitsüre<dtam64>; genel u1: sabitsüre<dtam64>;
+    genel a2: sabitsüre<dtam64>; genel u2: sabitsüre<dtam64>;
+    genel a3: sabitsüre<dtam64>; genel u3: sabitsüre<dtam64>;
 }
+// Tur başına sekiz dilim sözcüğü. AES-128 için 88, AES-256 için 120.
+// i. turun anahtarı i satır kaydırması geri alınmış saklanır, aes_turlar'a bak.
+genel yapı AesCizelge { genel k: Dizi<sabitsüre<dtam64>>; }
+genel yapı XtsAnahtar { veri: AesCizelge; konum: AesCizelge; }
 
 // 8×8 bit devriği kendi tersidir. İkişer, dörder ve sekizer
 // bitlik kümelerde karşılıklı yarıları değiştir.
@@ -314,169 +189,449 @@ işlev aes_kutu(p: AesDilim) -> AesDilim {
     ver AesDilim {b0:s7, b1:s6, b2:s5, b3:s4, b4:s3, b5:s2, b6:s1, b7:s0};
 }
 
-// Her satır kendi baytı içinde 0, 2, 4, 6 bit sağa döner.
-işlev aes_satir(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
-    ver (x&0x000000ff000000ff)
-        |((x&0x0000fc000000fc00)>>2)|((x&0x0000030000000300)<<6)
-        |((x&0x00f0000000f00000)>>4)|((x&0x000f0000000f0000)<<4)
-        |((x&0xc0000000c0000000)>>6)|((x&0x3f0000003f000000)<<2);
+// Ters kutu aynı devreyi kullanır: y ↦ B(S(B(y)^05))^05. B, ileri kutunun
+// doğrusal kısmının tersidir. 05 sabiti b0 ve b2 dilimlerini çevirir.
+işlev aes_ters_dogrusal(p: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:~(p.b2^p.b5^p.b7),
+        b1:p.b3^p.b6^p.b0,
+        b2:~(p.b4^p.b7^p.b1),
+        b3:p.b5^p.b0^p.b2,
+        b4:p.b6^p.b1^p.b3,
+        b5:p.b7^p.b2^p.b4,
+        b6:p.b0^p.b3^p.b5,
+        b7:p.b1^p.b4^p.b6,
+    };
 }
-işlev aes_yan(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
-    ver ((x>>8)&0x00ffffff00ffffff)|((x&0x000000ff000000ff)<<24);
-}
-işlev aes_karsi(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
-    ver ((x>>16)&0x0000ffff0000ffff)|((x&0x0000ffff0000ffff)<<16);
-}
-işlev aes_tur(p: AesDilim,son: mantıksal) -> AesDilim {
-    değişken a0: sabitsüre<dtam64> =aes_satir(p.b0);
-    değişken a1: sabitsüre<dtam64> =aes_satir(p.b1);
-    değişken a2: sabitsüre<dtam64> =aes_satir(p.b2);
-    değişken a3: sabitsüre<dtam64> =aes_satir(p.b3);
-    değişken a4: sabitsüre<dtam64> =aes_satir(p.b4);
-    değişken a5: sabitsüre<dtam64> =aes_satir(p.b5);
-    değişken a6: sabitsüre<dtam64> =aes_satir(p.b6);
-    değişken a7: sabitsüre<dtam64> =aes_satir(p.b7);
-    eğer son { ver AesDilim {b0:a0, b1:a1, b2:a2, b3:a3, b4:a4, b5:a5, b6:a6, b7:a7}; }
-    // MixColumns: d = a ^ yan(a). İkiyle çarpmada x^8 = x^4+x^3+x+1.
-    değişken d0: sabitsüre<dtam64> =a0^aes_yan(a0);
-    değişken d1: sabitsüre<dtam64> =a1^aes_yan(a1);
-    değişken d2: sabitsüre<dtam64> =a2^aes_yan(a2);
-    değişken d3: sabitsüre<dtam64> =a3^aes_yan(a3);
-    değişken d4: sabitsüre<dtam64> =a4^aes_yan(a4);
-    değişken d5: sabitsüre<dtam64> =a5^aes_yan(a5);
-    değişken d6: sabitsüre<dtam64> =a6^aes_yan(a6);
-    değişken d7: sabitsüre<dtam64> =a7^aes_yan(a7);
-    değişken v0: sabitsüre<dtam64> =a0^d0^aes_karsi(d0)^d7;
-    değişken v1: sabitsüre<dtam64> =a1^d1^aes_karsi(d1)^d0^d7;
-    değişken v2: sabitsüre<dtam64> =a2^d2^aes_karsi(d2)^d1;
-    değişken v3: sabitsüre<dtam64> =a3^d3^aes_karsi(d3)^d2^d7;
-    değişken v4: sabitsüre<dtam64> =a4^d4^aes_karsi(d4)^d3^d7;
-    değişken v5: sabitsüre<dtam64> =a5^d5^aes_karsi(d5)^d4;
-    değişken v6: sabitsüre<dtam64> =a6^d6^aes_karsi(d6)^d5;
-    değişken v7: sabitsüre<dtam64> =a7^d7^aes_karsi(d7)^d6;
-    ver AesDilim {b0:v0, b1:v1, b2:v2, b3:v3, b4:v4, b5:v5, b6:v6, b7:v7};
+işlev aes_ters_kutu(p: AesDilim) -> AesDilim {
+    ver aes_ters_dogrusal(aes_kutu(aes_ters_dogrusal(p)));
 }
 
-işlev aes_ikile(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver x|(x<<32); }
-işlev aes_ekle(p: AesDilim,k: Dizi<sabitsüre<dtam32>>,i: tam32) -> AesDilim {
-    değişken v0: sabitsüre<dtam64> =p.b0^aes_ikile(k[i+0] olarak sabitsüre<dtam64>);
-    değişken v1: sabitsüre<dtam64> =p.b1^aes_ikile(k[i+1] olarak sabitsüre<dtam64>);
-    değişken v2: sabitsüre<dtam64> =p.b2^aes_ikile(k[i+2] olarak sabitsüre<dtam64>);
-    değişken v3: sabitsüre<dtam64> =p.b3^aes_ikile(k[i+3] olarak sabitsüre<dtam64>);
-    değişken v4: sabitsüre<dtam64> =p.b4^aes_ikile(k[i+4] olarak sabitsüre<dtam64>);
-    değişken v5: sabitsüre<dtam64> =p.b5^aes_ikile(k[i+5] olarak sabitsüre<dtam64>);
-    değişken v6: sabitsüre<dtam64> =p.b6^aes_ikile(k[i+6] olarak sabitsüre<dtam64>);
-    değişken v7: sabitsüre<dtam64> =p.b7^aes_ikile(k[i+7] olarak sabitsüre<dtam64>);
-    ver AesDilim {b0:v0, b1:v1, b2:v2, b3:v3, b4:v4, b5:v5, b6:v6, b7:v7};
+// ShiftRows turlarda uygulanmaz. Durum i satır kaydırması geri alınmış
+// tutulur: gerçek = SR^i(durum). O zaman MixColumns'un satır komşusu aynı
+// sütunda değil, i sütun ötededir. i dörde göre yinelenir, dört biçim yeter.
+// aes_yan_i bir, aes_kars_i iki satır ötedeki baytı getirir.
+işlev aes_yan0(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver (x>>16)|(x<<48); }
+işlev aes_yan1(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    ver (((x>>20)|(x<<44))&0x0fff0fff0fff0fff)|(((x>>4)|(x<<60))&0xf000f000f000f000);
+}
+işlev aes_yan2(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    ver (((x>>24)|(x<<40))&0x00ff00ff00ff00ff)|(((x>>8)|(x<<56))&0xff00ff00ff00ff00);
+}
+işlev aes_yan3(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    ver (((x>>28)|(x<<36))&0x000f000f000f000f)|(((x>>12)|(x<<52))&0xfff0fff0fff0fff0);
+}
+işlev aes_kars_cift(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver (x>>32)|(x<<32); }
+işlev aes_kars_tek(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    ver (((x>>40)|(x<<24))&0x00ff00ff00ff00ff)|(((x>>24)|(x<<40))&0xff00ff00ff00ff00);
+}
+// İki satır kaydırması: birinci ve üçüncü satır ikişer sütun döner. Tersi kendisi.
+işlev aes_iki_satir(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    ver (x&0x0000ffff0000ffff)|((x>>8)&0x00ff000000ff0000)|((x<<8)&0xff000000ff000000);
+}
+işlev aes_yanlar0(p: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:aes_yan0(p.b0),
+        b1:aes_yan0(p.b1),
+        b2:aes_yan0(p.b2),
+        b3:aes_yan0(p.b3),
+        b4:aes_yan0(p.b4),
+        b5:aes_yan0(p.b5),
+        b6:aes_yan0(p.b6),
+        b7:aes_yan0(p.b7),
+    };
+}
+işlev aes_yanlar1(p: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:aes_yan1(p.b0),
+        b1:aes_yan1(p.b1),
+        b2:aes_yan1(p.b2),
+        b3:aes_yan1(p.b3),
+        b4:aes_yan1(p.b4),
+        b5:aes_yan1(p.b5),
+        b6:aes_yan1(p.b6),
+        b7:aes_yan1(p.b7),
+    };
+}
+işlev aes_yanlar2(p: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:aes_yan2(p.b0),
+        b1:aes_yan2(p.b1),
+        b2:aes_yan2(p.b2),
+        b3:aes_yan2(p.b3),
+        b4:aes_yan2(p.b4),
+        b5:aes_yan2(p.b5),
+        b6:aes_yan2(p.b6),
+        b7:aes_yan2(p.b7),
+    };
+}
+işlev aes_yanlar3(p: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:aes_yan3(p.b0),
+        b1:aes_yan3(p.b1),
+        b2:aes_yan3(p.b2),
+        b3:aes_yan3(p.b3),
+        b4:aes_yan3(p.b4),
+        b5:aes_yan3(p.b5),
+        b6:aes_yan3(p.b6),
+        b7:aes_yan3(p.b7),
+    };
+}
+işlev aes_karslar_cift(p: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:aes_kars_cift(p.b0),
+        b1:aes_kars_cift(p.b1),
+        b2:aes_kars_cift(p.b2),
+        b3:aes_kars_cift(p.b3),
+        b4:aes_kars_cift(p.b4),
+        b5:aes_kars_cift(p.b5),
+        b6:aes_kars_cift(p.b6),
+        b7:aes_kars_cift(p.b7),
+    };
+}
+işlev aes_karslar_tek(p: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:aes_kars_tek(p.b0),
+        b1:aes_kars_tek(p.b1),
+        b2:aes_kars_tek(p.b2),
+        b3:aes_kars_tek(p.b3),
+        b4:aes_kars_tek(p.b4),
+        b5:aes_kars_tek(p.b5),
+        b6:aes_kars_tek(p.b6),
+        b7:aes_kars_tek(p.b7),
+    };
+}
+işlev aes_satirlar(p: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:aes_iki_satir(p.b0),
+        b1:aes_iki_satir(p.b1),
+        b2:aes_iki_satir(p.b2),
+        b3:aes_iki_satir(p.b3),
+        b4:aes_iki_satir(p.b4),
+        b5:aes_iki_satir(p.b5),
+        b6:aes_iki_satir(p.b6),
+        b7:aes_iki_satir(p.b7),
+    };
+}
+işlev aes_fark(p: AesDilim,q: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:p.b0^q.b0,
+        b1:p.b1^q.b1,
+        b2:p.b2^q.b2,
+        b3:p.b3^q.b3,
+        b4:p.b4^q.b4,
+        b5:p.b5^q.b5,
+        b6:p.b6^q.b6,
+        b7:p.b7^q.b7,
+    };
+}
+// MixColumns: y komşu, d = a^y, k iki satır ötedeki d. Sonuç y ^ k ^ 2d.
+// İkiyle çarpmada x^8 = x^4+x^3+x+1.
+işlev aes_karma(y: AesDilim,d: AesDilim,k: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:y.b0^k.b0^d.b7,
+        b1:y.b1^k.b1^d.b0^d.b7,
+        b2:y.b2^k.b2^d.b1,
+        b3:y.b3^k.b3^d.b2^d.b7,
+        b4:y.b4^k.b4^d.b3^d.b7,
+        b5:y.b5^k.b5^d.b4,
+        b6:y.b6^k.b6^d.b5,
+        b7:y.b7^k.b7^d.b6,
+    };
+}
+işlev aes_karistir0(p: AesDilim) -> AesDilim {
+    değişken y: AesDilim=aes_yanlar0(p);
+    değişken d: AesDilim=aes_fark(p,y);
+    ver aes_karma(y,d,aes_karslar_cift(d));
+}
+işlev aes_karistir1(p: AesDilim) -> AesDilim {
+    değişken y: AesDilim=aes_yanlar1(p);
+    değişken d: AesDilim=aes_fark(p,y);
+    ver aes_karma(y,d,aes_karslar_tek(d));
+}
+işlev aes_karistir2(p: AesDilim) -> AesDilim {
+    değişken y: AesDilim=aes_yanlar2(p);
+    değişken d: AesDilim=aes_fark(p,y);
+    ver aes_karma(y,d,aes_karslar_cift(d));
+}
+işlev aes_karistir3(p: AesDilim) -> AesDilim {
+    değişken y: AesDilim=aes_yanlar3(p);
+    değişken d: AesDilim=aes_fark(p,y);
+    ver aes_karma(y,d,aes_karslar_tek(d));
+}
+// Ters MixColumns = MixColumns ∘ (a ^ 4(a ^ iki satır ötesi)). q = a ^ ötesi.
+işlev aes_dort_kat(p: AesDilim,q: AesDilim) -> AesDilim {
+    ver AesDilim {
+        b0:p.b0^q.b6,
+        b1:p.b1^q.b6^q.b7,
+        b2:p.b2^q.b0^q.b7,
+        b3:p.b3^q.b1^q.b6,
+        b4:p.b4^q.b2^q.b6^q.b7,
+        b5:p.b5^q.b3^q.b7,
+        b6:p.b6^q.b4,
+        b7:p.b7^q.b5,
+    };
+}
+işlev aes_ters_karistir0(p: AesDilim) -> AesDilim {
+    ver aes_karistir0(aes_dort_kat(p,aes_fark(p,aes_karslar_cift(p))));
+}
+işlev aes_ters_karistir1(p: AesDilim) -> AesDilim {
+    ver aes_karistir1(aes_dort_kat(p,aes_fark(p,aes_karslar_tek(p))));
+}
+işlev aes_ters_karistir2(p: AesDilim) -> AesDilim {
+    ver aes_karistir2(aes_dort_kat(p,aes_fark(p,aes_karslar_cift(p))));
+}
+işlev aes_ters_karistir3(p: AesDilim) -> AesDilim {
+    ver aes_karistir3(aes_dort_kat(p,aes_fark(p,aes_karslar_tek(p))));
 }
 
-işlev aes_turlar(k: Dizi<sabitsüre<dtam32>>,g: AesDilim) -> AesDilim {
-    değişken p: AesDilim=aes_ekle(aes_dilimle(g),k,0);
-    değişken i: tam32=8;
+işlev aes_ekle(p: AesDilim,k: Dizi<sabitsüre<dtam64>>,i: tam32) -> AesDilim {
+    ver AesDilim {
+        b0:p.b0^k[i+0],
+        b1:p.b1^k[i+1],
+        b2:p.b2^k[i+2],
+        b3:p.b3^k[i+3],
+        b4:p.b4^k[i+4],
+        b5:p.b5^k[i+5],
+        b6:p.b6^k[i+6],
+        b7:p.b7^k[i+7],
+    };
+}
+
+// i. turun sonunda gerçek durum SR^i(p). On ve on dört tur dörde göre aynı
+// kalanı verir, sonda iki satır kaydırması kalır.
+işlev aes_turlar(c: &AesCizelge,g: AesDilim) -> AesDilim {
+    değişken k: Dizi<sabitsüre<dtam64>> =c.k;
     değişken son: tam32=dizi_boyut(k)-8;
-    iken i<=son {
-        p=aes_ekle(aes_tur(aes_kutu(p),i==son),k,i);
-        i=i+8;
+    değişken p: AesDilim=aes_ekle(g,k,0);
+    değişken i: tam32=8;
+    iken i+32<son {
+        p=aes_ekle(aes_karistir1(aes_kutu(p)),k,i);
+        p=aes_ekle(aes_karistir2(aes_kutu(p)),k,i+8);
+        p=aes_ekle(aes_karistir3(aes_kutu(p)),k,i+16);
+        p=aes_ekle(aes_karistir0(aes_kutu(p)),k,i+24);
+        i=i+32;
     }
-    ver aes_dilimle(p);
+    p=aes_ekle(aes_karistir1(aes_kutu(p)),k,i);
+    ver aes_satirlar(aes_ekle(aes_kutu(p),k,i+8));
+}
+işlev aes_ters_turlar(c: &AesCizelge,g: AesDilim) -> AesDilim {
+    değişken k: Dizi<sabitsüre<dtam64>> =c.k;
+    değişken i: tam32=dizi_boyut(k)-16;
+    değişken p: AesDilim=aes_ters_kutu(aes_ekle(aes_satirlar(g),k,i+8));
+    p=aes_ters_kutu(aes_ters_karistir1(aes_ekle(p,k,i)));
+    iken i>8 {
+        p=aes_ters_kutu(aes_ters_karistir0(aes_ekle(p,k,i-8)));
+        p=aes_ters_kutu(aes_ters_karistir3(aes_ekle(p,k,i-16)));
+        p=aes_ters_kutu(aes_ters_karistir2(aes_ekle(p,k,i-24)));
+        p=aes_ters_kutu(aes_ters_karistir1(aes_ekle(p,k,i-32)));
+        i=i-32;
+    }
+    ver aes_ekle(p,k,0);
 }
 
-// Ardışık dört blok, her sütun için alt ve üst yarıda ikişer blok.
-işlev aes_cift_sozcuk(v: Dizi<sabitsüre<dtam32>>,i: tam32) -> sabitsüre<dtam64> {
-    ver (v[i] olarak sabitsüre<dtam64>)|((v[i+8] olarak sabitsüre<dtam64>)<<32);
+// x'in alt ve üst yarısının baytlarını sırayla diz. aes_ayir tersi.
+işlev aes_ore(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    değişken t: sabitsüre<dtam64> =(x^(x>>16))&0x00000000ffff0000;
+    değişken y: sabitsüre<dtam64> =x^t^(t<<16);
+    t=(y^(y>>8))&0x0000ff000000ff00;
+    ver y^t^(t<<8);
 }
-genel işlev aes_ctr_dort(k: Dizi<sabitsüre<dtam32>>,v: Dizi<sabitsüre<dtam32>>) {
-    değişken p: AesDilim=aes_turlar(k,AesDilim {
-        b0:aes_cift_sozcuk(v,0),
-        b1:aes_cift_sozcuk(v,4),
-        b2:aes_cift_sozcuk(v,1),
-        b3:aes_cift_sozcuk(v,5),
-        b4:aes_cift_sozcuk(v,2),
-        b5:aes_cift_sozcuk(v,6),
-        b6:aes_cift_sozcuk(v,3),
-        b7:aes_cift_sozcuk(v,7),
+işlev aes_ayir(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    değişken t: sabitsüre<dtam64> =(x^(x>>8))&0x0000ff000000ff00;
+    değişken y: sabitsüre<dtam64> =x^t^(t<<8);
+    t=(y^(y>>16))&0x00000000ffff0000;
+    ver y^t^(t<<16);
+}
+işlev aes_cift_sutun(a: sabitsüre<dtam64>,u: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver aes_ore((a&0xffffffff)|(u<<32)); }
+işlev aes_tek_sutun(a: sabitsüre<dtam64>,u: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver aes_ore((a>>32)|(u&0xffffffff00000000)); }
+işlev aes_alt_yari(c: sabitsüre<dtam64>,t: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver (c&0xffffffff)|(t<<32); }
+işlev aes_ust_yari(c: sabitsüre<dtam64>,t: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver (c>>32)|(t&0xffffffff00000000); }
+işlev aes_yerlestir(v: AesDort) -> AesDilim {
+    ver aes_dilimle(AesDilim {
+        b0:aes_cift_sutun(v.a0,v.u0),
+        b1:aes_cift_sutun(v.a1,v.u1),
+        b2:aes_cift_sutun(v.a2,v.u2),
+        b3:aes_cift_sutun(v.a3,v.u3),
+        b4:aes_tek_sutun(v.a0,v.u0),
+        b5:aes_tek_sutun(v.a1,v.u1),
+        b6:aes_tek_sutun(v.a2,v.u2),
+        b7:aes_tek_sutun(v.a3,v.u3),
     });
-    v[0]=p.b0 olarak sabitsüre<dtam32>; v[8]=(p.b0>>32) olarak sabitsüre<dtam32>;
-    v[4]=p.b1 olarak sabitsüre<dtam32>; v[12]=(p.b1>>32) olarak sabitsüre<dtam32>;
-    v[1]=p.b2 olarak sabitsüre<dtam32>; v[9]=(p.b2>>32) olarak sabitsüre<dtam32>;
-    v[5]=p.b3 olarak sabitsüre<dtam32>; v[13]=(p.b3>>32) olarak sabitsüre<dtam32>;
-    v[2]=p.b4 olarak sabitsüre<dtam32>; v[10]=(p.b4>>32) olarak sabitsüre<dtam32>;
-    v[6]=p.b5 olarak sabitsüre<dtam32>; v[14]=(p.b5>>32) olarak sabitsüre<dtam32>;
-    v[3]=p.b6 olarak sabitsüre<dtam32>; v[11]=(p.b6>>32) olarak sabitsüre<dtam32>;
-    v[7]=p.b7 olarak sabitsüre<dtam32>; v[15]=(p.b7>>32) olarak sabitsüre<dtam32>;
+}
+işlev aes_topla(p: AesDilim) -> AesDort {
+    değişken d: AesDilim=aes_dilimle(p);
+    değişken c0: sabitsüre<dtam64> =aes_ayir(d.b0);
+    değişken t0: sabitsüre<dtam64> =aes_ayir(d.b4);
+    değişken c1: sabitsüre<dtam64> =aes_ayir(d.b1);
+    değişken t1: sabitsüre<dtam64> =aes_ayir(d.b5);
+    değişken c2: sabitsüre<dtam64> =aes_ayir(d.b2);
+    değişken t2: sabitsüre<dtam64> =aes_ayir(d.b6);
+    değişken c3: sabitsüre<dtam64> =aes_ayir(d.b3);
+    değişken t3: sabitsüre<dtam64> =aes_ayir(d.b7);
+    ver AesDort {
+        a0:aes_alt_yari(c0,t0), u0:aes_ust_yari(c0,t0),
+        a1:aes_alt_yari(c1,t1), u1:aes_ust_yari(c1,t1),
+        a2:aes_alt_yari(c2,t2), u2:aes_ust_yari(c2,t2),
+        a3:aes_alt_yari(c3,t3), u3:aes_ust_yari(c3,t3),
+    };
 }
 
-genel işlev aes_uclar(x: sabitsüre<dtam32>) -> sabitsüre<dtam32> {
-    ver (x<<24)|((x&0xff00)<<8)|((x>>8)&0xff00)|(x>>24);
+işlev aes_blok_yaz(d: Dizi<sabitsüre<dtam64>>,i: tam32,cift: sabitsüre<dtam64>,tek: sabitsüre<dtam64>) {
+    değişken c: sabitsüre<dtam64> =aes_ayir(cift);
+    değişken t: sabitsüre<dtam64> =aes_ayir(tek);
+    d[i]=aes_alt_yari(c,t);
+    d[i+1]=aes_ust_yari(c,t);
 }
 
-genel işlev aes_ctr_blok(k: Dizi<sabitsüre<dtam32>>,veri: Dizi<sabitsüre<dtam32>>) {
-    değişken p: AesDilim=aes_turlar(k,aes_yinele(veri[0],veri[1],veri[2],veri[3]));
-    veri[0]=p.b0 olarak sabitsüre<dtam32>;
-    veri[1]=p.b2 olarak sabitsüre<dtam32>;
-    veri[2]=p.b4 olarak sabitsüre<dtam32>;
-    veri[3]=p.b6 olarak sabitsüre<dtam32>;
+genel işlev aes_dort(k: &AesCizelge,v: AesDort) -> AesDort {
+    ver aes_topla(aes_turlar(k,aes_yerlestir(v)));
+}
+// Aynı iş, d'nin i'den başlayan sekiz sözcüğünde yerinde. Gizli akış üreten yollar
+// bunu kullanır: çıktı yığında değil, çağıranın sileceği dizide kalır.
+genel işlev aes_dort_yerinde(k: &AesCizelge,d: Dizi<sabitsüre<dtam64>>,i: tam32) {
+    değişken p: AesDilim=aes_dilimle(aes_turlar(k,aes_yerlestir(AesDort {
+        a0:d[i],u0:d[i+1],a1:d[i+2],u1:d[i+3],a2:d[i+4],u2:d[i+5],a3:d[i+6],u3:d[i+7],
+    })));
+    aes_blok_yaz(d,i,p.b0,p.b4);
+    aes_blok_yaz(d,i+2,p.b1,p.b5);
+    aes_blok_yaz(d,i+4,p.b2,p.b6);
+    aes_blok_yaz(d,i+6,p.b3,p.b7);
+}
+genel işlev aes_sil64(d: Dizi<sabitsüre<dtam64>>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d) { d[i]=sabitsüre_olustur(0 olarak dtam64); i=i+1; }
+}
+genel işlev aes_dort_coz(k: &AesCizelge,v: AesDort) -> AesDort {
+    ver aes_topla(aes_ters_turlar(k,aes_yerlestir(v)));
+}
+genel işlev aes_dort_sifir() -> AesDort {
+    değişken z: sabitsüre<dtam64> =sabitsüre_olustur(0 olarak dtam64);
+    ver AesDort {a0:z,u0:z,a1:z,u1:z,a2:z,u2:z,a3:z,u3:z};
 }
 
-genel çıplak işlev aes_blok(k: Dizi<dtam32>,veri: Dizi<dtam32>,ters: mantıksal) {
-    değişken tur: tam32=0;
-    değişken yon: tam32=4;
-    eğer ters { tur=40; yon=-4; }
-    değişken a: dtam32=dizi_al(veri,0)^dizi_al(k,tur);
-    değişken b: dtam32=dizi_al(veri,1)^dizi_al(k,tur+1);
-    değişken c: dtam32=dizi_al(veri,2)^dizi_al(k,tur+2);
-    değişken d: dtam32=dizi_al(veri,3)^dizi_al(k,tur+3);
-    değişken i: tam32=1;
-    iken i<=10 {
-        tur=tur+yon;
-        değişken ab: dtam32=aes_kaydir(a,b,c,d);
-        değişken bc: dtam32=aes_kaydir(b,c,d,a);
-        değişken cd: dtam32=aes_kaydir(c,d,a,b);
-        değişken da: dtam32=aes_kaydir(d,a,b,c);
-        eğer ters {
-            ab=aes_kaydir(a,d,c,b); bc=aes_kaydir(b,a,d,c);
-            cd=aes_kaydir(c,b,a,d); da=aes_kaydir(d,c,b,a);
+// Anahtar açılımı da aynı devrede kalır. Sözcük gizli türden çıkmaz.
+işlev aes_alt_anahtar(x: sabitsüre<dtam32>) -> sabitsüre<dtam32> {
+    değişken v: sabitsüre<dtam64> =x olarak sabitsüre<dtam64>;
+    değişken p: AesDilim=aes_kutu(AesDilim {b0:v, b1:v>>1, b2:v>>2, b3:v>>3, b4:v>>4, b5:v>>5, b6:v>>6, b7:v>>7});
+    ver ((p.b0&0x01010101)|((p.b1&0x01010101)<<1)|((p.b2&0x01010101)<<2)|((p.b3&0x01010101)<<3)
+        |((p.b4&0x01010101)<<4)|((p.b5&0x01010101)<<5)|((p.b6&0x01010101)<<6)|((p.b7&0x01010101)<<7))
+        olarak sabitsüre<dtam32>;
+}
+// Örülmüş çiftte komşu iki baytı değiştir: sütun 0 ile 2, ya da 1 ile 3.
+işlev aes_bayt_degis(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    ver ((x&0x00ff00ff00ff00ff)<<8)|((x>>8)&0x00ff00ff00ff00ff);
+}
+// a ve b, tur anahtarının çift ve tek sütunları, satır başına 16 bit. Sonuç,
+// tur kadar satır kaydırması geri alınmış çift sütunlardır. Tek sütunlar
+// için b ile degis(a) verilir, çünkü 1. sütunun önü 0, ardı 2'dir.
+işlev aes_geri(a: sabitsüre<dtam64>,b: sabitsüre<dtam64>,tur: tam32) -> sabitsüre<dtam64> {
+    eğer tur==0 { ver a; }
+    eğer tur==2 { ver (a&0x0000ffff0000ffff)|(aes_bayt_degis(a)&0xffff0000ffff0000); }
+    değişken on: sabitsüre<dtam64> =aes_bayt_degis(b);
+    değişken art: sabitsüre<dtam64> =b;
+    eğer tur==3 { on=b; art=aes_bayt_degis(b); }
+    ver (a&0xffff)|(on&0xffff0000)|(aes_bayt_degis(a)&0xffff00000000)|(art&0xffff000000000000);
+}
+// 16 ya da 32 baytlık anahtar, küçük uçlu sözcükler. Başka boyda çizelge boş kalır.
+genel işlev aes_cizelge(b: Dizi<sabitsüre<dtam32>>) -> AesCizelge {
+    değişken sozcuk: tam32=dizi_boyut(b);
+    değişken boy: tam32=4*sozcuk+28;
+    değişken d: Dizi<sabitsüre<dtam64>> =[];
+    eğer sozcuk!=4 ve sozcuk!=8 { ver AesCizelge {k:d}; }
+    değişken k: Dizi<sabitsüre<dtam32>> =dizi_olustur(boy);
+    için x: b { dizi_ekle(k,x); }
+    değişken rcon: dtam32=1;
+    değişken i: tam32=sozcuk;
+    iken i<boy {
+        değişken v: sabitsüre<dtam32> =k[i-1];
+        eğer i%sozcuk==0 {
+            v=aes_alt_anahtar((v>>8)|(v<<24))^sabitsüre_olustur(rcon);
+            rcon=(rcon<<1)^((rcon>>7)*0x11b);
+        } değilse eğer sozcuk==8 ve i%8==4 {
+            v=aes_alt_anahtar(v);
         }
-        a=aes_sutun(ab,dizi_al(k,tur),ters,i==10);
-        b=aes_sutun(bc,dizi_al(k,tur+1),ters,i==10);
-        c=aes_sutun(cd,dizi_al(k,tur+2),ters,i==10);
-        d=aes_sutun(da,dizi_al(k,tur+3),ters,i==10);
+        dizi_ekle(k,v^k[i-sozcuk]);
         i=i+1;
     }
-    dizi_yaz(veri,0,a); dizi_yaz(veri,1,b);
-    dizi_yaz(veri,2,c); dizi_yaz(veri,3,d);
+    d=dizi_olustur(2*boy);
+    i=0;
+    iken i<boy {
+        // Dört blok aynı anahtarı kullanır. Her bit dört bitlik kümeye yayılır.
+        değişken a: sabitsüre<dtam64> =aes_ore((k[i] olarak sabitsüre<dtam64>)|((k[i+2] olarak sabitsüre<dtam64>)<<32));
+        değişken b1: sabitsüre<dtam64> =aes_ore((k[i+1] olarak sabitsüre<dtam64>)|((k[i+3] olarak sabitsüre<dtam64>)<<32));
+        değişken c: sabitsüre<dtam64> =aes_geri(a,b1,(i/4)%4);
+        değişken t: sabitsüre<dtam64> =aes_geri(b1,aes_bayt_degis(a),(i/4)%4);
+        değişken j: tam32=0;
+        iken j<8 {
+            değişken x: sabitsüre<dtam64> =((c>>j)&0x0101010101010101)|(((t>>j)&0x0101010101010101)<<4);
+            dizi_ekle(d,(x<<4)-x);
+            j=j+1;
+        }
+        i=i+4;
+    }
+    i=0;
+    iken i<boy { k[i]=sabitsüre_olustur(0 olarak dtam32); i=i+1; }
+    ver AesCizelge {k:d};
+}
+genel işlev aes_cizelge_bos() -> AesCizelge { ver AesCizelge {k:[]}; }
+genel işlev aes_cizelge_sil(c: &AesCizelge) { aes_sil64(c.k); }
+
+genel işlev aes_uclar64(x: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    değişken y: sabitsüre<dtam64> =((x&0x00ff00ff00ff00ff)<<8)|((x>>8)&0x00ff00ff00ff00ff);
+    y=((y&0x0000ffff0000ffff)<<16)|((y>>16)&0x0000ffff0000ffff);
+    ver (y<<32)|(y>>32);
+}
+
+işlev aes_acik_cizelge(b: Dizi<dtam8>,bas: tam32) -> AesCizelge {
+    değişken w: Dizi<sabitsüre<dtam32>> =dizi_olustur(4);
+    değişken i: tam32=0;
+    iken i<4 { dizi_ekle(w,sabitsüre_olustur(oku_le32(b,bas+4*i) olarak dtam32)); i=i+1; }
+    değişken c: AesCizelge=aes_cizelge(w);
+    i=0;
+    iken i<4 { w[i]=sabitsüre_olustur(0 olarak dtam32); i=i+1; }
+    ver c;
+}
+genel işlev aes_oku64(b: Dizi<dtam8>,i: tam32) -> sabitsüre<dtam64> {
+    ver sabitsüre_olustur((oku_le32(b,i) olarak dtam64)|((oku_le32(b,i+4) olarak dtam64)<<32));
+}
+// Sığa çağıranda ayrılır. Çıkan sözcük artık açık veridir (şifreli metin ya da teslim edilen düz metin).
+genel işlev aes_yaz64(d: Dizi<dtam8>,x: sabitsüre<dtam64>) {
+    değişken v: dtam64=ifşa(x);
+    değişken a: dtam32=v olarak dtam32;
+    değişken u: dtam32=(v>>32) olarak dtam32;
+    dizi_ekle(d,a olarak dtam8);       dizi_ekle(d,(a>>8) olarak dtam8);
+    dizi_ekle(d,(a>>16) olarak dtam8); dizi_ekle(d,(a>>24) olarak dtam8);
+    dizi_ekle(d,u olarak dtam8);       dizi_ekle(d,(u>>8) olarak dtam8);
+    dizi_ekle(d,(u>>16) olarak dtam8); dizi_ekle(d,(u>>24) olarak dtam8);
 }
 
 // RFC 3394, dört 64 bitlik veri sözcüğü ve 128 bitlik sarmalama anahtarı.
 genel işlev aes_kw_coz(kek: Dizi<dtam8>,b: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     eğer dizi_boyut(kek)<16 veya dizi_boyut(b)!=40 { ver hata("AES-KW boyut"); }
-    değişken k: Dizi<dtam32> = aes_anahtar(kek,0);
-    değişken veri: Dizi<dtam32> = [0,0,0,0];
-    değişken r: Dizi<dtam32> = dizi_olustur(8);
+    değişken k: AesCizelge=aes_acik_cizelge(kek,0);
+    değişken v: AesDort=aes_dort_sifir();
+    değişken r: Dizi<sabitsüre<dtam64>> =dizi_olustur(4);
     değişken i: tam32=0;
-    iken i<8 { dizi_ekle(r,oku_le32(b,8+4*i) olarak dtam32); i=i+1; }
-    değişken a: dtam32=oku_le32(b,0) olarak dtam32;
-    değişken c: dtam32=oku_le32(b,4) olarak dtam32;
+    iken i<4 { dizi_ekle(r,aes_oku64(b,8+8*i)); i=i+1; }
+    değişken a: sabitsüre<dtam64> =aes_oku64(b,0);
     değişken t: tam32=24;
     iken t>0 {
-        i=((t-1)%4)*2;
-        dizi_yaz(veri,0,a); dizi_yaz(veri,1,c^((t olarak dtam32)<<24));
-        dizi_yaz(veri,2,dizi_al(r,i)); dizi_yaz(veri,3,dizi_al(r,i+1));
-        aes_blok(k,veri,doğru);
-        a=dizi_al(veri,0); c=dizi_al(veri,1);
-        dizi_yaz(r,i,dizi_al(veri,2)); dizi_yaz(r,i+1,dizi_al(veri,3));
+        i=(t-1)%4;
+        v.a0=a^((t olarak dtam64)<<56);
+        v.u0=r[i];
+        v=aes_dort_coz(&k,v);
+        a=v.a0;
+        r[i]=v.u0;
         t=t-1;
     }
+    aes_cizelge_sil(&k);
+    değişken gecerli: mantıksal=ifşa(a^0xa6a6a6a6a6a6a6a6)==0;
+    değişken sonuc: Dizi<dtam8> =dizi_olustur(32);
     i=0;
-    iken i<44 { dizi_yaz(k,i,0 olarak dtam32); i=i+1; }
-    i=0;
-    iken i<4 { dizi_yaz(veri,i,0 olarak dtam32); i=i+1; }
-    değişken gecerli: mantıksal=((a^0xa6a6a6a6)|(c^0xa6a6a6a6))==0;
-    değişken sonuc: Dizi<dtam8> = bayt_sifir(32);
-    i=0;
-    iken i<8 {
-        eğer gecerli { yaz_le32(sonuc,4*i,dizi_al(r,i) olarak tam64); }
-        dizi_yaz(r,i,0 olarak dtam32);
+    iken i<4 {
+        eğer gecerli { aes_yaz64(sonuc,r[i]); }
+        r[i]=sabitsüre_olustur(0 olarak dtam64);
         i=i+1;
     }
     eğer değil gecerli { ver hata("AES-KW dogrulama"); }
@@ -489,20 +644,14 @@ genel işlev xts_anahtar(b: Dizi<dtam8>) -> sonuç<XtsAnahtar,metin> {
     değişken fark: dtam8=0;
     iken i<16 { fark=fark|(dizi_al(b,i)^dizi_al(b,16+i)); i=i+1; }
     eğer fark==0 { ver hata("XTS anahtarlari ayni"); }
-    ver tamam(XtsAnahtar {veri:aes_anahtar(b,0),konum:aes_anahtar(b,16)});
+    ver tamam(XtsAnahtar {veri:aes_acik_cizelge(b,0),konum:aes_acik_cizelge(b,16)});
 }
 
-çıplak işlev xts_ilerle(t: Dizi<dtam32>) {
-    değişken i: tam32=0;
-    değişken tasan: dtam32=0;
-    iken i<4 {
-        değişken v: dtam32=dizi_al(t,i);
-        dizi_yaz(t,i,(v<<1)|tasan);
-        tasan=v>>31;
-        i=i+1;
-    }
-    dizi_yaz(t,0,dizi_al(t,0)^(tasan*0x87));
+// Konumu x ile çarp. Taşan bit maskeyle indirilir, dal yok.
+işlev xts_alt(a: sabitsüre<dtam64>,u: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    ver (a<<1)^((sabitsüre_olustur(0 olarak dtam64)-(u>>63))&0x87);
 }
+işlev xts_ust(a: sabitsüre<dtam64>,u: sabitsüre<dtam64>) -> sabitsüre<dtam64> { ver (u<<1)|(a>>63); }
 
 // Veri birimi bir 512 baytlık sektördür. Konum, bölüm içi LBA'nın
 // 128 bit little-endian gösterimidir. Bitişik sektörler ayrı birimlerdir.
@@ -511,30 +660,49 @@ genel işlev xts_bloklar(k: &XtsAnahtar,lba: tam64,b: Dizi<dtam8>,coz: mantıksa
     eğer n==0 veya n%512!=0 veya lba<0 veya lba>9223372036854775807-(n/512-1) olarak tam64 {
         ver hata("XTS sektor araligi");
     }
-    değişken sonuc: Dizi<dtam8> = bayt_sifir(n);
-    değişken konum: Dizi<dtam32> = [0,0,0,0];
-    değişken veri: Dizi<dtam32> = [0,0,0,0];
+    değişken sonuc: Dizi<dtam8> =dizi_olustur(n);
+    değişken konum: AesDort=aes_dort_sifir();
     değişken s: tam32=0;
     iken s<n {
-        değişken no: tam64=lba+(s/512) olarak tam64;
-        dizi_yaz(konum,0,no olarak dtam32); dizi_yaz(konum,1,(no>>32) olarak dtam32);
-        dizi_yaz(konum,2,0 olarak dtam32); dizi_yaz(konum,3,0 olarak dtam32);
-        aes_blok(k.konum,konum,yanlış);
+        // Dört sektörün ilk konumu birlikte şifrelenir.
+        değişken sira: tam32=(s/512)%4;
+        eğer sira==0 {
+            // Son kümede aralık dışı kalan sıra sarar, sonucu kullanılmaz.
+            değişken no: dtam64=(lba olarak dtam64)+((s/512) olarak dtam64);
+            konum=aes_dort_sifir();
+            konum.a0=sabitsüre_olustur(no);
+            konum.a1=sabitsüre_olustur(no+1);
+            konum.a2=sabitsüre_olustur(no+2);
+            konum.a3=sabitsüre_olustur(no+3);
+            konum=aes_dort(&k.konum,konum);
+        }
+        değişken a: sabitsüre<dtam64> =konum.a0;
+        değişken u: sabitsüre<dtam64> =konum.u0;
+        eğer sira==1 { a=konum.a1; u=konum.u1; }
+        eğer sira==2 { a=konum.a2; u=konum.u2; }
+        eğer sira==3 { a=konum.a3; u=konum.u3; }
         değişken bas: tam32=s;
         iken bas<s+512 {
-            değişken j: tam32=0;
-            iken j<4 {
-                dizi_yaz(veri,j,(oku_le32(b,bas+4*j) olarak dtam32)^dizi_al(konum,j));
-                j=j+1;
-            }
-            aes_blok(k.veri,veri,coz);
-            j=0;
-            iken j<4 {
-                yaz_le32(sonuc,bas+4*j,(dizi_al(veri,j)^dizi_al(konum,j)) olarak tam64);
-                j=j+1;
-            }
-            xts_ilerle(konum);
-            bas=bas+16;
+            değişken a1: sabitsüre<dtam64> =xts_alt(a,u);
+            değişken u1: sabitsüre<dtam64> =xts_ust(a,u);
+            değişken a2: sabitsüre<dtam64> =xts_alt(a1,u1);
+            değişken u2: sabitsüre<dtam64> =xts_ust(a1,u1);
+            değişken a3: sabitsüre<dtam64> =xts_alt(a2,u2);
+            değişken u3: sabitsüre<dtam64> =xts_ust(a2,u2);
+            değişken v: AesDort=AesDort {
+                a0:aes_oku64(b,bas)^a,     u0:aes_oku64(b,bas+8)^u,
+                a1:aes_oku64(b,bas+16)^a1, u1:aes_oku64(b,bas+24)^u1,
+                a2:aes_oku64(b,bas+32)^a2, u2:aes_oku64(b,bas+40)^u2,
+                a3:aes_oku64(b,bas+48)^a3, u3:aes_oku64(b,bas+56)^u3,
+            };
+            eğer coz { v=aes_dort_coz(&k.veri,v); } değilse { v=aes_dort(&k.veri,v); }
+            aes_yaz64(sonuc,v.a0^a);   aes_yaz64(sonuc,v.u0^u);
+            aes_yaz64(sonuc,v.a1^a1);  aes_yaz64(sonuc,v.u1^u1);
+            aes_yaz64(sonuc,v.a2^a2);  aes_yaz64(sonuc,v.u2^u2);
+            aes_yaz64(sonuc,v.a3^a3);  aes_yaz64(sonuc,v.u3^u3);
+            a=xts_alt(a3,u3);
+            u=xts_ust(a3,u3);
+            bas=bas+64;
         }
         s=s+512;
     }

@@ -1,0 +1,49 @@
+// Python düzeneğinin çağırdığı yüz.
+kullan stdlib::kripto::karma::{ sha256_bayt, hmac_sha256 };
+kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
+genel işlev s_sha(v: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> { ver sha256_bayt(v, n); }
+genel işlev s_hmac(k: Dizi<sabitsüre<dtam8>>, kn: tam32, v: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> { ver hmac_sha256(k, kn, v, n); }
+genel işlev s_cikar(t: Dizi<sabitsüre<dtam8>>, g: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> { ver hkdf_sha256_cikar(t, g); }
+// Ret, tek baytlık dizidir.
+genel işlev s_genislet(p: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    eşleş hkdf_sha256_genislet(p, b, n) { tamam(z) => { ver z; } hata(h) => { ver [sabitsüre_olustur(0 olarak dtam8)]; } }
+}
+// PARCA: bundan sonrası eski sürümlerde yok.
+kullan stdlib::kripto::karma::{ Sha256, HmacSha256, sha256_yeni, sha256_ekle, sha256_ekle_acik, sha256_bitir,
+    hmac_sha256_kur, hmac_sha256_basla, hmac_sha256_bitir, hmac_sha256_sil };
+
+// Kesim noktalarında bölünmüş ileti. kip 0: gizli, 1: açık, 2: sırayla ikisi.
+işlev kat(c: &değişken Sha256, v: Dizi<sabitsüre<dtam8>>, a: Dizi<dtam8>, kesim: Dizi<tam32>, kip: tam32) {
+    değişken i: tam32 = 0;
+    iken i + 1 < dizi_boyut(kesim) {
+        değişken n: tam32 = kesim[i + 1] - kesim[i];
+        eğer kip == 1 veya (kip == 2 ve i % 2 == 1) { sha256_ekle_acik(c, a, kesim[i], n); }
+        değilse { sha256_ekle(c, v, kesim[i], n); }
+        i = i + 1;
+    }
+}
+genel işlev s_parca(v: Dizi<sabitsüre<dtam8>>, a: Dizi<dtam8>, kesim: Dizi<tam32>, kip: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken c: Sha256 = sha256_yeni();
+    kat(&değişken c, v, a, kesim, kip);
+    ver sha256_bitir(&değişken c);
+}
+// Aynı anahtar durumu iki iletide kullanılır, ikincisi döner.
+genel işlev s_mparca(k: Dizi<sabitsüre<dtam8>>, v: Dizi<sabitsüre<dtam8>>, a: Dizi<dtam8>, kesim: Dizi<tam32>, kip: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken h: HmacSha256 = hmac_sha256_kur(k, dizi_boyut(k));
+    değişken o: Sha256 = hmac_sha256_basla(&h);
+    sha256_ekle(&değişken o, k, 0, dizi_boyut(k));
+    hmac_sha256_bitir(&h, &değişken o);
+    değişken c: Sha256 = hmac_sha256_basla(&h);
+    kat(&değişken c, v, a, kesim, kip);
+    değişken e: Dizi<sabitsüre<dtam32>> = hmac_sha256_bitir(&h, &değişken c);
+    hmac_sha256_sil(&h);
+    ver e;
+}
+// v'nin tekrar kez art arda özeti: bit sayısı 32 biti aşsın.
+genel işlev s_uzun(v: Dizi<sabitsüre<dtam8>>, tekrar: tam32) -> Dizi<sabitsüre<dtam32>> {
+    değişken c: Sha256 = sha256_yeni();
+    değişken i: tam32 = 0;
+    iken i < tekrar { sha256_ekle(&değişken c, v, 0, dizi_boyut(v)); i = i + 1; }
+    sha256_ekle(&değişken c, v, 0, 1);
+    ver sha256_bitir(&değişken c);
+}

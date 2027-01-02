@@ -39,15 +39,17 @@ def tamponlar(c, kok, oturum, kip):
     for ofset in (16, 64):
         sayi, *diziler = struct.unpack('<i4x5Q', sanal_oku(c, kok, oturum + ofset, 48))
         assert sayi == kip
-        boylar = (8, 8, 0, 0, 0) if kip == 1 else (0, 0, 16, 32, 44)
+        # (öğe, bayt): ChaCha20 ana ve başlık anahtarları, AES sayacı, HMAC durumu ve 11 turun dilimleri.
+        bos = (0, 0)
+        boylar = ((8, 4), (8, 4), bos, bos, bos) if kip == 1 else (bos, bos, (2, 8), (16, 4), (88, 8))
         alanlar.extend(zip(diziler, boylar))
-    alanlar.extend((struct.unpack('<Q', sanal_oku(c, kok, oturum + o, 8))[0], 32)
+    alanlar.extend((struct.unpack('<Q', sanal_oku(c, kok, oturum + o, 8))[0], (32, 1))
                    for o in (152, 168))
     sonuc = []
     for dizi, beklenen in alanlar:
-        if beklenen:
+        if beklenen[0]:
             veri, boy, kapasite, genislik = struct.unpack('<Q3I', sanal_oku(c, kok, dizi, 20))
-            assert boy == beklenen and kapasite >= boy and genislik in (1, 4)
+            assert (boy, genislik) == beklenen and kapasite >= boy, (boy, genislik, beklenen)
             sonuc.append((veri, boy * genislik))
     assert len(set(sonuc)) == len(sonuc)
     return sonuc

@@ -7,7 +7,7 @@ işlev ssh_yardim() {
 işlev ssh_hata_bildir(e: metin) -> tam64 {
     ssh_tani(e);
     sis_bayt_yaz(2,10);
-    eğer kag_esit(e,SSH_HATA_KONAK) { ver 3; }
+    eğer kag_esit(e,SSH_HATA_KONAK) veya kag_esit(e,SSH_HATA_KONAK_TURU) { ver 3; }
     eğer kag_esit(e,SSH_HATA_ALGORITMA) veya kag_esit(e,SSH_HATA_SIFRE) { ver 4; }
     eğer kag_esit(e,SSH_HATA_SURUM) { ver 5; }
     ver 1;
