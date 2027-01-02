@@ -46182,7 +46182,7 @@ işlev om_cagri(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer (af & 2052) != 0 { kap = doğru; }
         }
     }
-    eğer tas > 0 { om_opak_kap(p, ag, fl); }
+    eğer tas > 0 { om_opak_kap(p, idx, ag, fl); }
     eğer (kap == yanlış) veya (tas < 1) { ver 0; }
     değişken cz: mantıksal = om_cevirmez(p, idx);
     değişken j: tam32 = 0;
@@ -46195,13 +46195,20 @@ işlev om_cagri(p: &değişken Ayr, idx: tam32) -> tam32 {
 // `e` (`ag[j]` ya da onu kuran literalin içindeki kap) öbür argümanları saklayabilir. [D-1278] `koy([d], &n)`, `koy(W { w: d }, &n)`: literalin kökü yoktur,
 // içindeki `d`nin vardır; bu yüzden hiç sorulmuyordu.
 // [D-1485] Sınırlı `q: &Q` (`Q: P`) kap olabilir: `q.koy(&n)`, `koy(q, &n)`. Q'nun başvuru saklayıp saklamadığını onu bağlayan çağrı bilir.
-işlev om_opak_kap(p: &değişken Ayr, ag: Dizi<tam32>, fl: Dizi<tam32>) -> tam32 {
+// [D-1899] Sınırsız `T` opaktır: `f(a, &n)`de `f` ne `a`nın yöntemini çağırabilir ne de onu değiştirecek işlev değeri alıyorsa `a`ya bir şey konamaz.
+işlev om_opak_kap(p: &değişken Ayr, c: tam32, ag: Dizi<tam32>, fl: Dizi<tam32>) -> tam32 {
+    değişken dk: tam32 = 0 - 1;   // `om_opak_dokunmaz`: gerekince bir kez
     değişken j: tam32 = 0;
     iken j < dizi_boyut(ag) {
         değişken t: metin = tam_soy(tam_ifade(p, dizi_al(ag, j)));
         değişken kb: tam32 = 0 - 1;
         eğer metin_baslar(t, "%") {
-            eğer metin_esit(t, "%kendin") veya (dizi_boyut(tp_sinir_tam(p, tp_adi(t))) > 0) { kb = om_yol_kok(p, dizi_al(ag, j)); }
+            değişken sor: mantıksal = doğru;
+            eğer (metin_esit(t, "%kendin") == yanlış) ve (metin_uzunluk(metin_agac_birlestir(tp_sinirlari(p, tp_adi(t)))) == 0) {
+                eğer dk < 0 { dk = 0; eğer om_opak_dokunmaz(p, c) { dk = 1; } }
+                sor = dk == 0;
+            }
+            eğer sor { kb = om_yol_kok(p, dizi_al(ag, j)); }
         }
         eğer kb >= 0 {
             değişken a: tam32 = 1000000;

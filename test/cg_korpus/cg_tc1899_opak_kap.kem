@@ -1,0 +1,6 @@
+// [D-1899] Sınırsız `T` opaktır: çağrılan, `a`ya yerelin adresini koyamaz. Doğru sonuç 42.
+çeşit C<T> { K, B(T) }
+yapı Y6 { k: işlev() -> metin; i: metin; }
+işlev f11<A, T>(p14: işlev(kesirli32) -> A, p15: T) -> T { eşleş (Y6 { k: || "a", i: "b" }) { _ => { ver p15; } } }
+işlev g<A>(p29: A) -> A { ver f11(|m: kesirli32| p29, p29); }
+işlev main() -> tam32 { değişken l: Dizi<C<işlev() -> tam32>> = []; değişken d = g::<Dizi<C<işlev() -> tam32>>>(l); ver 42; }
