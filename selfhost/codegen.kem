@@ -45270,6 +45270,12 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken eski_drf: metin = p.drf_bek;
     eğer (ad_tk == TK_DEGISKEN) ve (annot_node(p, idx) < 0) {   // [D-1019]
         değişken gyl: tam32 = son_cocuk(p, idx);
+        eğer (gyl >= 0) ve (dizi_al(p.a_tk, gyl) == TK_DIZI_OLUSTUR) ve (dizi_al(p.a_cs, gyl) > 1) {
+            eğer dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, gyl))) == TK_DIZI_OLUSTUR {   // [D-1948] G423: `[[], [1]]`de boş öğeyi sonraki öğe tamamlar
+                değişken dt: metin = tam_dogal(p, gyl);
+                eğer metin_icerir(dt, "?") == yanlış { t14_muaf_isaretle(p, gyl, tam_tn(p, gyl, dt)); }
+            }
+        }
         eğer gyl >= 0 { eğer dizi_al(p.a_tk, gyl) == TK_LAMBDA { p.gyl_dugum = gyl; } eğer dizi_al(p.a_tk, gyl) == TK_YAPI_OLUSTUR { eğer tip_param_say(p, dizi_al(p.a_deg, gyl)) > 0 { p.gyl_dugum = gyl; } } }
     }
     eğer (ad_tk == TK_DEGISKEN) veya (ad_tk == TK_SABIT) {
