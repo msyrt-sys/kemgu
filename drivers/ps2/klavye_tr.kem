@@ -69,6 +69,11 @@ genel çıplak işlev klavye_led(d: &değişken KlavyeDurumu,usb: mantıksal) ->
     değişken basildi: mantıksal = (t&128) == 0;
     değişken k: tam32 = t&127;
     eğer t == 311 veya t == 439 { ver TusOlayi::Ozel(11,basildi); }
+    // Sayısal takımın / tuşu E0 önekli olsa da yazı üretir, PrintScreen gibi işlev tuşu değildir.
+    eğer (t&383) == 309 {
+        eğer basildi { ver klavye_yazi(d,309); }
+        ver TusOlayi::Yok;
+    }
     eğer değil d.num ve klavye_gezinme(k) { uzatilmis=doğru; }
     eğer k == 29 { d.ctrl = basildi; ver TusOlayi::Yok; }
     eğer k == 56 {
@@ -150,6 +155,8 @@ genel çıplak işlev klavye_duzen_ayarla(d: &değişken KlavyeDurumu,us: mantı
     eğer k==55 { ver TusOlayi::Karakter(42); }
     eğer k==74 { ver TusOlayi::Karakter(45); }
     eğer k==78 { ver TusOlayi::Karakter(43); }
+    eğer k==89 { ver TusOlayi::Karakter(61); }
+    eğer k==309 { ver TusOlayi::Karakter(47); }
     eğer d.num ve k>=71 ve k<=83 {
         ver TusOlayi::Karakter(metin_bayt("789-456+1230.",k-71) olarak tam32);
     }
@@ -246,11 +253,25 @@ genel çıplak işlev klavye_degistiriciler(d: &değişken KlavyeDurumu) -> tam3
     eğer d.caps { m=m|16; }
     ver m;
 }
+// Linux evdev kodunun (virtio-input) set 1 karşılığı; bit 8 E0 önekidir, 0 tanınmayan tuştur.
+genel çıplak işlev klavye_evdev(kod: tam32) -> tam32 {
+    eğer kod>=1 ve kod<=88 ve kod!=84 ve kod!=85 { ver kod; }
+    eşleş kod {
+        96 => { ver 284; } 97 => { ver 285; } 98 => { ver 309; } 99 => { ver 311; } 100 => { ver 312; }
+        102 => { ver 327; } 103 => { ver 328; } 104 => { ver 329; } 105 => { ver 331; } 106 => { ver 333; }
+        107 => { ver 335; } 108 => { ver 336; } 109 => { ver 337; } 110 => { ver 338; } 111 => { ver 339; }
+        117 => { ver 89; } 125 => { ver 347; } 126 => { ver 348; } 127 => { ver 349; }
+        _ => { ver 0; }
+    }
+}
 genel çıplak işlev klavye_ham_bayt(d: &değişken KlavyeDurumu,b: tam32) -> seçimlik<TusHamOlay> {
     değişken t: tam32 = klavye_tarama(d,b);
     eğer t < 0 { ver hiç; }
     // Yalnız fiziksel geçişleri yayımla. İkinci bir tuş basılıyken de ilk
     // tuşun donanım tekrarları yazılım tekrarına karışamaz. Pause tek atımlıdır.
+    // Sayısal takım tuşunun bırakılışı, basıldığı andaki NumLock durumuyla çözülür. Basıştaki
+    // durum 128-255 arası boş bitlerde durur: dizinin 4..7. sözcükleri fiziksel kodla çakışmaz.
+    değişken simdiki_num: mantıksal = d.num; değişken num_gecici: mantıksal = yanlış;
     eğer t != 581 {
         değişken fiziksel: tam32 = t&383;
         değişken i: tam32 = fiziksel/32;
@@ -259,7 +280,17 @@ genel çıplak işlev klavye_ham_bayt(d: &değişken KlavyeDurumu,b: tam32) -> s
         eğer (t&128) == 0 {
             eğer (eski&bit) != 0 { ver hiç; }
             dizi_yaz(d.basili,i,eski|bit);
-        } değilse { dizi_yaz(d.basili,i,eski^(eski&bit)); }
+            eğer fiziksel < 128 {
+                değişken kayit: tam32 = dizi_al(d.basili,i+4)|bit;
+                eğer değil d.num { kayit=kayit^bit; }
+                dizi_yaz(d.basili,i+4,kayit);
+            }
+        } değilse {
+            dizi_yaz(d.basili,i,eski^(eski&bit));
+            eğer fiziksel < 128 ve klavye_gezinme(fiziksel) ve (eski&bit) != 0 {
+                num_gecici=doğru; d.num=(dizi_al(d.basili,i+4)&bit) != 0;
+            }
+        }
     }
     eğer t == 57 ve ((d.ctrl ve değil d.alt ve değil d.altgr) veya d.kisayol_basili) {
         eğer değil d.kisayol_basili { klavye_duzen_ayarla(d,değil d.us,yanlış); d.kisayol_basili=doğru; }
@@ -275,7 +306,8 @@ genel çıplak işlev klavye_ham_bayt(d: &değişken KlavyeDurumu,b: tam32) -> s
     değişken bas: tam32 = 1;
     eğer (t&128) != 0 { bas=0; }
     eğer kod < 128 ve değil d.num ve klavye_gezinme(kod) { kod=kod|256; }
-    eğer kod < 128 ve bas == 0 { olay=klavye_karakter(d,kod); }
+    eğer bas == 0 ve (kod < 128 veya kod == 309) { olay=klavye_karakter(d,kod); }
+    eğer num_gecici { d.num=simdiki_num; }
     değişken un: tam32 = 0;
     eşleş olay { TusOlayi::Karakter(x) => { un=x; } _ => { } }
     ver değer(TusHamOlay { kod:kod,unicode:un,bas:bas,degistirici:klavye_degistiriciler(d) });

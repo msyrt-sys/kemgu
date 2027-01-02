@@ -1,0 +1,86 @@
+// U9: uç hatası yalnız o isteği düşürür (BOT 1.0 5.3.4, 6.7.2; xHCI 4.6.6-4.6.10).
+// Beklenen sıralar belirtimlerden elle çıkarıldı: uç onarımı 2 komut, sıfırlama onarımı 3 komut.
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_oku, usb_depo_yaz, usb_depo_flush };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
+kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni, sahte_depo_onarimli };
+kullan tests::drivers::usb::sahte_depo_sur::{ usb_test_sur };
+
+işlev yeni(a: &değişken SahteDepo) -> UsbDepo {
+    değişken l: Dizi<UsbDepo> = [];
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { tamam(v) => { dizi_ekle(l,v); } hata(e) => { yazdir_metin(e); } }
+    değişken s: UsbDepo = l[0]; sahte_depo_onarimli(a,&değişken s); ver s;
+}
+işlev sur(s: &değişken UsbDepo,a: &değişken SahteDepo) -> metin {
+    eşleş usb_test_sur(s,a) { hata(e) => { ver e; } tamam(v) => { ver ""; } }
+}
+işlev oku(s: &değişken UsbDepo,a: &değişken SahteDepo,lba: tam64) -> metin {
+    eşleş usb_depo_oku(s,lba,1) { hata(e) => { ver e; } tamam(v) => { } }
+    değişken r: metin = sur(s,a);
+    eğer metin_uzunluk(r) == 0 ve (dizi_boyut(s.sonuc) != 512 veya oku_u8(s.sonuc,0) != (lba olarak tam32)+1) { ver "icerik"; }
+    ver r;
+}
+işlev yaz(s: &değişken UsbDepo,a: &değişken SahteDepo,lba: tam64) -> metin {
+    değişken b: Dizi<dtam8> = bayt_sifir(512); yaz_u8(b,0,lba+1);
+    eşleş usb_depo_yaz(s,lba,b) { hata(e) => { ver e; } tamam(v) => { } }
+    ver sur(s,a);
+}
+işlev bos_mu(m: metin) -> mantıksal { ver metin_uzunluk(m) == 0; }
+// Her durumda önce sektörler yazılır, sonra arıza kurulur, sonunda öteki sektör okunur.
+işlev dene(ad: metin,ariza: tam32,adet: tam32,yazma: mantıksal,bek: metin,kurtarma: tam32,komut: tam32) -> tam32 {
+    değişken a: SahteDepo = sahte_depo_yeni(); değişken s: UsbDepo = yeni(&değişken a);
+    değişken ok: mantıksal = bos_mu(sur(&değişken s,&değişken a));
+    değişken i: tam64 = 0; iken i < 10 { ok=ok ve bos_mu(yaz(&değişken s,&değişken a,i)); i=i+1; }
+    a.ariza=ariza; a.ariza_adet=adet; a.ariza_lba=7;
+    değişken r: metin = "";
+    eğer yazma { r=yaz(&değişken s,&değişken a,7); } değilse { r=oku(&değişken s,&değişken a,7); }
+    değişken sonra: metin = oku(&değişken s,&değişken a,8);
+    ok=ok ve metin_esit(r,bek) ve bos_mu(sonra) ve s.evre == 100 ve a.kurtarma == kurtarma ve a.kom_sayisi == komut;
+    eğer ok { ver 0; }
+    yazdir_metin(metin_birlestir(metin_birlestir(ad,": "),metin_birlestir(r,metin_birlestir(" / ",sonra))));
+    yazdir_metin(tam_metin(a.kurtarma olarak tam64)); yazdir_metin(tam_metin(a.kom_sayisi olarak tam64)); ver 1;
+}
+// Komut halkası 63 komutta bir başa döner, olay halkası da çok kez döner.
+işlev uzun_kosu() -> tam32 {
+    değişken a: SahteDepo = sahte_depo_yeni(); değişken s: UsbDepo = yeni(&değişken a);
+    eğer değil bos_mu(sur(&değişken s,&değişken a)) { ver 1; }
+    değişken i: tam32 = 0; iken i < 10 { eğer değil bos_mu(yaz(&değişken s,&değişken a,i olarak tam64)) { ver 1; } i=i+1; }
+    i=0;
+    iken i < 60 {
+        a.ariza=8; a.ariza_adet=1+i%2;
+        değişken r: metin = oku(&değişken s,&değişken a,(i%10) olarak tam64);
+        eğer değil bos_mu(r) { yazdir_metin(metin_birlestir("uzun kosu: ",r)); yazdir_metin(tam_metin(i olarak tam64)); ver 1; }
+        i=i+1;
+    }
+    eğer a.kom_sayisi < 130 { yazdir_metin("uzun kosu komut sayisi"); ver 1; }
+    ver 0;
+}
+// Az bayt veren INQUIRY ve REQUEST SENSE geçerlidir (SPC-4 4.3.5.6).
+işlev kisa_yanit() -> tam32 {
+    değişken a: SahteDepo = sahte_depo_yeni(); değişken s: UsbDepo = yeni(&değişken a); a.ariza=11; a.duyular=[6,40,0];
+    değişken r: metin = sur(&değişken s,&değişken a);
+    eğer bos_mu(r) ve s.anahtar == 6 ve s.asc == 40 ve a.kurtarma == 0 { ver 0; }
+    yazdir_metin(metin_birlestir("kisa yanit: ",r)); ver 1;
+}
+// Komut halkası tanıtılmayan depo eskisi gibi kapanır, halkaya dokunmaz.
+işlev halkasiz() -> tam32 {
+    değişken a: SahteDepo = sahte_depo_yeni(); a.ariza=9; a.ariza_adet=1;
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e) => { ver 1; } tamam(v) => {
+        değişken s: UsbDepo = v; değişken r: metin = sur(&değişken s,&değişken a);
+        eğer bos_mu(r) veya s.evre != -1 veya a.kom_sayisi != 0 { yazdir_metin("halkasiz"); ver 1; }
+    } } ver 0;
+}
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+    h=h+dene("saglam",0,0,yanlış,"",0,0);
+    h=h+dene("okunamayan sektor",7,0,yanlış,"scsi komut hatasi",0,8);
+    h=h+dene("yazilamayan sektor",7,0,doğru,"scsi komut hatasi",0,8);
+    h=h+dene("kisa veri",10,0,yanlış,"scsi komut hatasi",0,0);
+    h=h+dene("CSW STALL",8,1,yanlış,"",0,2);
+    h=h+dene("CSW iki STALL",8,2,yanlış,"",1,5);
+    h=h+dene("CBW hat hatasi",9,1,yanlış,"",1,3);
+    h=h+dene("CBW STALL",14,1,doğru,"",1,3);
+    h=h+dene("veride hat hatasi",12,1,yanlış,"",1,3);
+    h=h+dene("dort hat hatasi",9,4,yanlış,"usb aktarim olayi kod 4 artik 0 trb 0 yuva 1/1 uc 4/4",4,12);
+    h=h+uzun_kosu()+kisa_yanit()+halkasiz();
+    ver h;
+}

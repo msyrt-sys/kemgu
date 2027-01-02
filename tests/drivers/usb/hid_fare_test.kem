@@ -8,5 +8,12 @@ işlev main() -> tam32 {
         eşleş hid_fare_rapor(b) { hata(e) => { ver 1; } tamam(o) => { eğer o.dx != dizi_al(bek,i) veya o.dy != -dizi_al(bek,i) veya o.dz != dizi_al(bek,i) veya değil o.sol veya değil o.sag veya değil o.orta { ver 2; } } } i=i+1;
     }
     eşleş hid_fare_rapor(bayt_sifir(3)) { hata(e) => { ver 3; } tamam(o) => { eğer o.dz != 0 veya o.sol veya o.sag veya o.orta { ver 4; } } }
-    i=0; iken i < 8 { eğer i != 3 ve i != 4 { eşleş hid_fare_rapor(bayt_sifir(i)) { tamam(v) => { ver 5; } hata(e) => { } } } i=i+1; } ver 0;
+    i=0; iken i < 3 { eşleş hid_fare_rapor(bayt_sifir(i)) { tamam(v) => { ver 5; } hata(e) => { } } i=i+1; }
+    // Çekirdek 8 bayt ister: 5-8 baytlık rapor da boot raporudur, dördüncüden sonrası okunmaz.
+    i=5; iken i <= 8 {
+        değişken b: Dizi<dtam8> = bayt_sifir(i); değişken j: tam32 = 4; iken j < i { yaz_u8(b,j,255); j=j+1; }
+        yaz_u8(b,0,2); yaz_u8(b,1,5); yaz_u8(b,2,254); yaz_u8(b,3,1);
+        eşleş hid_fare_rapor(b) { hata(e) => { ver 6; } tamam(o) => { eğer o.dx != 5 veya o.dy != 2 veya o.dz != 1 veya o.sol veya değil o.sag veya o.orta { ver 7; } } }
+        i=i+1;
+    } ver 0;
 }

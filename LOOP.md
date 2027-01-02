@@ -8075,3 +8075,20 @@
   edilmiş anahtar için uyarı çıkmaz. KEMGU bu satırları yazmaz, dışarıdan taşınan dosya etkilenir. Davranış D-1762'den önce de böyleydi.
 - [ ] **G766 [S] (oynak sınama):** `calistir_omur140` yük ~40 iken dört koşunun birinde kırmızı: HTTP `sunucu` örneğinde 11 ölçümün birinde `etkin` 16 bayt fazla (264, ötekiler 248), sonraki
   ölçümde geri dönüyor. Aynı ağaçta sonraki üç koşu yeşil. Program SSH kodunu kullanmaz; tabanda ayrıca koşulmadı, kök aranmadı.
+- **D-1820 (hazır olmayan USB deposu açılışı durdurmaz):** Kartsız okuyucu, USB CD-ROM ve 4096 baytlık sektör çekirdeği açılışta kapatıyordu. Artık yalnız o
+  aygıt dışarıda kalır (`UYARI USB depo atlandi, port N: neden`) ve yeniden takılana dek denenmez. UNIT ATTENTION açılışta en çok 8 kez, "hazırlanıyor" (2/04)
+  en çok 5 sn yinelenir. Çalışırken ortam değişirse yazma yeni ortama YİNELENMEZ, aygıt kapanır. Duyu verisinin ek boyu üstten sınırlanmaz.
+  Kanıt: `depo_hazir_test` (köprü kapısı, takımda), `usb_depo_acilis.py` (`calistir_bm_x86_kabuk` içinde, 4 açılış + çalışırken takma).
+- **D-1821 (BOT onarımı):** STALL'da Reset Endpoint + Set TR Dequeue + CLEAR_FEATURE, sonra CSW; hat, CBW ve faz hatasında tam BOT sıfırlaması ve en çok 3 yineleme.
+  Komut halkasının konumu olay halkası gibi ortaktır. Kanıt: `depo_onarim_test`; `usb_depo_qtest` gerçek QEMU xHCI'de her 11. CSW'yi bozar ve onarımları sayar.
+- **D-1822 (xHCI, tek aygıtın hatası):** Kurulu aygıtın uç 0 isteği kod 36 ile biterse ya da yanıtsız kalırsa yalnız o istek reddedilir (Stop Endpoint, geç STALL'da
+  Reset Endpoint, Set TR Dequeue); eskiden bütün denetleyici kapanıyordu. Komutun yanıtsız kalması hâlâ ölümcüldür.
+- **D-1823 (kısa denetim okuması ve hız kimliği):** Data TRB ISP taşır, sonuç gerçek boydadır; eskiden önceki aktarımın baytları ekleniyordu. Kayıtlı QEMU izinde yalnız
+  sekiz Data TRB özeti değişti. Hız kimliği 5–7 SuperSpeed yolundan kurulur, 8 ve üstü reddedilir. Kanıt: `xhci_hata_test`, 11 bozma kırmızı.
+- **D-1824 (girdi, üç yol eş):** USB HID 0x32 (ISO klavyede Enter yanı) artık yazar: Q'da `,`/`;`, F'de `x`/`X`. Sayısal takımın `/` tuşu PS/2 ve ARM'da da `/` verir. ARM sanal
+  klavyesi takım Enter'ı, sağ Ctrl, Yazdır ve Menü'yü de tanır (`klavye_evdev`). Bırakma, basıştaki NumLock kodunu taşır. Fare: 4 bayttan uzun boot raporu kabul edilir,
+  PS/2 taşmasında eksen sınıra dayanır ve düğme bırakması kaybolmaz. Kanıt: `tus_gecis_test`, `fare_test`, `hid_fare_test`; 14 bozma kırmızı.
+- **D-1825 (USB klavye çalışırken takılınca):** Kesmesiz PS/2 yoklamasında takılan klavye artık kurulur (U17). Aktarım hatası yalnız o klavyeyi bırakır: `kb_usb_bozuk` yerine takılan
+  klavyeyi de ölü bırakıyordu, denetimdeki aday doğrulandı. Kök port adayı doğrulanmadı: numaralamada çekilen aygıt ötekileri durdurmuyor, kod değişmedi, sınaması kalıcı.
+- **G830 (onarıldı):** Sekiz bayttan kısa tek USB klavye raporu kabuğu `KABUK HATA` ile bitiriyordu; rapor artık atılır. Kanıt: `usb_klavye_takma.py` (`calistir_bm_x86_kabuk` içinde).
+- **D-1826:** 16 bitlik G/Ç BAR boyu doğru (0xFFE1 → 32). NCM'de sıfır blok boyu ve son işaretinden sonraki dolgu kabul edilir.

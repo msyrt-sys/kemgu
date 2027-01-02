@@ -1,0 +1,78 @@
+// U8, U10: hazır olmayan ortamda açılış (SPC-4 4.5, 5.6; SAM-5 5.14). Sınırlar elle
+// seçildi: UNIT ATTENTION en çok 8 kez, kendiliğinden hazırlanan birim en çok 5 saniye.
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_oku, usb_depo_yaz, scsi_duyu };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8 };
+kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni };
+kullan tests::drivers::usb::sahte_depo_sur::{ usb_test_sur };
+
+işlev yeni() -> UsbDepo {
+    değişken l: Dizi<UsbDepo> = [];
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { tamam(v) => { dizi_ekle(l,v); } hata(e) => { yazdir_metin(e); } }
+    ver l[0];
+}
+işlev ac(a: &değişken SahteDepo,s: &değişken UsbDepo) -> metin {
+    eşleş usb_test_sur(s,a) { hata(e) => { ver e; } tamam(v) => { ver ""; } }
+}
+// Boş `bek`: açılış başarılı ve ilk sektör okunuyor.
+işlev dene(ad: metin,duyular: Dizi<tam32>,op: tam32,bek: metin,tur: tam32,en_az: tam64,en_cok: tam64) -> tam32 {
+    değişken a: SahteDepo = sahte_depo_yeni(); a.duyular=duyular; a.duyu_op=op;
+    değişken s: UsbDepo = yeni();
+    değişken r: metin = ac(&değişken a,&değişken s);
+    değişken ok: mantıksal = metin_esit(r,bek) ve a.tur_sayisi == tur ve a.bekleme >= en_az ve a.bekleme <= en_cok;
+    eğer metin_uzunluk(bek) == 0 {
+        ok=ok ve s.evre == 100 ve s.kapasite == 80000;
+        eşleş usb_depo_oku(&değişken s,0,1) { hata(e) => { ok=yanlış; } tamam(v) => { eğer metin_uzunluk(ac(&değişken a,&değişken s)) != 0 { ok=yanlış; } } }
+    } değilse { ok=ok ve s.evre == -1; }
+    eğer ok { ver 0; }
+    yazdir_metin(metin_birlestir(ad,metin_birlestir(": ",r))); yazdir_metin(tam_metin(a.tur_sayisi olarak tam64)); yazdir_metin(tam_metin(a.bekleme));
+    ver 1;
+}
+// Sürerken ortam değişirse istek yeni karta yinelenmez, aygıt kapanır.
+işlev degisen_ortam(op: tam32,anahtar: tam32,asc: tam32) -> tam32 {
+    değişken a: SahteDepo = sahte_depo_yeni(); değişken s: UsbDepo = yeni();
+    eğer metin_uzunluk(ac(&değişken a,&değişken s)) != 0 { ver 1; }
+    a.duyular=[anahtar,asc,0]; a.duyu_op=op;
+    eğer op == 42 { eşleş usb_depo_yaz(&değişken s,4,bayt_sifir(512)) { hata(e) => { ver 1; } tamam(v) => { } } }
+    değilse { eşleş usb_depo_oku(&değişken s,4,1) { hata(e) => { ver 1; } tamam(v) => { } } }
+    değişken r: metin = ac(&değişken a,&değişken s);
+    eğer metin_esit(r,"usb bellek cikarildi") ve a.io_sayisi == 1 ve s.evre == -1 { ver 0; }
+    yazdir_metin(metin_birlestir("degisen ortam: ",r)); yazdir_metin(tam_metin(a.io_sayisi olarak tam64)); ver 1;
+}
+// Aygıt sıfırlandıysa ortam aynıdır, yazma yinelenir.
+işlev sifirlanan() -> tam32 {
+    değişken a: SahteDepo = sahte_depo_yeni(); değişken s: UsbDepo = yeni();
+    eğer metin_uzunluk(ac(&değişken a,&değişken s)) != 0 { ver 1; }
+    a.duyular=[6,41,0]; a.duyu_op=42;
+    eşleş usb_depo_yaz(&değişken s,4,bayt_sifir(512)) { hata(e) => { ver 1; } tamam(v) => { } }
+    eğer metin_uzunluk(ac(&değişken a,&değişken s)) != 0 veya a.io_sayisi != 2 { yazdir_metin("sifirlanan"); ver 1; }
+    ver 0;
+}
+işlev ek_boy(n: tam32,bek: mantıksal) -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(18); yaz_u8(b,0,112); yaz_u8(b,2,6); yaz_u8(b,7,n olarak tam64); yaz_u8(b,12,41); yaz_u8(b,13,3);
+    eşleş scsi_duyu(b) { hata(e) => { eğer değil bek { ver 0; } } tamam(v) => { eğer bek ve v.anahtar == 6 ve v.asc == 41 ve v.ascq == 3 { ver 0; } } }
+    yazdir_metin("ek boy"); yazdir_metin(tam_metin(n olarak tam64)); ver 1;
+}
+işlev uzun_duyu() -> tam32 {
+    değişken a: SahteDepo = sahte_depo_yeni(); a.duyular=[6,41,0]; a.ek_boy=24; değişken s: UsbDepo = yeni();
+    değişken r: metin = ac(&değişken a,&değişken s);
+    eğer metin_uzunluk(r) == 0 ve s.anahtar == 6 { ver 0; }
+    yazdir_metin(metin_birlestir("uzun duyu: ",r)); ver 1;
+}
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+    h=h+dene("saglam",[],0,"",1,0,0);
+    h=h+dene("ortam degisti",[6,40,0],0,"",2,0,0);
+    h=h+dene("sifirlandi, ortam degisti",[6,41,0, 6,40,0],0,"",3,0,0);
+    h=h+dene("sekiz UA",[6,41,0, 6,40,0, 6,41,0, 6,40,0, 6,41,0, 6,40,0, 6,41,0, 6,40,0],0,"",9,0,0);
+    h=h+dene("bitmeyen UA",[-6,40,0],0,"scsi komut hatasi",9,0,0);
+    h=h+dene("hazirlaniyor",[2,4,1, 2,4,1, 2,4,1],0,"",4,300000,300000);
+    h=h+dene("hic hazir olmuyor",[-2,4,1],0,"usb hazir degil",51,5000000,5000000);
+    h=h+dene("baslatma gerekli",[-2,4,2],0,"usb hazir degil",1,0,0);
+    h=h+dene("kartsiz",[-2,58,0],0,"usb ortam yok",1,0,0);
+    h=h+dene("once UA sonra kartsiz",[6,41,0, -2,58,0],0,"usb ortam yok",2,0,0);
+    h=h+dene("kapasitede UA",[6,40,0],37,"",2,0,0);
+    h=h+dene("donanim arizasi",[-4,68,0],0,"scsi komut hatasi",1,0,0);
+    h=h+degisen_ortam(42,6,40)+degisen_ortam(40,6,40)+degisen_ortam(42,2,58)+sifirlanan();
+    h=h+ek_boy(24,doğru)+ek_boy(244,doğru)+ek_boy(10,doğru)+ek_boy(6,doğru)+ek_boy(5,yanlış)+uzun_duyu();
+    ver h;
+}

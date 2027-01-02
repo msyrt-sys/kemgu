@@ -79,20 +79,26 @@ kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni, sahte_depo
 kullan tests::drivers::usb::sahte_depo_sur::{ usb_test_sur };
 
 // Python: print((1<<24)|(4<<16)|(32<<10)|1,65536+256+8)
-// Yuvanın son olayı. Kısa paket veya artık bayt, başarılı BOT verisi olamaz.
+// Yuvanın son olayı. Boydan büyük artık hemen reddedilir. Öbür başarısız kodların olayı tüketilir,
+// sonucu BOT evresi değerlendirir (D-1821): onarım halkası yokken hemen ardından hata gelmeli.
 işlev son238(durum: tam64) -> tam32 {
     eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e)=>{ver 40;} tamam(d)=>{
-        değişken s: UsbDepo=d; s.t=5; s.olay_bas=15; s.trb_adres=65536; s.hedef=4;
+        değişken s: UsbDepo=d; s.t=5; s.evre=1; s.olay_bas=15; s.trb_adres=65536; s.hedef=4;
         değişken y: GcYanit=gc_bos(); y.baytlar=bayt_sifir(16);
         yaz_le64(y.baytlar,0,65536); yaz_le32(y.baytlar,8,durum); yaz_le32(y.baytlar,12,17072129);
         eşleş usb_depo_adim(&değişken s,y) {
             GcIstek::Yaz64(a,n)=>{
-                eğer durum!=16777216 veya a!=4152 veya n!=65800 veya s.olay_bas!=0 veya s.olay_dongu { ver 41; }
+                eğer durum%65536!=0 veya a!=4152 veya n!=65800 veya s.olay_bas!=0 veya s.olay_dongu { ver 41; }
             }
             GcIstek::Hata(e)=>{
-                eğer durum==16777216 veya s.olay_bas!=15 veya s.evre!=-1 { ver 42; }
+                eğer durum%65536==0 veya s.olay_bas!=15 veya s.evre!=-1 { ver 42; }
+                ver 0;
             }
             _=>{ver 43;}
+        }
+        eşleş usb_depo_adim(&değişken s,gc_bos()) {
+            GcIstek::Hata(e)=>{ eğer durum==16777216 veya s.evre!=-1 { ver 55; } }
+            _=>{ eğer durum!=16777216 { ver 56; } }
         }
     } }
     ver 0;

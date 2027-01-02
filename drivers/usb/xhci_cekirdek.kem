@@ -17,7 +17,7 @@ kullan drivers::usb::cdc_ecm::{ CdcEcm, ecm_bos, ecm_coz, ecm_uc_sec, ecm_mac_co
 genel yapı XhciAygit {
     genel ham_yapi: Dizi<dtam8>;
     genel ecm: CdcEcm;
-    genel hid_hazir: mantıksal; genel hid_ret: mantıksal; genel depo_bagli: mantıksal; genel hub_hazir: mantıksal; genel hub_askida: mantıksal;
+    genel hid_hazir: mantıksal; genel hid_ret: mantıksal; genel depo_bagli: mantıksal; genel depo_ret: mantıksal; genel hub_hazir: mantıksal; genel hub_askida: mantıksal;
     genel rota: tam32; genel derinlik: tam32; genel ust: tam32; genel alt: tam32; tt: tam32; tt_port: tam32; genel hub: UsbHub;
      genel yuva: tam32; genel port: tam32; genel hiz: tam32; genel dma: tam64; genel kimlik: UsbAygit; genel yapi: UsbYapilandirma; ctrl_dongu: mantıksal; ctrl: XhciHalka; genel in_kullanilan: tam64; }
 genel yapı XhciDurum {
@@ -27,20 +27,16 @@ genel yapı XhciDurum {
     rota: tam32; derinlik: tam32; ust: tam32; alt: tam32; tt: tam32; tt_port: tam32; hub: UsbHub;
     genel dma: tam64; bar_boy: tam64; genel devredildi: mantıksal; genel c: XhciYetenek; genel evre: tam32; bekleme: tam32; sinir: tam32;
     genel kuyruk: Dizi<GcIstek>; genel q: tam32; cap: Dizi<dtam8>; cap_no: tam32;
-    komut: XhciHalka; ctrl: XhciHalka; genel olay: XhciOlayHalkasi; genel aygitlar: Dizi<XhciAygit>;
+    genel komut: XhciHalka; ctrl: XhciHalka; genel olay: XhciOlayHalkasi; genel aygitlar: Dizi<XhciAygit>;
     genel port: tam32; hiz: tam32; genel yuva: tam32; genel ddma: tam64; genel ep0: tam32; ctrl_dongu: mantıksal;
     genel kimlik: Dizi<dtam8>; genel yapi: Dizi<dtam8>; toplam: tam32;
     genel bek_tur: tam32; genel bek_adres: tam64; genel bek_uc: tam32; genel sonra: tam32; son_yuva: tam32;
     genel veri_adres: tam64; genel boy: tam32; genel gercek_boy: tam32; genel giris: mantıksal; genel sonuc: Dizi<dtam8>; olay_sayisi: tam32; genel kisa_sayisi: tam32; genel yabanci: tam32; yabanci_son: metin;
+    ep0_veri: tam64; ep0_artik: tam32; // son denetim isteğinin Data TRB adresi ve kısa pakette kalan boy
 }
 işlev hata_ver(s: &değişken XhciDurum, e: metin) -> GcIstek { s.evre=-1; ver GcIstek::Hata(e); }
 // Olay halkasının ya da denetleyicinin kendisi bozuk: tek aygıtı bırakmak yetmez.
 işlev olumcul_hata(s: &değişken XhciDurum, e: metin) -> GcIstek { s.olumcul=doğru; ver hata_ver(s,e); }
-// Komut yanıtsızsa denetleyici, aktarım yanıtsızsa aygıt sorumludur.
-işlev olay_gelmedi(s: &değişken XhciDurum) -> GcIstek {
-    eğer s.bek_tur == 33 { s.olumcul=doğru; }
-    ver hata_ver(s,"xhci olay zaman asimi");
-}
 işlev ekle(s: &değişken XhciDurum, i: GcIstek) { dizi_ekle(s.kuyruk,i); }
 işlev kopya(dst: Dizi<dtam8>, ofs: tam32, src: Dizi<dtam8>) { değişken i: tam32 = 0; iken i < dizi_boyut(src) { yaz_u8(dst,ofs+i,(dizi_al(src,i) olarak tam32) olarak tam64); i=i+1; } }
 işlev birlestir(dst: Dizi<dtam8>, src: Dizi<dtam8>) { değişken i: tam32 = 0; iken i < dizi_boyut(src) { dizi_ekle(dst,dizi_al(src,i)); i=i+1; } }
@@ -53,7 +49,7 @@ genel işlev xhci_yeni(dma: tam64, bar_boy: tam64) -> sonuç<XhciDurum,metin> {
         kuyruk: [], q: 0, cap: bayt_sifir(32), cap_no: 0, komut: h, ctrl: h, olay: o, aygitlar: [],
         rota:0, derinlik:0, ust:0, alt:0, tt:0, tt_port:0, hub:UsbHub { portlar:0, guc_ms:0, tt_suresi:0 },
         port: 1, hiz: 0, yuva: 0, ddma: 0, ep0: 8, ctrl_dongu: doğru, kimlik: [], yapi: [], toplam: 0,
-        bek_tur: 0, bek_adres: 0, bek_uc: 0, sonra: 0, son_yuva: 0, veri_adres:0, boy: 0, gercek_boy: 0, giris: yanlış, sonuc: [], olay_sayisi: 0, kisa_sayisi: 0, yabanci: 0, yabanci_son: "" });
+        bek_tur: 0, bek_adres: 0, bek_uc: 0, sonra: 0, son_yuva: 0, veri_adres:0, boy: 0, gercek_boy: 0, giris: yanlış, sonuc: [], olay_sayisi: 0, kisa_sayisi: 0, yabanci: 0, yabanci_son: "", ep0_veri: 0, ep0_artik: 0 });
 }
 işlev bekle(s: &değişken XhciDurum, oku: GcIstek) -> GcIstek {
     s.bekleme=s.bekleme+1; eğer s.bekleme > s.sinir { ver hata_ver(s,"xhci zaman asimi"); }
@@ -74,9 +70,21 @@ işlev ctrl_ekle(s: &değişken XhciDurum, b: Dizi<dtam8>) -> sonuç<mantıksal,
     eşleş xhci_uret(&değişken s.ctrl,b) { hata(e) => { ver hata(e); } tamam(xs) => { için x: xs { ekle(s,GcIstek::BellekYaz(x.adres,x.baytlar)); } } }
     ver tamam(doğru);
 }
+// Komut yanıtsızsa denetleyici, aktarım yanıtsızsa aygıt sorumludur. Kurulu aygıtın yanıtsız uç 0 isteği
+// durdurulur ve reddedilmiş sayılır (xHCI 4.6.9), denetleyicideki öteki aygıtlar çalışmayı sürdürür.
+işlev olay_gelmedi(s: &değişken XhciDurum) -> GcIstek {
+    eğer s.bek_tur == 33 { s.olumcul=doğru; }
+    eğer s.bek_tur == 32 ve s.bek_uc == 1 ve s.sonra == 85 ve değil s.kurulumda {
+        değişken n: tam32 = 2; eğer s.boy > 0 { n=3; }
+        eşleş xhci_tuket(&değişken s.ctrl,n) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { } }
+        s.reddedildi=doğru;
+        eşleş komut_ozel(s,15,0,s.yuva,65536,67) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } }
+    }
+    ver hata_ver(s,"xhci olay zaman asimi");
+}
 işlev kontrol_veri_kur(s: &değişken XhciDurum, paket: Dizi<dtam8>, veri: Dizi<dtam8>, sonraki: tam32) -> sonuç<mantıksal,metin> {
     eğer dizi_boyut(paket) != 8 { ver hata("xhci setup boyu"); }
-    s.boy=oku_le16(paket,6); s.giris=(oku_u8(paket,0)&128) != 0;
+    s.boy=oku_le16(paket,6); s.giris=(oku_u8(paket,0)&128) != 0; s.ep0_veri=0; s.ep0_artik=0;
     eğer s.boy > 4096 veya (değil s.giris ve s.boy != dizi_boyut(veri)) veya (s.giris ve dizi_boyut(veri) != 0) { ver hata("xhci kontrol veri boyu"); }
     değişken tampon: tam64 = s.ddma+65536;
     eğer oku_u8(paket,0) == 163 { tampon=s.ddma+49152; }
@@ -87,7 +95,7 @@ işlev kontrol_veri_kur(s: &değişken XhciDurum, paket: Dizi<dtam8>, veri: Dizi
         ekle(s,GcIstek::BellekYaz(tampon,veri));
     }
     eşleş xhci_setup(paket,doğru) { hata(e) => { ver hata(e); } tamam(v) => { eşleş ctrl_ekle(s,v) { hata(e) => { ver hata(e); } tamam(x) => { } } } }
-    eğer s.boy > 0 { eşleş xhci_data(tampon,s.boy,s.giris,doğru) { hata(e) => { ver hata(e); } tamam(v) => { eşleş ctrl_ekle(s,v) { hata(e) => { ver hata(e); } tamam(x) => { } } } } }
+    eğer s.boy > 0 { eşleş xhci_data(tampon,s.boy,s.giris,doğru) { hata(e) => { ver hata(e); } tamam(v) => { eşleş ctrl_ekle(s,v) { hata(e) => { ver hata(e); } tamam(x) => { s.ep0_veri=s.bek_adres; } } } } }
     eşleş xhci_status(s.boy == 0 veya değil s.giris,doğru) { hata(e) => { ver hata(e); } tamam(v) => { eşleş ctrl_ekle(s,v) { hata(e) => { ver hata(e); } tamam(x) => { } } } }
     ekle(s,GcIstek::Yaz32(s.c.dboff+(s.yuva olarak tam64)*4,1));
     s.ctrl_dongu=s.ctrl.dongu; s.bek_tur=32; s.bek_uc=1; s.sonra=sonraki; s.evre=900; s.bekleme=0; s.sonuc=[];
@@ -218,7 +226,7 @@ işlev uclari_kur(s: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
                     eğer (mask&((1 olarak tam64)<<dci)) != 0 { ver hata("xhci yinelenen etkin uc"); }
                     eğer dci > son { son=dci; } mask=mask|((1 olarak tam64)<<dci);
                     değişken aralik: tam32 = 0; değişken br: tam32 = 0;
-                    eğer s.hiz == 4 { br=burst(s.yapi,u.adres); eğer br < 0 veya br > 15 { ver hata("xhci burst alani"); } }
+                    eğer s.hiz >= 4 { br=burst(s.yapi,u.adres); eğer br < 0 veya br > 15 { ver hata("xhci burst alani"); } }
                     eğer u.tur == 3 veya u.tur == 1 {
                         eğer s.hiz >= 3 { aralik=u.aralik-1; }
                         değilse { değişken v: tam32 = u.aralik*8; iken v > 1 { aralik=aralik+1; v=v/2; } }
@@ -293,7 +301,8 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
         değişken p: tam64 = (s.c.caplength olarak tam64)+1024+((s.port-1) olarak tam64)*16;
         eğer (y.deger&1) == 0 { ver hata_ver(s,"xhci port ayrildi"); }
         eğer (y.deger&2097152) == 0 veya (y.deger&16) != 0 veya (y.deger&2) == 0 { ver bekle(s,GcIstek::Oku32(p)); }
-        s.hiz=((y.deger>>10)&15) olarak tam32; s.ep0=8; eğer s.hiz == 3 { s.ep0=64; } değilse eğer s.hiz == 4 { s.ep0=512; } değilse eğer s.hiz != 1 ve s.hiz != 2 { ver hata_ver(s,"xhci port hizi"); }
+        // Hız kimliği 4 SuperSpeed, 5-7 SuperSpeedPlus'tır (xHCI 1.2 tablo 7-13).
+        s.hiz=((y.deger>>10)&15) olarak tam32; s.ep0=8; eğer s.hiz == 3 { s.ep0=64; } değilse eğer s.hiz >= 4 ve s.hiz <= 7 { s.ep0=512; } değilse eğer s.hiz != 1 ve s.hiz != 2 { ver hata_ver(s,"xhci port hizi"); }
         eşleş xhci_port_ack(y.deger,y.deger&16646144) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ekle(s,GcIstek::Yaz32(p,v)); } }
         eşleş komut_kur(s,9,0,0,13) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } }
     }
@@ -310,7 +319,7 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
     eğer s.evre == 14 { eşleş tanim_iste(s,1,8,15) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } } }
     eğer s.evre == 15 {
         eğer dizi_boyut(s.sonuc) != 8 veya oku_u8(s.sonuc,0) != 18 veya oku_u8(s.sonuc,1) != 1 { ver hata_ver(s,"xhci ilk tanimlayici"); }
-        değişken ep: tam32 = oku_u8(s.sonuc,7); eğer s.hiz == 4 ve ep == 9 { ep=512; }
+        değişken ep: tam32 = oku_u8(s.sonuc,7); eğer s.hiz >= 4 ve ep == 9 { ep=512; }
         eğer ep != 8 ve ep != 16 ve ep != 32 ve ep != 64 ve ep != 512 { ver hata_ver(s,"xhci ep0 paket"); }
         eğer ep != s.ep0 { s.ep0=ep; eşleş baglam(s,1) { hata(e) => { ver hata_ver(s,e); } tamam(b) => { yaz_le32(b,4,2); ekle(s,GcIstek::BellekYaz(s.dma+16384,b)); } } eşleş komut_kur(s,13,s.dma+16384,s.yuva,16) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } } }
         s.evre=16;
@@ -374,7 +383,7 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
     eğer s.evre == 51 { eşleş hub_tanim(s.sonuc) { hata(e) => { ver hata_ver(s,e); } tamam(h) => { s.hub=h; } } }
     eğer s.evre == 20 veya s.evre == 51 veya s.evre==57 { eşleş uclari_kur(s) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } } }
     eğer s.evre == 21 {
-        eşleş usb_aygit_coz(s.kimlik) { hata(e) => { ver hata_ver(s,e); } tamam(k) => { eşleş usb_yapilandirma_coz(s.yapi) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { değişken a: XhciAygit = XhciAygit { ham_yapi:s.yapi, ecm:s.ecm, hid_hazir:yanlış, hid_ret:yanlış, depo_bagli:yanlış, hub_hazir:yanlış, hub_askida:yanlış, rota:s.rota, derinlik:s.derinlik, ust:s.ust, alt:s.alt, tt:s.tt, tt_port:s.tt_port, hub:s.hub, yuva: s.yuva, port: s.port, hiz: s.hiz, dma: s.ddma, kimlik: k, yapi: v, ctrl_dongu: s.ctrl_dongu, ctrl: s.ctrl, in_kullanilan: 0 };
+        eşleş usb_aygit_coz(s.kimlik) { hata(e) => { ver hata_ver(s,e); } tamam(k) => { eşleş usb_yapilandirma_coz(s.yapi) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { değişken a: XhciAygit = XhciAygit { ham_yapi:s.yapi, ecm:s.ecm, hid_hazir:yanlış, hid_ret:yanlış, depo_bagli:yanlış, depo_ret:yanlış, hub_hazir:yanlış, hub_askida:yanlış, rota:s.rota, derinlik:s.derinlik, ust:s.ust, alt:s.alt, tt:s.tt, tt_port:s.tt_port, hub:s.hub, yuva: s.yuva, port: s.port, hiz: s.hiz, dma: s.ddma, kimlik: k, yapi: v, ctrl_dongu: s.ctrl_dongu, ctrl: s.ctrl, in_kullanilan: 0 };
             değişken i: tam32 = 0;
             değişken bulundu: mantıksal = yanlış;
             iken i < dizi_boyut(s.aygitlar) ve değil bulundu { değişken eski: XhciAygit = dizi_al(s.aygitlar,i); eğer eski.yuva == 0 { bulundu=doğru; } değilse { i=i+1; } }
@@ -418,7 +427,7 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
         değişken port: tam32=0;
         için a: s.aygitlar {
             eğer a.yuva>0 {
-                eğer a.hiz!=4 { s.evre=88; ver GcIstek::Bekle(30000); }
+                eğer a.hiz<4 { s.evre=88; ver GcIstek::Bekle(30000); }
                 eğer a.yuva==s.yuva { port=a.port; }
             }
         }
@@ -428,7 +437,7 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
     }
     eğer s.evre == 89 {
         // xHCI §5.4.8 PORTSC. SuperSpeed, CCS ve PED açık, PLS=U0.
-        eğer ((y.deger>>10)&15)==4 ve (y.deger&483)==3 { s.evre=100; ver GcIstek::Bitti; }
+        eğer ((y.deger>>10)&15)>=4 ve (y.deger&483)==3 { s.evre=100; ver GcIstek::Bitti; }
         s.evre=88; ver GcIstek::Bekle(30000);
     }
     eğer s.evre == 88 { s.evre=100; ver GcIstek::Bitti; }
@@ -489,12 +498,17 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
                 // tamamlanmadan ÖNCE "Stopped"(26)/"Stopped - Length Invalid"(27) aktarım olayı üretebilir; başka
                 // yuvanın aktarım olayı (ör. bekleyen HID) de araya girebilir. Bunlar beklenen olayın yerine geçmez:
                 // sayılır ve atlanır. QEMU bu olayları üretmediği için kayıtlı izler etkilenmez.
-                eğer değil beklenen_olay ve o.tur == 32 ve (o.kod == 26 veya o.kod == 27 veya o.yuva != s.yuva veya s.sonra == 65) {
+                eğer değil beklenen_olay ve o.tur == 32 ve (o.kod == 26 veya o.kod == 27 veya o.yuva != s.yuva veya s.sonra == 65 veya (s.reddedildi ve s.bek_tur == 33)) {
                     s.yabanci=s.yabanci+1; s.yabanci_son=olay_ozet;
                     s.evre=900; ver GcIstek::Yaz64(s.c.rtsoff+56,xhci_erdp(s.olay));
                 }
-                // STALL (6), taşma (3) ve hat hatası (4) ucu durdurur; olay TD'nin herhangi bir TRB'sini gösterebilir.
-                eğer o.tur == 32 ve (o.kod == 3 veya o.kod == 4 veya o.kod == 6) ve s.bek_tur == 32 ve s.bek_uc == 1 ve (s.sonra == 85 veya s.kurulumda) ve
+                // Kısa veri: kalan boy saklanır, istek Status olayıyla biter.
+                eğer o.tur == 32 ve o.kod == 13 ve s.bek_tur == 32 ve s.bek_uc == 1 ve s.giris ve o.yuva == s.yuva ve o.uc == 1 ve o.adres == s.ep0_veri ve o.artik <= s.boy {
+                    s.ep0_artik=o.artik; s.kisa_sayisi=s.kisa_sayisi+1;
+                    s.evre=900; ver GcIstek::Yaz64(s.c.rtsoff+56,xhci_erdp(s.olay));
+                }
+                // STALL (6), taşma (3), hat hatası (4) ve hub arkasındaki bölünmüş aktarım hatası (36) ucu durdurur; olay TD'nin herhangi bir TRB'sini gösterebilir.
+                eğer o.tur == 32 ve (o.kod == 3 veya o.kod == 4 veya o.kod == 6 veya o.kod == 36) ve s.bek_tur == 32 ve s.bek_uc == 1 ve (s.sonra == 85 veya s.kurulumda) ve
                      o.yuva == s.yuva ve o.uc == 1 ve o.adres >= s.ctrl.taban ve o.adres < s.ctrl.taban+(s.ctrl.adet olarak tam64)*16 {
                     eğer s.kurulumda { ver hata_ver(s,metin_birlestir("xhci tamamlanma kodu ",tam_metin(o.kod olarak tam64))); }
                     // Kurulu aygıtta yalnız uç 0 onarılır, istek reddedilmiş sayılır.
@@ -507,9 +521,14 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
                     ver olumcul_hata(s,metin_birlestir(metin_birlestir("xhci olay kimligi ",olay_ozet),bek));
                 }
                 eğer o.kod != 1 ve s.bek_tur == 33 { eşleş xhci_tuket(&değişken s.komut,1) { hata(e) => { ver olumcul_hata(s,e); } tamam(v) => {  } } }
+                // Geç gelen STALL ucu Stop Endpoint'ten önce durdurdu: komut kod 19 alır, uç önce sıfırlanır.
+                eğer o.kod == 19 ve s.bek_tur == 33 ve s.reddedildi ve s.sonra == 67 {
+                    s.sonra=66; s.evre=902; ver GcIstek::Yaz64(s.c.rtsoff+56,xhci_erdp(s.olay));
+                }
                 eğer o.kod != 1 ve (o.kod != 13 veya değil s.giris veya s.bek_tur != 32) { ver hata_ver(s,metin_birlestir("xhci tamamlanma kodu ",tam_metin(o.kod olarak tam64))); }
                 eğer o.artik > s.boy ve s.bek_tur == 32 { ver hata_ver(s,"xhci artik boyu"); }
-                s.gercek_boy=s.boy-o.artik; s.son_yuva=o.yuva; eğer o.kod == 13 { s.kisa_sayisi=s.kisa_sayisi+1; }
+                s.gercek_boy=s.boy-o.artik; eğer s.bek_tur == 32 ve s.bek_uc == 1 ve s.ep0_artik > 0 { s.gercek_boy=s.boy-s.ep0_artik; }
+                s.son_yuva=o.yuva; eğer o.kod == 13 { s.kisa_sayisi=s.kisa_sayisi+1; }
                 eğer s.bek_tur == 33 { eşleş xhci_tuket(&değişken s.komut,1) { hata(e) => { ver hata_ver(s,e); } tamam(v) => {  } } }
                 eğer s.bek_tur == 32 ve s.bek_uc == 1 { değişken n: tam32 = 2; eğer s.boy > 0 { n=3; } eşleş xhci_tuket(&değişken s.ctrl,n) { hata(e) => { ver hata_ver(s,e); } tamam(v) => {  } } }
                 s.evre=902; ver GcIstek::Yaz64(s.c.rtsoff+56,xhci_erdp(s.olay));
@@ -522,6 +541,8 @@ işlev ic_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
 }
 
 // Özel BOT halkasına tek sahipli devir; geri enumerasyon/HID aktarımı başlatılmaz.
+// Depo sürücüsü durmuş ucunu komut halkasıyla kendisi onarır. Halka konumu çağıranda ortaktır.
+genel işlev xhci_cikis_baglami(s: &XhciDurum,yuva: tam32) -> tam64 { ver s.dma+65536+(yuva olarak tam64)*2048; }
 genel işlev xhci_depo_hazir(s: &değişken XhciDurum, indeks: tam32) -> sonuç<mantıksal,metin> {
     eğer s.evre != 100 veya s.devredildi veya indeks < 0 veya indeks >= dizi_boyut(s.aygitlar) { ver hata("xhci depo devir durumu"); }
     değişken a: XhciAygit = dizi_al(s.aygitlar,indeks); s.yuva=a.yuva; s.ddma=a.dma;

@@ -1,7 +1,7 @@
 // Komut kâhini: python3 -c "import math; print(sum(math.ceil(n/128) for n in [34,1112,1114,1114]))"
 // Kâhin: python3 tools/codex/dalga4_depolama.py; GPT CRC ve FAT32 geometri bağımsız hesaplanır.
 kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_yaz, usb_depo_flush };
-kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni };
+kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni, sahte_depo_onarimli };
 kullan tests::drivers::usb::sahte_depo_sur::{ usb_test_sur, usb_test_oku };
 kullan tests::drivers::ortak::depolama_fikstur::{ depolama_ornek, depolama_verisi };
 kullan drivers::disk::bolum::{ Bolum, BolumHatasi, gpt_coz };
@@ -39,13 +39,15 @@ işlev test_dosya() -> mantıksal {
     eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e) => { ver yanlış; } tamam(d) => { değişken s: UsbDepo = d; eğer değil kabul(usb_test_sur(&değişken s,&değişken a)) { ver yanlış; } ver dosya_akisi(&değişken s,&değişken a); } }
 }
 işlev test_olumsuz() -> mantıksal {
-    değişken bek: Dizi<metin> = ["bot csw imza veya etiket","bot csw imza veya etiket","bot faz hatasi kurtarildi","bot kisa veri"];
+    değişken bek: Dizi<metin> = ["bot csw imza veya etiket","bot csw imza veya etiket","bot faz hatasi","bot kisa veri"];
     değişken mod: tam32 = 1; iken mod <= 4 {
         değişken a: SahteDepo = sahte_depo_yeni();
         eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e) => { ver yanlış; } tamam(d) => {
-            değişken s: UsbDepo = d; eğer değil kabul(usb_test_sur(&değişken s,&değişken a)) { ver yanlış; } a.ariza=mod;
+            değişken s: UsbDepo = d; sahte_depo_onarimli(&değişken a,&değişken s); eğer değil kabul(usb_test_sur(&değişken s,&değişken a)) { ver yanlış; } a.ariza=mod;
             eşleş usb_test_oku(&değişken s,&değişken a,0,1) { tamam(v) => { ver yanlış; } hata(e) => { eğer değil metin_esit(e,dizi_al(bek,mod-1)) { ver yanlış; } } }
-            eğer mod == 3 ve a.kurtarma != 3 { ver yanlış; }
+            // İlk gönderim ve üç yineleme: her biri bir sıfırlama onarımı. Kısa veride CSW geçerlidir.
+            değişken k: tam32 = 4; eğer mod == 4 { k=0; }
+            eğer a.kurtarma != k veya s.evre != 100 { ver yanlış; }
         } } mod=mod+1;
     } ver doğru;
 }

@@ -46,6 +46,7 @@ genel çıplak işlev hid_set1(k: tam32) -> tam32 {
     eğer k == 47 { ver 26; }
     eğer k == 48 { ver 27; }
     eğer k == 49 { ver 43; }
+    eğer k == 50 { ver 43; } // ISO klavyede Enter yanındaki tuş, 49 ile aynı (Linux KEY_BACKSLASH)
     eğer k == 51 { ver 39; }
     eğer k == 52 { ver 40; }
     eğer k == 53 { ver 41; }
@@ -70,5 +71,6 @@ genel çıplak işlev hid_set1(k: tam32) -> tam32 {
     eğer k == 97 { ver 73; }
     eğer k == 98 { ver 82; }
     eğer k == 99 { ver 83; }
+    eğer k == 103 { ver 89; }
     ver 0;
 }
