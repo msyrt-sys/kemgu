@@ -8284,6 +8284,7 @@
   karşılaştırılıyordu, tamsayı yapı adresi olarak okunuyordu. Bir ad artık yazıldığı tanıma göre sorulur (`adas_kuresel_mi`): `tam_tip`, `tn_generic_icerir` ve
   üretici (`ikame_adi`; `[vs()]` öğelerine örnek tipinin boyu ayrılıyordu). Modülden gelen imzada yanıt asıl düğümden taşınır (`adas_tasi`). Örnekler:
   `tc1953_01_adas_parametre_red` (24 ret), `cg_adas_parametre_bicim`, `cg_adas_parametre_cagri`. `tc1949_02:53` modül farkı gerekçesiyle `modul_farki.tsv`dedir.
+  Yanıtlar düğüm başına bir bayttır (`tam32` iken çekirdek derlemesi 3 MB büyüyüp `yukleyici138` tavanını aşıyordu).
 - **D-1952 · gezinti çerçevesi:** denetleyicinin özyinelemesi bütün dalların yerellerini her basamakta açıyordu: 900 basamaklı zincir `-O0` derleyicide 5,4 MB, `-O2`de 653 KB
   yığın istiyordu (Windows 1 MB). Büyük dallar çocuğa inmeyen işlevlere ayrıldı: 0,69 MB ve 382 KB. `değilse eğer` zincirinin üretimi 1020 KB'tan 414 KB'a indi. Sınır 1000 basamak kalır.
   `codegen_bootstrap` karşılaştırma döngüsü de 900 KB yığınla koşar.

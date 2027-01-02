@@ -8,7 +8,7 @@ sys.path.insert(0, "tests/girdi98")
 from sekiller import SEKILLER
 
 TABLO = ("kh_ara", "kh_ekle_k", "km_ekle")
-GIRIS = ("tam_dogal_ic", "om_bayrak", "tam_argler", "kontrol_dugum_ic", "tam_dogal")
+GIRIS = ("tam_dogal_ic", "om_bayrak", "tam_argler", "kontrol_dugum", "tam_dogal")
 BAS = """yapı C2<T> { a: T; b: tam32; }
 """
 CA = """işlev kg<T>(f: işlev(T) -> T, x: T) -> T { ver f(x); }
@@ -134,7 +134,8 @@ def hiz(d, x, ad, ref):
             raise ValueError((ad, n, "RSS", rss))
         if ad == "ca":
             # D-1391 ile D-1398 birlikte sabit katlı iş ekler (32'de %8,6, 128'de %4,3); büyüme oranı aynı.
-            uygun = 0 < t <= 550*n and 0 < en <= 4*n and 80*n <= gez <= 100*n
+            # Düğüm başına en çok soru 2n+85: D-1945 sabit 28 ekledi, eğim aynı. Önceki 4n sınırı 128'de daha gevşekti.
+            uygun = 0 < t <= 550*n and 0 < en <= 2*n + 90 and 80*n <= gez <= 100*n
         else:
             uygun = (0 < t <= 45*n and 0 < en <= 30 and 0 < om <= 80*n
                      and 0 < arg <= 100*n and 20*n <= gez <= 30*n)

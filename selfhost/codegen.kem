@@ -791,7 +791,7 @@ yapı Ayr {
     itd_tn: Dizi<tam32>;                       // [D-1007] işlev → üst düzey dönüş düğümü (-2 = hesaplanmadı)
     tpg: Dizi<metin>; tpg_bl: Dizi<metin>; tpg_acik: tam32;   // `tpg_bl`: sınırları ("," ile)
         // [D-1006] görünen tip parametreleri (1 = liste geçerli)
-    tb_dn: Dizi<tam32>; tb_ad: Dizi<metin>; tb_tip: Dizi<metin>; tb_e: Dizi<metin>; lamd_e: Dizi<metin>; lamd_es: Dizi<metin>; lamd_b: Dizi<tam32>; lamd_dg: Dizi<metin>; om_eski: tam32; tp_odak: metin; tp_sahip: metin; adas_n: tam32; adas_b: mantıksal; adas_m: Dizi<tam32>; sa_ic: mantıksal; sa_k: Dizi<metin>; sa_v: Dizi<tam32>; sa_d: mantıksal; sa_geri: mantıksal; sb_ic: mantıksal; sb_k: Dizi<metin>; sb_v: Dizi<tam32>; sb_g: Dizi<tam32>; sb_no: tam32; sb_d: mantıksal; sb_geri: mantıksal;   // `tb_e`, `lamd_e`, `om_eski`: `eski_ac` · [D-1002] bağlama bildirimi → tam tip (desen, `için`, annotasyonsuz)
+    tb_dn: Dizi<tam32>; tb_ad: Dizi<metin>; tb_tip: Dizi<metin>; tb_e: Dizi<metin>; lamd_e: Dizi<metin>; lamd_es: Dizi<metin>; lamd_b: Dizi<tam32>; lamd_dg: Dizi<metin>; om_eski: tam32; tp_odak: metin; tp_sahip: metin; adas_n: tam32; adas_b: mantıksal; adas_m: Dizi<tam8>; sa_ic: mantıksal; sa_k: Dizi<metin>; sa_v: Dizi<tam32>; sa_d: mantıksal; sa_geri: mantıksal; sb_ic: mantıksal; sb_k: Dizi<metin>; sb_v: Dizi<tam32>; sb_g: Dizi<tam32>; sb_no: tam32; sb_d: mantıksal; sb_geri: mantıksal;   // `tb_e`, `lamd_e`, `om_eski`: `eski_ac` · [D-1002] bağlama bildirimi → tam tip (desen, `için`, annotasyonsuz)
     lamd_tam: Dizi<metin>;                     // [D-1002] LAMBDA → dönüşün tam tipi (lamd_n ile paralel)
     sb_ad: Dizi<metin>; sb_tip: Dizi<metin>;   // [D-998] üst düzey sabitlerin tipi
     ci_kok: tam32; ci_ad: Dizi<metin>; ci_k: Dizi<tam32>;   // [D-987] capraz_imza_tasi: kökün üst düzey işlev adları (-2 kurulmadı)
@@ -35301,7 +35301,7 @@ işlev adas_kuresel_mi(p: &değişken Ayr, tn: tam32, ad: metin) -> mantıksal {
     eğer (yapi_var_mi(p, ad) veya cesit_var_mi(p, ad)) == yanlış { ver yanlış; }
     iken dizi_boyut(p.adas_m) < dizi_boyut(p.a_tk) { dizi_ekle(p.adas_m, 0); }
     eğer dizi_al(p.adas_m, tn) == 0 {
-        değişken b: tam32 = 1;
+        değişken b: tam8 = 1;
         eğer adas_ara(p, tn, ad) { b = 2; }
         dizi_yaz(p.adas_m, tn, b);
     }
@@ -40099,7 +40099,7 @@ işlev kt_cagri(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer i < 0 { ver 0; }
     eğer (p.lin_maske[i] == 0) veya (p.lin_tuk[i] >= 1) { ver 0; }
     eğer (kt_metot(p, h, tam_ad(tam_soy(tam_ifade(p, t)))) & p.lin_maske[i]) != 0 {
-        tani_ek(p, "Çağrılan metot, tüketilmiş bir alanı kullanıyor. Metodu alan tüketilmeden önce çağırın.");
+        tani_ek(p, "Çağrılan yöntem, tüketilmiş bir alanı kullanıyor. Yöntemi alan tüketilmeden önce çağırın.");
         sekil_hata(p, t, lin_kod(p, i, "L002"));
     }
     ver 0;
