@@ -51,7 +51,7 @@ olduğunu, 0 farkı gösterir.
 
 Kapı sayaçları sırasıyla okuma, sözcükleme, ayrıştırma, imza aktarımı,
 modül yükleme ve imza hazırlığıdır. Kapasite, ana yükleme dönüşünde
-geçici KEMGU kopyasında ölçülür. 135 MB sınırı 135000000 bayttır.
+geçici KEMGU kopyasında ölçülür. Sınır ilk ölçümde 135000000 bayttı; 02.01.2027'den beri kaynak baytı başına 85 bayttır.
 Zaman yalnız raporlanır. Süreç CPU ve RSS için küçük C başlatıcısı
 `wait4` kullanır. Sayaçlı derleyici geçici dizinle birlikte silinir.
 
